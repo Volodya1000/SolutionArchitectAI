@@ -4,10 +4,12 @@ from fastapi import FastAPI
 from starlette.types import Lifespan
 
 from solution_architect_ai.presentation.api_models import ApiFailure, ApiValidationFailure
+from solution_architect_ai.presentation.architecture_routes import router as architecture_router
 from solution_architect_ai.presentation.clarification_routes import router as clarification_router
 from solution_architect_ai.presentation.discussion_routes import router as discussion_router
 from solution_architect_ai.presentation.document_routes import router as document_router
 from solution_architect_ai.presentation.extraction_routes import router as extraction_router
+from solution_architect_ai.presentation.openapi import HttpApp
 from solution_architect_ai.presentation.routes import router
 
 _HTTP_ERRORS: Final[dict[int | str, dict[str, object]]] = {
@@ -16,7 +18,7 @@ _HTTP_ERRORS: Final[dict[int | str, dict[str, object]]] = {
 
 
 def create_http_app(*, lifespan: Lifespan[FastAPI] | None = None) -> FastAPI:
-    app: FastAPI = FastAPI(
+    app: FastAPI = HttpApp(
         title="SolutionArchitectAI",
         version="0.1.0",
         lifespan=lifespan,
@@ -27,4 +29,5 @@ def create_http_app(*, lifespan: Lifespan[FastAPI] | None = None) -> FastAPI:
     app.include_router(extraction_router)
     app.include_router(clarification_router)
     app.include_router(discussion_router)
+    app.include_router(architecture_router)
     return app

@@ -12,6 +12,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import TypeAdapter, ValidationError
 
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import (
     ChatError,
     Conflict,
@@ -31,11 +32,13 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.config.models import Mode
 from solution_architect_ai.config.settings import Settings, load_settings
+from solution_architect_ai.di.architecture import ArchitectureProvider
 from solution_architect_ai.di.discussions import DiscussionProvider
 from solution_architect_ai.di.documents import DocumentProvider
 from solution_architect_ai.di.extraction import ExtractionProvider
 from solution_architect_ai.di.providers import AppProvider
 from solution_architect_ai.presentation.api import create_http_app
+from solution_architect_ai.presentation.architecture_routes import architecture_error
 from solution_architect_ai.presentation.document_routes import document_error
 from solution_architect_ai.presentation.extraction_routes import extraction_error
 
@@ -78,6 +81,7 @@ def create_app() -> FastAPI:
         DocumentProvider(),
         ExtractionProvider(),
         DiscussionProvider(),
+        ArchitectureProvider(),
         context={Settings: settings},
     )
 
@@ -93,6 +97,7 @@ def create_app() -> FastAPI:
 
     app: FastAPI = create_http_app(lifespan=lifespan)
     app.add_exception_handler(ChatError, chat_error)
+    app.add_exception_handler(ArchitectureFailure, architecture_error)
     app.add_exception_handler(DocumentFailure, document_error)
     app.add_exception_handler(StoredExtractionCorrupt, extraction_error)
     setup_dishka(container, app)

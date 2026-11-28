@@ -14,6 +14,11 @@
         "title": "APIError",
         "type": "object"
       },
+      "AccessMode": {
+        "enum": ["not_applicable", "read", "write", "read_write"],
+        "title": "AccessMode",
+        "type": "string"
+      },
       "AnswerClarification": {
         "additionalProperties": false,
         "properties": {
@@ -141,6 +146,269 @@
         "title": "ApiValidationIssue",
         "type": "object"
       },
+      "Approval": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "default": "Human approval has not been requested",
+            "title": "Note",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalStatus",
+            "default": "not_requested"
+          }
+        },
+        "title": "Approval",
+        "type": "object"
+      },
+      "ApprovalStatus": {
+        "enum": ["not_requested", "requested", "approved", "rejected"],
+        "title": "ApprovalStatus",
+        "type": "string"
+      },
+      "ArchitectureModel": {
+        "additionalProperties": false,
+        "properties": {
+          "decisions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Decision"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "folders": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ViewFolder-Output"
+            },
+            "title": "Folders",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ArchitectureObject-Output"
+            },
+            "title": "Objects",
+            "type": "array"
+          },
+          "relationships": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Relationship-Output"
+            },
+            "title": "Relationships",
+            "type": "array"
+          },
+          "selected_object_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Selected Object Ids",
+            "type": "array"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "tree_order": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Tree Order",
+            "type": "array"
+          },
+          "views": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/View-Output"
+            },
+            "title": "Views",
+            "type": "array"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "name",
+          "objects",
+          "relationships",
+          "sources",
+          "decisions",
+          "folders",
+          "views",
+          "selected_object_ids",
+          "tree_order"
+        ],
+        "title": "ArchitectureModel",
+        "type": "object"
+      },
+      "ArchitectureObject-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/Approval",
+            "default": {
+              "note": "Human approval has not been requested",
+              "status": "not_requested"
+            }
+          },
+          "attributes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ObjectKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality",
+            "default": {
+              "basis": "Architecture checks have not run",
+              "status": "needs_review"
+            }
+          },
+          "storage_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Id"
+          }
+        },
+        "required": ["id", "name", "kind", "provenance"],
+        "title": "ArchitectureObject",
+        "type": "object"
+      },
+      "ArchitectureObject-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/Approval",
+            "default": {
+              "note": "Human approval has not been requested",
+              "status": "not_requested"
+            }
+          },
+          "attributes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ObjectKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality",
+            "default": {
+              "basis": "Architecture checks have not run",
+              "status": "needs_review"
+            }
+          },
+          "storage_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Id"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "provenance",
+          "attributes",
+          "owner_id",
+          "storage_id",
+          "quality",
+          "approval"
+        ],
+        "title": "ArchitectureObject",
+        "type": "object"
+      },
       "AssumptionDetails": {
         "additionalProperties": false,
         "properties": {
@@ -172,6 +440,41 @@
         },
         "required": ["version_id"],
         "title": "AttachDocument",
+        "type": "object"
+      },
+      "Attribute": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": ["name", "value"],
+        "title": "Attribute",
         "type": "object"
       },
       "ChatCreate": {
@@ -744,6 +1047,37 @@
         "title": "CreateDiscussion",
         "type": "object"
       },
+      "Decision": {
+        "additionalProperties": false,
+        "properties": {
+          "alternative": {
+            "title": "Alternative",
+            "type": "string"
+          },
+          "approval": {
+            "$ref": "#/components/schemas/Approval",
+            "default": {
+              "note": "Human approval has not been requested",
+              "status": "not_requested"
+            }
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal": {
+            "title": "Proposal",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "required": ["id", "proposal", "alternative", "provenance", "approval"],
+        "title": "Decision",
+        "type": "object"
+      },
       "DecisionResult": {
         "additionalProperties": false,
         "properties": {
@@ -1167,6 +1501,170 @@
         },
         "required": ["file_id", "task_id", "name", "created_at", "latest_version"],
         "title": "DocumentView",
+        "type": "object"
+      },
+      "DraftCommand": {
+        "discriminator": {
+          "mapping": {
+            "move_view_node": "#/components/schemas/MoveNodeCommand",
+            "put_folder": "#/components/schemas/PutFolderCommand",
+            "put_object": "#/components/schemas/PutObjectCommand",
+            "put_relationship": "#/components/schemas/PutRelationshipCommand",
+            "put_view": "#/components/schemas/PutViewCommand",
+            "remove_object": "#/components/schemas/RemoveObjectCommand",
+            "remove_view": "#/components/schemas/RemoveViewCommand",
+            "rename_object": "#/components/schemas/RenameObjectCommand",
+            "set_relationship_target": "#/components/schemas/SetRelationshipTargetCommand"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RenameObjectCommand"
+          },
+          {
+            "$ref": "#/components/schemas/MoveNodeCommand"
+          },
+          {
+            "$ref": "#/components/schemas/PutObjectCommand"
+          },
+          {
+            "$ref": "#/components/schemas/PutRelationshipCommand"
+          },
+          {
+            "$ref": "#/components/schemas/SetRelationshipTargetCommand"
+          },
+          {
+            "$ref": "#/components/schemas/PutViewCommand"
+          },
+          {
+            "$ref": "#/components/schemas/PutFolderCommand"
+          },
+          {
+            "$ref": "#/components/schemas/RemoveObjectCommand"
+          },
+          {
+            "$ref": "#/components/schemas/RemoveViewCommand"
+          }
+        ]
+      },
+      "DraftFailure": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": ["code", "message"],
+        "title": "DraftFailure",
+        "type": "object"
+      },
+      "DraftView": {
+        "additionalProperties": false,
+        "properties": {
+          "author_id": {
+            "format": "uuid",
+            "title": "Author Id",
+            "type": "string"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "canonical_json": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Json"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "last_valid_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Valid Version"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArchitectureModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raw_json": {
+            "title": "Raw Json",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/ValidationView"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task_id",
+          "version",
+          "last_valid_version",
+          "raw_json",
+          "canonical_json",
+          "model",
+          "validation",
+          "author_id",
+          "author_name",
+          "created_at"
+        ],
+        "title": "DraftView",
+        "type": "object"
+      },
+      "EditDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "commands": {
+            "items": {
+              "$ref": "#/components/schemas/DraftCommand"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Commands",
+            "type": "array"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          }
+        },
+        "required": ["expected_version", "commands"],
+        "title": "EditDraft",
         "type": "object"
       },
       "EvidenceStatus": {
@@ -1648,6 +2146,24 @@
         "title": "HealthStatus",
         "type": "object"
       },
+      "ImportDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "model_json": {
+            "maxLength": 2000000,
+            "title": "Model Json",
+            "type": "string"
+          }
+        },
+        "required": ["expected_version", "model_json"],
+        "title": "ImportDraft",
+        "type": "object"
+      },
       "JsonValue": {},
       "LocatorKind": {
         "enum": ["lines", "page", "paragraph", "table_cell"],
@@ -1784,6 +2300,42 @@
         "title": "ModelStatus",
         "type": "object"
       },
+      "MoveNodeCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "move_view_node",
+            "title": "Kind",
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "view_id": {
+            "format": "uuid",
+            "title": "View Id",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": ["kind", "view_id", "node_id", "x", "y"],
+        "title": "MoveNodeCommand",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": ["system", "component", "platform", "actor", "data", "interface"],
+        "title": "ObjectKind",
+        "type": "string"
+      },
       "ParsedDocument": {
         "properties": {
           "file_id": {
@@ -1861,9 +2413,455 @@
         "title": "Preferences",
         "type": "object"
       },
+      "ProjectedNode": {
+        "additionalProperties": false,
+        "properties": {
+          "has_label_override": {
+            "title": "Has Label Override",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "object_id": {
+            "format": "uuid",
+            "title": "Object Id",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": ["id", "object_id", "name", "label", "has_label_override", "x", "y"],
+        "title": "ProjectedNode",
+        "type": "object"
+      },
+      "Provenance": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "basis": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Basis",
+            "type": "array"
+          },
+          "fragment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fragment"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "source_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          }
+        },
+        "required": ["kind", "author"],
+        "title": "Provenance",
+        "type": "object"
+      },
+      "PutFolderCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "folder": {
+            "$ref": "#/components/schemas/ViewFolder-Input"
+          },
+          "kind": {
+            "const": "put_folder",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "folder"],
+        "title": "PutFolderCommand",
+        "type": "object"
+      },
+      "PutObjectCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "architecture_object": {
+            "$ref": "#/components/schemas/ArchitectureObject-Input"
+          },
+          "kind": {
+            "const": "put_object",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "architecture_object"],
+        "title": "PutObjectCommand",
+        "type": "object"
+      },
+      "PutRelationshipCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "put_relationship",
+            "title": "Kind",
+            "type": "string"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship-Input"
+          }
+        },
+        "required": ["kind", "relationship"],
+        "title": "PutRelationshipCommand",
+        "type": "object"
+      },
+      "PutViewCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "put_view",
+            "title": "Kind",
+            "type": "string"
+          },
+          "view": {
+            "$ref": "#/components/schemas/View-Input"
+          }
+        },
+        "required": ["kind", "view"],
+        "title": "PutViewCommand",
+        "type": "object"
+      },
+      "Quality": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "default": "Architecture checks have not run",
+            "title": "Basis",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/QualityStatus",
+            "default": "needs_review"
+          }
+        },
+        "title": "Quality",
+        "type": "object"
+      },
+      "QualityStatus": {
+        "enum": ["confirmed", "needs_review", "violation", "insufficient_data"],
+        "title": "QualityStatus",
+        "type": "string"
+      },
       "QuestionStatus": {
         "enum": ["open", "answered", "assumed"],
         "type": "string"
+      },
+      "Relationship-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/Approval",
+            "default": {
+              "note": "Human approval has not been requested",
+              "status": "not_requested"
+            }
+          },
+          "attributes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RelationshipKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality",
+            "default": {
+              "basis": "Architecture checks have not run",
+              "status": "needs_review"
+            }
+          },
+          "semantics": {
+            "$ref": "#/components/schemas/RelationshipSemantics-Input"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "target_id": {
+            "format": "uuid",
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": ["id", "name", "kind", "source_id", "target_id", "provenance"],
+        "title": "Relationship",
+        "type": "object"
+      },
+      "Relationship-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/Approval",
+            "default": {
+              "note": "Human approval has not been requested",
+              "status": "not_requested"
+            }
+          },
+          "attributes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RelationshipKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality",
+            "default": {
+              "basis": "Architecture checks have not run",
+              "status": "needs_review"
+            }
+          },
+          "semantics": {
+            "$ref": "#/components/schemas/RelationshipSemantics-Output"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "target_id": {
+            "format": "uuid",
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "source_id",
+          "target_id",
+          "provenance",
+          "semantics",
+          "attributes",
+          "quality",
+          "approval"
+        ],
+        "title": "Relationship",
+        "type": "object"
+      },
+      "RelationshipKind": {
+        "enum": ["data_flow", "interaction", "association"],
+        "title": "RelationshipKind",
+        "type": "string"
+      },
+      "RelationshipSemantics-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "access_mode": {
+            "$ref": "#/components/schemas/AccessMode",
+            "default": "not_applicable"
+          },
+          "data_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Data Ids",
+            "type": "array"
+          },
+          "interaction_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interaction Id"
+          },
+          "interface_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interface Id"
+          }
+        },
+        "title": "RelationshipSemantics",
+        "type": "object"
+      },
+      "RelationshipSemantics-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "access_mode": {
+            "$ref": "#/components/schemas/AccessMode",
+            "default": "not_applicable"
+          },
+          "data_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Data Ids",
+            "type": "array"
+          },
+          "interaction_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interaction Id"
+          },
+          "interface_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interface Id"
+          }
+        },
+        "required": ["data_ids", "interface_id", "interaction_id", "access_mode"],
+        "title": "RelationshipSemantics",
+        "type": "object"
+      },
+      "RemoveObjectCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "remove_object",
+            "title": "Kind",
+            "type": "string"
+          },
+          "object_id": {
+            "format": "uuid",
+            "title": "Object Id",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "object_id"],
+        "title": "RemoveObjectCommand",
+        "type": "object"
+      },
+      "RemoveViewCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "remove_view",
+            "title": "Kind",
+            "type": "string"
+          },
+          "view_id": {
+            "format": "uuid",
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "view_id"],
+        "title": "RemoveViewCommand",
+        "type": "object"
+      },
+      "RenameObjectCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "rename_object",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "object_id": {
+            "format": "uuid",
+            "title": "Object Id",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "object_id", "name"],
+        "title": "RenameObjectCommand",
+        "type": "object"
       },
       "RequirementCategory": {
         "enum": [
@@ -2183,6 +3181,62 @@
           "created_at"
         ],
         "title": "RunView",
+        "type": "object"
+      },
+      "SetRelationshipTargetCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "set_relationship_target",
+            "title": "Kind",
+            "type": "string"
+          },
+          "relationship_id": {
+            "format": "uuid",
+            "title": "Relationship Id",
+            "type": "string"
+          },
+          "target_id": {
+            "format": "uuid",
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "relationship_id", "target_id"],
+        "title": "SetRelationshipTargetCommand",
+        "type": "object"
+      },
+      "Source": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": ["id", "document_id", "version_id", "sha256", "path", "section"],
+        "title": "Source",
         "type": "object"
       },
       "SourceLocator": {
@@ -2524,6 +3578,647 @@
         "enum": ["prepared", "completed"],
         "title": "UploadStage",
         "type": "string"
+      },
+      "ValidationIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": ["code", "entity_id", "field", "message"],
+        "title": "ValidationIssue",
+        "type": "object"
+      },
+      "ValidationView": {
+        "additionalProperties": false,
+        "properties": {
+          "architecture_rules": {
+            "const": "not_checked",
+            "default": "not_checked",
+            "title": "Architecture Rules",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "scope": {
+            "const": "structure",
+            "default": "structure",
+            "title": "Scope",
+            "type": "string"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": ["valid", "scope", "issues", "architecture_rules"],
+        "title": "ValidationView",
+        "type": "object"
+      },
+      "View-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ViewEdge-Input"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "folder_id": {
+            "format": "uuid",
+            "title": "Folder Id",
+            "type": "string"
+          },
+          "groups": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ViewGroup-Input"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nodes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ViewNode-Input"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "references": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ViewReference-Input"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "scale": {
+            "default": 1.0,
+            "title": "Scale",
+            "type": "number"
+          },
+          "viewpoint": {
+            "title": "Viewpoint",
+            "type": "string"
+          }
+        },
+        "required": ["id", "name", "folder_id", "viewpoint"],
+        "title": "View",
+        "type": "object"
+      },
+      "View-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ViewEdge-Output"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "folder_id": {
+            "format": "uuid",
+            "title": "Folder Id",
+            "type": "string"
+          },
+          "groups": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ViewGroup-Output"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nodes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ViewNode-Output"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "references": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ViewReference-Output"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "scale": {
+            "default": 1.0,
+            "title": "Scale",
+            "type": "number"
+          },
+          "viewpoint": {
+            "title": "Viewpoint",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "folder_id",
+          "viewpoint",
+          "nodes",
+          "edges",
+          "references",
+          "groups",
+          "scale"
+        ],
+        "title": "View",
+        "type": "object"
+      },
+      "ViewEdge-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label_override": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Override"
+          },
+          "points": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "relationship_id": {
+            "format": "uuid",
+            "title": "Relationship Id",
+            "type": "string"
+          },
+          "source_node_id": {
+            "format": "uuid",
+            "title": "Source Node Id",
+            "type": "string"
+          },
+          "style": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Style",
+            "type": "array"
+          },
+          "target_node_id": {
+            "format": "uuid",
+            "title": "Target Node Id",
+            "type": "string"
+          }
+        },
+        "required": ["id", "relationship_id", "source_node_id", "target_node_id"],
+        "title": "ViewEdge",
+        "type": "object"
+      },
+      "ViewEdge-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label_override": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Override"
+          },
+          "points": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "relationship_id": {
+            "format": "uuid",
+            "title": "Relationship Id",
+            "type": "string"
+          },
+          "source_node_id": {
+            "format": "uuid",
+            "title": "Source Node Id",
+            "type": "string"
+          },
+          "style": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Style",
+            "type": "array"
+          },
+          "target_node_id": {
+            "format": "uuid",
+            "title": "Target Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "relationship_id",
+          "source_node_id",
+          "target_node_id",
+          "points",
+          "label_override",
+          "style"
+        ],
+        "title": "ViewEdge",
+        "type": "object"
+      },
+      "ViewFolder-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          }
+        },
+        "required": ["id", "name"],
+        "title": "ViewFolder",
+        "type": "object"
+      },
+      "ViewFolder-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          }
+        },
+        "required": ["id", "name", "parent_id"],
+        "title": "ViewFolder",
+        "type": "object"
+      },
+      "ViewGroup-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "node_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Node Ids",
+            "type": "array"
+          },
+          "object_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Id"
+          }
+        },
+        "required": ["id", "label", "node_ids"],
+        "title": "ViewGroup",
+        "type": "object"
+      },
+      "ViewGroup-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "node_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Node Ids",
+            "type": "array"
+          },
+          "object_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Id"
+          }
+        },
+        "required": ["id", "label", "node_ids", "object_id"],
+        "title": "ViewGroup",
+        "type": "object"
+      },
+      "ViewNode-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label_override": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Override"
+          },
+          "object_id": {
+            "format": "uuid",
+            "title": "Object Id",
+            "type": "string"
+          },
+          "style": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Style",
+            "type": "array"
+          },
+          "x": {
+            "default": 0.0,
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "default": 0.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": ["id", "object_id"],
+        "title": "ViewNode",
+        "type": "object"
+      },
+      "ViewNode-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label_override": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Override"
+          },
+          "object_id": {
+            "format": "uuid",
+            "title": "Object Id",
+            "type": "string"
+          },
+          "style": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Style",
+            "type": "array"
+          },
+          "x": {
+            "default": 0.0,
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "default": 0.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": ["id", "object_id", "x", "y", "label_override", "style"],
+        "title": "ViewNode",
+        "type": "object"
+      },
+      "ViewProjection": {
+        "additionalProperties": false,
+        "properties": {
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectedNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "view": {
+            "$ref": "#/components/schemas/View-Output"
+          }
+        },
+        "required": ["version", "view", "nodes"],
+        "title": "ViewProjection",
+        "type": "object"
+      },
+      "ViewReference-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "target_view_id": {
+            "format": "uuid",
+            "title": "Target View Id",
+            "type": "string"
+          },
+          "x": {
+            "default": 0.0,
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "default": 0.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": ["id", "target_view_id"],
+        "title": "ViewReference",
+        "type": "object"
+      },
+      "ViewReference-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "target_view_id": {
+            "format": "uuid",
+            "title": "Target View Id",
+            "type": "string"
+          },
+          "x": {
+            "default": 0.0,
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "default": 0.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": ["id", "target_view_id", "x", "y"],
+        "title": "ViewReference",
+        "type": "object"
       }
     }
   },
@@ -7844,6 +9539,836 @@
           }
         },
         "summary": "Stream"
+      }
+    },
+    "/api/tasks/{task_id}/architecture-draft": {
+      "get": {
+        "operationId": "get_draft_api_tasks__task_id__architecture_draft_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Get Draft Api Tasks  Task Id  Architecture Draft Get"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Draft",
+        "tags": ["Architecture drafts"]
+      },
+      "put": {
+        "description": "Import a runtime snapshot, retaining invalid input and structural diagnostics.",
+        "operationId": "import_draft_api_tasks__task_id__architecture_draft_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Import Draft Api Tasks  Task Id  Architecture Draft Put"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Import Draft",
+        "tags": ["Architecture drafts"]
+      }
+    },
+    "/api/tasks/{task_id}/architecture-draft/commands": {
+      "post": {
+        "description": "Apply domain commands atomically and save a new draft revision, even if invalid.",
+        "operationId": "edit_draft_api_tasks__task_id__architecture_draft_commands_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Edit Draft Api Tasks  Task Id  Architecture Draft Commands Post"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Edit Draft",
+        "tags": ["Architecture drafts"]
+      }
+    },
+    "/api/tasks/{task_id}/architecture-draft/last-valid": {
+      "get": {
+        "operationId": "get_last_valid_api_tasks__task_id__architecture_draft_last_valid_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Get Last Valid Api Tasks  Task Id  Architecture Draft Last Valid Get"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Last Valid",
+        "tags": ["Architecture drafts"]
+      }
+    },
+    "/api/tasks/{task_id}/architecture-draft/revisions/{version}": {
+      "get": {
+        "operationId": "get_revision_api_tasks__task_id__architecture_draft_revisions__version__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Get Revision Api Tasks  Task Id  Architecture Draft Revisions  Version  Get"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Revision",
+        "tags": ["Architecture drafts"]
+      }
+    },
+    "/api/tasks/{task_id}/architecture-draft/views/{view_id}": {
+      "get": {
+        "operationId": "get_view_api_tasks__task_id__architecture_draft_views__view_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewProjection"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Get View Api Tasks  Task Id  Architecture Draft Views  View Id  Get"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get View",
+        "tags": ["Architecture drafts"]
       }
     }
   }
