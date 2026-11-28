@@ -59,6 +59,7 @@ class ClarificationQuestion(DTO):
     previous_basis: str | None = None
     previous_sources: list[SourceRef] = Field(default_factory=list)
     mandatory_conflict: str | None = None
+    mandatory_conflict_resolved: bool = False
     source_fingerprints: dict[str, str] = Field(default_factory=dict)
     requirement_fingerprints: dict[UUID, str] = Field(default_factory=dict)
     requirement_basis_fingerprints: dict[UUID, str] = Field(default_factory=dict)
@@ -66,7 +67,7 @@ class ClarificationQuestion(DTO):
     @property
     def blocks_completion(self) -> bool:
         return (self.blocking and self.status == "open") or (
-            self.status in {"open", "assumed"} and self.mandatory_conflict is not None
+            self.mandatory_conflict is not None and not self.mandatory_conflict_resolved
         )
 
 

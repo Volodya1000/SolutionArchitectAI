@@ -25,6 +25,7 @@ from solution_architect_ai.application.models.clarification_models import (
     RiskView,
     SourceVersion,
 )
+from solution_architect_ai.application.models.clarification_review_models import SourceReviewVerdict
 from solution_architect_ai.application.models.extraction_models import (
     ExtractionStart,
     ExtractionView,
@@ -49,6 +50,42 @@ from solution_architect_ai.persistence.stored_data import read_stored_json
 class ClarificationCommands:
     def __init__(self, clarification_queries: ClarificationQueries) -> None:
         self.clarification_queries: ClarificationQueries = clarification_queries
+
+    async def review_mandatory_answer(
+        self, run_id: UUID, decision: DecisionResult, verdict: SourceReviewVerdict
+    ) -> None:
+        await self.clarification_queries.extraction(run_id)
+        decision_row: DecisionRow | None = await self.clarification_queries.session.get(
+            DecisionRow, decision.decision_id
+        )
+        if decision_row is None:
+            raise Missing("decision")
+        extractions: list[ExtractionRow] = await self._lock_resolution_runs(decision_row)
+        revision: QuestionRevisionRow = await self.clarification_queries.question(
+            run_id, decision.question_id, lock=True
+        )
+        question: ClarificationQuestion = await self.clarification_queries.bound_question(
+            run_id, decision.question_id
+        )
+        if (
+            question.revision != decision.question_revision
+            or question.status != "answered"
+            or question.mandatory_conflict is None
+            or question.mandatory_conflict_resolved
+        ):
+            return
+        if not verdict.resolved:
+            await self.reopen(decision, verdict.reason, extractions)
+            return
+        if decision.kind != "answer" or verdict.answer_decision_ids != [decision.decision_id]:
+            raise Conflict("mandatory_correction_required")
+        snapshot: ClarificationQuestion = read_stored_json(
+            ClarificationQuestion,
+            revision.snapshot_json,
+            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
+        )
+        snapshot.mandatory_conflict_resolved = True
+        revision.snapshot_json = snapshot.model_dump_json()
 
     async def replay(
         self, operation_id: UUID, kind: str, target: UUID, command: BaseModel
@@ -404,6 +441,7 @@ class ClarificationCommands:
         )
         question.previous_basis, question.basis = question.basis, reason
         question.revision, question.status = identity.revision + 1, "open"
+        question.mandatory_conflict_resolved = False
         identity.revision = question.revision
         self.clarification_queries.session.add(
             QuestionRevisionRow(

@@ -20,8 +20,7 @@ export type ClarificationReviewCoverage = z.infer<typeof zClarificationReviewCov
 export function questionBlocksCompletion(question: Question): boolean {
   return (
     (question.blocking && question.status === 'open') ||
-    (question.mandatory_conflict !== null &&
-      (question.status === 'open' || question.status === 'assumed'))
+    (question.mandatory_conflict !== null && !question.mandatory_conflict_resolved)
   );
 }
 export const readClarifications = (id: string) =>

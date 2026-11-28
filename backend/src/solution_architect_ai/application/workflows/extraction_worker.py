@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from functools import partial
 from uuid import UUID
 
 from solution_architect_ai.application.capacity import GenerationCapacity
@@ -24,6 +25,11 @@ from solution_architect_ai.application.protocols.extraction_protocols import (
     ExtractionStore,
 )
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.transaction_protocols import (
+    DirectTransactionRunner,
+    TransactionRetriesExhausted,
+    TransactionRunner,
+)
 from solution_architect_ai.domain.runs import RunStatus
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -37,6 +43,7 @@ class ExtractionWorker:
         capacity: GenerationCapacity,
         deadline: float,
         clarification_store_context: StoreContext[ClarificationStore] | None = None,
+        transaction_runner: TransactionRunner | None = None,
     ) -> None:
         self.extraction_store_context: StoreContext[ExtractionStore] = extraction_store_context
         self.extraction_graph: ExtractionGraph = extraction_graph
@@ -48,17 +55,25 @@ class ExtractionWorker:
             clarification_store_context
         )
         self.recovered: bool = False
+        self.transaction_runner: TransactionRunner = transaction_runner or DirectTransactionRunner()
 
     async def finish(
         self, run_id: UUID, status: RunStatus, error: str | None = None
     ) -> RunStatus | None:
-        store: ExtractionStore
         try:
-            async with self.extraction_store_context.open() as store:
-                return (await store.set_status(run_id, status, error)).status
-        except (StorageUnavailable, StoredExtractionCorrupt):
+            return await self.transaction_runner.run(
+                partial(self.finish_transaction, run_id, status, error)
+            )
+        except (StorageUnavailable, StoredExtractionCorrupt, TransactionRetriesExhausted):
             logger.warning("extraction_status_pending run_id=%s", run_id)
             return None
+
+    async def finish_transaction(
+        self, run_id: UUID, status: RunStatus, error: str | None
+    ) -> RunStatus:
+        store: ExtractionStore
+        async with self.extraction_store_context.open() as store:
+            return (await store.set_status(run_id, status, error)).status
 
     async def execute(self, run_id: UUID) -> None:
         resume_version: int | None = None

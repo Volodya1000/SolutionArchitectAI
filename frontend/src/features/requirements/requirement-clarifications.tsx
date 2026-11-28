@@ -19,6 +19,12 @@ export function RequirementClarifications({
     (decision) =>
       (decision.requirement_ids.includes(requirementId) ||
         related.some((question) => question.id === decision.question_id)) &&
+      questions.some(
+        (question) =>
+          question.id === decision.question_id &&
+          question.revision === decision.question_revision &&
+          question.status !== 'open',
+      ) &&
       decision.resolution !== 'rejected',
   );
   return (

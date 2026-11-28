@@ -10,6 +10,7 @@ import { sessionStore } from '../../shared/ui/session-storage';
 import { AnswerForm } from './answer-form';
 
 const question: Question = {
+  mandatory_conflict_resolved: false,
   source_fingerprints: {},
   requirement_fingerprints: {},
   requirement_basis_fingerprints: {},

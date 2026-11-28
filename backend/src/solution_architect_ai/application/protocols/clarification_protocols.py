@@ -11,6 +11,7 @@ from solution_architect_ai.application.models.clarification_models import (
     ResolveAssumption,
     ResumeRun,
 )
+from solution_architect_ai.application.models.clarification_review_models import SourceReviewVerdict
 from solution_architect_ai.application.models.clarification_step_models import (
     ClarificationStepResult,
 )
@@ -37,6 +38,9 @@ class ClarificationCommandStore(Protocol):
 
 
 class ClarificationExecutionStore(Protocol):
+    async def review_mandatory_answer(
+        self, run_id: UUID, decision: DecisionResult, verdict: SourceReviewVerdict
+    ) -> None: ...
     async def get_resume_version(self, run_id: UUID) -> int: ...
     async def fail_continuation(self, run_id: UUID, expected_version: int, code: str) -> None: ...
     async def begin_segment(self, run_id: UUID) -> float: ...

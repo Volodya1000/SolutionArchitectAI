@@ -49,6 +49,7 @@ def stored_question_blocks(snapshot: str | None, status: str | None) -> bool:
             status,
             failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
         )
-        return question.blocks_completion
+        # A saved factual answer needs worker review before it can unblock completion.
+        return question.blocks_completion and question.status != "answered"
     except StoredExtractionCorrupt:
         return True

@@ -47,7 +47,7 @@ export function QuestionDetails({
           </Link>
         </p>
       ))}
-      {question.mandatory_conflict && (
+      {unresolvedMandatoryConflict(question) && (
         <p className="notice error-text" role="alert">
           {question.mandatory_conflict}
         </p>
@@ -72,4 +72,8 @@ export function QuestionDetails({
       )}
     </>
   );
+}
+
+function unresolvedMandatoryConflict(question: Question) {
+  return question.mandatory_conflict_resolved ? null : question.mandatory_conflict;
 }

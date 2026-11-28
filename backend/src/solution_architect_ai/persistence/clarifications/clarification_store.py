@@ -13,6 +13,7 @@ from solution_architect_ai.application.models.clarification_models import (
     ResolveAssumption,
     ResumeRun,
 )
+from solution_architect_ai.application.models.clarification_review_models import SourceReviewVerdict
 from solution_architect_ai.application.models.clarification_step_models import (
     ClarificationStepResult,
     clarification_step_adapter,
@@ -39,6 +40,11 @@ from solution_architect_ai.persistence.stored_data import read_stored_json, read
 
 
 class SqlAlchemyClarificationStore(ClarificationQueries):
+    async def review_mandatory_answer(
+        self, run_id: UUID, decision: DecisionResult, verdict: SourceReviewVerdict
+    ) -> None:
+        await ClarificationCommands(self).review_mandatory_answer(run_id, decision, verdict)
+
     async def get_resume_version(self, run_id: UUID) -> int:
         return (await self.run(run_id)).resume_version
 

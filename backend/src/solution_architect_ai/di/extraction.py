@@ -32,6 +32,7 @@ from solution_architect_ai.application.protocols.extraction_protocols import (
     ExtractionStore,
 )
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.transaction_protocols import TransactionRunner
 from solution_architect_ai.application.retry import GenerationPolicy
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.application.services.requirements_extraction_service import (
@@ -238,6 +239,7 @@ class ExtractionProvider(ClarificationProvider):
         capacity: GenerationCapacity,
         settings: Settings,
         clarification_store_context: StoreContext[ClarificationStore],
+        transaction_runner: TransactionRunner,
     ) -> ExtractionWorker:
         return ExtractionWorker(
             extraction_store_context,
@@ -245,4 +247,5 @@ class ExtractionProvider(ClarificationProvider):
             capacity,
             settings.llm.retry.deadline_seconds,
             clarification_store_context,
+            transaction_runner,
         )

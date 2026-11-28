@@ -153,6 +153,35 @@ def clarification_payload(body: object) -> dict[str, object] | None:
     )
 
 
+def mandatory_review_answer(payload: dict[str, object]) -> str | None:
+    subject: object = payload.get("question")
+    if not isinstance(subject, dict) or not subject.get("mandatory_conflict"):
+        return None
+    decisions: object = payload.get("decisions", [])
+    corrections: list[str] = (
+        [
+            str(decision["decision_id"])
+            for decision in decisions
+            if isinstance(decision, dict)
+            and decision.get("kind") == "answer"
+            and decision.get("text")
+            == "Записи хранятся не менее 30 дней; удаление через 7 дней отменено"
+        ]
+        if isinstance(decisions, list)
+        else []
+    )
+    return json.dumps(
+        {
+            "resolved": bool(corrections),
+            "reason": "Требование исправлено согласно правилу"
+            if corrections
+            else "Ответ сохраняет противоречие обязательному сроку хранения",
+            "answer_decision_ids": corrections,
+        },
+        ensure_ascii=False,
+    )
+
+
 def structured_answer(body: object) -> str:
     if any(payload.get("role") == "conflict_assessment" for payload in request_payloads(body)):
         conflict_evidence: list[dict[str, str]] = controlled_conflict_evidence(
@@ -169,6 +198,14 @@ def structured_answer(body: object) -> str:
             ensure_ascii=False,
         )
     if any(payload.get("role") == "clarification_review" for payload in request_payloads(body)):
+        review_payload: dict[str, object] = next(
+            payload
+            for payload in request_payloads(body)
+            if payload.get("role") == "clarification_review"
+        )
+        mandatory: str | None = mandatory_review_answer(review_payload)
+        if mandatory is not None:
+            return mandatory
         evidence: list[dict[str, str]] = [
             {"fragment_id": fragment["fragment_id"], "quote": fragment["text"]}
             for fragment in document_fragments(body)

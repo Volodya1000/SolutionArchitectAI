@@ -17,9 +17,11 @@ from backend.test_helpers.worker_http import (
     terminal_run,
 )
 from solution_architect_ai.application.models.chat_dto import RunView
+from solution_architect_ai.application.models.extraction_models import ExtractionView
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
 from solution_architect_ai.persistence.discussions.models import DiscussionRow
+from solution_architect_ai.persistence.extractions.extraction_store import SqlAlchemyExtractionStore
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
@@ -111,3 +113,47 @@ async def test_readiness_rejects_a_lost_required_worker(queue_app: FastAPI) -> N
         response: httpx.Response = await client.get("/api/health/ready")
         assert response.status_code == 503
         assert response.json() == {"code": "required_worker_unavailable"}
+
+
+@pytest.mark.parametrize("sqlstate", ["40P01", "40001"])
+async def test_analysis_claim_conflict_keeps_analysis_and_chat_workers_alive(
+    queue_app: FastAPI, monkeypatch: pytest.MonkeyPatch, sqlstate: str
+) -> None:
+    original: Callable[
+        [SqlAlchemyExtractionStore, UUID, RunStatus, str | None], Awaitable[ExtractionView]
+    ] = SqlAlchemyExtractionStore.set_status
+    injected: bool = False
+
+    async def conflicting_claim(
+        store: SqlAlchemyExtractionStore,
+        run_id: UUID,
+        target: RunStatus,
+        error: str | None = None,
+    ) -> ExtractionView:
+        nonlocal injected
+        result: ExtractionView = await original(store, run_id, target, error)
+        if target == RunStatus.RUNNING and not injected:
+            injected = True
+            await store.session.execute(
+                text(
+                    "DO $$ BEGIN RAISE EXCEPTION 'controlled conflict' USING ERRCODE = '"
+                    + sqlstate
+                    + "'; END $$"
+                )
+            )
+        return result
+
+    monkeypatch.setattr(SqlAlchemyExtractionStore, "set_status", conflicting_claim)
+    client: httpx.AsyncClient
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=queue_app), base_url="http://test"
+    ) as client:
+        neighbor: RunView = await start_chat(client, await create_chat(client), "[slow] neighbor")
+        first_analysis: ExtractionView = await independent_analysis(client)
+        assert injected
+        assert first_analysis.status == RunStatus.COMPLETED
+        assert (await terminal_run(client, neighbor.id)).status == RunStatus.COMPLETED
+        next_analysis: ExtractionView = await independent_analysis(client)
+        assert next_analysis.status == RunStatus.COMPLETED
+        assert first_analysis.requests == next_analysis.requests > 0
+        assert (await client.get("/api/health/ready")).status_code == 200

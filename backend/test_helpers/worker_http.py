@@ -15,9 +15,9 @@ async def create_chat(client: httpx.AsyncClient) -> UUID:
     return ChatView.model_validate_json(response.content).id
 
 
-async def start_chat(client: httpx.AsyncClient, chat_id: UUID) -> RunView:
+async def start_chat(client: httpx.AsyncClient, chat_id: UUID, content: str = "Hello") -> RunView:
     response: httpx.Response = await client.post(
-        f"/api/chats/{chat_id}/runs", json={"command_id": str(uuid4()), "content": "Hello"}
+        f"/api/chats/{chat_id}/runs", json={"command_id": str(uuid4()), "content": content}
     )
     assert response.status_code == 202
     return RunView.model_validate_json(response.content)
@@ -34,7 +34,7 @@ async def terminal_run(client: httpx.AsyncClient, run_id: UUID) -> RunView:
             await asyncio.sleep(0.03)
 
 
-async def independent_analysis(client: httpx.AsyncClient) -> None:
+async def independent_analysis(client: httpx.AsyncClient) -> ExtractionView:
     uploaded: httpx.Response = await client.post(
         "/api/documents",
         params={"operation_id": str(uuid4()), "filename": "queue-neighbor.md"},
@@ -63,3 +63,4 @@ async def independent_analysis(client: httpx.AsyncClient) -> None:
             await asyncio.sleep(0.03)
     assert run.status in {RunStatus.COMPLETED, RunStatus.WAITING_INPUT}
     assert run.requirements
+    return run

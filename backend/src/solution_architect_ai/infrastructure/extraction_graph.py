@@ -122,6 +122,7 @@ class LangGraphExtraction:
             return
         if not isinstance(snapshot, StateSnapshot):
             raise TypeError("Invalid graph snapshot")
+        await self.clarification_workflow.review_answers(run_id)
         view: ClarificationView = await self.clarification_workflow.get(run_id)
         if not snapshot.values:
             await self.state_graph.ainvoke(GraphState(str(run_id), 0), config)
