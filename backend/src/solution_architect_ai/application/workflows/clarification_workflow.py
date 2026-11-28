@@ -6,6 +6,9 @@ from solution_architect_ai.application.agents.clarification_agent import Clarifi
 from solution_architect_ai.application.context.clarification_context_builder import (
     ClarificationContextBuilder,
 )
+from solution_architect_ai.application.context.clarification_context_planner import (
+    ClarificationContextPlanner,
+)
 from solution_architect_ai.application.context.context_models import ContextFragment, ContextPack
 from solution_architect_ai.application.models.clarification_context_models import (
     ClarificationContext,
@@ -19,6 +22,7 @@ from solution_architect_ai.application.models.clarification_models import (
 )
 from solution_architect_ai.application.models.clarification_review_models import (
     ClarificationReviewResult,
+    SourceReviewVerdict,
 )
 from solution_architect_ai.application.models.extraction_models import ExtractionView
 from solution_architect_ai.application.models.extraction_policy import ExtractionPolicy
@@ -60,6 +64,52 @@ class ClarificationWorkflow:
         store: ClarificationStore
         async with self.clarification_store_context.open() as store:
             return await store.get(run_id)
+
+    async def review_answers(self, run_id: UUID) -> None:
+        view: ClarificationView = await self.get(run_id)
+        pending: list[ClarificationQuestion] = [
+            question
+            for question in view.questions
+            if question.status == "answered"
+            and question.mandatory_conflict is not None
+            and not question.mandatory_conflict_resolved
+        ]
+        if not pending:
+            return
+        extraction_store: ExtractionStore
+        async with self.extraction_store_context.open() as extraction_store:
+            extraction: ExtractionView = await extraction_store.get(run_id)
+            usage: BudgetUsage = await extraction_store.usage(run_id)
+        budget: ExecutionBudget = self.extraction_budget_builder.build_budget(
+            run_id, extraction, usage
+        )
+        windows: list[ClarificationContext] = await ClarificationContextPlanner(
+            self.clarification_agent.structured_output_generator, budget.correction_retries
+        ).plan(await self.build_context(run_id, view))
+        review: ClarificationReview = ClarificationReview(
+            self.clarification_agent,
+            ClarificationReviewCache(run_id, self.clarification_store_context),
+        )
+        question: ClarificationQuestion
+        for question in pending:
+            decision: DecisionResult = next(
+                decision
+                for decision in view.decisions
+                if decision.question_id == question.id
+                and decision.question_revision == question.revision
+                and decision.kind == "answer"
+            )
+            verdict: SourceReviewVerdict = SourceReviewVerdict(
+                resolved=False, reason="Нет подтверждения устранения обязательного противоречия"
+            )
+            window: ClarificationContext
+            for window in windows:
+                verdict = await review.review_evidence(question, window, budget, None)
+                if verdict.resolved:
+                    break
+            store: ClarificationStore
+            async with self.clarification_store_context.open() as store:
+                await store.review_mandatory_answer(run_id, decision, verdict)
 
     async def prepare_questions(self, run_id: UUID) -> None:
         view: ClarificationView = await self.get(run_id)

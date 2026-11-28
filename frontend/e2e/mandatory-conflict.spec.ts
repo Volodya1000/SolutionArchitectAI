@@ -86,7 +86,7 @@ test('mandatory conflict survives assumption confirmation and accepts factual re
   await factual.getByRole('button', { name: 'Сохранить ответ', exact: true }).click();
   await expect.poll(async () => (await runStatus(page, run)).status).toBe('completed');
   expect(new URL(page.url()).searchParams.get('run')).toBe(run);
-  expect((await runStatus(page, run)).requests).toBe(requests);
+  expect((await runStatus(page, run)).requests).toBe(requests + 1);
   const completed = await readClarifications(page, run);
   expect(completed.questions[0]?.status).toBe('answered');
   expect(completed.questions[0]?.revision).toBe(2);
@@ -99,6 +99,18 @@ test('mandatory conflict survives assumption confirmation and accepts factual re
   expect(completed.decisions[1]).toMatchObject({ kind: 'answer', question_revision: 2 });
   expect(completed.risks).toHaveLength(1);
   expect(completed.risks[0]?.status).toBe('closed');
+  await page.getByRole('tab', { name: /^Требования / }).click();
+  const requirement = page.getByRole('row').filter({
+    hasText: 'Записи хранятся не менее 30 дней; удаление через 7 дней отменено',
+  });
+  await expect(requirement).toHaveCount(1);
+  await expect(requirement).toContainText('Добавленное условие архитектора');
+  await expect(requirement).not.toContainText('Временно принять удаление через 7 дней');
+  await page.getByRole('tab', { name: /^Уточнения / }).click();
+  await expect(factual.getByRole('alert')).toHaveCount(0);
+  await expect(
+    factual.getByText('Временно принять удаление через 7 дней', { exact: true }),
+  ).toBeVisible();
   await expect(factual.getByText('Допущение подтверждено', { exact: true })).toBeVisible();
   await expect(factual.getByText('Добавил архитектор', { exact: true })).toBeVisible();
   await factual.getByRole('link', { name: 'Риск A-07', exact: true }).click();

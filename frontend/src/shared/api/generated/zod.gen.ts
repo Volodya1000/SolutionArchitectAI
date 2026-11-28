@@ -612,6 +612,7 @@ export const zClarificationQuestion = z.object({
   gap_key: zText,
   id: z.uuid(),
   mandatory_conflict: z.string().nullable(),
+  mandatory_conflict_resolved: z.boolean().default(false),
   previous_basis: z.string().nullable(),
   previous_sources: z.array(zSourceRef),
   requirement_basis_fingerprints: z.record(z.string(), z.string()),

@@ -1,5 +1,6 @@
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
+from time import monotonic
 from typing import Final
 from uuid import UUID, uuid4
 
@@ -21,6 +22,7 @@ from solution_architect_ai.application.context.clarification_context_builder imp
 from solution_architect_ai.application.context.clarification_context_planner import (
     ClarificationContextPlanner,
 )
+from solution_architect_ai.application.context.context_models import ContextFragment
 from solution_architect_ai.application.errors.chat_errors import Missing, StorageUnavailable
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
@@ -56,6 +58,13 @@ from solution_architect_ai.application.models.structured_models import (
 from solution_architect_ai.application.retry import GenerationPolicy
 from solution_architect_ai.application.services.structured_output_generator import (
     StructuredOutputGenerator,
+)
+from solution_architect_ai.application.workflows.clarification_review import ClarificationReview
+from solution_architect_ai.application.workflows.clarification_review_cache import (
+    ClarificationReviewCache,
+)
+from solution_architect_ai.application.workflows.clarification_review_progress import (
+    ClarificationReviewProgress,
 )
 from solution_architect_ai.application.workflows.clarification_workflow import ClarificationWorkflow
 from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
@@ -403,3 +412,50 @@ async def test_cached_foreign_requirement_is_rejected_and_foreign_actor_cannot_r
     with pytest.raises(Missing, match="extraction"):
         async with foreign.open() as store:
             await store.get_review_step(review_replay.run_id, rows[0].step_key)
+
+
+@pytest.mark.parametrize("split_offset", [0, 7])
+async def test_duplicate_source_lines_validate_exact_fragment_on_first_pass_and_cache(
+    review_replay: ReviewReplayCase,
+    split_offset: int,
+) -> None:
+    context: ClarificationContext = (
+        await ClarificationContextPlanner(
+            review_replay.workflow.clarification_agent.structured_output_generator,
+            2,
+        ).plan(review_replay.context)
+    )[0]
+    duplicate: ContextFragment = replace(
+        context.part.fragments[0],
+        fragment_id=uuid4(),
+        locator=SourceLocator(LocatorKind.LINES, 99, 99),
+    )
+    context = replace(context, all_fragments=(*context.all_fragments, duplicate))
+    if split_offset:
+        original: ContextFragment = context.part.fragments[0]
+        context = replace(
+            context,
+            all_fragments=(
+                *(
+                    item
+                    for item in context.all_fragments
+                    if item.fragment_id != original.fragment_id
+                ),
+                replace(original, text=original.text[split_offset:], offset=split_offset),
+                replace(original, text=original.text[:split_offset]),
+            ),
+        )
+    review: ClarificationReview = ClarificationReview(
+        review_replay.workflow.clarification_agent,
+        ClarificationReviewCache(review_replay.run_id, review_replay.stores),
+    )
+    budget: ExecutionBudget = ExecutionBudget(100, monotonic() + 60, 10)
+    progress: ClarificationReviewProgress = ClarificationReviewProgress(context, 0, None)
+    first: list[ClarificationQuestion] = await review.questions_for_window(
+        context, budget, progress
+    )
+    assert first
+    assert first[0].sources[0].fragment_id == str(context.part.fragments[0].fragment_id)
+    requests: int = len(review_replay.model.requests)
+    assert await review.questions_for_window(context, budget, progress) == first
+    assert len(review_replay.model.requests) == requests == 1

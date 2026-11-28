@@ -22,6 +22,7 @@ class SourceReviewSubject(DTO):
     text: str
     basis: str
     dependent_decision: str
+    mandatory_conflict: str | None = None
 
 
 class SourceReviewPayload(DTO):

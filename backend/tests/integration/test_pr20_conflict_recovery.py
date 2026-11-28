@@ -23,6 +23,7 @@ from solution_architect_ai.application.models.clarification_models import (
     DecisionResult,
     ResolveAssumption,
 )
+from solution_architect_ai.application.models.clarification_review_models import SourceReviewVerdict
 from solution_architect_ai.application.models.conflict_assessment_models import ConflictAssessment
 from solution_architect_ai.application.models.extraction_models import (
     ExtractionView,
@@ -99,6 +100,17 @@ async def test_mandatory_assumption_allows_factual_answer_preserving_old_revisio
         factual: DecisionResult = await store.answer(run_id, waiting.questions[0].id, command)
     async with decision_stores.open() as store:
         assert await store.answer(run_id, waiting.questions[0].id, command) == factual
+        with pytest.raises(Conflict, match="blocking_questions_open"):
+            await store.complete_cycle(run_id, (await store.get(run_id)).cycle)
+        await store.review_mandatory_answer(
+            run_id,
+            factual,
+            SourceReviewVerdict(
+                resolved=True,
+                reason="Спорное требование исправлено",
+                answer_decision_ids=[factual.decision_id],
+            ),
+        )
         await store.complete_cycle(run_id, (await store.get(run_id)).cycle)
         after: ClarificationView = await store.get(run_id)
         assert after.questions[0].status == "answered"

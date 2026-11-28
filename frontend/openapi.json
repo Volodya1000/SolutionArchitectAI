@@ -349,6 +349,11 @@
             ],
             "title": "Mandatory Conflict"
           },
+          "mandatory_conflict_resolved": {
+            "default": false,
+            "title": "Mandatory Conflict Resolved",
+            "type": "boolean"
+          },
           "previous_basis": {
             "anyOf": [
               {
@@ -437,6 +442,7 @@
           "previous_basis",
           "previous_sources",
           "mandatory_conflict",
+          "mandatory_conflict_resolved",
           "source_fingerprints",
           "requirement_fingerprints",
           "requirement_basis_fingerprints"

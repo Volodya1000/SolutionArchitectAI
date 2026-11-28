@@ -203,6 +203,10 @@ export type ClarificationQuestion = {
    */
   mandatory_conflict: string | null;
   /**
+   * Mandatory Conflict Resolved
+   */
+  mandatory_conflict_resolved: boolean;
+  /**
    * Previous Basis
    */
   previous_basis: string | null;

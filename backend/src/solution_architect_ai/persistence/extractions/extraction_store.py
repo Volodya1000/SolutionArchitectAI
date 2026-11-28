@@ -509,15 +509,12 @@ class SqlAlchemyExtractionStore:
 
     async def reserve(self, run_id: UUID, usage: BudgetUsage, expected_requests: int) -> None:
         row: ExtractionRow = await self._get_extraction_row(run_id, lock=True)
-        if (
-            read_stored_value(
-                TypeAdapter(RunStatus),
-                row.status,
-                strict=False,
-                failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-            )
-            != RunStatus.RUNNING
-        ):
+        if read_stored_value(
+            TypeAdapter(RunStatus),
+            row.status,
+            strict=False,
+            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
+        ) not in {RunStatus.RUNNING, RunStatus.WAITING_INPUT}:
             raise Conflict("extraction_not_running")
         if (
             expected_requests != row.requests

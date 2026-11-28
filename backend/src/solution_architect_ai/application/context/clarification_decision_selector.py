@@ -29,5 +29,13 @@ def applicable_review_decisions(
         decision
         for decision in context.decisions
         if decision.resolution != "rejected"
-        and revisions.get(decision.question_id) == decision.question_revision
+        and (
+            revisions.get(decision.question_id) == decision.question_revision
+            or (
+                question.status == "answered"
+                and decision.kind == "answer"
+                and decision.question_id == question.id
+                and decision.question_revision == question.revision
+            )
+        )
     ]

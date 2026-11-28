@@ -46,6 +46,7 @@ class ClarificationEvidenceAgent:
                 text=question.text,
                 basis=question.basis,
                 dependent_decision=question.dependent_decision,
+                mandatory_conflict=question.mandatory_conflict,
             ),
             fragments=[
                 ContextSource(fragment_id=aliases[str(fragment.fragment_id)], text=fragment.text)

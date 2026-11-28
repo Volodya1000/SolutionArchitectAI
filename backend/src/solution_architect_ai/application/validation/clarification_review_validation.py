@@ -22,9 +22,29 @@ def validate_source_review(
     }
     if not set(verdict.answer_decision_ids) <= available:
         raise EvidenceValidationFailure("answer_decision_ids", "unavailable or rejected answer")
+    validate_mandatory_correction(verdict, context, question)
     if any(
         verify_evidence(resolve_evidence(item, context), context.part).status
         != EvidenceStatus.VERIFIED
         for item in verdict.evidence
     ):
         raise EvidenceValidationFailure("evidence", "quote not present in selected source window")
+    verdict.answer_decision_ids = list(dict.fromkeys(verdict.answer_decision_ids))
+
+
+def validate_mandatory_correction(
+    verdict: SourceReviewVerdict, context: ClarificationContext, question: ClarificationQuestion
+) -> None:
+    if question.mandatory_conflict is None or not verdict.resolved:
+        return
+    corrections: set[UUID] = {
+        decision.decision_id
+        for decision in applicable_review_decisions(context, question)
+        if decision.question_id == question.id
+        and decision.question_revision == question.revision
+        and decision.kind == "answer"
+    }
+    if not verdict.answer_decision_ids or not set(verdict.answer_decision_ids) <= corrections:
+        raise EvidenceValidationFailure(
+            "answer_decision_ids", "current factual correction required"
+        )
