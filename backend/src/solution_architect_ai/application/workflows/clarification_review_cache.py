@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel
 
 from solution_architect_ai.application.agents.extraction_sources import reverify_source
-from solution_architect_ai.application.context.context_models import ContextPart
+from solution_architect_ai.application.context.context_models import ContextFragment, ContextPart
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.models.clarification_context_models import (
     ClarificationContext,
@@ -28,11 +28,48 @@ def validate_cached_questions(
 ) -> None:
     identifiers: set[UUID] = {item.id for item in context.requirements}
     source_context: ContextPart = replace(
-        context.part, fragments=context.all_fragments or context.part.fragments
+        context.part,
+        fragments=restore_contiguous_fragments(context.all_fragments or context.part.fragments),
     )
     question: ClarificationQuestion
     for question in questions:
         validate_cached_question(question, identifiers, source_context, context.history)
+
+
+def restore_contiguous_fragments(
+    fragments: tuple[ContextFragment, ...],
+) -> tuple[ContextFragment, ...]:
+    # Keep every identity field in the grouping key. Equal text in a different
+    # fragment/version/locator must never supply missing source content.
+    groups: dict[ContextFragment, set[tuple[int, str]]] = {}
+    fragment: ContextFragment
+    for fragment in fragments:
+        identity: ContextFragment = replace(fragment, text="", offset=0)
+        groups.setdefault(identity, set()).add((fragment.offset, fragment.text))
+    return tuple(
+        fragment
+        for identity, chunks in groups.items()
+        for fragment in join_contiguous_chunks(identity, chunks)
+    )
+
+
+def join_contiguous_chunks(
+    identity: ContextFragment, chunks: set[tuple[int, str]]
+) -> list[ContextFragment]:
+    restored: list[ContextFragment] = []
+    current: ContextFragment | None = None
+    offset: int
+    text: str
+    for offset, text in sorted(chunks):
+        if current is not None and offset == current.offset + len(current.text):
+            current = replace(current, text=current.text + text)
+        else:
+            if current is not None:
+                restored.append(current)
+            current = replace(identity, text=text, offset=offset)
+    if current is not None:
+        restored.append(current)
+    return restored
 
 
 def validate_cached_question(

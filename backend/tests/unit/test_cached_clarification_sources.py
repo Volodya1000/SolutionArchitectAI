@@ -8,6 +8,7 @@ from backend.test_helpers.document_builders import document
 from solution_architect_ai.application.context.clarification_context_builder import (
     ClarificationContextBuilder,
 )
+from solution_architect_ai.application.context.context_models import ContextFragment
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.models.clarification_context_models import (
     ClarificationContext,
@@ -80,3 +81,31 @@ def test_cached_source_rejects_changed_identity_quote_or_locator(
     )
     with pytest.raises(StoredExtractionCorrupt):
         validate_cached_questions([question], context)
+
+
+@pytest.mark.parametrize("damage", ["none", "gap", "quote", "fragment_id"])
+def test_cached_quote_crosses_only_contiguous_parts_of_the_same_fragment(
+    cached_question: tuple[ClarificationContext, ClarificationQuestion], damage: str
+) -> None:
+    context: ClarificationContext
+    question: ClarificationQuestion
+    context, question = cached_question
+    original: ContextFragment = context.part.fragments[0]
+    # The full quote exists in a different fragment too; it cannot repair a gap
+    # or missing content in the source identified by the question.
+    tail: ContextFragment = replace(original, text=original.text[7:], offset=7)
+    if damage == "gap":
+        tail = replace(tail, offset=8)
+    elif damage == "quote":
+        tail = replace(tail, text="Повреждённая цитата")
+    elif damage == "fragment_id":
+        tail = replace(tail, fragment_id=uuid4())
+    context = replace(
+        context,
+        all_fragments=(tail, context.part.fragments[1], replace(original, text=original.text[:7])),
+    )
+    if damage == "none":
+        validate_cached_questions([question], context)
+    else:
+        with pytest.raises(StoredExtractionCorrupt):
+            validate_cached_questions([question], context)

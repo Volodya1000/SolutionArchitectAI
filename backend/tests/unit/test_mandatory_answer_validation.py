@@ -40,9 +40,10 @@ def test_recorded_answer_does_not_itself_resolve_a_mandatory_conflict() -> None:
     assert question.blocks_completion
 
 
-def test_current_factual_correction_is_reviewable_after_reopening_without_history_fingerprints() -> (
-    None
-):
+@pytest.mark.parametrize("repetitions", [1, 2])
+def test_current_factual_correction_is_reviewable_after_reopening_without_history_fingerprints(
+    repetitions: int,
+) -> None:
     source: ParsedDocument = document(uuid4())
     requirement: RequirementView = referenced_requirement(source, source.fragments[0])
     question: ClarificationQuestion = ClarificationQuestion(
@@ -86,9 +87,10 @@ def test_current_factual_correction_is_reviewable_after_reopening_without_histor
     verdict: SourceReviewVerdict = SourceReviewVerdict(
         resolved=True,
         reason="Требование исправлено",
-        answer_decision_ids=[current.decision_id],
+        answer_decision_ids=[current.decision_id] * repetitions,
     )
     validate_source_review(verdict, context, question)
+    assert verdict.answer_decision_ids == [current.decision_id]
     with pytest.raises(ValueError, match=r"unavailable|rejected"):
         validate_source_review(
             verdict.model_copy(update={"answer_decision_ids": [previous.decision_id]}),

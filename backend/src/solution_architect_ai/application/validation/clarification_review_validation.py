@@ -29,6 +29,7 @@ def validate_source_review(
         for item in verdict.evidence
     ):
         raise EvidenceValidationFailure("evidence", "quote not present in selected source window")
+    verdict.answer_decision_ids = list(dict.fromkeys(verdict.answer_decision_ids))
 
 
 def validate_mandatory_correction(

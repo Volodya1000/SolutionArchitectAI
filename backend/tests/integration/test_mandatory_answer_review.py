@@ -1,4 +1,5 @@
 from typing import Final
+from uuid import uuid4
 
 import httpx
 import pytest
@@ -15,7 +16,10 @@ from solution_architect_ai.application.models.clarification_models import (
     DecisionResult,
 )
 from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import ExtractionView
+from solution_architect_ai.application.models.extraction_models import (
+    ExtractionStart,
+    ExtractionView,
+)
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.runs import RunStatus
@@ -25,6 +29,59 @@ from solution_architect_ai.persistence.clarifications.clarification_store import
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 FACTUAL_ANSWER: Final[str] = "Записи хранятся не менее 30 дней; удаление через 7 дней отменено"
+
+
+@pytest.mark.parametrize("correct", [True, False])
+async def test_cancelled_answer_origin_does_not_fail_shared_analysis(
+    resources: ExtractionResources,
+    correct: bool,
+) -> None:
+    version: DocumentVersionView = await upload(
+        resources,
+        "# Обязательное правило [clarification:mandatory-conflict]\n\n"
+        "Обязательное правило: хранить записи не менее 30 дней.\n\n"
+        "Требование: удалять записи через 7 дней.",
+    )
+    first: ExtractionView = await start_fresh(resources, version.version_id)
+    worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
+    service: ClarificationService = await resources.container.get(ClarificationService)
+    await worker.execute(first.id)
+    initial: ClarificationView = await service.get(first.id)
+    second: ExtractionView = await resources.service.start(
+        ExtractionStart(
+            operation_id=uuid4(),
+            version_ids=[version.version_id],
+            answer_history_mode="reuse",
+            answer_history_id=initial.history_id,
+        )
+    )
+    resources.runs.append(second.id)
+    await worker.execute(second.id)
+    shared: ClarificationView = await service.get(second.id)
+    assert shared.questions[0].id == initial.questions[0].id
+    decision: DecisionResult = await service.answer(
+        second.id,
+        shared.questions[0].id,
+        answer(shared.questions[0]).model_copy(
+            update={"text": FACTUAL_ANSWER if correct else "Удаляем через 7 дней"}
+        ),
+    )
+    await resources.service.cancel(second.id)
+    await worker.execute(second.id)
+    cancelled: ExtractionView = await resources.view(second.id)
+    cancelled_questions: ClarificationView = await service.get(second.id)
+    assert cancelled.status == RunStatus.CANCELLED
+    await worker.execute(first.id)
+    after: ClarificationView = await service.get(first.id)
+    assert (await resources.view(first.id)).status == (
+        RunStatus.COMPLETED if correct else RunStatus.WAITING_INPUT
+    )
+    assert after.decisions == [decision]
+    assert after.questions[0].status == ("answered" if correct else "open")
+    assert after.questions[0].blocks_completion is not correct
+    assert await resources.view(second.id) == cancelled
+    assert (await service.get(second.id)).decisions == cancelled_questions.decisions
+    assert (await service.get(second.id)).questions[0].revision == 1
 
 
 async def test_http_answers_require_independent_mandatory_review_and_keep_decision_history(

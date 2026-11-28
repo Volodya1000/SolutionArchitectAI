@@ -414,8 +414,10 @@ async def test_cached_foreign_requirement_is_rejected_and_foreign_actor_cannot_r
             await store.get_review_step(review_replay.run_id, rows[0].step_key)
 
 
+@pytest.mark.parametrize("split_offset", [0, 7])
 async def test_duplicate_source_lines_validate_exact_fragment_on_first_pass_and_cache(
     review_replay: ReviewReplayCase,
+    split_offset: int,
 ) -> None:
     context: ClarificationContext = (
         await ClarificationContextPlanner(
@@ -429,6 +431,20 @@ async def test_duplicate_source_lines_validate_exact_fragment_on_first_pass_and_
         locator=SourceLocator(LocatorKind.LINES, 99, 99),
     )
     context = replace(context, all_fragments=(*context.all_fragments, duplicate))
+    if split_offset:
+        original: ContextFragment = context.part.fragments[0]
+        context = replace(
+            context,
+            all_fragments=(
+                *(
+                    item
+                    for item in context.all_fragments
+                    if item.fragment_id != original.fragment_id
+                ),
+                replace(original, text=original.text[split_offset:], offset=split_offset),
+                replace(original, text=original.text[:split_offset]),
+            ),
+        )
     review: ClarificationReview = ClarificationReview(
         review_replay.workflow.clarification_agent,
         ClarificationReviewCache(review_replay.run_id, review_replay.stores),
