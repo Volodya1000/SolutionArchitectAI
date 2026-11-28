@@ -15,6 +15,11 @@ export type ApiError = {
 };
 
 /**
+ * AccessMode
+ */
+export type AccessMode = 'not_applicable' | 'read' | 'write' | 'read_write';
+
+/**
  * AnswerClarification
  */
 export type AnswerClarification = {
@@ -85,6 +90,128 @@ export type ApiValidationIssue = {
 };
 
 /**
+ * Approval
+ */
+export type Approval = {
+  /**
+   * Note
+   */
+  note?: string;
+  status?: ApprovalStatus;
+};
+
+/**
+ * ApprovalStatus
+ */
+export type ApprovalStatus = 'not_requested' | 'requested' | 'approved' | 'rejected';
+
+/**
+ * ArchitectureModel
+ */
+export type ArchitectureModel = {
+  /**
+   * Decisions
+   */
+  decisions: Array<Decision>;
+  /**
+   * Folders
+   */
+  folders: Array<ViewFolderOutput>;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Objects
+   */
+  objects: Array<ArchitectureObjectOutput>;
+  /**
+   * Relationships
+   */
+  relationships: Array<RelationshipOutput>;
+  /**
+   * Selected Object Ids
+   */
+  selected_object_ids: Array<string>;
+  /**
+   * Sources
+   */
+  sources: Array<Source>;
+  /**
+   * Tree Order
+   */
+  tree_order: Array<string>;
+  /**
+   * Views
+   */
+  views: Array<ViewOutput>;
+  /**
+   * Workspace Id
+   */
+  workspace_id: string;
+};
+
+/**
+ * ArchitectureObject
+ */
+export type ArchitectureObjectInput = {
+  approval?: Approval;
+  /**
+   * Attributes
+   */
+  attributes?: Array<Attribute>;
+  /**
+   * Id
+   */
+  id: string;
+  kind: ObjectKind;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Owner Id
+   */
+  owner_id?: string | null;
+  provenance: Provenance;
+  quality?: Quality;
+  /**
+   * Storage Id
+   */
+  storage_id?: string | null;
+};
+
+/**
+ * ArchitectureObject
+ */
+export type ArchitectureObjectOutput = {
+  approval: Approval;
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Id
+   */
+  id: string;
+  kind: ObjectKind;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Owner Id
+   */
+  owner_id: string | null;
+  provenance: Provenance;
+  quality: Quality;
+  /**
+   * Storage Id
+   */
+  storage_id: string | null;
+};
+
+/**
  * AssumptionDetails
  */
 export type AssumptionDetails = {
@@ -102,6 +229,20 @@ export type AttachDocument = {
    * Version Id
    */
   version_id: string;
+};
+
+/**
+ * Attribute
+ */
+export type Attribute = {
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Value
+   */
+  value: string | number | boolean | Array<string> | null;
 };
 
 /**
@@ -434,6 +575,26 @@ export type CreateDiscussion = {
 };
 
 /**
+ * Decision
+ */
+export type Decision = {
+  /**
+   * Alternative
+   */
+  alternative: string;
+  approval: Approval;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Proposal
+   */
+  proposal: string;
+  provenance: Provenance;
+};
+
+/**
  * DecisionResult
  */
 export type DecisionResult = {
@@ -664,6 +825,103 @@ export type DocumentView = {
   task_id: string;
 };
 
+export type DraftCommand =
+  | ({
+      kind: 'rename_object';
+    } & RenameObjectCommand)
+  | ({
+      kind: 'move_view_node';
+    } & MoveNodeCommand)
+  | ({
+      kind: 'put_object';
+    } & PutObjectCommand)
+  | ({
+      kind: 'put_relationship';
+    } & PutRelationshipCommand)
+  | ({
+      kind: 'set_relationship_target';
+    } & SetRelationshipTargetCommand)
+  | ({
+      kind: 'put_view';
+    } & PutViewCommand)
+  | ({
+      kind: 'put_folder';
+    } & PutFolderCommand)
+  | ({
+      kind: 'remove_object';
+    } & RemoveObjectCommand)
+  | ({
+      kind: 'remove_view';
+    } & RemoveViewCommand);
+
+/**
+ * DraftFailure
+ */
+export type DraftFailure = {
+  /**
+   * Code
+   */
+  code: string;
+  /**
+   * Message
+   */
+  message: string;
+};
+
+/**
+ * DraftView
+ */
+export type DraftView = {
+  /**
+   * Author Id
+   */
+  author_id: string;
+  /**
+   * Author Name
+   */
+  author_name: string;
+  /**
+   * Canonical Json
+   */
+  canonical_json: string | null;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Last Valid Version
+   */
+  last_valid_version: number | null;
+  model: ArchitectureModel | null;
+  /**
+   * Raw Json
+   */
+  raw_json: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  validation: ValidationView;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * EditDraft
+ */
+export type EditDraft = {
+  /**
+   * Commands
+   */
+  commands: Array<DraftCommand>;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+};
+
 /**
  * EvidenceStatus
  */
@@ -890,6 +1148,20 @@ export type HealthStatus = {
   status: 'alive' | 'ready';
 };
 
+/**
+ * ImportDraft
+ */
+export type ImportDraft = {
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Model Json
+   */
+  model_json: string;
+};
+
 export type JsonValue = unknown;
 
 /**
@@ -1011,6 +1283,37 @@ export type ModelStatus = {
 };
 
 /**
+ * MoveNodeCommand
+ */
+export type MoveNodeCommand = {
+  /**
+   * Kind
+   */
+  kind: 'move_view_node';
+  /**
+   * Node Id
+   */
+  node_id: string;
+  /**
+   * View Id
+   */
+  view_id: string;
+  /**
+   * X
+   */
+  x: number;
+  /**
+   * Y
+   */
+  y: number;
+};
+
+/**
+ * ObjectKind
+ */
+export type ObjectKind = 'system' | 'component' | 'platform' | 'actor' | 'data' | 'interface';
+
+/**
  * ParsedDocument
  */
 export type ParsedDocument = {
@@ -1059,7 +1362,278 @@ export type PreferencesOutput = {
   theme: Theme;
 };
 
+/**
+ * ProjectedNode
+ */
+export type ProjectedNode = {
+  /**
+   * Has Label Override
+   */
+  has_label_override: boolean;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Object Id
+   */
+  object_id: string;
+  /**
+   * X
+   */
+  x: number;
+  /**
+   * Y
+   */
+  y: number;
+};
+
+/**
+ * Provenance
+ */
+export type Provenance = {
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Basis
+   */
+  basis?: Array<string>;
+  /**
+   * Fragment
+   */
+  fragment?: string | null;
+  /**
+   * Kind
+   */
+  kind: string;
+  /**
+   * Source Ids
+   */
+  source_ids?: Array<string>;
+};
+
+/**
+ * PutFolderCommand
+ */
+export type PutFolderCommand = {
+  folder: ViewFolderInput;
+  /**
+   * Kind
+   */
+  kind: 'put_folder';
+};
+
+/**
+ * PutObjectCommand
+ */
+export type PutObjectCommand = {
+  architecture_object: ArchitectureObjectInput;
+  /**
+   * Kind
+   */
+  kind: 'put_object';
+};
+
+/**
+ * PutRelationshipCommand
+ */
+export type PutRelationshipCommand = {
+  /**
+   * Kind
+   */
+  kind: 'put_relationship';
+  relationship: RelationshipInput;
+};
+
+/**
+ * PutViewCommand
+ */
+export type PutViewCommand = {
+  /**
+   * Kind
+   */
+  kind: 'put_view';
+  view: ViewInput;
+};
+
+/**
+ * Quality
+ */
+export type Quality = {
+  /**
+   * Basis
+   */
+  basis?: string;
+  status?: QualityStatus;
+};
+
+/**
+ * QualityStatus
+ */
+export type QualityStatus = 'confirmed' | 'needs_review' | 'violation' | 'insufficient_data';
+
 export type QuestionStatus = 'open' | 'answered' | 'assumed';
+
+/**
+ * Relationship
+ */
+export type RelationshipInput = {
+  approval?: Approval;
+  /**
+   * Attributes
+   */
+  attributes?: Array<Attribute>;
+  /**
+   * Id
+   */
+  id: string;
+  kind: RelationshipKind;
+  /**
+   * Name
+   */
+  name: string;
+  provenance: Provenance;
+  quality?: Quality;
+  semantics?: RelationshipSemanticsInput;
+  /**
+   * Source Id
+   */
+  source_id: string;
+  /**
+   * Target Id
+   */
+  target_id: string;
+};
+
+/**
+ * Relationship
+ */
+export type RelationshipOutput = {
+  approval: Approval;
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Id
+   */
+  id: string;
+  kind: RelationshipKind;
+  /**
+   * Name
+   */
+  name: string;
+  provenance: Provenance;
+  quality: Quality;
+  semantics: RelationshipSemanticsOutput;
+  /**
+   * Source Id
+   */
+  source_id: string;
+  /**
+   * Target Id
+   */
+  target_id: string;
+};
+
+/**
+ * RelationshipKind
+ */
+export type RelationshipKind = 'data_flow' | 'interaction' | 'association';
+
+/**
+ * RelationshipSemantics
+ */
+export type RelationshipSemanticsInput = {
+  access_mode?: AccessMode;
+  /**
+   * Data Ids
+   */
+  data_ids?: Array<string>;
+  /**
+   * Interaction Id
+   */
+  interaction_id?: string | null;
+  /**
+   * Interface Id
+   */
+  interface_id?: string | null;
+};
+
+/**
+ * RelationshipSemantics
+ */
+export type RelationshipSemanticsOutput = {
+  access_mode: AccessMode;
+  /**
+   * Data Ids
+   */
+  data_ids: Array<string>;
+  /**
+   * Interaction Id
+   */
+  interaction_id: string | null;
+  /**
+   * Interface Id
+   */
+  interface_id: string | null;
+};
+
+/**
+ * RemoveObjectCommand
+ */
+export type RemoveObjectCommand = {
+  /**
+   * Kind
+   */
+  kind: 'remove_object';
+  /**
+   * Object Id
+   */
+  object_id: string;
+};
+
+/**
+ * RemoveViewCommand
+ */
+export type RemoveViewCommand = {
+  /**
+   * Kind
+   */
+  kind: 'remove_view';
+  /**
+   * View Id
+   */
+  view_id: string;
+};
+
+/**
+ * RenameObjectCommand
+ */
+export type RenameObjectCommand = {
+  /**
+   * Kind
+   */
+  kind: 'rename_object';
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Object Id
+   */
+  object_id: string;
+};
 
 /**
  * RequirementCategory
@@ -1283,6 +1857,54 @@ export type RunView = {
 };
 
 /**
+ * SetRelationshipTargetCommand
+ */
+export type SetRelationshipTargetCommand = {
+  /**
+   * Kind
+   */
+  kind: 'set_relationship_target';
+  /**
+   * Relationship Id
+   */
+  relationship_id: string;
+  /**
+   * Target Id
+   */
+  target_id: string;
+};
+
+/**
+ * Source
+ */
+export type Source = {
+  /**
+   * Document Id
+   */
+  document_id: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Path
+   */
+  path: string;
+  /**
+   * Section
+   */
+  section: string;
+  /**
+   * Sha256
+   */
+  sha256: string;
+  /**
+   * Version Id
+   */
+  version_id: string;
+};
+
+/**
  * SourceLocator
  */
 export type SourceLocator = {
@@ -1495,6 +2117,401 @@ export type UploadOperationView = {
  * UploadStage
  */
 export type UploadStage = 'prepared' | 'completed';
+
+/**
+ * ValidationIssue
+ */
+export type ValidationIssue = {
+  /**
+   * Code
+   */
+  code: string;
+  /**
+   * Entity Id
+   */
+  entity_id: string | null;
+  /**
+   * Field
+   */
+  field: string;
+  /**
+   * Message
+   */
+  message: string;
+};
+
+/**
+ * ValidationView
+ */
+export type ValidationView = {
+  /**
+   * Architecture Rules
+   */
+  architecture_rules: 'not_checked';
+  /**
+   * Issues
+   */
+  issues: Array<ValidationIssue>;
+  /**
+   * Scope
+   */
+  scope: 'structure';
+  /**
+   * Valid
+   */
+  valid: boolean;
+};
+
+/**
+ * View
+ */
+export type ViewInput = {
+  /**
+   * Edges
+   */
+  edges?: Array<ViewEdgeInput>;
+  /**
+   * Folder Id
+   */
+  folder_id: string;
+  /**
+   * Groups
+   */
+  groups?: Array<ViewGroupInput>;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Nodes
+   */
+  nodes?: Array<ViewNodeInput>;
+  /**
+   * References
+   */
+  references?: Array<ViewReferenceInput>;
+  /**
+   * Scale
+   */
+  scale?: number;
+  /**
+   * Viewpoint
+   */
+  viewpoint: string;
+};
+
+/**
+ * View
+ */
+export type ViewOutput = {
+  /**
+   * Edges
+   */
+  edges: Array<ViewEdgeOutput>;
+  /**
+   * Folder Id
+   */
+  folder_id: string;
+  /**
+   * Groups
+   */
+  groups: Array<ViewGroupOutput>;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Nodes
+   */
+  nodes: Array<ViewNodeOutput>;
+  /**
+   * References
+   */
+  references: Array<ViewReferenceOutput>;
+  /**
+   * Scale
+   */
+  scale: number;
+  /**
+   * Viewpoint
+   */
+  viewpoint: string;
+};
+
+/**
+ * ViewEdge
+ */
+export type ViewEdgeInput = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Label Override
+   */
+  label_override?: string | null;
+  /**
+   * Points
+   */
+  points?: Array<[number, number]>;
+  /**
+   * Relationship Id
+   */
+  relationship_id: string;
+  /**
+   * Source Node Id
+   */
+  source_node_id: string;
+  /**
+   * Style
+   */
+  style?: Array<Attribute>;
+  /**
+   * Target Node Id
+   */
+  target_node_id: string;
+};
+
+/**
+ * ViewEdge
+ */
+export type ViewEdgeOutput = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Label Override
+   */
+  label_override: string | null;
+  /**
+   * Points
+   */
+  points: Array<[number, number]>;
+  /**
+   * Relationship Id
+   */
+  relationship_id: string;
+  /**
+   * Source Node Id
+   */
+  source_node_id: string;
+  /**
+   * Style
+   */
+  style: Array<Attribute>;
+  /**
+   * Target Node Id
+   */
+  target_node_id: string;
+};
+
+/**
+ * ViewFolder
+ */
+export type ViewFolderInput = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Parent Id
+   */
+  parent_id?: string | null;
+};
+
+/**
+ * ViewFolder
+ */
+export type ViewFolderOutput = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Parent Id
+   */
+  parent_id: string | null;
+};
+
+/**
+ * ViewGroup
+ */
+export type ViewGroupInput = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Node Ids
+   */
+  node_ids: Array<string>;
+  /**
+   * Object Id
+   */
+  object_id?: string | null;
+};
+
+/**
+ * ViewGroup
+ */
+export type ViewGroupOutput = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Node Ids
+   */
+  node_ids: Array<string>;
+  /**
+   * Object Id
+   */
+  object_id: string | null;
+};
+
+/**
+ * ViewNode
+ */
+export type ViewNodeInput = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Label Override
+   */
+  label_override?: string | null;
+  /**
+   * Object Id
+   */
+  object_id: string;
+  /**
+   * Style
+   */
+  style?: Array<Attribute>;
+  /**
+   * X
+   */
+  x?: number;
+  /**
+   * Y
+   */
+  y?: number;
+};
+
+/**
+ * ViewNode
+ */
+export type ViewNodeOutput = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Label Override
+   */
+  label_override: string | null;
+  /**
+   * Object Id
+   */
+  object_id: string;
+  /**
+   * Style
+   */
+  style: Array<Attribute>;
+  /**
+   * X
+   */
+  x: number;
+  /**
+   * Y
+   */
+  y: number;
+};
+
+/**
+ * ViewProjection
+ */
+export type ViewProjection = {
+  /**
+   * Nodes
+   */
+  nodes: Array<ProjectedNode>;
+  /**
+   * Version
+   */
+  version: number;
+  view: ViewOutput;
+};
+
+/**
+ * ViewReference
+ */
+export type ViewReferenceInput = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Target View Id
+   */
+  target_view_id: string;
+  /**
+   * X
+   */
+  x?: number;
+  /**
+   * Y
+   */
+  y?: number;
+};
+
+/**
+ * ViewReference
+ */
+export type ViewReferenceOutput = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Target View Id
+   */
+  target_view_id: string;
+  /**
+   * X
+   */
+  x: number;
+  /**
+   * Y
+   */
+  y: number;
+};
 
 export type ResolveApiAssumptionsAssumptionIdResolvePostData = {
   body: ResolveAssumption;
@@ -4123,3 +5140,412 @@ export type StreamApiRunsRunIdEventsGetResponses = {
 
 export type StreamApiRunsRunIdEventsGetResponse =
   StreamApiRunsRunIdEventsGetResponses[keyof StreamApiRunsRunIdEventsGetResponses];
+
+export type GetDraftApiTasksTaskIdArchitectureDraftGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-draft';
+};
+
+export type GetDraftApiTasksTaskIdArchitectureDraftGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: DraftFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Draft Api Tasks  Task Id  Architecture Draft Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type GetDraftApiTasksTaskIdArchitectureDraftGetError =
+  GetDraftApiTasksTaskIdArchitectureDraftGetErrors[keyof GetDraftApiTasksTaskIdArchitectureDraftGetErrors];
+
+export type GetDraftApiTasksTaskIdArchitectureDraftGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DraftView;
+};
+
+export type GetDraftApiTasksTaskIdArchitectureDraftGetResponse =
+  GetDraftApiTasksTaskIdArchitectureDraftGetResponses[keyof GetDraftApiTasksTaskIdArchitectureDraftGetResponses];
+
+export type ImportDraftApiTasksTaskIdArchitectureDraftPutData = {
+  body: ImportDraft;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-draft';
+};
+
+export type ImportDraftApiTasksTaskIdArchitectureDraftPutErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: DraftFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Import Draft Api Tasks  Task Id  Architecture Draft Put
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ImportDraftApiTasksTaskIdArchitectureDraftPutError =
+  ImportDraftApiTasksTaskIdArchitectureDraftPutErrors[keyof ImportDraftApiTasksTaskIdArchitectureDraftPutErrors];
+
+export type ImportDraftApiTasksTaskIdArchitectureDraftPutResponses = {
+  /**
+   * Successful Response
+   */
+  200: DraftView;
+};
+
+export type ImportDraftApiTasksTaskIdArchitectureDraftPutResponse =
+  ImportDraftApiTasksTaskIdArchitectureDraftPutResponses[keyof ImportDraftApiTasksTaskIdArchitectureDraftPutResponses];
+
+export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostData = {
+  body: EditDraft;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-draft/commands';
+};
+
+export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: DraftFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Edit Draft Api Tasks  Task Id  Architecture Draft Commands Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostError =
+  EditDraftApiTasksTaskIdArchitectureDraftCommandsPostErrors[keyof EditDraftApiTasksTaskIdArchitectureDraftCommandsPostErrors];
+
+export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DraftView;
+};
+
+export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostResponse =
+  EditDraftApiTasksTaskIdArchitectureDraftCommandsPostResponses[keyof EditDraftApiTasksTaskIdArchitectureDraftCommandsPostResponses];
+
+export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-draft/last-valid';
+};
+
+export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: DraftFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Last Valid Api Tasks  Task Id  Architecture Draft Last Valid Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetError =
+  GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetErrors[keyof GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetErrors];
+
+export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DraftView;
+};
+
+export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetResponse =
+  GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetResponses[keyof GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetResponses];
+
+export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Version
+     */
+    version: number;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-draft/revisions/{version}';
+};
+
+export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: DraftFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Revision Api Tasks  Task Id  Architecture Draft Revisions  Version  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetError =
+  GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetErrors[keyof GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetErrors];
+
+export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DraftView;
+};
+
+export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetResponse =
+  GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetResponses[keyof GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetResponses];
+
+export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * View Id
+     */
+    view_id: string;
+  };
+  query?: {
+    /**
+     * Version
+     */
+    version?: number | null;
+  };
+  url: '/api/tasks/{task_id}/architecture-draft/views/{view_id}';
+};
+
+export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: DraftFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get View Api Tasks  Task Id  Architecture Draft Views  View Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetError =
+  GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetErrors[keyof GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetErrors];
+
+export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ViewProjection;
+};
+
+export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetResponse =
+  GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetResponses[keyof GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetResponses];

@@ -10,6 +10,11 @@ export const zApiError = z.object({
 });
 
 /**
+ * AccessMode
+ */
+export const zAccessMode = z.enum(['not_applicable', 'read', 'write', 'read_write']);
+
+/**
  * ApiFailure
  */
 export const zApiFailure = z.object({
@@ -17,10 +22,31 @@ export const zApiFailure = z.object({
 });
 
 /**
+ * ApprovalStatus
+ */
+export const zApprovalStatus = z.enum(['not_requested', 'requested', 'approved', 'rejected']);
+
+/**
+ * Approval
+ */
+export const zApproval = z.object({
+  note: z.string().optional().default('Human approval has not been requested'),
+  status: zApprovalStatus.optional().default('not_requested'),
+});
+
+/**
  * AttachDocument
  */
 export const zAttachDocument = z.object({
   version_id: z.uuid(),
+});
+
+/**
+ * Attribute
+ */
+export const zAttribute = z.object({
+  name: z.string(),
+  value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]).nullable(),
 });
 
 /**
@@ -116,6 +142,14 @@ export const zDocumentView = z.object({
 });
 
 /**
+ * DraftFailure
+ */
+export const zDraftFailure = z.object({
+  code: z.string(),
+  message: z.string(),
+});
+
+/**
  * EvidenceStatus
  */
 export const zEvidenceStatus = z.enum(['verified', 'unverified']);
@@ -158,6 +192,14 @@ export const zExtractionStart = z.object({
  */
 export const zHealthStatus = z.object({
   status: z.enum(['alive', 'ready']),
+});
+
+/**
+ * ImportDraft
+ */
+export const zImportDraft = z.object({
+  expected_version: z.int().gte(0),
+  model_json: z.string().max(2000000),
 });
 
 export const zJsonValue = z.unknown();
@@ -237,7 +279,228 @@ export const zModelStatus = z.object({
   model: z.string(),
 });
 
+/**
+ * MoveNodeCommand
+ */
+export const zMoveNodeCommand = z.object({
+  kind: z.literal('move_view_node'),
+  node_id: z.uuid(),
+  view_id: z.uuid(),
+  x: z.number(),
+  y: z.number(),
+});
+
+/**
+ * ObjectKind
+ */
+export const zObjectKind = z.enum([
+  'system',
+  'component',
+  'platform',
+  'actor',
+  'data',
+  'interface',
+]);
+
+/**
+ * ProjectedNode
+ */
+export const zProjectedNode = z.object({
+  has_label_override: z.boolean(),
+  id: z.uuid(),
+  label: z.string(),
+  name: z.string(),
+  object_id: z.uuid(),
+  x: z.number(),
+  y: z.number(),
+});
+
+/**
+ * Provenance
+ */
+export const zProvenance = z.object({
+  author: z.string(),
+  basis: z.array(z.string()).optional().default([]),
+  fragment: z.string().nullish(),
+  kind: z.string(),
+  source_ids: z.array(z.uuid()).optional().default([]),
+});
+
+/**
+ * Decision
+ */
+export const zDecision = z.object({
+  alternative: z.string(),
+  approval: zApproval.default({
+    note: 'Human approval has not been requested',
+    status: 'not_requested',
+  }),
+  id: z.uuid(),
+  proposal: z.string(),
+  provenance: zProvenance,
+});
+
+/**
+ * QualityStatus
+ */
+export const zQualityStatus = z.enum([
+  'confirmed',
+  'needs_review',
+  'violation',
+  'insufficient_data',
+]);
+
+/**
+ * Quality
+ */
+export const zQuality = z.object({
+  basis: z.string().optional().default('Architecture checks have not run'),
+  status: zQualityStatus.optional().default('needs_review'),
+});
+
+/**
+ * ArchitectureObject
+ */
+export const zArchitectureObjectInput = z.object({
+  approval: zApproval
+    .optional()
+    .default({ note: 'Human approval has not been requested', status: 'not_requested' }),
+  attributes: z.array(zAttribute).optional().default([]),
+  id: z.uuid(),
+  kind: zObjectKind,
+  name: z.string(),
+  owner_id: z.uuid().nullish(),
+  provenance: zProvenance,
+  quality: zQuality
+    .optional()
+    .default({ basis: 'Architecture checks have not run', status: 'needs_review' }),
+  storage_id: z.uuid().nullish(),
+});
+
+/**
+ * ArchitectureObject
+ */
+export const zArchitectureObjectOutput = z.object({
+  approval: zApproval.default({
+    note: 'Human approval has not been requested',
+    status: 'not_requested',
+  }),
+  attributes: z.array(zAttribute).default([]),
+  id: z.uuid(),
+  kind: zObjectKind,
+  name: z.string(),
+  owner_id: z.uuid().nullable(),
+  provenance: zProvenance,
+  quality: zQuality.default({ basis: 'Architecture checks have not run', status: 'needs_review' }),
+  storage_id: z.uuid().nullable(),
+});
+
+/**
+ * PutObjectCommand
+ */
+export const zPutObjectCommand = z.object({
+  architecture_object: zArchitectureObjectInput,
+  kind: z.literal('put_object'),
+});
+
 export const zQuestionStatus = z.enum(['open', 'answered', 'assumed']);
+
+/**
+ * RelationshipKind
+ */
+export const zRelationshipKind = z.enum(['data_flow', 'interaction', 'association']);
+
+/**
+ * RelationshipSemantics
+ */
+export const zRelationshipSemanticsInput = z.object({
+  access_mode: zAccessMode.optional().default('not_applicable'),
+  data_ids: z.array(z.uuid()).optional().default([]),
+  interaction_id: z.uuid().nullish(),
+  interface_id: z.uuid().nullish(),
+});
+
+/**
+ * Relationship
+ */
+export const zRelationshipInput = z.object({
+  approval: zApproval
+    .optional()
+    .default({ note: 'Human approval has not been requested', status: 'not_requested' }),
+  attributes: z.array(zAttribute).optional().default([]),
+  id: z.uuid(),
+  kind: zRelationshipKind,
+  name: z.string(),
+  provenance: zProvenance,
+  quality: zQuality
+    .optional()
+    .default({ basis: 'Architecture checks have not run', status: 'needs_review' }),
+  semantics: zRelationshipSemanticsInput.optional(),
+  source_id: z.uuid(),
+  target_id: z.uuid(),
+});
+
+/**
+ * PutRelationshipCommand
+ */
+export const zPutRelationshipCommand = z.object({
+  kind: z.literal('put_relationship'),
+  relationship: zRelationshipInput,
+});
+
+/**
+ * RelationshipSemantics
+ */
+export const zRelationshipSemanticsOutput = z.object({
+  access_mode: zAccessMode.default('not_applicable'),
+  data_ids: z.array(z.uuid()).default([]),
+  interaction_id: z.uuid().nullable(),
+  interface_id: z.uuid().nullable(),
+});
+
+/**
+ * Relationship
+ */
+export const zRelationshipOutput = z.object({
+  approval: zApproval.default({
+    note: 'Human approval has not been requested',
+    status: 'not_requested',
+  }),
+  attributes: z.array(zAttribute).default([]),
+  id: z.uuid(),
+  kind: zRelationshipKind,
+  name: z.string(),
+  provenance: zProvenance,
+  quality: zQuality.default({ basis: 'Architecture checks have not run', status: 'needs_review' }),
+  semantics: zRelationshipSemanticsOutput,
+  source_id: z.uuid(),
+  target_id: z.uuid(),
+});
+
+/**
+ * RemoveObjectCommand
+ */
+export const zRemoveObjectCommand = z.object({
+  kind: z.literal('remove_object'),
+  object_id: z.uuid(),
+});
+
+/**
+ * RemoveViewCommand
+ */
+export const zRemoveViewCommand = z.object({
+  kind: z.literal('remove_view'),
+  view_id: z.uuid(),
+});
+
+/**
+ * RenameObjectCommand
+ */
+export const zRenameObjectCommand = z.object({
+  kind: z.literal('rename_object'),
+  name: z.string(),
+  object_id: z.uuid(),
+});
 
 /**
  * RequirementCategory
@@ -378,6 +641,27 @@ export const zRunSnapshotEvent = z.object({
   payload: zRunView,
   run_id: z.uuid(),
   sequence: z.int(),
+});
+
+/**
+ * SetRelationshipTargetCommand
+ */
+export const zSetRelationshipTargetCommand = z.object({
+  kind: z.literal('set_relationship_target'),
+  relationship_id: z.uuid(),
+  target_id: z.uuid(),
+});
+
+/**
+ * Source
+ */
+export const zSource = z.object({
+  document_id: z.string(),
+  id: z.uuid(),
+  path: z.string(),
+  section: z.string(),
+  sha256: z.string(),
+  version_id: z.string(),
 });
 
 /**
@@ -729,6 +1013,244 @@ export const zUploadOperationView = z.object({
   payload_digest: z.string(),
   stage: zUploadStage,
   version: zDocumentVersionView,
+});
+
+/**
+ * ValidationIssue
+ */
+export const zValidationIssue = z.object({
+  code: z.string(),
+  entity_id: z.uuid().nullable(),
+  field: z.string(),
+  message: z.string(),
+});
+
+/**
+ * ValidationView
+ */
+export const zValidationView = z.object({
+  architecture_rules: z.literal('not_checked').default('not_checked'),
+  issues: z.array(zValidationIssue),
+  scope: z.literal('structure').default('structure'),
+  valid: z.boolean(),
+});
+
+/**
+ * ViewEdge
+ */
+export const zViewEdgeInput = z.object({
+  id: z.uuid(),
+  label_override: z.string().nullish(),
+  points: z
+    .array(z.tuple([z.number(), z.number()]))
+    .optional()
+    .default([]),
+  relationship_id: z.uuid(),
+  source_node_id: z.uuid(),
+  style: z.array(zAttribute).optional().default([]),
+  target_node_id: z.uuid(),
+});
+
+/**
+ * ViewEdge
+ */
+export const zViewEdgeOutput = z.object({
+  id: z.uuid(),
+  label_override: z.string().nullable(),
+  points: z.array(z.tuple([z.number(), z.number()])).default([]),
+  relationship_id: z.uuid(),
+  source_node_id: z.uuid(),
+  style: z.array(zAttribute).default([]),
+  target_node_id: z.uuid(),
+});
+
+/**
+ * ViewFolder
+ */
+export const zViewFolderInput = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  parent_id: z.uuid().nullish(),
+});
+
+/**
+ * PutFolderCommand
+ */
+export const zPutFolderCommand = z.object({
+  folder: zViewFolderInput,
+  kind: z.literal('put_folder'),
+});
+
+/**
+ * ViewFolder
+ */
+export const zViewFolderOutput = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  parent_id: z.uuid().nullable(),
+});
+
+/**
+ * ViewGroup
+ */
+export const zViewGroupInput = z.object({
+  id: z.uuid(),
+  label: z.string(),
+  node_ids: z.array(z.uuid()),
+  object_id: z.uuid().nullish(),
+});
+
+/**
+ * ViewGroup
+ */
+export const zViewGroupOutput = z.object({
+  id: z.uuid(),
+  label: z.string(),
+  node_ids: z.array(z.uuid()),
+  object_id: z.uuid().nullable(),
+});
+
+/**
+ * ViewNode
+ */
+export const zViewNodeInput = z.object({
+  id: z.uuid(),
+  label_override: z.string().nullish(),
+  object_id: z.uuid(),
+  style: z.array(zAttribute).optional().default([]),
+  x: z.number().optional().default(0),
+  y: z.number().optional().default(0),
+});
+
+/**
+ * ViewNode
+ */
+export const zViewNodeOutput = z.object({
+  id: z.uuid(),
+  label_override: z.string().nullable(),
+  object_id: z.uuid(),
+  style: z.array(zAttribute).default([]),
+  x: z.number().default(0),
+  y: z.number().default(0),
+});
+
+/**
+ * ViewReference
+ */
+export const zViewReferenceInput = z.object({
+  id: z.uuid(),
+  target_view_id: z.uuid(),
+  x: z.number().optional().default(0),
+  y: z.number().optional().default(0),
+});
+
+/**
+ * View
+ */
+export const zViewInput = z.object({
+  edges: z.array(zViewEdgeInput).optional().default([]),
+  folder_id: z.uuid(),
+  groups: z.array(zViewGroupInput).optional().default([]),
+  id: z.uuid(),
+  name: z.string(),
+  nodes: z.array(zViewNodeInput).optional().default([]),
+  references: z.array(zViewReferenceInput).optional().default([]),
+  scale: z.number().optional().default(1),
+  viewpoint: z.string(),
+});
+
+/**
+ * PutViewCommand
+ */
+export const zPutViewCommand = z.object({
+  kind: z.literal('put_view'),
+  view: zViewInput,
+});
+
+export const zDraftCommand = z.discriminatedUnion('kind', [
+  zRenameObjectCommand,
+  zMoveNodeCommand,
+  zPutObjectCommand,
+  zPutRelationshipCommand,
+  zSetRelationshipTargetCommand,
+  zPutViewCommand,
+  zPutFolderCommand,
+  zRemoveObjectCommand,
+  zRemoveViewCommand,
+]);
+
+/**
+ * EditDraft
+ */
+export const zEditDraft = z.object({
+  commands: z.array(zDraftCommand).min(1).max(100),
+  expected_version: z.int().gte(1),
+});
+
+/**
+ * ViewReference
+ */
+export const zViewReferenceOutput = z.object({
+  id: z.uuid(),
+  target_view_id: z.uuid(),
+  x: z.number().default(0),
+  y: z.number().default(0),
+});
+
+/**
+ * View
+ */
+export const zViewOutput = z.object({
+  edges: z.array(zViewEdgeOutput).default([]),
+  folder_id: z.uuid(),
+  groups: z.array(zViewGroupOutput).default([]),
+  id: z.uuid(),
+  name: z.string(),
+  nodes: z.array(zViewNodeOutput).default([]),
+  references: z.array(zViewReferenceOutput).default([]),
+  scale: z.number().default(1),
+  viewpoint: z.string(),
+});
+
+/**
+ * ArchitectureModel
+ */
+export const zArchitectureModel = z.object({
+  decisions: z.array(zDecision).default([]),
+  folders: z.array(zViewFolderOutput).default([]),
+  name: z.string(),
+  objects: z.array(zArchitectureObjectOutput).default([]),
+  relationships: z.array(zRelationshipOutput).default([]),
+  selected_object_ids: z.array(z.uuid()).default([]),
+  sources: z.array(zSource).default([]),
+  tree_order: z.array(z.uuid()).default([]),
+  views: z.array(zViewOutput).default([]),
+  workspace_id: z.uuid(),
+});
+
+/**
+ * DraftView
+ */
+export const zDraftView = z.object({
+  author_id: z.uuid(),
+  author_name: z.string(),
+  canonical_json: z.string().nullable(),
+  created_at: z.iso.datetime({ offset: true }),
+  last_valid_version: z.int().nullable(),
+  model: zArchitectureModel.nullable(),
+  raw_json: z.string(),
+  task_id: z.uuid(),
+  validation: zValidationView,
+  version: z.int(),
+});
+
+/**
+ * ViewProjection
+ */
+export const zViewProjection = z.object({
+  nodes: z.array(zProjectedNode),
+  version: z.int(),
+  view: zViewOutput,
 });
 
 export const zResolveApiAssumptionsAssumptionIdResolvePostBody = zResolveAssumption;
@@ -1098,3 +1620,67 @@ export const zStreamApiRunsRunIdEventsGetPath = z.object({
  * Successful Response
  */
 export const zStreamApiRunsRunIdEventsGetResponse = z.string();
+
+export const zGetDraftApiTasksTaskIdArchitectureDraftGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetDraftApiTasksTaskIdArchitectureDraftGetResponse = zDraftView;
+
+export const zImportDraftApiTasksTaskIdArchitectureDraftPutBody = zImportDraft;
+
+export const zImportDraftApiTasksTaskIdArchitectureDraftPutPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zImportDraftApiTasksTaskIdArchitectureDraftPutResponse = zDraftView;
+
+export const zEditDraftApiTasksTaskIdArchitectureDraftCommandsPostBody = zEditDraft;
+
+export const zEditDraftApiTasksTaskIdArchitectureDraftCommandsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zEditDraftApiTasksTaskIdArchitectureDraftCommandsPostResponse = zDraftView;
+
+export const zGetLastValidApiTasksTaskIdArchitectureDraftLastValidGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetLastValidApiTasksTaskIdArchitectureDraftLastValidGetResponse = zDraftView;
+
+export const zGetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetPath = z.object({
+  task_id: z.uuid(),
+  version: z.int(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetResponse = zDraftView;
+
+export const zGetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetPath = z.object({
+  task_id: z.uuid(),
+  view_id: z.uuid(),
+});
+
+export const zGetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetQuery = z.object({
+  version: z.int().gte(1).nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetResponse = zViewProjection;
