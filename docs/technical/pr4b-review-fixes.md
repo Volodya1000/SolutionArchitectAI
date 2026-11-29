@@ -33,6 +33,7 @@ parse и evidence при публикации; старый PASSED check не з
 | Явный provisioning мог создать пустую замену потерянному volume | SQL readiness/существующий task HEAD требуют чтения прежнего main; повторное создание запрещено. test_architecture_publication_recovery.py |
 | Regex запрета NUL в reason генерировал Zod, нарушающий ESLint | Типизированный field_validator сохраняет отказ backend до side effect; контракт перегенерирован. test_architecture_publication_api.py проверяет 422 |
 | Новый create-task проверял readonly до разрешения project scope и менял foreign/unknown 404 на 403 | project_scope сначала разрешает проект в server Workspace, затем проверяет can_write; для чужого/неизвестного остаётся 404, для своего readonly — 403. test_architecture_boundary_regressions.py |
+| Linux Pylint пытался импортировать Windows-only msvcrt в platform branch | Узкий import-error suppression на условном stdlib import, симметрично fcntl на Windows; Linux module lint и настоящие OS-lock tests, без изменения блокировок |
 
 Остальные адресные проверки протокола: fresh-session prepared до Git; immutable
 frozen journal; replay C1 после C2; payload conflict; v+1 после prepared v; полный

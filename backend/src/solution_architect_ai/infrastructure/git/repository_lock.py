@@ -12,7 +12,8 @@ from solution_architect_ai.application.errors.architecture_errors import Archite
 
 def lock_file(handle: BinaryIO) -> None:
     if sys.platform == "win32":
-        import msvcrt  # pylint: disable=import-outside-toplevel
+        # Windows stdlib module is unavailable to Pylint on the Linux CI host.
+        import msvcrt  # pylint: disable=import-outside-toplevel,import-error
 
         handle.seek(0)
         msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
