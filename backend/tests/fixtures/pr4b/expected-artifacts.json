@@ -1,0 +1,23 @@
+{
+  "source_size": 18047,
+  "source_sha256": "a9820f2ff6a9c67e6c9c739f05d46006c7e64a6848befcca254a152c9f280309",
+  "requirement_codes": [
+    "R-01",
+    "R-02",
+    "R-03",
+    "R-04",
+    "R-05",
+    "R-06",
+    "R-07",
+    "N-01",
+    "N-02",
+    "N-03"
+  ],
+  "facts": [
+    "Данные о продажах"
+  ],
+  "source_checks": 11,
+  "questions": 0,
+  "answers": 0,
+  "risks": 0
+}

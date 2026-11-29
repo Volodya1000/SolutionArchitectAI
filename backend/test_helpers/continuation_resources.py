@@ -89,7 +89,10 @@ async def isolated_continuation_resources(
         assert owner is not None
         store.session.add(
             TaskRow(
-                id=task_id, project_id=owner.project_id, title="Isolated continuation regression"
+                id=task_id,
+                project_id=owner.project_id,
+                repository_id=owner.repository_id,
+                title="Isolated continuation regression",
             )
         )
     extraction_store: ExtractionStore

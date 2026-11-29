@@ -19,7 +19,8 @@ from solution_architect_ai.application.protocols.architecture_protocols import (
     DraftRevision,
 )
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.domain.architecture.diagnostics import ValidationResult
+from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
+from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.operations import (
     ArchitectureCommandError,
@@ -36,10 +37,12 @@ class ArchitectureService:
         store_context: StoreContext[ArchitectureStore],
         codec: ArchitectureCodec,
         actor: ActorContext,
+        workspace_id: UUID,
     ) -> None:
         self.store_context: StoreContext[ArchitectureStore] = store_context
         self.codec: ArchitectureCodec = codec
         self.actor: ActorContext = actor
+        self.workspace_id: UUID = workspace_id
 
     def authorize(self, task_id: UUID, *, write: bool = False) -> None:
         if task_id != self.actor.task_id:
@@ -48,7 +51,7 @@ class ArchitectureService:
             raise PermissionDenied("architecture_write_denied")
 
     def view(self, revision: DraftRevision) -> DraftView:
-        decoded: DecodedModel = self.codec.decode(revision.raw_json)
+        decoded: DecodedModel = self.codec.decode(revision.canonical_json or revision.raw_json)
         return DraftView(
             task_id=revision.task_id,
             version=revision.version,
@@ -62,6 +65,7 @@ class ArchitectureService:
             author_id=revision.author_id,
             author_name=revision.author_name,
             created_at=revision.created_at,
+            base_head=revision.base_head,
         )
 
     async def get(
@@ -85,19 +89,60 @@ class ArchitectureService:
     async def import_draft(self, task_id: UUID, command: ImportDraft) -> DraftView:
         self.authorize(task_id, write=True)
         decoded: DecodedModel = self.codec.decode(command.model_json)
-        canonical: str | None = (
-            self.codec.encode(decoded.model) if decoded.model is not None else None
-        )
         store: ArchitectureStore
         async with self.store_context.open() as store:
+            current: DraftRevision | None = await store.current(task_id, lock=True)
+            canonical: str | None = None
+            validation: ValidationResult = decoded.validation
+            if decoded.model is not None:
+                previous: ArchitectureModel | None = (
+                    self.codec.decode(current.canonical_json or current.raw_json).model
+                    if current is not None
+                    else None
+                )
+                candidate: ArchitectureModel = invalidate_changes(
+                    previous or ArchitectureModel(decoded.model.workspace_id, decoded.model.name),
+                    decoded.model,
+                )
+                canonical = self.codec.encode(candidate)
+                validation = await self.validate_for_save(store, candidate)
             revision: DraftRevision = await store.append(
                 task_id,
                 command.expected_version,
                 command.model_json,
                 canonical,
-                validation=decoded.validation,
+                validation=validation,
             )
             return self.view(revision)
+
+    def validate(self, model: ArchitectureModel) -> ValidationResult:
+        result: ValidationResult = validate_model(model)
+        if model.workspace_id == self.workspace_id:
+            return result
+        return ValidationResult(
+            (
+                *result.issues,
+                ValidationIssue(
+                    "workspace_mismatch",
+                    None,
+                    "workspace_id",
+                    "Model Workspace differs from the server task scope",
+                ),
+            )
+        )
+
+    async def validate_for_save(
+        self, store: ArchitectureStore, model: ArchitectureModel
+    ) -> ValidationResult:
+        result: ValidationResult = self.validate(model)
+        if model.workspace_id != self.workspace_id:
+            return result
+        issues: tuple[ValidationIssue, ...] = (
+            await store.register_model_revisions(self.workspace_id, model)
+            if result.valid
+            else await store.validate_registered_revisions(self.workspace_id, model)
+        )
+        return ValidationResult((*result.issues, *issues))
 
     async def edit(self, task_id: UUID, command: EditDraft) -> DraftView:
         self.authorize(task_id, write=True)
@@ -110,7 +155,7 @@ class ArchitectureService:
                 raise ArchitectureFailure(
                     "draft_version_conflict", "Reopen the current draft before saving"
                 )
-            decoded: DecodedModel = self.codec.decode(current.raw_json)
+            decoded: DecodedModel = self.codec.decode(current.canonical_json or current.raw_json)
             if decoded.model is None:
                 raise ArchitectureFailure(
                     "draft_not_restorable", "Import corrected JSON before applying domain commands"
@@ -123,7 +168,7 @@ class ArchitectureService:
             except ArchitectureCommandError as error:
                 raise ArchitectureFailure("invalid_domain_command", str(error)) from None
             canonical: str = self.codec.encode(model)
-            result: ValidationResult = validate_model(model)
+            result: ValidationResult = await self.validate_for_save(store, model)
             revision: DraftRevision = await store.append(
                 task_id,
                 command.expected_version,

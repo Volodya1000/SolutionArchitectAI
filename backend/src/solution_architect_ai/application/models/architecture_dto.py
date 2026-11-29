@@ -44,6 +44,7 @@ class DraftView(ArchitectureDTO):
     author_id: UUID
     author_name: str
     created_at: datetime
+    base_head: str | None = None
 
 
 class ImportDraft(ArchitectureDTO):

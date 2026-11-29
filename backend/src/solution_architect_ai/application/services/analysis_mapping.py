@@ -1,0 +1,185 @@
+import re
+from hashlib import sha256
+from typing import Final
+from uuid import UUID, uuid5
+
+from pydantic import TypeAdapter
+
+from solution_architect_ai.application.models.analysis_models import (
+    AnalysisSnapshotInput,
+    RequirementInput,
+)
+from solution_architect_ai.application.models.clarification_models import (
+    ClarificationQuestion,
+    DecisionResult,
+)
+from solution_architect_ai.application.models.extraction_models import RequirementView, SourceRef
+from solution_architect_ai.domain.architecture.analysis import (
+    AnalysisAnswer,
+    AnalysisAssumption,
+    AnalysisEvidence,
+    AnalysisQuestion,
+    AnalysisRisk,
+    AnalysisSnapshot,
+    AnalysisSourceVersion,
+)
+from solution_architect_ai.domain.architecture.common import EntityRevision
+from solution_architect_ai.domain.architecture.requirements import (
+    Requirement,
+    RequirementCoverage,
+    SourcePin,
+)
+
+CODE: Final[re.Pattern[str]] = re.compile(r"^\s*\|\s*([RN]-\d{2})\s*\|")
+
+
+def source_pin_id(source: SourceRef) -> UUID:
+    if source.version_id is None:
+        raise ValueError("An immutable source version is required")
+    return uuid5(source.version_id, source.model_dump_json())
+
+
+def requirement_input(
+    requirement: RequirementView, selected: AnalysisSnapshotInput
+) -> RequirementInput:
+    by_id: dict[UUID, SourcePin] = {pin.id: pin for pin in selected.sources}
+    codes: set[str] = {
+        match.group(1)
+        for source in requirement.sources
+        if (match := CODE.match(source.quote)) is not None
+    }
+    return RequirementInput(
+        requirement.id,
+        next(iter(codes)) if len(codes) == 1 else None,
+        requirement.category,
+        requirement.original_text,
+        requirement.normalized_text,
+        requirement.status,
+        tuple(by_id[source_pin_id(source)] for source in requirement.sources),
+        RequirementCoverage(
+            selected.extraction.coverage.complete,
+            selected.extraction.coverage.total_fragments,
+            selected.extraction.coverage.processed_fragments,
+            tuple(selected.extraction.coverage.warnings),
+        ),
+    )
+
+
+def analysis_evidence(source: SourceRef) -> AnalysisEvidence:
+    return AnalysisEvidence(
+        source.file_id,
+        source.version_id,
+        source.sha256,
+        source.fragment_id,
+        source.quote,
+        source.status.value,
+        source.reason,
+        source.locator.kind if source.locator else None,
+        source.locator.start if source.locator else None,
+        source.locator.end if source.locator else None,
+        source.locator.section if source.locator else None,
+        source.locator.path if source.locator else "",
+    )
+
+
+def analysis_question(question: ClarificationQuestion) -> AnalysisQuestion:
+    return AnalysisQuestion(
+        question.id,
+        question.gap_key,
+        question.revision,
+        question.text,
+        question.basis,
+        question.dependent_decision,
+        question.blocking,
+        tuple(question.requirement_ids),
+        tuple(analysis_evidence(source) for source in question.sources),
+        question.status,
+        question.previous_basis,
+        tuple(analysis_evidence(source) for source in question.previous_sources),
+        question.mandatory_conflict,
+        question.mandatory_conflict_resolved,
+        tuple(sorted(question.source_fingerprints.items())),
+        tuple(sorted(question.requirement_fingerprints.items(), key=lambda item: str(item[0]))),
+        tuple(
+            sorted(question.requirement_basis_fingerprints.items(), key=lambda item: str(item[0]))
+        ),
+    )
+
+
+def analysis_answer(answer: DecisionResult) -> AnalysisAnswer:
+    assumption: AnalysisAssumption | None = (
+        AnalysisAssumption(
+            answer.assumption.responsible,
+            answer.assumption.verification_condition,
+            answer.assumption.consequences,
+            answer.assumption.mitigation,
+        )
+        if answer.assumption is not None
+        else None
+    )
+    return AnalysisAnswer(
+        answer.operation_id,
+        answer.run_id,
+        answer.question_id,
+        answer.question_revision,
+        answer.decision_id,
+        answer.kind,
+        answer.text,
+        answer.basis,
+        answer.author_id,
+        answer.author,
+        answer.created_at,
+        tuple(answer.requirement_ids),
+        tuple(
+            AnalysisSourceVersion(source.version_id, source.sha256)
+            for source in answer.source_versions
+        ),
+        assumption,
+        answer.risk_id,
+        answer.resolution,
+        answer.resolution_reason,
+        answer.revision,
+        answer.resolved_by,
+        answer.resolved_author,
+        answer.resolved_at,
+    )
+
+
+def freeze_analysis(
+    selected: AnalysisSnapshotInput,
+    requirements: tuple[Requirement, ...],
+    source_check_ids: tuple[UUID, ...],
+) -> AnalysisSnapshot:
+    return AnalysisSnapshot(
+        selected.extraction.id,
+        selected.clarification.cycle,
+        selected.clarification.resume_version,
+        selected.input_digest,
+        tuple(EntityRevision(item.id, item.revision) for item in requirements),
+        tuple(analysis_question(question) for question in selected.clarification.questions),
+        tuple(analysis_answer(answer) for answer in selected.clarification.decisions),
+        tuple(
+            AnalysisRisk(
+                risk.id,
+                risk.decision_id,
+                risk.consequences,
+                risk.mitigation,
+                risk.status,
+                risk.resolution_reason,
+            )
+            for risk in selected.clarification.risks
+        ),
+        source_check_ids,
+        selected.sources,
+        selected.clarification.history_id,
+        next(
+            cycle.completed_at
+            for cycle in selected.clarification.completed_cycles
+            if cycle.cycle == selected.clarification.cycle
+        ),
+        tuple(analysis_question(question) for question in selected.question_history),
+    )
+
+
+def snapshot_input_digest(selected: AnalysisSnapshotInput) -> str:
+    return sha256(TypeAdapter(AnalysisSnapshotInput).dump_json(selected)).hexdigest()

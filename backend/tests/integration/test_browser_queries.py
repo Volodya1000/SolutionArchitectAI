@@ -12,7 +12,7 @@ from dishka import AsyncContainer, Provider, Scope, from_context, make_async_con
 from dishka.dependency_source import CompositeDependencySource
 from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI
-from sqlalchemy import event
+from sqlalchemy import event, select
 from sqlalchemy.ext.asyncio import (
     AsyncConnection,
     AsyncEngine,
@@ -67,6 +67,7 @@ from solution_architect_ai.persistence.documents.document_store import SqlAlchem
 from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.extractions.extraction_store import SqlAlchemyExtractionStore
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow
+from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.presentation.api import create_http_app
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
@@ -131,9 +132,22 @@ async def database_session_fixture() -> AsyncIterator[AsyncSession]:
 async def create_task(session: AsyncSession) -> UUID:
     project_id: UUID = uuid4()
     task_id: UUID = uuid4()
-    session.add(ProjectRow(id=project_id, title="Browser query test"))
+    local_task: TaskRow | None = await session.get(TaskRow, DEFAULT_TASK_ID)
+    assert local_task is not None
+    workspace_id: UUID | None = await session.scalar(
+        select(ProjectRow.workspace_id).where(ProjectRow.id == local_task.project_id)
+    )
+    assert workspace_id is not None
+    session.add(ProjectRow(id=project_id, title="Browser query test", workspace_id=workspace_id))
     await session.flush()
-    session.add(TaskRow(id=task_id, project_id=project_id, title="Browser query test"))
+    session.add(
+        TaskRow(
+            id=task_id,
+            project_id=project_id,
+            title="Browser query test",
+            repository_id=local_task.repository_id,
+        )
+    )
     await session.flush()
     return task_id
 

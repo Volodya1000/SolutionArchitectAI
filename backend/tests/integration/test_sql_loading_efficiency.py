@@ -9,7 +9,7 @@ from typing import Final
 from uuid import UUID, uuid4
 
 import pytest
-from sqlalchemy import delete, event
+from sqlalchemy import delete, event, select
 from sqlalchemy.engine.interfaces import DBAPICursor
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, create_async_engine
 
@@ -50,6 +50,7 @@ from solution_architect_ai.persistence.extractions.extraction_models import (
 )
 from solution_architect_ai.persistence.extractions.extraction_store import SqlAlchemyExtractionStore
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow
+from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 PROFILE: Final[StoredModelProfile] = StoredModelProfile.model_validate(
@@ -129,9 +130,22 @@ def capture_sql(connection: AsyncConnection) -> Iterator[SqlMetrics]:
 async def seed_extraction(session: AsyncSession) -> tuple[ExtractionRow, RequirementView]:
     project_id: UUID = uuid4()
     task_id: UUID = uuid4()
-    session.add(ProjectRow(id=project_id, title="SQL loading test"))
+    local_task: TaskRow | None = await session.get(TaskRow, DEFAULT_TASK_ID)
+    assert local_task is not None
+    workspace_id: UUID | None = await session.scalar(
+        select(ProjectRow.workspace_id).where(ProjectRow.id == local_task.project_id)
+    )
+    assert workspace_id is not None
+    session.add(ProjectRow(id=project_id, title="SQL loading test", workspace_id=workspace_id))
     await session.flush()
-    session.add(TaskRow(id=task_id, project_id=project_id, title="SQL loading test"))
+    session.add(
+        TaskRow(
+            id=task_id,
+            project_id=project_id,
+            title="SQL loading test",
+            repository_id=local_task.repository_id,
+        )
+    )
     await session.flush()
     requirement: RequirementView = RequirementView(
         id=uuid4(),

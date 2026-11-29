@@ -192,7 +192,14 @@ async def test_task_scope_applies_to_creating_listing_and_loading_chat(
         task: TaskRow | None = await session.scalar(select(TaskRow))
         assert task is not None
         task_id: UUID = uuid4()
-        session.add(TaskRow(id=task_id, project_id=task.project_id, title="Other task"))
+        session.add(
+            TaskRow(
+                id=task_id,
+                project_id=task.project_id,
+                repository_id=task.repository_id,
+                title="Other task",
+            )
+        )
         await session.flush()
         scoped: SqlAlchemyStore = SqlAlchemyStore(session, task_id=task_id)
         other: ChatView = await scoped.create_chat("Scoped chat")

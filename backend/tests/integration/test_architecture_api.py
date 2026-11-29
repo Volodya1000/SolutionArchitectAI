@@ -50,8 +50,10 @@ async def architecture_client(database: str) -> AsyncIterator[httpx.AsyncClient]
 
 
 async def import_reference(client: httpx.AsyncClient, version: int = 0) -> DraftView:
+    model: dict[str, object] = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    model["workspace_id"] = str(bootstrap().local_actor.workspace_id)
     response: httpx.Response = await client.put(
-        URL, json={"expected_version": version, "model_json": FIXTURE.read_text(encoding="utf-8")}
+        URL, json={"expected_version": version, "model_json": json.dumps(model, ensure_ascii=False)}
     )
     assert response.status_code == 200, response.text
     draft: DraftView = DraftView.model_validate_json(response.content)
@@ -269,6 +271,8 @@ async def test_absent_draft_unrestorable_input_and_atomic_commands(
         ("{\x00", "invalid_json"),
         ('{"schema_version":"1.0"}', "invalid_shape"),
         ('{"schema_version":"99"}', "unsupported_version"),
+        ('{"schema_version":[]}', "unsupported_version"),
+        ('{"schema_version":{}}', "unsupported_version"),
         ('{"schema_version":"1.0","schema_version":"1.0"}', "duplicate_key"),
     ],
 )

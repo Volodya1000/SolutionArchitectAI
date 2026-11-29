@@ -20,6 +20,361 @@ export type ApiError = {
 export type AccessMode = 'not_applicable' | 'read' | 'write' | 'read_write';
 
 /**
+ * AnalysisAnswer
+ */
+export type AnalysisAnswer = {
+  assumption: AnalysisAssumption | null;
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Kind
+   */
+  kind: string;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Question Id
+   */
+  question_id: string;
+  /**
+   * Question Revision
+   */
+  question_revision: number;
+  /**
+   * Requirement Ids
+   */
+  requirement_ids: Array<string>;
+  /**
+   * Resolution
+   */
+  resolution: string;
+  /**
+   * Resolution Reason
+   */
+  resolution_reason: string | null;
+  /**
+   * Resolved At
+   */
+  resolved_at: string | null;
+  /**
+   * Resolved Author
+   */
+  resolved_author: string | null;
+  /**
+   * Resolved By
+   */
+  resolved_by: string | null;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Risk Id
+   */
+  risk_id: string | null;
+  /**
+   * Run Id
+   */
+  run_id: string;
+  /**
+   * Source Versions
+   */
+  source_versions: Array<AnalysisSourceVersion>;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
+ * AnalysisArtifactView
+ */
+export type AnalysisArtifactView = {
+  /**
+   * Artifact
+   */
+  artifact: 'A-01' | 'A-06' | 'A-07';
+  model: ArchitectureModel;
+  /**
+   * Publications
+   */
+  publications: Array<unknown>;
+  revision: RevisionEnvelope;
+};
+
+/**
+ * AnalysisAssumption
+ */
+export type AnalysisAssumption = {
+  /**
+   * Consequences
+   */
+  consequences: string;
+  /**
+   * Mitigation
+   */
+  mitigation: string;
+  /**
+   * Responsible
+   */
+  responsible: string;
+  /**
+   * Verification Condition
+   */
+  verification_condition: string;
+};
+
+/**
+ * AnalysisEvidence
+ */
+export type AnalysisEvidence = {
+  /**
+   * File Id
+   */
+  file_id: string | null;
+  /**
+   * Fragment Id
+   */
+  fragment_id: string;
+  /**
+   * Locator End
+   */
+  locator_end?: number | null;
+  /**
+   * Locator Kind
+   */
+  locator_kind?: string | null;
+  /**
+   * Locator Path
+   */
+  locator_path?: string;
+  /**
+   * Locator Section
+   */
+  locator_section?: string | null;
+  /**
+   * Locator Start
+   */
+  locator_start?: number | null;
+  /**
+   * Quote
+   */
+  quote: string;
+  /**
+   * Reason
+   */
+  reason: string | null;
+  /**
+   * Sha256
+   */
+  sha256: string | null;
+  /**
+   * Status
+   */
+  status: string;
+  /**
+   * Version Id
+   */
+  version_id: string | null;
+};
+
+/**
+ * AnalysisQuestion
+ */
+export type AnalysisQuestion = {
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Blocking
+   */
+  blocking: boolean;
+  /**
+   * Dependent Decision
+   */
+  dependent_decision: string;
+  /**
+   * Gap Key
+   */
+  gap_key: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Mandatory Conflict
+   */
+  mandatory_conflict?: string | null;
+  /**
+   * Mandatory Conflict Resolved
+   */
+  mandatory_conflict_resolved?: boolean;
+  /**
+   * Previous Basis
+   */
+  previous_basis?: string | null;
+  /**
+   * Previous Sources
+   */
+  previous_sources?: Array<AnalysisEvidence>;
+  /**
+   * Requirement Basis Fingerprints
+   */
+  requirement_basis_fingerprints?: Array<[string, string]>;
+  /**
+   * Requirement Fingerprints
+   */
+  requirement_fingerprints?: Array<[string, string]>;
+  /**
+   * Requirement Ids
+   */
+  requirement_ids: Array<string>;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Source Fingerprints
+   */
+  source_fingerprints?: Array<[string, string]>;
+  /**
+   * Sources
+   */
+  sources: Array<AnalysisEvidence>;
+  /**
+   * Status
+   */
+  status?: string;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
+ * AnalysisRisk
+ */
+export type AnalysisRisk = {
+  /**
+   * Consequences
+   */
+  consequences: string;
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Mitigation
+   */
+  mitigation: string;
+  /**
+   * Resolution Reason
+   */
+  resolution_reason: string | null;
+  /**
+   * Status
+   */
+  status: string;
+};
+
+/**
+ * AnalysisSnapshot
+ */
+export type AnalysisSnapshot = {
+  /**
+   * Answers
+   */
+  answers: Array<AnalysisAnswer>;
+  /**
+   * Completed At
+   */
+  completed_at: string | null;
+  /**
+   * Cycle
+   */
+  cycle: number;
+  /**
+   * Digest
+   */
+  digest: string;
+  /**
+   * History Id
+   */
+  history_id: string | null;
+  /**
+   * Question History
+   */
+  question_history: Array<AnalysisQuestion>;
+  /**
+   * Questions
+   */
+  questions: Array<AnalysisQuestion>;
+  /**
+   * Requirement Refs
+   */
+  requirement_refs: Array<EntityRevision>;
+  /**
+   * Resume Version
+   */
+  resume_version: number;
+  /**
+   * Risks
+   */
+  risks: Array<AnalysisRisk>;
+  /**
+   * Run Id
+   */
+  run_id: string;
+  /**
+   * Source Check Ids
+   */
+  source_check_ids: Array<string>;
+  /**
+   * Sources
+   */
+  sources: Array<SourcePin>;
+};
+
+/**
+ * AnalysisSourceVersion
+ */
+export type AnalysisSourceVersion = {
+  /**
+   * Sha256
+   */
+  sha256: string;
+  /**
+   * Version Id
+   */
+  version_id: string;
+};
+
+/**
  * AnswerClarification
  */
 export type AnswerClarification = {
@@ -94,6 +449,10 @@ export type ApiValidationIssue = {
  */
 export type Approval = {
   /**
+   * Input Digest
+   */
+  input_digest?: string | null;
+  /**
    * Note
    */
   note?: string;
@@ -103,12 +462,18 @@ export type Approval = {
 /**
  * ApprovalStatus
  */
-export type ApprovalStatus = 'not_requested' | 'requested' | 'approved' | 'rejected';
+export type ApprovalStatus = 'not_requested' | 'pending' | 'stale' | 'approved' | 'rejected';
 
 /**
  * ArchitectureModel
  */
 export type ArchitectureModel = {
+  analysis: AnalysisSnapshot | null;
+  check_report: CheckReport;
+  /**
+   * Checks
+   */
+  checks: Array<CheckResult>;
   /**
    * Decisions
    */
@@ -130,13 +495,22 @@ export type ArchitectureModel = {
    */
   relationships: Array<RelationshipOutput>;
   /**
+   * Requirements
+   */
+  requirements: Array<Requirement>;
+  /**
+   * Rules
+   */
+  rules: Array<ArchitectureRule>;
+  scope: TaskArchitectureScope | null;
+  /**
    * Selected Object Ids
    */
   selected_object_ids: Array<string>;
   /**
    * Sources
    */
-  sources: Array<Source>;
+  sources: Array<SourcePin | Source>;
   /**
    * Tree Order
    */
@@ -155,6 +529,10 @@ export type ArchitectureModel = {
  * ArchitectureObject
  */
 export type ArchitectureObjectInput = {
+  /**
+   * Alias
+   */
+  alias?: string | null;
   approval?: Approval;
   /**
    * Attributes
@@ -173,8 +551,16 @@ export type ArchitectureObjectInput = {
    * Owner Id
    */
   owner_id?: string | null;
+  /**
+   * Platform Id
+   */
+  platform_id?: string | null;
   provenance: Provenance;
   quality?: Quality;
+  /**
+   * Revision
+   */
+  revision?: number;
   /**
    * Storage Id
    */
@@ -185,6 +571,10 @@ export type ArchitectureObjectInput = {
  * ArchitectureObject
  */
 export type ArchitectureObjectOutput = {
+  /**
+   * Alias
+   */
+  alias: string | null;
   approval: Approval;
   /**
    * Attributes
@@ -203,12 +593,59 @@ export type ArchitectureObjectOutput = {
    * Owner Id
    */
   owner_id: string | null;
+  /**
+   * Platform Id
+   */
+  platform_id: string | null;
   provenance: Provenance;
   quality: Quality;
+  /**
+   * Revision
+   */
+  revision: number;
   /**
    * Storage Id
    */
   storage_id: string | null;
+};
+
+/**
+ * ArchitectureRule
+ */
+export type ArchitectureRule = {
+  /**
+   * Code
+   */
+  code: string | null;
+  /**
+   * Evidence
+   */
+  evidence: Array<SourcePin>;
+  /**
+   * Exceptions
+   */
+  exceptions: Array<RuleException>;
+  formalization: RuleFormalization;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Mandatory
+   */
+  mandatory: boolean;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Summary
+   */
+  summary: string;
+  /**
+   * Text
+   */
+  text: string;
 };
 
 /**
@@ -290,6 +727,93 @@ export type ChatView = {
    * Title
    */
   title: string;
+};
+
+/**
+ * CheckOrigin
+ */
+export type CheckOrigin = 'runtime' | 'documentary_manual' | 'analysis';
+
+/**
+ * CheckOutcome
+ */
+export type CheckOutcome = 'passed' | 'violation' | 'not_applicable' | 'not_run';
+
+/**
+ * CheckReport
+ */
+export type CheckReport = {
+  approval: Approval;
+  /**
+   * Check Ids
+   */
+  check_ids: Array<string>;
+  /**
+   * Method
+   */
+  method: string;
+};
+
+/**
+ * CheckResult
+ */
+export type CheckResult = {
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Details
+   */
+  details: string;
+  /**
+   * Evaluated Scope
+   */
+  evaluated_scope: Array<string>;
+  freshness: Freshness;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Input Digest
+   */
+  input_digest: string | null;
+  /**
+   * Layout Dependent
+   */
+  layout_dependent: boolean;
+  /**
+   * Method
+   */
+  method: string;
+  origin: CheckOrigin;
+  quality: Quality;
+  result: CheckOutcome;
+  /**
+   * Rule Refs
+   */
+  rule_refs: Array<EntityRevision>;
+  /**
+   * Source Ids
+   */
+  source_ids: Array<string>;
+  /**
+   * Subject
+   */
+  subject: string;
+  /**
+   * Subject Refs
+   */
+  subject_refs: Array<SubjectRef>;
+  /**
+   * Validator Id
+   */
+  validator_id: string | null;
+  /**
+   * Validator Version
+   */
+  validator_version: string | null;
 };
 
 /**
@@ -575,6 +1099,17 @@ export type CreateDiscussion = {
 };
 
 /**
+ * CreateTask
+ */
+export type CreateTask = {
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  title: Text;
+};
+
+/**
  * Decision
  */
 export type Decision = {
@@ -583,15 +1118,37 @@ export type Decision = {
    */
   alternative: string;
   approval: Approval;
+  freshness: Freshness;
   /**
    * Id
    */
   id: string;
   /**
+   * Migration Note
+   */
+  migration_note: string | null;
+  /**
    * Proposal
    */
   proposal: string;
   provenance: Provenance;
+  /**
+   * Requirement Refs
+   */
+  requirement_refs: Array<EntityRevision>;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Rule Refs
+   */
+  rule_refs: Array<EntityRevision>;
+  status: DecisionStatus;
+  /**
+   * Subject Refs
+   */
+  subject_refs: Array<SubjectRef>;
 };
 
 /**
@@ -680,6 +1237,11 @@ export type DecisionResult = {
    */
   text: string;
 };
+
+/**
+ * DecisionStatus
+ */
+export type DecisionStatus = 'proposed' | 'accepted' | 'rejected' | 'superseded';
 
 export type DiscussionSubject =
   | ({
@@ -881,6 +1443,10 @@ export type DraftView = {
    */
   author_name: string;
   /**
+   * Base Head
+   */
+  base_head: string | null;
+  /**
    * Canonical Json
    */
   canonical_json: string | null;
@@ -920,6 +1486,20 @@ export type EditDraft = {
    * Expected Version
    */
   expected_version: number;
+};
+
+/**
+ * EntityRevision
+ */
+export type EntityRevision = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Revision
+   */
+  revision: number;
 };
 
 /**
@@ -1139,6 +1719,13 @@ export type ExtractionView = {
 };
 
 /**
+ * Freshness
+ */
+export type Freshness = 'current' | 'stale';
+
+export type GitSha = string;
+
+/**
  * HealthStatus
  */
 export type HealthStatus = {
@@ -1146,6 +1733,32 @@ export type HealthStatus = {
    * Status
    */
   status: 'alive' | 'ready';
+};
+
+/**
+ * ImportAnalysis
+ */
+export type ImportAnalysis = {
+  /**
+   * Expected Cycle
+   */
+  expected_cycle: number;
+  /**
+   * Expected Resume Version
+   */
+  expected_resume_version: number;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Run Id
+   */
+  run_id: string;
 };
 
 /**
@@ -1409,6 +2022,10 @@ export type Provenance = {
    */
   basis?: Array<string>;
   /**
+   * Decision Refs
+   */
+  decision_refs?: Array<EntityRevision>;
+  /**
    * Fragment
    */
   fragment?: string | null;
@@ -1417,9 +2034,21 @@ export type Provenance = {
    */
   kind: string;
   /**
+   * Requirement Refs
+   */
+  requirement_refs?: Array<EntityRevision>;
+  /**
+   * Rule Refs
+   */
+  rule_refs?: Array<EntityRevision>;
+  /**
    * Source Ids
    */
   source_ids?: Array<string>;
+  /**
+   * Subject Refs
+   */
+  subject_refs?: Array<SubjectRef>;
 };
 
 /**
@@ -1474,6 +2103,14 @@ export type Quality = {
    * Basis
    */
   basis?: string;
+  /**
+   * Check Ids
+   */
+  check_ids?: Array<string>;
+  /**
+   * Input Digest
+   */
+  input_digest?: string | null;
   status?: QualityStatus;
 };
 
@@ -1488,6 +2125,10 @@ export type QuestionStatus = 'open' | 'answered' | 'assumed';
  * Relationship
  */
 export type RelationshipInput = {
+  /**
+   * Alias
+   */
+  alias?: string | null;
   approval?: Approval;
   /**
    * Attributes
@@ -1504,6 +2145,10 @@ export type RelationshipInput = {
   name: string;
   provenance: Provenance;
   quality?: Quality;
+  /**
+   * Revision
+   */
+  revision?: number;
   semantics?: RelationshipSemanticsInput;
   /**
    * Source Id
@@ -1519,6 +2164,10 @@ export type RelationshipInput = {
  * Relationship
  */
 export type RelationshipOutput = {
+  /**
+   * Alias
+   */
+  alias: string | null;
   approval: Approval;
   /**
    * Attributes
@@ -1535,6 +2184,10 @@ export type RelationshipOutput = {
   name: string;
   provenance: Provenance;
   quality: Quality;
+  /**
+   * Revision
+   */
+  revision: number;
   semantics: RelationshipSemanticsOutput;
   /**
    * Source Id
@@ -1636,6 +2289,110 @@ export type RenameObjectCommand = {
 };
 
 /**
+ * RendererProfile
+ */
+export type RendererProfileInput = {
+  /**
+   * Canvas
+   */
+  canvas?: string | null;
+  /**
+   * Direction
+   */
+  direction?: string | null;
+  /**
+   * Engine
+   */
+  engine?: string | null;
+  /**
+   * Image
+   */
+  image?: string | null;
+  /**
+   * Layout
+   */
+  layout?: string | null;
+  /**
+   * Scale
+   */
+  scale?: number;
+  /**
+   * Source
+   */
+  source?: string | null;
+};
+
+/**
+ * RendererProfile
+ */
+export type RendererProfileOutput = {
+  /**
+   * Canvas
+   */
+  canvas: string | null;
+  /**
+   * Direction
+   */
+  direction: string | null;
+  /**
+   * Engine
+   */
+  engine: string | null;
+  /**
+   * Image
+   */
+  image: string | null;
+  /**
+   * Layout
+   */
+  layout: string | null;
+  /**
+   * Scale
+   */
+  scale: number;
+  /**
+   * Source
+   */
+  source: string | null;
+};
+
+/**
+ * Requirement
+ */
+export type Requirement = {
+  category: RequirementCategory;
+  /**
+   * Code
+   */
+  code: string | null;
+  coverage: RequirementCoverage;
+  /**
+   * Evidence
+   */
+  evidence: Array<SourcePin>;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Normalized Text
+   */
+  normalized_text: string;
+  /**
+   * Original Text
+   */
+  original_text: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Status
+   */
+  status: string;
+};
+
+/**
  * RequirementCategory
  */
 export type RequirementCategory =
@@ -1648,6 +2405,32 @@ export type RequirementCategory =
   | 'constraint'
   | 'gap'
   | 'contradiction';
+
+/**
+ * RequirementCoverage
+ */
+export type RequirementCoverage = {
+  /**
+   * Complete
+   */
+  complete: boolean;
+  /**
+   * Processed Fragments
+   */
+  processed_fragments: number;
+  /**
+   * Subject Ids
+   */
+  subject_ids: Array<string>;
+  /**
+   * Total Fragments
+   */
+  total_fragments: number;
+  /**
+   * Warnings
+   */
+  warnings: Array<string>;
+};
 
 /**
  * RequirementSubject
@@ -1734,6 +2517,40 @@ export type ResumeRun = {
 };
 
 /**
+ * RevisionEnvelope
+ */
+export type RevisionEnvelope = {
+  /**
+   * Analysis Id
+   */
+  analysis_id: string;
+  /**
+   * Artifact Version
+   */
+  artifact_version: '1';
+  /**
+   * Cycle
+   */
+  cycle: number;
+  /**
+   * Draft Version
+   */
+  draft_version: number;
+  /**
+   * Kind
+   */
+  kind: 'draft';
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+};
+
+/**
  * RiskView
  */
 export type RiskView = {
@@ -1761,6 +2578,54 @@ export type RiskView = {
    * Status
    */
   status: 'open' | 'closed' | 'realized';
+};
+
+/**
+ * RuleException
+ */
+export type RuleException = {
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Scope Ids
+   */
+  scope_ids: Array<string>;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
+ * RuleFormalization
+ */
+export type RuleFormalization = {
+  /**
+   * Expression
+   */
+  expression: string | null;
+  /**
+   * Language
+   */
+  language: string | null;
+  /**
+   * Status
+   */
+  status: string;
+  /**
+   * Validator Id
+   */
+  validator_id: string | null;
+  /**
+   * Validator Version
+   */
+  validator_version: string | null;
 };
 
 /**
@@ -1928,6 +2793,82 @@ export type SourceLocator = {
 };
 
 /**
+ * SourcePin
+ */
+export type SourcePin = {
+  /**
+   * Alias
+   */
+  alias?: string | null;
+  /**
+   * Document Id
+   */
+  document_id: string;
+  /**
+   * Evidence Reason
+   */
+  evidence_reason?: string | null;
+  evidence_status?: EvidenceStatus;
+  /**
+   * External Document Id
+   */
+  external_document_id?: string | null;
+  /**
+   * External Version Id
+   */
+  external_version_id?: string | null;
+  /**
+   * Fragment Id
+   */
+  fragment_id?: string | null;
+  /**
+   * Id
+   */
+  id: string;
+  locator?: SourceLocator | null;
+  /**
+   * Media Type
+   */
+  media_type?: string | null;
+  /**
+   * Original Name
+   */
+  original_name?: string | null;
+  /**
+   * Parse Digest
+   */
+  parse_digest?: string | null;
+  /**
+   * Parser Version
+   */
+  parser_version?: string | null;
+  /**
+   * Path
+   */
+  path?: string;
+  /**
+   * Quote
+   */
+  quote?: string | null;
+  /**
+   * Section
+   */
+  section?: string;
+  /**
+   * Sha256
+   */
+  sha256: string;
+  /**
+   * Size Bytes
+   */
+  size_bytes?: number | null;
+  /**
+   * Version Id
+   */
+  version_id: string;
+};
+
+/**
  * SourceRef
  */
 export type SourceRef = {
@@ -2089,6 +3030,91 @@ export type StoredRetryProfile = {
  */
 export type StructuredMode = 'native_json_schema' | 'json_text';
 
+/**
+ * SubjectKind
+ */
+export type SubjectKind =
+  | 'object'
+  | 'relationship'
+  | 'requirement'
+  | 'rule'
+  | 'decision'
+  | 'source'
+  | 'check'
+  | 'view'
+  | 'folder'
+  | 'scope';
+
+/**
+ * SubjectRef
+ */
+export type SubjectRef = {
+  /**
+   * Id
+   */
+  id: string;
+  kind: SubjectKind;
+  /**
+   * Revision
+   */
+  revision?: number;
+};
+
+/**
+ * TaskArchitectureScope
+ */
+export type TaskArchitectureScope = {
+  /**
+   * Context
+   */
+  context: Array<Attribute>;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Selected Object Ids
+   */
+  selected_object_ids: Array<string>;
+  /**
+   * Task Id
+   */
+  task_id: string;
+};
+
+/**
+ * TaskBinding
+ */
+export type TaskBinding = {
+  base_main_sha: GitSha | null;
+  branch_ref: TaskBranchRef | null;
+  git_state: TaskGitState;
+  head_sha: GitSha | null;
+  /**
+   * Project Id
+   */
+  project_id: string;
+  /**
+   * Repository Id
+   */
+  repository_id: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Workspace Id
+   */
+  workspace_id: string;
+};
+
+export type TaskBranchRef = string;
+
+/**
+ * TaskGitState
+ */
+export type TaskGitState = 'uninitialized' | 'initializing' | 'ready' | 'reconciliation_required';
+
 export type Text = string;
 
 export type Theme = 'light' | 'dark' | 'system';
@@ -2194,6 +3220,7 @@ export type ViewInput = {
    * References
    */
   references?: Array<ViewReferenceInput>;
+  renderer?: RendererProfileInput;
   /**
    * Scale
    */
@@ -2236,6 +3263,7 @@ export type ViewOutput = {
    * References
    */
   references: Array<ViewReferenceOutput>;
+  renderer: RendererProfileOutput;
   /**
    * Scale
    */
@@ -2250,6 +3278,7 @@ export type ViewOutput = {
  * ViewEdge
  */
 export type ViewEdgeInput = {
+  access_mode?: AccessMode;
   /**
    * Id
    */
@@ -2258,6 +3287,10 @@ export type ViewEdgeInput = {
    * Label Override
    */
   label_override?: string | null;
+  /**
+   * Notation Type
+   */
+  notation_type?: string | null;
   /**
    * Points
    */
@@ -2284,6 +3317,7 @@ export type ViewEdgeInput = {
  * ViewEdge
  */
 export type ViewEdgeOutput = {
+  access_mode: AccessMode;
   /**
    * Id
    */
@@ -2292,6 +3326,10 @@ export type ViewEdgeOutput = {
    * Label Override
    */
   label_override: string | null;
+  /**
+   * Notation Type
+   */
+  notation_type: string | null;
   /**
    * Points
    */
@@ -2407,13 +3445,29 @@ export type ViewNodeInput = {
    */
   label_override?: string | null;
   /**
+   * Label Template
+   */
+  label_template?: string | null;
+  /**
+   * Notation Type
+   */
+  notation_type?: string | null;
+  /**
    * Object Id
    */
   object_id: string;
   /**
+   * Renderer Alias
+   */
+  renderer_alias?: string | null;
+  /**
    * Style
    */
   style?: Array<Attribute>;
+  /**
+   * Wrap Label
+   */
+  wrap_label?: boolean;
   /**
    * X
    */
@@ -2437,13 +3491,29 @@ export type ViewNodeOutput = {
    */
   label_override: string | null;
   /**
+   * Label Template
+   */
+  label_template: string | null;
+  /**
+   * Notation Type
+   */
+  notation_type: string | null;
+  /**
    * Object Id
    */
   object_id: string;
   /**
+   * Renderer Alias
+   */
+  renderer_alias: string | null;
+  /**
    * Style
    */
   style: Array<Attribute>;
+  /**
+   * Wrap Label
+   */
+  wrap_label: boolean;
   /**
    * X
    */
@@ -4944,6 +6014,72 @@ export type SavePreferencesApiPreferencesPutResponses = {
 export type SavePreferencesApiPreferencesPutResponse =
   SavePreferencesApiPreferencesPutResponses[keyof SavePreferencesApiPreferencesPutResponses];
 
+export type PrepareTaskApiProjectsProjectIdTasksPostData = {
+  body: CreateTask;
+  path: {
+    /**
+     * Project Id
+     */
+    project_id: string;
+  };
+  query?: never;
+  url: '/api/projects/{project_id}/tasks';
+};
+
+export type PrepareTaskApiProjectsProjectIdTasksPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Prepare Task Api Projects  Project Id  Tasks Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type PrepareTaskApiProjectsProjectIdTasksPostError =
+  PrepareTaskApiProjectsProjectIdTasksPostErrors[keyof PrepareTaskApiProjectsProjectIdTasksPostErrors];
+
+export type PrepareTaskApiProjectsProjectIdTasksPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: TaskBinding;
+};
+
+export type PrepareTaskApiProjectsProjectIdTasksPostResponse =
+  PrepareTaskApiProjectsProjectIdTasksPostResponses[keyof PrepareTaskApiProjectsProjectIdTasksPostResponses];
+
 export type RunApiRunsRunIdGetData = {
   body?: never;
   path: {
@@ -5140,6 +6276,72 @@ export type StreamApiRunsRunIdEventsGetResponses = {
 
 export type StreamApiRunsRunIdEventsGetResponse =
   StreamApiRunsRunIdEventsGetResponses[keyof StreamApiRunsRunIdEventsGetResponses];
+
+export type GetTaskApiTasksTaskIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}';
+};
+
+export type GetTaskApiTasksTaskIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Task Api Tasks  Task Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type GetTaskApiTasksTaskIdGetError =
+  GetTaskApiTasksTaskIdGetErrors[keyof GetTaskApiTasksTaskIdGetErrors];
+
+export type GetTaskApiTasksTaskIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: TaskBinding;
+};
+
+export type GetTaskApiTasksTaskIdGetResponse =
+  GetTaskApiTasksTaskIdGetResponses[keyof GetTaskApiTasksTaskIdGetResponses];
 
 export type GetDraftApiTasksTaskIdArchitectureDraftGetData = {
   body?: never;
@@ -5338,6 +6540,72 @@ export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostResponses = {
 
 export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostResponse =
   EditDraftApiTasksTaskIdArchitectureDraftCommandsPostResponses[keyof EditDraftApiTasksTaskIdArchitectureDraftCommandsPostResponses];
+
+export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostData = {
+  body: ImportAnalysis;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-draft/import-analysis';
+};
+
+export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Import Analysis Api Tasks  Task Id  Architecture Draft Import Analysis Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostError =
+  ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostErrors[keyof ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostErrors];
+
+export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DraftView;
+};
+
+export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponse =
+  ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponses[keyof ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponses];
 
 export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetData = {
   body?: never;
@@ -5549,3 +6817,82 @@ export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetResponses = {
 
 export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetResponse =
   GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetResponses[keyof GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetResponses];
+
+export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Artifact
+     */
+    artifact: 'A-01' | 'A-06' | 'A-07';
+  };
+  query?: {
+    /**
+     * Cycle
+     */
+    cycle?: number;
+  };
+  url: '/api/tasks/{task_id}/architecture/analyses/{run_id}/artifacts/{artifact}';
+};
+
+export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Analysis Artifact Api Tasks  Task Id  Architecture Analyses  Run Id  Artifacts  Artifact  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetError =
+  AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetErrors[keyof AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetErrors];
+
+export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: AnalysisArtifactView;
+};
+
+export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetResponse =
+  AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetResponses[keyof AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetResponses];

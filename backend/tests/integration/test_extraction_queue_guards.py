@@ -78,8 +78,17 @@ async def test_foreign_task_history_is_rejected_before_queue_insertion(
             select(TaskRow.project_id).where(TaskRow.id == DEFAULT_TASK_ID)
         )
         assert project_id is not None
+        repository_id: UUID | None = await connection.scalar(
+            select(TaskRow.repository_id).where(TaskRow.id == DEFAULT_TASK_ID)
+        )
+        assert repository_id is not None
         await connection.execute(
-            insert(TaskRow).values(id=foreign_task, project_id=project_id, title="Другая задача")
+            insert(TaskRow).values(
+                id=foreign_task,
+                project_id=project_id,
+                repository_id=repository_id,
+                title="Другая задача",
+            )
         )
         # A history UUID alone is insufficient: its owning extraction belongs elsewhere.
         await connection.execute(

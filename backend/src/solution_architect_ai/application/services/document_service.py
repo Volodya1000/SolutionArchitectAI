@@ -3,7 +3,7 @@ from collections.abc import AsyncIterator
 from dataclasses import replace
 from uuid import UUID
 
-from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
+from solution_architect_ai.application.errors.chat_errors import Missing, StorageUnavailable
 from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
@@ -74,6 +74,46 @@ class DocumentService:
         store: DocumentStore
         async with self.document_store_context.open() as store:
             return await store.get_version(version_id)
+
+    async def get_version_in_workspace(
+        self, version_id: UUID, workspace_id: UUID
+    ) -> DocumentVersionView:
+        store: DocumentStore
+        async with self.document_store_context.open() as store:
+            return await store.get_version_in_workspace(version_id, workspace_id)
+
+    async def read_in_workspace(self, version_id: UUID, workspace_id: UUID) -> bytes:
+        version: DocumentVersionView = await self.get_version_in_workspace(version_id, workspace_id)
+        return await self.files_storage.read(version.storage_key, version.size, version.sha256)
+
+    async def get_parse_in_workspace(self, version_id: UUID, workspace_id: UUID) -> StoredParse:
+        version: DocumentVersionView = await self.get_version_in_workspace(version_id, workspace_id)
+        content: bytes = await self.files_storage.read(
+            version.storage_key, version.size, version.sha256
+        )
+        store: DocumentStore
+        async with self.document_store_context.open() as store:
+            saved: StoredParse | None = await store.get_parse_in_workspace(version_id, workspace_id)
+        if saved is None:
+            raise Missing("document_parse")
+        if (
+            parse_digest(saved.document) != saved.digest
+            or saved.document.version_id != version_id
+            or saved.document.file_id != version.file_id
+            or saved.document.sha256 != version.sha256
+        ):
+            raise DocumentFailure(DocumentErrorCode.CORRUPT_PARSE)
+        reproduced: ParsedDocument = await asyncio.to_thread(
+            self.document_parser.parse,
+            version.file_id,
+            version_id,
+            content,
+            version.original_name,
+            version.mime_type,
+        )
+        if parse_digest(reproduced) != saved.digest:
+            raise DocumentFailure(DocumentErrorCode.CORRUPT_PARSE)
+        return saved
 
     async def read(self, version_id: UUID) -> bytes:
         _version: DocumentVersionView

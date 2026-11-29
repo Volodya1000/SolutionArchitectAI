@@ -15,17 +15,42 @@ class Base(DeclarativeBase):
     pass
 
 
+class WorkspaceRow(Base):
+    __tablename__: str = "workspaces"
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    title: Mapped[str]
+
+
+class WorkspaceRepositoryRow(Base):
+    __tablename__: str = "workspace_repositories"
+    workspace_id: Mapped[UUID] = mapped_column(ForeignKey("workspaces.id"), primary_key=True)
+    repository_id: Mapped[UUID] = mapped_column(unique=True)
+    object_format: Mapped[str] = mapped_column(default="sha1")
+    provisioning_state: Mapped[str] = mapped_column(default="uninitialized")
+
+
 class ProjectRow(Base):
     __tablename__: str = "projects"
     id: Mapped[UUID] = mapped_column(primary_key=True)
     title: Mapped[str]
+    workspace_id: Mapped[UUID] = mapped_column(ForeignKey("workspaces.id"))
 
 
 class TaskRow(Base):
     __tablename__: str = "tasks"
+    __table_args__: tuple[UniqueConstraint, ...] = (
+        UniqueConstraint("creation_workspace_id", "creation_operation_id"),
+    )
     id: Mapped[UUID] = mapped_column(primary_key=True)
     project_id: Mapped[UUID] = mapped_column(ForeignKey("projects.id"))
     title: Mapped[str]
+    repository_id: Mapped[UUID] = mapped_column(ForeignKey("workspace_repositories.repository_id"))
+    branch_ref: Mapped[str | None] = mapped_column(unique=True)
+    base_main_sha: Mapped[str | None]
+    head_sha: Mapped[str | None]
+    git_state: Mapped[str] = mapped_column(default="uninitialized")
+    creation_workspace_id: Mapped[UUID | None] = mapped_column(ForeignKey("workspaces.id"))
+    creation_operation_id: Mapped[UUID | None]
 
 
 class ChatRow(Base):

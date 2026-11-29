@@ -92,7 +92,7 @@ max-attributes = 12
 
 [tool.pylint.typecheck]
 # Alembic intentionally installs these proxy functions dynamically.
-generated-members = ['op\.(create_table|execute|drop_table|add_column|drop_column|create_unique_constraint|drop_constraint)$', 'context\.(configure|begin_transaction|run_migrations|config)$']
+generated-members = ['op\.(create_table|execute|drop_table|add_column|drop_column|create_unique_constraint|drop_constraint|get_context|alter_column|create_foreign_key|create_check_constraint)$', 'context\.(configure|begin_transaction|run_migrations|config)$']
 
 [dependency-groups]
 dev = [
