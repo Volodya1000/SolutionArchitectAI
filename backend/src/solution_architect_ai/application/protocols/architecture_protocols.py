@@ -18,7 +18,12 @@ from solution_architect_ai.application.models.git_models import (
     PublishRefResult,
     Revision,
 )
-from solution_architect_ai.application.models.task_models import RepositoryScope
+from solution_architect_ai.application.models.task_models import (
+    CreateTask,
+    RepositoryScope,
+    TaskBinding,
+)
+from solution_architect_ai.application.protocols.publication_protocols import PublicationStore
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import ArchitectureRule, Requirement
@@ -27,11 +32,25 @@ if TYPE_CHECKING:
     from solution_architect_ai.application.services.architecture_analysis_service import (
         ArchitectureAnalysisService,
     )
+    from solution_architect_ai.application.services.architecture_history_service import (
+        ArchitectureHistoryService,
+    )
+    from solution_architect_ai.application.services.architecture_publication_service import (
+        ArchitecturePublicationService,
+    )
     from solution_architect_ai.application.services.architecture_service import ArchitectureService
+    from solution_architect_ai.application.services.draft_base_service import DraftBaseService
 
 
 class TaskArchitectureFactory(Protocol):
     async def for_task(self, task_id: UUID, *, write: bool = False) -> "ArchitectureService": ...
+
+
+class TaskArchitecturePublicationFactory(Protocol):
+    async def create_task(self, project_id: UUID, command: CreateTask) -> TaskBinding: ...
+    async def publication_for_task(self, task_id: UUID) -> "ArchitecturePublicationService": ...
+    async def history_for_task(self, task_id: UUID) -> "ArchitectureHistoryService": ...
+    async def base_for_task(self, task_id: UUID) -> "DraftBaseService": ...
 
 
 class TaskArchitectureAnalysisFactory(Protocol):
@@ -66,6 +85,8 @@ class ArchitectureCodec(Protocol):
 
 
 class ArchitectureStore(Protocol):
+    publication: PublicationStore
+
     async def register_model_revisions(
         self, workspace_id: UUID, model: ArchitectureModel
     ) -> tuple[ValidationIssue, ...]: ...
@@ -106,6 +127,7 @@ class ArchitectureStore(Protocol):
         canonical_json: str | None,
         *,
         validation: ValidationResult,
+        base_head: str | None = None,
     ) -> DraftRevision: ...
 
 
@@ -114,6 +136,11 @@ class RepositoryLock(Protocol):
 
 
 class ArchitectureRepository(Protocol):
+    async def diff_model(
+        self, scope: RepositoryScope, from_sha: str, model: ArchitectureModel
+    ) -> ModelDiff: ...
+    async def write_objects(self, scope: RepositoryScope, frozen: FrozenCommit) -> None: ...
+    async def stage_commit(self, scope: RepositoryScope, frozen: FrozenCommit) -> str: ...
     async def provision(self, scope: RepositoryScope, model: ArchitectureModel) -> str: ...
     async def read_head(self, scope: RepositoryScope, branch_ref: str) -> str: ...
     async def read_revision(self, scope: RepositoryScope, sha: str) -> Revision: ...

@@ -160,6 +160,10 @@ class LocalArchitectureRepository:
 
     async def commit_changes(self, scope: RepositoryScope, frozen: FrozenCommit) -> str:
         await self.write_objects(scope, frozen)
+        return await self.stage_commit(scope, frozen)
+
+    async def stage_commit(self, scope: RepositoryScope, frozen: FrozenCommit) -> str:
+        verify_recipe(scope, frozen)
         staging_ref: str = f"refs/operations/{frozen.operation_id}"
         current: str | None = await self.commands.ref(scope.repository_id, staging_ref)
         if current is not None and current != frozen.planned_sha:
@@ -304,6 +308,19 @@ class LocalArchitectureRepository:
             to_sha,
             await self.read_files(scope, old.sha),
             await self.read_files(scope, new.sha),
+        )
+
+    async def diff_model(
+        self, scope: RepositoryScope, from_sha: str, model: ArchitectureModel
+    ) -> ModelDiff:
+        await self.read_revision(scope, from_sha)
+        if model.workspace_id != scope.workspace_id:
+            raise ArchitectureFailure("workspace_mismatch", "Draft belongs to another Workspace")
+        return diff_files(
+            from_sha,
+            "draft",
+            await self.read_files(scope, from_sha),
+            model_files(self.codec, model),
         )
 
     async def inspect_operation(

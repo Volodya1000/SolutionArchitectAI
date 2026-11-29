@@ -1,3 +1,5 @@
+from dataclasses import replace
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
@@ -6,12 +8,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.models.clarification_models import ActorContext
+from solution_architect_ai.application.models.publication_models import (
+    CommandKind,
+    PublicationIntent,
+    request_digest,
+)
 from solution_architect_ai.application.models.task_models import (
     CreateTask,
     ProjectScope,
     TaskBinding,
     TaskGitState,
     TaskIntent,
+)
+from solution_architect_ai.persistence.architecture.models import AnalysisImportRow
+from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
+from solution_architect_ai.persistence.architecture.operation_store import (
+    SqlAlchemyPublicationStore,
 )
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow, WorkspaceRepositoryRow
 
@@ -61,23 +73,47 @@ class SqlAlchemyTaskStore:
             raise Missing("task")
         return task_binding(task, scope)
 
-    async def prepare_task(self, command: CreateTask, scope: ProjectScope) -> TaskIntent:
-        # Workspace lock serializes duplicate intents across its projects, including first inserts.
-        await self.session.scalar(
-            select(WorkspaceRepositoryRow)
-            .where(WorkspaceRepositoryRow.workspace_id == scope.workspace_id)
-            .with_for_update()
-        )
+    async def find_creation(self, command: CreateTask, scope: ProjectScope) -> TaskBinding | None:
         existing: TaskRow | None = await self.session.scalar(
             select(TaskRow).where(
                 TaskRow.creation_operation_id == command.operation_id,
                 TaskRow.creation_workspace_id == scope.workspace_id,
             )
         )
+        if existing is None:
+            return None
+        if existing.project_id != scope.project_id or existing.title != command.title:
+            raise ArchitectureFailure("operation_payload_conflict", "Task intent differs")
+        return task_binding(existing, scope)
+
+    async def prepare_task(
+        self, command: CreateTask, scope: ProjectScope, *, base_main_sha: str | None = None
+    ) -> TaskIntent:
+        # Workspace lock serializes duplicate intents across its projects, including first inserts.
+        await self.session.scalar(
+            select(WorkspaceRepositoryRow)
+            .where(WorkspaceRepositoryRow.workspace_id == scope.workspace_id)
+            .with_for_update()
+        )
+        existing: TaskBinding | None = await self.find_creation(command, scope)
         if existing is not None:
-            if existing.project_id != scope.project_id or existing.title != command.title:
-                raise ArchitectureFailure("operation_payload_conflict", "Task intent differs")
-            return TaskIntent(task_binding(existing, scope), command.operation_id, command.title)
+            return TaskIntent(existing, command.operation_id, command.title)
+        if (
+            await self.session.get(
+                ArchitectureOperationRow, (scope.workspace_id, command.operation_id)
+            )
+            is not None
+        ):
+            raise ArchitectureFailure(
+                "operation_payload_conflict", "Operation key belongs to another command"
+            )
+        if (
+            await self.session.get(AnalysisImportRow, (scope.workspace_id, command.operation_id))
+            is not None
+        ):
+            raise ArchitectureFailure(
+                "operation_payload_conflict", "Operation key belongs to an analysis import"
+            )
         task_id: UUID = uuid4()
         task: TaskRow = TaskRow(
             id=task_id,
@@ -91,4 +127,29 @@ class SqlAlchemyTaskStore:
         )
         self.session.add(task)
         await self.session.flush()
+        if base_main_sha is not None:
+            await self.prepare_initialization(task_binding(task, scope), command, base_main_sha)
         return TaskIntent(task_binding(task, scope), command.operation_id, command.title)
+
+    async def prepare_initialization(
+        self, binding: TaskBinding, command: CreateTask, base: str
+    ) -> None:
+        actor: ActorContext = replace(self.actor, task_id=binding.task_id)
+        digest: str = request_digest(
+            actor, binding, CommandKind.CREATE_TASK_BRANCH, command.model_dump_json()
+        )
+        await SqlAlchemyPublicationStore(self.session, actor).prepare_operation(
+            PublicationIntent(
+                command.operation_id,
+                CommandKind.CREATE_TASK_BRANCH,
+                binding,
+                actor,
+                digest,
+                digest,
+                datetime.now(UTC),
+                None,
+                base,
+                None,
+                command.model_dump_json(),
+            )
+        )

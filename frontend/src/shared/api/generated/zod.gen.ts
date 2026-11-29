@@ -148,6 +148,8 @@ export const zApproval = z.object({
   status: zApprovalStatus.optional().default('not_requested'),
 });
 
+export const zArtifactKind = z.enum(['A-01', 'A-06', 'A-07']);
+
 /**
  * AttachDocument
  */
@@ -288,6 +290,16 @@ export const zDraftFailure = z.object({
 });
 
 /**
+ * EntityDiff
+ */
+export const zEntityDiff = z.object({
+  change: z.enum(['added', 'changed', 'deleted']),
+  collection: z.string(),
+  fields: z.array(z.string()),
+  id: z.uuid(),
+});
+
+/**
  * EntityRevision
  */
 export const zEntityRevision = z.object({
@@ -334,11 +346,44 @@ export const zExtractionStart = z.object({
 });
 
 /**
+ * FileDiff
+ */
+export const zFileDiff = z.object({
+  after: z.string().nullable(),
+  before: z.string().nullable(),
+  change: z.enum(['added', 'changed', 'deleted']),
+  path: z.string(),
+});
+
+/**
  * Freshness
  */
 export const zFreshness = z.enum(['current', 'stale']);
 
 export const zGitSha = z.string().regex(/^[0-9a-f]{40}$/);
+
+/**
+ * AcceptDraftBase
+ */
+export const zAcceptDraftBase = z.object({
+  expected_version: z.int(),
+  new_head: zGitSha,
+  old_base: zGitSha.nullable(),
+  operation_id: z.uuid(),
+  reviewed_diff_digest: z.string(),
+});
+
+/**
+ * GitRevisionEnvelope
+ */
+export const zGitRevisionEnvelope = z.object({
+  artifact_version: z.literal('1').default('1'),
+  commit_sha: zGitSha,
+  kind: z.literal('git').default('git'),
+  model_digest: z.string(),
+  task_id: z.uuid(),
+  tree_sha: zGitSha,
+});
 
 /**
  * HealthStatus
@@ -364,6 +409,13 @@ export const zImportAnalysis = z.object({
 export const zImportDraft = z.object({
   expected_version: z.int().gte(0),
   model_json: z.string().max(2000000),
+});
+
+/**
+ * InitializeArchitecture
+ */
+export const zInitializeArchitecture = z.object({
+  operation_id: z.uuid(),
 });
 
 export const zJsonValue = z.unknown();
@@ -436,6 +488,30 @@ export const zMessageView = z.object({
 });
 
 /**
+ * ModelDiff
+ */
+export const zModelDiff = z.object({
+  entities: z.array(zEntityDiff),
+  files: z.array(zFileDiff),
+  from_sha: z.string(),
+  to_sha: z.string(),
+});
+
+/**
+ * DraftBaseReview
+ */
+export const zDraftBaseReview = z.object({
+  diff: zModelDiff,
+  draft_digest: z.string(),
+  draft_version: z.int(),
+  head_model_digest: z.string(),
+  new_head: zGitSha,
+  old_base: zGitSha.nullable(),
+  reviewed_diff_digest: z.string(),
+  task_id: z.uuid(),
+});
+
+/**
  * ModelStatus
  */
 export const zModelStatus = z.object({
@@ -467,6 +543,16 @@ export const zObjectKind = z.enum([
 ]);
 
 /**
+ * OperationOutcome
+ */
+export const zOperationOutcome = z.enum(['pending', 'succeeded', 'conflict', 'rejected']);
+
+/**
+ * OperationStage
+ */
+export const zOperationStage = z.enum(['prepared', 'git_prepared', 'git_published', 'completed']);
+
+/**
  * ProjectedNode
  */
 export const zProjectedNode = z.object({
@@ -477,6 +563,18 @@ export const zProjectedNode = z.object({
   object_id: z.uuid(),
   x: z.number(),
   y: z.number(),
+});
+
+/**
+ * PublicationResult
+ */
+export const zPublicationResult = z.object({
+  commit_sha: zGitSha,
+  draft_version: z.int(),
+  model_digest: z.string(),
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+  tree_sha: zGitSha,
 });
 
 /**
@@ -500,6 +598,11 @@ export const zQuality = z.object({
 });
 
 export const zQuestionStatus = z.enum(['open', 'answered', 'assumed']);
+
+/**
+ * RecoveryStatus
+ */
+export const zRecoveryStatus = z.enum(['ready', 'retryable', 'reconciliation_required']);
 
 /**
  * RelationshipKind
@@ -971,6 +1074,14 @@ export const zResumeRun = z.object({
 });
 
 /**
+ * StoredParse
+ */
+export const zStoredParse = z.object({
+  digest: z.string(),
+  document: zParsedDocument,
+});
+
+/**
  * StoredRetryProfile
  */
 export const zStoredRetryProfile = z.object({
@@ -1264,6 +1375,19 @@ export const zTaskBinding = z.object({
   workspace_id: z.uuid(),
 });
 
+/**
+ * TaskArchitectureStatus
+ */
+export const zTaskArchitectureStatus = z.object({
+  binding: zTaskBinding,
+  draft_base: z.string().nullable(),
+  draft_version: z.int().nullable(),
+  observed_head: z.string().nullable(),
+  pending_operations: z.array(z.uuid()),
+  published_draft_version: z.int().nullable(),
+  published_head: z.string().nullable(),
+});
+
 export const zText = z.string().min(1).max(16000);
 
 /**
@@ -1377,6 +1501,16 @@ export const zClarificationView = z.object({
 });
 
 /**
+ * PublishDraft
+ */
+export const zPublishDraft = z.object({
+  draft_version: z.int().gte(1),
+  expected_head: zGitSha,
+  operation_id: z.uuid(),
+  reason: zText,
+});
+
+/**
  * ResolveAssumption
  */
 export const zResolveAssumption = z.object({
@@ -1434,6 +1568,17 @@ export const zValidationIssue = z.object({
   entity_id: z.uuid().nullable(),
   field: z.string(),
   message: z.string(),
+});
+
+/**
+ * OperationFailure
+ */
+export const zOperationFailure = z.object({
+  code: z.string(),
+  issues: z.array(zValidationIssue).default([]),
+  message: z.string(),
+  operation_id: z.uuid(),
+  status_code: z.int(),
 });
 
 /**
@@ -1665,7 +1810,7 @@ export const zArchitectureModel = z.object({
 export const zAnalysisArtifactView = z.object({
   artifact: z.enum(['A-01', 'A-06', 'A-07']),
   model: zArchitectureModel,
-  publications: z.array(z.unknown()).length(0).default([]),
+  publications: z.array(zPublicationResult).default([]),
   revision: zRevisionEnvelope,
 });
 
@@ -1684,6 +1829,44 @@ export const zDraftView = z.object({
   task_id: z.uuid(),
   validation: zValidationView,
   version: z.int(),
+});
+
+/**
+ * GitArtifactView
+ */
+export const zGitArtifactView = z.object({
+  artifact: zArtifactKind,
+  model: zArchitectureModel,
+  revision: zGitRevisionEnvelope,
+});
+
+/**
+ * OperationView
+ */
+export const zOperationView = z.object({
+  diagnostic: z.string().nullable(),
+  draft_version: z.int().nullable(),
+  error: zOperationFailure.nullable(),
+  expected_head: z.string(),
+  inputs_ready: z.boolean(),
+  operation_id: z.uuid(),
+  operation_url: z.string(),
+  outcome: zOperationOutcome,
+  planned_sha: z.string().nullable(),
+  recovery_status: zRecoveryStatus,
+  result: z.union([zPublicationResult, zTaskBinding, zDraftView]).nullable(),
+  stage: zOperationStage,
+  task_id: z.uuid(),
+});
+
+/**
+ * RevisionView
+ */
+export const zRevisionView = z.object({
+  commit_bytes: z.string(),
+  model: zArchitectureModel,
+  parent_shas: z.array(z.string()),
+  revision: zGitRevisionEnvelope,
 });
 
 /**
@@ -2083,6 +2266,15 @@ export const zGetTaskApiTasksTaskIdGetPath = z.object({
  */
 export const zGetTaskApiTasksTaskIdGetResponse = zTaskBinding;
 
+export const zStatusApiTasksTaskIdArchitectureGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zStatusApiTasksTaskIdArchitectureGetResponse = zTaskArchitectureStatus;
+
 export const zGetDraftApiTasksTaskIdArchitectureDraftGetPath = z.object({
   task_id: z.uuid(),
 });
@@ -2102,6 +2294,30 @@ export const zImportDraftApiTasksTaskIdArchitectureDraftPutPath = z.object({
  * Successful Response
  */
 export const zImportDraftApiTasksTaskIdArchitectureDraftPutResponse = zDraftView;
+
+export const zAcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostBody = zAcceptDraftBase;
+
+export const zAcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zAcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostResponse = zDraftView;
+
+export const zBaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zBaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetQuery = z.object({
+  head: z.string().regex(/^[0-9a-f]{40}$/),
+});
+
+/**
+ * Successful Response
+ */
+export const zBaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetResponse = zDraftBaseReview;
 
 export const zEditDraftApiTasksTaskIdArchitectureDraftCommandsPostBody = zEditDraft;
 
@@ -2144,6 +2360,22 @@ export const zGetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetPath 
  */
 export const zGetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetResponse = zDraftView;
 
+export const zDraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetPath =
+  z.object({
+    task_id: z.uuid(),
+    version: z.int(),
+    source_id: z.uuid(),
+    part: z.enum(['metadata', 'content', 'parsed']),
+  });
+
+/**
+ * Response Draft Source Api Tasks  Task Id  Architecture Draft Revisions  Version  Sources  Source Id   Part  Get
+ *
+ * Successful Response
+ */
+export const zDraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetResponse =
+  z.union([zDocumentVersionView, zStoredParse]);
+
 export const zGetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetPath = z.object({
   task_id: z.uuid(),
   view_id: z.uuid(),
@@ -2175,3 +2407,93 @@ export const zAnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsAr
  */
 export const zAnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetResponse =
   zAnalysisArtifactView;
+
+export const zDiffApiTasksTaskIdArchitectureDiffGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zDiffApiTasksTaskIdArchitectureDiffGetQuery = z.object({
+  from: zGitSha,
+  to: z.string().regex(/^[0-9a-f]{40}$/),
+});
+
+/**
+ * Successful Response
+ */
+export const zDiffApiTasksTaskIdArchitectureDiffGetResponse = zModelDiff;
+
+export const zInitializeApiTasksTaskIdArchitectureInitializePostBody = zInitializeArchitecture;
+
+export const zInitializeApiTasksTaskIdArchitectureInitializePostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zInitializeApiTasksTaskIdArchitectureInitializePostResponse = zTaskBinding;
+
+export const zGetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetPath = z.object({
+  task_id: z.uuid(),
+  operation_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetResponse =
+  zOperationView;
+
+export const zPublishApiTasksTaskIdArchitecturePublicationsPostBody = zPublishDraft;
+
+export const zPublishApiTasksTaskIdArchitecturePublicationsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Publish Api Tasks  Task Id  Architecture Publications Post
+ *
+ * Successful Response
+ */
+export const zPublishApiTasksTaskIdArchitecturePublicationsPostResponse = z.union([
+  zPublicationResult,
+  zOperationView,
+]);
+
+export const zRevisionApiTasksTaskIdArchitectureRevisionsShaGetPath = z.object({
+  task_id: z.uuid(),
+  sha: z.string().regex(/^[0-9a-f]{40}$/),
+});
+
+/**
+ * Successful Response
+ */
+export const zRevisionApiTasksTaskIdArchitectureRevisionsShaGetResponse = zRevisionView;
+
+export const zGetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetPath = z.object({
+  task_id: z.uuid(),
+  sha: z.string().regex(/^[0-9a-f]{40}$/),
+  artifact: z.enum(['A-01', 'A-06', 'A-07']),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponse =
+  zGitArtifactView;
+
+export const zRevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetPath =
+  z.object({
+    task_id: z.uuid(),
+    sha: z.string().regex(/^[0-9a-f]{40}$/),
+    source_id: z.uuid(),
+    part: z.enum(['metadata', 'content', 'parsed']),
+  });
+
+/**
+ * Response Revision Source Api Tasks  Task Id  Architecture Revisions  Sha  Sources  Source Id   Part  Get
+ *
+ * Successful Response
+ */
+export const zRevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponse =
+  z.union([zDocumentVersionView, zStoredParse]);

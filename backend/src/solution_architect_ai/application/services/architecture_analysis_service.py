@@ -14,6 +14,7 @@ from solution_architect_ai.application.models.analysis_models import (
 from solution_architect_ai.application.models.architecture_dto import DraftView
 from solution_architect_ai.application.models.clarification_models import ActorContext
 from solution_architect_ai.application.models.extraction_models import RequirementView
+from solution_architect_ai.application.models.publication_models import PublicationResult
 from solution_architect_ai.application.models.source_models import SourceVerification
 from solution_architect_ai.application.models.task_models import RepositoryScope
 from solution_architect_ai.application.protocols.architecture_protocols import (
@@ -214,6 +215,9 @@ class ArchitectureAnalysisService:
         store: ArchitectureStore
         async with self.architecture_store_context.open() as store:
             revision: DraftRevision = await store.analysis_revision(task_id, run_id, cycle)
+            publications: tuple[
+                PublicationResult, ...
+            ] = await store.publication.draft_publications(task_id, revision.version)
         decoded: DecodedModel = self.architecture_codec.decode(revision.raw_json)
         if (
             decoded.model is None
@@ -233,4 +237,5 @@ class ArchitectureAnalysisService:
                 cycle=cycle,
             ),
             model=decoded.model,
+            publications=publications,
         )

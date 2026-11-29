@@ -7,6 +7,9 @@ from solution_architect_ai.presentation.api_models import ApiFailure, ApiValidat
 from solution_architect_ai.presentation.architecture_analysis_routes import (
     router as architecture_analysis_router,
 )
+from solution_architect_ai.presentation.architecture_publication_routes import (
+    router as publication_router,
+)
 from solution_architect_ai.presentation.architecture_routes import router as architecture_router
 from solution_architect_ai.presentation.clarification_routes import router as clarification_router
 from solution_architect_ai.presentation.discussion_routes import router as discussion_router
@@ -34,6 +37,7 @@ def create_http_app(*, lifespan: Lifespan[FastAPI] | None = None) -> FastAPI:
     app.include_router(clarification_router)
     app.include_router(discussion_router)
     app.include_router(architecture_router)
+    app.include_router(publication_router)
     app.include_router(architecture_analysis_router)
     app.include_router(task_router)
     return app

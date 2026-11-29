@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import (
 from backend.test_helpers.postgres_isolation import isolated_test_database
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.models.clarification_models import ActorContext
+from solution_architect_ai.di.architecture import ScopedArchitectureFactory
 from solution_architect_ai.di.main import bootstrap, create_app
 from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.domain.architecture.diagnostics import ValidationResult
@@ -35,10 +36,13 @@ FIXTURE: Final[Path] = Path(__file__).parents[1] / "fixtures/pr4a/reporting-draf
 
 
 @pytest.fixture(name="client")
-async def scope_client(monkeypatch: pytest.MonkeyPatch) -> AsyncGenerator[httpx.AsyncClient]:
+async def scope_client(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncGenerator[httpx.AsyncClient]:
     database: str
     async with isolated_test_database(bootstrap().database) as database:
         monkeypatch.setenv("SAA_DATABASE__DATABASE", database)
+        monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
         app: FastAPI = create_app()
         client: httpx.AsyncClient
         async with (
@@ -47,6 +51,10 @@ async def scope_client(monkeypatch: pytest.MonkeyPatch) -> AsyncGenerator[httpx.
                 transport=httpx.ASGITransport(app=app), base_url="http://test"
             ) as client,
         ):
+            factory: ScopedArchitectureFactory = await app.state.dishka_container.get(
+                ScopedArchitectureFactory
+            )
+            await factory.provision_project(PROJECT)
             yield client
 
 
@@ -56,10 +64,10 @@ async def test_two_tasks_same_workspace_have_independent_drafts_and_no_actor_lea
     second: httpx.Response = await client.post(
         f"/api/projects/{PROJECT}/tasks", json={"title": "Second", "operation_id": str(uuid4())}
     )
-    assert second.status_code == 200, second.text
+    assert second.status_code == 201, second.text
     task_id: str = second.json()["task_id"]
-    assert second.json()["git_state"] == "initializing"
-    assert second.json()["head_sha"] is None
+    assert second.json()["git_state"] == "ready"
+    assert second.json()["head_sha"] == second.json()["base_main_sha"]
     urls: tuple[str, str] = (
         f"/api/tasks/{DEFAULT_TASK_ID}/architecture-draft",
         f"/api/tasks/{task_id}/architecture-draft",
@@ -135,7 +143,7 @@ async def test_reconciliation_blocks_only_affected_task_and_never_default_chat(
         f"/api/projects/{PROJECT}/tasks",
         json={"title": "Independent", "operation_id": operation_id},
     )
-    assert second.status_code == 200
+    assert second.status_code == 201
     task_id: str = second.json()["task_id"]
     replay: httpx.Response = await client.post(
         f"/api/projects/{PROJECT}/tasks",
@@ -240,7 +248,7 @@ async def test_task_intent_keys_are_scoped_to_workspace(
     first: httpx.Response = await client.post(
         f"/api/projects/{PROJECT}/tasks", json={"title": "First", "operation_id": operation}
     )
-    assert first.status_code == 200
+    assert first.status_code == 201
     engine: AsyncEngine = create_async_engine(database_url(bootstrap()))
     try:
         connection: AsyncConnection
@@ -266,10 +274,14 @@ async def test_task_intent_keys_are_scoped_to_workspace(
         app.router.lifespan_context(app),
         httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://other") as other,
     ):
+        factory: ScopedArchitectureFactory = await app.state.dishka_container.get(
+            ScopedArchitectureFactory
+        )
+        await factory.provision_project(project)
         second: httpx.Response = await other.post(
             f"/api/projects/{project}/tasks", json={"title": "Other", "operation_id": operation}
         )
-        assert second.status_code == 200, second.text
+        assert second.status_code == 201, second.text
         assert second.json()["task_id"] != first.json()["task_id"]
         assert (await other.get("/api/tasks/" + first.json()["task_id"])).status_code == 404
 

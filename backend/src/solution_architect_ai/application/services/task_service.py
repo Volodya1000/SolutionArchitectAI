@@ -10,11 +10,22 @@ from solution_architect_ai.application.models.task_models import (
     TaskGitState,
     TaskIntent,
 )
+from solution_architect_ai.application.protocols.architecture_protocols import (
+    TaskArchitecturePublicationFactory,
+)
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
 from solution_architect_ai.application.protocols.task_protocols import TaskStore
 
 
 class TaskService:
+    async def create(
+        self,
+        project_id: UUID,
+        command: CreateTask,
+        publications: TaskArchitecturePublicationFactory,
+    ) -> TaskBinding:
+        return await publications.create_task(project_id, command)
+
     def __init__(
         self, store_context: StoreContext[TaskStore], actor: ActorContext, workspace_id: UUID
     ) -> None:
@@ -36,11 +47,28 @@ class TaskService:
             )
         return binding
 
-    async def prepare(self, project_id: UUID, command: CreateTask) -> TaskBinding:
+    async def prepare(
+        self, project_id: UUID, command: CreateTask, *, base_main_sha: str | None = None
+    ) -> TaskBinding:
         store: TaskStore
         async with self.store_context.open() as store:
             scope: ProjectScope = await store.resolve_project(project_id, self.workspace_id)
             if not self.actor.can_write:
                 raise PermissionDenied("architecture_write_denied")
-            intent: TaskIntent = await store.prepare_task(command, scope)
+            intent: TaskIntent = await store.prepare_task(
+                command, scope, base_main_sha=base_main_sha
+            )
             return intent.binding
+
+    async def project_scope(self, project_id: UUID) -> ProjectScope:
+        store: TaskStore
+        async with self.store_context.open() as store:
+            scope: ProjectScope = await store.resolve_project(project_id, self.workspace_id)
+        if not self.actor.can_write:
+            raise PermissionDenied("architecture_write_denied")
+        return scope
+
+    async def find_creation(self, command: CreateTask, scope: ProjectScope) -> TaskBinding | None:
+        store: TaskStore
+        async with self.store_context.open() as store:
+            return await store.find_creation(command, scope)

@@ -10,6 +10,7 @@ from solution_architect_ai.application.models.clarification_models import (
     ClarificationView,
 )
 from solution_architect_ai.application.models.extraction_models import ExtractionView
+from solution_architect_ai.application.models.publication_models import PublicationResult
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import (
     ArchitectureRule,
@@ -103,4 +104,4 @@ class AnalysisArtifactView(ArchitectureDTO):
     artifact: Literal["A-01", "A-06", "A-07"]
     revision: RevisionEnvelope
     model: ArchitectureModel
-    publications: tuple[()] = ()
+    publications: tuple[PublicationResult, ...] = ()

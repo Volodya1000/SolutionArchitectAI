@@ -20,6 +20,7 @@ from solution_architect_ai.application.protocols.architecture_protocols import (
     ArchitectureCodec,
     DraftRevision,
 )
+from solution_architect_ai.application.protocols.publication_protocols import PublicationStore
 from solution_architect_ai.domain.architecture.analysis import AnalysisSnapshot
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -36,6 +37,10 @@ from solution_architect_ai.persistence.architecture.models import (
     SourcePublicationPinRow,
     SourceReservationRow,
 )
+from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
+from solution_architect_ai.persistence.architecture.operation_store import (
+    SqlAlchemyPublicationStore,
+)
 from solution_architect_ai.persistence.documents.document_store import SqlAlchemyDocumentStore
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow, WorkspaceRepositoryRow
 from solution_architect_ai.persistence.stored_data import read_stored_json_value
@@ -43,6 +48,14 @@ from solution_architect_ai.persistence.stored_data import read_stored_json_value
 
 def analysis_payload_digest(actor: ActorContext, command: ImportAnalysis) -> str:
     return sha256(actor.id.bytes + command.model_dump_json().encode()).hexdigest()
+
+
+def next_draft_base(task: TaskRow | None, current: DraftRevision | None) -> str | None:
+    if task is not None and current is not None and task.published_draft_version == current.version:
+        return task.published_head
+    if current is not None:
+        return current.base_head
+    return task.head_sha if task is not None and task.git_state == "ready" else None
 
 
 def revision_value(row: ArchitectureRevisionRow) -> DraftRevision:
@@ -68,6 +81,7 @@ class SqlAlchemyArchitectureStore:
     def __init__(self, session: AsyncSession, *, actor: ActorContext) -> None:
         self.session: AsyncSession = session
         self.actor: ActorContext = actor
+        self.publication: PublicationStore = SqlAlchemyPublicationStore(session, actor)
 
     async def workspace_id(self, task_id: UUID) -> UUID:
         await self.authorize(task_id)
@@ -123,6 +137,19 @@ class SqlAlchemyArchitectureStore:
     ) -> DraftRevision | None:
         await self.authorize(task_id, write=True)
         await self.authorize_workspace(workspace_id)
+        await self.session.scalar(
+            select(WorkspaceRepositoryRow)
+            .where(WorkspaceRepositoryRow.workspace_id == workspace_id)
+            .with_for_update()
+        )
+        if (
+            await self.session.get(ArchitectureOperationRow, (workspace_id, command.operation_id))
+            is not None
+        ):
+            raise ArchitectureFailure(
+                "operation_payload_conflict",
+                "Operation key belongs to another architecture command",
+            )
         row: AnalysisImportRow | None = await self.session.get(
             AnalysisImportRow, (workspace_id, command.operation_id)
         )
@@ -273,7 +300,9 @@ class SqlAlchemyArchitectureStore:
 
     async def finalize_source_pins(self, operation_id: UUID, commit_sha: str) -> None:
         workspace_id: UUID = await self.workspace_id(self.actor.task_id)
-        await self.authorize_workspace(workspace_id, write=True)
+        await self.authorize_workspace(workspace_id)
+        if not self.actor.can_write:
+            raise PermissionDenied("architecture_write_denied")
         if len(commit_sha) != 40 or any(
             character not in "0123456789abcdef" for character in commit_sha
         ):
@@ -321,6 +350,12 @@ class SqlAlchemyArchitectureStore:
         await self.authorize(task_id, write=lock)
         # A task-row lock also serializes the first save when no draft row exists yet.
         if lock:
+            workspace_id: UUID = await self.workspace_id(task_id)
+            await self.session.scalar(
+                select(WorkspaceRepositoryRow)
+                .where(WorkspaceRepositoryRow.workspace_id == workspace_id)
+                .with_for_update()
+            )
             locked_task: TaskRow | None = await self.session.scalar(
                 select(TaskRow)
                 .where(TaskRow.id == task_id)
@@ -352,6 +387,7 @@ class SqlAlchemyArchitectureStore:
         canonical_json: str | None,
         *,
         validation: ValidationResult,
+        base_head: str | None = None,
     ) -> DraftRevision:
         current: DraftRevision | None = await self.current(task_id, lock=True)
         version: int = current.version if current is not None else 0
@@ -376,6 +412,10 @@ class SqlAlchemyArchitectureStore:
             if validation.valid
             else (current.last_valid_version if current is not None else None)
         )
+        task: TaskRow | None = await self.session.get(TaskRow, task_id)
+        next_base: str | None = (
+            base_head if base_head is not None else next_draft_base(task, current)
+        )
         row: ArchitectureRevisionRow = ArchitectureRevisionRow(
             task_id=task_id,
             version=draft.version,
@@ -385,7 +425,7 @@ class SqlAlchemyArchitectureStore:
             validation_json=TypeAdapter(ValidationResult).dump_json(validation).decode(),
             author_id=self.actor.id,
             author_name=self.actor.name,
-            base_head=current.base_head if current is not None else None,
+            base_head=next_base,
         )
         self.session.add(row)
         await self.session.flush()

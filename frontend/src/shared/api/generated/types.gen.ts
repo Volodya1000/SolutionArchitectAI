@@ -15,6 +15,26 @@ export type ApiError = {
 };
 
 /**
+ * AcceptDraftBase
+ */
+export type AcceptDraftBase = {
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  new_head: GitSha;
+  old_base: GitSha | null;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Reviewed Diff Digest
+   */
+  reviewed_diff_digest: string;
+};
+
+/**
  * AccessMode
  */
 export type AccessMode = 'not_applicable' | 'read' | 'write' | 'read_write';
@@ -118,7 +138,7 @@ export type AnalysisArtifactView = {
   /**
    * Publications
    */
-  publications: Array<unknown>;
+  publications: Array<PublicationResult>;
   revision: RevisionEnvelope;
 };
 
@@ -647,6 +667,8 @@ export type ArchitectureRule = {
    */
   text: string;
 };
+
+export type ArtifactKind = 'A-01' | 'A-06' | 'A-07';
 
 /**
  * AssumptionDetails
@@ -1389,6 +1411,35 @@ export type DocumentView = {
   task_id: string;
 };
 
+/**
+ * DraftBaseReview
+ */
+export type DraftBaseReview = {
+  diff: ModelDiff;
+  /**
+   * Draft Digest
+   */
+  draft_digest: string;
+  /**
+   * Draft Version
+   */
+  draft_version: number;
+  /**
+   * Head Model Digest
+   */
+  head_model_digest: string;
+  new_head: GitSha;
+  old_base: GitSha | null;
+  /**
+   * Reviewed Diff Digest
+   */
+  reviewed_diff_digest: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+};
+
 export type DraftCommand =
   | ({
       kind: 'rename_object';
@@ -1488,6 +1539,28 @@ export type EditDraft = {
    * Expected Version
    */
   expected_version: number;
+};
+
+/**
+ * EntityDiff
+ */
+export type EntityDiff = {
+  /**
+   * Change
+   */
+  change: 'added' | 'changed' | 'deleted';
+  /**
+   * Collection
+   */
+  collection: string;
+  /**
+   * Fields
+   */
+  fields: Array<string>;
+  /**
+   * Id
+   */
+  id: string;
 };
 
 /**
@@ -1721,9 +1794,64 @@ export type ExtractionView = {
 };
 
 /**
+ * FileDiff
+ */
+export type FileDiff = {
+  /**
+   * After
+   */
+  after: string | null;
+  /**
+   * Before
+   */
+  before: string | null;
+  /**
+   * Change
+   */
+  change: 'added' | 'changed' | 'deleted';
+  /**
+   * Path
+   */
+  path: string;
+};
+
+/**
  * Freshness
  */
 export type Freshness = 'current' | 'stale';
+
+/**
+ * GitArtifactView
+ */
+export type GitArtifactView = {
+  artifact: ArtifactKind;
+  model: ArchitectureModel;
+  revision: GitRevisionEnvelope;
+};
+
+/**
+ * GitRevisionEnvelope
+ */
+export type GitRevisionEnvelope = {
+  /**
+   * Artifact Version
+   */
+  artifact_version: '1';
+  commit_sha: GitSha;
+  /**
+   * Kind
+   */
+  kind: 'git';
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  tree_sha: GitSha;
+};
 
 export type GitSha = string;
 
@@ -1775,6 +1903,16 @@ export type ImportDraft = {
    * Model Json
    */
   model_json: string;
+};
+
+/**
+ * InitializeArchitecture
+ */
+export type InitializeArchitecture = {
+  /**
+   * Operation Id
+   */
+  operation_id: string;
 };
 
 export type JsonValue = unknown;
@@ -1861,6 +1999,28 @@ export type MessageView = {
 };
 
 /**
+ * ModelDiff
+ */
+export type ModelDiff = {
+  /**
+   * Entities
+   */
+  entities: Array<EntityDiff>;
+  /**
+   * Files
+   */
+  files: Array<FileDiff>;
+  /**
+   * From Sha
+   */
+  from_sha: string;
+  /**
+   * To Sha
+   */
+  to_sha: string;
+};
+
+/**
  * ModelProfile
  */
 export type ModelProfile = {
@@ -1927,6 +2087,88 @@ export type MoveNodeCommand = {
  * ObjectKind
  */
 export type ObjectKind = 'system' | 'component' | 'platform' | 'actor' | 'data' | 'interface';
+
+/**
+ * OperationFailure
+ */
+export type OperationFailure = {
+  /**
+   * Code
+   */
+  code: string;
+  /**
+   * Issues
+   */
+  issues: Array<ValidationIssue>;
+  /**
+   * Message
+   */
+  message: string;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Status Code
+   */
+  status_code: number;
+};
+
+/**
+ * OperationOutcome
+ */
+export type OperationOutcome = 'pending' | 'succeeded' | 'conflict' | 'rejected';
+
+/**
+ * OperationStage
+ */
+export type OperationStage = 'prepared' | 'git_prepared' | 'git_published' | 'completed';
+
+/**
+ * OperationView
+ */
+export type OperationView = {
+  /**
+   * Diagnostic
+   */
+  diagnostic: string | null;
+  /**
+   * Draft Version
+   */
+  draft_version: number | null;
+  error: OperationFailure | null;
+  /**
+   * Expected Head
+   */
+  expected_head: string;
+  /**
+   * Inputs Ready
+   */
+  inputs_ready: boolean;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Operation Url
+   */
+  operation_url: string;
+  outcome: OperationOutcome;
+  /**
+   * Planned Sha
+   */
+  planned_sha: string | null;
+  recovery_status: RecoveryStatus;
+  /**
+   * Result
+   */
+  result: PublicationResult | TaskBinding | DraftView | null;
+  stage: OperationStage;
+  /**
+   * Task Id
+   */
+  task_id: string;
+};
 
 /**
  * ParsedDocument
@@ -2054,6 +2296,46 @@ export type Provenance = {
 };
 
 /**
+ * PublicationResult
+ */
+export type PublicationResult = {
+  commit_sha: GitSha;
+  /**
+   * Draft Version
+   */
+  draft_version: number;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  tree_sha: GitSha;
+};
+
+/**
+ * PublishDraft
+ */
+export type PublishDraft = {
+  /**
+   * Draft Version
+   */
+  draft_version: number;
+  expected_head: GitSha;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  reason: Text;
+};
+
+/**
  * PutFolderCommand
  */
 export type PutFolderCommand = {
@@ -2122,6 +2404,11 @@ export type Quality = {
 export type QualityStatus = 'confirmed' | 'needs_review' | 'violation' | 'insufficient_data';
 
 export type QuestionStatus = 'open' | 'answered' | 'assumed';
+
+/**
+ * RecoveryStatus
+ */
+export type RecoveryStatus = 'ready' | 'retryable' | 'reconciliation_required';
 
 /**
  * Relationship
@@ -2550,6 +2837,22 @@ export type RevisionEnvelope = {
    * Task Id
    */
   task_id: string;
+};
+
+/**
+ * RevisionView
+ */
+export type RevisionView = {
+  /**
+   * Commit Bytes
+   */
+  commit_bytes: string;
+  model: ArchitectureModel;
+  /**
+   * Parent Shas
+   */
+  parent_shas: Array<string>;
+  revision: GitRevisionEnvelope;
 };
 
 /**
@@ -2992,6 +3295,17 @@ export type StoredModelProfile = {
 };
 
 /**
+ * StoredParse
+ */
+export type StoredParse = {
+  /**
+   * Digest
+   */
+  digest: string;
+  document: ParsedDocument;
+};
+
+/**
  * StoredRetryProfile
  */
 export type StoredRetryProfile = {
@@ -3084,6 +3398,37 @@ export type TaskArchitectureScope = {
    * Task Id
    */
   task_id: string;
+};
+
+/**
+ * TaskArchitectureStatus
+ */
+export type TaskArchitectureStatus = {
+  binding: TaskBinding;
+  /**
+   * Draft Base
+   */
+  draft_base: string | null;
+  /**
+   * Draft Version
+   */
+  draft_version: number | null;
+  /**
+   * Observed Head
+   */
+  observed_head: string | null;
+  /**
+   * Pending Operations
+   */
+  pending_operations: Array<string>;
+  /**
+   * Published Draft Version
+   */
+  published_draft_version: number | null;
+  /**
+   * Published Head
+   */
+  published_head: string | null;
 };
 
 /**
@@ -6078,7 +6423,7 @@ export type PrepareTaskApiProjectsProjectIdTasksPostResponses = {
   /**
    * Successful Response
    */
-  200: TaskBinding;
+  201: TaskBinding;
 };
 
 export type PrepareTaskApiProjectsProjectIdTasksPostResponse =
@@ -6347,6 +6692,72 @@ export type GetTaskApiTasksTaskIdGetResponses = {
 export type GetTaskApiTasksTaskIdGetResponse =
   GetTaskApiTasksTaskIdGetResponses[keyof GetTaskApiTasksTaskIdGetResponses];
 
+export type StatusApiTasksTaskIdArchitectureGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture';
+};
+
+export type StatusApiTasksTaskIdArchitectureGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Status Api Tasks  Task Id  Architecture Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type StatusApiTasksTaskIdArchitectureGetError =
+  StatusApiTasksTaskIdArchitectureGetErrors[keyof StatusApiTasksTaskIdArchitectureGetErrors];
+
+export type StatusApiTasksTaskIdArchitectureGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: TaskArchitectureStatus;
+};
+
+export type StatusApiTasksTaskIdArchitectureGetResponse =
+  StatusApiTasksTaskIdArchitectureGetResponses[keyof StatusApiTasksTaskIdArchitectureGetResponses];
+
 export type GetDraftApiTasksTaskIdArchitectureDraftGetData = {
   body?: never;
   path: {
@@ -6478,6 +6889,143 @@ export type ImportDraftApiTasksTaskIdArchitectureDraftPutResponses = {
 
 export type ImportDraftApiTasksTaskIdArchitectureDraftPutResponse =
   ImportDraftApiTasksTaskIdArchitectureDraftPutResponses[keyof ImportDraftApiTasksTaskIdArchitectureDraftPutResponses];
+
+export type AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostData = {
+  body: AcceptDraftBase;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-draft/accept-base';
+};
+
+export type AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Accept Base Api Tasks  Task Id  Architecture Draft Accept Base Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostError =
+  AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostErrors[keyof AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostErrors];
+
+export type AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DraftView;
+};
+
+export type AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostResponse =
+  AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostResponses[keyof AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostResponses];
+
+export type BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query: {
+    /**
+     * Head
+     */
+    head: string;
+  };
+  url: '/api/tasks/{task_id}/architecture-draft/base-review';
+};
+
+export type BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Base Review Api Tasks  Task Id  Architecture Draft Base Review Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetError =
+  BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetErrors[keyof BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetErrors];
+
+export type BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DraftBaseReview;
+};
+
+export type BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetResponse =
+  BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetResponses[keyof BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetResponses];
 
 export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostData = {
   body: EditDraft;
@@ -6747,6 +7295,88 @@ export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetRespons
 export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetResponse =
   GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetResponses[keyof GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetResponses];
 
+export type DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Source Id
+     */
+    source_id: string;
+    /**
+     * Part
+     */
+    part: 'metadata' | 'content' | 'parsed';
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-draft/revisions/{version}/sources/{source_id}/{part}';
+};
+
+export type DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetErrors =
+  {
+    /**
+     * Bad Request
+     */
+    400: ApiFailure;
+    /**
+     * Forbidden
+     */
+    403: ApiFailure;
+    /**
+     * Not Found
+     */
+    404: ApiFailure;
+    /**
+     * Conflict
+     */
+    409: ApiFailure;
+    /**
+     * Content Too Large
+     */
+    413: ApiFailure;
+    /**
+     * Unsupported Media Type
+     */
+    415: ApiFailure;
+    /**
+     * Response 422 Draft Source Api Tasks  Task Id  Architecture Draft Revisions  Version  Sources  Source Id   Part  Get
+     *
+     * Unprocessable Content
+     */
+    422: ApiFailure | ApiValidationFailure;
+    /**
+     * Internal Server Error
+     */
+    500: ApiFailure;
+    /**
+     * Service Unavailable
+     */
+    503: ApiFailure;
+  };
+
+export type DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetError =
+  DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetErrors[keyof DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetErrors];
+
+export type DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetResponses =
+  {
+    /**
+     * Response Draft Source Api Tasks  Task Id  Architecture Draft Revisions  Version  Sources  Source Id   Part  Get
+     *
+     * Successful Response
+     */
+    200: DocumentVersionView | StoredParse;
+  };
+
+export type DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetResponse =
+  DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetResponses[keyof DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetResponses];
+
 export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetData = {
   body?: never;
   path: {
@@ -6900,3 +7530,503 @@ export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArti
 
 export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetResponse =
   AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetResponses[keyof AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetResponses];
+
+export type DiffApiTasksTaskIdArchitectureDiffGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query: {
+    from: GitSha;
+    /**
+     * To
+     */
+    to: string;
+  };
+  url: '/api/tasks/{task_id}/architecture/diff';
+};
+
+export type DiffApiTasksTaskIdArchitectureDiffGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Diff Api Tasks  Task Id  Architecture Diff Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type DiffApiTasksTaskIdArchitectureDiffGetError =
+  DiffApiTasksTaskIdArchitectureDiffGetErrors[keyof DiffApiTasksTaskIdArchitectureDiffGetErrors];
+
+export type DiffApiTasksTaskIdArchitectureDiffGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ModelDiff;
+};
+
+export type DiffApiTasksTaskIdArchitectureDiffGetResponse =
+  DiffApiTasksTaskIdArchitectureDiffGetResponses[keyof DiffApiTasksTaskIdArchitectureDiffGetResponses];
+
+export type InitializeApiTasksTaskIdArchitectureInitializePostData = {
+  body: InitializeArchitecture;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture/initialize';
+};
+
+export type InitializeApiTasksTaskIdArchitectureInitializePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Initialize Api Tasks  Task Id  Architecture Initialize Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type InitializeApiTasksTaskIdArchitectureInitializePostError =
+  InitializeApiTasksTaskIdArchitectureInitializePostErrors[keyof InitializeApiTasksTaskIdArchitectureInitializePostErrors];
+
+export type InitializeApiTasksTaskIdArchitectureInitializePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: TaskBinding;
+};
+
+export type InitializeApiTasksTaskIdArchitectureInitializePostResponse =
+  InitializeApiTasksTaskIdArchitectureInitializePostResponses[keyof InitializeApiTasksTaskIdArchitectureInitializePostResponses];
+
+export type GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Operation Id
+     */
+    operation_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture/operations/{operation_id}';
+};
+
+export type GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Operation Api Tasks  Task Id  Architecture Operations  Operation Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetError =
+  GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetErrors[keyof GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetErrors];
+
+export type GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: OperationView;
+};
+
+export type GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetResponse =
+  GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetResponses[keyof GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetResponses];
+
+export type PublishApiTasksTaskIdArchitecturePublicationsPostData = {
+  body: PublishDraft;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture/publications';
+};
+
+export type PublishApiTasksTaskIdArchitecturePublicationsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Publish Api Tasks  Task Id  Architecture Publications Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type PublishApiTasksTaskIdArchitecturePublicationsPostError =
+  PublishApiTasksTaskIdArchitecturePublicationsPostErrors[keyof PublishApiTasksTaskIdArchitecturePublicationsPostErrors];
+
+export type PublishApiTasksTaskIdArchitecturePublicationsPostResponses = {
+  /**
+   * Response Publish Api Tasks  Task Id  Architecture Publications Post
+   *
+   * Successful Response
+   */
+  200: PublicationResult | OperationView;
+};
+
+export type PublishApiTasksTaskIdArchitecturePublicationsPostResponse =
+  PublishApiTasksTaskIdArchitecturePublicationsPostResponses[keyof PublishApiTasksTaskIdArchitecturePublicationsPostResponses];
+
+export type RevisionApiTasksTaskIdArchitectureRevisionsShaGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Sha
+     */
+    sha: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture/revisions/{sha}';
+};
+
+export type RevisionApiTasksTaskIdArchitectureRevisionsShaGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Revision Api Tasks  Task Id  Architecture Revisions  Sha  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type RevisionApiTasksTaskIdArchitectureRevisionsShaGetError =
+  RevisionApiTasksTaskIdArchitectureRevisionsShaGetErrors[keyof RevisionApiTasksTaskIdArchitectureRevisionsShaGetErrors];
+
+export type RevisionApiTasksTaskIdArchitectureRevisionsShaGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: RevisionView;
+};
+
+export type RevisionApiTasksTaskIdArchitectureRevisionsShaGetResponse =
+  RevisionApiTasksTaskIdArchitectureRevisionsShaGetResponses[keyof RevisionApiTasksTaskIdArchitectureRevisionsShaGetResponses];
+
+export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Sha
+     */
+    sha: string;
+    /**
+     * Artifact
+     */
+    artifact: 'A-01' | 'A-06' | 'A-07';
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture/revisions/{sha}/artifacts/{artifact}';
+};
+
+export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Artifact Api Tasks  Task Id  Architecture Revisions  Sha  Artifacts  Artifact  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetError =
+  GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetErrors[keyof GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetErrors];
+
+export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: GitArtifactView;
+};
+
+export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponse =
+  GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponses[keyof GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponses];
+
+export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Sha
+     */
+    sha: string;
+    /**
+     * Source Id
+     */
+    source_id: string;
+    /**
+     * Part
+     */
+    part: 'metadata' | 'content' | 'parsed';
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture/revisions/{sha}/sources/{source_id}/{part}';
+};
+
+export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Revision Source Api Tasks  Task Id  Architecture Revisions  Sha  Sources  Source Id   Part  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetError =
+  RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetErrors[keyof RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetErrors];
+
+export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponses = {
+  /**
+   * Response Revision Source Api Tasks  Task Id  Architecture Revisions  Sha  Sources  Source Id   Part  Get
+   *
+   * Successful Response
+   */
+  200: DocumentVersionView | StoredParse;
+};
+
+export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponse =
+  RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponses[keyof RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponses];

@@ -22,7 +22,11 @@
 - PR 4B: bare Git adapter хранит модель по UUID, планирует точные model/commit bytes
   и SHA до записи, выполняет CAS ветки с атомарным retention ref и проверяет outcome.
   Повтор recipe работает после смены serializer и удаления недостижимого объекта;
-  SQL Operation Journal и публичная публикация продолжаются следующим блоком.
+  Operation Journal замораживает recipe до Git write; публикация, history/diff,
+  A-01/A-06/A-07 и revision-scoped sources доступны через API. Recovery сохраняет
+  исходный результат после SQL outage, HTTP cancellation и crash процесса;
+  неизвестный исход блокирует запись и удерживает source reservations.
+  Явный accept-base добавляет новую immutable редакцию с полным reviewed diff.
 
 - PR 4B, первый блок: runtime 1.1 сохраняет требования, правила, независимый
   статус решений, проверки и снимки анализа; runtime 1.0 читается без перезаписи
@@ -30,7 +34,6 @@
   независимые задачи и изолирует reconciliation одной ветки. Общая инвалидация
   снимает актуальность зависимых результатов; реальные source pins проверяют
   оригинал, parse, fragment и locator, а initial A-01/A-06/A-07 сохраняют одну редакцию.
-  Git-публикация и recovery остаются следующим блоком PR 4B.
 
 - PR 4A: Python Domain архитектуры и сохраняемый через API черновик задачи;
   общая идентичность объектов, независимый layout видов, предметные команды,

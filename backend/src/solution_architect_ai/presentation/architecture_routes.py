@@ -30,7 +30,8 @@ async def architecture_error(_request: Request, error: Exception) -> JSONRespons
     if not isinstance(error, ArchitectureFailure):
         raise TypeError("Expected ArchitectureFailure")
     return JSONResponse(
-        status_code=409, content=DraftFailure(code=error.code, message=str(error)).model_dump()
+        status_code=error.status_code,
+        content=DraftFailure(code=error.code, message=str(error)).model_dump(),
     )
 
 

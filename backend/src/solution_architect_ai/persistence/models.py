@@ -48,6 +48,8 @@ class TaskRow(Base):
     branch_ref: Mapped[str | None] = mapped_column(unique=True)
     base_main_sha: Mapped[str | None]
     head_sha: Mapped[str | None]
+    published_draft_version: Mapped[int | None]
+    published_head: Mapped[str | None]
     git_state: Mapped[str] = mapped_column(default="uninitialized")
     creation_workspace_id: Mapped[UUID | None] = mapped_column(ForeignKey("workspaces.id"))
     creation_operation_id: Mapped[UUID | None]

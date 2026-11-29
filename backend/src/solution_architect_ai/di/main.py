@@ -28,7 +28,9 @@ from solution_architect_ai.application.errors.extraction_errors import StoredExt
 from solution_architect_ai.application.generation import RunWorker
 from solution_architect_ai.application.models.chat_dto import APIError
 from solution_architect_ai.application.protocols.discussion_protocols import DiscussionContext
+from solution_architect_ai.application.protocols.publication_events import PublicationObserver
 from solution_architect_ai.application.services.document_service import DocumentService
+from solution_architect_ai.application.workflows.architecture_recovery import ArchitectureRecovery
 from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.config.models import Mode
 from solution_architect_ai.config.settings import Settings, load_settings
@@ -73,7 +75,7 @@ def bootstrap() -> Settings:
     return load_settings(root, mode)
 
 
-def create_app() -> FastAPI:
+def create_app(*, publication_observer: PublicationObserver | None = None) -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     settings: Settings = bootstrap()
     container: AsyncContainer = make_async_container(
@@ -81,7 +83,7 @@ def create_app() -> FastAPI:
         DocumentProvider(),
         ExtractionProvider(),
         DiscussionProvider(),
-        ArchitectureProvider(),
+        ArchitectureProvider(publication_observer),
         context={Settings: settings},
     )
 
@@ -112,7 +114,9 @@ async def workers(
     worker.discussion_context = await container.get(DiscussionContext)
     extraction: ExtractionWorker = await container.get(ExtractionWorker)
     documents: DocumentService = await container.get(DocumentService)
+    architecture: ArchitectureRecovery = await container.get(ArchitectureRecovery)
     await worker.recover()
+    await architecture.recover_pending()
     try:
         await documents.recover_uploads()
     except DocumentFailure as error:
@@ -121,10 +125,12 @@ async def workers(
     async with asyncio.TaskGroup() as group:
         chat_task: asyncio.Task[None] = group.create_task(worker.serve())
         extraction_task: asyncio.Task[None] = group.create_task(extraction.serve())
+        architecture_task: asyncio.Task[None] = group.create_task(architecture.serve())
         if required_tasks is not None:
-            required_tasks.extend((chat_task, extraction_task))
+            required_tasks.extend((chat_task, extraction_task, architecture_task))
         try:
             yield
         finally:
             worker.stopping.set()
             extraction.stopping.set()
+            architecture.stopping.set()

@@ -53,3 +53,14 @@ class TaskIntent:
     binding: TaskBinding
     operation_id: UUID
     title: str
+
+
+@dataclass(frozen=True)
+class TaskArchitectureStatus:
+    binding: TaskBinding
+    observed_head: str | None
+    published_draft_version: int | None
+    published_head: str | None
+    draft_version: int | None
+    draft_base: str | None
+    pending_operations: tuple[UUID, ...]
