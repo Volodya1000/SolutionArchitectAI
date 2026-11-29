@@ -193,7 +193,6 @@ async def test_legacy_null_base_is_accepted_by_appending_a_new_revision(
         )
         drafts: ArchitectureService = await resources.factory.for_task(prepared.task_id)
         legacy: DraftView = await drafts.import_draft(
-            prepared.task_id,
             ImportDraft(
                 expected_version=0,
                 model_json=drafts.codec.encode(
@@ -226,5 +225,5 @@ async def test_legacy_null_base_is_accepted_by_appending_a_new_revision(
         assert accepted.status_code == 200, accepted.text
         assert accepted.json()["version"] == 2
         assert accepted.json()["base_head"] == initialized.head_sha
-        assert (await drafts.get(prepared.task_id, 1)).base_head is None
-        assert (await drafts.get(prepared.task_id, 1)).raw_json == legacy.raw_json
+        assert (await drafts.get(1)).base_head is None
+        assert (await drafts.get(1)).raw_json == legacy.raw_json

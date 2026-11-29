@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from dishka.integrations.fastapi import DishkaRoute
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import JSONResponse
 
@@ -13,10 +13,10 @@ from solution_architect_ai.application.models.architecture_dto import (
     ImportDraft,
     ViewProjection,
 )
-from solution_architect_ai.application.protocols.architecture_protocols import (
-    TaskArchitectureFactory,
+from solution_architect_ai.presentation.dependencies.architecture import (
+    ReadArchitecture,
+    WriteArchitecture,
 )
-from solution_architect_ai.application.services.architecture_service import ArchitectureService
 
 router: APIRouter = APIRouter(
     prefix="/api/tasks/{task_id}/architecture-draft",
@@ -36,49 +36,36 @@ async def architecture_error(_request: Request, error: Exception) -> JSONRespons
 
 
 @router.get("")
-async def get_draft(task_id: UUID, factory: FromDishka[TaskArchitectureFactory]) -> DraftView:
-    service: ArchitectureService = await factory.for_task(task_id)
-    return await service.get(task_id)
+async def get_draft(service: ReadArchitecture) -> DraftView:
+    return await (await service).get()
 
 
 @router.put("")
-async def import_draft(
-    task_id: UUID, body: ImportDraft, factory: FromDishka[TaskArchitectureFactory]
-) -> DraftView:
+async def import_draft(body: ImportDraft, service: WriteArchitecture) -> DraftView:
     """Import a runtime snapshot, retaining invalid input and structural diagnostics."""
-    service: ArchitectureService = await factory.for_task(task_id, write=True)
-    return await service.import_draft(task_id, body)
+    return await (await service).import_draft(body)
 
 
 @router.post("/commands")
-async def edit_draft(
-    task_id: UUID, body: EditDraft, factory: FromDishka[TaskArchitectureFactory]
-) -> DraftView:
+async def edit_draft(body: EditDraft, service: WriteArchitecture) -> DraftView:
     """Apply domain commands atomically and save a new draft revision, even if invalid."""
-    service: ArchitectureService = await factory.for_task(task_id, write=True)
-    return await service.edit(task_id, body)
+    return await (await service).edit(body)
 
 
 @router.get("/last-valid")
-async def get_last_valid(task_id: UUID, factory: FromDishka[TaskArchitectureFactory]) -> DraftView:
-    service: ArchitectureService = await factory.for_task(task_id)
-    return await service.get(task_id, last_valid=True)
+async def get_last_valid(service: ReadArchitecture) -> DraftView:
+    return await (await service).get(last_valid=True)
 
 
 @router.get("/revisions/{version}")
-async def get_revision(
-    task_id: UUID, version: int, factory: FromDishka[TaskArchitectureFactory]
-) -> DraftView:
-    service: ArchitectureService = await factory.for_task(task_id)
-    return await service.get(task_id, version)
+async def get_revision(version: int, service: ReadArchitecture) -> DraftView:
+    return await (await service).get(version)
 
 
 @router.get("/views/{view_id}")
 async def get_view(
-    task_id: UUID,
     view_id: UUID,
-    factory: FromDishka[TaskArchitectureFactory],
+    service: ReadArchitecture,
     version: Annotated[int | None, Query(ge=1)] = None,
 ) -> ViewProjection:
-    service: ArchitectureService = await factory.for_task(task_id)
-    return await service.projection(task_id, view_id, version)
+    return await (await service).projection(view_id, version)

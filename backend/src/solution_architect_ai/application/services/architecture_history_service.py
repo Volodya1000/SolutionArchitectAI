@@ -101,7 +101,7 @@ class ArchitectureHistoryService:
     async def draft_source(
         self, version: int, source_id: UUID, part: SourcePart
     ) -> DocumentVersionView | StoredParse | SourceContent:
-        draft: DraftView = await self.drafts.get(self.binding.task_id, version)
+        draft: DraftView = await self.drafts.get(version)
         if draft.model is None:
             raise ArchitectureFailure("draft_not_restorable", "Draft source cannot be resolved")
         return await self.read_source(draft.model, source_id, part)

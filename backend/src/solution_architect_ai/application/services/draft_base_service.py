@@ -45,7 +45,7 @@ class DraftBaseService:
         self.drafts: ArchitectureService = drafts
 
     async def review(self, head: str) -> DraftBaseReview:
-        draft: DraftView = await self.drafts.get(self.publication.binding.task_id)
+        draft: DraftView = await self.drafts.get()
         if draft.model is None:
             raise ArchitectureFailure(
                 "draft_not_restorable", "Repair draft before accepting another base"

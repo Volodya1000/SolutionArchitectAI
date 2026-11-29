@@ -13623,21 +13623,21 @@
         "parameters": [
           {
             "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
             "name": "task_id",
             "required": true,
             "schema": {
               "format": "uuid",
               "title": "Task Id",
               "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "version",
-            "required": true,
-            "schema": {
-              "title": "Version",
-              "type": "integer"
             }
           }
         ],
@@ -13927,21 +13927,21 @@
         "parameters": [
           {
             "in": "path",
-            "name": "task_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Task Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
             "name": "view_id",
             "required": true,
             "schema": {
               "format": "uuid",
               "title": "View Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
               "type": "string"
             }
           },
@@ -14083,16 +14083,6 @@
         "parameters": [
           {
             "in": "path",
-            "name": "task_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Task Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
             "name": "run_id",
             "required": true,
             "schema": {
@@ -14108,6 +14098,16 @@
             "schema": {
               "enum": ["A-01", "A-06", "A-07"],
               "title": "Artifact",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
               "type": "string"
             }
           },

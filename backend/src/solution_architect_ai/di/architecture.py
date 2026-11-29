@@ -1,5 +1,5 @@
 from collections.abc import AsyncGenerator
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from functools import partial
 from uuid import UUID
 
@@ -51,6 +51,13 @@ from solution_architect_ai.persistence.architecture.codec import JsonArchitectur
 from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
 from solution_architect_ai.persistence.tasks.store import SqlAlchemyTaskStore
+
+
+@dataclass(frozen=True, slots=True)
+class ArchitectureTaskContext:
+    binding: TaskBinding
+    actor: ActorContext
+    store_context: StoreContext[ArchitectureStore]
 
 
 class ScopedArchitectureFactory:
@@ -135,12 +142,21 @@ class ScopedArchitectureFactory:
         return ArchitecturePublicationService(context, self.codec, actor, binding, self.runtime)
 
     async def for_task(self, task_id: UUID, *, write: bool = False) -> ArchitectureService:
+        context: ArchitectureTaskContext = await self._create_task_context(task_id, write=write)
+        return self._create_architecture_service(context)
+
+    async def _create_task_context(self, task_id: UUID, *, write: bool) -> ArchitectureTaskContext:
         binding: TaskBinding = await self.task_service.authorize(task_id, write=write)
         actor: ActorContext = replace(self.actor, task_id=task_id)
-        context: StoreContext[ArchitectureStore] = SqlAlchemyStoreContext(
+        store_context: StoreContext[ArchitectureStore] = SqlAlchemyStoreContext(
             self.database_sessions, partial(SqlAlchemyArchitectureStore, actor=actor)
         )
-        return ArchitectureService(context, self.codec, actor, binding.workspace_id)
+        return ArchitectureTaskContext(binding, actor, store_context)
+
+    def _create_architecture_service(self, context: ArchitectureTaskContext) -> ArchitectureService:
+        return ArchitectureService(
+            context.store_context, self.codec, context.actor, context.binding.workspace_id
+        )
 
     async def history_for_task(self, task_id: UUID) -> ArchitectureHistoryService:
         publication: ArchitecturePublicationService = await self.publication_for_task(task_id)
@@ -162,16 +178,10 @@ class ScopedArchitectureFactory:
     async def analysis_for_task(
         self, task_id: UUID, *, write: bool = False
     ) -> ArchitectureAnalysisService:
-        binding: TaskBinding = await self.task_service.authorize(task_id, write=write)
-        actor: ActorContext = replace(self.actor, task_id=task_id)
-        context: StoreContext[ArchitectureStore] = SqlAlchemyStoreContext(
-            self.database_sessions, partial(SqlAlchemyArchitectureStore, actor=actor)
-        )
+        context: ArchitectureTaskContext = await self._create_task_context(task_id, write=write)
         return ArchitectureAnalysisService(
-            context,
-            self.codec,
-            actor,
-            RepositoryScope(binding.workspace_id, binding.repository_id),
+            self._create_architecture_service(context),
+            RepositoryScope(context.binding.workspace_id, context.binding.repository_id),
             self.source_pins,
         )
 

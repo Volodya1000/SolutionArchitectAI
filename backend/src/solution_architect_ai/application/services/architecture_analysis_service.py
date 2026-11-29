@@ -77,24 +77,21 @@ def source_check(result: SourceVerification) -> CheckResult:
 class ArchitectureAnalysisService:
     def __init__(
         self,
-        architecture_store_context: StoreContext[ArchitectureStore],
-        architecture_codec: ArchitectureCodec,
-        actor: ActorContext,
+        architecture_service: ArchitectureService,
         scope: RepositoryScope,
         source_pin_service: SourcePinService,
     ) -> None:
         self.architecture_store_context: StoreContext[ArchitectureStore] = (
-            architecture_store_context
+            architecture_service.store_context
         )
-        self.architecture_codec: ArchitectureCodec = architecture_codec
-        self.actor: ActorContext = actor
+        self.architecture_codec: ArchitectureCodec = architecture_service.codec
+        self.actor: ActorContext = architecture_service.actor
         self.scope: RepositoryScope = scope
         self.source_pin_service: SourcePinService = source_pin_service
-        self.architecture_service: ArchitectureService = ArchitectureService(
-            architecture_store_context, architecture_codec, actor, scope.workspace_id
-        )
+        self.architecture_service: ArchitectureService = architecture_service
 
-    async def import_analysis(self, task_id: UUID, command: ImportAnalysis) -> DraftView:
+    async def import_analysis(self, command: ImportAnalysis) -> DraftView:
+        task_id: UUID = self.actor.task_id
         self.architecture_service.authorize(task_id, write=True)
         store: ArchitectureStore
         async with self.architecture_store_context.open() as store:
@@ -209,8 +206,9 @@ class ArchitectureAnalysisService:
         )
 
     async def artifact(
-        self, task_id: UUID, run_id: UUID, cycle: int, artifact: Literal["A-01", "A-06", "A-07"]
+        self, run_id: UUID, cycle: int, artifact: Literal["A-01", "A-06", "A-07"]
     ) -> AnalysisArtifactView:
+        task_id: UUID = self.actor.task_id
         self.architecture_service.authorize(task_id)
         store: ArchitectureStore
         async with self.architecture_store_context.open() as store:

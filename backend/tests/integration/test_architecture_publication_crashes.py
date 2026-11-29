@@ -86,7 +86,7 @@ async def assert_git_evidence(
     assert revision.parent_shas == (command.expected_head,)
     assert revision.model.name == "Selected before process kill"
     assert f"Operation-Id: {command.operation_id}" in revision.commit_bytes
-    assert (await resources.drafts.get(resources.binding.task_id)).raw_json == raw_json
+    assert (await resources.drafts.get()).raw_json == raw_json
     commands: GitCommands = resources.repository.commands
     count: bytes = (
         await commands.run(

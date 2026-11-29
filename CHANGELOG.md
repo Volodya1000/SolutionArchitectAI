@@ -5,6 +5,14 @@
 
 ## [Unreleased] — Не выпущено
 
+### Архитектурные зависимости
+
+- Восемь API-операций черновика и анализа получают сервисы через явные read/write
+  FastAPI Depends с Dishka. Фабрика переиспользует типизированный контекст задачи,
+  анализ получает готовый сервис черновика, а операции используют привязанную задачу.
+  Сохранены права, изоляция Workspace/Repository и защита reconciliation;
+  HTTP-контракты прежние, сгенерирован только новый порядок параметров OpenAPI.
+
 ### Test quality
 
 - Strengthen independent LLM requirement and message-role contracts, assembled

@@ -63,7 +63,7 @@ async def test_publication_freezes_exact_bytes_and_replays_original_result_after
         assert operation.planned_sha == first.commit_sha
         assert operation.commit_bytes == revision.commit_bytes.encode()
         assert operation.selected_draft_digest != operation.published_model_digest
-    current: DraftView = await resources.drafts.get(resources.binding.task_id)
+    current: DraftView = await resources.drafts.get()
     assert current.raw_json == draft.raw_json
     assert current.version == draft.version
     newer: DraftView = await save_publication_draft(resources, "Next selected model", 1)
@@ -146,7 +146,7 @@ async def test_prepared_is_durable_and_new_draft_survives_publication(
         finally:
             barrier.release.set()
         published: PublicationResult = await pending
-        restored: DraftView = await resources.drafts.get(resources.binding.task_id)
+        restored: DraftView = await resources.drafts.get()
         assert restored.version == 2
         assert restored.model is not None
         assert restored.model.name == "Unpublished concurrent edit"
@@ -184,7 +184,7 @@ async def test_structural_rejection_is_durable_and_keeps_original_draft(
     with pytest.raises(ArchitectureFailure) as replay:
         await resources.publish(command)
     assert replay.value.code == caught.value.code
-    current: DraftView = await resources.drafts.get(resources.binding.task_id)
+    current: DraftView = await resources.drafts.get()
     assert current.raw_json == saved.raw_json
     assert current.last_valid_version is None
     assert (

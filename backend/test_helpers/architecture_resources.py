@@ -43,7 +43,6 @@ class PublicationResources:
 
     async def save_model(self, model: ArchitectureModel, version: int) -> DraftView:
         return await self.drafts.import_draft(
-            self.binding.task_id,
             ImportDraft(expected_version=version, model_json=self.drafts.codec.encode(model)),
         )
 

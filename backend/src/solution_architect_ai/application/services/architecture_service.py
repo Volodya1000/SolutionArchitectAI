@@ -68,9 +68,8 @@ class ArchitectureService:
             base_head=revision.base_head,
         )
 
-    async def get(
-        self, task_id: UUID, version: int | None = None, *, last_valid: bool = False
-    ) -> DraftView:
+    async def get(self, version: int | None = None, *, last_valid: bool = False) -> DraftView:
+        task_id: UUID = self.actor.task_id
         self.authorize(task_id)
         store: ArchitectureStore
         async with self.store_context.open() as store:
@@ -86,7 +85,8 @@ class ArchitectureService:
             )
             return self.view(revision)
 
-    async def import_draft(self, task_id: UUID, command: ImportDraft) -> DraftView:
+    async def import_draft(self, command: ImportDraft) -> DraftView:
+        task_id: UUID = self.actor.task_id
         self.authorize(task_id, write=True)
         decoded: DecodedModel = self.codec.decode(command.model_json)
         store: ArchitectureStore
@@ -144,7 +144,8 @@ class ArchitectureService:
         )
         return ValidationResult((*result.issues, *issues))
 
-    async def edit(self, task_id: UUID, command: EditDraft) -> DraftView:
+    async def edit(self, command: EditDraft) -> DraftView:
+        task_id: UUID = self.actor.task_id
         self.authorize(task_id, write=True)
         store: ArchitectureStore
         async with self.store_context.open() as store:
@@ -178,10 +179,8 @@ class ArchitectureService:
             )
             return self.view(revision)
 
-    async def projection(
-        self, task_id: UUID, view_id: UUID, version: int | None = None
-    ) -> ViewProjection:
-        draft: DraftView = await self.get(task_id, version)
+    async def projection(self, view_id: UUID, version: int | None = None) -> ViewProjection:
+        draft: DraftView = await self.get(version)
         if draft.model is None:
             raise ArchitectureFailure("draft_not_restorable", "This draft has no restorable model")
         try:
