@@ -6,10 +6,15 @@ from pydantic import TypeAdapter
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from solution_architect_ai.application.errors.chat_errors import Missing
+from solution_architect_ai.application.errors.chat_errors import Missing, StoredDataCorrupt
 from solution_architect_ai.application.models.analysis_models import RequirementInput, RuleInput
+from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
-from solution_architect_ai.domain.architecture.model import ArchitectureModel
+from solution_architect_ai.domain.architecture.model import (
+    ArchitectureModel,
+    ArchitectureObject,
+    Relationship,
+)
 from solution_architect_ai.domain.architecture.requirements import ArchitectureRule, Requirement
 from solution_architect_ai.persistence.architecture.canonical import canonical_model
 from solution_architect_ai.persistence.architecture.models import (
@@ -17,6 +22,7 @@ from solution_architect_ai.persistence.architecture.models import (
     RuleRevisionRow,
 )
 from solution_architect_ai.persistence.models import WorkspaceRow
+from solution_architect_ai.persistence.stored_data import read_stored_json_value
 
 
 async def register_requirement_revision(
@@ -111,7 +117,65 @@ async def validate_registered_revisions(
         issue = await rule_revision_issue(session, workspace_id, rule, allow_next=allow_next)
         if issue is not None:
             issues.append(issue)
+    issues.extend(await source_fact_revision_issues(session, workspace_id, canonical))
     return tuple(issues)
+
+
+async def source_fact_revision_issues(
+    session: AsyncSession, workspace_id: UUID, model: ArchitectureModel
+) -> tuple[ValidationIssue, ...]:
+    issues: list[ValidationIssue] = []
+    fact: ArchitectureObject | Relationship
+    records: tuple[ArchitectureObject | Relationship, ...] = (*model.objects, *model.relationships)
+    for fact in records:
+        if fact.provenance.kind != "source_fact":
+            continue
+        evidence_ids: set[UUID] = set()
+        reference: EntityRevision
+        for reference in fact.provenance.requirement_refs:
+            evidence_ids.update(
+                await requirement_evidence_ids(session, workspace_id, model, reference)
+            )
+        if (
+            not fact.provenance.requirement_refs
+            or not fact.provenance.source_ids
+            or not set(fact.provenance.source_ids).issubset(evidence_ids)
+        ):
+            issues.append(
+                ValidationIssue(
+                    "fact_evidence_mismatch",
+                    fact.id,
+                    "provenance.source_ids",
+                    "Fact sources must belong to the exact referenced Requirement revisions",
+                )
+            )
+    return tuple(issues)
+
+
+async def requirement_evidence_ids(
+    session: AsyncSession, workspace_id: UUID, model: ArchitectureModel, reference: EntityRevision
+) -> set[UUID]:
+    current: Requirement | None = next(
+        (
+            item
+            for item in model.requirements
+            if item.id == reference.id and item.revision == reference.revision
+        ),
+        None,
+    )
+    if current is not None:
+        return {pin.id for pin in current.evidence}
+    row: RequirementRevisionRow | None = await session.get(
+        RequirementRevisionRow, (workspace_id, reference.id, reference.revision)
+    )
+    if row is None:
+        return set()
+    historical: Requirement = read_stored_json_value(
+        TypeAdapter(Requirement),
+        row.canonical_content,
+        failure=StoredDataCorrupt("stored_requirement_revision_corrupt"),
+    )
+    return {pin.id for pin in historical.evidence}
 
 
 async def requirement_revision_issue(

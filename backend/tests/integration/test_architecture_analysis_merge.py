@@ -24,13 +24,20 @@ from solution_architect_ai.application.models.document_dto import DocumentVersio
 from solution_architect_ai.application.models.extraction_models import ExtractionView
 from solution_architect_ai.config.settings import Settings, load_settings
 from solution_architect_ai.di.main import create_app
-from solution_architect_ai.domain.architecture.common import Provenance
+from solution_architect_ai.domain.architecture.common import EntityRevision, Provenance
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
+    ArchitectureObject,
+    ObjectKind,
     Relationship,
     RelationshipKind,
 )
-from solution_architect_ai.domain.architecture.requirements import ArchitectureRule, Requirement
+from solution_architect_ai.domain.architecture.requirements import (
+    ArchitectureRule,
+    Requirement,
+    SourcePin,
+)
+from solution_architect_ai.domain.architecture.source_identity import evidence_identity
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.persistence.architecture.codec import encode_model
 from solution_architect_ai.persistence.architecture.models import (
@@ -100,6 +107,93 @@ async def save_model(
     return DraftView.model_validate_json(response.content)
 
 
+async def test_source_fact_cannot_use_another_requirements_pin_via_historical_revision(
+    client: httpx.AsyncClient,
+) -> None:
+    pin: SourcePin = SourcePin(uuid4(), uuid4(), uuid4(), "a" * 64, quote="Sales evidence")
+    other_pin: SourcePin = SourcePin(uuid4(), uuid4(), uuid4(), "b" * 64, quote="Other evidence")
+    pin = replace(
+        pin,
+        id=evidence_identity(
+            pin.document_id, pin.version_id, pin.sha256, pin.fragment_id, pin.locator, pin.quote
+        ),
+    )
+    other_pin = replace(
+        other_pin,
+        id=evidence_identity(
+            other_pin.document_id,
+            other_pin.version_id,
+            other_pin.sha256,
+            other_pin.fragment_id,
+            other_pin.locator,
+            other_pin.quote,
+        ),
+    )
+    requirement: Requirement = Requirement(
+        uuid4(),
+        1,
+        None,
+        RequirementCategory.DATA,
+        "Sales retention",
+        "Retain sales",
+        "needs_review",
+        evidence=(pin,),
+    )
+    other: Requirement = Requirement(
+        uuid4(),
+        1,
+        None,
+        RequirementCategory.DATA,
+        "Other retention",
+        "Retain other data",
+        "needs_review",
+        evidence=(other_pin,),
+    )
+    model: ArchitectureModel = ArchitectureModel(
+        WORKSPACE, "Manual selection", sources=(pin, other_pin), requirements=(requirement, other)
+    )
+    assert (await save_model(client, model, 0)).validation.valid
+    fact: ArchitectureObject = ArchitectureObject(
+        uuid4(),
+        "Sales fact",
+        ObjectKind.DATA,
+        Provenance(
+            "source_fact",
+            "Architect",
+            source_ids=(other_pin.id,),
+            requirement_refs=(EntityRevision(requirement.id, 1),),
+        ),
+    )
+    candidate: ArchitectureModel = replace(
+        model,
+        requirements=(
+            replace(requirement, revision=2, normalized_text="Retain sales for 30 days"),
+            other,
+        ),
+        objects=(fact,),
+    )
+    saved: DraftView = await save_model(client, candidate, 1)
+    assert not saved.validation.valid
+    assert any(issue.code == "fact_evidence_mismatch" for issue in saved.validation.issues)
+    repaired: DraftView = await save_model(
+        client,
+        replace(
+            candidate,
+            objects=(replace(fact, provenance=replace(fact.provenance, source_ids=(pin.id,))),),
+        ),
+        saved.version,
+    )
+    assert repaired.validation.valid, repaired.validation
+    assert repaired.model is not None
+    assert repaired.model.objects[0].provenance.requirement_refs == (
+        EntityRevision(requirement.id, 1),
+    )
+    assert (
+        next(item.revision for item in repaired.model.requirements if item.id == requirement.id)
+        == 2
+    )
+
+
 async def test_import_preserves_unrelated_manual_requirement_and_maps_only_selected_requirements(
     client: httpx.AsyncClient, sessions: async_sessionmaker[AsyncSession]
 ) -> None:
@@ -133,16 +227,14 @@ async def test_import_preserves_unrelated_manual_requirement_and_maps_only_selec
     imported: DraftView = DraftView.model_validate_json(response.content)
     assert imported.model is not None
     assert imported.model.analysis is not None
-    assert len(imported.model.requirements) == 11
+    assert len(imported.model.requirements) == 12
     assert tuple(
         requirement for requirement in imported.model.requirements if requirement.id == manual.id
     ) == (manual,)
     expected: set[tuple[UUID, int]] = {
-        (requirement.id, 1)
-        for requirement in extraction.requirements
-        if requirement.category != RequirementCategory.DATA
+        (requirement.id, 1) for requirement in extraction.requirements
     }
-    assert len(expected) == len(imported.model.analysis.requirement_refs) == 10
+    assert len(expected) == len(imported.model.analysis.requirement_refs) == 11
     assert {
         (reference.id, reference.revision) for reference in imported.model.analysis.requirement_refs
     } == expected
@@ -156,15 +248,20 @@ async def test_import_preserves_unrelated_manual_requirement_and_maps_only_selec
                 )
             )
         ]
-        assert len(mapping) == 10
+        assert len(mapping) == 11
         assert set(mapping) == expected
 
 
 async def invalid_and_repaired_models(
-    kind: Literal["dangling_relationship", "registered_rule_collision"],
+    kind: Literal["dangling_relationship", "registered_rule_collision", "duplicate_object"],
     sessions: async_sessionmaker[AsyncSession],
 ) -> tuple[ArchitectureModel, ArchitectureModel]:
     valid: ArchitectureModel = ArchitectureModel(WORKSPACE, "Repairable draft")
+    if kind == "duplicate_object":
+        duplicate: ArchitectureObject = ArchitectureObject(
+            uuid4(), "Retain both records", ObjectKind.DATA, Provenance("manual", "Architect")
+        )
+        return replace(valid, objects=(duplicate, duplicate)), replace(valid, objects=(duplicate,))
     if kind == "dangling_relationship":
         dangling: Relationship = Relationship(
             uuid4(),
@@ -189,11 +286,13 @@ async def invalid_and_repaired_models(
     )
 
 
-@pytest.mark.parametrize("kind", ["dangling_relationship", "registered_rule_collision"])
+@pytest.mark.parametrize(
+    "kind", ["dangling_relationship", "registered_rule_collision", "duplicate_object"]
+)
 async def test_invalid_assembled_candidate_rolls_back_and_does_not_poison_cycle_binding(
     client: httpx.AsyncClient,
     sessions: async_sessionmaker[AsyncSession],
-    kind: Literal["dangling_relationship", "registered_rule_collision"],
+    kind: Literal["dangling_relationship", "registered_rule_collision", "duplicate_object"],
 ) -> None:
     invalid_model: ArchitectureModel
     repaired_model: ArchitectureModel

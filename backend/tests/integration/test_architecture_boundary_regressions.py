@@ -30,6 +30,7 @@ from solution_architect_ai.application.services.source_pin_service import Source
 from solution_architect_ai.di.main import bootstrap, create_app
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
+from solution_architect_ai.domain.architecture.source_identity import evidence_identity
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.persistence.architecture.codec import encode_model
 from solution_architect_ai.persistence.models import (
@@ -174,7 +175,14 @@ async def uploaded_source_pin(
     documents: DocumentService = await container.get(DocumentService)
     parsed: ParsedDocument = await documents.get_parsed_document(version.version_id)
     pin: SourcePin = SourcePin(
-        id=uuid4(),
+        id=evidence_identity(
+            version.file_id,
+            version.version_id,
+            version.sha256,
+            parsed.fragments[0].fragment_id,
+            parsed.fragments[0].locator,
+            "Original source.",
+        ),
         document_id=version.file_id,
         version_id=version.version_id,
         sha256=version.sha256,

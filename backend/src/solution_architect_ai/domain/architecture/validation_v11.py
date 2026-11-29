@@ -7,7 +7,7 @@ from solution_architect_ai.domain.architecture.analysis import (
     AnalysisRisk,
     AnalysisSnapshot,
 )
-from solution_architect_ai.domain.architecture.checks import CheckResult, Freshness
+from solution_architect_ai.domain.architecture.checks import CheckOutcome, CheckResult, Freshness
 from solution_architect_ai.domain.architecture.common import (
     EntityRevision,
     Provenance,
@@ -28,6 +28,13 @@ from solution_architect_ai.domain.architecture.requirements import (
     ArchitectureRule,
     Requirement,
     SourcePin,
+)
+from solution_architect_ai.domain.architecture.source_identity import (
+    SOURCE_PIN_VALIDATOR_ID,
+    SOURCE_PIN_VALIDATOR_VERSION,
+    evidence_identity,
+    pin_has_evidence,
+    source_pin_input_digest,
 )
 
 
@@ -178,7 +185,15 @@ class RuntimeValidator:
         for record in records:
             self.quality(record.id, record.quality)
             self.provenance(record.id, record.provenance)
+            self.source_fact(record.id, record.provenance)
+        source: Source | SourcePin
+        for source in self.model.sources:
+            if isinstance(source, SourcePin):
+                self.pin(source.id, source, field_prefix="sources")
         self.platforms()
+        self.requirement_evidence()
+
+    def requirement_evidence(self) -> None:
         requirement_or_rule: Requirement | ArchitectureRule
         requirements_and_rules: tuple[Requirement | ArchitectureRule, ...] = (
             *self.model.requirements,
@@ -218,6 +233,34 @@ class RuntimeValidator:
                         )
                     )
 
+    def source_fact(self, owner: UUID, provenance: Provenance) -> None:
+        if provenance.kind != "source_fact":
+            return
+        evidence_ids: set[UUID] = {
+            pin.id
+            for requirement in self.model.requirements
+            if EntityRevision(requirement.id, requirement.revision) in provenance.requirement_refs
+            for pin in requirement.evidence
+        }
+        historical: bool = any(
+            ref.id == requirement.id and 0 < ref.revision < requirement.revision
+            for ref in provenance.requirement_refs
+            for requirement in self.model.requirements
+        )
+        if (
+            not provenance.requirement_refs
+            or not provenance.source_ids
+            or (not historical and not set(provenance.source_ids).issubset(evidence_ids))
+        ):
+            self.issues.append(
+                ValidationIssue(
+                    "fact_evidence_missing",
+                    owner,
+                    "provenance",
+                    "A source fact requires an explicit Requirement revision and its SourcePin",
+                )
+            )
+
     def pin(self, owner: UUID, pin: SourcePin, *, field_prefix: str = "evidence") -> None:
         self.reference(
             owner, f"{field_prefix}.id", pin.id, {source.id for source in self.model.sources}
@@ -229,6 +272,17 @@ class RuntimeValidator:
                     owner,
                     f"{field_prefix}.sha256",
                     "Expected a SHA-256 hex digest",
+                )
+            )
+        if pin_has_evidence(pin) and pin.id != evidence_identity(
+            pin.document_id, pin.version_id, pin.sha256, pin.fragment_id, pin.locator, pin.quote
+        ):
+            self.issues.append(
+                ValidationIssue(
+                    "source_identity_mismatch",
+                    owner,
+                    f"{field_prefix}.id",
+                    "Source ID does not bind this exact fragment, locator and quote",
                 )
             )
         catalogue_source: SourcePin | Source | None = next(
@@ -254,6 +308,31 @@ class RuntimeValidator:
                     )
                 )
 
+        if not isinstance(catalogue_source, SourcePin):
+            self.issues.append(
+                ValidationIssue(
+                    "source_evidence_mismatch",
+                    owner,
+                    field_prefix,
+                    "Evidence requires a catalogue SourcePin, not a document-only source",
+                )
+            )
+        elif (pin.fragment_id, pin.locator, pin.quote, pin.parser_version, pin.parse_digest) != (
+            catalogue_source.fragment_id,
+            catalogue_source.locator,
+            catalogue_source.quote,
+            catalogue_source.parser_version,
+            catalogue_source.parse_digest,
+        ):
+            self.issues.append(
+                ValidationIssue(
+                    "source_evidence_mismatch",
+                    owner,
+                    field_prefix,
+                    "A source ID must designate exactly one fragment, locator, quote and saved parse",
+                )
+            )
+
     def checks_and_decisions(self) -> None:
         rule_revisions: dict[UUID, int] = {item.id: item.revision for item in self.model.rules}
         requirement_revisions: dict[UUID, int] = {
@@ -263,6 +342,7 @@ class RuntimeValidator:
         source_id: UUID
         for check in self.model.checks:
             self.quality(check.id, check.quality)
+            self.source_check(check)
             self.subject_refs(
                 check.id,
                 "subject_refs",
@@ -309,6 +389,40 @@ class RuntimeValidator:
                 None, "check_report.check_ids", check_id, {c.id for c in self.model.checks}
             )
 
+    def source_check(self, check: CheckResult) -> None:
+        applies: bool = (
+            check.validator_id == SOURCE_PIN_VALIDATOR_ID
+            and check.validator_version == SOURCE_PIN_VALIDATOR_VERSION
+            and check.result == CheckOutcome.PASSED
+            and check.freshness == Freshness.CURRENT
+        )
+        if not applies:
+            return
+        pins: tuple[SourcePin, ...] = tuple(
+            source
+            for source in self.model.sources
+            if isinstance(source, SourcePin) and source.id in check.source_ids
+        )
+        valid: bool = False
+        if len(pins) == 1:
+            pin: SourcePin = pins[0]
+            valid = (
+                pin_has_evidence(pin)
+                and check.source_ids == (pin.id,)
+                and check.subject_refs == (SubjectRef(SubjectKind.SOURCE, pin.id),)
+                and check.evaluated_scope == (pin.id,)
+                and check.input_digest == source_pin_input_digest(pin)
+            )
+        if not valid:
+            self.issues.append(
+                ValidationIssue(
+                    "source_check_input_mismatch",
+                    check.id,
+                    "input_digest",
+                    "A current source check must bind the exact catalogue evidence and evaluated scope",
+                )
+            )
+
     def scope_and_analysis(self) -> None:
         object_id: UUID
         if self.model.scope is not None:
@@ -335,9 +449,7 @@ class RuntimeValidator:
             )
 
     def snapshot_links(self, snapshot: AnalysisSnapshot) -> None:
-        selected_ids: set[UUID] = {ref.id for ref in snapshot.requirement_refs} | {
-            item.id for item in self.model.objects if item.provenance.kind == "source_fact"
-        }
+        selected_ids: set[UUID] = {ref.id for ref in snapshot.requirement_refs}
         question: AnalysisQuestion
         requirement_id: UUID
         for question in snapshot.questions:

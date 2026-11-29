@@ -1,6 +1,4 @@
-from hashlib import sha256
-
-from pydantic import TypeAdapter, ValidationError
+from pydantic import ValidationError
 
 from solution_architect_ai.application.agents.extraction_sources import verify_evidence
 from solution_architect_ai.application.context.context_models import ContextFragment, ContextPart
@@ -16,6 +14,10 @@ from solution_architect_ai.application.models.task_models import RepositoryScope
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.architecture.checks import CheckOutcome
 from solution_architect_ai.domain.architecture.requirements import SourcePin
+from solution_architect_ai.domain.architecture.source_identity import (
+    evidence_identity,
+    source_pin_input_digest,
+)
 from solution_architect_ai.domain.documents import DocumentFragment, LocatorKind
 from solution_architect_ai.domain.requirements import EvidenceStatus
 
@@ -105,13 +107,17 @@ class SourcePinService:
         reason: str | None = None
         if not metadata_matches(pin, version):
             reason = "source_metadata_mismatch"
+        elif pin.id != evidence_identity(
+            pin.document_id, pin.version_id, pin.sha256, pin.fragment_id, pin.locator, pin.quote
+        ):
+            reason = "source_identity_mismatch"
         else:
             reason = await self.verify_source_parse(scope, pin)
         return SourceVerification(
             source_id=pin.id,
             version_id=pin.version_id,
             result=CheckOutcome.PASSED if reason is None else CheckOutcome.VIOLATION,
-            input_digest=sha256(TypeAdapter(SourcePin).dump_json(pin)).hexdigest(),
+            input_digest=source_pin_input_digest(pin),
             details=(
                 "Original bytes, immutable metadata, saved parse and fragment evidence match"
                 if reason is None

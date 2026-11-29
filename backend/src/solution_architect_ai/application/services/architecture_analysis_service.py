@@ -26,7 +26,6 @@ from solution_architect_ai.application.protocols.store_context_protocols import 
 from solution_architect_ai.application.services.analysis_mapping import (
     freeze_analysis,
     requirement_input,
-    source_pin_id,
 )
 from solution_architect_ai.application.services.architecture_service import ArchitectureService
 from solution_architect_ai.application.services.source_pin_service import SourcePinService
@@ -37,7 +36,6 @@ from solution_architect_ai.domain.architecture.checks import (
     Freshness,
 )
 from solution_architect_ai.domain.architecture.common import (
-    Provenance,
     Quality,
     QualityStatus,
     SubjectKind,
@@ -46,13 +44,10 @@ from solution_architect_ai.domain.architecture.common import (
 from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
-    ArchitectureObject,
-    ObjectKind,
     Source,
     SourcePin,
 )
 from solution_architect_ai.domain.architecture.requirements import Requirement
-from solution_architect_ai.domain.requirements import RequirementCategory
 
 
 def source_check(result: SourceVerification) -> CheckResult:
@@ -75,31 +70,6 @@ def source_check(result: SourceVerification) -> CheckResult:
         evaluated_scope=(result.source_id,),
         freshness=Freshness.CURRENT,
         origin=CheckOrigin.ANALYSIS,
-    )
-
-
-def fact_kind(category: RequirementCategory) -> ObjectKind | None:
-    return {
-        RequirementCategory.DATA: ObjectKind.DATA,
-        RequirementCategory.STAKEHOLDER: ObjectKind.ACTOR,
-        RequirementCategory.SYSTEM_BOUNDARY: ObjectKind.SYSTEM,
-    }.get(category)
-
-
-def fact_object(fact: RequirementView, actor: ActorContext) -> ArchitectureObject:
-    kind: ObjectKind | None = fact_kind(fact.category)
-    if kind is None:
-        raise ValueError("Expected an explicitly extracted fact")
-    return ArchitectureObject(
-        fact.id,
-        fact.normalized_text,
-        kind,
-        Provenance(
-            "source_fact",
-            actor.name,
-            tuple(source_pin_id(source) for source in fact.sources),
-            (fact.original_text,),
-        ),
     )
 
 
@@ -154,20 +124,14 @@ class ArchitectureAnalysisService:
             if frozen is not None:
                 return self.architecture_service.view(frozen)
             requirements: list[Requirement] = []
-            facts: list[ArchitectureObject] = []
             requirement: RequirementView
             for requirement in selected.clarification.requirements:
-                if fact_kind(requirement.category) is not None:
-                    facts.append(fact_object(requirement, self.actor))
-                else:
-                    requirements.append(
-                        await store.register_requirement_revision(
-                            self.scope.workspace_id, requirement_input(requirement, selected)
-                        )
+                requirements.append(
+                    await store.register_requirement_revision(
+                        self.scope.workspace_id, requirement_input(requirement, selected)
                     )
-            model = self.snapshot_model(
-                model, selected, tuple(requirements), tuple(facts), verification
-            )
+                )
+            model = self.snapshot_model(model, selected, tuple(requirements), verification)
             revision: DraftRevision = await store.append_analysis_snapshot(
                 task_id, self.scope.workspace_id, command, selected, model, self.architecture_codec
             )
@@ -210,7 +174,6 @@ class ArchitectureAnalysisService:
         model: ArchitectureModel,
         selected: AnalysisSnapshotInput,
         requirements: tuple[Requirement, ...],
-        facts: tuple[ArchitectureObject, ...],
         verification: tuple[SourceVerification, ...],
     ) -> ArchitectureModel:
         checks: tuple[CheckResult, ...] = tuple(source_check(result) for result in verification)
@@ -220,7 +183,6 @@ class ArchitectureAnalysisService:
             "No architecture validator has run",
             CheckOutcome.NOT_RUN,
         )
-        by_id: dict[UUID, ArchitectureObject] = {item.id: item for item in (*model.objects, *facts)}
         sources: dict[UUID, Source | SourcePin] = {
             pin.id: pin for pin in (*model.sources, *selected.sources)
         }
@@ -230,7 +192,6 @@ class ArchitectureAnalysisService:
         candidate: ArchitectureModel = replace(
             model,
             requirements=tuple(requirement_records.values()),
-            objects=tuple(by_id.values()),
             sources=tuple(sources.values()),
             analysis=freeze_analysis(selected, requirements, tuple(check.id for check in checks)),
         )

@@ -1,3 +1,4 @@
+from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
@@ -9,6 +10,15 @@ from solution_architect_ai.application.models.analysis_models import (
     RequirementInput,
     RuleInput,
 )
+from solution_architect_ai.application.models.git_models import (
+    CommitMetadata,
+    FrozenCommit,
+    ModelDiff,
+    PublicationEvidence,
+    PublishRefResult,
+    Revision,
+)
+from solution_architect_ai.application.models.task_models import RepositoryScope
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import ArchitectureRule, Requirement
@@ -97,3 +107,28 @@ class ArchitectureStore(Protocol):
         *,
         validation: ValidationResult,
     ) -> DraftRevision: ...
+
+
+class RepositoryLock(Protocol):
+    def acquire(self, repository_id: UUID) -> AbstractAsyncContextManager[None]: ...
+
+
+class ArchitectureRepository(Protocol):
+    async def provision(self, scope: RepositoryScope, model: ArchitectureModel) -> str: ...
+    async def read_head(self, scope: RepositoryScope, branch_ref: str) -> str: ...
+    async def read_revision(self, scope: RepositoryScope, sha: str) -> Revision: ...
+    async def create_task_branch(
+        self, scope: RepositoryScope, branch_ref: str, base_main_sha: str, operation_id: UUID
+    ) -> str: ...
+    def plan_commit(
+        self, scope: RepositoryScope, model: ArchitectureModel, metadata: CommitMetadata
+    ) -> FrozenCommit: ...
+    async def commit_changes(self, scope: RepositoryScope, frozen: FrozenCommit) -> str: ...
+    async def publish_ref(
+        self, scope: RepositoryScope, branch_ref: str, expected_head: str, result_sha: str
+    ) -> PublishRefResult: ...
+    async def diff(self, scope: RepositoryScope, from_sha: str, to_sha: str) -> ModelDiff: ...
+    async def inspect_operation(
+        self, scope: RepositoryScope, branch_ref: str, frozen: FrozenCommit
+    ) -> PublicationEvidence: ...
+    async def cleanup_staging(self, scope: RepositoryScope, frozen: FrozenCommit) -> None: ...

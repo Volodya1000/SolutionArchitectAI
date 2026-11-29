@@ -1445,6 +1445,7 @@
       },
       "CheckResult": {
         "additionalProperties": false,
+        "description": "Source checks bind their source IDs and evaluated scope through a versioned input digest.",
         "properties": {
           "basis": {
             "title": "Basis",
@@ -4933,6 +4934,7 @@
       },
       "SourcePin": {
         "additionalProperties": false,
+        "description": "Complete evidence IDs bind document/version/SHA, fragment, locator and quote.",
         "properties": {
           "alias": {
             "anyOf": [

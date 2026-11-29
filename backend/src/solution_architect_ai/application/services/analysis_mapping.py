@@ -1,7 +1,8 @@
 import re
+from dataclasses import replace
 from hashlib import sha256
 from typing import Final
-from uuid import UUID, uuid5
+from uuid import UUID
 
 from pydantic import TypeAdapter
 
@@ -29,14 +30,45 @@ from solution_architect_ai.domain.architecture.requirements import (
     RequirementCoverage,
     SourcePin,
 )
+from solution_architect_ai.domain.architecture.source_identity import evidence_identity
+from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
+from solution_architect_ai.domain.requirements import EvidenceStatus
 
 CODE: Final[re.Pattern[str]] = re.compile(r"^\s*\|\s*([RN]-\d{2})\s*\|")
 
 
 def source_pin_id(source: SourceRef) -> UUID:
-    if source.version_id is None:
-        raise ValueError("An immutable source version is required")
-    return uuid5(source.version_id, source.model_dump_json())
+    if source.version_id is None or source.file_id is None or source.sha256 is None:
+        raise ValueError("An immutable source origin is required")
+    locator: SourceLocator | None = (
+        SourceLocator(
+            LocatorKind(source.locator.kind),
+            source.locator.start,
+            source.locator.end,
+            source.locator.section,
+            source.locator.path,
+        )
+        if source.locator is not None
+        else None
+    )
+    return evidence_identity(
+        source.file_id,
+        source.version_id,
+        source.sha256,
+        UUID(source.fragment_id),
+        locator,
+        source.quote,
+    )
+
+
+def prefer_source_annotation(previous: SourcePin | None, incoming: SourcePin) -> SourcePin:
+    if previous is None:
+        return incoming
+    # Catalogue annotations are conservative and independent of requirement order.
+    return min(
+        (previous, incoming),
+        key=lambda pin: (pin.evidence_status == EvidenceStatus.VERIFIED, pin.evidence_reason or ""),
+    )
 
 
 def requirement_input(
@@ -55,7 +87,14 @@ def requirement_input(
         requirement.original_text,
         requirement.normalized_text,
         requirement.status,
-        tuple(by_id[source_pin_id(source)] for source in requirement.sources),
+        tuple(
+            replace(
+                by_id[source_pin_id(source)],
+                evidence_status=source.status,
+                evidence_reason=source.reason,
+            )
+            for source in requirement.sources
+        ),
         RequirementCoverage(
             selected.extraction.coverage.complete,
             selected.extraction.coverage.total_fragments,

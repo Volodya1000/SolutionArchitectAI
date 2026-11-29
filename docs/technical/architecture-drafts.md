@@ -180,3 +180,38 @@ curl -sS -X POST "$API/commands" -H 'Content-Type: application/json' \
 Для ручной проверки повторить `PUT` с `model_json`, равным `canonical_json` корректной
 редакции: `canonical_json` в ответе должен совпасть побайтово. Метаданные редакции
 `version` и `created_at` при этом изменятся.
+
+## Требования, факты и идентичность evidence
+
+Категория RequirementView не преобразует требование в объект. ImportAnalysis
+сохраняет все принятые требования с исходными UUID, текстами, категориями и evidence;
+изменение категории при новом принятом цикле создаёт новую Requirement revision.
+Факты создаются явно через `put_object` с отдельным UUID, provenance.kind=source_fact,
+requirement_refs (UUID/revision) и соответствующими source_ids. Повторный импорт
+не создаёт и не переименовывает такие объекты автоматически.
+
+Document UUID/version UUID/SHA задают неизменяемую версию оригинала. SourcePin ID
+дополнительно связан с точными fragment UUID, locator и quote. Для новых pins это
+UUIDv5 от версионированного canonical evidence envelope; status/reason и display
+path/section/alias в него не входят. Locator section/path относятся к locator,
+а не к display-полям pin. Parser version и parse digest проверяются отдельно;
+inline evidence с тем же ID обязано совпасть с каталогом по всему этому набору.
+Legacy document-only Source не доказывает fragment evidence и требует явной привязки.
+Проверка источника не меняет исходный evidence_status и не подтверждает архитектуру.
+
+Миграция 0013 добавляет PostgreSQL trigger BEFORE UPDATE OR DELETE к
+architecture_draft_revisions. Новые сохранения, recovery и accept-base должны
+добавлять редакции; raw_bytes/canonical_json/validation_json/base_head старых
+редакций остаются неизменными, включая данные, перенесённые с 0010.
+
+SourcePin с полными fragment/locator/quote получает content identity; Domain
+проверяет её и в каталоге, и в inline evidence. Исторические documentary aliases
+без полного фрагмента сохраняются как непроверенные metadata, не как доказательство.
+Они не могут получить current passed результата immutable_source_pin v2 и не проходят
+публикационную проверку до явной привязки к реальному фрагменту.
+
+Source checks v2 используют общий SHA-256 input digest по точному evidence,
+parser/parse digest и immutable metadata документа. Display path/section/alias
+и исходные contextual status/reason в него не входят. CheckResult связывает этот
+вход с одним source_id, SubjectRef и evaluated_scope; подмена цитаты, фрагмента,
+локатора или digest не оставляет current passed проверку структурно корректной.

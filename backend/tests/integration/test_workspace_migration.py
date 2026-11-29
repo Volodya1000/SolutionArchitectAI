@@ -9,11 +9,15 @@ from alembic.config import Config
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import DBAPIError, IntegrityError
-from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, create_async_engine
 
 from backend.test_helpers.postgres_isolation import isolated_test_database
+from solution_architect_ai.application.models.clarification_models import ActorContext
+from solution_architect_ai.application.protocols.architecture_protocols import DraftRevision
 from solution_architect_ai.di.main import bootstrap
 from solution_architect_ai.di.providers import database_url
+from solution_architect_ai.domain.architecture.diagnostics import ValidationResult
+from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 
@@ -120,3 +124,46 @@ async def test_database_prevents_project_and_task_reparent(engine: AsyncEngine) 
     with pytest.raises(IntegrityError):
         async with engine.begin() as connection:
             await connection.execute(text("UPDATE projects SET workspace_id=:id"), {"id": uuid4()})
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "UPDATE architecture_draft_revisions SET raw_bytes='tampered'",
+        "UPDATE architecture_draft_revisions SET canonical_json='{}'",
+        "UPDATE architecture_draft_revisions SET validation_json='{}'",
+        "UPDATE architecture_draft_revisions SET base_head=repeat('a',40)",
+        "DELETE FROM architecture_draft_revisions",
+    ],
+)
+async def test_draft_history_rejects_sql_mutation_and_allows_append(
+    engine: AsyncEngine, mutation: str
+) -> None:
+    task_id: UUID = UUID("10000000-0000-4000-8000-000000000002")
+    async with AsyncSession(engine) as session, session.begin():
+        store: SqlAlchemyArchitectureStore = SqlAlchemyArchitectureStore(
+            session, actor=ActorContext.local(task_id)
+        )
+        await store.append(
+            task_id, 0, "first raw", "first canonical", validation=ValidationResult()
+        )
+    with pytest.raises(IntegrityError, match="Architecture history is immutable"):
+        async with engine.begin() as connection:
+            await connection.execute(text(mutation))
+    async with AsyncSession(engine) as session, session.begin():
+        store = SqlAlchemyArchitectureStore(session, actor=ActorContext.local(task_id))
+        await store.append(
+            task_id, 1, "second raw", "second canonical", validation=ValidationResult()
+        )
+    async with AsyncSession(engine) as session:
+        store = SqlAlchemyArchitectureStore(session, actor=ActorContext.local(task_id))
+        first: DraftRevision = await store.revision(task_id, 1)
+        current: DraftRevision | None = await store.current(task_id)
+        assert first.raw_json == "first raw"
+        assert first.canonical_json == "first canonical"
+        assert current is not None
+        assert (current.version, current.last_valid_version, current.raw_json) == (
+            2,
+            2,
+            "second raw",
+        )

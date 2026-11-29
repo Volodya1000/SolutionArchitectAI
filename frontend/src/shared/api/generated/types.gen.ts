@@ -756,6 +756,8 @@ export type CheckReport = {
 
 /**
  * CheckResult
+ *
+ * Source checks bind their source IDs and evaluated scope through a versioned input digest.
  */
 export type CheckResult = {
   /**
@@ -2794,6 +2796,8 @@ export type SourceLocator = {
 
 /**
  * SourcePin
+ *
+ * Complete evidence IDs bind document/version/SHA, fragment, locator and quote.
  */
 export type SourcePin = {
   /**

@@ -9,6 +9,8 @@ from solution_architect_ai.domain.requirements import EvidenceStatus, Requiremen
 @dataclass(frozen=True)
 # Frozen domain/wire record preserves the approved flat contract.
 class SourcePin:  # pylint: disable=too-many-instance-attributes
+    """Complete evidence IDs bind document/version/SHA, fragment, locator and quote."""
+
     id: UUID
     document_id: UUID
     version_id: UUID

@@ -22,6 +22,7 @@ from solution_architect_ai.application.models.extraction_models import (
     SourceRef,
 )
 from solution_architect_ai.application.services.analysis_mapping import (
+    prefer_source_annotation,
     snapshot_input_digest,
     source_pin_id,
 )
@@ -81,7 +82,7 @@ async def read_analysis_input(
     source: SourceRef
     for source in sources:
         pin: SourcePin = await read_source_pin(documents, workspace_id, source)
-        pins[pin.id] = pin
+        pins[pin.id] = prefer_source_annotation(pins.get(pin.id), pin)
     selected: AnalysisSnapshotInput = AnalysisSnapshotInput(
         extraction,
         clarification,

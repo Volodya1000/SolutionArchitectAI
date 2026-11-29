@@ -31,6 +31,7 @@ from solution_architect_ai.domain.architecture.requirements import (
     Requirement,
     SourcePin,
 )
+from solution_architect_ai.domain.architecture.source_identity import evidence_identity
 from solution_architect_ai.domain.architecture.validation import validate_model
 from solution_architect_ai.domain.requirements import RequirementCategory
 
@@ -45,7 +46,11 @@ CHECK: Final[UUID] = UUID(int=500)
 
 def rich_model() -> ArchitectureModel:
     pin: SourcePin = SourcePin(
-        UUID(int=200), UUID(int=201), UUID(int=202), "a" * 64, quote="Original evidence"
+        evidence_identity(UUID(int=201), UUID(int=202), "a" * 64, None, None, "Original evidence"),
+        UUID(int=201),
+        UUID(int=202),
+        "a" * 64,
+        quote="Original evidence",
     )
     requirement: Requirement = Requirement(
         REQUIREMENT,
@@ -148,6 +153,14 @@ def test_real_requirement_invalidation_retains_valid_historical_basis(change: st
             evidence=(
                 replace(
                     requirement.evidence[0],
+                    id=evidence_identity(
+                        requirement.evidence[0].document_id,
+                        requirement.evidence[0].version_id,
+                        requirement.evidence[0].sha256,
+                        UUID(int=203),
+                        None,
+                        "New fragment evidence",
+                    ),
                     quote="New fragment evidence",
                     fragment_id=UUID(int=203),
                 ),
@@ -158,6 +171,9 @@ def test_real_requirement_invalidation_retains_valid_historical_basis(change: st
     candidate: ArchitectureModel = replace(
         previous,
         requirements=(requirement,),
+        sources=previous.sources
+        if change == "text"
+        else (*previous.sources, *requirement.evidence),
         analysis=replace(
             snapshot, cycle=1, digest="e" * 64, requirement_refs=(EntityRevision(REQUIREMENT, 2),)
         ),

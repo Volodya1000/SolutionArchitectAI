@@ -169,7 +169,7 @@ def test_frozen_historical_question_supplies_exact_answer_revision() -> None:
     assert decode_model(encode_model(changed)).model == changed
 
 
-def test_question_can_reference_selected_source_fact() -> None:
+def test_fact_cannot_replace_requirement_referenced_by_question() -> None:
     model: ArchitectureModel = selected_snapshot_model()
     snapshot: AnalysisSnapshot | None = model.analysis
     assert snapshot is not None
@@ -182,7 +182,10 @@ def test_question_can_reference_selected_source_fact() -> None:
     changed: ArchitectureModel = replace(
         model, requirements=(), objects=(fact,), analysis=replace(snapshot, requirement_refs=())
     )
-    assert validate_model(changed).valid
+    assert any(
+        issue.field == "analysis.questions.requirement_ids"
+        for issue in validate_model(changed).issues
+    )
 
 
 def test_historical_question_order_is_canonical_by_id_and_revision() -> None:

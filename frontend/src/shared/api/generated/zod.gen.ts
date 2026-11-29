@@ -820,6 +820,8 @@ export const zParsedDocument = z.object({
 
 /**
  * SourcePin
+ *
+ * Complete evidence IDs bind document/version/SHA, fragment, locator and quote.
  */
 export const zSourcePin = z.object({
   alias: z.string().nullish(),
@@ -1082,6 +1084,8 @@ export const zSubjectRef = z.object({
 
 /**
  * CheckResult
+ *
+ * Source checks bind their source IDs and evaluated scope through a versioned input digest.
  */
 export const zCheckResult = z.object({
   basis: z.string(),

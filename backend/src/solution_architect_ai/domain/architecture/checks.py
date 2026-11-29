@@ -31,6 +31,8 @@ class CheckOrigin(StrEnum):
 @dataclass(frozen=True)
 # Frozen domain/wire record preserves the approved flat contract.
 class CheckResult:  # pylint: disable=too-many-instance-attributes
+    """Source checks bind their source IDs and evaluated scope through a versioned input digest."""
+
     id: UUID
     subject: str
     basis: str

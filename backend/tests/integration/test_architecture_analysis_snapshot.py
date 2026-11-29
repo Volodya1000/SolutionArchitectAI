@@ -1,5 +1,4 @@
 import asyncio
-from collections.abc import AsyncGenerator
 from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
@@ -8,7 +7,6 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from fastapi import FastAPI
 from pydantic import TypeAdapter
 from sqlalchemy import URL, func, select, text, update
 from sqlalchemy.exc import IntegrityError
@@ -24,7 +22,6 @@ from backend.test_helpers.postgres_isolation import isolated_test_database
 from backend.test_helpers.reporting_model import (
     FIXTURES,
     ReportingRequirement,
-    reporting_model_server,
 )
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.models.analysis_models import (
@@ -40,13 +37,16 @@ from solution_architect_ai.application.models.clarification_models import (
     DecisionResult,
 )
 from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import ExtractionView
+from solution_architect_ai.application.models.extraction_models import (
+    ExtractionView,
+)
 from solution_architect_ai.config.settings import Settings, load_settings
-from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.architecture.analysis import AnalysisSnapshot
 from solution_architect_ai.domain.architecture.checks import CheckOrigin, CheckOutcome, CheckResult
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
-from solution_architect_ai.domain.architecture.model import ArchitectureModel, ObjectKind
+from solution_architect_ai.domain.architecture.model import (
+    ArchitectureModel,
+)
 from solution_architect_ai.domain.architecture.requirements import (
     ArchitectureRule,
     Requirement,
@@ -75,49 +75,6 @@ TASK: Final[UUID] = UUID("10000000-0000-4000-8000-000000000002")
 DRAFT_URL: Final[str] = f"/api/tasks/{TASK}/architecture-draft"
 
 
-@pytest.fixture(name="analysis_client")
-async def reporting_analysis_client(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
-) -> AsyncGenerator[httpx.AsyncClient]:
-    endpoint: str
-    with_question: object = getattr(request, "param", False)
-    assert isinstance(with_question, bool)
-    async with reporting_model_server(with_question=with_question) as endpoint:
-        monkeypatch.setenv("SAA_MODE", "test")
-        monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path / "files"))
-        monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
-        monkeypatch.setenv("SAA_LLM__BASE_URL", endpoint)
-        monkeypatch.setenv("SAA_LLM__CONTEXT_WINDOW", "65536")
-        monkeypatch.setenv("SAA_LLM__OUTPUT_LIMIT", "16384")
-        monkeypatch.setenv("SAA_LLM__APPROXIMATE_CHARS_PER_TOKEN", "1")
-        app: FastAPI = create_app()
-        async with (
-            app.router.lifespan_context(app),
-            httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=app), base_url="http://test"
-            ) as client,
-        ):
-            yield client
-
-
-@pytest.fixture(name="analysis_sessions")
-async def analysis_sessions_fixture() -> AsyncGenerator[async_sessionmaker[AsyncSession]]:
-    settings: Settings = load_settings(Path.cwd(), "test")
-    url: URL = URL.create(
-        "postgresql+psycopg",
-        username=settings.database.user,
-        password=settings.database.credentials.password.get_secret_value(),
-        host=settings.database.host,
-        port=settings.database.port,
-        database=settings.database.database,
-    )
-    engine: AsyncEngine = create_async_engine(url)
-    try:
-        yield async_sessionmaker(engine, expire_on_commit=False)
-    finally:
-        await engine.dispose()
-
-
 async def test_full_reporting_pipeline_freezes_initial_artifacts(
     analysis_client: httpx.AsyncClient,
 ) -> None:
@@ -141,7 +98,7 @@ async def test_full_reporting_pipeline_freezes_initial_artifacts(
     assert draft.version == 1
     assert draft.model is not None
     assert draft.model.analysis is not None
-    assert len(draft.model.requirements) == 10
+    assert len(draft.model.requirements) == 11
     assert {item.code for item in draft.model.requirements} == {
         "R-01",
         "R-02",
@@ -153,13 +110,13 @@ async def test_full_reporting_pipeline_freezes_initial_artifacts(
         "N-01",
         "N-02",
         "N-03",
+        None,
     }
     assert {item.id for item in draft.model.requirements} == {
-        item.id for item in extraction.requirements if item.category != RequirementCategory.DATA
+        item.id for item in extraction.requirements
     }
     assert {item.revision for item in draft.model.requirements} == {1}
-    assert len(draft.model.objects) == 1
-    assert draft.model.objects[0].name == "Данные о продажах"  # noqa: RUF001 - Exact Russian fixture name.
+    assert draft.model.objects == ()
     assert draft.model.analysis.questions == ()
     assert draft.model.analysis.answers == ()
     assert draft.model.analysis.risks == ()
@@ -192,6 +149,9 @@ def assert_reporting_records(model: ArchitectureModel) -> None:
     records: tuple[ReportingRequirement, ...] = TypeAdapter(
         tuple[ReportingRequirement, ...]
     ).validate_json((FIXTURES / "accepted-requirements.json").read_bytes())
+    records += TypeAdapter(tuple[ReportingRequirement, ...]).validate_json(
+        (FIXTURES / "initial-facts.json").read_bytes()
+    )
     expected: dict[str | None, ReportingRequirement] = {record.code: record for record in records}
     requirement: Requirement
     for requirement in model.requirements:
@@ -203,8 +163,7 @@ def assert_reporting_records(model: ArchitectureModel) -> None:
         )
         assert len(requirement.evidence) == 1
         assert requirement.evidence[0].quote == record.quote
-    assert model.objects[0].kind == ObjectKind.DATA
-    assert len(model.objects[0].provenance.source_ids) == 1
+    assert model.objects == ()
     assert model.analysis is not None
     source_checks: tuple[CheckResult, ...] = tuple(
         check for check in model.checks if check.origin == CheckOrigin.ANALYSIS

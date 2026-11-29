@@ -33,6 +33,7 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.application.services.source_pin_service import SourcePinService
 from solution_architect_ai.config.settings import Settings, load_settings
 from solution_architect_ai.domain.architecture.requirements import SourcePin
+from solution_architect_ai.domain.architecture.source_identity import evidence_identity
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument, SourceLocator
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
 from solution_architect_ai.infrastructure.storage.local_files_storage import LocalFileStorage
@@ -61,7 +62,14 @@ async def upload_pin(service: DocumentService) -> tuple[DocumentVersionView, Sou
     )
     parsed: ParsedDocument = await service.get_parsed_document(version.version_id)
     return version, SourcePin(
-        uuid4(),
+        evidence_identity(
+            version.file_id,
+            version.version_id,
+            version.sha256,
+            parsed.fragments[0].fragment_id,
+            parsed.fragments[0].locator,
+            "Original source.",
+        ),
         version.file_id,
         version.version_id,
         version.sha256,
@@ -154,6 +162,24 @@ async def test_workspace_pin_reads_allow_neighbor_task_and_hide_another_workspac
         await neighbor.get_version(version.version_id)
 
 
+async def test_repeated_publication_check_rejects_even_valid_quote_substitution_with_same_id(
+    documents: tuple[DocumentService, Path, async_sessionmaker[AsyncSession]],
+) -> None:
+    _version: DocumentVersionView
+    pin: SourcePin
+    _version, pin = await upload_pin(documents[0])
+    verifier: SourcePinService = SourcePinService(documents[0])
+    scope: RepositoryScope = RepositoryScope(WORKSPACE, uuid4())
+    first: SourceVerification = await verifier.verify_source_pin(scope, pin)
+    assert first.verified
+    assert await verifier.verify_source_pin(scope, pin) == first
+    replaced: SourceVerification = await verifier.verify_source_pin(
+        scope, replace(pin, quote="Original")
+    )
+    assert not replaced.verified
+    assert replaced.reason == "source_identity_mismatch"
+
+
 async def test_pin_verifier_checks_all_evidence_fields(
     documents: tuple[DocumentService, Path, async_sessionmaker[AsyncSession]],
 ) -> None:
@@ -166,7 +192,14 @@ async def test_pin_verifier_checks_all_evidence_fields(
     parsed: ParsedDocument = await service.get_parsed_document(version.version_id)
 
     pin: SourcePin = SourcePin(
-        id=uuid4(),
+        id=evidence_identity(
+            version.file_id,
+            version.version_id,
+            version.sha256,
+            parsed.fragments[0].fragment_id,
+            parsed.fragments[0].locator,
+            "Sales data must be retained.",
+        ),
         document_id=version.file_id,
         version_id=version.version_id,
         sha256=version.sha256,
@@ -272,7 +305,19 @@ async def test_pin_verifier_rejects_corrupted_saved_parse(
                     locator_json=TypeAdapter(SourceLocator).dump_json(bad_fragment.locator).decode()
                 )
             )
-            pin = replace(pin, locator=bad_fragment.locator, parse_digest=parse_digest(forged))
+            pin = replace(
+                pin,
+                locator=bad_fragment.locator,
+                parse_digest=parse_digest(forged),
+                id=evidence_identity(
+                    pin.document_id,
+                    pin.version_id,
+                    pin.sha256,
+                    pin.fragment_id,
+                    bad_fragment.locator,
+                    pin.quote,
+                ),
+            )
     results: tuple[SourceVerification, ...] = await SourcePinService(
         documents[0]
     ).verify_source_pins(RepositoryScope(WORKSPACE, uuid4()), (pin,))

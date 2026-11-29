@@ -3,8 +3,10 @@ from collections.abc import AsyncGenerator
 from pathlib import Path
 from uuid import uuid4
 
+import httpx
 import pytest
 from dishka import AsyncContainer, make_async_container
+from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -16,6 +18,7 @@ from backend.test_helpers.clarification_http import HttpCase
 from backend.test_helpers.discussion_resources import Resources
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from backend.test_helpers.postgres_isolation import isolated_test_database
+from backend.test_helpers.reporting_model import reporting_model_server
 from backend.test_helpers.sql_store_setup import (
     SqlStoreSetup,
     clarification_store_setup,
@@ -63,7 +66,7 @@ from solution_architect_ai.config.models import (
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.documents import DocumentProvider
 from solution_architect_ai.di.extraction import ExtractionProvider
-from solution_architect_ai.di.main import bootstrap
+from solution_architect_ai.di.main import bootstrap, create_app
 from solution_architect_ai.di.providers import AppProvider, database_url
 from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.domain.runs import RunStatus
@@ -211,5 +214,40 @@ async def discussion_resources(tmp_path: Path) -> AsyncGenerator[Resources]:
             documents,
             tmp_path,
         )
+    finally:
+        await engine.dispose()
+
+
+@pytest.fixture(name="analysis_client")
+async def reporting_analysis_client(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+) -> AsyncGenerator[httpx.AsyncClient]:
+    endpoint: str
+    with_question: object = getattr(request, "param", False)
+    assert isinstance(with_question, bool)
+    async with reporting_model_server(with_question=with_question) as endpoint:
+        monkeypatch.setenv("SAA_MODE", "test")
+        monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path / "files"))
+        monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
+        monkeypatch.setenv("SAA_LLM__BASE_URL", endpoint)
+        monkeypatch.setenv("SAA_LLM__CONTEXT_WINDOW", "65536")
+        monkeypatch.setenv("SAA_LLM__OUTPUT_LIMIT", "16384")
+        monkeypatch.setenv("SAA_LLM__APPROXIMATE_CHARS_PER_TOKEN", "1")
+        app: FastAPI = create_app()
+        client: httpx.AsyncClient
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://test"
+            ) as client,
+        ):
+            yield client
+
+
+@pytest.fixture(name="analysis_sessions")
+async def analysis_sessions_fixture() -> AsyncGenerator[async_sessionmaker[AsyncSession]]:
+    engine: AsyncEngine = create_async_engine(database_url(bootstrap()))
+    try:
+        yield async_sessionmaker(engine, expire_on_commit=False)
     finally:
         await engine.dispose()
