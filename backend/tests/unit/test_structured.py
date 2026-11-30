@@ -207,7 +207,16 @@ async def test_cancelled_budget_never_starts_a_request() -> None:
     assert not model.requests
 
 
-@pytest.mark.parametrize("text", ['{"count":1,"count":2}', '{"count":NaN}', '{"count":Infinity}'])
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"count":1,"count":2}',
+        '{"count":NaN}',
+        '{"count":Infinity}',
+        '{"count":1e400}',
+        '{"count":-1e400}',
+    ],
+)
 def test_json_must_not_contain_duplicate_keys_or_non_json_numbers(text: str) -> None:
     with pytest.raises(StructuredGenerationFailure) as error:
         decode_response(StructuredResponse(text=text, finish_reason="stop"), Answer)

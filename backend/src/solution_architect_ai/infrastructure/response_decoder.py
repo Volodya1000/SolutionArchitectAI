@@ -1,5 +1,6 @@
 import json
 import re
+from math import isfinite
 from typing import Never
 
 from pydantic import BaseModel, ValidationError
@@ -30,6 +31,13 @@ def reject_constant(_value: str) -> Never:
     raise ValueError("JSON numbers must be finite")
 
 
+def finite_float(value: str) -> float:
+    parsed: float = float(value)
+    if not isfinite(parsed):
+        raise ValueError("JSON numbers must be finite")
+    return parsed
+
+
 class PydanticResponseDecoder:
     def decode[T: BaseModel](self, response: StructuredResponse[T], schema: type[T]) -> T:
         return decode_response(response, schema)
@@ -45,7 +53,12 @@ def decode_response[T: BaseModel](response: StructuredResponse[T], schema: type[
     if not response.text.strip():
         raise StructuredGenerationFailure(StructuredErrorCode.EMPTY_RESPONSE)
     try:
-        json.loads(response.text, object_pairs_hook=unique_object, parse_constant=reject_constant)
+        json.loads(
+            response.text,
+            object_pairs_hook=unique_object,
+            parse_constant=reject_constant,
+            parse_float=finite_float,
+        )
     except (ValueError, RecursionError) as error:
         raise StructuredGenerationFailure(
             StructuredErrorCode.JSON_INVALID,
