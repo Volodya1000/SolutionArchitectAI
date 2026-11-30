@@ -1,11 +1,11 @@
-"""The shared local-hook and CI quality entrypoint. Run from the repository root."""
+"""Independent voluntary checks and the CI quality entrypoint. Run from the repository root."""
 
 import argparse
 import os
 import shutil
 import subprocess  # nosec B404
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Final
 
@@ -26,27 +26,6 @@ FAST_QUALITY_TESTS: Final[tuple[str, ...]] = (
     "backend/tests/quality/test_sqlalchemy_mock_boundaries.py",
     "backend/tests/quality/test_gates.py::test_resource_construction_stays_in_composition_and_scoped_factories",
 )
-
-
-def git_output(arguments: Sequence[str]) -> str:
-    executable: str | None = shutil.which("git")
-    if executable is None:
-        raise RuntimeError("Git is required for checkout validation")
-
-    result: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603
-        [executable, *arguments], cwd=ROOT, check=True, capture_output=True, text=True, timeout=30
-    )
-    return result.stdout.strip()
-
-
-def validate_push_checkout() -> None:
-    if not os.environ.get("PRE_COMMIT_REMOTE_NAME"):
-        return
-    branch: str | None = os.environ.get("PRE_COMMIT_LOCAL_BRANCH")
-    if not branch or git_output(["rev-parse", branch]) != git_output(["rev-parse", "HEAD"]):
-        raise RuntimeError("Checkout the branch being pushed before running its full checks")
-    if git_output(["status", "--porcelain", "--untracked-files=normal"]):
-        raise RuntimeError("Commit or stash changes before pushing the checked revision")
 
 
 def run(title: str, arguments: Sequence[str], env: Mapping[str, str], *, cwd: Path = ROOT) -> None:
@@ -92,24 +71,6 @@ def setup(env: dict[str, str]) -> None:
         env,
     )
     run("pinned repository tools", python_tool("tools.install_quality_tools"), env)
-    browser_environment(env)
-    run(
-        "install commit and push hooks",
-        [
-            "uv",
-            "run",
-            "--locked",
-            "--project",
-            "backend",
-            "pre-commit",
-            "install",
-            "--hook-type",
-            "pre-commit",
-            "--hook-type",
-            "pre-push",
-        ],
-        env,
-    )
 
 
 def backend_static(env: dict[str, str]) -> None:
@@ -161,12 +122,21 @@ def backend_static(env: dict[str, str]) -> None:
     )
 
 
-def frontend_fast(env: dict[str, str]) -> None:
-    if not (ROOT / "frontend/node_modules").is_dir():
-        raise RuntimeError("Frontend dependencies are missing; run tools.quality setup")
+def frontend_static(env: dict[str, str]) -> None:
     script: str
-    for script in ("lint", "format:check", "typecheck", "test"):
+    for script in ("lint", "format:check", "typecheck"):
         run(f"frontend {script}", [pnpm(), script], env, cwd=ROOT / "frontend")
+
+
+def frontend_unit(env: dict[str, str]) -> None:
+    arguments: list[str] = [pnpm(), "exec", "vitest", "run"]
+    if env.get("QUALITY_COVERAGE") == "1":
+        arguments.append("--coverage")
+    run("frontend unit tests", arguments, env, cwd=ROOT / "frontend")
+
+
+def frontend_build(env: dict[str, str]) -> None:
+    run("frontend production build", [pnpm(), "build"], env, cwd=ROOT / "frontend")
 
 
 def repository_static(env: dict[str, str]) -> None:
@@ -182,32 +152,35 @@ def repository_static(env: dict[str, str]) -> None:
         env,
     )
     run("local documentation links", python_tool("tools.check_links"), env)
-    run("hook configuration", python_tool("pre_commit", "validate-config"), env)
 
 
-def fast(env: dict[str, str]) -> None:
-    backend_static(env)
-    frontend_fast(env)
-    repository_static(env)
-    run(
-        "fast Python unit tests",
-        python_tool(
-            "pytest",
-            "-c",
-            CONFIG,
-            "backend/tests/unit",
-            *FAST_QUALITY_TESTS,
-            *FAST_ADAPTER_TESTS,
-            "--cov",
-            "--cov-config=backend/pyproject.toml",
-            "--cov-report=",
-            "--cov-fail-under=0",
+def backend_tests(env: dict[str, str], paths: Sequence[str], *, append: bool = False) -> None:
+    arguments: list[str] = python_tool("pytest", "-c", CONFIG, *paths)
+    if env.get("QUALITY_COVERAGE") == "1":
+        arguments.extend(["--cov", "--cov-config=" + CONFIG, "--cov-report=", "--cov-fail-under=0"])
+        if append:
+            arguments.append("--cov-append")
+    arguments.extend(
+        [
             "--disable-socket",
             "--allow-hosts=127.0.0.1,localhost",
             "--allow-unix-socket",
-        ),
-        env,
+        ]
     )
+    run("Python tests", arguments, env)
+
+
+def backend_unit(env: dict[str, str]) -> None:
+    backend_tests(env, ("backend/tests/unit", *FAST_QUALITY_TESTS, *FAST_ADAPTER_TESTS))
+
+
+def fast(env: dict[str, str]) -> None:
+    """Compatibility alias for a voluntary cross-component check."""
+    backend_static(env)
+    frontend_static(env)
+    frontend_unit(env)
+    repository_static(env)
+    backend_unit(env)
 
 
 def audit(env: dict[str, str]) -> None:
@@ -266,55 +239,52 @@ def browser_environment(env: dict[str, str]) -> dict[str, str]:
     return result
 
 
-def acceptance(env: dict[str, str]) -> None:
-    prepared: dict[str, str] = browser_environment(env)
-    runtime: RuntimeEnvironment
-    with isolated_runtime(ROOT) as runtime:
-        backend: dict[str, str] = dict(runtime.backend)
-        backend["COVERAGE_FILE"] = env["COVERAGE_FILE"]
-        run(
-            "migrate dedicated test database",
-            python_tool(
-                "coverage",
-                "run",
-                "--rcfile",
-                CONFIG,
-                "--append",
-                "-m",
-                "solution_architect_ai.di.migrate",
-            ),
-            backend,
+def migrate(env: dict[str, str]) -> None:
+    arguments: list[str] = python_tool("solution_architect_ai.di.migrate")
+    if env.get("QUALITY_COVERAGE") == "1":
+        arguments = python_tool(
+            "coverage",
+            "run",
+            "--rcfile",
+            CONFIG,
+            "--append",
+            "-m",
+            "solution_architect_ai.di.migrate",
         )
-        run(
-            "PostgreSQL integration tests",
-            python_tool(
-                "pytest",
-                "-c",
-                CONFIG,
+    run("migrate dedicated test database", arguments, env)
+
+
+def backend_integration(env: dict[str, str]) -> None:
+    runtime: RuntimeEnvironment
+    with isolated_runtime(ROOT, integration_only=True) as runtime:
+        backend: dict[str, str] = {**runtime.backend, **env}
+        migrate(backend)
+        backend_tests(
+            backend,
+            (
                 "backend/tests/integration",
                 *(f"--ignore={path}" for path in FAST_ADAPTER_TESTS),
-                "--cov",
-                "--cov-config=backend/pyproject.toml",
-                "--cov-append",
-                "--cov-report=term-missing:skip-covered",
-                "--cov-report=xml:.build/backend-coverage.xml",
-                "--cov-report=json:.build/backend-coverage.json",
-                "--disable-socket",
-                "--allow-hosts=127.0.0.1,localhost",
-                "--allow-unix-socket",
             ),
-            backend,
+            append=True,
         )
-        browser: dict[str, str] = dict(runtime.browser)
-        if "PLAYWRIGHT_CHANNEL" in prepared:
-            browser["PLAYWRIGHT_CHANNEL"] = prepared["PLAYWRIGHT_CHANNEL"]
-        run("browser acceptance", [pnpm(), "test:e2e"], browser, cwd=ROOT / "frontend")
-        run("isolated restart and failure smoke", python_tool("tools.runtime_smoke"), browser)
 
 
-def full(env: dict[str, str]) -> None:
-    validate_push_checkout()
-    fast(env)
+def acceptance(env: dict[str, str], *, smoke_only: bool = False) -> None:
+    prepared: dict[str, str] = env if smoke_only else browser_environment(env)
+    runtime: RuntimeEnvironment
+    with isolated_runtime(ROOT) as runtime:
+        browser: dict[str, str] = {**runtime.browser, **prepared}
+        if not smoke_only:
+            run("browser acceptance", [pnpm(), "test:e2e"], browser, cwd=ROOT / "frontend")
+        if smoke_only or env.get("QUALITY_FULL") == "1":
+            run("isolated restart and failure smoke", python_tool("tools.runtime_smoke"), browser)
+
+
+def runtime_smoke(env: dict[str, str]) -> None:
+    acceptance(env, smoke_only=True)
+
+
+def quality_probes(env: dict[str, str]) -> None:
     run(
         "Python quality gate probes",
         python_tool(
@@ -326,30 +296,75 @@ def full(env: dict[str, str]) -> None:
         ),
         env,
     )
+
+
+def contracts(env: dict[str, str]) -> None:
+    run("generated HTTP contracts", [pnpm(), "api:check"], env, cwd=ROOT / "frontend")
     run(
         "frontend architecture and type probes",
         ["node", "scripts/check-contracts.mjs"],
         env,
         cwd=ROOT / "frontend",
     )
-    run("frontend production build", [pnpm(), "build"], env, cwd=ROOT / "frontend")
+
+
+def coverage_report(env: dict[str, str]) -> None:
+    run("backend coverage threshold", python_tool("coverage", "report", "--rcfile", CONFIG), env)
+    run(
+        "backend coverage XML",
+        python_tool("coverage", "xml", "--rcfile", CONFIG, "-o", ".build/backend-coverage.xml"),
+        env,
+    )
+    run(
+        "backend coverage JSON",
+        python_tool("coverage", "json", "--rcfile", CONFIG, "-o", ".build/backend-coverage.json"),
+        env,
+    )
+
+
+def full(env: dict[str, str]) -> None:
+    env = {**env, "QUALITY_COVERAGE": "1", "QUALITY_FULL": "1"}
+    fast(env)
+    quality_probes(env)
+    contracts(env)
+    frontend_build(env)
     audit(env)
+    backend_integration(env)
+    coverage_report(env)
     acceptance(env)
+
+
+MODES: Final[dict[str, Callable[[dict[str, str]], None]]] = {
+    "setup": setup,
+    "backend-static": backend_static,
+    "backend-unit": backend_unit,
+    "backend-integration": backend_integration,
+    "frontend-static": frontend_static,
+    "frontend-unit": frontend_unit,
+    "frontend-build": frontend_build,
+    "repository-static": repository_static,
+    "quality-probes": quality_probes,
+    "contracts": contracts,
+    "security": audit,
+    "e2e": acceptance,
+    "runtime-smoke": runtime_smoke,
+    "coverage": coverage_report,
+    "fast": fast,
+    "full": full,
+}
 
 
 def main() -> None:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("setup", "fast", "full"))
+    parser.add_argument("mode", choices=MODES)
+    parser.add_argument("--coverage", action="store_true", help="collect full-suite CI coverage")
     args: argparse.Namespace = parser.parse_args()
     mode: str = args.mode
     env: dict[str, str] = clean_environment()
+    if args.coverage:
+        env["QUALITY_COVERAGE"] = "1"
     try:
-        if mode == "setup":
-            setup(env)
-        elif mode == "fast":
-            fast(env)
-        else:
-            full(env)
+        MODES[mode](env)
     except subprocess.CalledProcessError as error:
         raise SystemExit(error.returncode) from None
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:

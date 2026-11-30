@@ -23,9 +23,32 @@
 
 - Use type-aware ESLint, architectural import contracts, cycle checks, complexity/depth limits, React Refresh validation, Prettier, strict TypeScript, Vitest, and the planned Playwright coverage as documented.
 - Add actionlint, yamllint, markdownlint-cli2, and carefully configured typos checks as part of repository CI implementation, without removing the existing PDF workflow. No real paid LLM API calls are required in ordinary PR CI.
-- Use `uv run --locked --project backend python -m tools.quality setup` to install local hooks. `fast` is the pre-commit gate; `full` is the pre-push and CI gate. See the quality plan for scope and prerequisites; do not bypass failed hooks to publish changes.
+- Git commits and pushes do not run project hooks. Use independent `tools.quality` commands voluntarily; GitHub Actions is the mandatory quality barrier before merge.
 - Add explicit types to handwritten backend source, migrations, tests and `tools/`: parameters, returns, assignment targets, attributes and constants (`Final` where appropriate). Keep `Any` and unvalidated boundary values out of application code. Respect syntax limits for Enum members, comprehensions and pattern bindings; use existing Ruff/Mypy gates and review local annotation coverage.
 - Update the root `CHANGELOG.md` under Unreleased for significant user-facing or technical changes. Do not invent a release version before a release.
+
+## Test execution policy
+
+- Run the smallest relevant set of checks that provides sufficient confidence in the current change.
+- Do not run the full test suite after every modification.
+- Do not run frontend checks for isolated backend changes, or backend checks for isolated frontend changes.
+- Do not start PostgreSQL, Docker Compose, Playwright, or other external infrastructure when testing pure business logic.
+- Prefer targeted tests during implementation and debugging.
+- Expand verification scope when changing shared contracts, architecture, persistence, cross-component behavior, or common infrastructure.
+- Do not repeat successful expensive checks unless subsequent changes can invalidate their results.
+- Do not execute the full local CI-equivalent suite merely to create a commit or push a branch.
+- Commit and push intermediate changes freely.
+- Use GitHub Actions as the authoritative mandatory verification mechanism before merge.
+- Never claim that an unexecuted check has passed.
+- Do not weaken assertions, lint rules, architectural contracts, or coverage thresholds to obtain green CI.
+- Do not add integration tests when the same regression protection can be achieved through a reliable unit test.
+- Prefer testing observable behavior over implementation details.
+- Do not spend time producing extensive verification reports when a concise summary of executed checks and remaining risks is sufficient.
+
+Choose the cheapest trustworthy level: pure unit test, adapter/component test,
+real PostgreSQL/Git/FileStorage integration, then E2E when no simpler level suffices.
+Keep business-rule boundary combinations at the cheapest level; integration tests
+own real external behavior and representative cross-component scenarios.
 
 ## Backend naming and structure
 

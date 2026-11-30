@@ -106,7 +106,13 @@ def published_port(
 
 
 def service_environments(
-    root: Path, command: list[str], env: dict[str, str], directory: Path, project: str
+    root: Path,
+    command: list[str],
+    env: dict[str, str],
+    directory: Path,
+    project: str,
+    *,
+    integration_only: bool = False,
 ) -> RuntimeEnvironment:
     config_root: Path = directory / "config-root"
     (config_root / "config").mkdir(parents=True)
@@ -129,16 +135,17 @@ def service_environments(
     (directory / "git").mkdir()
     (directory / "files").mkdir()
     browser: dict[str, str] = dict(env)
-    browser["SAA_APP_URL"] = "http://127.0.0.1:" + published_port(
-        root, command, env, "frontend", 8080
-    )
+    if not integration_only:
+        browser["SAA_APP_URL"] = "http://127.0.0.1:" + published_port(
+            root, command, env, "frontend", 8080
+        )
 
     browser["SAA_QUALITY_PROJECT"] = project
     return RuntimeEnvironment(backend=backend, browser=browser)
 
 
 @contextmanager
-def isolated_runtime(root: Path) -> Iterator[RuntimeEnvironment]:
+def isolated_runtime(root: Path, *, integration_only: bool = False) -> Iterator[RuntimeEnvironment]:
     project: str = f"saa-quality-{uuid4().hex[:12]}"
     command: list[str] = compose_command(root, project)
     env: dict[str, str] = runtime_environment(os.environ)
@@ -146,7 +153,12 @@ def isolated_runtime(root: Path) -> Iterator[RuntimeEnvironment]:
     directory.mkdir(parents=True)
     try:
         compose(root, [*command, "config", "--quiet"], env)
-        compose(root, [*command, "up", "-d", "--build", "--wait", "--wait-timeout", "180"], env)
+        services: list[str] = ["postgres", "fake-llm"] if integration_only else []
+        compose(
+            root,
+            [*command, "up", "-d", "--build", "--wait", "--wait-timeout", "180", *services],
+            env,
+        )
         compose(
             root,
             [
@@ -161,7 +173,9 @@ def isolated_runtime(root: Path) -> Iterator[RuntimeEnvironment]:
             ],
             env,
         )
-        yield service_environments(root, command, env, directory, project)
+        yield service_environments(
+            root, command, env, directory, project, integration_only=integration_only
+        )
     finally:
         cleanup_runtime(root, command, env, directory, failed=sys.exc_info()[0] is not None)
 

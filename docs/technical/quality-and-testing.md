@@ -6,31 +6,61 @@
 
 Базовый набор backend: Ruff, Mypy, Pylint, Bandit, import-linter, точечный WPS231 из wemake-python-styleguide и pytest. Эти проверки реализованы для первого рабочего чата. Ruff Formatter остаётся единственным форматтером Python. Целевая версия — Python 3.13.
 
-### Локальные hooks и CI
+### Локальные проверки и CI
 
-Из корня репозитория выполните `uv sync --locked --project backend`, затем `uv run --locked --project backend python -m tools.quality setup`. Это устанавливает frontend по frozen lockfile, закреплённые repository tools и оба Git hooks. Требуются Python/uv, Node/pnpm 12 и Git; для полной проверки также Docker и доступ к реестрам аудита зависимостей.
+Git commit и push не запускают линтеры, тесты, Docker или сборку. GitHub Actions —
+обязательная проверка перед merge. `tools.quality setup` добровольно устанавливает
+locked Python/frontend dependencies и repository tools; hooks и браузеры не устанавливает.
+Для удаления старых проектных hooks используйте `python -m tools.remove_legacy_hooks`
+(сначала preview, затем `--apply`). Общие hooks worktrees проверяются один раз;
+неизменённые hooks с Python из зарегистрированного backend venv удаляются, `.legacy`
+восстанавливается. Неизвестные/изменённые hooks, symlinks и `core.hooksPath` не трогаются.
+Неизвестный путь к старому удалённому worktree требует ручной проверки владельцем.
+Глобальные настройки и кэши не изменяются.
 
-Единый runner `tools.quality` используется локально и в `.github/workflows/quality.yml`: режим `fast` запускает статические проверки backend/tests/tools и frontend, архитектурные контракты, форматирование, repository checks и быстрые Python/Vitest unit-тесты. Его вызывает pre-commit. Режим `full` дополнительно выполняет отрицательные пробы gates, production build, аудиты, полный pytest, Playwright и runtime fault smoke; его вызывают pre-push и CI. Вручную доступны те же команды `uv run --locked --project backend python -m tools.quality fast` и `… full`. Hooks проверяют весь применимый код, а не только переданные имена файлов; ошибки не исправляются и не скрываются автоматически.
+Runner декомпозирован: `backend-static`, `backend-unit`, `backend-integration`,
+`frontend-static`, `frontend-unit`, `frontend-build`, `repository-static`,
+`quality-probes`, `contracts`, `security`, `e2e`, `runtime-smoke`.
+Backend static/unit не требуют frontend. Frontend static/unit не запускают backend.
+PostgreSQL integration поднимает только PostgreSQL и fake LLM; E2E/smoke используют
+отдельный полный Compose runtime. Режим `fast` сохранён как добровольный совместимый
+набор; `full` выполняет все группы один раз. Никакой режим не является Git hook.
 
-Покрытие backend измеряется coverage.py с ветвлениями по всему пакету `solution_architect_ai`, включая неимпортированные исходники. Обязательный совокупный порог — 90%. `fast` собирает unit-покрытие без применения общего порога к этому неполному набору; `full` добавляет миграционный entrypoint и integration-тесты, затем проверяет 90%. Отчёты находятся в `.build/backend-coverage.json` и `.build/backend-coverage.xml`. Пороги строк и ветвлений по отдельности этим общим числом не подменяются: оба показателя видны в отчёте.
+Во время разработки запускайте минимально достаточные проверки. Например:
 
-Vitest считает все `frontend/src/**/*.{ts,tsx}`, включая неимпортированные файлы; исключаются только тесты и тестовая настройка. Обязательны 80% строк, инструкций и функций и 70% ветвлений. `pnpm test` применяет эти пороги в pre-commit, pre-push и CI. HTML-отчёт находится в `.build/frontend-coverage/`. Процент ограничивает деградацию покрытия, но не заменяет проверки значимых утверждений, гонок и пользовательских сценариев.
+```sh
+uv run --locked --project backend pytest -c backend/pyproject.toml backend/tests/unit/test_architecture_model_v11.py
+uv run --locked --project backend ruff check --config backend/pyproject.toml backend/src/solution_architect_ai/domain
+pnpm --dir frontend exec vitest run src/features/chat/chat.test.tsx
+```
 
-Полный runner создаёт собственный Compose project `saa-quality-*`, временные volumes, отдельную тестовую БД и свободные loopback-порты. `.env.quality` исключает влияние локального `.env`; fake LLM обязателен. Проверка не переключает настоящую модель и не перезапускает пользовательский стенд. Логи сохраняются в `.build/quality/`, временные контейнеры и volumes удаляются при завершении. На Windows используется установленный Edge либо явно заданный `PLAYWRIGHT_CHANNEL`; CI устанавливает Chromium и системные зависимости.
+Адресные тесты и unit-команды не измеряют полное покрытие по умолчанию.
+`backend-unit --coverage`, `backend-integration --coverage`, `frontend-unit --coverage`
+и `full` включают CI coverage. Backend: branch coverage всего production-пакета,
+включая неимпортированные исходники, совокупный порог 90%. Frontend: все production
+`src/**/*.{ts,tsx}`, 80% строк/инструкций/функций и 70% ветвлений.
+`pnpm test` сохраняет полное Vitest coverage. Отчёты — `.build/backend-coverage.*`
+и `.build/frontend-coverage/`. Пороги не снижаются при адресном запуске.
+
+Изолированный Compose project `saa-quality-*` использует отдельные volumes,
+тестовую БД и свободные loopback-порты. `.env.quality` исключает локальный `.env`;
+fake LLM обязателен, реальные платные запросы не выполняются. Логи сохраняются в
+`.build/quality/`. Контейнеры/volumes удаляются при завершении. Chromium устанавливается
+только для E2E; на Windows можно использовать установленный Edge или `PLAYWRIGHT_CHANNEL`.
 
 Ruff ANN проверяет аннотации функций, Mypy strict охватывает `backend/src`, `backend/tests` и `tools` и запрещает явный `Any`. Явные локальные/модульные аннотации, атрибуты и `Final` проверяются также при ревью: Ruff/Mypy допускают вывод типов локальных переменных и не обещают запрет каждой неаннотированной записи. Отдельный сложный линтер ради этого не вводится. Для loop/with/unpacking имена можно объявить перед конструкцией; Enum members и локальные переменные comprehension сохраняют корректный синтаксис Python. Тестам разрешён assert; Pylint, проверки типов, сложности и остальные security rules охватывают их без полного отключения тестовых пакетов. Адресные исключения для fixtures/mock допустимы только с конкретным обоснованием. CLI-вывод в tools не считается ошибкой T201.
 
 Application quality запускается для каждого PR и push в main, без второго запуска для push в task branch. PDF workflow имеет фильтры только по входам публикации и сохраняет ручной запуск. Его нельзя назначать безусловно обязательным status check: пропуск workflow по paths оставляет такой check Pending. При проверке 26 ноября main не имел обязательных checks или rulesets; настройки защиты ветки не изменялись. При включении защиты обязательным должен быть безусловный application `verify`, а условный PDF workflow — отдельной политикой документации.
 
-| Инструмент | Назначение и граница с другими проверками |
-| --- | --- |
-| [Ruff](https://docs.astral.sh/ruff/rules/) | Основной линтер: ошибки имён/импортов, async, распространённые дефекты, согласованный стиль. `ruff format` форматирует код; Flake8/Pylint не форматируют повторно. Семейства `PL` и `S` включаются лишь для правил, не дублирующих выбранные Pylint/Bandit diagnostics. |
-| [Mypy](https://mypy.readthedocs.io/en/stable/config_file.html) | Единственная обязательная статическая проверка типов: строгий профиль для Domain/Application и типизированных границ адаптеров. Pyright рассмотрен как альтернатива, но не входит в выбранный набор и CI. |
-| [Pylint](https://pylint.readthedocs.io/en/stable/user_guide/configuration/index.html) | Дополнительный inference и межмодульная диагностика, например некорректные атрибуты/вызовы и обоснованные design warnings. Дубли Ruff/форматтера и слишком шумные соглашения отключаются адресно, с тестом на полезный сигнал. |
-| [Bandit](https://bandit.readthedocs.io/en/latest/config.html) | Отдельный AST-анализ security: проверяются содержательные B-правила, которых нет в активном Ruff S, и контекстные предупреждения. Пересекающиеся S/B правила оставляются в одном источнике; полный запуск Bandit как выбранного инструмента выполняется по исходникам с точечными `skip` и обоснованными `# nosec`, а не откладывается до появления дефекта. |
-| [import-linter](https://import-linter.readthedocs.io/en/stable/contract_types/) | Контракты направлений импортов между пакетами; обычный линтинг импортов их не заменяет. |
-| [wemake-python-styleguide](https://wemake-python-styleguide.readthedocs.io/en/latest/) | Через Flake8 запускается только WPS231 для когнитивной сложности. Остальные WPS не включаются автоматически. |
-| [pytest](https://docs.pytest.org/) | Unit и integration тесты поведения; статические проверки их не заменяют. |
+| Инструмент                                                                             | Назначение и граница с другими проверками                                                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Ruff](https://docs.astral.sh/ruff/rules/)                                             | Основной линтер: ошибки имён/импортов, async, распространённые дефекты, согласованный стиль. `ruff format` форматирует код; Flake8/Pylint не форматируют повторно. Семейства `PL` и `S` включаются лишь для правил, не дублирующих выбранные Pylint/Bandit diagnostics.                                                                                      |
+| [Mypy](https://mypy.readthedocs.io/en/stable/config_file.html)                         | Единственная обязательная статическая проверка типов: строгий профиль для Domain/Application и типизированных границ адаптеров. Pyright рассмотрен как альтернатива, но не входит в выбранный набор и CI.                                                                                                                                                    |
+| [Pylint](https://pylint.readthedocs.io/en/stable/user_guide/configuration/index.html)  | Дополнительный inference и межмодульная диагностика, например некорректные атрибуты/вызовы и обоснованные design warnings. Дубли Ruff/форматтера и слишком шумные соглашения отключаются адресно, с тестом на полезный сигнал.                                                                                                                               |
+| [Bandit](https://bandit.readthedocs.io/en/latest/config.html)                          | Отдельный AST-анализ security: проверяются содержательные B-правила, которых нет в активном Ruff S, и контекстные предупреждения. Пересекающиеся S/B правила оставляются в одном источнике; полный запуск Bandit как выбранного инструмента выполняется по исходникам с точечными `skip` и обоснованными `# nosec`, а не откладывается до появления дефекта. |
+| [import-linter](https://import-linter.readthedocs.io/en/stable/contract_types/)        | Контракты направлений импортов между пакетами; обычный линтинг импортов их не заменяет.                                                                                                                                                                                                                                                                      |
+| [wemake-python-styleguide](https://wemake-python-styleguide.readthedocs.io/en/latest/) | Через Flake8 запускается только WPS231 для когнитивной сложности. Остальные WPS не включаются автоматически.                                                                                                                                                                                                                                                 |
+| [pytest](https://docs.pytest.org/)                                                     | Unit и integration тесты поведения; статические проверки их не заменяют.                                                                                                                                                                                                                                                                                     |
 
 Конфигурация начинается с минимальных выбранных диагностик и примеров срабатывания. Перед закреплением правил сравниваются сообщения Ruff, Pylint и Bandit на одном коде; дубли убираются в одном инструменте, а не глобальными отключениями. Pylint и Bandit остаются обязательными отдельными запусками. Mypy, Pylint, Bandit и WPS231 проверяют разные свойства. AST-анализ не доказывает безопасность выполнения промптов; полномочия агентов проверяются поведением.
 
@@ -42,13 +72,13 @@ Application quality запускается для каждого PR и push в m
 
 Выбираем стабильные правила явно, а не `ALL`; точный список закрепляется и проверяется на каркасе.
 
-| Категория | Планируемые правила | Польза |
-| --- | --- | --- |
-| Ошибки и неиспользуемый код | F, E4/E7/E9, B, UP, I | Неизвестные имена, импорты, опасные конструкции, современный синтаксис и порядок импортов |
-| Надёжность | ASYNC, BLE, A, C4, SIM, PIE, RET, RUF, PGH | Async-ошибки, слишком широкие except, затенение builtins, избыточные конструкции и неконтролируемые suppressions |
-| Предметные ошибки | DTZ, G, LOG, T20, ARG, PT | Часовые пояса, корректное логирование, отсутствие print в runtime, забытые параметры и понятные pytest-конструкции |
-| Безопасность | Выбранные S без дублей Bandit B | Быстрые security-диагностики в основном линтере; дополнительные B проверяет Bandit |
-| Размер и цикломатическая сложность | C901, PLR0912, PLR0913, PLR0915 | Сложность ветвления, число веток/параметров/операторов |
+| Категория                          | Планируемые правила                        | Польза                                                                                                             |
+| ---------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Ошибки и неиспользуемый код        | F, E4/E7/E9, B, UP, I                      | Неизвестные имена, импорты, опасные конструкции, современный синтаксис и порядок импортов                          |
+| Надёжность                         | ASYNC, BLE, A, C4, SIM, PIE, RET, RUF, PGH | Async-ошибки, слишком широкие except, затенение builtins, избыточные конструкции и неконтролируемые suppressions   |
+| Предметные ошибки                  | DTZ, G, LOG, T20, ARG, PT                  | Часовые пояса, корректное логирование, отсутствие print в runtime, забытые параметры и понятные pytest-конструкции |
+| Безопасность                       | Выбранные S без дублей Bandit B            | Быстрые security-диагностики в основном линтере; дополнительные B проверяет Bandit                                 |
+| Размер и цикломатическая сложность | C901, PLR0912, PLR0913, PLR0915            | Сложность ветвления, число веток/параметров/операторов                                                             |
 
 Начальные рекомендации: C901 ≤ 10, число веток ≤ 12, параметров ≤ 6, операторов ≤ 50; это внутренние пороги ревью, не требование бизнес-предметной области.
 Логическую читаемость проверяют также вложенность, состав булевых условий и разделение ответственности при ревью.
@@ -63,6 +93,18 @@ Formatter-конфликтующие правила отступов/кавыч�
 В тестах разрешается assert; subprocess Git запускается списком аргументов без shell. Для пересекающихся subprocess-диагностик выбирается один источник предупреждений и узкое документированное подавление при необходимости.
 Не отключаем всю категорию безопасности для infrastructure или всех тестов; подавление содержит код правила и конкретную причину.
 Статический анализ не находит весь мёртвый код: F/ARG ловят часть проблем, невызванные публичные функции требуют ревью, а не ложного обещания полного обнаружения.
+
+## Test level selection
+
+1. Can a pure unit test verify the observable behavior reliably?
+2. Otherwise, can an adapter/component test with controlled external boundaries do so?
+3. Otherwise, use real PostgreSQL, Git or FileStorage for their actual contracts.
+4. Use E2E only when a simpler level cannot reliably protect the behavior.
+
+Business-rule boundary combinations belong at the cheapest trustworthy level.
+Keep SQL, constraints, migrations, transactions, locking, CAS, durable history,
+checkpointing and crash recovery on real resources. Do not duplicate production
+algorithms in fakes, use SQLite for PostgreSQL semantics, or weaken assertions.
 
 ## Test quality and design
 
@@ -170,10 +212,10 @@ excluded from production coverage; do not lower coverage floors to compensate.
 
 ### Automated boundaries and gates
 
-Run `uv run --locked --project backend python -m tools.quality setup` once to install
-hooks. Both hooks and CI use the existing `fast`/`full` runner. `full` includes `fast`;
-SDK adapters run in fast and are excluded from the PostgreSQL phase, and fast
-quality probes are deselected from the remaining full probes. Both SDK HTTP clients
+Run only checks relevant to the change; Git operations do not require verification.
+CI uses the independent runner groups. `full` remains voluntary and includes `fast`;
+SDK adapters run in the unit group and are excluded from the PostgreSQL phase, and
+fast quality probes are deselected from the remaining quality probes. Both SDK HTTP clients
 use `trust_env=False` and controlled transports; the unused synchronous transport
 fails explicitly if invoked. Tests run with pytest-socket network protection.
 Developer proxy variables must not alter deterministic tests.
@@ -215,17 +257,17 @@ as a global mutation score. See [PR20 evidence](pr20-test-quality.md).
 
 ## Обязательные сценарии и связь с BRD
 
-| Набор | Проверяемый результат |
-| --- | --- |
-| FR-06, AC-11 | Неверный JSON/duplicate key, неизвестная schema version и неверная ссылка через JSON/UI/LLM сохраняют последнюю корректную модель; есть место и причина ошибки |
-| FR-07, AC-12 | Black hole, miracle, изоляция, неверный тип/отношение и недостижимый поток обнаружены; законные источники/хранилища/получатели не дают ложных блокировок |
-| FR-02, AC-10 | Допущение создаёт обе связанные записи A-01/A-07; ответ обновляет обе; конфликт обязательного стандарта нельзя скрыть допущением |
-| FR-09–FR-10, AC-09/13 | Формальная ошибка не отменяется judge; «не проверено» не равно «пройдено»; смена правила HTTP→HTTPS блокирует повторное утверждение |
-| Формализация правил | Привязка к валидатору проверяет типы параметров и применимость; неизвестный вид/неподтверждённая формализация не исполняются и не объявляются успешной проверкой |
-| FR-11, AC-17 | Применение коммитит в task branch; approval ссылается на точный hash/tree; merge разрешён только человеку; Git failure, crash до/после ref update и повтор ответа не дают ложного успеха/двойной записи |
-| Изменения и восстановление | Устаревший proposal конфликтует; восстановление сохраняет историю и требует актуальных проверок; подтверждённое решение не исчезает при новой генерации |
-| FR-08, AC-16 | Из принятой модели формируются A-01–A-07, .puml/SVG; повтор без LLM сохраняет объекты, связи, классификацию и направления |
-| Отрицательные примеры | Все строки [verification-scenarios.md](../verification-scenarios.md): SLA/хранение/диапазон, SEC-05–SEC-08, история Git |
+| Набор                      | Проверяемый результат                                                                                                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-06, AC-11               | Неверный JSON/duplicate key, неизвестная schema version и неверная ссылка через JSON/UI/LLM сохраняют последнюю корректную модель; есть место и причина ошибки                                          |
+| FR-07, AC-12               | Black hole, miracle, изоляция, неверный тип/отношение и недостижимый поток обнаружены; законные источники/хранилища/получатели не дают ложных блокировок                                                |
+| FR-02, AC-10               | Допущение создаёт обе связанные записи A-01/A-07; ответ обновляет обе; конфликт обязательного стандарта нельзя скрыть допущением                                                                        |
+| FR-09–FR-10, AC-09/13      | Формальная ошибка не отменяется judge; «не проверено» не равно «пройдено»; смена правила HTTP→HTTPS блокирует повторное утверждение                                                                     |
+| Формализация правил        | Привязка к валидатору проверяет типы параметров и применимость; неизвестный вид/неподтверждённая формализация не исполняются и не объявляются успешной проверкой                                        |
+| FR-11, AC-17               | Применение коммитит в task branch; approval ссылается на точный hash/tree; merge разрешён только человеку; Git failure, crash до/после ref update и повтор ответа не дают ложного успеха/двойной записи |
+| Изменения и восстановление | Устаревший proposal конфликтует; восстановление сохраняет историю и требует актуальных проверок; подтверждённое решение не исчезает при новой генерации                                                 |
+| FR-08, AC-16               | Из принятой модели формируются A-01–A-07, .puml/SVG; повтор без LLM сохраняет объекты, связи, классификацию и направления                                                                               |
+| Отрицательные примеры      | Все строки [verification-scenarios.md](../verification-scenarios.md): SLA/хранение/диапазон, SEC-05–SEC-08, история Git                                                                                 |
 
 SEC-05–SEC-08 проверяются как правила модели проектируемой системы, без реализации корпоративного 2FA, прокси или доставки отчёта в самом помощнике.
 Отдельно integration проверяет приоритеты настроек/маскирование, lifecycle Dishka и ошибки рендеринга; unit не должен доказывать работу библиотек их подменами.
@@ -253,16 +295,16 @@ Fake judge проверяет формат/переходы, но не дока�
 
 Выбранный стек — shadcn/ui + Tailwind CSS, assistant-ui и React Flow; [основания](frontend-library-evaluation.md). Линтеры, форматирование, проверка типов и тестовые фреймворки выполняют разные задачи.
 
-| Проверка | Выбор и обоснование |
-| --- | --- |
-| Линтер | ESLint flat config, typescript-eslint recommendedTypeChecked, `eslint-plugin-react-hooks` и jsx-a11y: типовые async, Hooks и accessibility ошибки. React Hooks rules проверяют Rules of Hooks и зависимости Effects. |
-| Архитектурные границы | [eslint-plugin-boundaries](https://github.com/javierbrea/eslint-plugin-boundaries) проверяет разрешённые зависимости `app → pages → features → shared`, запрет обратных импортов и обращений к внутренностям соседних features; [eslint-plugin-import-x](https://github.com/un-ts/eslint-plugin-import-x) с `import-x/no-cycle` проверяет циклы. Правила пересекающихся импортов не дублируются. |
-| React Fast Refresh | [eslint-plugin-react-refresh](https://github.com/ArnaudBarre/eslint-plugin-react-refresh) с конфигурацией для Vite защищает границы экспорта React-компонентов при HMR. |
-| Сложность и вложенность | Встроенные правила ESLint `complexity: ["error", {"max": 10}]` (цикломатическая сложность) и `max-depth: ["error", {"max": 3}]` (вложенность блоков); `max-nested-callbacks: ["error", {"max": 3}]` для callback-пирамид. Они измеряют разные свойства, не когнитивную сложность и не вложенность JSX. |
-| Formatter | Prettier отдельно: автоматически форматирует TypeScript/TSX, JSON, CSS и другие поддерживаемые файлы, обеспечивая единый стиль; он не выполняет статический анализ. `eslint-config-prettier` отключает конфликтующие stylistic rules, см. [руководство](https://prettier.io/docs/integrating-with-linters) |
-| Типы | TypeScript `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noFallthroughCasesInSwitch`, `noImplicitOverride` и отдельный `tsc --noEmit`: Vite build не заменяет typecheck |
-| Unit/component | [Vitest](https://vitest.dev/guide/) + React Testing Library/user-event; jsdom для DOM-сценариев, MSW на границе HTTP |
-| E2E | Playwright для небольшого набора сквозных сценариев frontend↔backend↔Git с fake LLM; Cypress — альтернатива без явного преимущества здесь |
+| Проверка                | Выбор и обоснование                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Линтер                  | ESLint flat config, typescript-eslint recommendedTypeChecked, `eslint-plugin-react-hooks` и jsx-a11y: типовые async, Hooks и accessibility ошибки. React Hooks rules проверяют Rules of Hooks и зависимости Effects.                                                                                                                                                                             |
+| Архитектурные границы   | [eslint-plugin-boundaries](https://github.com/javierbrea/eslint-plugin-boundaries) проверяет разрешённые зависимости `app → pages → features → shared`, запрет обратных импортов и обращений к внутренностям соседних features; [eslint-plugin-import-x](https://github.com/un-ts/eslint-plugin-import-x) с `import-x/no-cycle` проверяет циклы. Правила пересекающихся импортов не дублируются. |
+| React Fast Refresh      | [eslint-plugin-react-refresh](https://github.com/ArnaudBarre/eslint-plugin-react-refresh) с конфигурацией для Vite защищает границы экспорта React-компонентов при HMR.                                                                                                                                                                                                                          |
+| Сложность и вложенность | Встроенные правила ESLint `complexity: ["error", {"max": 10}]` (цикломатическая сложность) и `max-depth: ["error", {"max": 3}]` (вложенность блоков); `max-nested-callbacks: ["error", {"max": 3}]` для callback-пирамид. Они измеряют разные свойства, не когнитивную сложность и не вложенность JSX.                                                                                           |
+| Formatter               | Prettier отдельно: автоматически форматирует TypeScript/TSX, JSON, CSS и другие поддерживаемые файлы, обеспечивая единый стиль; он не выполняет статический анализ. `eslint-config-prettier` отключает конфликтующие stylistic rules, см. [руководство](https://prettier.io/docs/integrating-with-linters)                                                                                       |
+| Типы                    | TypeScript `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noFallthroughCasesInSwitch`, `noImplicitOverride` и отдельный `tsc --noEmit`: Vite build не заменяет typecheck                                                                                                                                                                                                   |
+| Unit/component          | [Vitest](https://vitest.dev/guide/) + React Testing Library/user-event; jsdom для DOM-сценариев, MSW на границе HTTP                                                                                                                                                                                                                                                                             |
+| E2E                     | Playwright для небольшого набора сквозных сценариев frontend↔backend↔Git с fake LLM; Cypress — альтернатива без явного преимущества здесь                                                                                                                                                                                                                                                        |
 
 [Typed linting](https://typescript-eslint.io/getting-started/typed-linting/) дополняет компилятор; не запускаем все строгие stylistic rules сразу. В `tsconfig` одновременно включаются `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`, `noFallthroughCasesInSwitch: true` и `noImplicitOverride: true`; настройки проверяются компиляцией и негативными типовыми примерами при создании frontend.
 
@@ -280,15 +322,15 @@ Playwright использует [наблюдаемое поведение и au
 SOLID применяется к реальным границам, KISS/YAGNI ограничивают число абстракций, DRY не превращает похожие, но разные правила в одну сложную функцию.
 Понятные имена, явные ошибки, минимум глобального изменяемого состояния; комментарии объясняют причину, не пересказывают код.
 
-| Когда | Будущие проверки |
-| --- | --- |
-| Каждый PR с документацией | Относительные ссылки, scope diff, `markdownlint-cli2` и `typos` с учётом русскоязычных текстов; существующая PDF-сборка сохраняется |
-| Каждый PR с backend | Locked install, Ruff check/format check, Mypy, Pylint, Bandit, import-linter, WPS231, unit и локальные integration без внешних LLM |
-| Каждый PR с frontend | `pnpm install --frozen-lockfile`, ESLint (включая boundaries, import-x/no-cycle, React Refresh, complexity/depth), Prettier check, `tsc --noEmit`, Vitest, production build |
-| При изменении GitHub Actions/YAML | `actionlint` для workflows и `yamllint` для YAML (с согласованным исключением конфликтующих требований форматирования) |
-| При сквозных изменениях | Короткий Playwright-набор с реальным backend/Git и fake LLM; артефакты ошибок |
-| При появлении контейнеров | Compose config/build, readiness и smoke с persistent volume; восстановление после рестарта |
-| При изменении инструкций/моделей | Отдельный запуск синтетических eval, comparison отчётов; без обязательного реального LLM-вызова каждого PR |
+| Когда                             | Будущие проверки                                                                                                                                                            |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Каждый PR с документацией         | Относительные ссылки, scope diff, `markdownlint-cli2` и `typos` с учётом русскоязычных текстов; существующая PDF-сборка сохраняется                                         |
+| Каждый PR с backend               | Locked install, Ruff check/format check, Mypy, Pylint, Bandit, import-linter, WPS231, unit и локальные integration без внешних LLM                                          |
+| Каждый PR с frontend              | `pnpm install --frozen-lockfile`, ESLint (включая boundaries, import-x/no-cycle, React Refresh, complexity/depth), Prettier check, `tsc --noEmit`, Vitest, production build |
+| При изменении GitHub Actions/YAML | `actionlint` для workflows и `yamllint` для YAML (с согласованным исключением конфликтующих требований форматирования)                                                      |
+| При сквозных изменениях           | Короткий Playwright-набор с реальным backend/Git и fake LLM; артефакты ошибок                                                                                               |
+| При появлении контейнеров         | Compose config/build, readiness и smoke с persistent volume; восстановление после рестарта                                                                                  |
+| При изменении инструкций/моделей  | Отдельный запуск синтетических eval, comparison отчётов; без обязательного реального LLM-вызова каждого PR                                                                  |
 
 Для frontend выбран pnpm 12: версия пакетного менеджера фиксируется точным `packageManager` в будущем `frontend/package.json`, `pnpm-lock.yaml` коммитится, `package-lock.json` для frontend не создаётся. Backend продолжает использовать uv. В отдельных Git worktree собственные `node_modules` и один воспроизводимый lockfile для каждой ветки; pnpm автоматически использует общее хранилище пакетов на подходящем диске. Глобальные настройки/пути кэша разработчика не меняются самим репозиторием. Сопоставить Node.js в CI и на рабочих станциях нужно на первом frontend-интеграционном smoke: локально проверена установка Node 26 и pnpm 12, но совместимость полного React-стека ещё не проверялась.
 
@@ -313,12 +355,12 @@ SOLID применяется к реальным границам, KISS/YAGNI о
 
 [import-linter](https://import-linter.readthedocs.io/en/stable/contract_types/) дополняет Ruff/Mypy: проверяет граф импортов, а не форматирование/типы. Конфигурация — `backend/.importlinter`, команда CI `uv run --locked lint-imports .importlinter` из `backend` с установленным backend package.
 
-| Contract | Конкретное ограничение |
-| --- | --- |
-| Layers | `di` → `presentation \| infrastructure \| persistence \| config` → `application` → `domain`; порядок сверху вниз. Pipe означает независимые siblings, не последовательную зависимость адаптеров |
+| Contract          | Конкретное ограничение                                                                                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layers            | `di` → `presentation \| infrastructure \| persistence \| config` → `application` → `domain`; порядок сверху вниз. Pipe означает независимые siblings, не последовательную зависимость адаптеров |
 | Forbidden imports | domain запрещены application/adapters/presentation/config/di и внешние sqlalchemy, fastapi, langchain_core, langchain_openai, langgraph, dishka; application запрещены реализации/SDK/config/di |
-| Independence | presentation, infrastructure, persistence независимы; не применять ко всем фичам без различия, если между ними есть законные application-контракты |
-| Acyclic siblings | Для внутренних feature-пакетов domain/application — запрет циклов при разрешённых однонаправленных зависимостях; на выбранной версии проверить поддержку соответствующего contract |
+| Independence      | presentation, infrastructure, persistence независимы; не применять ко всем фичам без различия, если между ними есть законные application-контракты                                              |
+| Acyclic siblings  | Для внутренних feature-пакетов domain/application — запрет циклов при разрешённых однонаправленных зависимостях; на выбранной версии проверить поддержку соответствующего contract              |
 
 Минимальный пример синтаксиса layers (фрагмент будущего файла, не установленная проверка):
 
@@ -339,7 +381,7 @@ layers =
 
 [Layers](https://import-linter.readthedocs.io/en/stable/contract_types/layers/) запрещает обратные и косвенные зависимости, но разрешает верхнему слою импортировать любой нижний: отдельно [forbidden](https://import-linter.readthedocs.io/en/stable/contract_types/forbidden/) запрещает application/domain внешние SDK (с include_external_packages=True) и инфраструктурные пакеты. Для списка внешних пакетов указываются реальные import names, не distribution names. [Independence](https://import-linter.readthedocs.io/en/stable/contract_types/independence/) выражает peer isolation; не смешиваем pipe и colon на одной строке. DI исключается из peer independence и законно импортирует реализации.
 
-Нет blanket ignore_imports. Composition/bootstrap не реэкспортируется из корневого __init__, иначе косвенная связь создаст ложные циклы; TYPE_CHECKING imports не используются для обхода границ. Конфигурация проверяется на разрешённом примере и на искусственном forbidden import, а не только зелёным запуском пустого пакета. Acyclic contract/ручное ревью также нужны внутри слоя: один layers contract сам по себе не запрещает все циклы одного пакета.
+Нет blanket ignore_imports. Composition/bootstrap не реэкспортируется из корневого **init**, иначе косвенная связь создаст ложные циклы; TYPE_CHECKING imports не используются для обхода границ. Конфигурация проверяется на разрешённом примере и на искусственном forbidden import, а не только зелёным запуском пустого пакета. Acyclic contract/ручное ревью также нужны внутри слоя: один layers contract сам по себе не запрещает все циклы одного пакета.
 
 ## Async, хранилища и контрактные испытания
 
@@ -354,15 +396,15 @@ layers =
 
 ## Метрики качества ИИ
 
-| Метрика | Что измеряем и где предел |
-| --- | --- |
-| Faithfulness | Поддержаны ли утверждения переданными источниками; не доказательство правильности решения |
-| Citation Faithfulness | Подтверждает ли конкретная ссылка соответствующее утверждение; отдельно проверяем version/locator |
-| Полнота генерации | Найденные обязательные объекты/связи к размеченному эталону |
-| Корректность объектов/связей | Типы, семантика, направления и согласованность с требованиями, отдельно от синтаксиса JSON |
-| Полнота выявления нарушений | Найденные дефекты к внесённым, отдельно formal/semantic |
-| Доля ложных замечаний | Необоснованные замечания к выданным; нулевой знаменатель — N/A |
-| Необоснованные предложения | Абсолютное число и доля без проверяемого основания, особенно против решений человека |
+| Метрика                      | Что измеряем и где предел                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| Faithfulness                 | Поддержаны ли утверждения переданными источниками; не доказательство правильности решения         |
+| Citation Faithfulness        | Подтверждает ли конкретная ссылка соответствующее утверждение; отдельно проверяем version/locator |
+| Полнота генерации            | Найденные обязательные объекты/связи к размеченному эталону                                       |
+| Корректность объектов/связей | Типы, семантика, направления и согласованность с требованиями, отдельно от синтаксиса JSON        |
+| Полнота выявления нарушений  | Найденные дефекты к внесённым, отдельно formal/semantic                                           |
+| Доля ложных замечаний        | Необоснованные замечания к выданным; нулевой знаменатель — N/A                                    |
+| Необоснованные предложения   | Абсолютное число и доля без проверяемого основания, особенно против решений человека              |
 
 Retrieval coverage/recall и пропуски обязательных источников измеряются отдельно: высокая Faithfulness не исправляет исключённый из контекста запрет. У всех метрик фиксируются определение, набор/разметка, numerator/denominator, prompt/model/backend version и параметры. Нет вымышленных порогов согласованного смыслового качества. Человек подтверждает разметку и решения; формальные валидаторы не подменяются LLM judge.
 

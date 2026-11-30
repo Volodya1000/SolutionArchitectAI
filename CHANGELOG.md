@@ -17,6 +17,15 @@
   Сохранены права, изоляция Workspace/Repository и защита reconciliation;
   HTTP-контракты прежние, сгенерирован только новый порядок параметров OpenAPI.
 
+### Developer experience
+
+- Remove mandatory commit/push hooks and their dependency; provide conservative
+  worktree-aware migration preserving foreign hooks and legacy backups.
+- Split voluntary quality commands by component and test level. Targeted tests
+  need no whole-project coverage; CI/full retain the existing coverage thresholds.
+- Separate PostgreSQL integration startup from the frontend/browser runtime and
+  make minimal relevant verification the standing Codex policy.
+
 ### Test quality
 
 - Strengthen independent LLM requirement and message-role contracts, assembled
