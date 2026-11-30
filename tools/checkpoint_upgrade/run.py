@@ -17,7 +17,10 @@ def git(checkout: Path, *args: str) -> str:
     executable: str | None = shutil.which("git")
     if executable is None:
         raise RuntimeError("Git is required")
-    return subprocess.check_output([executable, "-C", str(checkout), *args], text=True).strip()
+    result: str = subprocess.check_output(  # nosec B603
+        [executable, "-C", str(checkout), *args], text=True
+    )
+    return result.strip()
 
 
 def historical_import(match: re.Match[str], checkout: Path) -> str:
@@ -36,7 +39,12 @@ def historical_import(match: re.Match[str], checkout: Path) -> str:
 
 
 def run_phase(checkout: Path, phase: str, root: Path, source: str) -> None:
-    env: dict[str, str] = dict(os.environ)
+    env: dict[str, str] = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("SAA_") or key.startswith("SAA_DATABASE__")
+    }
+    env["SAA_MODE"] = "test"
     env["PYTHONPATH"] = os.pathsep.join((str(checkout / "backend/src"), str(checkout)))
     # Only the harness imports are translated. Historical product files stay untouched.
     if git(checkout, "rev-parse", "HEAD") == OLD_SHA:
@@ -80,12 +88,16 @@ def main() -> None:
         raise ValueError("Evidence directory must be new")
     root.mkdir(parents=True)
     source: str = Path(__file__).with_name("phase.py").read_text(encoding="utf-8")
+    tested_sha: str = git(checkout, "rev-parse", "HEAD")
+    dirty: bool = bool(git(checkout, "status", "--porcelain"))
     run_phase(old, "seed", root, source)
     run_phase(checkout, "resume", root, source)
+    if git(checkout, "rev-parse", "HEAD") != tested_sha:
+        raise RuntimeError("Checkout HEAD changed during the upgrade test")
     report: dict[str, object] = {
         "old_sha": OLD_SHA,
-        "new_sha": git(checkout, "rev-parse", "HEAD"),
-        "new_dirty": bool(git(checkout, "status", "--porcelain")),
+        "new_sha": tested_sha,
+        "new_dirty": dirty or bool(git(checkout, "status", "--porcelain")),
         "status": "all five scenarios passed",
         "scenarios": json.loads((root / "summary.json").read_text(encoding="utf-8")),
     }
