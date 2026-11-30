@@ -77,3 +77,35 @@ def test_cleanup_removes_only_the_scoped_projects_local_images(
         {},
         check=False,
     )
+
+
+def test_integration_runtime_starts_only_postgres_and_fake_llm(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source: Path = tmp_path / "config/app.yaml"
+    source.parent.mkdir()
+    source.write_text("{}", encoding="utf-8")
+    commands: list[list[str]] = []
+
+    def docker(
+        _root: Path,
+        command: list[str],
+        _env: dict[str, str],
+        *,
+        capture: bool = False,
+        check: bool = True,
+    ) -> CompletedProcess[str]:
+        del capture, check
+        commands.append(command)
+        if "port" in command:
+            assert command[-2] in ("postgres", "fake-llm")
+            return CompletedProcess(command, 0, stdout="127.0.0.1:12345", stderr="")
+        return CompletedProcess(command, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(quality_runtime, "compose", docker)
+    with quality_runtime.isolated_runtime(tmp_path, integration_only=True) as runtime:
+        assert runtime.backend["SAA_DATABASE__DATABASE"] == "solution_architect_test"
+        assert "SAA_APP_URL" not in runtime.browser
+    started: list[list[str]] = [command for command in commands if "up" in command]
+    assert len(started) == 1
+    assert started[0][-2:] == ["postgres", "fake-llm"]
