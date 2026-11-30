@@ -124,13 +124,20 @@ class ScopedArchitectureFactory:
         )
         return ArchitecturePublicationService(context, self.codec, actor, binding, self.runtime)
 
-    async def publication_for_task(self, task_id: UUID) -> ArchitecturePublicationService:
+    async def publication_for_task(
+        self, task_id: UUID, *, write: bool = False
+    ) -> ArchitecturePublicationService:
         binding: TaskBinding = await self.task_service.authorize(task_id)
         actor: ActorContext = replace(self.actor, task_id=task_id)
         context: StoreContext[ArchitectureStore] = SqlAlchemyStoreContext(
             self.database_sessions, partial(SqlAlchemyArchitectureStore, actor=actor)
         )
-        return ArchitecturePublicationService(context, self.codec, actor, binding, self.runtime)
+        service: ArchitecturePublicationService = ArchitecturePublicationService(
+            context, self.codec, actor, binding, self.runtime
+        )
+        if write:
+            service.authorize(task_id, write=True)
+        return service
 
     async def for_task(self, task_id: UUID, *, write: bool = False) -> ArchitectureService:
         context: ArchitectureTaskContext = await self._create_task_context(task_id, write=write)
@@ -159,9 +166,9 @@ class ScopedArchitectureFactory:
             self.source_pins,
         )
 
-    async def base_for_task(self, task_id: UUID) -> DraftBaseService:
+    async def base_for_task(self, task_id: UUID, *, write: bool = False) -> DraftBaseService:
         return DraftBaseService(
-            await self.publication_for_task(task_id),
+            await self.publication_for_task(task_id, write=write),
             await self.history_for_task(task_id),
             await self.for_task(task_id),
         )
