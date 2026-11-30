@@ -1,4 +1,3 @@
-from solution_architect_ai.application.errors.structured_errors import EvidenceValidationFailure
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
     ClarificationSet,
     QuestionCandidate,
@@ -7,6 +6,9 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
     ClarificationContext,
 )
 from solution_architect_ai.application.internal.validation.evidence import verify_evidence
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
+)
 from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.domain.requirements import EvidenceStatus

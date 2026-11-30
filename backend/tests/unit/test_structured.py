@@ -7,12 +7,14 @@ import pytest
 from pydantic import BaseModel, ConfigDict
 
 from solution_architect_ai.application.errors.structured_errors import (
-    EvidenceValidationFailure,
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
+)
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )

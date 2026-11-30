@@ -4,7 +4,7 @@ from dataclasses import asdict
 from itertools import groupby
 from uuid import UUID
 
-from solution_architect_ai.application.errors.extraction_errors import ContextTooLarge
+from solution_architect_ai.application.internal.context.context_errors import ContextTooLarge
 from solution_architect_ai.application.internal.context.context_identity import (
     context_digest,
     part_digest,

@@ -1,6 +1,5 @@
 from uuid import UUID
 
-from solution_architect_ai.application.errors.structured_errors import EvidenceValidationFailure
 from solution_architect_ai.application.internal.context.clarification_decision_selector import (
     applicable_review_decisions,
 )
@@ -11,6 +10,9 @@ from solution_architect_ai.application.internal.validation.clarification_validat
     resolve_evidence,
 )
 from solution_architect_ai.application.internal.validation.evidence import verify_evidence
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
+)
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )

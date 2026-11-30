@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 import pytest
 from pydantic import ValidationError
 
-from solution_architect_ai.application.errors.extraction_errors import ContextTooLarge
+from solution_architect_ai.application.internal.context.context_errors import ContextTooLarge
 from solution_architect_ai.application.internal.context.context_models import (
     ContextPack,
     ContextPart,

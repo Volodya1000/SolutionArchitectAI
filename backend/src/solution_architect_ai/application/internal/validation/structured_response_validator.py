@@ -3,12 +3,14 @@ from collections.abc import Callable
 from pydantic import BaseModel
 
 from solution_architect_ai.application.errors.structured_errors import (
-    EvidenceValidationFailure,
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
 from solution_architect_ai.application.internal.validation.source_language import (
     SourceLanguageValidationFailure,
+)
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
 )
 
 

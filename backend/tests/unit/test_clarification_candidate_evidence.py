@@ -6,7 +6,6 @@ from uuid import uuid4
 import pytest
 
 from solution_architect_ai.application.errors.structured_errors import (
-    EvidenceValidationFailure,
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
@@ -25,6 +24,9 @@ from solution_architect_ai.application.internal.validation.clarification_validat
 )
 from solution_architect_ai.application.internal.validation.structured_response_validator import (
     validate_value,
+)
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
