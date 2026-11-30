@@ -76,3 +76,8 @@
 - Task 2 complete: 59 real CLI cases pass, 15/15 negative origin cases killed by disabling origin analysis; source restored and passing. Pylint 10/10, Mypy strict and WPS231 pass. External squashed Grimp nodes remain opaque rather than parsing third-party packages as local export trees.
 - Fixture correction: existing positive transitive-dependency setup previously overwrote the injected service import; setup now preserves it.
 - Environment finding: default sandbox cannot wake/close asyncio.to_thread loops reliably; the minimal unchanged Python reproducer succeeds under escalation. Integration and async suites use escalation, with no product workaround.
+
+- Independent whole-branch review found three Important ordinary Python scope gaps. Added real CLI regressions (3 RED), then merged `if` alternatives, resolved function globals after module binding collection and excluded class namespaces from method globals. Final boundary plus layer gate: 64 passed. Sequential alias rebinding remains a positive regression.
+- Strict configuration exposed incomplete synthetic packages in the existing unrelated import-contract probes; updated fixture package trees, preserving checks and assertions.
+- Public audit integrated as 0d89d9c, 679bbbb, abf1fbe. All exclusively HTTP models moved without OpenAPI change; base c764ecf and current exports both 417346 bytes, SHA-256 e4cc12664b2ea5c1de7362d0c2a74c5dd64ce4cce3041fbf3d88570ffb9147cb.
+- Checkpoint tooling integrated as 7232b50, cb4154e, ada97f4. Independent review mutation-confirmed three proof gaps (A final requirements, C mandatory review, exact resume versions); author is strengthening assertions before final integrated experiment. No product compatibility defect demonstrated.

@@ -156,6 +156,9 @@ class SourceAccesses(ast.NodeVisitor):
     is_package: bool
     scopes: list[dict[str, set[str]]] = field(default_factory=lambda: [{}])
     accesses: list[OriginAccess] = field(default_factory=list)
+    module_globals: dict[str, set[str]] = field(default_factory=dict)
+    scope_kinds: list[str] = field(default_factory=lambda: ["module"])
+    collect_only: bool = False
 
     def visit_Import(self, node: ast.Import) -> None:
         alias: ast.alias
@@ -208,6 +211,22 @@ class SourceAccesses(ast.NodeVisitor):
             name: str | None = dotted_name(node.value) if node.value else None
             self.scopes[-1][node.target.id] = self.references(name) if name else set()
 
+    def visit_If(self, node: ast.If) -> None:
+        self.visit(node.test)
+        initial: dict[str, set[str]] = self.scopes[-1].copy()
+        statement: ast.stmt
+        for statement in node.body:
+            self.visit(statement)
+        positive: dict[str, set[str]] = self.scopes[-1]
+        self.scopes[-1] = initial.copy()
+        for statement in node.orelse:
+            self.visit(statement)
+        negative: dict[str, set[str]] = self.scopes[-1]
+        self.scopes[-1] = {
+            name: positive.get(name, set()) | negative.get(name, set())
+            for name in positive.keys() | negative.keys()
+        }
+
     def visit_FunctionDef(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         self.visit(node.args)
         decorator: ast.expr
@@ -216,6 +235,8 @@ class SourceAccesses(ast.NodeVisitor):
         if node.returns:
             self.visit(node.returns)
         self.scopes[-1][node.name] = set()
+        if self.collect_only:
+            return
         locals_: dict[str, set[str]] = {
             argument.arg: set()
             for argument in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs)
@@ -224,7 +245,7 @@ class SourceAccesses(ast.NodeVisitor):
         for argument in (node.args.vararg, node.args.kwarg):
             if argument:
                 locals_[argument.arg] = set()
-        self.visit_scope(node.body, locals_)
+        self.visit_function_body(node.body, locals_)
 
     visit_AsyncFunctionDef = visit_FunctionDef
 
@@ -233,17 +254,40 @@ class SourceAccesses(ast.NodeVisitor):
         for base in (*node.bases, *node.decorator_list):
             self.visit(base)
         self.scopes[-1][node.name] = set()
-        self.visit_scope(node.body, {})
+        if not self.collect_only:
+            self.visit_scope(node.body, {}, "class")
 
-    def visit_scope(self, body: list[ast.stmt], bindings: dict[str, set[str]]) -> None:
+    def visit_function_body(self, body: list[ast.stmt], bindings: dict[str, set[str]]) -> None:
+        saved_scopes: list[dict[str, set[str]]] = self.scopes
+        saved_kinds: list[str] = self.scope_kinds
+        self.scopes = [self.module_globals] + [
+            scope
+            for scope, kind in zip(saved_scopes[1:], saved_kinds[1:], strict=True)
+            if kind != "class"
+        ]
+        self.scope_kinds = ["module"] + ["function"] * (len(self.scopes) - 1)
+        self.visit_scope(body, bindings, "function")
+        self.scopes = saved_scopes
+        self.scope_kinds = saved_kinds
+
+    def visit_scope(self, body: list[ast.stmt], bindings: dict[str, set[str]], kind: str) -> None:
         self.scopes.append(bindings)
+        self.scope_kinds.append(kind)
         statement: ast.stmt
         for statement in body:
             self.visit(statement)
         self.scopes.pop()
+        self.scope_kinds.pop()
 
 
 def source_accesses(module: str, path: Path) -> list[OriginAccess]:
-    visitor: SourceAccesses = SourceAccesses(module, path.name == "__init__.py")
-    visitor.visit(ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path)))
+    tree: ast.Module = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+    global_bindings: SourceAccesses = SourceAccesses(
+        module, path.name == "__init__.py", collect_only=True
+    )
+    global_bindings.visit(tree)
+    visitor: SourceAccesses = SourceAccesses(
+        module, path.name == "__init__.py", module_globals=global_bindings.scopes[0]
+    )
+    visitor.visit(tree)
     return visitor.accesses

@@ -382,3 +382,30 @@ def test_application_modules_are_never_imported_for_origin_analysis(tmp_path: Pa
     )
     result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "if CONDITION:\n    from example.core.api import service as chat\nelse:\n    chat = None\nvalue = chat.Port\n",
+        "def use():\n    return chat.Port\nfrom example.core.api import service as chat\n",
+        "from example.core.api import service as chat\nclass Consumer:\n    chat = None\n    def use(self):\n        return chat.Port\n",
+    ],
+)
+def test_static_origins_follow_python_branch_and_global_scope_rules(
+    tmp_path: Path, source: str
+) -> None:
+    reexport_fixture(tmp_path, source)
+    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "Configurable boundary BROKEN" in result.stdout
+    assert "origin example.core.private.port.Port" in " ".join(result.stdout.split())
+
+
+def test_sequential_alias_rebinding_does_not_invent_a_private_access(tmp_path: Path) -> None:
+    reexport_fixture(
+        tmp_path,
+        "from example.core.api import service as chat\nchat = get_public_value()\nvalue = chat.Port\n",
+    )
+    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
