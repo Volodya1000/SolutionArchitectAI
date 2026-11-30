@@ -40,6 +40,13 @@ class DraftBaseService:
         history: ArchitectureHistoryService,
         drafts: ArchitectureService,
     ) -> None:
+        if (
+            drafts.actor.task_id != publication.binding.task_id
+            or history.binding.task_id != publication.binding.task_id
+            or drafts.workspace_id != publication.scope.workspace_id
+            or history.scope != publication.scope
+        ):
+            raise ValueError("Base, history and draft service context must match")
         self.publication: ArchitecturePublicationService = publication
         self.history: ArchitectureHistoryService = history
         self.drafts: ArchitectureService = drafts

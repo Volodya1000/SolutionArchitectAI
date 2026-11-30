@@ -28,7 +28,10 @@ from solution_architect_ai.application.services.analysis_mapping import (
     freeze_analysis,
     requirement_input,
 )
-from solution_architect_ai.application.services.architecture_service import ArchitectureService
+from solution_architect_ai.application.services.architecture_service import (
+    draft_view,
+    ensure_can_write,
+)
 from solution_architect_ai.application.services.source_pin_service import SourcePinService
 from solution_architect_ai.domain.architecture.checks import (
     CheckOrigin,
@@ -77,29 +80,30 @@ def source_check(result: SourceVerification) -> CheckResult:
 class ArchitectureAnalysisService:
     def __init__(
         self,
-        architecture_service: ArchitectureService,
+        architecture_store_context: StoreContext[ArchitectureStore],
+        architecture_codec: ArchitectureCodec,
+        actor: ActorContext,
         scope: RepositoryScope,
         source_pin_service: SourcePinService,
     ) -> None:
         self.architecture_store_context: StoreContext[ArchitectureStore] = (
-            architecture_service.store_context
+            architecture_store_context
         )
-        self.architecture_codec: ArchitectureCodec = architecture_service.codec
-        self.actor: ActorContext = architecture_service.actor
+        self.architecture_codec: ArchitectureCodec = architecture_codec
+        self.actor: ActorContext = actor
         self.scope: RepositoryScope = scope
         self.source_pin_service: SourcePinService = source_pin_service
-        self.architecture_service: ArchitectureService = architecture_service
 
     async def import_analysis(self, command: ImportAnalysis) -> DraftView:
         task_id: UUID = self.actor.task_id
-        self.architecture_service.authorize(task_id, write=True)
+        ensure_can_write(self.actor)
         store: ArchitectureStore
         async with self.architecture_store_context.open() as store:
             replay: DraftRevision | None = await store.find_analysis_import(
                 task_id, self.scope.workspace_id, command
             )
             if replay is not None:
-                return self.architecture_service.view(replay)
+                return draft_view(replay, self.architecture_codec)
             selected: AnalysisSnapshotInput = await store.analysis_input(
                 task_id, self.scope.workspace_id, command
             )
@@ -113,14 +117,14 @@ class ArchitectureAnalysisService:
         async with self.architecture_store_context.open() as store:
             replay = await store.find_analysis_import(task_id, self.scope.workspace_id, command)
             if replay is not None:
-                return self.architecture_service.view(replay)
+                return draft_view(replay, self.architecture_codec)
             current: DraftRevision | None = await store.current(task_id, lock=True)
             model: ArchitectureModel = self.base_model(current)
             frozen: DraftRevision | None = await self.replay_frozen_cycle(
                 store, task_id, command, selected, model
             )
             if frozen is not None:
-                return self.architecture_service.view(frozen)
+                return draft_view(frozen, self.architecture_codec)
             requirements: list[Requirement] = []
             requirement: RequirementView
             for requirement in selected.clarification.requirements:
@@ -133,7 +137,7 @@ class ArchitectureAnalysisService:
             revision: DraftRevision = await store.append_analysis_snapshot(
                 task_id, self.scope.workspace_id, command, selected, model, self.architecture_codec
             )
-            return self.architecture_service.view(revision)
+            return draft_view(revision, self.architecture_codec)
 
     async def replay_frozen_cycle(
         self,
@@ -209,7 +213,6 @@ class ArchitectureAnalysisService:
         self, run_id: UUID, cycle: int, artifact: Literal["A-01", "A-06", "A-07"]
     ) -> AnalysisArtifactView:
         task_id: UUID = self.actor.task_id
-        self.architecture_service.authorize(task_id)
         store: ArchitectureStore
         async with self.architecture_store_context.open() as store:
             revision: DraftRevision = await store.analysis_revision(task_id, run_id, cycle)

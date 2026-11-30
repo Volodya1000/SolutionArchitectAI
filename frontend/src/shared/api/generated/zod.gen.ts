@@ -2351,8 +2351,8 @@ export const zGetLastValidApiTasksTaskIdArchitectureDraftLastValidGetPath = z.ob
 export const zGetLastValidApiTasksTaskIdArchitectureDraftLastValidGetResponse = zDraftView;
 
 export const zGetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetPath = z.object({
-  version: z.int(),
   task_id: z.uuid(),
+  version: z.int(),
 });
 
 /**
@@ -2377,8 +2377,8 @@ export const zDraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesS
   z.union([zDocumentVersionView, zStoredParse]);
 
 export const zGetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetPath = z.object({
-  view_id: z.uuid(),
   task_id: z.uuid(),
+  view_id: z.uuid(),
 });
 
 export const zGetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetQuery = z.object({
@@ -2392,9 +2392,9 @@ export const zGetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetResponse = zVi
 
 export const zAnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetPath =
   z.object({
+    task_id: z.uuid(),
     run_id: z.uuid(),
     artifact: z.enum(['A-01', 'A-06', 'A-07']),
-    task_id: z.uuid(),
   });
 
 export const zAnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetQuery =

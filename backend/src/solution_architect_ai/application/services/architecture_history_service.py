@@ -39,6 +39,8 @@ class ArchitectureHistoryService:
         drafts: ArchitectureService,
         sources: SourcePinService,
     ) -> None:
+        if drafts.actor.task_id != binding.task_id or drafts.workspace_id != binding.workspace_id:
+            raise ValueError("History and draft service context must match")
         self.context: StoreContext[ArchitectureStore] = context
         self.binding: TaskBinding = binding
         self.repository: ArchitectureRepository = repository

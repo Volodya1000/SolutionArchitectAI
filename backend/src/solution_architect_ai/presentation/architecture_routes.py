@@ -1,21 +1,19 @@
-from typing import Annotated
-from uuid import UUID
-
 from dishka.integrations.fastapi import DishkaRoute
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.models.architecture_dto import (
     DraftFailure,
     DraftView,
-    EditDraft,
-    ImportDraft,
     ViewProjection,
 )
 from solution_architect_ai.presentation.dependencies.architecture import (
     ReadArchitecture,
-    WriteArchitecture,
+    ReadDraftProjection,
+    ReadDraftRevision,
+    WriteDraftEdit,
+    WriteDraftImport,
 )
 
 router: APIRouter = APIRouter(
@@ -37,35 +35,31 @@ async def architecture_error(_request: Request, error: Exception) -> JSONRespons
 
 @router.get("")
 async def get_draft(service: ReadArchitecture) -> DraftView:
-    return await (await service).get()
+    return await service.get()
 
 
 @router.put("")
-async def import_draft(body: ImportDraft, service: WriteArchitecture) -> DraftView:
+async def import_draft(request: WriteDraftImport) -> DraftView:
     """Import a runtime snapshot, retaining invalid input and structural diagnostics."""
-    return await (await service).import_draft(body)
+    return await request.service.import_draft(request.body)
 
 
 @router.post("/commands")
-async def edit_draft(body: EditDraft, service: WriteArchitecture) -> DraftView:
+async def edit_draft(request: WriteDraftEdit) -> DraftView:
     """Apply domain commands atomically and save a new draft revision, even if invalid."""
-    return await (await service).edit(body)
+    return await request.service.edit(request.body)
 
 
 @router.get("/last-valid")
 async def get_last_valid(service: ReadArchitecture) -> DraftView:
-    return await (await service).get(last_valid=True)
+    return await service.get(last_valid=True)
 
 
 @router.get("/revisions/{version}")
-async def get_revision(version: int, service: ReadArchitecture) -> DraftView:
-    return await (await service).get(version)
+async def get_revision(request: ReadDraftRevision) -> DraftView:
+    return await request.service.get(request.version)
 
 
 @router.get("/views/{view_id}")
-async def get_view(
-    view_id: UUID,
-    service: ReadArchitecture,
-    version: Annotated[int | None, Query(ge=1)] = None,
-) -> ViewProjection:
-    return await (await service).projection(view_id, version)
+async def get_view(request: ReadDraftProjection) -> ViewProjection:
+    return await request.service.projection(request.view_id, request.version)

@@ -31,6 +31,30 @@ from solution_architect_ai.domain.architecture.operations import (
 from solution_architect_ai.domain.architecture.validation import validate_model
 
 
+def ensure_can_write(actor: ActorContext) -> None:
+    if not actor.can_write:
+        raise PermissionDenied("architecture_write_denied")
+
+
+def draft_view(revision: DraftRevision, codec: ArchitectureCodec) -> DraftView:
+    decoded: DecodedModel = codec.decode(revision.canonical_json or revision.raw_json)
+    return DraftView(
+        task_id=revision.task_id,
+        version=revision.version,
+        last_valid_version=revision.last_valid_version,
+        raw_json=revision.raw_json,
+        canonical_json=revision.canonical_json,
+        model=decoded.model,
+        validation=ValidationView(
+            valid=revision.validation.valid, issues=revision.validation.issues
+        ),
+        author_id=revision.author_id,
+        author_name=revision.author_name,
+        created_at=revision.created_at,
+        base_head=revision.base_head,
+    )
+
+
 class ArchitectureService:
     def __init__(
         self,
@@ -44,33 +68,11 @@ class ArchitectureService:
         self.actor: ActorContext = actor
         self.workspace_id: UUID = workspace_id
 
-    def authorize(self, task_id: UUID, *, write: bool = False) -> None:
-        if task_id != self.actor.task_id:
-            raise Missing("task")
-        if write and not self.actor.can_write:
-            raise PermissionDenied("architecture_write_denied")
-
     def view(self, revision: DraftRevision) -> DraftView:
-        decoded: DecodedModel = self.codec.decode(revision.canonical_json or revision.raw_json)
-        return DraftView(
-            task_id=revision.task_id,
-            version=revision.version,
-            last_valid_version=revision.last_valid_version,
-            raw_json=revision.raw_json,
-            canonical_json=revision.canonical_json,
-            model=decoded.model,
-            validation=ValidationView(
-                valid=revision.validation.valid, issues=revision.validation.issues
-            ),
-            author_id=revision.author_id,
-            author_name=revision.author_name,
-            created_at=revision.created_at,
-            base_head=revision.base_head,
-        )
+        return draft_view(revision, self.codec)
 
     async def get(self, version: int | None = None, *, last_valid: bool = False) -> DraftView:
         task_id: UUID = self.actor.task_id
-        self.authorize(task_id)
         store: ArchitectureStore
         async with self.store_context.open() as store:
             current: DraftRevision | None = await store.current(task_id)
@@ -87,7 +89,7 @@ class ArchitectureService:
 
     async def import_draft(self, command: ImportDraft) -> DraftView:
         task_id: UUID = self.actor.task_id
-        self.authorize(task_id, write=True)
+        ensure_can_write(self.actor)
         decoded: DecodedModel = self.codec.decode(command.model_json)
         store: ArchitectureStore
         async with self.store_context.open() as store:
@@ -146,7 +148,7 @@ class ArchitectureService:
 
     async def edit(self, command: EditDraft) -> DraftView:
         task_id: UUID = self.actor.task_id
-        self.authorize(task_id, write=True)
+        ensure_can_write(self.actor)
         store: ArchitectureStore
         async with self.store_context.open() as store:
             current: DraftRevision | None = await store.current(task_id, lock=True)

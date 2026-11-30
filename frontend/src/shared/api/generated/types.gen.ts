@@ -7229,13 +7229,13 @@ export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetData = 
   body?: never;
   path: {
     /**
-     * Version
-     */
-    version: number;
-    /**
      * Task Id
      */
     task_id: string;
+    /**
+     * Version
+     */
+    version: number;
   };
   query?: never;
   url: '/api/tasks/{task_id}/architecture-draft/revisions/{version}';
@@ -7381,13 +7381,13 @@ export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetData = {
   body?: never;
   path: {
     /**
-     * View Id
-     */
-    view_id: string;
-    /**
      * Task Id
      */
     task_id: string;
+    /**
+     * View Id
+     */
+    view_id: string;
   };
   query?: {
     /**
@@ -7456,6 +7456,10 @@ export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArti
   body?: never;
   path: {
     /**
+     * Task Id
+     */
+    task_id: string;
+    /**
      * Run Id
      */
     run_id: string;
@@ -7463,10 +7467,6 @@ export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArti
      * Artifact
      */
     artifact: 'A-01' | 'A-06' | 'A-07';
-    /**
-     * Task Id
-     */
-    task_id: string;
   };
   query?: {
     /**

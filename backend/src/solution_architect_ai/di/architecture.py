@@ -180,7 +180,9 @@ class ScopedArchitectureFactory:
     ) -> ArchitectureAnalysisService:
         context: ArchitectureTaskContext = await self._create_task_context(task_id, write=write)
         return ArchitectureAnalysisService(
-            self._create_architecture_service(context),
+            context.store_context,
+            self.codec,
+            context.actor,
             RepositoryScope(context.binding.workspace_id, context.binding.repository_id),
             self.source_pins,
         )
