@@ -81,3 +81,7 @@
 - Strict configuration exposed incomplete synthetic packages in the existing unrelated import-contract probes; updated fixture package trees, preserving checks and assertions.
 - Public audit integrated as 0d89d9c, 679bbbb, abf1fbe. All exclusively HTTP models moved without OpenAPI change; base c764ecf and current exports both 417346 bytes, SHA-256 e4cc12664b2ea5c1de7362d0c2a74c5dd64ce4cce3041fbf3d88570ffb9147cb.
 - Checkpoint tooling integrated as 7232b50, cb4154e, ada97f4. Independent review mutation-confirmed three proof gaps (A final requirements, C mandatory review, exact resume versions); author is strengthening assertions before final integrated experiment. No product compatibility defect demonstrated.
+
+- Tasks 3–4 complete: focused public audit, byte-identical baseline OpenAPI and genuine PostgreSQL A–E upgrade on clean integrated f4163759b24c990a578758e03e71b4e483c58a18. Independent verifier review fixed with 21/21 rejected evidence mutations. No product compatibility layer necessary.
+- Task 5 local acceptance complete: backend static (strict Mypy516, Pylint10), 775 unit + 1 Windows skip, 115 quality probes, 410 real integration, coverage93.50%, 130 frontend tests + static/build, contracts/security/repository checks, no product import cycles302. Final exact-head upgrade and remote mandatory CI remain to be observed after publishing evidence commit.
+- User supplied integration decision: update existing PR29 branch; do not merge. No additional approval menu applies.

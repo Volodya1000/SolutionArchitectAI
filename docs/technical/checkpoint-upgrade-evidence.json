@@ -1,12 +1,12 @@
 {
   "old_sha": "c764ecf44bcffdb587b85058ab0587c2c09ab941",
-  "new_sha": "11a4baef1d711554d9b66d7835ed96ce965c0527",
+  "new_sha": "f4163759b24c990a578758e03e71b4e483c58a18",
   "new_dirty": false,
   "status": "all five scenarios passed",
   "scenarios": {
     "A": {
-      "operation_id": "14a6ca5a-0e4b-4b52-8f96-9f652c8a74f1",
-      "run_id": "d17251de-867c-483e-bcb2-f94430529416",
+      "operation_id": "b2c41e07-cb59-453d-aadd-506110751f31",
+      "run_id": "2b6e3c86-f477-4652-8de8-ae636c5f6306",
       "old_status": "running",
       "new_status": "completed",
       "old_requests": 1,
@@ -14,11 +14,13 @@
       "new_http_calls": 3,
       "completed_parts": 3,
       "resume_version": 0,
-      "cycle": 0
+      "cycle": 0,
+      "old_active_seconds": 0.0,
+      "new_active_seconds": 0.425241
     },
     "B": {
-      "operation_id": "b934128a-9913-4ca5-a2fa-c3404e71fb7f",
-      "run_id": "eb2229ee-ddec-4cd9-9a30-40884eb4a002",
+      "operation_id": "f73c32fa-6206-46c2-a9b5-0c878f8ae630",
+      "run_id": "93e0cb4f-0f67-4103-b91b-9b659e1a0b0e",
       "old_status": "waiting_input",
       "new_status": "completed",
       "old_requests": 3,
@@ -26,11 +28,13 @@
       "new_http_calls": 0,
       "completed_parts": 1,
       "resume_version": 1,
-      "cycle": 0
+      "cycle": 0,
+      "old_active_seconds": 0.347465,
+      "new_active_seconds": 0.46973700000000007
     },
     "C": {
-      "operation_id": "a781584c-05e4-4ff4-8876-61c83d651e7e",
-      "run_id": "394095db-490e-4763-bcb9-8b95b259003c",
+      "operation_id": "9d22e755-5614-4c5e-8d33-a41d9d6f8865",
+      "run_id": "6f8280d3-00ea-4db7-9e48-20ce3b3721a6",
       "old_status": "waiting_input",
       "new_status": "waiting_input",
       "old_requests": 3,
@@ -38,11 +42,13 @@
       "new_http_calls": 1,
       "completed_parts": 1,
       "resume_version": 2,
-      "cycle": 1
+      "cycle": 1,
+      "old_active_seconds": 0.297088,
+      "new_active_seconds": 0.471303
     },
     "D": {
-      "operation_id": "91b4f9ad-e059-4653-97ac-8fe01830c025",
-      "run_id": "2fdf8be9-f350-44dc-8ace-7b7fe1d7dbef",
+      "operation_id": "d04f3cbf-3be3-4f4a-a0d8-89458edb01b0",
+      "run_id": "06688821-725b-4a50-b5af-127df3a83c8c",
       "old_status": "completed",
       "new_status": "completed",
       "old_requests": 2,
@@ -50,11 +56,13 @@
       "new_http_calls": 0,
       "completed_parts": 1,
       "resume_version": 0,
-      "cycle": 0
+      "cycle": 0,
+      "old_active_seconds": 0.294917,
+      "new_active_seconds": 0.353348
     },
     "E": {
-      "operation_id": "59314248-a45e-49a0-9200-c5121935228d",
-      "run_id": "d622a8ff-6cb2-4171-b673-37c25dec77b5",
+      "operation_id": "c16bf605-f31a-4810-8155-7f4c97ba1e9e",
+      "run_id": "5bf719fc-4616-45b0-aeb3-774a28f64a3b",
       "old_status": "waiting_input",
       "new_status": "completed",
       "old_requests": 3,
@@ -62,7 +70,9 @@
       "new_http_calls": 0,
       "completed_parts": 1,
       "resume_version": 3,
-      "cycle": 1
+      "cycle": 1,
+      "old_active_seconds": 0.397686,
+      "new_active_seconds": 0.5585589999999999
     }
   }
 }
