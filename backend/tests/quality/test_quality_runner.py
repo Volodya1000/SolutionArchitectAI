@@ -11,6 +11,8 @@ from tools.quality_runtime import RuntimeEnvironment
 
 @pytest.fixture(name="commands")
 def recorded_commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
+    monkeypatch.delenv("QUALITY_COVERAGE", raising=False)
+    monkeypatch.delenv("QUALITY_FULL", raising=False)
     commands: list[list[str]] = []
 
     def run(
