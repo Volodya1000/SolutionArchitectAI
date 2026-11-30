@@ -5,6 +5,8 @@
 
 ## [Unreleased] — Не выпущено
 
+- Предложена новая редакция BRD и дорожной карты. После Git-публикации этапа 4B ближайшие результаты — просмотр модели через PlantUML и архитектурное предложение с основаниями, точным diff и решением человека. Зафиксированы сценарии версионной памяти задачи и условия исследования Archi и встроенного редактора. [Обоснование](docs/technical/architecture-workflow-decision.md)
+
 - Git publication: distinguish stale clients from external Git/SQL divergence, retain
   conflict evidence and isolate reconciliation to the affected task. Retry staging
   cleanup safely after terminal success or proven CAS loss without changing the
