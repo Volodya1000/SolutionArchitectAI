@@ -1267,6 +1267,210 @@ export type DecisionResult = {
  */
 export type DecisionStatus = 'proposed' | 'accepted' | 'rejected' | 'superseded';
 
+/**
+ * DiagramChoice
+ */
+export type DiagramChoice = {
+  /**
+   * Label
+   */
+  label: string;
+  source: DiagramSourceOutput;
+};
+
+/**
+ * DiagramCommand
+ */
+export type DiagramCommand = {
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Profile
+   */
+  profile?: 'light-v1';
+  source: DiagramSourceInput;
+  /**
+   * View Id
+   */
+  view_id: string;
+};
+
+/**
+ * DiagramEdge
+ */
+export type DiagramEdge = {
+  /**
+   * Entity Id
+   */
+  entity_id: string;
+  /**
+   * Instance Id
+   */
+  instance_id: string;
+  /**
+   * Kind
+   */
+  kind: string;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Marker
+   */
+  marker: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Source Id
+   */
+  source_id: string;
+  /**
+   * Source Node Id
+   */
+  source_node_id: string;
+  /**
+   * Target Id
+   */
+  target_id: string;
+  /**
+   * Target Node Id
+   */
+  target_node_id: string;
+};
+
+/**
+ * DiagramNode
+ */
+export type DiagramNode = {
+  /**
+   * Entity Id
+   */
+  entity_id: string;
+  /**
+   * Instance Id
+   */
+  instance_id: string;
+  /**
+   * Kind
+   */
+  kind: string;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Marker
+   */
+  marker: string;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * DiagramProjection
+ */
+export type DiagramProjection = {
+  /**
+   * Edges
+   */
+  edges: Array<DiagramEdge>;
+  /**
+   * Nodes
+   */
+  nodes: Array<DiagramNode>;
+  /**
+   * Profile
+   */
+  profile: 'light-v1';
+  /**
+   * Puml
+   */
+  puml: string;
+  /**
+   * View Id
+   */
+  view_id: string;
+  /**
+   * View Name
+   */
+  view_name: string;
+};
+
+export type DiagramSourceInput =
+  | ({
+      kind: 'draft';
+    } & DraftDiagramSourceInput)
+  | ({
+      kind: 'git';
+    } & GitDiagramSourceInput);
+
+export type DiagramSourceOutput =
+  | ({
+      kind: 'draft';
+    } & DraftDiagramSourceOutput)
+  | ({
+      kind: 'git';
+    } & GitDiagramSourceOutput);
+
+/**
+ * DiagramView
+ */
+export type DiagramView = {
+  /**
+   * Message Id
+   */
+  message_id: string;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  projection: DiagramProjection;
+  /**
+   * Revision Label
+   */
+  revision_label: string;
+  source: DiagramSourceOutput;
+  /**
+   * Svg Digest
+   */
+  svg_digest: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+};
+
+/**
+ * DiagramViewChoice
+ */
+export type DiagramViewChoice = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * DiagramViews
+ */
+export type DiagramViews = {
+  /**
+   * Views
+   */
+  views: Array<DiagramViewChoice>;
+};
+
 export type DiscussionSubject =
   | ({
       kind: 'requirement';
@@ -1468,6 +1672,42 @@ export type DraftCommand =
   | ({
       kind: 'remove_view';
     } & RemoveViewCommand);
+
+/**
+ * DraftDiagramSource
+ */
+export type DraftDiagramSourceInput = {
+  /**
+   * Digest
+   */
+  digest: string;
+  /**
+   * Kind
+   */
+  kind?: 'draft';
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * DraftDiagramSource
+ */
+export type DraftDiagramSourceOutput = {
+  /**
+   * Digest
+   */
+  digest: string;
+  /**
+   * Kind
+   */
+  kind: 'draft';
+  /**
+   * Version
+   */
+  version: number;
+};
 
 /**
  * DraftFailure
@@ -1827,6 +2067,34 @@ export type GitArtifactView = {
   artifact: ArtifactKind;
   model: ArchitectureModel;
   revision: GitRevisionEnvelope;
+};
+
+/**
+ * GitDiagramSource
+ */
+export type GitDiagramSourceInput = {
+  /**
+   * Kind
+   */
+  kind?: 'git';
+  /**
+   * Sha
+   */
+  sha: string;
+};
+
+/**
+ * GitDiagramSource
+ */
+export type GitDiagramSourceOutput = {
+  /**
+   * Kind
+   */
+  kind: 'git';
+  /**
+   * Sha
+   */
+  sha: string;
 };
 
 /**
@@ -8030,3 +8298,432 @@ export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdP
 
 export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponse =
   RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponses[keyof RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponses];
+
+export type MessagesApiTasksTaskIdChatsChatIdDiagramsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/diagrams';
+};
+
+export type MessagesApiTasksTaskIdChatsChatIdDiagramsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Messages Api Tasks  Task Id  Chats  Chat Id  Diagrams Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type MessagesApiTasksTaskIdChatsChatIdDiagramsGetError =
+  MessagesApiTasksTaskIdChatsChatIdDiagramsGetErrors[keyof MessagesApiTasksTaskIdChatsChatIdDiagramsGetErrors];
+
+export type MessagesApiTasksTaskIdChatsChatIdDiagramsGetResponses = {
+  /**
+   * Response Messages Api Tasks  Task Id  Chats  Chat Id  Diagrams Get
+   *
+   * Successful Response
+   */
+  200: Array<string>;
+};
+
+export type MessagesApiTasksTaskIdChatsChatIdDiagramsGetResponse =
+  MessagesApiTasksTaskIdChatsChatIdDiagramsGetResponses[keyof MessagesApiTasksTaskIdChatsChatIdDiagramsGetResponses];
+
+export type CreateApiTasksTaskIdChatsChatIdDiagramsPostData = {
+  body: DiagramCommand;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/diagrams';
+};
+
+export type CreateApiTasksTaskIdChatsChatIdDiagramsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Create Api Tasks  Task Id  Chats  Chat Id  Diagrams Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type CreateApiTasksTaskIdChatsChatIdDiagramsPostError =
+  CreateApiTasksTaskIdChatsChatIdDiagramsPostErrors[keyof CreateApiTasksTaskIdChatsChatIdDiagramsPostErrors];
+
+export type CreateApiTasksTaskIdChatsChatIdDiagramsPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: DiagramView;
+};
+
+export type CreateApiTasksTaskIdChatsChatIdDiagramsPostResponse =
+  CreateApiTasksTaskIdChatsChatIdDiagramsPostResponses[keyof CreateApiTasksTaskIdChatsChatIdDiagramsPostResponses];
+
+export type SourcesApiTasksTaskIdDiagramSourcesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/diagram-sources';
+};
+
+export type SourcesApiTasksTaskIdDiagramSourcesGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Sources Api Tasks  Task Id  Diagram Sources Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type SourcesApiTasksTaskIdDiagramSourcesGetError =
+  SourcesApiTasksTaskIdDiagramSourcesGetErrors[keyof SourcesApiTasksTaskIdDiagramSourcesGetErrors];
+
+export type SourcesApiTasksTaskIdDiagramSourcesGetResponses = {
+  /**
+   * Response Sources Api Tasks  Task Id  Diagram Sources Get
+   *
+   * Successful Response
+   */
+  200: Array<DiagramChoice>;
+};
+
+export type SourcesApiTasksTaskIdDiagramSourcesGetResponse =
+  SourcesApiTasksTaskIdDiagramSourcesGetResponses[keyof SourcesApiTasksTaskIdDiagramSourcesGetResponses];
+
+export type ViewsApiTasksTaskIdDiagramViewsPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        kind: 'draft';
+      } & DraftDiagramSourceInput)
+    | ({
+        kind: 'git';
+      } & GitDiagramSourceInput);
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/diagram-views';
+};
+
+export type ViewsApiTasksTaskIdDiagramViewsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Views Api Tasks  Task Id  Diagram Views Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ViewsApiTasksTaskIdDiagramViewsPostError =
+  ViewsApiTasksTaskIdDiagramViewsPostErrors[keyof ViewsApiTasksTaskIdDiagramViewsPostErrors];
+
+export type ViewsApiTasksTaskIdDiagramViewsPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DiagramViews;
+};
+
+export type ViewsApiTasksTaskIdDiagramViewsPostResponse =
+  ViewsApiTasksTaskIdDiagramViewsPostResponses[keyof ViewsApiTasksTaskIdDiagramViewsPostResponses];
+
+export type DiagramApiTasksTaskIdDiagramsMessageIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Message Id
+     */
+    message_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/diagrams/{message_id}';
+};
+
+export type DiagramApiTasksTaskIdDiagramsMessageIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Diagram Api Tasks  Task Id  Diagrams  Message Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type DiagramApiTasksTaskIdDiagramsMessageIdGetError =
+  DiagramApiTasksTaskIdDiagramsMessageIdGetErrors[keyof DiagramApiTasksTaskIdDiagramsMessageIdGetErrors];
+
+export type DiagramApiTasksTaskIdDiagramsMessageIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DiagramView;
+};
+
+export type DiagramApiTasksTaskIdDiagramsMessageIdGetResponse =
+  DiagramApiTasksTaskIdDiagramsMessageIdGetResponses[keyof DiagramApiTasksTaskIdDiagramsMessageIdGetResponses];
+
+export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetData = {
+  body?: never;
+  path: {
+    /**
+     * Message Id
+     */
+    message_id: string;
+    /**
+     * File Format
+     */
+    file_format: 'svg' | 'puml';
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/diagrams/{message_id}/files/{file_format}';
+};
+
+export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Download Api Tasks  Task Id  Diagrams  Message Id  Files  File Format  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetError =
+  DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetErrors[keyof DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetErrors];
+
+export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: Blob | File;
+};
+
+export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponse =
+  DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses[keyof DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses];

@@ -88,4 +88,8 @@ class GitSettings(Section):
     root: Path = Path("/data/git")
 
 
+class PlantUMLSettings(Section):
+    base_url: str = "http://plantuml:8080"
+
+
 type Mode = Literal["development", "test", "production"]

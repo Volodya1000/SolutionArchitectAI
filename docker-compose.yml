@@ -7,6 +7,7 @@ services:
       dockerfile: backend/Dockerfile
       target: base
     environment: &backend-environment
+      SAA_PLANTUML__BASE_URL: ${SAA_PLANTUML__BASE_URL:-http://plantuml:8080}
       SAA_MODE: production
       SAA_SERVER__HOST: ${SAA_SERVER__HOST:-0.0.0.0}
       SAA_SERVER__PORT: ${SAA_SERVER__PORT:-8000}

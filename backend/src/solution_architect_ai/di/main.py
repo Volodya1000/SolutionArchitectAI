@@ -18,6 +18,7 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.config.models import Mode
 from solution_architect_ai.config.settings import Settings, load_settings
 from solution_architect_ai.di.architecture import ArchitectureProvider
+from solution_architect_ai.di.diagrams import DiagramProvider
 from solution_architect_ai.di.discussions import DiscussionProvider
 from solution_architect_ai.di.documents import DocumentProvider
 from solution_architect_ai.di.extraction import ExtractionProvider
@@ -49,6 +50,7 @@ def create_app(*, publication_observer: PublicationObserver | None = None) -> Fa
         ExtractionProvider(),
         DiscussionProvider(),
         ArchitectureProvider(publication_observer),
+        DiagramProvider(),
         context={Settings: settings},
     )
 

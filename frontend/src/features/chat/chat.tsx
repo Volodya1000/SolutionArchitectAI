@@ -5,17 +5,34 @@ import {
 } from '@assistant-ui/react';
 import { Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
-import { type Message } from '../../shared/api/client';
+import { type Message, type Snapshot } from '../../shared/api/client';
 import { Button } from '../../shared/ui/button';
 import { AssistantMessage, UserMessage } from './messages';
 import { Composer } from './composer';
 import { useChat } from './use-chat';
 import { DiscussionHeader } from '../clarifications';
+import { useQuery } from '@tanstack/react-query';
+import { diagramMessages } from '../../shared/api/diagrams';
+import { scopeKey } from '../../shared/api/client';
+import { DiagramPicker } from './diagram-picker';
 
 type ChatState = ReturnType<typeof useChat>;
 
+function useDiagramIndex(snapshot: Snapshot | undefined, chatId: string) {
+  const taskId = snapshot?.chat.task_id ?? '';
+  return useQuery({
+    queryKey: [...scopeKey, 'diagram-messages', taskId, chatId],
+    queryFn: () => diagramMessages(taskId, chatId),
+    enabled: Boolean(
+      snapshot?.messages.some((message) => message.content.startsWith('Проекция модели: ')),
+    ),
+  });
+}
+
 export function Chat({ chatId }: { chatId: string }) {
   const state = useChat(chatId);
+  const taskId = state.query.data?.chat.task_id ?? '';
+  const diagramIndex = useDiagramIndex(state.query.data, chatId);
   const runsByMessage = useMemo(
     () => new Map(state.query.data?.runs.map((run) => [run.assistant_message_id, run])),
     [state.query.data?.runs],
@@ -31,6 +48,9 @@ export function Chat({ chatId }: { chatId: string }) {
         custom: {
           incomplete: message.incomplete,
           run: runsByMessage.get(message.id),
+          diagram: diagramIndex.data?.includes(message.id) ?? false,
+          taskId,
+          messageId: message.id,
         },
       },
     }),
@@ -95,26 +115,29 @@ function Conversation({ state, chatId }: { state: ChatState; chatId: string }) {
   return (
     <div className="discussion-workspace">
       <DiscussionHeader chatId={chatId} />
-      <ThreadPrimitive.Root className="thread">
-        {state.query.isError && (
-          <div className="notice error-text" role="alert">
-            Не удалось обновить историю. Показана последняя загруженная переписка.
-            <Button
-              variant="ghost"
-              onClick={() => {
-                void state.query.refetch();
-              }}
-            >
-              Повторить
-            </Button>
-          </div>
-        )}
-        <ThreadPrimitive.Viewport className="thread-viewport">
-          {data?.messages.length === 0 && <Welcome />}
-          <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
-        </ThreadPrimitive.Viewport>
-        <Composer state={state} chatId={chatId} />
-      </ThreadPrimitive.Root>
+      <div className="chat-column">
+        {data && <DiagramPicker key={chatId} taskId={data.chat.task_id} chatId={chatId} />}
+        <ThreadPrimitive.Root className="thread">
+          {state.query.isError && (
+            <div className="notice error-text" role="alert">
+              Не удалось обновить историю. Показана последняя загруженная переписка.
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  void state.query.refetch();
+                }}
+              >
+                Повторить
+              </Button>
+            </div>
+          )}
+          <ThreadPrimitive.Viewport className="thread-viewport">
+            {data?.messages.length === 0 && <Welcome />}
+            <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
+          </ThreadPrimitive.Viewport>
+          <Composer state={state} chatId={chatId} />
+        </ThreadPrimitive.Root>
+      </div>
     </div>
   );
 }

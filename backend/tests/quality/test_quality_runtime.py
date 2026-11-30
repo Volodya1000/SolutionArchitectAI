@@ -77,7 +77,7 @@ def test_cleanup_preserves_cached_images(tmp_path: Path, monkeypatch: pytest.Mon
     )
 
 
-def test_integration_runtime_starts_only_postgres_and_fake_llm(
+def test_integration_runtime_starts_only_required_external_services(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     source: Path = tmp_path / "config/app.yaml"
@@ -96,7 +96,7 @@ def test_integration_runtime_starts_only_postgres_and_fake_llm(
         del capture, check
         commands.append(command)
         if "port" in command:
-            assert command[-2] in ("postgres", "fake-llm")
+            assert command[-2] in ("postgres", "fake-llm", "plantuml")
             return CompletedProcess(command, 0, stdout="127.0.0.1:12345", stderr="")
         return CompletedProcess(command, 0, stdout="", stderr="")
 
@@ -106,7 +106,7 @@ def test_integration_runtime_starts_only_postgres_and_fake_llm(
         assert "SAA_APP_URL" not in runtime.browser
     started: list[list[str]] = [command for command in commands if "up" in command]
     assert len(started) == 1
-    assert started[0][-2:] == ["postgres", "fake-llm"]
+    assert started[0][-3:] == ["postgres", "fake-llm", "plantuml"]
 
 
 def test_reuse_is_worktree_scoped_and_retains_only_credentials(tmp_path: Path) -> None:
