@@ -12,12 +12,12 @@ from backend.test_helpers.architecture_resources import (
 )
 from backend.test_helpers.publication_faults import restart_publication, run_crashing_backend
 from backend.test_helpers.publication_sources import upload_publication_pin
-from solution_architect_ai.application.models.architecture_dto import DraftView
-from solution_architect_ai.application.models.git_models import Revision
-from solution_architect_ai.application.models.publication_models import (
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.publication_models import (
     PublicationResult,
     PublishDraft,
 )
+from solution_architect_ai.application.models.outbound.git_models import Revision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.infrastructure.git.git_commands import GitCommands

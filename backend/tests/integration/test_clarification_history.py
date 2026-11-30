@@ -14,26 +14,28 @@ from backend.test_helpers.clarification_models import referenced_requirement
 from backend.test_helpers.document_builders import ORIGINAL, document
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from backend.test_helpers.sql_store_setup import SqlStoreSetup
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     ClarificationQuestion,
     ClarificationView,
     DecisionResult,
     SourceVersion,
 )
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
     RequirementView,
 )
-from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionStore,
+)
 from solution_architect_ai.application.services.clarification_service import ClarificationService
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.documents import (
     ParsedDocument,
 )
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )

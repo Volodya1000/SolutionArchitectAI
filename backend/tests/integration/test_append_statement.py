@@ -9,9 +9,11 @@ from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.models.chat_dto import ChatView, RunView, StartRun
-from solution_architect_ai.application.protocols.chat_protocols import ChatStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.models.inbound.chat_dto import ChatView, RunView, StartRun
+from solution_architect_ai.application.protocols.outbound.chat_protocols import ChatStore
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.main import bootstrap
 from solution_architect_ai.di.providers import AppProvider

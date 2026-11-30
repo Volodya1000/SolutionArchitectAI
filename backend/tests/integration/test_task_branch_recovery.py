@@ -7,9 +7,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.test_helpers.architecture_resources import publication_resources
 from backend.test_helpers.publication_faults import run_crashing_backend
-from solution_architect_ai.application.models.git_models import CommitMetadata, FrozenCommit
-from solution_architect_ai.application.models.publication_models import OperationView
-from solution_architect_ai.application.models.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.inbound.publication_models import OperationView
+from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.outbound.git_models import (
+    CommitMetadata,
+    FrozenCommit,
+)
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )

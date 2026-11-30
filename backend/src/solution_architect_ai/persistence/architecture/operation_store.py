@@ -6,21 +6,23 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing, StoredDataCorrupt
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.models.git_models import FrozenCommit
-from solution_architect_ai.application.models.publication_models import (
-    ArchitectureOperation,
-    CommandKind,
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.models.inbound.publication_models import (
     OperationOutcome,
     OperationStage,
-    PublicationIntent,
     PublicationResult,
     RecoveryStatus,
 )
-from solution_architect_ai.application.models.task_models import (
+from solution_architect_ai.application.models.inbound.task_models import (
     TaskArchitectureStatus,
     TaskBinding,
     TaskGitState,
+)
+from solution_architect_ai.application.models.outbound.git_models import FrozenCommit
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+    CommandKind,
+    PublicationIntent,
 )
 from solution_architect_ai.persistence.architecture.models import (
     AnalysisImportRow,

@@ -9,45 +9,45 @@ from uuid import UUID, uuid4
 
 import pytest
 from dishka import AsyncContainer, make_async_container
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, async_sessionmaker
 
 from backend.test_helpers.extraction_resources import ORIGINAL, ExtractionResources, upload
 from backend.test_helpers.extraction_steps import configured_extraction_steps
 from backend.test_helpers.sql_store_setup import SqlStoreSetup, extraction_store_setup
-from solution_architect_ai.application.agents.requirements_extraction_agent import (
-    RequirementsExtractionAgent,
-)
-from solution_architect_ai.application.capacity import GenerationCapacity
-from solution_architect_ai.application.context.context_models import ContextPack
 from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.document_dto import (
-    DocumentVersionView,
+from solution_architect_ai.application.internal.agents.requirements_extraction_agent import (
+    RequirementsExtractionAgent,
 )
-from solution_architect_ai.application.models.extraction_agent_models import (
+from solution_architect_ai.application.internal.context.context_models import ContextPack
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.models.extraction_agent_models import (
     AgentRequest,
     AgentResult,
 )
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.internal.workflows.extraction_steps import ExtractionSteps
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
-    PartResult,
 )
-from solution_architect_ai.application.models.structured_models import BudgetUsage, ExecutionBudget
-from solution_architect_ai.application.protocols.extraction_protocols import (
+from solution_architect_ai.application.models.outbound.extraction_models import PartResult
+from solution_architect_ai.application.models.outbound.structured_models import BudgetUsage
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
     ExtractionGraph,
     ExtractionStore,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
-from solution_architect_ai.application.workflows.extraction_steps import ExtractionSteps
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.documents import DocumentProvider
 from solution_architect_ai.di.extraction import ExtractionProvider
@@ -55,6 +55,9 @@ from solution_architect_ai.di.providers import AppProvider
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
+from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.extractions.extraction_models import (
     ExtractionPartRow,
     ExtractionRow,
@@ -122,6 +125,7 @@ async def test_worker_dispatches_up_to_configured_capacity(
     second: ExtractionView = await resources.start([version.version_id])
     worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
     worker.capacity = GenerationCapacity(2)
+    worker.workflow.capacity = worker.capacity
     started: set[UUID] = set()
     both_started: asyncio.Event = asyncio.Event()
     release: asyncio.Event = asyncio.Event()
@@ -132,7 +136,7 @@ async def test_worker_dispatches_up_to_configured_capacity(
             both_started.set()
         await release.wait()
 
-    monkeypatch.setattr(worker.extraction_graph, "run", blocked)
+    monkeypatch.setattr(worker.workflow.extraction_graph, "run", blocked)
     group: asyncio.TaskGroup
     async with asyncio.TaskGroup() as group:
         await worker.dispatch_run(group, first)
@@ -471,7 +475,7 @@ async def test_cancellation_after_response_prevents_late_candidate_persistence(
 
 
 async def test_changed_model_profile_fails_with_saved_provenance(
-    resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
+    resources: ExtractionResources,
 ) -> None:
     version: DocumentVersionView = await upload(resources)
     run: ExtractionView = await resources.start([version.version_id])
@@ -480,7 +484,13 @@ async def test_changed_model_profile_fails_with_saved_provenance(
         steps, replace(steps.extraction_policy, config_digest="different-profile")
     )
     worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
-    monkeypatch.setattr(worker.extraction_graph, "extraction_steps", changed)
+    graph: ExtractionGraph = worker.workflow.extraction_graph
+    assert isinstance(graph, LangGraphExtraction)
+    checkpointer: object = graph.state_graph.checkpointer
+    assert isinstance(checkpointer, AsyncPostgresSaver)
+    worker.workflow.extraction_graph = LangGraphExtraction(
+        changed, checkpointer, graph.clarification_workflow
+    )
     await worker.execute(run.id)
     failed: ExtractionView = await resources.view(run.id)
     assert failed.status == RunStatus.FAILED

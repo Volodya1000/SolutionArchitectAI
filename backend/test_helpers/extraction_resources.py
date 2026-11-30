@@ -5,18 +5,20 @@ from uuid import UUID, uuid4
 
 from dishka import AsyncContainer
 
-from solution_architect_ai.application.models.document_dto import (
+from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     UploadDocument,
 )
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
 )
-from solution_architect_ai.application.protocols.extraction_protocols import (
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
     ExtractionStore,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,

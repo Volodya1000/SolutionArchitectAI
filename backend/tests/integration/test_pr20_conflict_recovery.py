@@ -12,22 +12,26 @@ from backend.test_helpers.clarification_history import (
 from backend.test_helpers.clarification_models import referenced_requirement
 from backend.test_helpers.document_builders import document
 from backend.test_helpers.sql_store_setup import SqlStoreSetup
-from solution_architect_ai.application.context.clarification_question_merge import (
+from solution_architect_ai.application.errors.chat_errors import Conflict
+from solution_architect_ai.application.internal.context.clarification_question_merge import (
     merge_question_windows,
 )
-from solution_architect_ai.application.errors.chat_errors import Conflict
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     ClarificationQuestion,
     ClarificationView,
     DecisionResult,
     ResolveAssumption,
 )
-from solution_architect_ai.application.models.clarification_review_models import SourceReviewVerdict
-from solution_architect_ai.application.models.conflict_assessment_models import ConflictAssessment
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.conflict_assessment_models import (
+    ConflictAssessment,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionView,
     RequirementView,
+)
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    SourceReviewVerdict,
 )
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory

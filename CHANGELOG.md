@@ -5,6 +5,10 @@
 
 ## [Unreleased] — Не выпущено
 
+- Configurable import allowlists check direct Grimp module dependencies; explicit Mypy no-implicit-reexport configuration and review rules replace the custom symbol-origin analyzer. Server/workflow helpers and HTTP-only models have explicit ownership. An opt-in PostgreSQL upgrade harness verifies real historical extraction/HITL checkpoints without adding a mandatory CI service.
+
+- Backend: явная публичная граница Application и allowlist import-linter; раздельные inbound/outbound контракты, прикладные workflows и инфраструктурные retry/workers с сохранением HTTP и checkpoint-контрактов.
+
 ### Архитектурные зависимости
 
 - Восемь API-операций черновика и анализа получают сервисы через явные read/write

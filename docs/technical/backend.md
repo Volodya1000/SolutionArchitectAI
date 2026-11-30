@@ -21,7 +21,7 @@ Domain использует dataclasses/enum и чистые валидатор�
 | --- | --- |
 | domain | Архитектурные объекты, требования, решения и инварианты; стандартная библиотека и свой код |
 | application | Use cases, агентные DTO и Pydantic-схемы результатов, ExtractionContextBuilder, запуск графа, порты; зависит от domain, не от адаптеров |
-| persistence | SQLAlchemy, Alembic, SQL-хранилища, планируемый Git-адаптер; реализует протоколы application, может использовать domain |
+| persistence | SQLAlchemy, Alembic, SQL-хранилища, реализует протоколы application, может использовать domain |
 | infrastructure | LangChain LLM-адаптер, композиция LangGraph и PostgreSQL checkpointer, парсеры документов, локальное файловое хранилище, PlantUML; реализует протоколы application |
 | presentation | FastAPI, HTTP DTO, SSE и возможный CLI; вызывает application, не конкретные persistence/infrastructure |
 | config | Чтение и валидация настроек; не импортируется domain/application |
@@ -31,27 +31,21 @@ Domain использует dataclasses/enum и чистые валидатор�
 
 ```text
 backend/src/solution_architect_ai/
-  domain/                 # architecture, requirements, decisions, verification
+  domain/
   application/
-    agents/               # агент и преобразование/проверка результатов
-    context/              # построение, нарезка и бюджеты контекста
-    errors/               # типизированные прикладные ошибки
-    models/               # команды, результаты и политики
-    prompts/              # один промпт — один Python-файл
-    protocols/            # контракты адаптеров
-    services/             # координация сценариев
-    validation/           # чистая валидация результатов
-    workflows/            # подготовка, обработка частей, финализация и воркер
+    services/             # публичные прикладные операции
+    errors/
+    models/{inbound,outbound}/
+    protocols/{inbound,outbound}/
+    internal/             # agents, prompts, context, policies, workflows, validation
   persistence/            # SQL-хранилища и миграции
-    documents/
-    extractions/
-  infrastructure/         # LLM, LangGraph, rendering
-    parsers/
-    storage/
-  presentation/           # http, streaming
+  infrastructure/         # llm, resilience, concurrency, workers, parsers, storage, git
+  presentation/           # routers, dependencies, HTTP errors и SSE
   config/
   di/
 ```
+
+Распределение ответственности и публичная граница: [архитектура backend](backend-architecture.md).
 
 Application DTO выражают команду/результат, а не копируют HTTP-объекты. Общие Pydantic-схемы LLM принадлежат Application, SDK-типы не выходят из Infrastructure. Mapping в domain явный; неизвестные поля внешних контрактов отклоняются.
 
@@ -99,15 +93,15 @@ Python-модель остаётся носителем предметных о�
 
 ## Границы первого рабочего чата
 
-`application/models` содержит данные внешних контрактов, `application/errors` — прикладные исключения, `application/protocols` — протоколы адаптеров. Чистая проверка повтора команды и конфликта находится в Domain; SQL-адаптер вызывает её под блокировкой чата в одной транзакции с созданием run/сообщений. Store использует композицию Queries. Простые чтения и настройки идут через application-порт фабрики хранилищ; ChatService оставлен для metadata команды, серверной отмены, объединённой readiness и коротких read-транзакций SSE. Session не удерживается во время ожидания следующего события.
+Публичные DTO и входящие порты отделены от исходящих контрактов и `application/internal`. HTTP использует прикладные сервисы, включая простые чтения и настройки чата; сессия не удерживается во время SSE-ожидания. Текущие границы и механизм их контроля описаны в [архитектуре backend](backend-architecture.md). Чистая проверка повтора команды и конфликта находится в Domain; SQL-адаптер вызывает её под блокировкой чата в одной транзакции с созданием run/сообщений. Store использует композицию Queries.
 
 Минимальный LLM-порт сохраняет два действия: проверку доступности модели и context-managed поток собственных Chunk. Это граница Application с LangChain/OpenAI SDK и гарантия закрытия upstream при отмене. Абстракции LangChain используются внутри одного адаптера; LM Studio, vLLM и fake не получают отдельных реализаций бизнес-логики. Модульные `logging.Logger` используют стандартную иерархию; технические события содержат IDs, модель, статус и error code, без prompt, ответа и секретов.
 
-Контекст оценивается готовой функцией LangChain `count_tokens_approximately` через application-порт `TokenCounter`. Текст системного промпта находится в `application/prompts.py`, сборка сообщений — в `infrastructure/prompts.py`, адаптер счётчика — в `infrastructure/context.py`. Считаются системное сообщение и префикс ответа; выходной резерв вычитается из окна заранее. Параметр профиля `approximate_chars_per_token` по умолчанию равен 1.0 для преимущественно русскоязычных запросов; английское приближение LangChain 4 символа на токен не используется автоматически. Это оценка, которая может расходиться с токенизатором модели. Из истории выбираются целые завершённые пары и новый вопрос; незавершённые пары исключаются. Веса, tokenizer-файлы и LiteLLM ради подсчёта не добавляются.
+Контекст оценивается готовой функцией LangChain `count_tokens_approximately` через application-порт `TokenCounter`. Текст системного промпта находится в `application/internal/prompts/chat_prompts.py`, сборка сообщений — в `infrastructure/prompts.py`, адаптер счётчика — в `infrastructure/context.py`. Считаются системное сообщение и префикс ответа; выходной резерв вычитается из окна заранее. Параметр профиля `approximate_chars_per_token` по умолчанию равен 1.0 для преимущественно русскоязычных запросов; английское приближение LangChain 4 символа на токен не используется автоматически. Это оценка, которая может расходиться с токенизатором модели. Из истории выбираются целые завершённые пары и новый вопрос; незавершённые пары исключаются. Веса, tokenizer-файлы и LiteLLM ради подсчёта не добавляются.
 
 На каждый chunk сохраняется отдельная транзакция для немедленной долговечности частичного ответа. PostgreSQL CTE заменяет четыре SQL-команды на одну, не загружая накопленный текст в Python; проверены блокировка, отмена, scope задачи и видимость первого chunk в новой транзакции. Worker читает только id/status/created_at незавершённых runs. Polling worker 100 мс и SSE 150 мс сохранён ради отзывчивости локального MVP; полные SSE-снимки обеспечивают восстановление после пропущенных событий. Брокер, уведомления и отложенное пакетное сохранение не вводятся без измеренной необходимости.
 
-Повторами управляет `tenacity.AsyncRetrying`: число попыток ограничено обоими бюджетами, задержка использует библиотечные exponential backoff и jitter и учитывает нижнюю границу `Retry-After`. Общий deadline охватывает запросы и ожидания. Повтор допускается только для временной ошибки до сохранения первого фрагмента ответа; отмена прерывает ожидание. Повторы SDK остаются выключены. Политика находится в `application/retry.py`.
+Повторами управляет `tenacity.AsyncRetrying`: число попыток ограничено обоими бюджетами, задержка использует библиотечные exponential backoff и jitter и учитывает нижнюю границу `Retry-After`. Общий deadline охватывает запросы и ожидания. Повтор допускается только для временной ошибки до сохранения первого фрагмента ответа; отмена прерывает ожидание. Повторы SDK остаются выключены. Прикладная политика находится в `application/internal/policies/generation_policy.py`, контракт исполнения — в `application/protocols/outbound/retry_protocols.py`, Tenacity-исполнитель — в `infrastructure/resilience/retry.py`.
 
 
 ## Изменения по ревью PR 2

@@ -8,7 +8,11 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
 )
-from solution_architect_ai.application.models.document_dto import (
+from solution_architect_ai.application.internal.documents.document_identity import (
+    parse_digest,
+    upload_digest,
+)
+from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     DocumentView,
     StoredParse,
@@ -16,14 +20,15 @@ from solution_architect_ai.application.models.document_dto import (
     UploadOperationView,
     UploadStage,
 )
-from solution_architect_ai.application.protocols.document_protocols import (
+from solution_architect_ai.application.models.outbound.document_models import StagedFile
+from solution_architect_ai.application.protocols.outbound.document_protocols import (
     DocumentParser,
     DocumentStore,
     FileStorage,
-    StagedFile,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.services.document_identity import parse_digest, upload_digest
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.domain.documents import ParsedDocument
 
 

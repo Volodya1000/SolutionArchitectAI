@@ -11,12 +11,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.test_helpers.architecture_resources import publication_resources
 from backend.test_helpers.publication_sources import upload_publication_pin
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.git_models import Revision
-from solution_architect_ai.application.models.publication_models import (
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.publication_models import (
     PublicationResult,
     PublishDraft,
 )
+from solution_architect_ai.application.models.outbound.git_models import Revision
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.di.main import bootstrap
 from solution_architect_ai.domain.architecture.model import ArchitectureModel, Source

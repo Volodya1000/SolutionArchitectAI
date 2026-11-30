@@ -5,7 +5,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from solution_architect_ai.application.models.clarification_models import ActorContext
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )

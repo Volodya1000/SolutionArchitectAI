@@ -4,10 +4,13 @@ from uuid import UUID
 
 import pytest
 
-from solution_architect_ai.application.models.document_dto import DocumentVersionView, StoredParse
-from solution_architect_ai.application.services.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.source_pin_service import (
     evidence_matches,
     metadata_matches,
+)
+from solution_architect_ai.application.models.inbound.document_dto import (
+    DocumentVersionView,
+    StoredParse,
 )
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.architecture.source_identity import evidence_identity

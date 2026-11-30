@@ -2,12 +2,12 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.extraction_models import (
     LocatorView,
     RequirementView,
     SourceRef,
 )
-from solution_architect_ai.application.models.structured_models import (
+from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredRequest,
     StructuredResponse,
 )

@@ -16,15 +16,13 @@ from backend.test_helpers.clarification_http import (
     application,
     sql_snapshot,
 )
-from solution_architect_ai.application.models.clarification_models import (
-    ActorContext,
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     DecisionResult,
     SourceVersion,
 )
-from solution_architect_ai.application.models.extraction_models import (
-    RequirementView,
-)
+from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 

@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.models.clarification_models import ActorContext
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.di.architecture import ScopedArchitectureFactory
 from solution_architect_ai.di.main import bootstrap, create_app
 from solution_architect_ai.di.providers import database_url

@@ -4,12 +4,16 @@ from uuid import UUID
 
 import pytest
 
-from solution_architect_ai.application.models.analysis_models import AnalysisSnapshotInput
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.internal.architecture.analysis_mapping import (
+    requirement_input,
+    snapshot_model,
+    source_catalogue,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationView,
     CompletedCycle,
 )
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.extraction_models import (
     CoverageView,
     ExtractionProgress,
     ExtractionView,
@@ -18,11 +22,7 @@ from solution_architect_ai.application.models.extraction_models import (
     SourceRef,
     StoredModelProfile,
 )
-from solution_architect_ai.application.services.analysis_mapping import (
-    requirement_input,
-    snapshot_model,
-    source_catalogue,
-)
+from solution_architect_ai.application.models.outbound.analysis_models import AnalysisSnapshotInput
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin

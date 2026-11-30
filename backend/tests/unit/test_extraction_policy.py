@@ -2,8 +2,11 @@ from uuid import uuid4
 
 import pytest
 
-from solution_architect_ai.application.models.extraction_policy import ExtractionPolicy
-from solution_architect_ai.application.models.structured_models import ModelProfile, StructuredMode
+from solution_architect_ai.application.internal.policies.extraction_policy import ExtractionPolicy
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
+)
 
 
 @pytest.mark.parametrize(

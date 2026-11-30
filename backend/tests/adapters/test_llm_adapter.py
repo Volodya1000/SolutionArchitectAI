@@ -7,8 +7,8 @@ from langchain_openai import ChatOpenAI
 
 from backend.test_helpers.model_http_clients import model_http_clients
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure
-from solution_architect_ai.application.protocols.chat_protocols import Chunk
-from solution_architect_ai.infrastructure.llm import LangChainLLM
+from solution_architect_ai.application.models.outbound.chat_models import Chunk
+from solution_architect_ai.infrastructure.llm.chat import LangChainLLM
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 

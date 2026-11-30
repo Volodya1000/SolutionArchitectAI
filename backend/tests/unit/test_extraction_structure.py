@@ -3,17 +3,20 @@ from uuid import uuid4
 
 import pytest
 
-from solution_architect_ai.application.agents.extraction_result_mapper import verify_result
-from solution_architect_ai.application.context.context_models import ContextPack, ContextPolicy
-from solution_architect_ai.application.context.extraction_context_builder import (
+from solution_architect_ai.application.internal.agents.extraction_result_mapper import verify_result
+from solution_architect_ai.application.internal.context.context_models import (
+    ContextPack,
+    ContextPolicy,
+)
+from solution_architect_ai.application.internal.context.extraction_context_builder import (
     ExtractionContextBuilder,
 )
-from solution_architect_ai.application.models.extraction_models import (
-    Evidence,
+from solution_architect_ai.application.internal.models.extraction_output import (
     ExtractedRequirement,
-    PartResult,
     RequirementsExtraction,
 )
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
+from solution_architect_ai.application.models.outbound.extraction_models import PartResult
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser

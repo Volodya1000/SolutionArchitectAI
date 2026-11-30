@@ -4,34 +4,40 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.models.analysis_models import (
-    AnalysisArtifactView,
-    AnalysisSnapshotInput,
-    ImportAnalysis,
-    RevisionEnvelope,
-)
-from solution_architect_ai.application.models.architecture_dto import DraftView
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.models.extraction_models import RequirementView
-from solution_architect_ai.application.models.publication_models import PublicationResult
-from solution_architect_ai.application.models.source_models import SourceVerification
-from solution_architect_ai.application.models.task_models import RepositoryScope
-from solution_architect_ai.application.protocols.architecture_protocols import (
-    ArchitectureCodec,
-    ArchitectureStore,
-    DecodedModel,
-    DraftRevision,
-)
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.services.analysis_mapping import (
+from solution_architect_ai.application.internal.architecture.analysis_mapping import (
     requirement_input,
     snapshot_model,
 )
-from solution_architect_ai.application.services.architecture_service import (
-    draft_view,
+from solution_architect_ai.application.internal.architecture.draft_mapping import draft_view
+from solution_architect_ai.application.internal.architecture.source_models import SourceVerification
+from solution_architect_ai.application.internal.architecture.source_pin_service import (
+    SourcePinService,
+)
+from solution_architect_ai.application.internal.context.actor_context import (
+    ActorContext,
     ensure_can_write,
 )
-from solution_architect_ai.application.services.source_pin_service import SourcePinService
+from solution_architect_ai.application.models.inbound.analysis_models import (
+    AnalysisArtifactView,
+    ImportAnalysis,
+    RevisionEnvelope,
+)
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.publication_models import PublicationResult
+from solution_architect_ai.application.models.outbound.analysis_models import AnalysisSnapshotInput
+from solution_architect_ai.application.models.outbound.architecture_models import (
+    DecodedModel,
+    DraftRevision,
+)
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+    ArchitectureStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
 )
@@ -80,8 +86,8 @@ class ArchitectureAnalysisService:
             if replay is not None:
                 return draft_view(replay, self.architecture_codec)
             current: DraftRevision | None = await store.current(task_id, lock=True)
-            model: ArchitectureModel = self.base_model(current)
-            frozen: DraftRevision | None = await self.replay_frozen_cycle(
+            model: ArchitectureModel = self._base_model(current)
+            frozen: DraftRevision | None = await self._replay_frozen_cycle(
                 store, task_id, command, selected, model
             )
             if frozen is not None:
@@ -100,7 +106,7 @@ class ArchitectureAnalysisService:
             )
             return draft_view(revision, self.architecture_codec)
 
-    async def replay_frozen_cycle(
+    async def _replay_frozen_cycle(
         self,
         store: ArchitectureStore,
         task_id: UUID,
@@ -116,7 +122,7 @@ class ArchitectureAnalysisService:
             task_id, self.scope.workspace_id, command, selected, model, self.architecture_codec
         )
 
-    def base_model(self, current: DraftRevision | None) -> ArchitectureModel:
+    def _base_model(self, current: DraftRevision | None) -> ArchitectureModel:
         if current is None:
             return ArchitectureModel(self.scope.workspace_id, "Accepted analysis")
         decoded: DecodedModel = self.architecture_codec.decode(

@@ -1,7 +1,9 @@
 import asyncio
 from uuid import UUID
 
-from solution_architect_ai.application.protocols.publication_events import PublicationObserver
+from solution_architect_ai.application.protocols.outbound.publication_events import (
+    PublicationObserver,
+)
 
 
 class PublicationGate:

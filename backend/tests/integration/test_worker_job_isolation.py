@@ -7,6 +7,7 @@ from uuid import UUID
 import httpx
 import pytest
 from fastapi import FastAPI
+from pydantic import TypeAdapter
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -16,10 +17,12 @@ from backend.test_helpers.worker_http import (
     start_chat,
     terminal_run,
 )
-from solution_architect_ai.application.models.chat_dto import RunView
-from solution_architect_ai.application.models.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.chat_dto import RunView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
+from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.discussions.models import DiscussionRow
 from solution_architect_ai.persistence.extractions.extraction_store import SqlAlchemyExtractionStore
 from solution_architect_ai.persistence.store import SqlAlchemyStore
@@ -113,6 +116,43 @@ async def test_readiness_rejects_a_lost_required_worker(queue_app: FastAPI) -> N
         response: httpx.Response = await client.get("/api/health/ready")
         assert response.status_code == 503
         assert response.json() == {"code": "required_worker_unavailable"}
+
+
+async def test_chat_and_extraction_wait_for_the_same_generation_slot(queue_app: FastAPI) -> None:
+    chat_worker: RunWorker = await queue_app.state.dishka_container.get(RunWorker)
+    extraction_worker: ExtractionWorker = await queue_app.state.dishka_container.get(
+        ExtractionWorker
+    )
+    assert chat_worker.capacity is extraction_worker.capacity
+    assert chat_worker.workflow.capacity is extraction_worker.workflow.capacity
+    assert chat_worker.capacity.concurrency == 1
+    client: httpx.AsyncClient
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=queue_app), base_url="http://test"
+    ) as client:
+        async with asyncio.timeout(30), asyncio.TaskGroup() as group:
+            async with chat_worker.capacity.hold():
+                chat: RunView = await start_chat(client, await create_chat(client), "Shared slot")
+                analysis: asyncio.Task[ExtractionView] = group.create_task(
+                    independent_analysis(client)
+                )
+                listed: list[ExtractionView] = []
+                while not listed or listed[0].status != RunStatus.RUNNING:
+                    response: httpx.Response = await client.get("/api/extractions")
+                    assert response.status_code == 200
+                    listed = TypeAdapter(list[ExtractionView]).validate_json(response.content)
+                    await asyncio.sleep(0.01)
+                assert len(listed) == 1
+                waiting_extraction: ExtractionView = listed[0]
+                chat_response: httpx.Response = await client.get(f"/api/runs/{chat.id}")
+                waiting_chat: RunView = RunView.model_validate_json(chat_response.content)
+                assert waiting_chat.status == RunStatus.QUEUED
+                assert waiting_chat.content == ""
+                assert waiting_extraction.requests == 0
+                assert not waiting_extraction.requirements
+            assert (await terminal_run(client, chat.id)).status == RunStatus.COMPLETED
+        assert analysis.result().status == RunStatus.COMPLETED
+        assert (await client.get("/api/health/ready")).status_code == 200
 
 
 @pytest.mark.parametrize("sqlstate", ["40P01", "40001"])

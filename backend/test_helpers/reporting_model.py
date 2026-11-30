@@ -9,18 +9,20 @@ from typing import Final
 
 from pydantic import TypeAdapter
 
-from solution_architect_ai.application.models.chat_dto import DTO
-from solution_architect_ai.application.models.clarification_agent_models import (
+from solution_architect_ai.application.internal.models.clarification_agent_models import (
     ClarificationSet,
     QuestionCandidate,
 )
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationPayload,
     ContextSource,
     RequirementContext,
 )
-from solution_architect_ai.application.models.clarification_review_models import SourceReviewVerdict
-from solution_architect_ai.application.models.extraction_models import Evidence
+from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    SourceReviewVerdict,
+)
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.domain.requirements import RequirementCategory
 from tools.fake_llm.server import (
     Handler,

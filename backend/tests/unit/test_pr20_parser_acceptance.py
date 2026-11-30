@@ -18,47 +18,57 @@ from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.xmlchemy import BaseOxmlElement
 from docx.table import Table
 
-from solution_architect_ai.application.agents.extraction_result_mapper import verify_result
-from solution_architect_ai.application.agents.extraction_sources import verify_evidence
-from solution_architect_ai.application.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.agents.extraction_result_mapper import verify_result
+from solution_architect_ai.application.internal.context.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.context.context_models import (
+from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPack,
     ContextPart,
     ContextPolicy,
 )
-from solution_architect_ai.application.context.discussion_sources import (
+from solution_architect_ai.application.internal.context.discussion_sources import (
     DiscussionSourceContextBuilder,
 )
-from solution_architect_ai.application.context.extraction_context_builder import (
+from solution_architect_ai.application.internal.context.extraction_context_builder import (
     ExtractionContextBuilder,
 )
-from solution_architect_ai.application.models.clarification_context_models import (
-    ClarificationContext,
-)
-from solution_architect_ai.application.models.document_dto import DocumentVersionView, StoredParse
-from solution_architect_ai.application.models.extraction_models import (
-    Evidence,
-    ExtractedRequirement,
-    PartResult,
-    RequirementsExtraction,
-    SourceRef,
-)
-from solution_architect_ai.application.models.structured_models import ModelProfile, StructuredMode
-from solution_architect_ai.application.protocols.document_protocols import (
-    DocumentStore,
-    FileStorage,
-)
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.services.discussion_service import DiscussionService
-from solution_architect_ai.application.services.document_identity import (
+from solution_architect_ai.application.internal.documents.document_identity import (
     PARSED_DOCUMENT,
     parse_digest,
 )
+from solution_architect_ai.application.internal.models.clarification_context_models import (
+    ClarificationContext,
+)
+from solution_architect_ai.application.internal.models.extraction_output import (
+    ExtractedRequirement,
+    RequirementsExtraction,
+)
+from solution_architect_ai.application.internal.validation.evidence import verify_evidence
+from solution_architect_ai.application.internal.validation.markdown_structure import (
+    structural_fragment_ids,
+)
+from solution_architect_ai.application.models.inbound.document_dto import (
+    DocumentVersionView,
+    StoredParse,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
+from solution_architect_ai.application.models.outbound.extraction_models import PartResult
+from solution_architect_ai.application.protocols.outbound.document_protocols import (
+    DocumentStore,
+    FileStorage,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
+from solution_architect_ai.application.services.discussion_service import DiscussionService
 from solution_architect_ai.application.services.document_service import DocumentService
-from solution_architect_ai.application.validation.markdown_structure import structural_fragment_ids
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument, SourceLocator
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser

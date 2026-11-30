@@ -10,10 +10,10 @@ from backend.test_helpers.architecture_analysis_http import complete_reporting_a
 from backend.test_helpers.architecture_resources import publication_resources
 from backend.test_helpers.publication_catalogue import changed_catalogue, publication_catalogue
 from backend.test_helpers.reporting_model import reporting_model_server
-from solution_architect_ai.application.models.architecture_dto import DraftView
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import ExtractionView
-from solution_architect_ai.application.models.publication_models import (
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.publication_models import (
     PublicationResult,
     PublishDraft,
 )

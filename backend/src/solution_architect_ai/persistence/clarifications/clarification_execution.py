@@ -4,16 +4,16 @@ from uuid import UUID
 from pydantic import TypeAdapter
 from sqlalchemy import select, update
 
-from solution_architect_ai.application.context.mandatory_conflict_questions import (
-    uncovered_conflicts,
-)
 from solution_architect_ai.application.errors.clarification_errors import ClarificationConflict
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.internal.context.mandatory_conflict_questions import (
+    uncovered_conflicts,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationView,
     CompletedCycle,
 )
-from solution_architect_ai.application.models.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,

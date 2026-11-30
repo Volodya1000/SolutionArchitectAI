@@ -9,20 +9,20 @@ from backend.test_helpers.clarification_graph import answer, start_fresh
 from backend.test_helpers.clarification_http import HttpCase, actor_client
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from backend.test_helpers.sql_store_setup import SqlStoreSetup, clarification_store_setup
-from solution_architect_ai.application.models.clarification_models import (
-    ActorContext,
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     ClarificationView,
     DecisionResult,
 )
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
 )
 from solution_architect_ai.application.services.clarification_service import ClarificationService
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )

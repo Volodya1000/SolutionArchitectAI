@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from hashlib import sha1
 
-from solution_architect_ai.application.models.git_models import FrozenObject, ModelFile
+from solution_architect_ai.application.models.outbound.git_models import FrozenObject, ModelFile
 
 
 @dataclass(frozen=True)

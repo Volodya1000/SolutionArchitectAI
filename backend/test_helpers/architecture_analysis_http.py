@@ -6,8 +6,8 @@ from uuid import UUID, uuid4
 
 import httpx
 
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.domain.runs import RunStatus
 
 BRD: Final[Path] = Path(__file__).parents[2] / "docs/examples/reporting-system.md"

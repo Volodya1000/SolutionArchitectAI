@@ -17,19 +17,21 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.models.document_dto import (
-    DocumentVersionView,
-    UploadDocument,
+from solution_architect_ai.application.internal.architecture.source_models import SourceVerification
+from solution_architect_ai.application.internal.architecture.source_pin_service import (
+    SourcePinService,
 )
-from solution_architect_ai.application.models.source_models import SourceVerification
-from solution_architect_ai.application.models.task_models import RepositoryScope
-from solution_architect_ai.application.services.document_identity import (
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.internal.documents.document_identity import (
     PARSED_DOCUMENT,
     parse_digest,
 )
+from solution_architect_ai.application.models.inbound.document_dto import (
+    DocumentVersionView,
+    UploadDocument,
+)
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
 from solution_architect_ai.application.services.document_service import DocumentService
-from solution_architect_ai.application.services.source_pin_service import SourcePinService
 from solution_architect_ai.config.settings import Settings, load_settings
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.architecture.source_identity import evidence_identity

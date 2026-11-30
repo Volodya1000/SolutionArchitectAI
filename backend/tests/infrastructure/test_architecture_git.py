@@ -10,14 +10,14 @@ import pytest
 from pydantic import JsonValue, TypeAdapter
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.models.git_models import (
+from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
+from solution_architect_ai.application.models.outbound.git_models import (
     CommitMetadata,
     FrozenCommit,
     PublicationEvidence,
     Revision,
 )
-from solution_architect_ai.application.models.task_models import RepositoryScope
-from solution_architect_ai.application.protocols.architecture_protocols import DecodedModel
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
 from solution_architect_ai.domain.architecture.analysis import AnalysisSnapshot
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import (

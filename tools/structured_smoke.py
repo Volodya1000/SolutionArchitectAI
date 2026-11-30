@@ -20,29 +20,43 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.extraction_models import RequirementsExtraction
-from solution_architect_ai.application.models.structured_models import (
-    ExecutionBudget,
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.models.extraction_output import (
+    RequirementsExtraction,
+)
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.extraction_prompt import SYSTEM_PROMPT
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
-    StructuredMessage,
     StructuredMode,
-    StructuredModel,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredMessage,
     StructuredRequest,
     StructuredResponse,
 )
-from solution_architect_ai.application.prompts.extraction_prompt import SYSTEM_PROMPT
-from solution_architect_ai.application.protocols.chat_protocols import TokenCounter
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
-    StructuredOutputGenerator,
-)
-from solution_architect_ai.application.validation.structured_response_validator import (
-    validate_response,
+from solution_architect_ai.application.protocols.outbound.chat_protocols import TokenCounter
+from solution_architect_ai.application.protocols.outbound.structured_protocols import (
+    StructuredModel,
 )
 from solution_architect_ai.domain.messages import MessageRole
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
-from solution_architect_ai.infrastructure.structured import LangChainStructuredModel
-from tools.structured_smoke_models import AttemptReport, CaseReport, SmokeModel, SmokeReport
+from solution_architect_ai.infrastructure.llm.response_decoder import (
+    PydanticResponseDecoder,
+    decode_response,
+)
+from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
+from tools.structured_smoke_models import (
+    AttemptReport,
+    CaseReport,
+    SmokeModel,
+    SmokeReport,
+)
 
 _RESPONSE_FAILURES: Final[frozenset[StructuredErrorCode]] = frozenset(
     {
@@ -111,10 +125,11 @@ def inspect_response[T: BaseModel](
     response: StructuredResponse[T], schema: type[T]
 ) -> AttemptReport:
     report: AttemptReport = AttemptReport(
-        input_tokens=response.input_tokens or None, output_tokens=response.output_tokens or None
+        input_tokens=response.input_tokens or None,
+        output_tokens=response.output_tokens or None,
     )
     try:
-        validate_response(response, schema)
+        decode_response(response, schema)
     except StructuredGenerationFailure as error:
         report.response_valid, report.error_code = False, error.reason.value
     else:
@@ -194,14 +209,28 @@ async def measure_case(
         cancellation=cancellation,
     )
     policy: GenerationPolicy = GenerationPolicy(
-        1, 60, 3, 4, 0.1, profile.context_window - profile.output_limit, backoff_max=0.2, jitter=0
+        1,
+        60,
+        3,
+        4,
+        0.1,
+        profile.context_window - profile.output_limit,
+        backoff_max=0.2,
+        jitter=0,
     )
     started: float = monotonic()
     observed: str = "validated"
     summary: dict[str, int] = {}
     try:
         task: asyncio.Task[BaseModel] = asyncio.create_task(
-            StructuredOutputGenerator(ObservedModel(adapter, trace), policy, tokens).generate(
+            StructuredOutputGenerator(
+                ObservedModel(adapter, trace),
+                policy,
+                tokens,
+                retry_executor=TenacityRetryExecutor(),
+                technical_execution=AsyncioTechnicalExecution(),
+                response_decoder=PydanticResponseDecoder(),
+            ).generate(
                 StructuredRequest(case.messages, replace(profile, mode=case.mode)),
                 case.schema,
                 budget,
@@ -277,7 +306,11 @@ def cases() -> list[CaseDefinition]:
     )
     selected.append(
         CaseDefinition(
-            "cancellation_after_entry", StructuredMode.JSON_TEXT, SmokeAnswer, answer, "cancelled"
+            "cancellation_after_entry",
+            StructuredMode.JSON_TEXT,
+            SmokeAnswer,
+            answer,
+            "cancelled",
         )
     )
     return selected
@@ -297,7 +330,9 @@ async def run(
         client: httpx.AsyncClient
         with httpx.Client(trust_env=False, follow_redirects=False) as sync_client:
             async with httpx.AsyncClient(
-                trust_env=False, follow_redirects=False, event_hooks={"request": [trace.request]}
+                trust_env=False,
+                follow_redirects=False,
+                event_hooks={"request": [trace.request]},
             ) as client:
                 model: ChatOpenAI = ChatOpenAI(
                     model=model_name,

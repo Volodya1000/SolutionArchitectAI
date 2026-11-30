@@ -7,13 +7,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.test_helpers.clarification_http import HttpCase, actor_client, answer_command
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.models.clarification_models import AnswerClarification
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    AnswerClarification,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     AnswerHistorySelection,
     ExtractionView,
 )
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationOperationRow,
     DecisionRow,

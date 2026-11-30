@@ -1,4 +1,4 @@
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from datetime import UTC, datetime
 from functools import partial
 from hashlib import sha256
@@ -7,70 +7,72 @@ from uuid import UUID
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.models.git_models import (
-    CommitMetadata,
-    FrozenCommit,
-    PublicationEvidence,
-    PublishRefResult,
+from solution_architect_ai.application.internal.architecture.publication_candidate import (
+    selected_model,
+    verified_candidate,
 )
-from solution_architect_ai.application.models.publication_models import (
-    ArchitectureOperation,
-    CommandKind,
+from solution_architect_ai.application.internal.architecture.publication_identity import (
+    request_digest,
+)
+from solution_architect_ai.application.internal.architecture.publication_lookup import (
+    lookup_publication,
+)
+from solution_architect_ai.application.internal.architecture.publication_mapping import (
+    operation_view,
+    replay_result,
+)
+from solution_architect_ai.application.internal.architecture.publication_runtime import (
+    PublicationRuntime,
+)
+from solution_architect_ai.application.internal.architecture.source_pin_service import (
+    SourcePinService,
+)
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.models.inbound.publication_models import (
     InitializeArchitecture,
     OperationFailure,
     OperationOutcome,
     OperationStage,
     OperationView,
-    PublicationIntent,
     PublicationResult,
     PublishDraft,
     RecoveryStatus,
-    operation_view,
-    request_digest,
 )
-from solution_architect_ai.application.models.task_models import (
+from solution_architect_ai.application.models.inbound.task_models import (
     CreateTask,
-    RepositoryScope,
     TaskBinding,
     TaskGitState,
 )
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
+from solution_architect_ai.application.models.outbound.git_models import (
+    CommitMetadata,
+    FrozenCommit,
+    PublicationEvidence,
+    PublishRefResult,
+)
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+    CommandKind,
+    PublicationIntent,
+)
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
     ArchitectureRepository,
     ArchitectureStore,
-    DraftRevision,
     RepositoryLock,
 )
-from solution_architect_ai.application.protocols.publication_events import PublicationObserver
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.services.publication_candidate import (
-    selected_model,
-    verified_candidate,
+from solution_architect_ai.application.protocols.outbound.publication_events import (
+    PublicationObserver,
 )
-from solution_architect_ai.application.services.source_pin_service import SourcePinService
-from solution_architect_ai.application.workflows.publication_runner import PublicationRunner
+from solution_architect_ai.application.protocols.outbound.publication_runner_protocols import (
+    PublicationCommandRunner,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
-
-
-def replay_result(operation: ArchitectureOperation) -> PublicationResult | TaskBinding:
-    if operation.error is not None:
-        raise ArchitectureFailure(
-            operation.error.code, operation.error.message, status_code=operation.error.status_code
-        )
-    if isinstance(operation.result, (PublicationResult, TaskBinding)):
-        return operation.result
-    raise ArchitectureFailure("publication_pending", "Operation is pending recovery")
-
-
-@dataclass(frozen=True)
-class PublicationRuntime:
-    repository: ArchitectureRepository
-    lock: RepositoryLock
-    sources: SourcePinService
-    events: PublicationObserver
-    runner: PublicationRunner
 
 
 class ArchitecturePublicationService:
@@ -91,7 +93,7 @@ class ArchitecturePublicationService:
         self.lock: RepositoryLock = runtime.lock
         self.sources: SourcePinService = runtime.sources
         self.events: PublicationObserver = runtime.events
-        self.runner: PublicationRunner = runtime.runner
+        self.runner: PublicationCommandRunner = runtime.runner
 
     def authorize(self, task_id: UUID, *, write: bool = False) -> None:
         if task_id != self.actor.task_id:
@@ -122,12 +124,12 @@ class ArchitecturePublicationService:
     ) -> TaskBinding:
         self.authorize(self.binding.task_id, write=True)
         result: TaskBinding = await self.runner.run(
-            partial(self.initialize_owned, operation_id, creation)
+            partial(self._initialize_owned, operation_id, creation)
         )
         self.binding = result
         return result
 
-    async def initialize_owned(
+    async def _initialize_owned(
         self, operation_id: UUID, creation: CreateTask | None
     ) -> TaskBinding:
         async with self.lock.acquire(self.scope.repository_id):
@@ -137,7 +139,9 @@ class ArchitecturePublicationService:
             digest: str = request_digest(
                 self.actor, self.binding, CommandKind.CREATE_TASK_BRANCH, command.model_dump_json()
             )
-            operation: ArchitectureOperation | None = await self.lookup(operation_id, digest)
+            operation: ArchitectureOperation | None = await lookup_publication(
+                self.context, self.scope.workspace_id, operation_id, digest
+            )
             if operation is None:
                 base: str = await self.repository.read_head(self.scope, "refs/heads/main")
                 store: ArchitectureStore
@@ -170,7 +174,7 @@ class ArchitecturePublicationService:
                     )
                 await self.events.reached("after_sql_prepared", operation_id)
             if operation.stage != OperationStage.COMPLETED:
-                operation = await self.resume_initialization(operation)
+                operation = await self._resume_initialization(operation)
             result: PublicationResult | TaskBinding = replay_result(operation)
             if not isinstance(result, TaskBinding):
                 raise ArchitectureFailure(
@@ -178,7 +182,7 @@ class ArchitecturePublicationService:
                 )
             return result
 
-    async def resume_initialization(
+    async def _resume_initialization(
         self, operation: ArchitectureOperation
     ) -> ArchitectureOperation:
         intent: PublicationIntent = operation.intent
@@ -212,20 +216,20 @@ class ArchitecturePublicationService:
 
     async def publish(self, task_id: UUID, command: PublishDraft) -> PublicationResult:
         self.authorize(task_id, write=True)
-        return await self.runner.run(partial(self.publish_owned, command))
+        return await self.runner.run(partial(self._publish_owned, command))
 
-    async def publish_owned(self, command: PublishDraft) -> PublicationResult:
+    async def _publish_owned(self, command: PublishDraft) -> PublicationResult:
         async with self.lock.acquire(self.scope.repository_id):
             digest: str = request_digest(
                 self.actor, self.binding, CommandKind.PUBLISH_DRAFT, command.model_dump_json()
             )
-            operation: ArchitectureOperation | None = await self.lookup(
-                command.operation_id, digest
+            operation: ArchitectureOperation | None = await lookup_publication(
+                self.context, self.scope.workspace_id, command.operation_id, digest
             )
             if operation is None:
-                operation = await self.prepare(command, digest)
+                operation = await self._prepare(command, digest)
                 await self.events.reached("after_sql_prepared", command.operation_id)
-            operation = await self.resume(operation)
+            operation = await self._resume(operation)
             result: PublicationResult | TaskBinding = replay_result(operation)
             if not isinstance(result, PublicationResult):
                 raise ArchitectureFailure(
@@ -234,20 +238,7 @@ class ArchitecturePublicationService:
             await self.events.reached("before_http_response", command.operation_id)
             return result
 
-    async def lookup(self, operation_id: UUID, digest: str) -> ArchitectureOperation | None:
-        store: ArchitectureStore
-        async with self.context.open() as store:
-            await store.publication.lock_task(self.scope.workspace_id)
-            operation: ArchitectureOperation | None = await store.publication.find_operation(
-                self.scope.workspace_id, operation_id
-            )
-            if operation is not None and operation.intent.request_digest != digest:
-                raise ArchitectureFailure(
-                    "operation_payload_conflict", "Operation payload, scope or actor changed"
-                )
-            return operation
-
-    async def prepare(self, command: PublishDraft, digest: str) -> ArchitectureOperation:
+    async def _prepare(self, command: PublishDraft, digest: str) -> ArchitectureOperation:
         observed: str = await self.repository.read_head(self.scope, self.binding.branch_ref or "")
         store: ArchitectureStore
         async with self.context.open() as store:
@@ -284,10 +275,10 @@ class ArchitecturePublicationService:
                 command.model_dump_json(),
             )
             operation: ArchitectureOperation = await store.publication.prepare_operation(intent)
-            await self.reserve_candidate_sources(store, current, command.operation_id)
+            await self._reserve_candidate_sources(store, current, command.operation_id)
             return operation
 
-    async def reserve_candidate_sources(
+    async def _reserve_candidate_sources(
         self, store: ArchitectureStore, revision: DraftRevision, operation_id: UUID
     ) -> None:
         model: ArchitectureModel | None = self.codec.decode(
@@ -299,7 +290,7 @@ class ArchitecturePublicationService:
                 tuple(pin.version_id for pin in model.sources if isinstance(pin, SourcePin)),
             )
 
-    async def freeze(self, operation: ArchitectureOperation) -> ArchitectureOperation:
+    async def _freeze(self, operation: ArchitectureOperation) -> ArchitectureOperation:
         intent: PublicationIntent = operation.intent
         store: ArchitectureStore
         async with self.context.open() as store:
@@ -337,17 +328,17 @@ class ArchitecturePublicationService:
             ),
         )
         operation = replace(operation, inputs_ready=True, frozen=frozen)
-        await self.save(operation)
+        await self._save(operation)
         await self.events.reached("after_recipe_freeze", intent.operation_id)
         return operation
 
-    async def save(self, operation: ArchitectureOperation) -> None:
+    async def _save(self, operation: ArchitectureOperation) -> None:
         store: ArchitectureStore
         async with self.context.open() as store:
             await store.publication.lock_task(self.scope.workspace_id)
             await store.publication.save_operation(operation)
 
-    async def reject(
+    async def _reject(
         self, operation: ArchitectureOperation, error: ArchitectureFailure
     ) -> ArchitectureOperation:
         operation = replace(
@@ -372,27 +363,27 @@ class ArchitecturePublicationService:
             )
         return operation
 
-    async def resume(self, operation: ArchitectureOperation) -> ArchitectureOperation:
+    async def _resume(self, operation: ArchitectureOperation) -> ArchitectureOperation:
         if operation.stage == OperationStage.COMPLETED:
             return operation
         if not operation.inputs_ready:
             try:
-                operation = await self.freeze(operation)
+                operation = await self._freeze(operation)
             except ArchitectureFailure as error:
-                return await self.reject(operation, error)
+                return await self._reject(operation, error)
         frozen: FrozenCommit | None = operation.frozen
         if frozen is None:
             raise ArchitectureFailure("operation_corrupt", "Publication recipe is absent")
-        return await self.resume_frozen(operation, frozen)
+        return await self._resume_frozen(operation, frozen)
 
-    async def resume_frozen(
+    async def _resume_frozen(
         self, operation: ArchitectureOperation, frozen: FrozenCommit
     ) -> ArchitectureOperation:
         evidence: PublicationEvidence = await self.repository.inspect_operation(
             self.scope, self.binding.branch_ref or "", frozen
         )
         if operation.stage == OperationStage.GIT_PUBLISHED and not evidence.published:
-            return await self.reconcile(
+            return await self._reconcile(
                 operation,
                 replace(
                     evidence,
@@ -401,17 +392,17 @@ class ArchitecturePublicationService:
                 ),
             )
         if evidence.published:
-            return await self.complete(operation, evidence)
+            return await self._complete(operation, evidence)
         if evidence.reconciliation_required:
-            return await self.reconcile(operation, evidence)
+            return await self._reconcile(operation, evidence)
         if evidence.head_sha != frozen.expected_head:
-            return await self.reject(
+            return await self._reject(
                 operation,
                 ArchitectureFailure("git_head_conflict", "Another publication won the branch CAS"),
             )
-        return await self.write_and_publish(operation, frozen)
+        return await self._write_and_publish(operation, frozen)
 
-    async def write_and_publish(
+    async def _write_and_publish(
         self, operation: ArchitectureOperation, frozen: FrozenCommit
     ) -> ArchitectureOperation:
         await self.repository.write_objects(self.scope, frozen)
@@ -419,7 +410,7 @@ class ArchitecturePublicationService:
         await self.repository.stage_commit(self.scope, frozen)
         await self.events.reached("after_staging_ref", frozen.operation_id)
         operation = replace(operation, stage=OperationStage.GIT_PREPARED)
-        await self.save(operation)
+        await self._save(operation)
         published: PublishRefResult = await self.repository.publish_ref(
             self.scope, self.binding.branch_ref or "", frozen.expected_head, frozen.planned_sha
         )
@@ -428,15 +419,15 @@ class ArchitecturePublicationService:
             self.scope, self.binding.branch_ref or "", frozen
         )
         if evidence.published:
-            return await self.complete(operation, evidence)
+            return await self._complete(operation, evidence)
         if evidence.reconciliation_required or published.published:
-            return await self.reconcile(operation, evidence)
-        return await self.reject(
+            return await self._reconcile(operation, evidence)
+        return await self._reject(
             operation,
             ArchitectureFailure("git_head_conflict", "Another publication won the branch CAS"),
         )
 
-    async def reconcile(
+    async def _reconcile(
         self, operation: ArchitectureOperation, evidence: PublicationEvidence
     ) -> ArchitectureOperation:
         operation = replace(
@@ -445,10 +436,10 @@ class ArchitecturePublicationService:
             evidence=evidence,
             diagnostic=evidence.diagnostic or "Git outcome requires reconciliation",
         )
-        await self.save(operation)
+        await self._save(operation)
         return operation
 
-    async def complete(
+    async def _complete(
         self, operation: ArchitectureOperation, evidence: PublicationEvidence
     ) -> ArchitectureOperation:
         frozen: FrozenCommit | None = operation.frozen
@@ -467,7 +458,7 @@ class ArchitecturePublicationService:
                     diagnostic="Unregistered external branch HEAD",
                 )
         operation = replace(operation, stage=OperationStage.GIT_PUBLISHED, evidence=evidence)
-        await self.save(operation)
+        await self._save(operation)
         result: PublicationResult = PublicationResult(
             operation_id=frozen.operation_id,
             task_id=operation.intent.binding.task_id,
@@ -517,9 +508,9 @@ class ArchitecturePublicationService:
             if operation.stage != OperationStage.COMPLETED:
                 try:
                     operation = await (
-                        self.resume_initialization(operation)
+                        self._resume_initialization(operation)
                         if operation.intent.command_kind == CommandKind.CREATE_TASK_BRANCH
-                        else self.resume(operation)
+                        else self._resume(operation)
                     )
                 except ArchitectureFailure as error:
                     operation = replace(
@@ -527,5 +518,5 @@ class ArchitecturePublicationService:
                         recovery_status=RecoveryStatus.RECONCILIATION_REQUIRED,
                         diagnostic=str(error),
                     )
-                    await self.save(operation)
+                    await self._save(operation)
             return operation_view(operation)

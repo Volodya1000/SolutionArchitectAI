@@ -12,15 +12,15 @@ from pathlib import Path
 from typing import BinaryIO, Final
 from uuid import UUID, uuid4
 
-from solution_architect_ai.application.models.chat_dto import (
+from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatSnapshot,
     ChatView,
-    HealthStatus,
     ModelStatus,
     RunSnapshotEvent,
     RunView,
 )
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
+from solution_architect_ai.presentation.api_models import HealthStatus
 from tools.quality_runtime import RuntimeEnvironment, compose_command, isolated_runtime
 
 ROOT: Final[Path] = Path(__file__).resolve().parents[1]

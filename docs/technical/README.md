@@ -1,5 +1,7 @@
 # Техническая архитектура SolutionArchitectAI
 
+Реализованные границы backend: [публичный Application, workflows и адаптеры](backend-architecture.md).
+
 Статус: планируемые решения реализации MVP для технического согласования. Выбор стека не означает согласования ручного эталона.
 Источники для нового LLM-стека проверены **12 ноября 2026 года**: [ChatOpenAI](https://docs.langchain.com/oss/python/integrations/chat/openai), [LangGraph](https://docs.langchain.com/oss/python/langgraph/graph-api), [PostgreSQL checkpointer](https://github.com/langchain-ai/langgraph/tree/main/libs/checkpoint-postgres) и метаданные PyPI. На дату проверки: langchain-core 1.8.0, langchain-openai 1.7.4, langgraph 1.2.20, langgraph-checkpoint-postgres 3.2.0; эти версии совместимы по заявленным ограничениям зависимостей, но конкретные версии будут закреплены вместе при реализации. Frontend, Python 3.13 и контейнерное развёртывание дополнительно проверены 12 ноября 2026 года. Проверены metadata/peer ranges и разрешение backend-зависимостей для Python 3.13; backend/frontend не реализованы и не испытаны. Версии фиксируются lock-файлами при реализации.
 

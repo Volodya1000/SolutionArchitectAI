@@ -53,6 +53,10 @@ def import_checkout_fixture(tmp_path: Path) -> Path:
     for name in (
         "domain",
         "application",
+        "application.services",
+        "application.models.inbound",
+        "application.protocols.inbound",
+        "application.errors",
         "persistence",
         "presentation",
         "infrastructure",

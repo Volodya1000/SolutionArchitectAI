@@ -5,21 +5,26 @@ import pytest
 
 from backend.test_helpers.clarification_models import referenced_requirement
 from backend.test_helpers.document_builders import document
-from solution_architect_ai.application.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.internal.validation.clarification_review_validation import (
+    validate_source_review,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
     DecisionResult,
 )
-from solution_architect_ai.application.models.clarification_review_models import SourceReviewVerdict
-from solution_architect_ai.application.models.extraction_models import RequirementView
-from solution_architect_ai.application.models.structured_models import ModelProfile, StructuredMode
-from solution_architect_ai.application.validation.clarification_review_validation import (
-    validate_source_review,
+from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    SourceReviewVerdict,
 )
 from solution_architect_ai.domain.documents import ParsedDocument
 

@@ -5,14 +5,14 @@ import pytest
 
 from backend.test_helpers.clarification_models import referenced_requirement
 from backend.test_helpers.document_builders import document
-from solution_architect_ai.application.context.clarification_requirement_updates import (
+from solution_architect_ai.application.internal.context.clarification_requirement_updates import (
     requirements_with_decisions,
 )
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
     DecisionResult,
 )
-from solution_architect_ai.application.models.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
 from solution_architect_ai.domain.documents import ParsedDocument
 
 

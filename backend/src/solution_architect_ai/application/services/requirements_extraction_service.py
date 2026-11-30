@@ -1,25 +1,31 @@
 from uuid import UUID
 
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    current_extraction_pipeline_versions,
+)
+from solution_architect_ai.application.internal.prompts.extraction_prompt import (
+    CONTRACT_VERSION,
+    PROMPT_VERSION,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     AnswerHistorySelection,
     ExtractionHistory,
     ExtractionMatches,
     ExtractionStart,
     ExtractionSummary,
     ExtractionView,
-    StoredExtractionMatches,
     StoredExtractionSummary,
     StoredModelProfile,
 )
-from solution_architect_ai.application.prompts.extraction_pipeline import (
-    current_extraction_pipeline_versions,
+from solution_architect_ai.application.models.outbound.extraction_models import (
+    StoredExtractionMatches,
 )
-from solution_architect_ai.application.prompts.extraction_prompt import (
-    CONTRACT_VERSION,
-    PROMPT_VERSION,
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionStore,
 )
-from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.runs import RunStatus
 
@@ -46,27 +52,29 @@ class RequirementsExtractionService:
             await self.documents_service.get_version(version_id)
         store: ExtractionStore
         async with self.extraction_store_context.open() as store:
-            return self.describe(await store.start(command, self.model_profile, self.config_digest))
+            return self._describe(
+                await store.start(command, self.model_profile, self.config_digest)
+            )
 
     async def get(self, run_id: UUID) -> ExtractionView:
         store: ExtractionStore
         async with self.extraction_store_context.open() as store:
-            return self.describe(await store.get(run_id))
+            return self._describe(await store.get(run_id))
 
     async def list_runs(self) -> list[ExtractionView]:
         store: ExtractionStore
         async with self.extraction_store_context.open() as store:
-            return [self.describe(view) for view in await store.list_runs()]
+            return [self._describe(view) for view in await store.list_runs()]
 
     async def get_operation(self, operation_id: UUID) -> ExtractionView:
         store: ExtractionStore
         async with self.extraction_store_context.open() as store:
-            return self.describe(await store.get_operation(operation_id))
+            return self._describe(await store.get_operation(operation_id))
 
     async def get_status(self, run_id: UUID) -> ExtractionSummary:
         store: ExtractionStore
         async with self.extraction_store_context.open() as store:
-            return self.summarize(await store.get_status(run_id))
+            return self._summarize(await store.get_status(run_id))
 
     async def get_matching(
         self,
@@ -80,11 +88,11 @@ class RequirementsExtractionService:
                 version_ids, analysis_scope, self.model_profile, history
             )
         return ExtractionMatches(
-            active=self.summarize(matches.active) if matches.active is not None else None,
-            current_completed=self.summarize(matches.current_completed)
+            active=self._summarize(matches.active) if matches.active is not None else None,
+            current_completed=self._summarize(matches.current_completed)
             if matches.current_completed is not None
             else None,
-            latest_completed=self.summarize(matches.latest_completed)
+            latest_completed=self._summarize(matches.latest_completed)
             if matches.latest_completed is not None
             else None,
         )
@@ -96,20 +104,20 @@ class RequirementsExtractionService:
                 limit=limit, offset=offset
             )
         return ExtractionHistory(
-            items=[self.summarize(row) for row in rows[:limit]], has_more=len(rows) > limit
+            items=[self._summarize(row) for row in rows[:limit]], has_more=len(rows) > limit
         )
 
-    def summarize(self, view: StoredExtractionSummary) -> ExtractionSummary:
+    def _summarize(self, view: StoredExtractionSummary) -> ExtractionSummary:
         return ExtractionSummary.model_validate(
             view.model_dump(exclude={"model_profile", "contract_version", "prompt_version"})
         ).model_copy(
             update={
-                "configuration_current": self.configuration_current(view),
+                "configuration_current": self._configuration_current(view),
                 "current_pipeline_versions": current_extraction_pipeline_versions(),
             }
         )
 
-    def configuration_current(self, view: StoredExtractionSummary) -> bool:
+    def _configuration_current(self, view: StoredExtractionSummary) -> bool:
         return (
             view.model_profile == self.model_profile
             and view.prompt_version == PROMPT_VERSION
@@ -120,12 +128,12 @@ class RequirementsExtractionService:
     async def cancel(self, run_id: UUID) -> ExtractionView:
         store: ExtractionStore
         async with self.extraction_store_context.open() as store:
-            return self.describe(await store.set_status(run_id, RunStatus.CANCELLING))
+            return self._describe(await store.set_status(run_id, RunStatus.CANCELLING))
 
-    def describe(self, view: ExtractionView) -> ExtractionView:
+    def _describe(self, view: ExtractionView) -> ExtractionView:
         return view.model_copy(
             update={
-                "configuration_current": self.configuration_current(view),
+                "configuration_current": self._configuration_current(view),
                 "current_pipeline_versions": current_extraction_pipeline_versions(),
             }
         )

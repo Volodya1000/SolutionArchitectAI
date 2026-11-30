@@ -10,7 +10,7 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
 )
-from solution_architect_ai.application.protocols.document_protocols import StagedFile
+from solution_architect_ai.application.models.outbound.document_models import StagedFile
 from solution_architect_ai.infrastructure.storage.local_files_storage import LocalFileStorage
 
 

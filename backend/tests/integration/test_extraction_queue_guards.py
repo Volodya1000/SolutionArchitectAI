@@ -9,20 +9,28 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
-from solution_architect_ai.application.models.clarification_models import ClarificationQuestion
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    ClarificationQuestion,
+)
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionMatches,
     ExtractionStart,
     ExtractionView,
 )
-from solution_architect_ai.application.protocols.chat_protocols import ChatStore
-from solution_architect_ai.application.protocols.clarification_protocols import ClarificationStore
-from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.chat_protocols import ChatStore
+from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
+    ClarificationStore,
+)
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.clarification_service import ClarificationService
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,
     QuestionRevisionRow,

@@ -5,9 +5,9 @@ from uuid import UUID
 from dishka.integrations.fastapi import FromDishka, inject
 from fastapi import Depends, Query
 
-from solution_architect_ai.application.models.analysis_models import ImportAnalysis
-from solution_architect_ai.application.models.architecture_dto import EditDraft, ImportDraft
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
+from solution_architect_ai.application.models.inbound.architecture_dto import EditDraft, ImportDraft
+from solution_architect_ai.application.protocols.inbound.architecture_protocols import (
     TaskArchitectureAnalysisFactory,
     TaskArchitectureFactory,
 )

@@ -8,19 +8,21 @@ from fastapi import FastAPI
 
 from backend.test_helpers.architecture_resources import PublicationResources
 from backend.test_helpers.publication_process import kill_process_tree
-from solution_architect_ai.application.models.publication_models import (
+from solution_architect_ai.application.models.inbound.publication_models import (
     InitializeArchitecture,
     OperationView,
     PublicationResult,
     PublishDraft,
 )
-from solution_architect_ai.application.models.task_models import CreateTask
+from solution_architect_ai.application.models.inbound.task_models import CreateTask
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )
-from solution_architect_ai.application.workflows.architecture_recovery import ArchitectureRecovery
 from solution_architect_ai.di.architecture import ScopedArchitectureFactory
 from solution_architect_ai.di.main import create_app
+from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
+    ArchitectureRecoveryWorker,
+)
 
 
 async def kill_at_marker(process: subprocess.Popen[bytes], marker: Path) -> None:
@@ -44,8 +46,8 @@ async def run_crashing_backend(
     *,
     task_id: UUID | None = None,
 ) -> None:
-    recovery: ArchitectureRecovery = await resources.app.state.dishka_container.get(
-        ArchitectureRecovery
+    recovery: ArchitectureRecoveryWorker = await resources.app.state.dishka_container.get(
+        ArchitectureRecoveryWorker
     )
     recovery.stopping.set()
     command_file: Path = tmp_path / "command.json"

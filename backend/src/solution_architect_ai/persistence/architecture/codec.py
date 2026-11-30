@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from solution_architect_ai.application.protocols.architecture_protocols import DecodedModel
+from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
 from solution_architect_ai.domain.architecture.checks import CheckReport, CheckResult
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
 from solution_architect_ai.domain.architecture.model import (

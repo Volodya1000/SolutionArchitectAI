@@ -1,24 +1,31 @@
 from uuid import UUID, uuid4
 
-from solution_architect_ai.application.context.discussion_scope import select_discussion_scope
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.models.chat_dto import ChatView
-from solution_architect_ai.application.models.clarification_models import ClarificationView
-from solution_architect_ai.application.models.discussion_models import (
+from solution_architect_ai.application.internal.context.discussion_binding import (
+    get_discussion_binding,
+    get_discussion_clarifications,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import ChatView
+from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
+from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
-    DiscussionBinding,
     DiscussionView,
     RequirementSubject,
     SourceSubject,
 )
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionView,
     LocatorView,
     RequirementView,
     SourceRef,
 )
-from solution_architect_ai.application.protocols.discussion_protocols import DiscussionStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.models.outbound.discussion_models import DiscussionBinding
+from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
+    DiscussionStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument
@@ -43,9 +50,9 @@ class DiscussionService:
         if replay is not None:
             return replay
         binding: DiscussionBinding = (
-            await self.requirement_binding(command.subject)
+            await self._requirement_binding(command.subject)
             if isinstance(command.subject, RequirementSubject)
-            else await self.source_binding(command.subject)
+            else await self._source_binding(command.subject)
         )
         async with self.discussion_store_context.open() as store:
             return await store.create(command, binding)
@@ -77,7 +84,7 @@ class DiscussionService:
             reason=None,
         )
 
-    async def requirement_binding(self, subject: RequirementSubject) -> DiscussionBinding:
+    async def _requirement_binding(self, subject: RequirementSubject) -> DiscussionBinding:
         store: DiscussionStore
         async with self.discussion_store_context.open() as store:
             analysis: ExtractionView = await store.analysis(subject.run_id)
@@ -117,7 +124,7 @@ class DiscussionService:
             candidate_sources=requirement.sources,
         )
 
-    async def source_binding(self, subject: SourceSubject) -> DiscussionBinding:
+    async def _source_binding(self, subject: SourceSubject) -> DiscussionBinding:
         source: SourceRef = await self.source_reference(subject.version_id, subject.fragment_id)
         history_id: UUID | None = None
         if subject.analysis_id is not None:
@@ -148,13 +155,10 @@ class DiscussionService:
             sources=[source],
         )
 
-    async def get_binding(self, chat_id: UUID) -> DiscussionBinding | None:
-        store: DiscussionStore
-        async with self.discussion_store_context.open() as store:
-            return await store.get(chat_id)
-
     async def get(self, chat_id: UUID) -> DiscussionView | None:
-        binding: DiscussionBinding | None = await self.get_binding(chat_id)
+        binding: DiscussionBinding | None = await get_discussion_binding(
+            self.discussion_store_context, chat_id
+        )
         return None if binding is None else binding.view
 
     async def operation(self, operation_id: UUID) -> ChatView:
@@ -163,11 +167,11 @@ class DiscussionService:
             return await store.operation(operation_id)
 
     async def get_clarifications(self, chat_id: UUID) -> ClarificationView | None:
-        binding: DiscussionBinding | None = await self.get_binding(chat_id)
-        return None if binding is None else await self.clarification_scope(binding)
-
-    async def clarification_scope(self, binding: DiscussionBinding) -> ClarificationView | None:
-        if binding.view.analysis_id is None:
-            return None
-        state: ClarificationView = await self.clarification_service.get(binding.view.analysis_id)
-        return select_discussion_scope(binding, state)
+        binding: DiscussionBinding | None = await get_discussion_binding(
+            self.discussion_store_context, chat_id
+        )
+        return (
+            None
+            if binding is None
+            else await get_discussion_clarifications(self.clarification_service, binding)
+        )

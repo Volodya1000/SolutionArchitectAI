@@ -5,7 +5,7 @@ from typing import Final
 import pytest
 from pydantic import ValidationError
 
-from solution_architect_ai.application.models.architecture_dto import EditDraft
+from solution_architect_ai.application.models.inbound.architecture_dto import EditDraft
 from solution_architect_ai.presentation.api import create_http_app
 
 FIXTURE: Final[Path] = Path(__file__).parents[1] / "fixtures/pr4a/reporting-draft.json"

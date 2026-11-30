@@ -5,21 +5,28 @@ from uuid import UUID, uuid4
 
 from backend.test_helpers.clarification_models import ClarificationModel
 from backend.test_helpers.sql_store_setup import SqlStoreSetup
-from solution_architect_ai.application.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
+from solution_architect_ai.application.internal.context.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     ClarificationQuestion,
     DecisionResult,
     SourceVersion,
 )
-from solution_architect_ai.application.models.conflict_assessment_models import ConflictAssessment
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.conflict_assessment_models import (
+    ConflictAssessment,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     CoverageView,
     ExtractionProgress,
     ExtractionStart,
@@ -27,21 +34,19 @@ from solution_architect_ai.application.models.extraction_models import (
     RequirementView,
     StoredModelProfile,
 )
-from solution_architect_ai.application.models.structured_models import (
-    ExecutionBudget,
+from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
-)
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
-    StructuredOutputGenerator,
 )
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.domain.documents import (
     ParsedDocument,
 )
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )
@@ -136,6 +141,9 @@ async def prepare_questions(
         ClarificationModel(json.dumps(payload)),
         GenerationPolicy(1, 10, 0, 1, 0, 60000),
         LangChainTokenCounter(2, chat_prompt=False),
+        TenacityRetryExecutor(),
+        AsyncioTechnicalExecution(),
+        PydanticResponseDecoder(),
     )
     questions: list[ClarificationQuestion] = await ClarificationAgent(generator).clarify(
         context,

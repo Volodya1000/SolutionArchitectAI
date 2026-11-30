@@ -1,0 +1,139 @@
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime
+from typing import Final
+from unittest.mock import Mock
+from uuid import UUID
+
+import httpx
+import pytest
+from dishka import AsyncContainer, Provider, Scope, make_async_container, provide
+from fastapi import FastAPI
+
+from solution_architect_ai.application.errors.chat_errors import (
+    ChatError,
+    Conflict,
+    Missing,
+    StorageUnavailable,
+    StoredDataCorrupt,
+)
+from solution_architect_ai.application.errors.clarification_errors import (
+    ClarificationConflict,
+    PermissionDenied,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import (
+    ChatCreate,
+    ChatSnapshot,
+    ChatView,
+    ModelStatus,
+    Preferences,
+)
+from solution_architect_ai.application.services.chat_service import ChatService
+from solution_architect_ai.di.main import create_app
+
+pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio]
+CHAT_ID: Final[UUID] = UUID(int=1)
+TASK_ID: Final[UUID] = UUID(int=2)
+CHAT: Final[ChatView] = ChatView(
+    id=CHAT_ID,
+    task_id=TASK_ID,
+    title="Диалог",
+    created_at=datetime(2026, 11, 30, tzinfo=UTC),
+)
+CHAT_JSON: Final[dict[str, object]] = {
+    "id": str(CHAT_ID),
+    "task_id": str(TASK_ID),
+    "title": "Диалог",
+    "created_at": "2026-11-30T00:00:00Z",
+}
+
+
+class ChatProvider(Provider):
+    def __init__(self, service: ChatService) -> None:
+        super().__init__()
+        self.service: ChatService = service
+
+    @provide(scope=Scope.APP)
+    def chat(self) -> ChatService:
+        return self.service
+
+
+@pytest.fixture(name="chat_http")
+async def chat_http_fixture() -> AsyncIterator[tuple[httpx.AsyncClient, Mock]]:
+    service: Mock = Mock(spec=ChatService)
+    service.model_status.return_value = ModelStatus(model="local-test", available=True)
+    service.list_chats.return_value = [CHAT]
+    service.create_chat.return_value = CHAT
+    service.snapshot.return_value = ChatSnapshot(chat=CHAT, messages=[], runs=[])
+    service.preferences.return_value = Preferences(theme="dark")
+    service.save_preferences.return_value = Preferences(theme="light")
+    app: FastAPI = create_app()
+    original: AsyncContainer = app.state.dishka_container
+    container: AsyncContainer = make_async_container(ChatProvider(service))
+    app.state.dishka_container = container
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            yield client, service
+    finally:
+        await container.close()
+        await original.close()
+
+
+async def test_chat_http_uses_public_service_without_outbound_dependencies(
+    chat_http: tuple[httpx.AsyncClient, Mock],
+) -> None:
+    client: httpx.AsyncClient
+    service: Mock
+    client, service = chat_http
+
+    model: httpx.Response = await client.get("/api/model")
+    chats: httpx.Response = await client.get("/api/chats")
+    created: httpx.Response = await client.post("/api/chats", json={"title": "  Диалог  "})
+    snapshot: httpx.Response = await client.get(f"/api/chats/{CHAT_ID}")
+    preferences: httpx.Response = await client.get("/api/preferences")
+    saved: httpx.Response = await client.put("/api/preferences", json={"theme": "light"})
+
+    assert model.status_code == 200
+    assert model.json() == {"model": "local-test", "available": True}
+    assert chats.status_code == 200
+    assert chats.json() == [CHAT_JSON]
+    assert created.status_code == 201
+    assert created.json() == CHAT_JSON
+    assert snapshot.status_code == 200
+    assert snapshot.json() == {"chat": CHAT_JSON, "messages": [], "runs": []}
+    assert preferences.status_code == 200
+    assert preferences.json() == {"theme": "dark"}
+    assert saved.status_code == 200
+    assert saved.json() == {"theme": "light"}
+    service.model_status.assert_awaited_once_with()
+    service.list_chats.assert_awaited_once_with()
+    service.create_chat.assert_awaited_once_with(ChatCreate(title="Диалог"))
+    service.snapshot.assert_awaited_once_with(CHAT_ID)
+    service.preferences.assert_awaited_once_with()
+    service.save_preferences.assert_awaited_once_with(Preferences(theme="light"))
+
+
+@pytest.mark.parametrize(
+    ("error", "status", "code"),
+    [
+        (Missing("chat"), 404, "not_found"),
+        (Conflict("active_run"), 409, "conflict"),
+        (StorageUnavailable("offline"), 503, "database_unavailable"),
+        (StoredDataCorrupt("invalid"), 500, "stored_data_corrupt"),
+        (PermissionDenied("read"), 403, "permission_denied"),
+        (ClarificationConflict("stale_question"), 409, "stale_question"),
+    ],
+)
+async def test_registered_chat_errors_preserve_http_contract(
+    chat_http: tuple[httpx.AsyncClient, Mock], error: ChatError, status: int, code: str
+) -> None:
+    client: httpx.AsyncClient
+    service: Mock
+    client, service = chat_http
+    service.snapshot.side_effect = error
+
+    response: httpx.Response = await client.get(f"/api/chats/{CHAT_ID}")
+
+    assert response.status_code == status
+    assert response.json() == {"code": code}

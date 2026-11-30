@@ -20,14 +20,17 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
 )
-from solution_architect_ai.application.models.document_dto import (
+from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     UploadDocument,
     UploadOperationView,
     UploadStage,
 )
-from solution_architect_ai.application.protocols.document_protocols import DocumentStore, StagedFile
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.models.outbound.document_models import StagedFile
+from solution_architect_ai.application.protocols.outbound.document_protocols import DocumentStore
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.main import bootstrap

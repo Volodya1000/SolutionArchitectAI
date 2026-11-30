@@ -18,34 +18,37 @@ from backend.test_helpers.conflict_review_model import (
 from backend.test_helpers.document_builders import document
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from backend.test_helpers.sql_store_setup import SqlStoreSetup
-from solution_architect_ai.application.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.agents.requirements_extraction_agent import (
+from solution_architect_ai.application.errors.chat_errors import Conflict
+from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
+from solution_architect_ai.application.internal.agents.requirements_extraction_agent import (
     RequirementsExtractionAgent,
 )
-from solution_architect_ai.application.errors.chat_errors import Conflict
-from solution_architect_ai.application.models.clarification_models import ClarificationView
-from solution_architect_ai.application.models.extraction_agent_models import (
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.models.extraction_agent_models import (
     AgentRequest,
     AgentResult,
 )
-from solution_architect_ai.application.models.extraction_models import (
-    Evidence,
+from solution_architect_ai.application.internal.models.extraction_output import (
     ExtractedContradiction,
     ExtractedRequirement,
     RequirementsExtraction,
-    RequirementView,
 )
-from solution_architect_ai.application.models.structured_models import ExecutionBudget
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.clarification_service import ClarificationService
-from solution_architect_ai.application.services.structured_output_generator import (
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
+from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
+from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
+from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )
@@ -213,6 +216,9 @@ async def test_worker_false_question_refuted_by_selected_source_can_complete(
         model,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     version_id: UUID = (
         await upload(resources, "Доступ требует уточнения. При отказе отклонить запрос.")

@@ -10,7 +10,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from solution_architect_ai.application.models.architecture_dto import (
+from solution_architect_ai.application.models.inbound.architecture_dto import (
     DraftView,
     ViewProjection,
 )

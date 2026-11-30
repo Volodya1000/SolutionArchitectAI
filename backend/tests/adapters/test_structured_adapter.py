@@ -16,41 +16,46 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.chat_dto import MessageView
-from solution_architect_ai.application.models.structured_models import (
-    ExecutionBudget,
-    ModelProfile,
-    StructuredMessage,
-    StructuredMode,
-    StructuredRequest,
-    StructuredResponse,
-)
-from solution_architect_ai.application.prompts.clarification_prompt import (
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.clarification_prompt import (
     SYSTEM_PROMPT as CLARIFICATION_INSTRUCTIONS,
 )
-from solution_architect_ai.application.prompts.clarification_review_prompt import (
+from solution_architect_ai.application.internal.prompts.clarification_review_prompt import (
     SOURCE_REVIEW_PROMPT,
 )
-from solution_architect_ai.application.prompts.conflict_assessment_prompt import (
+from solution_architect_ai.application.internal.prompts.conflict_assessment_prompt import (
     CONFLICT_ASSESSMENT_PROMPT,
 )
-from solution_architect_ai.application.prompts.extraction_prompt import (
+from solution_architect_ai.application.internal.prompts.extraction_prompt import (
     SYSTEM_PROMPT as EXTRACTION_INSTRUCTIONS,
 )
-from solution_architect_ai.application.prompts.structured_prompt import (
+from solution_architect_ai.application.internal.prompts.structured_prompt import (
     CORRECTION_PROMPT,
     render_messages,
     token_messages,
 )
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
-from solution_architect_ai.application.validation.structured_response_validator import (
-    validate_response,
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredMessage,
+    StructuredRequest,
+    StructuredResponse,
 )
 from solution_architect_ai.domain.messages import MessageRole
-from solution_architect_ai.infrastructure.structured import LangChainStructuredModel
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.llm.response_decoder import (
+    PydanticResponseDecoder,
+    decode_response,
+)
+from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 
 class Answer(BaseModel):
@@ -87,7 +92,7 @@ def completion(text: str, *, finish: str = "stop") -> dict[str, object]:
 
 async def validated(adapter: LangChainStructuredModel, value: StructuredRequest) -> Answer:
     response: StructuredResponse[Answer] = await adapter.invoke(value, Answer)
-    return validate_response(response, Answer)
+    return decode_response(response, Answer)
 
 
 @pytest.mark.anyio
@@ -114,7 +119,7 @@ async def test_explicit_modes_use_schema_or_json_text_and_never_tools(mode: Stru
         response: StructuredResponse[Answer] = await LangChainStructuredModel(model).invoke(
             request(mode), Answer
         )
-    assert validate_response(response, Answer).count == 2
+    assert decode_response(response, Answer).count == 2
     assert len(received) == 1
     assert "tools" not in received[0]
     assert received[0].get("stream") is False
@@ -540,6 +545,9 @@ async def test_corrective_http_requests_never_exceed_the_context_budget() -> Non
             LangChainStructuredModel(model),
             GenerationPolicy(1, 5, 2, 3, 0, allowed, backoff_max=0, jitter=0),
             counter,
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
         )
         with pytest.raises(StructuredGenerationFailure) as error:
             await generator.generate(initial, Answer, execution)

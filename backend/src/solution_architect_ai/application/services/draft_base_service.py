@@ -3,24 +3,39 @@ from datetime import UTC, datetime
 from hashlib import sha256
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.models.architecture_dto import DraftView
-from solution_architect_ai.application.models.architecture_history_models import (
+from solution_architect_ai.application.internal.architecture.draft_mapping import draft_view
+from solution_architect_ai.application.internal.architecture.draft_validation import (
+    validate_draft_for_save,
+)
+from solution_architect_ai.application.internal.architecture.publication_identity import (
+    request_digest,
+)
+from solution_architect_ai.application.internal.architecture.publication_lookup import (
+    lookup_publication,
+)
+from solution_architect_ai.application.internal.architecture.revision_access import (
+    read_authorized_revision,
+)
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.architecture_history_models import (
     AcceptDraftBase,
     DraftBaseReview,
 )
-from solution_architect_ai.application.models.git_models import ModelDiff, Revision
-from solution_architect_ai.application.models.publication_models import (
-    ArchitectureOperation,
-    CommandKind,
+from solution_architect_ai.application.models.inbound.git_models import ModelDiff
+from solution_architect_ai.application.models.inbound.publication_models import (
     OperationOutcome,
     OperationStage,
-    PublicationIntent,
-    request_digest,
 )
-from solution_architect_ai.application.models.task_models import TaskBinding, TaskGitState
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.models.inbound.task_models import TaskBinding, TaskGitState
+from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
+from solution_architect_ai.application.models.outbound.git_models import Revision
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+    CommandKind,
+    PublicationIntent,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureStore,
-    DraftRevision,
 )
 from solution_architect_ai.application.services.architecture_history_service import (
     ArchitectureHistoryService,
@@ -57,7 +72,13 @@ class DraftBaseService:
             raise ArchitectureFailure(
                 "draft_not_restorable", "Repair draft before accepting another base"
             )
-        revision: Revision = await self.history.authorized_revision(head)
+        revision: Revision = await read_authorized_revision(
+            self.history.context,
+            self.history.binding,
+            self.history.repository,
+            self.history.scope,
+            head,
+        )
         observed: str = await self.publication.repository.read_head(
             self.publication.scope, self.publication.binding.branch_ref or ""
         )
@@ -91,8 +112,11 @@ class DraftBaseService:
                 CommandKind.ACCEPT_DRAFT_BASE,
                 command.model_dump_json(),
             )
-            replay: ArchitectureOperation | None = await self.publication.lookup(
-                command.operation_id, digest
+            replay: ArchitectureOperation | None = await lookup_publication(
+                self.publication.context,
+                self.publication.scope.workspace_id,
+                command.operation_id,
+                digest,
             )
             if replay is not None and isinstance(replay.result, DraftView):
                 return replay.result
@@ -103,10 +127,16 @@ class DraftBaseService:
                 or review.reviewed_diff_digest != command.reviewed_diff_digest
             ):
                 raise ArchitectureFailure("draft_base_conflict", "Draft or reviewed diff changed")
-            head: Revision = await self.history.authorized_revision(command.new_head)
-            return await self.append_accepted_base(command, digest, review, head)
+            head: Revision = await read_authorized_revision(
+                self.history.context,
+                self.history.binding,
+                self.history.repository,
+                self.history.scope,
+                command.new_head,
+            )
+            return await self._append_accepted_base(command, digest, review, head)
 
-    async def append_accepted_base(
+    async def _append_accepted_base(
         self, command: AcceptDraftBase, digest: str, review: DraftBaseReview, head: Revision
     ) -> DraftView:
         store: ArchitectureStore
@@ -149,10 +179,12 @@ class DraftBaseService:
                 current.version,
                 canonical,
                 canonical,
-                validation=await self.drafts.validate_for_save(store, candidate),
+                validation=await validate_draft_for_save(
+                    store, candidate, self.drafts.workspace_id
+                ),
                 base_head=command.new_head,
             )
-            result: DraftView = self.drafts.view(revision)
+            result: DraftView = draft_view(revision, self.drafts.codec)
             await store.publication.save_operation(
                 replace(
                     operation,

@@ -7,19 +7,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.models.publication_models import (
-    CommandKind,
-    PublicationIntent,
+from solution_architect_ai.application.internal.architecture.publication_identity import (
     request_digest,
 )
-from solution_architect_ai.application.models.task_models import (
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.models.inbound.task_models import (
     CreateTask,
-    ProjectScope,
     TaskBinding,
     TaskGitState,
-    TaskIntent,
 )
+from solution_architect_ai.application.models.outbound.publication_models import (
+    CommandKind,
+    PublicationIntent,
+)
+from solution_architect_ai.application.models.outbound.task_models import ProjectScope, TaskIntent
 from solution_architect_ai.persistence.architecture.models import AnalysisImportRow
 from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
 from solution_architect_ai.persistence.architecture.operation_store import (

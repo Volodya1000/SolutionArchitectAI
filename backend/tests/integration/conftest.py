@@ -25,38 +25,37 @@ from backend.test_helpers.sql_store_setup import (
     discussion_store_setup,
     document_store_setup,
 )
-from solution_architect_ai.application.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.agents.extraction_sources import verify_evidence
-from solution_architect_ai.application.context.context_models import ContextFragment
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.internal.context.context_models import ContextFragment
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.models.clarification_models import (
-    ActorContext,
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.validation.evidence import verify_evidence
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
     ClarificationView,
 )
-from solution_architect_ai.application.models.document_dto import (
-    DocumentVersionView,
-)
-from solution_architect_ai.application.models.extraction_models import (
-    Evidence,
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
     SourceRef,
 )
-from solution_architect_ai.application.models.structured_models import ExecutionBudget
-from solution_architect_ai.application.protocols.extraction_protocols import (
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
     ExtractionStore,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.config.models import (
     GitSettings,
     LLMSettings,
@@ -72,6 +71,7 @@ from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
 from solution_architect_ai.infrastructure.storage.local_files_storage import LocalFileStorage
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )

@@ -51,6 +51,7 @@ show_missing = true
 [tool.mypy]
 python_version = "3.13"
 strict = true
+implicit_reexport = false
 disallow_any_explicit = true
 explicit_package_bases = true
 mypy_path = ["$MYPY_CONFIG_FILE_DIR/src", "$MYPY_CONFIG_FILE_DIR/.."]

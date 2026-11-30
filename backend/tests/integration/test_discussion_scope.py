@@ -12,44 +12,48 @@ from langchain_openai import ChatOpenAI
 from pydantic import TypeAdapter
 
 from backend.test_helpers.discussion_resources import Resources, content_chunks, seed_analysis
-from solution_architect_ai.application.context.discussion_citations import DiscussionCitationStream
-from solution_architect_ai.application.context.discussion_context_builder import (
+from solution_architect_ai.application.internal.context.discussion_citations import (
+    DiscussionCitationStream,
+)
+from solution_architect_ai.application.internal.context.discussion_context_builder import (
     DiscussionContextBuilder,
 )
-from solution_architect_ai.application.models.chat_dto import ChatView, MessageView
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.internal.models.discussion_input_models import (
+    DiscussionInput,
+    DiscussionInputEvidence,
+    DiscussionInputSource,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import ChatView, MessageView
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     AssumptionDetails,
     ClarificationQuestion,
     ClarificationView,
     SourceVersion,
 )
-from solution_architect_ai.application.models.discussion_input_models import (
-    DiscussionInput,
-    DiscussionInputEvidence,
-    DiscussionInputSource,
-    PreparedDiscussion,
-)
-from solution_architect_ai.application.models.discussion_models import (
+from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
     DiscussionView,
     RequirementSubject,
     SourceSubject,
 )
-from solution_architect_ai.application.models.document_dto import (
+from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     UploadDocument,
 )
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionView,
     RequirementView,
     SourceRef,
 )
-from solution_architect_ai.application.protocols.chat_protocols import Chunk
+from solution_architect_ai.application.models.outbound.chat_models import Chunk
+from solution_architect_ai.application.models.outbound.discussion_context_models import (
+    PreparedDiscussion,
+)
 from solution_architect_ai.application.services.discussion_service import DiscussionService
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
-from solution_architect_ai.infrastructure.llm import LangChainLLM
+from solution_architect_ai.infrastructure.llm.chat import LangChainLLM
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )

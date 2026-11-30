@@ -15,9 +15,11 @@ from sqlalchemy.ext.asyncio import (
 from backend.test_helpers.pool_inspection import checked_out
 from backend.test_helpers.sql_store_setup import SqlStoreSetup, chat_store_setup
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
-from solution_architect_ai.application.models.chat_dto import ChatView
-from solution_architect_ai.application.protocols.chat_protocols import ChatStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.models.inbound.chat_dto import ChatView
+from solution_architect_ai.application.protocols.outbound.chat_protocols import ChatStore
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.main import bootstrap
 from solution_architect_ai.di.providers import AppProvider
