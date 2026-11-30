@@ -3,7 +3,7 @@ from collections.abc import Awaitable, Callable
 from typing import cast
 
 
-class PublicationRunner:
+class AsyncioPublicationRunner:
     """Own accepted commands independently of an HTTP request's cancellation."""
 
     def __init__(self) -> None:

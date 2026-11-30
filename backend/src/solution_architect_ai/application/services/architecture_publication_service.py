@@ -43,13 +43,15 @@ from solution_architect_ai.application.protocols.architecture_protocols import (
     RepositoryLock,
 )
 from solution_architect_ai.application.protocols.publication_events import PublicationObserver
+from solution_architect_ai.application.protocols.publication_runner_protocols import (
+    PublicationCommandRunner,
+)
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
 from solution_architect_ai.application.services.publication_candidate import (
     selected_model,
     verified_candidate,
 )
 from solution_architect_ai.application.services.source_pin_service import SourcePinService
-from solution_architect_ai.application.workflows.publication_runner import PublicationRunner
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 
@@ -70,7 +72,7 @@ class PublicationRuntime:
     lock: RepositoryLock
     sources: SourcePinService
     events: PublicationObserver
-    runner: PublicationRunner
+    runner: PublicationCommandRunner
 
 
 class ArchitecturePublicationService:
@@ -91,7 +93,7 @@ class ArchitecturePublicationService:
         self.lock: RepositoryLock = runtime.lock
         self.sources: SourcePinService = runtime.sources
         self.events: PublicationObserver = runtime.events
-        self.runner: PublicationRunner = runtime.runner
+        self.runner: PublicationCommandRunner = runtime.runner
 
     def authorize(self, task_id: UUID, *, write: bool = False) -> None:
         if task_id != self.actor.task_id:

@@ -10,7 +10,6 @@ from solution_architect_ai.application.models.clarification_models import ActorC
 from solution_architect_ai.application.models.publication_models import ArchitectureOperation
 from solution_architect_ai.application.models.task_models import (
     CreateTask,
-    ProjectScope,
     RepositoryScope,
     TaskBinding,
 )
@@ -22,8 +21,10 @@ from solution_architect_ai.application.protocols.architecture_protocols import (
     TaskArchitecturePublicationFactory,
 )
 from solution_architect_ai.application.protocols.publication_events import (
-    PublicationEvents,
     PublicationObserver,
+)
+from solution_architect_ai.application.protocols.publication_runner_protocols import (
+    PublicationCommandRunner,
 )
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
 from solution_architect_ai.application.protocols.task_protocols import TaskStore
@@ -42,11 +43,19 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.application.services.draft_base_service import DraftBaseService
 from solution_architect_ai.application.services.source_pin_service import SourcePinService
 from solution_architect_ai.application.services.task_service import TaskService
+from solution_architect_ai.application.services.workspace_publication_service import (
+    WorkspacePublicationService,
+)
 from solution_architect_ai.application.workflows.architecture_recovery import ArchitectureRecovery
-from solution_architect_ai.application.workflows.publication_runner import PublicationRunner
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.domain.architecture.model import ArchitectureModel
+from solution_architect_ai.infrastructure.concurrency.publication_events import PublicationEvents
+from solution_architect_ai.infrastructure.concurrency.publication_runner import (
+    AsyncioPublicationRunner,
+)
 from solution_architect_ai.infrastructure.git.repository import LocalArchitectureRepository
+from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
+    ArchitectureRecoveryWorker,
+)
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
 from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
@@ -61,26 +70,6 @@ class ArchitectureTaskContext:
 
 
 class ScopedArchitectureFactory:
-    async def provision_project(self, project_id: UUID) -> str:
-        project: ProjectScope = await self.task_service.project_scope(project_id)
-        scope: RepositoryScope = RepositoryScope(project.workspace_id, project.repository_id)
-        context: StoreContext[ArchitectureStore] = SqlAlchemyStoreContext(
-            self.database_sessions, partial(SqlAlchemyArchitectureStore, actor=self.actor)
-        )
-        store: ArchitectureStore
-        async with context.open() as store:
-            ready: bool = await store.publication.repository_is_ready(scope.workspace_id)
-        head: str = (
-            await self.runtime.repository.read_head(scope, "refs/heads/main")
-            if ready
-            else await self.runtime.repository.provision(
-                scope, ArchitectureModel(scope.workspace_id, "Workspace architecture")
-            )
-        )
-        async with context.open() as store:
-            await store.publication.mark_repository_ready(scope.workspace_id)
-        return head
-
     def __init__(
         self,
         database_sessions: async_sessionmaker[AsyncSession],
@@ -96,37 +85,30 @@ class ScopedArchitectureFactory:
         self.task_service: TaskService = task_service
         self.source_pins: SourcePinService = source_pins
         self.runtime: PublicationRuntime = runtime
+        self.workspace_publications: WorkspacePublicationService = WorkspacePublicationService(
+            SqlAlchemyStoreContext(
+                database_sessions, partial(SqlAlchemyArchitectureStore, actor=actor)
+            ),
+            task_service,
+            runtime.repository,
+            runtime.lock,
+        )
+
+    async def provision_project(self, project_id: UUID) -> str:
+        return await self.workspace_publications.provision_project(project_id)
 
     async def create_task(self, project_id: UUID, command: CreateTask) -> TaskBinding:
-        scope: ProjectScope = await self.task_service.project_scope(project_id)
-        existing: TaskBinding | None = await self.task_service.find_creation(command, scope)
-        if existing is None:
-            async with self.runtime.lock.acquire(scope.repository_id):
-                base: str = await self.runtime.repository.read_head(
-                    RepositoryScope(scope.workspace_id, scope.repository_id), "refs/heads/main"
-                )
-                existing = await self.task_service.prepare(project_id, command, base_main_sha=base)
-        service: ArchitecturePublicationService = await self.publication_for_task(existing.task_id)
+        binding: TaskBinding = await self.workspace_publications.prepare_task(project_id, command)
+        service: ArchitecturePublicationService = await self.publication_for_task(binding.task_id)
         return await service.initialize(command.operation_id, command)
 
     async def pending_publications(self) -> tuple[ArchitectureOperation, ...]:
-        context: StoreContext[ArchitectureStore] = SqlAlchemyStoreContext(
-            self.database_sessions, partial(SqlAlchemyArchitectureStore, actor=self.actor)
-        )
-        store: ArchitectureStore
-        async with context.open() as store:
-            return await store.publication.pending_operations(self.task_service.workspace_id)
+        return await self.workspace_publications.pending_publications()
 
     async def service_for_recovery(
         self, operation: ArchitectureOperation
     ) -> ArchitecturePublicationService:
-        binding: TaskBinding = await self.task_service.authorize(operation.intent.binding.task_id)
-        if (binding.workspace_id, binding.repository_id, binding.branch_ref) != (
-            operation.intent.binding.workspace_id,
-            operation.intent.binding.repository_id,
-            operation.intent.binding.branch_ref,
-        ):
-            raise ValueError("Stored operation scope does not match task")
+        binding: TaskBinding = await self.task_service.authorize_recovery(operation.intent.binding)
         actor: ActorContext = operation.intent.actor
         context: StoreContext[ArchitectureStore] = SqlAlchemyStoreContext(
             self.database_sessions, partial(SqlAlchemyArchitectureStore, actor=actor)
@@ -208,8 +190,14 @@ class ArchitectureProvider(Provider):
         return ArchitectureRecovery(factory)
 
     @provide(scope=Scope.APP)
-    async def publication_runner(self) -> AsyncGenerator[PublicationRunner]:
-        runner: PublicationRunner = PublicationRunner()
+    def architecture_recovery_worker(
+        self, recovery: ArchitectureRecovery
+    ) -> ArchitectureRecoveryWorker:
+        return ArchitectureRecoveryWorker(recovery)
+
+    @provide(scope=Scope.APP)
+    async def publication_runner(self) -> AsyncGenerator[PublicationCommandRunner]:
+        runner: AsyncioPublicationRunner = AsyncioPublicationRunner()
         try:
             yield runner
         finally:
@@ -227,7 +215,7 @@ class ArchitectureProvider(Provider):
         repository: LocalArchitectureRepository,
         sources: SourcePinService,
         events: PublicationObserver,
-        runner: PublicationRunner,
+        runner: PublicationCommandRunner,
     ) -> PublicationRuntime:
         return PublicationRuntime(repository, repository.lock, sources, events, runner)
 

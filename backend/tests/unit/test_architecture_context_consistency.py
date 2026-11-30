@@ -40,7 +40,9 @@ from solution_architect_ai.application.services.architecture_publication_service
 from solution_architect_ai.application.services.architecture_service import ArchitectureService
 from solution_architect_ai.application.services.draft_base_service import DraftBaseService
 from solution_architect_ai.application.services.source_pin_service import SourcePinService
-from solution_architect_ai.application.workflows.publication_runner import PublicationRunner
+from solution_architect_ai.infrastructure.concurrency.publication_runner import (
+    AsyncioPublicationRunner,
+)
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
 
 BINDING: Final[TaskBinding] = TaskBinding(
@@ -94,7 +96,7 @@ def test_base_rejects_services_from_incompatible_contexts(mismatch: str) -> None
             Mock(spec=RepositoryLock),
             sources,
             Mock(spec=PublicationObserver),
-            PublicationRunner(),
+            AsyncioPublicationRunner(),
         ),
     )
     if mismatch == "draft_task":

@@ -1,6 +1,4 @@
-import asyncio
 import logging
-from typing import Protocol
 from uuid import UUID
 
 from solution_architect_ai.application.errors.chat_errors import ChatError
@@ -9,22 +7,17 @@ from solution_architect_ai.application.models.publication_models import (
     OperationView,
     RecoveryStatus,
 )
+from solution_architect_ai.application.protocols.architecture_recovery_protocols import (
+    RecoveryFactory,
+)
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )
 
 
-class RecoveryFactory(Protocol):
-    async def pending_publications(self) -> tuple[ArchitectureOperation, ...]: ...
-    async def service_for_recovery(
-        self, operation: ArchitectureOperation
-    ) -> ArchitecturePublicationService: ...
-
-
 class ArchitectureRecovery:
     def __init__(self, factory: RecoveryFactory) -> None:
         self.factory: RecoveryFactory = factory
-        self.stopping: asyncio.Event = asyncio.Event()
 
     async def recover_pending(self, repository_id: UUID | None = None) -> tuple[OperationView, ...]:
         results: list[OperationView] = []
@@ -51,13 +44,6 @@ class ArchitectureRecovery:
                     type(error).__name__,
                 )
         return tuple(results)
-
-    async def serve(self) -> None:
-        while not self.stopping.is_set():
-            try:
-                await asyncio.wait_for(self.stopping.wait(), 5)
-            except TimeoutError:
-                await self.recover_pending()
 
 
 def should_recover(operation: ArchitectureOperation, repository_id: UUID | None) -> bool:

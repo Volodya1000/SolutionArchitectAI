@@ -19,10 +19,13 @@ from solution_architect_ai.application.errors.architecture_errors import Archite
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
 from solution_architect_ai.application.models.git_models import CommitMetadata, FrozenCommit
 from solution_architect_ai.application.models.publication_models import (
+    ArchitectureOperation,
     OperationView,
     PublicationResult,
     PublishDraft,
 )
+from solution_architect_ai.application.models.task_models import TaskBinding
+from solution_architect_ai.application.protocols.architecture_protocols import ArchitectureStore
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )
@@ -33,6 +36,47 @@ from solution_architect_ai.persistence.architecture.models import SourceReservat
 from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
+
+
+async def test_recovery_rejects_a_stored_operation_outside_the_live_task_scope(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with publication_resources(tmp_path, monkeypatch) as resources:
+        await save_publication_draft(resources, "Recovery authorization", 0)
+        assert resources.binding.head_sha is not None
+        command: PublishDraft = PublishDraft(
+            operation_id=uuid4(),
+            draft_version=1,
+            expected_head=resources.binding.head_sha,
+            reason="Preserve journal scope",
+        )
+        await resources.publish(command)
+        store: ArchitectureStore
+        async with resources.service.context.open() as store:
+            operation: ArchitectureOperation | None = await store.publication.find_operation(
+                resources.scope.workspace_id, command.operation_id
+            )
+        assert operation is not None
+        original: TaskBinding = operation.intent.binding
+        changed: TaskBinding
+        for changed in (
+            replace(original, workspace_id=uuid4()),
+            replace(original, repository_id=uuid4()),
+            replace(original, branch_ref="refs/heads/main"),
+        ):
+            mismatched: ArchitectureOperation = replace(
+                operation, intent=replace(operation.intent, binding=changed)
+            )
+            with pytest.raises(ValueError, match="Stored operation scope"):
+                await resources.factory.service_for_recovery(mismatched)
+
+        recovered: ArchitecturePublicationService = await resources.factory.service_for_recovery(
+            operation
+        )
+        assert recovered.actor == operation.intent.actor
+        assert recovered.binding.workspace_id == original.workspace_id
+        assert recovered.binding.repository_id == original.repository_id
+        assert recovered.binding.branch_ref == original.branch_ref
 
 
 async def test_missing_retention_after_known_publish_cannot_repeat_cas(
@@ -123,8 +167,7 @@ async def test_cancelled_request_keeps_owned_publication_alive(
                 await request
         finally:
             barrier.release.set()
-        await asyncio.wait_for(asyncio.gather(*resources.service.runner.pending), 10)
-        published: PublicationResult = await resources.publish(command)
+        published: PublicationResult = await asyncio.wait_for(resources.publish(command), 10)
         assert (await resources.service.get_operation(command.operation_id)).stage == "completed"
         assert (
             await resources.repository.read_head(

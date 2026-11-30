@@ -30,7 +30,6 @@ from solution_architect_ai.application.models.chat_dto import APIError
 from solution_architect_ai.application.protocols.discussion_protocols import DiscussionContext
 from solution_architect_ai.application.protocols.publication_events import PublicationObserver
 from solution_architect_ai.application.services.document_service import DocumentService
-from solution_architect_ai.application.workflows.architecture_recovery import ArchitectureRecovery
 from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.config.models import Mode
 from solution_architect_ai.config.settings import Settings, load_settings
@@ -39,6 +38,9 @@ from solution_architect_ai.di.discussions import DiscussionProvider
 from solution_architect_ai.di.documents import DocumentProvider
 from solution_architect_ai.di.extraction import ExtractionProvider
 from solution_architect_ai.di.providers import AppProvider
+from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
+    ArchitectureRecoveryWorker,
+)
 from solution_architect_ai.presentation.api import create_http_app
 from solution_architect_ai.presentation.architecture_routes import architecture_error
 from solution_architect_ai.presentation.document_routes import document_error
@@ -114,9 +116,9 @@ async def workers(
     worker.discussion_context = await container.get(DiscussionContext)
     extraction: ExtractionWorker = await container.get(ExtractionWorker)
     documents: DocumentService = await container.get(DocumentService)
-    architecture: ArchitectureRecovery = await container.get(ArchitectureRecovery)
+    architecture: ArchitectureRecoveryWorker = await container.get(ArchitectureRecoveryWorker)
     await worker.recover()
-    await architecture.recover_pending()
+    await architecture.recover()
     try:
         await documents.recover_uploads()
     except DocumentFailure as error:

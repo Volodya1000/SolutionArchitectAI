@@ -47,6 +47,16 @@ class TaskService:
             )
         return binding
 
+    async def authorize_recovery(self, stored: TaskBinding) -> TaskBinding:
+        binding: TaskBinding = await self.authorize(stored.task_id)
+        if (binding.workspace_id, binding.repository_id, binding.branch_ref) != (
+            stored.workspace_id,
+            stored.repository_id,
+            stored.branch_ref,
+        ):
+            raise ValueError("Stored operation scope does not match task")
+        return binding
+
     async def prepare(
         self, project_id: UUID, command: CreateTask, *, base_main_sha: str | None = None
     ) -> TaskBinding:
