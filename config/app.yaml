@@ -1,3 +1,5 @@
+local_actor:
+  workspace_id: 10000000-0000-4000-8000-000000000004
 llm:
   context_window: 12288
   output_limit: 6912

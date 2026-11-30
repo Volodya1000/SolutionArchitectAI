@@ -2,9 +2,13 @@ from pathlib import Path
 from typing import Final
 from uuid import UUID
 
-from solution_architect_ai.application.agents.extraction_sources import verify_evidence
-from solution_architect_ai.application.context.context_models import ContextFragment, ContextPart
-from solution_architect_ai.application.models.extraction_models import Evidence, SourceRef
+from solution_architect_ai.application.internal.context.context_models import (
+    ContextFragment,
+    ContextPart,
+)
+from solution_architect_ai.application.internal.validation.evidence import verify_evidence
+from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument
 from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser

@@ -11,15 +11,23 @@ import pytest
 from docx import Document
 from docx.document import Document as DocxDocument
 
-from solution_architect_ai.application.models.document_dto import DocumentVersionView, StoredParse
-from solution_architect_ai.application.protocols.document_protocols import DocumentStore, StagedFile
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.services.document_identity import (
+from solution_architect_ai.application.internal.documents.document_identity import (
     PARSED_DOCUMENT,
     parse_digest,
 )
+from solution_architect_ai.application.internal.validation.markdown_structure import (
+    structural_fragment_ids,
+)
+from solution_architect_ai.application.models.inbound.document_dto import (
+    DocumentVersionView,
+    StoredParse,
+)
+from solution_architect_ai.application.models.outbound.document_models import StagedFile
+from solution_architect_ai.application.protocols.outbound.document_protocols import DocumentStore
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.document_service import DocumentService
-from solution_architect_ai.application.validation.markdown_structure import structural_fragment_ids
 from solution_architect_ai.domain.documents import DocumentStructure, MarkdownTable, ParsedDocument
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
 from solution_architect_ai.infrastructure.parsers.document_validator import DOCX_MIME

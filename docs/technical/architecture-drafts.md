@@ -1,11 +1,15 @@
-# Архитектурный черновик через API — PR 4A
+# Архитектурный черновик и Git-публикация через API — 4A/4B
 
 [Контракт Domain](domain-model.md) · [Roadmap](pull-request-roadmap.md)
 
-Черновик принадлежит задаче текущего локального автора. Используются существующие
-`local_actor`, `can_write`, PostgreSQL и Dishka. Чужая задача возвращает 404,
-запись автором без права изменения — 403. Это локальная модель доступа проекта,
-а не новая production IAM.
+Черновик принадлежит задаче серверного Workspace. PostgreSQL разрешает цепочку
+Task → Project → Workspace; `local_actor.workspace_id` задаёт доступную область,
+`can_write` — право записи. Две задачи одного Workspace независимы; неизвестная
+задача и другой Workspace возвращают 404, запись без права изменения — 403.
+Dishka создаёт новый task-bound ActorContext, не меняя APP singleton.
+Перед миграцией существующей БД администратор явно задаёт Workspace в конфигурации;
+ID из JSON не используется для backfill или выбора репозитория.
+Это локальная модель доступа, а не production IAM.
 
 Python Domain содержит общие системы, компоненты, платформы, данные, интерфейсы,
 отношения, источники, решения и виды. Проекции разрешают имена по общему `object_id`.
@@ -30,22 +34,53 @@ Python Domain содержит общие системы, компоненты, 
 Ответ содержит `entity_id`, `field`, `code`, `message` для структурных ошибок.
 `validation.scope=structure`, `architecture_rules=not_checked` не означают согласование.
 Происхождение, `quality`, `approval` и предметные `Decision` хранятся отдельно.
-Изменение объекта/связи сохраняет ID и происхождение, снимает его прежние качество
-и согласование. Предметная правка свойств объекта также снимает результаты у прямо
-зависящих сущностей, сохраняя результаты независимых. Автор сохранения берётся
-из серверного контекста.
+Изменение объекта/связи сохраняет ID и происхождение, снимает актуальность зависимых
+результатов до транзитивного замыкания, включая циклы. Импорт не может обойти это
+присланными `confirmed/approved`: effective model находится в `canonical_json`,
+исходный ввод сохраняется отдельно в `raw_json`. Результаты и основания проверок
+остаются с `stale`; статус accepted у Decision сохраняется независимо от approval.
+Локальные координаты затрагивают только renderer/layout-проверки. Независимые
+результаты сохраняются. Автор сохранения берётся из серверного контекста.
 
-Runtime-формат имеет `schema_version=1.0`. Это отдельный формат приложения,
-а не версия 1.1 документарного эталона. Адаптер явно отображает корневую модель
+Runtime-формат имеет `format_id=saa-runtime`, `schema_version=1.1`. Он содержит
+требования и их evidence/coverage, правила, проверки и immutable AnalysisSnapshot.
+Это отдельный формат приложения, а не документарный `record_type` эталона.
+Runtime 1.0 читается через чистую миграцию: исходные байты и историческая диагностика
+не переписываются, отсутствующие evidence и успешные проверки не выдумываются.
+Legacy requested становится pending, approved без проверяемых inputs — stale.
+Адаптер явно отображает корневую модель
 и типизированные значения Domain; схема эталона не генерирует предметные классы.
 Неизвестная версия, duplicate keys и пропущенные поля диагностируются при восстановлении.
 Сериализация использует UTF-8, два пробела, сортировку ключей и завершающий newline;
 каталоги/наборы ссылок сортируются по ID, порядок дерева и точек линий сохраняется.
-Плавающих timestamps в JSON модели нет. Метаданные редакции хранятся отдельно.
+Времена снимков берутся из сохранённых записей; сериализация не подставляет текущее время.
+Метаданные редакции хранятся отдельно.
 
-Публикация в Git и восстановление операций появятся в 4B, редактор — на этапе 5.
-Ни один маршрут 4A не публикует, не согласовывает и не объединяет модель.
-AC-06 и AC-11 остаются partial.
+## Scope и принятый анализ
+
+- `POST /api/projects/{project_id}/tasks` принимает только operation_id/title и
+  сохраняет task и initializing journal одной транзакцией, затем создаёт ветку
+  атомарно с проверкой main. Ответ 201 содержит исходную серверную привязку.
+- `GET /api/tasks/{task_id}` возвращает серверную привязку задачи. Repository/ref/actor
+  нельзя выбрать через клиентскую обёртку. `workspace_mismatch` сохраняется как
+  ошибочный черновик и не продвигает last_valid.
+- `POST /api/tasks/{task_id}/architecture-draft/import-analysis` принимает
+  operation_id, expected_version, run_id, expected_cycle и expected_resume_version.
+  Частичный или сменившийся анализ получает конфликт. Registry сохраняет исходные
+  UUID требований; изменение текста/evidence даёт новую revision, no-op сохраняет её.
+- `GET /api/tasks/{task_id}/architecture/analyses/{run_id}/artifacts/{artifact}?cycle=0`
+  читает initial A-01/A-06/A-07 из одной immutable draft revision. Поздние изменения
+  SQL или текущего черновика не меняют этот ответ. Источник проверяется по настоящим
+  оригинальным bytes, parse, fragment, locator и quote; symbolic IDs недостаточны.
+
+`base_head` старых черновиков остаётся NULL после миграции и сохранения при уже
+заданном task HEAD. Принять начальную базу сможет только явная проверяемая человеком
+команда base-review/accept-base; молчаливого присвоения нет. Состояние reconciliation_required
+блокирует запись только в затронутую задачу, сохраняя независимые задачи, документы и чаты.
+
+Git-публикация, Operation Journal и recovery описаны в
+[контракте публикации](architecture-publication.md). Редактор остаётся на этапе 5;
+публикация не выполняет approval или merge. AC-06, AC-11 и AC-17 остаются partial.
 
 ## Воспроизводимая приёмка
 
@@ -56,12 +91,13 @@ Swagger доступен на `/docs`, операции находятся в г
 
 ```bash
 API=http://localhost:8000/api/tasks/10000000-0000-4000-8000-000000000002/architecture-draft
+WORKSPACE=10000000-0000-4000-8000-000000000004 # Должен совпадать с серверной конфигурацией.
 mkdir -p .build/pr4a-demo
 curl -sS "$API" > .build/pr4a-demo/current.json
 VERSION=$(jq -r '.version // 0' .build/pr4a-demo/current.json)
-jq -n --argjson v "$VERSION" \
+jq -n --argjson v "$VERSION" --arg workspace "$WORKSPACE" \
   --rawfile model backend/tests/fixtures/pr4a/reporting-draft.json \
-  '{expected_version:$v,model_json:$model}' > .build/pr4a-demo/import.json
+  '{expected_version:$v,model_json:($model|fromjson|.workspace_id=$workspace|tojson)}' > .build/pr4a-demo/import.json
 curl -sS -X PUT "$API" -H 'Content-Type: application/json' \
   --data-binary @.build/pr4a-demo/import.json > .build/pr4a-demo/draft.json
 jq '{version,last_valid_version,validation}' .build/pr4a-demo/draft.json
@@ -145,3 +181,38 @@ curl -sS -X POST "$API/commands" -H 'Content-Type: application/json' \
 Для ручной проверки повторить `PUT` с `model_json`, равным `canonical_json` корректной
 редакции: `canonical_json` в ответе должен совпасть побайтово. Метаданные редакции
 `version` и `created_at` при этом изменятся.
+
+## Требования, факты и идентичность evidence
+
+Категория RequirementView не преобразует требование в объект. ImportAnalysis
+сохраняет все принятые требования с исходными UUID, текстами, категориями и evidence;
+изменение категории при новом принятом цикле создаёт новую Requirement revision.
+Факты создаются явно через `put_object` с отдельным UUID, provenance.kind=source_fact,
+requirement_refs (UUID/revision) и соответствующими source_ids. Повторный импорт
+не создаёт и не переименовывает такие объекты автоматически.
+
+Document UUID/version UUID/SHA задают неизменяемую версию оригинала. SourcePin ID
+дополнительно связан с точными fragment UUID, locator и quote. Для новых pins это
+UUIDv5 от версионированного canonical evidence envelope; status/reason и display
+path/section/alias в него не входят. Locator section/path относятся к locator,
+а не к display-полям pin. Parser version и parse digest проверяются отдельно;
+inline evidence с тем же ID обязано совпасть с каталогом по всему этому набору.
+Legacy document-only Source не доказывает fragment evidence и требует явной привязки.
+Проверка источника не меняет исходный evidence_status и не подтверждает архитектуру.
+
+Миграция 0013 добавляет PostgreSQL trigger BEFORE UPDATE OR DELETE к
+architecture_draft_revisions. Новые сохранения, recovery и accept-base должны
+добавлять редакции; raw_bytes/canonical_json/validation_json/base_head старых
+редакций остаются неизменными, включая данные, перенесённые с 0010.
+
+SourcePin с полными fragment/locator/quote получает content identity; Domain
+проверяет её и в каталоге, и в inline evidence. Исторические documentary aliases
+без полного фрагмента сохраняются как непроверенные metadata, не как доказательство.
+Они не могут получить current passed результата immutable_source_pin v2 и не проходят
+публикационную проверку до явной привязки к реальному фрагменту.
+
+Source checks v2 используют общий SHA-256 input digest по точному evidence,
+parser/parse digest и immutable metadata документа. Display path/section/alias
+и исходные contextual status/reason в него не входят. CheckResult связывает этот
+вход с одним source_id, SubjectRef и evaluated_scope; подмена цитаты, фрагмента,
+локатора или digest не оставляет current passed проверку структурно корректной.

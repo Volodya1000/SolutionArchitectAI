@@ -3,12 +3,14 @@ from functools import partial
 from dishka import Provider, Scope, provide
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from solution_architect_ai.application.protocols.document_protocols import (
+from solution_architect_ai.application.protocols.outbound.document_protocols import (
     DocumentParser,
     DocumentStore,
     FileStorage,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.infrastructure.parsers.document_parser import (

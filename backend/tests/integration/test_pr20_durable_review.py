@@ -13,61 +13,66 @@ from backend.test_helpers.clarification_history import seed_analysis
 from backend.test_helpers.clarification_models import ClarificationModel, referenced_requirement
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from backend.test_helpers.sql_store_setup import SqlStoreSetup, clarification_store_setup
-from solution_architect_ai.application.agents.requirements_extraction_agent import (
-    RequirementsExtractionAgent,
-)
-from solution_architect_ai.application.context.clarification_context_builder import (
-    ClarificationContextBuilder,
-)
-from solution_architect_ai.application.context.clarification_context_planner import (
-    ClarificationContextPlanner,
-)
-from solution_architect_ai.application.context.context_models import ContextFragment
 from solution_architect_ai.application.errors.chat_errors import Missing, StorageUnavailable
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.agents.requirements_extraction_agent import (
+    RequirementsExtractionAgent,
+)
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.internal.context.clarification_context_builder import (
+    ClarificationContextBuilder,
+)
+from solution_architect_ai.application.internal.context.clarification_context_planner import (
+    ClarificationContextPlanner,
+)
+from solution_architect_ai.application.internal.context.context_models import ContextFragment
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.models.clarification_models import (
-    ActorContext,
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.models.extraction_agent_models import (
+    AgentRequest,
+    AgentResult,
+)
+from solution_architect_ai.application.internal.models.extraction_output import (
+    ExtractedRequirement,
+    RequirementsExtraction,
+)
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.workflows.clarification_review import (
+    ClarificationReview,
+)
+from solution_architect_ai.application.internal.workflows.clarification_review_cache import (
+    ClarificationReviewCache,
+)
+from solution_architect_ai.application.internal.workflows.clarification_review_progress import (
+    ClarificationReviewProgress,
+)
+from solution_architect_ai.application.internal.workflows.clarification_workflow import (
+    ClarificationWorkflow,
+)
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationMetadata,
     ClarificationQuestion,
     ClarificationView,
 )
-from solution_architect_ai.application.models.clarification_step_models import (
-    ClarificationStepResult,
-    QuestionWindowResult,
-)
-from solution_architect_ai.application.models.extraction_agent_models import (
-    AgentRequest,
-    AgentResult,
-)
-from solution_architect_ai.application.models.extraction_models import (
-    Evidence,
-    ExtractedRequirement,
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionView,
-    RequirementsExtraction,
     RequirementView,
 )
-from solution_architect_ai.application.models.structured_models import (
-    ExecutionBudget,
+from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
 )
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
-    StructuredOutputGenerator,
+from solution_architect_ai.application.models.outbound.clarification_step_models import (
+    ClarificationStepResult,
+    QuestionWindowResult,
 )
-from solution_architect_ai.application.workflows.clarification_review import ClarificationReview
-from solution_architect_ai.application.workflows.clarification_review_cache import (
-    ClarificationReviewCache,
-)
-from solution_architect_ai.application.workflows.clarification_review_progress import (
-    ClarificationReviewProgress,
-)
-from solution_architect_ai.application.workflows.clarification_workflow import ClarificationWorkflow
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.domain.documents import (
     DocumentFragment,
     LocatorKind,
@@ -76,7 +81,11 @@ from solution_architect_ai.domain.documents import (
 )
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationStepRow,
 )
@@ -144,6 +153,9 @@ async def review_replay_fixture(
         model,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
 
     async def build_context(_run_id: UUID, _view: ClarificationView) -> ClarificationContext:
@@ -295,6 +307,9 @@ async def test_graph_restarts_clarify_node_without_repeating_completed_window(
         model,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     original_metadata: Callable[
         [SqlAlchemyClarificationStore, UUID, ClarificationMetadata], Awaitable[None]
@@ -327,13 +342,7 @@ async def test_graph_restarts_clarify_node_without_repeating_completed_window(
     completed_requests: list[str] = [item.messages[-1].content for item in model.requests]
     assert completed_requests
     monkeypatch.setattr(SqlAlchemyClarificationStore, "set_review_metadata", original_metadata)
-    restarted: ExtractionWorker = ExtractionWorker(
-        worker.extraction_store_context,
-        worker.extraction_graph,
-        worker.capacity,
-        worker.deadline,
-        worker.clarification_store_context,
-    )
+    restarted: ExtractionWorker = ExtractionWorker(worker.workflow, worker.capacity)
     await restarted.execute(run_id)
     assert (await resources.view(run_id)).status == RunStatus.COMPLETED
     assert all(

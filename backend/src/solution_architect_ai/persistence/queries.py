@@ -11,14 +11,14 @@ from solution_architect_ai.application.errors.chat_errors import (
     StorageUnavailable,
     StoredDataCorrupt,
 )
-from solution_architect_ai.application.models.chat_dto import (
+from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatSnapshot,
     ChatView,
     MessageView,
-    PendingRun,
     Preferences,
     RunView,
 )
+from solution_architect_ai.application.models.outbound.chat_models import PendingRun
 from solution_architect_ai.domain.runs import ACTIVE_STATUSES
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, PreferenceRow, RunRow
 from solution_architect_ai.persistence.schema import migration_heads

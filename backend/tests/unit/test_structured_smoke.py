@@ -4,14 +4,14 @@ import httpx
 import pytest
 from langchain_openai import ChatOpenAI
 
-from solution_architect_ai.application.models.chat_dto import MessageView
-from solution_architect_ai.application.models.structured_models import (
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
-    StructuredMessage,
     StructuredMode,
 )
+from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.messages import MessageRole
-from solution_architect_ai.infrastructure.structured import LangChainStructuredModel
+from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
 from tools.structured_smoke import (
     CaseDefinition,
     SmokeAnswer,

@@ -2,16 +2,16 @@ from datetime import UTC, datetime
 from typing import Final
 from uuid import UUID, uuid4
 
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.internal.prompts.extraction_prompt import (
+    CONTRACT_VERSION,
+    PROMPT_VERSION,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     CoverageView,
     ExtractionProgress,
     ExtractionStart,
     ExtractionView,
     StoredModelProfile,
-)
-from solution_architect_ai.application.prompts.extraction_prompt import (
-    CONTRACT_VERSION,
-    PROMPT_VERSION,
 )
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.domain.runs import RunStatus

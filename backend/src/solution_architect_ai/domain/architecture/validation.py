@@ -14,6 +14,7 @@ from solution_architect_ai.domain.architecture.model import (
     RelationshipKind,
     RelationshipSemantics,
     Source,
+    SourcePin,
     View,
     ViewEdge,
     ViewFolder,
@@ -21,6 +22,7 @@ from solution_architect_ai.domain.architecture.model import (
     ViewNode,
     ViewReference,
 )
+from solution_architect_ai.domain.architecture.validation_v11 import validate_v11
 
 
 class Identified(Protocol):
@@ -106,17 +108,18 @@ class StructureValidator:
                 )
 
     def sources(self) -> None:
-        source: Source
+        source: Source | SourcePin
         for source in self.model.sources:
             field: str
             value: str
             for field, value in (
-                ("document_id", source.document_id),
-                ("version_id", source.version_id),
-                ("path", source.path),
-                ("section", source.section),
+                ("document_id", str(source.document_id)),
+                ("version_id", str(source.version_id)),
             ):
                 self.required(source.id, field, value)
+            if isinstance(source, Source):
+                self.required(source.id, "path", source.path)
+                self.required(source.id, "section", source.section)
             if len(source.sha256) != 64 or any(c not in "0123456789abcdef" for c in source.sha256):
                 self.issue(source.id, "sha256", "invalid_digest", "Expected a SHA-256 hex digest")
 
@@ -290,4 +293,4 @@ def validate_model(model: ArchitectureModel) -> ValidationResult:
     validator.relationships()
     validator.tree()
     validator.views()
-    return ValidationResult(tuple(validator.issues))
+    return ValidationResult((*validator.issues, *validate_v11(model)))

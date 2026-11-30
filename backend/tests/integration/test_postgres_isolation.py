@@ -5,7 +5,11 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.test_helpers.extraction_resources import ExtractionResources
-from solution_architect_ai.application.models.chat_dto import ChatView, Preferences, StartRun
+from solution_architect_ai.application.models.inbound.chat_dto import (
+    ChatView,
+    Preferences,
+    StartRun,
+)
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]

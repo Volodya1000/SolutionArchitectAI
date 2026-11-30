@@ -3,33 +3,40 @@ from uuid import uuid4
 import pytest
 from pydantic import BaseModel
 
-from solution_architect_ai.application.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.context.clarification_context_planner import (
+from solution_architect_ai.application.internal.context.clarification_context_planner import (
     ClarificationContextPlanner,
 )
-from solution_architect_ai.application.models.clarification_agent_models import ClarificationSet
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    ClarificationSet,
+)
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.models.structured_models import (
-    ModelProfile,
-    StructuredMode,
-    StructuredRequest,
-    StructuredResponse,
-)
-from solution_architect_ai.application.prompts.structured_prompt import (
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.structured_prompt import (
     render_messages,
     token_messages,
 )
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredRequest,
+    StructuredResponse,
+)
 from solution_architect_ai.domain.documents import ParsedDocument
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 
 class NoGenerationModel:
@@ -64,7 +71,12 @@ async def test_window_planner_reserves_the_full_configured_response_budget() -> 
     context: ClarificationContext = context_with_full_output_reserve()
     counter: LangChainTokenCounter = LangChainTokenCounter(2, chat_prompt=False)
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        NoGenerationModel(), GenerationPolicy(1, 60, 2, 10, 0, 5120), counter
+        NoGenerationModel(),
+        GenerationPolicy(1, 60, 2, 10, 0, 5120),
+        counter,
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     windows: list[ClarificationContext] = await ClarificationContextPlanner(generator, 2).plan(
         context

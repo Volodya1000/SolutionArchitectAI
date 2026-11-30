@@ -9,20 +9,28 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
-from solution_architect_ai.application.models.clarification_models import ClarificationQuestion
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    ClarificationQuestion,
+)
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionMatches,
     ExtractionStart,
     ExtractionView,
 )
-from solution_architect_ai.application.protocols.chat_protocols import ChatStore
-from solution_architect_ai.application.protocols.clarification_protocols import ClarificationStore
-from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.chat_protocols import ChatStore
+from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
+    ClarificationStore,
+)
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.clarification_service import ClarificationService
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,
     QuestionRevisionRow,
@@ -78,8 +86,17 @@ async def test_foreign_task_history_is_rejected_before_queue_insertion(
             select(TaskRow.project_id).where(TaskRow.id == DEFAULT_TASK_ID)
         )
         assert project_id is not None
+        repository_id: UUID | None = await connection.scalar(
+            select(TaskRow.repository_id).where(TaskRow.id == DEFAULT_TASK_ID)
+        )
+        assert repository_id is not None
         await connection.execute(
-            insert(TaskRow).values(id=foreign_task, project_id=project_id, title="Другая задача")
+            insert(TaskRow).values(
+                id=foreign_task,
+                project_id=project_id,
+                repository_id=repository_id,
+                title="Другая задача",
+            )
         )
         # A history UUID alone is insufficient: its owning extraction belongs elsewhere.
         await connection.execute(

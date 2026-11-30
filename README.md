@@ -16,17 +16,17 @@
 
 [Редактирование LaTeX и сборка PDF](docs/PDF.md). PDF хранятся в репозитории вместе с исходными Markdown и LaTeX.
 
-| Документ | Для чего читать |
-| --- | --- |
-| [BRD MVP](docs/BRD.md) | Функции, ограничения, результаты и критерии приёмки |
-| [Приложение А.1](docs/brd-input-guidelines.md) | Рекомендации к входящим BRD |
-| [Приложение А.2](docs/templates/brd-template.md) | Самостоятельный эталонный Markdown-шаблон BRD |
-| [Принципы архитектуры](docs/architecture.md) | Предложения по модели архитектуры, диаграммам и интеграциям |
-| [Техническое проектирование](docs/technical/README.md) | Планируемый стек, контракты агентов, конфигурация, развёртывание, качество и план реализации |
-| [Ключевые технические решения](docs/technical/technical-decisions-summary.md) | Краткий технический обзор для архитектора и ведущих разработчиков |
-| [Входной пример](docs/examples/reporting-system.md) | Полный синтетический BRD и корпоративный контекст |
-| [Ожидаемый результат](docs/examples/reporting-system/expected-result.md) | Таблицы и диаграммы с русскими названиями, решения и проверки |
-| [Согласование](docs/review.md) | Открытые решения и порядок приёмки |
+| Документ                                                                      | Для чего читать                                                                              |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [BRD MVP](docs/BRD.md)                                                        | Функции, ограничения, результаты и критерии приёмки                                          |
+| [Приложение А.1](docs/brd-input-guidelines.md)                                | Рекомендации к входящим BRD                                                                  |
+| [Приложение А.2](docs/templates/brd-template.md)                              | Самостоятельный эталонный Markdown-шаблон BRD                                                |
+| [Принципы архитектуры](docs/architecture.md)                                  | Предложения по модели архитектуры, диаграммам и интеграциям                                  |
+| [Техническое проектирование](docs/technical/README.md)                        | Планируемый стек, контракты агентов, конфигурация, развёртывание, качество и план реализации |
+| [Ключевые технические решения](docs/technical/technical-decisions-summary.md) | Краткий технический обзор для архитектора и ведущих разработчиков                            |
+| [Входной пример](docs/examples/reporting-system.md)                           | Полный синтетический BRD и корпоративный контекст                                            |
+| [Ожидаемый результат](docs/examples/reporting-system/expected-result.md)      | Таблицы и диаграммы с русскими названиями, решения и проверки                                |
+| [Согласование](docs/review.md)                                                | Открытые решения и порядок приёмки                                                           |
 
 Для внешнего ревью предназначены пять PDF; изучать репозиторий не требуется. Markdown, JSON и LaTeX остаются редактируемыми исходниками. После согласования эталон используется для проверки MVP.
 
@@ -74,11 +74,11 @@ LM Studio должен обслуживать API на порту 1234. Этот
 3. В «A-01 · Требования» доступны прогресс, отмена, ошибки, история запусков и фильтр категорий. Новое извлечение сохраняется отдельно от предыдущего.
 4. Ссылка из требования открывает сохранённый фрагмент именно указанной версии. Для новой редакции используйте её загрузку в истории документа: совпадение имени не объединяет документы.
 
-| Формат | Поддержка и ограничения |
-| --- | --- |
-| TXT, Markdown | UTF-8, включая BOM; сохраняются строки, разделы и фрагменты |
-| PDF с текстовым слоем | Постраничный текст; таблицы и порядок чтения требуют ручной проверки по оригиналу. Страницы без текста отмечаются; полностью сканированный PDF отклоняется |
-| DOCX | Текст и таблицы основного содержимого, включая вложенные таблицы; неподдерживаемые элементы, например tracked changes, текстовые блоки, изображения, поля, сноски и непустые колонтитулы, вызывают явный отказ |
+| Формат                | Поддержка и ограничения                                                                                                                                                                                        |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TXT, Markdown         | UTF-8, включая BOM; сохраняются строки, разделы и фрагменты                                                                                                                                                    |
+| PDF с текстовым слоем | Постраничный текст; таблицы и порядок чтения требуют ручной проверки по оригиналу. Страницы без текста отмечаются; полностью сканированный PDF отклоняется                                                     |
+| DOCX                  | Текст и таблицы основного содержимого, включая вложенные таблицы; неподдерживаемые элементы, например tracked changes, текстовые блоки, изображения, поля, сноски и непустые колонтитулы, вызывают явный отказ |
 
 Оригинал, SHA-256 и результат разбора сохраняются. Ошибка разбора не удаляет загруженный оригинал; отсутствие или повреждение старой версии показывается как ошибка воспроизводимости. Неподтверждённые цитаты не получают статус проверенного источника. Все требования остаются кандидатами для проверки человеком: технически корректная ссылка не подтверждает смысл утверждения.
 
@@ -90,29 +90,95 @@ LM Studio должен обслуживать API на порту 1234. Этот
 
 Frontend использует Node 26.13.1 и pnpm 12.21.0, backend — Python 3.13.9 и uv 0.13.9. Установка: `pnpm.cmd --dir frontend install --frozen-lockfile`, `uv sync --locked --project backend`. Список обязательных gates и точные команды находятся в [workflow](.github/workflows/quality.yml); существующая PDF-сборка сохранена.
 
-Локальные hooks устанавливаются воспроизводимо из корня:
+Git commit и push выполняют только обычные Git-операции. Обязательных hooks нет;
+контроль перед merge выполняет GitHub Actions. `setup` добровольно устанавливает
+зависимости и repository tools, без hooks и браузеров.
 
-```powershell
-uv sync --locked --project backend
-uv run --locked --project backend python -m tools.quality setup
+```sh
+uv run --locked --project backend python -m tools.quality backend-static
+uv run --locked --project backend python -m tools.quality backend-unit
+uv run --locked --project backend pytest -c backend/pyproject.toml backend/tests/unit/test_architecture_model_v11.py
+pnpm --dir frontend exec vitest run src/features/chat/chat.test.tsx
 ```
 
-Setup также подготавливает Chromium, если не выбран установленный Edge; в Linux для системных зависимостей могут потребоваться права sudo. Перед push переключитесь на отправляемую ветку и сохраните изменения в commit. После установки commit запускает `fast` (статический анализ, форматирование, архитектура и unit-тесты), push — `full` с аудитами, integration, E2E и отказами runtime. CI вызывает тот же `full`. Можно запускать эти режимы вручную через `uv run --locked --project backend python -m tools.quality fast` / `… full`. Полная проверка использует временный fake-стенд с собственными портами и данными; работающий чат с LM Studio/vLLM сохраняется. Подробнее — [quality-and-testing](docs/technical/quality-and-testing.md#локальные-hooks-и-ci).
-
-Backend integration-тесты требуют отдельную БД и fake endpoint:
+SDK/HTTP adapter tests без БД находятся в `backend/tests/adapters`, настоящие
+Git-тесты без PostgreSQL — в `backend/tests/infrastructure`. Для них достаточно
+адресного pytest без запуска Compose:
 
 ```powershell
-docker compose exec -T postgres createdb -U solution_architect solution_architect_test
-$env:SAA_MODE = 'test'
-$env:SAA_DATABASE__HOST = '127.0.0.1'
-$env:SAA_DATABASE__PORT = '5433'
-$env:SAA_DATABASE__DATABASE = 'solution_architect_test'
-$env:SAA_LLM__BASE_URL = 'http://127.0.0.1:8001/v1'
-uv run --project backend python -m solution_architect_ai.di.migrate
-uv run --project backend pytest backend/tests --disable-socket --allow-hosts=127.0.0.1,localhost --allow-unix-socket
+uv run --locked --project backend pytest -c backend/pyproject.toml backend/tests/adapters backend/tests/infrastructure --disable-socket --allow-unix-socket
 ```
 
-`createdb` нужен только при первом создании тестовой БД. Playwright: `$env:PLAYWRIGHT_CHANNEL='chrome'; pnpm.cmd --dir frontend test:e2e` при работающем Compose с fake-профилем. При изменении опубликованных портов задайте `SAA_APP_URL` для Playwright и соответствующие `SAA_DATABASE__PORT` / `SAA_LLM__BASE_URL` для backend-тестов. `uv run --locked --project backend python -m tools.runtime_smoke` создаёт собственный временный fake-стенд, перезапускает в нём backend/PostgreSQL и проверяет отказ БД. Рабочий Compose-проект этот smoke не использует.
+Адресные тесты не измеряют покрытие всего проекта. Независимые команды:
+`backend-integration`, `frontend-static`, `frontend-unit`, `frontend-build`,
+`repository-static`, `quality-probes`, `contracts`, `security`, `e2e`, `runtime-smoke`.
+`backend-integration --reuse` добровольно сохраняет выделенный PostgreSQL/fake-стенд
+этого checkout; `integration-stop` удаляет только его контейнеры и volumes.
+`full` остаётся добровольной комплексной проверкой с прежними порогами покрытия;
+`fast` — совместимый добровольный набор быстрых проверок.
+
+После обновления существующего checkout проверьте старые hooks:
+`uv run --locked --project backend python -m tools.remove_legacy_hooks`.
+Для применения добавьте `--apply`. Команда учитывает общую Git-директорию worktrees,
+удаляет только неизменённые проектные hooks и восстанавливает `.legacy` backup.
+Пользовательский `core.hooksPath` требует ручного просмотра и не изменяется.
+Миграция из любого доступного worktree проверяет общие hooks всех перечисленных
+Git worktrees. Для другого checkout выполните обе команды из его корня:
+
+```powershell
+uv run --locked --project backend python -m tools.remove_legacy_hooks
+uv run --locked --project backend python -m tools.remove_legacy_hooks --apply
+```
+
+В GitHub Settings → Branches / Rulesets для защищённой целевой ветки включите
+Require status checks to pass before merging и выберите `verify` workflow
+`Application quality` (GitHub Actions). Примените правило к `main` и другим веткам,
+в которые разрешён merge цепочки PR. Успешный job сам по себе не включает защиту;
+если API отвечает Forbidden, настройку проверяет владелец репозитория вручную.
+Подробнее — [quality-and-testing](docs/technical/quality-and-testing.md#локальные-проверки-и-ci).
+
+Адресные integration-тесты запускайте через выделенный runtime: он поднимает только
+PostgreSQL и fake LLM на случайных loopback-портах, заново готовит тестовую БД и
+сохраняет запрет внешних сетевых запросов. Обычный рабочий Compose не используется.
+После `--` укажите один или несколько файлов/node ID; `-k` и `-m` выбирают группу.
+Другие pytest-параметры здесь не принимаются, чтобы сохранить настройки изоляции.
+Без выборки CI и локальная команда запускают весь integration suite.
+
+```sh
+uv run --locked --project backend python -m tools.quality backend-integration --reuse --workers 0 -- backend/tests/integration/test_architecture_scope.py
+uv run --locked --project backend python -m tools.quality backend-integration --reuse --workers 0 -- backend/tests/integration/test_architecture_scope.py::test_two_tasks_same_workspace_have_independent_drafts_and_no_actor_leak
+uv run --locked --project backend python -m tools.quality backend-integration --reuse -- backend/tests/integration/test_architecture_scope.py backend/tests/integration/test_architecture_requirement_identity.py
+uv run --locked --project backend python -m tools.quality backend-integration --reuse -- -k 'architecture and not recovery'
+```
+
+В Windows PowerShell используйте те же команды в одну строку или перенос с backtick:
+
+```powershell
+uv run --locked --project backend python -m tools.quality `
+  backend-integration --reuse --workers 0 -- `
+  backend/tests/integration/test_architecture_scope.py
+uv run --locked --project backend python -m tools.quality `
+  backend-integration --reuse --workers 0 -- `
+  'backend/tests/integration/test_architecture_scope.py::test_two_tasks_same_workspace_have_independent_drafts_and_no_actor_leak'
+uv run --locked --project backend python -m tools.quality `
+  backend-integration --reuse -- `
+  backend/tests/integration/test_architecture_scope.py `
+  backend/tests/integration/test_architecture_requirement_identity.py -k 'not recovery'
+uv run --locked --project backend python -m tools.quality integration-stop
+```
+
+Покрытие по умолчанию выключено. `backend-unit --coverage` и
+`backend-integration --coverage` каждый начинают самостоятельный свежий сбор в
+`.build/backend.coverage`: данные прежних запусков не объединяются. Адресный сбор
+отражает только выбранные сценарии. Команда `coverage` показывает последний сбор;
+только `full` намеренно объединяет unit/integration в одном запуске. В CI отдельные
+свежие артефакты объединяет `coverage-combine`; порог backend остаётся 90%.
+
+Playwright: `$env:PLAYWRIGHT_CHANNEL='chrome'; pnpm.cmd --dir frontend test:e2e`
+при работающем Compose с fake-профилем. При изменении опубликованных портов задайте
+`SAA_APP_URL`. `uv run --locked --project backend python -m tools.runtime_smoke`
+создаёт собственный временный fake-стенд, перезапускает backend/PostgreSQL и
+проверяет отказ БД. Рабочий Compose-проект этот smoke не использует.
 
 Обычный чат имеет неизменяемые терминальные статусы run, `incomplete` отдельно от статуса, UUID команды для идемпотентного запуска и монотонный sequence. SSE передаёт полные сохранённые снимки; reconnect не запускает LLM повторно. После прерывания процесса чат становится failed/incomplete и автоматически не повторяется. Извлечение требований возобновляется по PostgreSQL checkpoints с уже сохранёнными частями и общим бюджетом запросов; смена профиля модели или повреждение источника приводят к явному отказу. Закрытие вкладки не отменяет генерацию; кнопка остановки отправляет отдельную серверную команду. Backend подтверждает остановку локального потока, без гарантии прекращения вычислений внешнего сервера.
 

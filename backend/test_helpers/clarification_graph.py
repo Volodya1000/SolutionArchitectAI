@@ -4,21 +4,21 @@ from uuid import UUID, uuid4
 import pytest
 
 from backend.test_helpers.extraction_resources import ExtractionResources
-from solution_architect_ai.application.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     AssumptionDetails,
     ClarificationQuestion,
     SourceVersion,
 )
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
 )
-from solution_architect_ai.application.models.structured_models import ExecutionBudget
 
 DOCUMENT: Final[str] = "\n\n".join(
     ("# Условия", "Первое условие нуждается в уточнении.", "Второе условие нуждается в уточнении.")

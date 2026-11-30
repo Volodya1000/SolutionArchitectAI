@@ -5,29 +5,33 @@ from uuid import uuid4
 import pytest
 
 from backend.test_helpers.clarification_models import ClarificationModel, referenced_requirement
-from solution_architect_ai.application.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
+from solution_architect_ai.application.internal.context.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.context.clarification_question_merge import (
+from solution_architect_ai.application.internal.context.clarification_question_merge import (
     merge_question_windows,
 )
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.models.clarification_models import ClarificationQuestion
-from solution_architect_ai.application.models.structured_models import (
-    ExecutionBudget,
-    ModelProfile,
-    StructuredMode,
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.workflows.clarification_review import (
+    ClarificationReview,
 )
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
+from solution_architect_ai.application.internal.workflows.clarification_review_progress import (
+    ClarificationReviewProgress,
+)
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
-from solution_architect_ai.application.workflows.clarification_review import ClarificationReview
-from solution_architect_ai.application.workflows.clarification_review_progress import (
-    ClarificationReviewProgress,
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    ClarificationQuestion,
+)
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
 )
 from solution_architect_ai.domain.documents import (
     DocumentFragment,
@@ -35,7 +39,10 @@ from solution_architect_ai.domain.documents import (
     ParsedDocument,
     SourceLocator,
 )
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 
@@ -62,6 +69,9 @@ async def test_same_gap_merges_all_requirement_bindings_without_losing_blocker(
         ClarificationModel('{"questions":[]}'),
         GenerationPolicy(1, 10, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     agent: ClarificationAgent = ClarificationAgent(generator)
     questions: list[ClarificationQuestion] = [

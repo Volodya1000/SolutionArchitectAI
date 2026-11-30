@@ -4,7 +4,9 @@ from typing import Final
 import pytest
 from markdown_it import MarkdownIt
 
-from solution_architect_ai.application.context.discussion_citations import DiscussionCitationStream
+from solution_architect_ai.application.internal.context.discussion_citations import (
+    DiscussionCitationStream,
+)
 
 REFERENCES: Final[Mapping[str, str]] = {
     "f0": "/documents?version=version-a&fragment=fragment-a&run=analysis-b"

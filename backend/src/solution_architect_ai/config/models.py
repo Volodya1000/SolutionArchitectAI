@@ -21,6 +21,7 @@ class LocalActorSettings(Section):
     id: UUID = UUID("10000000-0000-4000-8000-000000000003")
     name: str = Field(default="Локальный архитектор", min_length=1, max_length=120)
     can_write: bool = True
+    workspace_id: UUID | None = None
 
 
 class DatabaseCredentials(Section):

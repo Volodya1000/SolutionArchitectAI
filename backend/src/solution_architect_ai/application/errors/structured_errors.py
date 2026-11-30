@@ -39,10 +39,3 @@ class StructuredGenerationFailure(GenerationFailure):
         self.reason: StructuredErrorCode = reason
         self.diagnostic: str | None = diagnostic
         self.args = (reason,)
-
-
-class EvidenceValidationFailure(ValueError):
-    def __init__(self, field_path: str, reason: str) -> None:
-        super().__init__(reason)
-        self.field_path: str = field_path
-        self.reason: str = reason

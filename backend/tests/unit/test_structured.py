@@ -7,28 +7,35 @@ import pytest
 from pydantic import BaseModel, ConfigDict
 
 from solution_architect_ai.application.errors.structured_errors import (
-    EvidenceValidationFailure,
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.chat_dto import MessageView
-from solution_architect_ai.application.models.structured_models import (
-    BudgetUsage,
-    ExecutionBudget,
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
+)
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
-    StructuredMessage,
     StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    BudgetUsage,
+    StructuredMessage,
     StructuredRequest,
     StructuredResponse,
 )
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
-    StructuredOutputGenerator,
-)
-from solution_architect_ai.application.validation.structured_response_validator import (
-    validate_response,
-)
 from solution_architect_ai.domain.messages import MessageRole
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.llm.response_decoder import (
+    PydanticResponseDecoder,
+    decode_response,
+)
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 
 class Answer(BaseModel):
@@ -92,7 +99,12 @@ def budget(*, requests: int = 4, network: int = 1, corrections: int = 1) -> Exec
 async def test_evidence_repair_names_the_field_and_reason_without_echoing_source() -> None:
     model: ScriptedModel = ScriptedModel(['{"count":1}', '{"count":2}'])
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        model, policy(), ContentLengthCounter()
+        model,
+        policy(),
+        ContentLengthCounter(),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
 
     def evidence_validator(value: Answer) -> None:
@@ -116,7 +128,12 @@ async def test_evidence_repair_names_the_field_and_reason_without_echoing_source
 async def test_strict_schema_repair_keeps_model_and_mode_and_reports_no_source_content() -> None:
     model: ScriptedModel = ScriptedModel(['{"count":"sensitive source value"}', '{"count":2}'])
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        model, policy(), ContentLengthCounter()
+        model,
+        policy(),
+        ContentLengthCounter(),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     execution: ExecutionBudget = budget()
     result: Answer = await generator.generate(structured_request(), Answer, execution)
@@ -141,7 +158,12 @@ async def test_mixed_network_and_json_retries_share_one_budget_across_generate_c
         ]
     )
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        model, policy(), ContentLengthCounter()
+        model,
+        policy(),
+        ContentLengthCounter(),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     execution: ExecutionBudget = budget(requests=3)
     result: Answer = await generator.generate(structured_request(), Answer, execution)
@@ -157,7 +179,12 @@ async def test_mixed_network_and_json_retries_share_one_budget_across_generate_c
 async def test_zero_correction_retries_never_accepts_invalid_json_or_coerces_types() -> None:
     model: ScriptedModel = ScriptedModel(['{"count":"2"}'])
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        model, policy(), ContentLengthCounter()
+        model,
+        policy(),
+        ContentLengthCounter(),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     with pytest.raises(StructuredGenerationFailure) as error:
         await generator.generate(structured_request(), Answer, budget(corrections=0))
@@ -172,17 +199,31 @@ async def test_cancelled_budget_never_starts_a_request() -> None:
     execution.cancellation = asyncio.Event()
     execution.cancellation.set()
     with pytest.raises(StructuredGenerationFailure) as error:
-        await StructuredOutputGenerator(model, policy(), ContentLengthCounter()).generate(
-            structured_request(), Answer, execution
-        )
+        await StructuredOutputGenerator(
+            model,
+            policy(),
+            ContentLengthCounter(),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        ).generate(structured_request(), Answer, execution)
     assert error.value.reason == StructuredErrorCode.CANCELLED
     assert not model.requests
 
 
-@pytest.mark.parametrize("text", ['{"count":1,"count":2}', '{"count":NaN}', '{"count":Infinity}'])
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"count":1,"count":2}',
+        '{"count":NaN}',
+        '{"count":Infinity}',
+        '{"count":1e400}',
+        '{"count":-1e400}',
+    ],
+)
 def test_json_must_not_contain_duplicate_keys_or_non_json_numbers(text: str) -> None:
     with pytest.raises(StructuredGenerationFailure) as error:
-        validate_response(StructuredResponse(text=text, finish_reason="stop"), Answer)
+        decode_response(StructuredResponse(text=text, finish_reason="stop"), Answer)
     assert error.value.reason == StructuredErrorCode.JSON_INVALID
 
 
@@ -192,9 +233,14 @@ async def test_cancellation_event_closes_in_flight_request_without_retry() -> No
     execution: ExecutionBudget = budget()
     execution.cancellation = asyncio.Event()
     task: asyncio.Task[Answer] = asyncio.create_task(
-        StructuredOutputGenerator(model, policy(), ContentLengthCounter()).generate(
-            structured_request(), Answer, execution
-        )
+        StructuredOutputGenerator(
+            model,
+            policy(),
+            ContentLengthCounter(),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        ).generate(structured_request(), Answer, execution)
     )
     await model.started.wait()
     execution.cancellation.set()
@@ -217,9 +263,14 @@ async def test_overall_deadline_includes_rate_limit_backoff() -> None:
     execution: ExecutionBudget = budget()
     execution.deadline = monotonic() + 0.02
     with pytest.raises(StructuredGenerationFailure) as error:
-        await StructuredOutputGenerator(model, policy(), ContentLengthCounter()).generate(
-            structured_request(), Answer, execution
-        )
+        await StructuredOutputGenerator(
+            model,
+            policy(),
+            ContentLengthCounter(),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        ).generate(structured_request(), Answer, execution)
     assert error.value.reason == StructuredErrorCode.DEADLINE_EXCEEDED
     assert execution.requests == 1
 
@@ -230,9 +281,14 @@ async def test_per_request_timeout_is_typed_and_closes_upstream() -> None:
     execution: ExecutionBudget = budget(requests=1, network=0)
     execution.request_timeout = 0.01
     with pytest.raises(StructuredGenerationFailure) as error:
-        await StructuredOutputGenerator(model, policy(), ContentLengthCounter()).generate(
-            structured_request(), Answer, execution
-        )
+        await StructuredOutputGenerator(
+            model,
+            policy(),
+            ContentLengthCounter(),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        ).generate(structured_request(), Answer, execution)
     assert error.value.reason == StructuredErrorCode.TIMEOUT
     assert model.closed
 
@@ -249,14 +305,24 @@ async def test_budget_is_persisted_before_adapter_and_restorable_without_reset()
     execution: ExecutionBudget = budget(requests=3)
     execution.requests = 2
     execution.on_usage = persist
-    await StructuredOutputGenerator(model, policy(), ContentLengthCounter()).generate(
-        structured_request(), Answer, execution
-    )
+    await StructuredOutputGenerator(
+        model,
+        policy(),
+        ContentLengthCounter(),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
+    ).generate(structured_request(), Answer, execution)
     assert observed == [BudgetUsage(3, 0, 0)]
     with pytest.raises(StructuredGenerationFailure) as error:
-        await StructuredOutputGenerator(model, policy(), ContentLengthCounter()).generate(
-            structured_request(), Answer, execution
-        )
+        await StructuredOutputGenerator(
+            model,
+            policy(),
+            ContentLengthCounter(),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        ).generate(structured_request(), Answer, execution)
     assert error.value.reason == StructuredErrorCode.BUDGET_EXHAUSTED
 
 
@@ -278,7 +344,7 @@ def test_partial_empty_or_refused_responses_never_become_results(
     response: StructuredResponse[Answer], reason: StructuredErrorCode
 ) -> None:
     with pytest.raises(StructuredGenerationFailure) as error:
-        validate_response(response, Answer)
+        decode_response(response, Answer)
     assert error.value.reason == reason
 
 
@@ -286,9 +352,14 @@ def test_partial_empty_or_refused_responses_never_become_results(
 async def test_direct_task_cancellation_propagates_and_closes_upstream() -> None:
     model: ScriptedModel = ScriptedModel(['{"count":2}'], pause=5)
     task: asyncio.Task[Answer] = asyncio.create_task(
-        StructuredOutputGenerator(model, policy(), ContentLengthCounter()).generate(
-            structured_request(), Answer, budget()
-        )
+        StructuredOutputGenerator(
+            model,
+            policy(),
+            ContentLengthCounter(),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        ).generate(structured_request(), Answer, budget())
     )
     await model.started.wait()
     task.cancel()
@@ -306,9 +377,14 @@ async def test_exhausted_class_retry_counter_is_restored() -> None:
     execution.requests = 1
     execution.network_failures = 1
     with pytest.raises(StructuredGenerationFailure) as error:
-        await StructuredOutputGenerator(model, policy(), ContentLengthCounter()).generate(
-            structured_request(), Answer, execution
-        )
+        await StructuredOutputGenerator(
+            model,
+            policy(),
+            ContentLengthCounter(),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        ).generate(structured_request(), Answer, execution)
     assert error.value.reason == StructuredErrorCode.CONNECTION
     assert execution.requests == 2
     assert len(model.requests) == 1
@@ -321,9 +397,14 @@ async def test_error_class_change_cannot_reset_global_request_cap() -> None:
     )
     execution: ExecutionBudget = budget(requests=2)
     with pytest.raises(StructuredGenerationFailure) as error:
-        await StructuredOutputGenerator(model, policy(), ContentLengthCounter()).generate(
-            structured_request(), Answer, execution
-        )
+        await StructuredOutputGenerator(
+            model,
+            policy(),
+            ContentLengthCounter(),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        ).generate(structured_request(), Answer, execution)
     assert error.value.reason == StructuredErrorCode.BUDGET_EXHAUSTED
     assert len(model.requests) == 2
 
@@ -334,8 +415,55 @@ async def test_expired_deadline_never_starts_generation() -> None:
     execution: ExecutionBudget = budget()
     execution.deadline = monotonic() - 1
     with pytest.raises(StructuredGenerationFailure) as error:
-        await StructuredOutputGenerator(model, policy(), ContentLengthCounter()).generate(
-            structured_request(), Answer, execution
-        )
+        await StructuredOutputGenerator(
+            model,
+            policy(),
+            ContentLengthCounter(),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        ).generate(structured_request(), Answer, execution)
     assert error.value.reason == StructuredErrorCode.DEADLINE_EXCEEDED
     assert not model.requests
+
+
+@pytest.mark.anyio
+async def test_request_cap_does_not_persist_a_correction_that_cannot_be_sent() -> None:
+    observed: list[BudgetUsage] = []
+    model: ScriptedModel = ScriptedModel(["invalid"])
+    execution: ExecutionBudget = budget(requests=1, network=0, corrections=1)
+
+    async def observe(usage: BudgetUsage) -> None:
+        observed.append(usage)
+
+    execution.on_usage = observe
+    generator: StructuredOutputGenerator = StructuredOutputGenerator(
+        model,
+        policy(),
+        ContentLengthCounter(),
+        TenacityRetryExecutor(),
+        AsyncioTechnicalExecution(),
+        PydanticResponseDecoder(),
+    )
+    with pytest.raises(StructuredGenerationFailure) as error:
+        await generator.generate(structured_request(), Answer, execution)
+    assert error.value.reason == StructuredErrorCode.BUDGET_EXHAUSTED
+    assert observed == [BudgetUsage(1, 0, 0)]
+    assert execution.corrections == 0
+    assert len(model.requests) == 1
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        ('{"count":"2"}', StructuredErrorCode.SCHEMA_INVALID),
+        ('{"count":1,"count":2}', StructuredErrorCode.JSON_INVALID),
+    ],
+)
+def test_provider_parsed_value_cannot_bypass_strict_raw_response_validation(
+    text: str, reason: StructuredErrorCode
+) -> None:
+    response: StructuredResponse[Answer] = StructuredResponse(text, "stop", parsed=Answer(count=2))
+    with pytest.raises(StructuredGenerationFailure) as error:
+        PydanticResponseDecoder().decode(response, Answer)
+    assert error.value.reason == reason

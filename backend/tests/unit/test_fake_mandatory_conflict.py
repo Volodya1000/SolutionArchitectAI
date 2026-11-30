@@ -1,11 +1,15 @@
 import json
 from typing import Final
 
-from solution_architect_ai.application.models.clarification_agent_models import ClarificationSet
-from solution_architect_ai.application.models.conflict_assessment_models import (
+from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    ClarificationSet,
+)
+from solution_architect_ai.application.internal.models.extraction_output import (
+    RequirementsExtraction,
+)
+from solution_architect_ai.application.models.outbound.conflict_assessment_models import (
     ConflictAssessmentVerdict,
 )
-from solution_architect_ai.application.models.extraction_models import RequirementsExtraction
 from tools.fake_llm.server import structured_answer
 
 SOURCE_FRAGMENTS: Final[list[dict[str, str]]] = [

@@ -11,49 +11,58 @@ from pydantic import BaseModel, TypeAdapter
 from backend.test_helpers.bounded_review_model import CrossSectionModel
 from backend.test_helpers.clarification_models import referenced_requirement
 from backend.test_helpers.document_builders import document
-from solution_architect_ai.application.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
+from solution_architect_ai.application.internal.context.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.context.clarification_history_matcher import (
+from solution_architect_ai.application.internal.context.clarification_history_matcher import (
     ClarificationHistoryMatcher,
 )
-from solution_architect_ai.application.context.context_models import ContextFragment
-from solution_architect_ai.application.context.source_fingerprints import (
+from solution_architect_ai.application.internal.context.context_models import ContextFragment
+from solution_architect_ai.application.internal.context.source_fingerprints import (
     fragment_fingerprints,
     requirement_fingerprint,
 )
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
     ClarificationPayload,
     DecisionHistoryContext,
 )
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.internal.models.clarification_review_models import (
+    ClarificationReviewResult,
+)
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.validation.clarification_review_validation import (
+    validate_source_review,
+)
+from solution_architect_ai.application.internal.workflows.clarification_review import (
+    ClarificationReview,
+)
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
     DecisionResult,
 )
-from solution_architect_ai.application.models.clarification_review_models import (
-    ClarificationReviewResult,
-    SourceReviewVerdict,
-)
-from solution_architect_ai.application.models.extraction_models import RequirementView
-from solution_architect_ai.application.models.structured_models import (
-    ExecutionBudget,
+from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    SourceReviewVerdict,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredRequest,
     StructuredResponse,
 )
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
-    StructuredOutputGenerator,
-)
-from solution_architect_ai.application.validation.clarification_review_validation import (
-    validate_source_review,
-)
-from solution_architect_ai.application.workflows.clarification_review import ClarificationReview
 from solution_architect_ai.domain.documents import ParsedDocument
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 SAVED_ANSWER: Final[str] = "При отказе отклонить запрос."
@@ -150,7 +159,12 @@ async def test_saved_answer_on_another_history_page_removes_false_blocker() -> N
     )
     model: PagedHistoryModel = PagedHistoryModel()
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        model, GenerationPolicy(1, 60, 0, 100, 0, 1000), LangChainTokenCounter(2, chat_prompt=False)
+        model,
+        GenerationPolicy(1, 60, 0, 100, 0, 1000),
+        LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(generator)

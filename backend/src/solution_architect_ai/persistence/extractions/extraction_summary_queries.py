@@ -6,18 +6,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.elements import ColumnElement
 
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    current_extraction_pipeline_versions,
+)
+from solution_architect_ai.application.internal.prompts.extraction_prompt import (
+    CONTRACT_VERSION,
+    PROMPT_VERSION,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     AnswerHistorySelection,
-    StoredExtractionMatches,
     StoredExtractionSummary,
     StoredModelProfile,
 )
-from solution_architect_ai.application.prompts.extraction_pipeline import (
-    current_extraction_pipeline_versions,
-)
-from solution_architect_ai.application.prompts.extraction_prompt import (
-    CONTRACT_VERSION,
-    PROMPT_VERSION,
+from solution_architect_ai.application.models.outbound.extraction_models import (
+    StoredExtractionMatches,
 )
 from solution_architect_ai.domain.runs import ACTIVE_STATUSES, RunStatus
 from solution_architect_ai.persistence.clarifications.clarification_models import (

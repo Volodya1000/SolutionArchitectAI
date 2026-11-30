@@ -9,33 +9,35 @@ from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import ScalarResult, Select, and_, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from solution_architect_ai.application.agents.extraction_result_merger import (
-    merge_extraction_results,
-)
 from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
 from solution_architect_ai.application.errors.document_errors import DocumentErrorCode
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.internal.agents.extraction_result_merger import (
+    merge_extraction_results,
+)
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    current_extraction_pipeline_versions,
+)
+from solution_architect_ai.application.internal.prompts.extraction_prompt import (
+    CONTRACT_VERSION,
+    PROMPT_VERSION,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     AnswerHistorySelection,
     CoverageView,
     ExtractionProgress,
     ExtractionStart,
     ExtractionView,
-    PartResult,
     RequirementView,
     SourceRef,
-    StoredExtractionMatches,
     StoredExtractionSummary,
     StoredModelProfile,
 )
-from solution_architect_ai.application.models.structured_models import BudgetUsage
-from solution_architect_ai.application.prompts.extraction_pipeline import (
-    current_extraction_pipeline_versions,
+from solution_architect_ai.application.models.outbound.extraction_models import (
+    PartResult,
+    StoredExtractionMatches,
 )
-from solution_architect_ai.application.prompts.extraction_prompt import (
-    CONTRACT_VERSION,
-    PROMPT_VERSION,
-)
+from solution_architect_ai.application.models.outbound.structured_models import BudgetUsage
 from solution_architect_ai.domain.requirements import CoverageWarning, EvidenceStatus
 from solution_architect_ai.domain.runs import (
     ACTIVE_STATUSES,

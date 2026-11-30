@@ -15,6 +15,7 @@ from solution_architect_ai.di.providers import database_url
 def upgrade(connection: Connection) -> None:
     config: Config = Config(str(Path(__file__).parents[3] / "alembic.ini"))
     config.attributes["connection"] = connection
+    config.attributes["workspace_id"] = bootstrap().local_actor.workspace_id
     command.upgrade(config, "head")
 
 

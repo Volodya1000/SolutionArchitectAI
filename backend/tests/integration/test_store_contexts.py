@@ -13,13 +13,21 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from backend.test_helpers.pool_inspection import checked_out
 from solution_architect_ai.application.errors.chat_errors import Missing, StorageUnavailable
-from solution_architect_ai.application.models.chat_dto import ChatView
-from solution_architect_ai.application.protocols.chat_protocols import ChatStore
-from solution_architect_ai.application.protocols.clarification_protocols import ClarificationStore
-from solution_architect_ai.application.protocols.discussion_protocols import DiscussionStore
-from solution_architect_ai.application.protocols.document_protocols import DocumentStore
-from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.models.inbound.chat_dto import ChatView
+from solution_architect_ai.application.protocols.outbound.chat_protocols import ChatStore
+from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
+    ClarificationStore,
+)
+from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
+    DiscussionStore,
+)
+from solution_architect_ai.application.protocols.outbound.document_protocols import DocumentStore
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.discussions import DiscussionProvider
 from solution_architect_ai.di.documents import DocumentProvider

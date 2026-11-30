@@ -13,11 +13,10 @@ from solution_architect_ai.domain.architecture.commands import (
     RenameObject,
     SetRelationshipTarget,
 )
+from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
 from solution_architect_ai.domain.architecture.model import (
-    Approval,
     ArchitectureModel,
     ArchitectureObject,
-    Quality,
     Relationship,
     View,
     ViewFolder,
@@ -47,8 +46,10 @@ def find_record[RecordT: Identified](records: tuple[RecordT, ...], identifier: U
 
 def apply_command(model: ArchitectureModel, command: ArchitectureCommand) -> ArchitectureModel:
     if isinstance(command, RenameObject | MoveViewNode | SetRelationshipTarget):
-        return edit_existing(model, command)
-    return edit_catalogue(model, command)
+        candidate: ArchitectureModel = edit_existing(model, command)
+    else:
+        candidate = edit_catalogue(model, command)
+    return invalidate_changes(model, candidate)
 
 
 def edit_existing(
@@ -57,9 +58,7 @@ def edit_existing(
     match command:
         case RenameObject():
             architecture_object: ArchitectureObject = find_record(model.objects, command.object_id)
-            changed_object: ArchitectureObject = replace(
-                architecture_object, name=command.name, quality=Quality(), approval=Approval()
-            )
+            changed_object: ArchitectureObject = replace(architecture_object, name=command.name)
             return replace(model, objects=replace_record(model.objects, changed_object))
         case MoveViewNode():
             view: View = find_record(model.views, command.view_id)
@@ -77,8 +76,6 @@ def edit_existing(
                     replace(
                         relationship,
                         target_id=command.target_id,
-                        quality=Quality(),
-                        approval=Approval(),
                     ),
                 ),
             )
@@ -116,17 +113,7 @@ def put_object(model: ArchitectureModel, value: ArchitectureObject) -> Architect
         (item for item in model.objects if item.id == value.id), None
     )
     if previous is not None:
-        value = replace(
-            value, provenance=previous.provenance, approval=Approval(), quality=Quality()
-        )
-        if (previous.kind, previous.attributes, previous.owner_id, previous.storage_id) != (
-            value.kind,
-            value.attributes,
-            value.owner_id,
-            value.storage_id,
-        ):
-            model = invalidate_object_dependents(model, value.id)
-    value = replace(value, approval=Approval(), quality=Quality())
+        value = replace(value, provenance=previous.provenance)
     return replace(model, objects=replace_record(model.objects, value))
 
 
@@ -134,41 +121,12 @@ def append_tree_id(model: ArchitectureModel, value: View | ViewFolder) -> tuple[
     return model.tree_order if value.id in model.tree_order else (*model.tree_order, value.id)
 
 
-def invalidate_object_dependents(model: ArchitectureModel, object_id: UUID) -> ArchitectureModel:
-    affected: set[UUID] = {object_id} | {
-        item.id for item in model.objects if object_id in (item.owner_id, item.storage_id)
-    }
-    return replace(
-        model,
-        objects=tuple(
-            replace(item, quality=Quality(), approval=Approval()) if item.id in affected else item
-            for item in model.objects
-        ),
-        relationships=tuple(
-            replace(item, quality=Quality(), approval=Approval())
-            if affected.intersection(
-                (
-                    item.source_id,
-                    item.target_id,
-                    item.semantics.interface_id,
-                    *item.semantics.data_ids,
-                )
-            )
-            else item
-            for item in model.relationships
-        ),
-    )
-
-
 def put_relationship(model: ArchitectureModel, value: Relationship) -> ArchitectureModel:
     previous: Relationship | None = next(
         (item for item in model.relationships if item.id == value.id), None
     )
     if previous is not None:
-        value = replace(
-            value, provenance=previous.provenance, approval=Approval(), quality=Quality()
-        )
-    value = replace(value, approval=Approval(), quality=Quality())
+        value = replace(value, provenance=previous.provenance)
     return replace(model, relationships=replace_record(model.relationships, value))
 
 
@@ -186,7 +144,9 @@ def object_usages(model: ArchitectureModel, object_id: UUID) -> tuple[UUID, ...]
         or any(group.object_id == object_id for group in view.groups)
     }
     owners: set[UUID] = {
-        item.id for item in model.objects if object_id in (item.owner_id, item.storage_id)
+        item.id
+        for item in model.objects
+        if object_id in (item.owner_id, item.storage_id, item.platform_id)
     }
     return tuple(sorted(relations | views | owners, key=str))
 

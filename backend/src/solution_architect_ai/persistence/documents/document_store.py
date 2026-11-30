@@ -12,7 +12,8 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
 )
-from solution_architect_ai.application.models.document_dto import (
+from solution_architect_ai.application.internal.documents.document_identity import PARSED_DOCUMENT
+from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     DocumentView,
     StoredParse,
@@ -20,7 +21,6 @@ from solution_architect_ai.application.models.document_dto import (
     UploadOperationView,
     UploadStage,
 )
-from solution_architect_ai.application.services.document_identity import PARSED_DOCUMENT
 from solution_architect_ai.domain.documents import DocumentFragment, SourceLocator
 from solution_architect_ai.persistence.documents.document_models import (
     DocumentFragmentRow,
@@ -30,9 +30,10 @@ from solution_architect_ai.persistence.documents.document_models import (
     MessageDocumentVersionRow,
     ParsedDocumentRow,
 )
-from solution_architect_ai.persistence.models import ChatRow, MessageRow, TaskRow
+from solution_architect_ai.persistence.models import ChatRow, MessageRow, ProjectRow, TaskRow
 from solution_architect_ai.persistence.stored_data import (
     read_stored_json,
+    read_stored_json_value,
     read_stored_model,
     read_stored_value,
 )
@@ -146,6 +147,67 @@ class SqlAlchemyDocumentStore:
             await self.version_row(version_id),
             failure=DocumentFailure(DocumentErrorCode.CORRUPT_METADATA),
         )
+
+    async def get_version_in_workspace(
+        self, version_id: UUID, workspace_id: UUID
+    ) -> DocumentVersionView:
+        row: DocumentVersionRow | None = await self.session.scalar(
+            select(DocumentVersionRow)
+            .join(TaskRow, TaskRow.id == DocumentVersionRow.task_id)
+            .join(ProjectRow, ProjectRow.id == TaskRow.project_id)
+            .where(
+                DocumentVersionRow.version_id == version_id,
+                ProjectRow.workspace_id == workspace_id,
+            )
+        )
+        if row is None:
+            raise Missing("document_version")
+        return read_stored_model(
+            DocumentVersionView,
+            row,
+            failure=DocumentFailure(DocumentErrorCode.CORRUPT_METADATA),
+        )
+
+    async def get_parse_in_workspace(
+        self, version_id: UUID, workspace_id: UUID
+    ) -> StoredParse | None:
+        await self.get_version_in_workspace(version_id, workspace_id)
+        row: ParsedDocumentRow | None = await self.session.get(ParsedDocumentRow, version_id)
+        if row is None:
+            return None
+        parsed: StoredParse = StoredParse(
+            document=read_stored_json_value(
+                PARSED_DOCUMENT,
+                row.body,
+                failure=DocumentFailure(DocumentErrorCode.CORRUPT_PARSE),
+            ),
+            digest=row.digest,
+        )
+        if row.parser_version != parsed.document.parser_version:
+            raise DocumentFailure(DocumentErrorCode.CORRUPT_PARSE)
+        fragments: list[DocumentFragmentRow] = list(
+            await self.session.scalars(
+                select(DocumentFragmentRow).where(DocumentFragmentRow.version_id == version_id)
+            )
+        )
+        persisted: dict[UUID, DocumentFragment] = {
+            item.fragment_id: DocumentFragment(
+                item.fragment_id,
+                item.text,
+                read_stored_json_value(
+                    LOCATOR,
+                    item.locator_json,
+                    failure=DocumentFailure(DocumentErrorCode.CORRUPT_PARSE),
+                ),
+            )
+            for item in fragments
+        }
+        expected: dict[UUID, DocumentFragment] = {
+            item.fragment_id: item for item in parsed.document.fragments
+        }
+        if len(parsed.document.fragments) != len(expected) or persisted != expected:
+            raise DocumentFailure(DocumentErrorCode.CORRUPT_PARSE)
+        return parsed
 
     async def upload_row(self, operation_id: UUID) -> DocumentUploadRow | None:
         return await self.session.scalar(

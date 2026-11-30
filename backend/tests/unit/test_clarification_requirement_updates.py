@@ -1,0 +1,72 @@
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
+
+import pytest
+
+from backend.test_helpers.clarification_models import referenced_requirement
+from backend.test_helpers.document_builders import document
+from solution_architect_ai.application.internal.context.clarification_requirement_updates import (
+    requirements_with_decisions,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    ClarificationQuestion,
+    DecisionResult,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.domain.documents import ParsedDocument
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("decision_state", ["current", "stale", "rejected", "unlinked"])
+def test_answer_updates_only_the_current_questions_target_without_mutating_inputs(
+    reverse: bool, decision_state: str
+) -> None:
+    source: ParsedDocument = document(uuid4(), "Retain reports. Access needs clarification.")
+    first: RequirementView = referenced_requirement(source, source.fragments[0])
+    first.original_text = first.normalized_text = "Retain reports."
+    second: RequirementView = referenced_requirement(source, source.fragments[0])
+    second.original_text = second.normalized_text = "Access needs clarification."
+    question: ClarificationQuestion = ClarificationQuestion(
+        id=UUID(int=1),
+        gap_key="access",
+        revision=2,
+        text="Who may access reports?",
+        basis="Access is unspecified",
+        dependent_decision="Access",
+        blocking=True,
+        requirement_ids=[second.id],
+        sources=second.sources,
+        status="answered",
+    )
+    decision: DecisionResult = DecisionResult(
+        operation_id=UUID(int=2),
+        run_id=UUID(int=3),
+        question_id=question.id,
+        question_revision=2,
+        decision_id=UUID(int=4),
+        kind="answer",
+        text="Administrators only.",
+        basis="Owner decision",
+        author_id=UUID(int=5),
+        author="Owner",
+        created_at=datetime(2026, 11, 29, tzinfo=UTC),
+        requirement_ids=[first.id],
+    )
+    if decision_state == "stale":
+        decision.question_revision = 1
+    elif decision_state == "rejected":
+        decision.resolution = "rejected"
+    elif decision_state == "unlinked":
+        decision.question_id = UUID(int=99)
+    inputs: list[RequirementView] = [second, first] if reverse else [first, second]
+    before: list[RequirementView] = [item.model_copy(deep=True) for item in inputs]
+    updated: list[RequirementView] = requirements_with_decisions(inputs, [question], [decision])
+    actual: dict[UUID, RequirementView] = {item.id: item for item in updated}
+    assert [item.id for item in updated] == [item.id for item in inputs]
+    assert actual[first.id] == first
+    expected: str = "Access needs clarification."
+    if decision_state == "current":
+        expected += "\nAdministrators only."
+    assert actual[second.id] == second.model_copy(update={"normalized_text": expected})
+    assert actual[second.id].sources == second.sources
+    assert inputs == before

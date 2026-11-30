@@ -23,9 +23,37 @@
 
 - Use type-aware ESLint, architectural import contracts, cycle checks, complexity/depth limits, React Refresh validation, Prettier, strict TypeScript, Vitest, and the planned Playwright coverage as documented.
 - Add actionlint, yamllint, markdownlint-cli2, and carefully configured typos checks as part of repository CI implementation, without removing the existing PDF workflow. No real paid LLM API calls are required in ordinary PR CI.
-- Use `uv run --locked --project backend python -m tools.quality setup` to install local hooks. `fast` is the pre-commit gate; `full` is the pre-push and CI gate. See the quality plan for scope and prerequisites; do not bypass failed hooks to publish changes.
+- Project-wide quality gates run independently of Git hooks; the optional pre-commit configuration checks architecture imports. Use independent `tools.quality` commands voluntarily; GitHub Actions is the mandatory quality barrier before merge.
 - Add explicit types to handwritten backend source, migrations, tests and `tools/`: parameters, returns, assignment targets, attributes and constants (`Final` where appropriate). Keep `Any` and unvalidated boundary values out of application code. Respect syntax limits for Enum members, comprehensions and pattern bindings; use existing Ruff/Mypy gates and review local annotation coverage.
 - Update the root `CHANGELOG.md` under Unreleased for significant user-facing or technical changes. Do not invent a release version before a release.
+
+## Test execution policy
+
+- Run the smallest relevant set of checks that provides sufficient confidence in the current change.
+- Do not run the full test suite after every modification.
+- Do not run frontend checks for isolated backend changes, or backend checks for isolated frontend changes.
+- Do not start PostgreSQL, Docker Compose, Playwright, or other external infrastructure when testing pure business logic.
+- Prefer targeted tests during implementation and debugging.
+- Expand verification scope when changing shared contracts, architecture, persistence, cross-component behavior, or common infrastructure.
+- Do not repeat successful expensive checks unless subsequent changes can invalidate their results.
+- Do not execute the full local CI-equivalent suite merely to create a commit or push a branch.
+- Commit and push intermediate changes freely.
+- Use GitHub Actions as the authoritative mandatory verification mechanism before merge.
+- Never claim that an unexecuted check has passed.
+- Do not weaken assertions, lint rules, architectural contracts, or coverage thresholds to obtain green CI.
+- Do not add integration tests when the same regression protection can be achieved through a reliable unit test.
+- Prefer testing observable behavior over implementation details.
+- Do not spend time producing extensive verification reports when a concise summary of executed checks and remaining risks is sufficient.
+
+Choose the cheapest trustworthy level: pure unit test, adapter/component test,
+real PostgreSQL/Git/FileStorage integration, then E2E when no simpler level suffices.
+Keep business-rule boundary combinations at the cheapest level; integration tests
+own real external behavior and representative cross-component scenarios.
+
+The DX, CI and test-architecture initiative in PRs 25–27 is complete. Do not reopen
+broad test refactoring or CI optimization solely to reach earlier timing targets.
+Optional follow-ups are recorded in the quality plan; prioritize the agreed
+functional roadmap and start a follow-up only for an explicitly scoped need.
 
 ## Backend naming and structure
 
@@ -77,3 +105,21 @@
 - Consult [the quality plan](docs/technical/quality-and-testing.md) for examples,
   gate scope, PostgreSQL isolation and justified exceptions. Do not impose mechanical
   bans on all mocks, loops, SQLAlchemy imports, identity checks or multiple assertions.
+
+## Backend architecture contracts
+
+- Follow [backend architecture](docs/technical/backend-architecture.md), the canonical description of layer responsibilities, workflows and execution boundaries.
+- Presentation imports Application only through `services`, `models.inbound`, `protocols.inbound` and `errors`. Put HTTP endpoints in `presentation/routers`; resolve task-scoped architecture services through read/write Depends. HTTP error translation belongs to Presentation.
+- Inbound ports/models describe public operations. Outbound ports/models describe dependencies consumed by Application. Internal agent models, prompts, context, policies and workflows belong in `application/internal`; helper components do not belong in public `services`.
+- Keep source identity, source-pin validation, budgets, retry eligibility and extraction/HITL transition decisions in Application. Keep Tenacity, JSON decoding, SDK calls, semaphore capacity, polling and background task lifecycle in Infrastructure. Share generation capacity between chat and extraction.
+- DI is the Composition Root and may import internal Application components. Keep application decisions out of factories and SQLAlchemy out of Application. Preserve task/workspace/repository authorization.
+- `backend/.importlinter` enforces layer directions, SDK bans and the direct Presentation allowlist, including TYPE_CHECKING imports. New private Application packages are forbidden automatically. Run the existing `tools.quality backend-static` gate; pre-commit configuration uses the same import-linter command. Do not add broad ignore lists to pass it.
+
+## Application public interface
+
+- Follow [backend architecture](docs/technical/backend-architecture.md). Public Application components are defined by operation responsibility and actual consumers, not directory placement alone.
+- Presentation imports Application only through services, inbound models/protocols and public errors. Configure boundaries with `allowed_imports` in `backend/.importlinter`; do not hardcode layer names in contract Python. New target packages are private unless explicitly allowed; use exact dotted package boundaries.
+- Do not intentionally re-export internal or outbound Application components through public packages, including explicit `as` aliases, `__all__`, `__init__.py` and module forwarding. Public service constructors may use these dependencies for DI; expose public operations and DTOs to Presentation instead.
+- `AllowedImportsContract` checks direct module edges through Grimp, including relative and TYPE_CHECKING imports. Mypy explicitly uses `implicit_reexport = false` to catch accidental symbol reexports; Ruff rejects wildcard imports. Explicit reexports, module attribute access and dynamic forwarding require code review; there is no custom symbol-origin analyzer.
+- Keep server `ActorContext` and authorization flags internal. Keep HTTP-only error/health response models in Presentation. Domain value objects such as immutable `ParsedDocument` may intentionally be public operation results; avoid duplicate DTOs or superficial reexports.
+- When checkpoint contracts change, run the opt-in [real PostgreSQL upgrade check](docs/technical/checkpoint-upgrade.md) against the exact documented historical SHA and record the tested new SHA. A historical-shaped checkpoint produced by the new graph does not prove version compatibility.

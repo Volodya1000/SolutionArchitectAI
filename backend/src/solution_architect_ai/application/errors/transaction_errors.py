@@ -1,0 +1,2 @@
+class TransactionRetriesExhausted(Exception):
+    pass

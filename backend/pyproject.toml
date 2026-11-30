@@ -35,10 +35,11 @@ packages = ["src/solution_architect_ai"]
 testpaths = ["tests"]
 pythonpath = [".."]
 addopts = "-ra --strict-markers"
-markers = ["integration: requires local PostgreSQL and fake LLM"]
+markers = ["integration: requires real PostgreSQL, Git or FileStorage"]
 
 [tool.coverage.run]
 branch = true
+relative_files = true
 source = ["backend/src/solution_architect_ai"]
 
 [tool.coverage.report]
@@ -50,6 +51,7 @@ show_missing = true
 [tool.mypy]
 python_version = "3.13"
 strict = true
+implicit_reexport = false
 disallow_any_explicit = true
 explicit_package_bases = true
 mypy_path = ["$MYPY_CONFIG_FILE_DIR/src", "$MYPY_CONFIG_FILE_DIR/.."]
@@ -92,7 +94,7 @@ max-attributes = 12
 
 [tool.pylint.typecheck]
 # Alembic intentionally installs these proxy functions dynamically.
-generated-members = ['op\.(create_table|execute|drop_table|add_column|drop_column|create_unique_constraint|drop_constraint)$', 'context\.(configure|begin_transaction|run_migrations|config)$']
+generated-members = ['op\.(create_table|execute|drop_table|add_column|drop_column|create_unique_constraint|drop_constraint|get_context|alter_column|create_foreign_key|create_check_constraint)$', 'context\.(configure|begin_transaction|run_migrations|config)$']
 
 [dependency-groups]
 dev = [
@@ -100,11 +102,11 @@ dev = [
     "flake8==7.5.0",
     "import-linter==2.17",
     "mypy==2.4.1",
-    "pre-commit==4.7.0",
     "pylint==4.1.4",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "pytest-socket==0.8.1",
+    "pytest-xdist==3.8.0",
     "ruff==0.17.6",
     "types-lxml==2026.2.16",
     "types-pyyaml==6.0.12.20261122",

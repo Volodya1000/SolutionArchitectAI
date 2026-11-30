@@ -9,26 +9,38 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.chat_dto import MessageView
-from solution_architect_ai.application.models.extraction_models import RequirementsExtraction
-from solution_architect_ai.application.models.structured_models import (
-    ExecutionBudget,
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.models.extraction_output import (
+    RequirementsExtraction,
+)
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.structured_prompt import render_messages
+from solution_architect_ai.application.internal.validation.source_language import (
+    validate_source_language,
+)
+from solution_architect_ai.application.internal.validation.structured_response_validator import (
+    validate_value,
+)
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
-    StructuredMessage,
     StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredMessage,
     StructuredRequest,
     StructuredResponse,
 )
-from solution_architect_ai.application.prompts.structured_prompt import render_messages
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
-    StructuredOutputGenerator,
-)
-from solution_architect_ai.application.validation.source_language import validate_source_language
-from solution_architect_ai.application.validation.structured_response_validator import (
-    validate_response,
-)
 from solution_architect_ai.domain.messages import MessageRole
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.llm.response_decoder import (
+    PydanticResponseDecoder,
+    decode_response,
+)
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 SOURCE: Final[str] = (
     "Система работает во внутреннем тестовом контуре и имеет обычную критичность; "
@@ -96,6 +108,9 @@ async def test_actual_qwen_translation_produces_safe_field_diagnostic_on_second_
         model,
         GenerationPolicy(1, 60, 1, 2, 0, 14080, backoff_max=0, jitter=0),
         CharacterCounter(),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: RequirementsExtraction = await generator.generate(
         request, RequirementsExtraction, execution
@@ -143,7 +158,7 @@ def test_wrapped_language_errors_keep_collection_index_and_field(
     payload[collection] = [item]
     raised: pytest.ExceptionInfo[StructuredGenerationFailure]
     with pytest.raises(StructuredGenerationFailure) as raised:
-        validate_response(StructuredResponse(json.dumps(payload), "stop"), RequirementsExtraction)
+        decode_response(StructuredResponse(json.dumps(payload), "stop"), RequirementsExtraction)
     assert raised.value.reason == StructuredErrorCode.SCHEMA_INVALID
     diagnostic: str | None = raised.value.diagnostic
     assert diagnostic is not None
@@ -160,9 +175,11 @@ def test_direct_context_language_check_preserves_latin_diagnostic_without_source
 
     raised: pytest.ExceptionInfo[StructuredGenerationFailure]
     with pytest.raises(StructuredGenerationFailure) as raised:
-        validate_response(
-            StructuredResponse(requirement_payload(repaired=True), "stop"),
-            RequirementsExtraction,
+        validate_value(
+            decode_response(
+                StructuredResponse(requirement_payload(repaired=True), "stop"),
+                RequirementsExtraction,
+            ),
             validate_actual_context,
         )
     diagnostic: str | None = raised.value.diagnostic

@@ -11,17 +11,19 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.errors.chat_errors import Missing, StorageUnavailable
-from solution_architect_ai.application.models.chat_dto import (
+from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatSnapshot,
     ChatView,
     MessageView,
-    PendingRun,
     Preferences,
     RunView,
     StartRun,
 )
-from solution_architect_ai.application.protocols.chat_protocols import ChatStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.models.outbound.chat_models import PendingRun
+from solution_architect_ai.application.protocols.outbound.chat_protocols import ChatStore
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.main import bootstrap
 from solution_architect_ai.di.providers import AppProvider
@@ -192,7 +194,14 @@ async def test_task_scope_applies_to_creating_listing_and_loading_chat(
         task: TaskRow | None = await session.scalar(select(TaskRow))
         assert task is not None
         task_id: UUID = uuid4()
-        session.add(TaskRow(id=task_id, project_id=task.project_id, title="Other task"))
+        session.add(
+            TaskRow(
+                id=task_id,
+                project_id=task.project_id,
+                repository_id=task.repository_id,
+                title="Other task",
+            )
+        )
         await session.flush()
         scoped: SqlAlchemyStore = SqlAlchemyStore(session, task_id=task_id)
         other: ChatView = await scoped.create_chat("Scoped chat")

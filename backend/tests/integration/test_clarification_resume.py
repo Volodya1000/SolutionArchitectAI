@@ -14,8 +14,8 @@ from backend.test_helpers.clarification_http import (
     sql_snapshot,
 )
 from backend.test_helpers.extraction_resources import upload
-from solution_architect_ai.application.models.clarification_models import (
-    ActorContext,
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     ClarificationQuestion,
     ClarificationView,
@@ -25,8 +25,10 @@ from solution_architect_ai.application.models.clarification_models import (
     ResumeRun,
     SourceVersion,
 )
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionStore,
+)
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,

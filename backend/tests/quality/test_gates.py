@@ -24,6 +24,7 @@ import pytest
             "PT012",
         ),
         ("ruff", ["check", "--select", "F821"], "missing_name()\n", "F821"),
+        ("ruff", ["check", "--select", "F403"], "from public_api import *\n", "F403"),
         (
             "pylint",
             ["--disable=all", "--enable=no-member"],
@@ -73,14 +74,20 @@ def test_import_contract_rejects_a_domain_to_persistence_dependency(tmp_path: Pa
     for name in (
         "domain",
         "application",
+        "application.services",
+        "application.models",
+        "application.models.inbound",
+        "application.protocols",
+        "application.protocols.inbound",
+        "application.errors",
         "persistence",
         "presentation",
         "infrastructure",
         "di",
         "config",
     ):
-        directory: Path = package / name
-        directory.mkdir()
+        directory: Path = package.joinpath(*name.split("."))
+        directory.mkdir(parents=True, exist_ok=True)
         (directory / "__init__.py").touch()
     (package / "domain/invalid.py").write_text(
         "import solution_architect_ai.persistence\n", encoding="utf-8"

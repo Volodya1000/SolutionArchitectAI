@@ -10,26 +10,31 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.chat_dto import MessageView
-from solution_architect_ai.application.models.structured_models import (
-    ExecutionBudget,
-    ModelProfile,
-    StructuredMessage,
-    StructuredMode,
-    StructuredRequest,
-    StructuredResponse,
-)
-from solution_architect_ai.application.prompts.structured_prompt import (
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.structured_prompt import (
     CORRECTION_PROMPT,
     CORRECTION_RESERVATION,
     render_messages,
     token_messages,
 )
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredMessage,
+    StructuredRequest,
+    StructuredResponse,
+)
 from solution_architect_ai.domain.messages import MessageRole
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 
 class Answer(BaseModel):
@@ -73,7 +78,12 @@ async def correction_trace(request: StructuredRequest) -> tuple[StructuredReques
         3, monotonic() + 5, 2, network_retries=0, correction_retries=2
     )
     result: Answer = await StructuredOutputGenerator(
-        model, GenerationPolicy(1, 5, 2, 3, 0, 4096), ContentLengthCounter()
+        model,
+        GenerationPolicy(1, 5, 2, 3, 0, 4096),
+        ContentLengthCounter(),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     ).generate(request, Answer, execution)
     assert result.count == 2
     assert execution.requests == 3
@@ -93,7 +103,12 @@ async def test_schema_wrapper_overflow_is_rejected_before_consuming_a_request(
     execution: ExecutionBudget = ExecutionBudget(3, monotonic() + 5, 2)
     model: RecordedModel = RecordedModel()
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        model, GenerationPolicy(1, 5, 2, 3, 0, 136), ContentLengthCounter()
+        model,
+        GenerationPolicy(1, 5, 2, 3, 0, 136),
+        ContentLengthCounter(),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     with pytest.raises(StructuredGenerationFailure) as error:
         await generator.generate(request, Answer, execution)
@@ -116,7 +131,12 @@ async def test_service_reserve_is_deducted_before_a_network_request(mode: Struct
     model: RecordedModel = RecordedModel()
     execution: ExecutionBudget = ExecutionBudget(3, monotonic() + 5, 2)
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        model, GenerationPolicy(1, 5, 2, 3, 0, 4096), counter
+        model,
+        GenerationPolicy(1, 5, 2, 3, 0, 4096),
+        counter,
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     with pytest.raises(StructuredGenerationFailure) as error:
         await generator.generate(request, Answer, execution)
@@ -142,7 +162,12 @@ async def test_second_correction_overflow_never_reserves_or_sends_a_third_reques
     model: RecordedModel = RecordedModel(("invalid", "invalid", '{"count":2}'))
     execution: ExecutionBudget = ExecutionBudget(3, monotonic() + 5, 2, correction_retries=2)
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        model, GenerationPolicy(1, 5, 2, 3, 0, 4096), counter
+        model,
+        GenerationPolicy(1, 5, 2, 3, 0, 4096),
+        counter,
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     with pytest.raises(StructuredGenerationFailure) as error:
         await generator.generate(request, Answer, execution)
@@ -177,7 +202,12 @@ async def test_reserving_all_corrections_covers_the_last_real_attempt(
     model: RecordedModel = RecordedModel(("invalid", "invalid", '{"count":2}'))
     execution: ExecutionBudget = ExecutionBudget(3, monotonic() + 5, 2, correction_retries=2)
     result: Answer = await StructuredOutputGenerator(
-        model, GenerationPolicy(1, 5, 2, 3, 0, 4096), counter
+        model,
+        GenerationPolicy(1, 5, 2, 3, 0, 4096),
+        counter,
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     ).generate(request, Answer, execution)
     assert result.count == 2
     assert execution.requests == 3
@@ -205,7 +235,12 @@ async def test_last_real_correction_fits_the_context_boundary_exactly(mode: Stru
         3, monotonic() + 5, 2, network_retries=0, correction_retries=2
     )
     result: Answer = await StructuredOutputGenerator(
-        model, GenerationPolicy(1, 5, 2, 3, 0, 4096), ContentLengthCounter()
+        model,
+        GenerationPolicy(1, 5, 2, 3, 0, 4096),
+        ContentLengthCounter(),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     ).generate(request, Answer, execution)
     assert result.count == 2
     assert execution.requests == 3

@@ -14,20 +14,17 @@ from backend.test_helpers.sql_store_setup import SqlStoreSetup, clarification_st
 from solution_architect_ai.application.errors.chat_errors import ChatError
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.models.clarification_models import (
-    ActorContext,
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     AssumptionDetails,
     ClarificationQuestion,
     ClarificationView,
     SourceVersion,
 )
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import (
-    ExtractionView,
-)
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.services.clarification_service import ClarificationService
-from solution_architect_ai.di.main import chat_error
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationOperationRow,
     DecisionRow,
@@ -36,9 +33,12 @@ from solution_architect_ai.persistence.clarifications.clarification_models impor
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )
-from solution_architect_ai.presentation.clarification_routes import router
-from solution_architect_ai.presentation.document_routes import document_error
-from solution_architect_ai.presentation.extraction_routes import extraction_error
+from solution_architect_ai.presentation.error_handlers import (
+    chat_error,
+    document_error,
+    extraction_error,
+)
+from solution_architect_ai.presentation.routers.clarification import router
 
 
 @dataclass(frozen=True)

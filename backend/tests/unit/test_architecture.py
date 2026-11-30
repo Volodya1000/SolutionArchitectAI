@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from solution_architect_ai.application.protocols.architecture_protocols import DecodedModel
+from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
 from solution_architect_ai.domain.architecture.commands import (
     MoveViewNode,
     PutFolder,
@@ -72,7 +72,7 @@ def test_reporting_round_trip_and_shared_identity_with_local_layout() -> None:
     restored: ArchitectureModel | None = decode_model(encode_model(changed)).model
     assert restored == changed
     assert encode_model(restored) == encode_model(changed)
-    assert '"schema_version": "1.0"' in encode_model(changed)
+    assert '"schema_version": "1.1"' in encode_model(changed)
     assert restored.folders == model.folders
     assert restored.relationships == model.relationships
     assert restored.objects == changed.objects
@@ -205,9 +205,9 @@ def test_domain_edits_preserve_provenance_and_invalidate_quality_and_approval() 
     )
     assert edited.objects[0].provenance == value.provenance
     assert edited.objects[0].quality.status == QualityStatus.NEEDS_REVIEW
-    assert edited.objects[0].approval.status == ApprovalStatus.NOT_REQUESTED
+    assert edited.objects[0].approval.status == ApprovalStatus.STALE
     renamed: ArchitectureModel = apply_command(original, RenameObject(value.id, "Переименовано"))
-    assert renamed.objects[0].approval.status == ApprovalStatus.NOT_REQUESTED
+    assert renamed.objects[0].approval.status == ApprovalStatus.STALE
 
 
 def test_local_label_override_and_include_survive_rename_and_move() -> None:
@@ -336,6 +336,6 @@ def test_substantive_object_edit_invalidates_only_dependent_quality_and_approval
             *before.semantics.data_ids,
         ):
             assert after.quality.status == QualityStatus.NEEDS_REVIEW
-            assert after.approval.status == ApprovalStatus.NOT_REQUESTED
+            assert after.approval.status == ApprovalStatus.STALE
         else:
             assert after == before

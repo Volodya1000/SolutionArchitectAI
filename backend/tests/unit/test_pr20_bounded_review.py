@@ -8,42 +8,46 @@ from pydantic import BaseModel
 
 from backend.test_helpers.bounded_review_model import CrossSectionModel
 from backend.test_helpers.clarification_models import ClarificationModel, referenced_requirement
-from solution_architect_ai.application.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.context.clarification_context_builder import (
-    ClarificationContextBuilder,
-)
-from solution_architect_ai.application.context.clarification_context_planner import (
-    ClarificationContextPlanner,
-)
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.clarification_agent_models import ClarificationSet
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
+from solution_architect_ai.application.internal.context.clarification_context_builder import (
+    ClarificationContextBuilder,
+)
+from solution_architect_ai.application.internal.context.clarification_context_planner import (
+    ClarificationContextPlanner,
+)
+from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    ClarificationSet,
+)
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
     ClarificationPayload,
 )
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.internal.models.clarification_review_models import (
+    ClarificationReviewResult,
+)
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.workflows.clarification_review import (
+    ClarificationReview,
+)
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
     ClarificationReviewCoverage,
     DecisionResult,
 )
-from solution_architect_ai.application.models.clarification_review_models import (
-    ClarificationReviewResult,
-)
-from solution_architect_ai.application.models.extraction_models import RequirementView
-from solution_architect_ai.application.models.structured_models import (
-    ExecutionBudget,
+from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
-    StructuredRequest,
 )
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
-    StructuredOutputGenerator,
-)
-from solution_architect_ai.application.workflows.clarification_review import ClarificationReview
+from solution_architect_ai.application.models.outbound.structured_models import StructuredRequest
 from solution_architect_ai.domain.documents import (
     DocumentFragment,
     LocatorKind,
@@ -51,7 +55,10 @@ from solution_architect_ai.domain.documents import (
     SourceLocator,
 )
 from solution_architect_ai.domain.requirements import RequirementCategory
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 
@@ -80,6 +87,9 @@ async def test_long_brd_cross_section_answer_is_reviewed_without_oversize_reques
         adapter,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     context: ClarificationContext = ClarificationContextBuilder().build(
         (document,),
@@ -159,6 +169,9 @@ async def test_growing_answer_history_is_windowed_and_accounted_for() -> None:
         adapter,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(generator)
@@ -199,6 +212,9 @@ async def test_incomplete_review_reports_unvisited_sources_before_budget_failure
         adapter,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     progress: list[ClarificationReviewCoverage] = []
 
@@ -238,6 +254,9 @@ async def test_same_window_explicit_answer_removes_a_false_proposed_gap() -> Non
         CrossSectionModel(),
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(generator)
@@ -272,6 +291,9 @@ async def test_omission_metadata_does_not_grow_with_thousands_of_source_identifi
         CrossSectionModel(),
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     windows: list[ClarificationContext] = await ClarificationContextPlanner(generator, 0).plan(
         context
@@ -314,6 +336,9 @@ async def test_source_restatement_cannot_remove_an_established_contradiction() -
         CrossSectionModel(),
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(generator)
@@ -350,6 +375,9 @@ async def test_extraction_contradiction_hypothesis_can_be_refuted_by_authentic_s
         CrossSectionModel(),
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(generator)

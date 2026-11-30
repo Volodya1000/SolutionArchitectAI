@@ -5,7 +5,56 @@
 
 ## [Unreleased] — Не выпущено
 
+- Git publication: distinguish stale clients from external Git/SQL divergence, retain
+  conflict evidence and isolate reconciliation to the affected task. Retry staging
+  cleanup safely after terminal success or proven CAS loss without changing the
+  original result; provide an explicit operator command for completed operations.
+
+- Configurable import allowlists check direct Grimp module dependencies; explicit Mypy no-implicit-reexport configuration and review rules replace the custom symbol-origin analyzer. Server/workflow helpers and HTTP-only models have explicit ownership. An opt-in PostgreSQL upgrade harness verifies real historical extraction/HITL checkpoints without adding a mandatory CI service.
+
+- Backend: явная публичная граница Application и allowlist import-linter; раздельные inbound/outbound контракты, прикладные workflows и инфраструктурные retry/workers с сохранением HTTP и checkpoint-контрактов.
+
+### Архитектурные зависимости
+
+- Восемь API-операций черновика и анализа получают сервисы через явные read/write
+  FastAPI Depends с Dishka. Фабрика переиспользует типизированный контекст задачи,
+  анализ получает явные зависимости из того же контекста, а операции используют
+  привязанную задачу. Depends возвращает готовый сервис или типизированный запрос
+  после валидации ввода, сохраняя приоритет HTTP 422 без передачи coroutine.
+  Удалены сравнения task ID с самим собой; history/base проверяют согласованность
+  контекстов при создании.
+  Сохранены права, изоляция Workspace/Repository и защита reconciliation;
+  HTTP-контракты прежние, сгенерирован только новый порядок параметров OpenAPI.
+
+### CI and test infrastructure
+
+- Run independent quality jobs in parallel and require every result, including
+  both backend coverage inputs, in the unconditional `verify` check.
+- Cache dependencies, verified repository tools, Chromium and Docker build layers.
+  Preserve diagnostic artifacts and the PDF workflow.
+- Support explicit worktree-scoped integration runtime reuse, retain image caches,
+  and remove seven redundant nested PostgreSQL database clones.
+
+### Developer experience
+
+- Select integration files, pytest node IDs or groups in the isolated reusable runtime.
+  Start standalone integration coverage fresh; combine with unit coverage only in full.
+
+- Remove mandatory commit/push hooks and their dependency; provide conservative
+  worktree-aware migration preserving foreign hooks and legacy backups.
+- Split voluntary quality commands by component and test level. Targeted tests
+  need no whole-project coverage; CI/full retain the existing coverage thresholds.
+- Separate PostgreSQL integration startup from the frontend/browser runtime and
+  make minimal relevant verification the standing Codex policy.
+
 ### Test quality
+
+- Extract pure analysis assembly and clarification requirement updates from orchestration/SQL.
+  Test category, evidence and answer combinations without PostgreSQL, retaining historical
+  persistence and all real crash/recovery/concurrency checks.
+- Move SDK and assembled HTTP input adapters to an explicit fast directory; run real Git
+  tests outside PostgreSQL fixtures. Reduce PostgreSQL-dependent scenarios from 423 to 387
+  while increasing complete Python collection from 1119 to 1149.
 
 - Strengthen independent LLM requirement and message-role contracts, assembled
   route validation and streaming lifecycle regressions, with targeted mutation evidence.
@@ -18,6 +67,22 @@
   from production coverage.
 
 ### Добавлено
+
+- PR 4B: bare Git adapter хранит модель по UUID, планирует точные model/commit bytes
+  и SHA до записи, выполняет CAS ветки с атомарным retention ref и проверяет outcome.
+  Повтор recipe работает после смены serializer и удаления недостижимого объекта;
+  Operation Journal замораживает recipe до Git write; публикация, history/diff,
+  A-01/A-06/A-07 и revision-scoped sources доступны через API. Recovery сохраняет
+  исходный результат после SQL outage, HTTP cancellation и crash процесса;
+  неизвестный исход блокирует запись и удерживает source reservations.
+  Явный accept-base добавляет новую immutable редакцию с полным reviewed diff.
+
+- PR 4B, первый блок: runtime 1.1 сохраняет требования, правила, независимый
+  статус решений, проверки и снимки анализа; runtime 1.0 читается без перезаписи
+  исторических черновиков. Серверная область Workspace/Project/Task разрешает
+  независимые задачи и изолирует reconciliation одной ветки. Общая инвалидация
+  снимает актуальность зависимых результатов; реальные source pins проверяют
+  оригинал, parse, fragment и locator, а initial A-01/A-06/A-07 сохраняют одну редакцию.
 
 - PR 4A: Python Domain архитектуры и сохраняемый через API черновик задачи;
   общая идентичность объектов, независимый layout видов, предметные команды,
@@ -68,6 +133,17 @@
   интеграционные и браузерные тесты, сохраняющие рабочую модель и данные.
 
 ### Исправлено
+
+- PR 4B: категории DATA, STAKEHOLDER и SYSTEM_BOUNDARY сохраняются как требования
+  с прежними UUID, текстами, evidence и ревизиями. Архитектурный факт создаётся
+  отдельной командой с собственным UUID и typed-ссылкой на требование и источник.
+  Историческая ссылка сверяется с evidence именно зарегистрированной ревизии;
+  импорт не удаляет дубликаты объектов и сохраняет исходные метки evidence.
+- SourcePin связывает ID с конкретными document/version/SHA, fragment, locator
+  и quote; display metadata и метки проверки не меняют эту идентичность.
+  Повторная проверка отклоняет подмену evidence даже допустимой цитатой того же фрагмента.
+- PostgreSQL запрещает UPDATE/DELETE всех исторических редакций черновика;
+  миграция сохраняет исходные bytes, диагностику и базовый HEAD.
 
 - Отмена анализа с ответом в общей истории больше не срывает проверку ответа
   в другом анализе; отменённый анализ сохраняет свой статус и историю решений.
