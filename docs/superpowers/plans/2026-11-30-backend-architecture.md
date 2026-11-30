@@ -27,32 +27,34 @@
 
 ## Task 1: Public application boundary (A)
 
-- [ ] Audit all models/protocols and split mixed modules by actual consumers, without duplicating records.
-- [ ] Move helper services, agents/context/prompts/validation/workflows to internal; update every import.
-- [ ] Write and observe failing tests for a direct-import allowlist, including new packages, relative/alias/TYPE_CHECKING imports, all Presentation modules, allowed transitive imports and unrestricted DI.
-- [ ] Implement a custom import-linter contract integrated into the existing quality invocation.
-- [ ] Thin chat routes through ChatService; move routers and error handling into Presentation; retain architecture read/write Depends and authorization.
-- [ ] Verify unit tests, strict typing and exact OpenAPI equality.
+- [x] Audit all models/protocols and split mixed modules by actual consumers, without duplicating records.
+- [x] Move helper services, agents/context/prompts/validation/workflows to internal; update every import.
+- [x] Write and observe failing tests for a direct-import allowlist, including new packages, relative/alias/TYPE_CHECKING imports, all Presentation modules, allowed transitive imports and unrestricted DI.
+- [x] Implement a custom import-linter contract integrated into the existing quality invocation.
+- [x] Thin chat routes through ChatService; move routers and error handling into Presentation; retain architecture read/write Depends and authorization.
+- [x] Verify unit tests, strict typing and exact OpenAPI equality.
 
 ## Task 2: Generation mechanisms (B)
 
-- [ ] Replace GenerationPolicy.retrying with pure settings and outbound RetryExecutor; implement Tenacity backoff/jitter/Retry-After in Infrastructure.
-- [ ] Separate response decoding/schema validation from application correction/evidence policies and prompts; introduce typed technical execution/decoder ports.
-- [ ] Exercise retries, exhaustion, partial chat failure, cancellation, strict JSON, corrections and token/context budgets.
-- [ ] Update DI and forbid Application importing Tenacity.
+- [x] Replace GenerationPolicy.retrying with pure settings and outbound RetryExecutor; implement Tenacity backoff/jitter/Retry-After in Infrastructure.
+- [x] Separate response decoding/schema validation from application correction/evidence policies and prompts; introduce typed technical execution/decoder ports.
+- [x] Exercise retries, exhaustion, partial chat failure, cancellation, strict JSON, corrections and token/context budgets.
+- [x] Update DI and forbid Application importing Tenacity.
 
 ## Task 3: Workflow versus execution (C)
 
-- [ ] Extract pure ExtractionStage/transition/continuation decisions with tests, preserving cycle/checkpoint/HITL semantics.
-- [ ] Leave graph state validation, Command/interrupt translation and execution in LangGraph adapter.
-- [ ] Split chat/extraction workflows from polling/task lifecycle/heartbeat workers, move semaphore to Infrastructure, retain a single shared capacity.
-- [ ] Audit newer publication background execution and ScopedArchitectureFactory; move application decisions out of composition.
-- [ ] Exercise workflow, worker lifecycle/concurrency and real PostgreSQL/LangGraph recovery integration.
+- [x] Extract pure ExtractionStage/transition/continuation decisions with tests, preserving cycle/checkpoint/HITL semantics.
+- [x] Leave graph state validation, Command/interrupt translation and execution in LangGraph adapter.
+- [x] Split chat/extraction workflows from polling/task lifecycle/heartbeat workers, move semaphore to Infrastructure, retain a single shared capacity.
+- [x] Audit newer publication background execution and ScopedArchitectureFactory; move application decisions out of composition.
+- [x] Exercise workflow, worker lifecycle/concurrency and real PostgreSQL/LangGraph recovery integration.
 
 ## Task 4: Acceptance (D)
 
-- [ ] Review all DI providers and architecture contracts; check cycles and stale imports.
-- [ ] Run required backend static checks and unit/integration suites, record actual outputs and limitations.
-- [ ] Compare OpenAPI before/after and measure direct Presentation imports.
-- [ ] Update AGENTS.md, one canonical architecture document and CHANGELOG.
-- [ ] Independent final review, address material findings; commit and publish a reviewable PR without merge.
+- [x] Review all DI providers and architecture contracts; check cycles and stale imports.
+- [x] Run required backend static checks and unit/integration suites, record actual outputs and limitations.
+- [x] Compare OpenAPI before/after and measure direct Presentation imports.
+- [x] Update AGENTS.md, one canonical architecture document and CHANGELOG.
+- [x] Independent final review, address material findings; commit and publish a reviewable PR without merge.
+
+Execution evidence: [acceptance report](../../technical/backend-refactor-verification.md). Final application/adapter/unit/quality and PostgreSQL integration suites passed; no merge performed.
