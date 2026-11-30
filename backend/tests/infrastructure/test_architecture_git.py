@@ -1,6 +1,7 @@
 import asyncio
 import json
 import subprocess  # nosec B404 - Real Git repository assertions.
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Final
@@ -367,3 +368,94 @@ async def test_full_runtime_layout_preserves_every_record_and_analysis(tmp_path:
     ) == (31, 26, 10, 11, 6, 10, 5, 2)
     assert restored.model.analysis is not None
     assert len(restored.model.analysis.requirement_refs) == 10
+
+
+@pytest.mark.parametrize("damage", ["retention_race", "indirect_staging"])
+async def test_cleanup_preserves_staging_when_publication_proof_changes(
+    damage: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    scope: RepositoryScope = RepositoryScope(UUID(int=1), UUID(int=2))
+    adapter: LocalArchitectureRepository = LocalArchitectureRepository(
+        tmp_path, JsonArchitectureCodec()
+    )
+    model: ArchitectureModel = ArchitectureModel(scope.workspace_id, "Cleanup proof")
+    head: str = await adapter.provision(scope, model)
+    task_ref: str = "refs/heads/task/" + str(UUID(int=3))
+    await adapter.create_task_branch(scope, task_ref, head, uuid4())
+    frozen: FrozenCommit = adapter.plan_commit(
+        scope, replace(model, name="Published"), metadata(head)
+    )
+    await adapter.commit_changes(scope, frozen)
+    assert (await adapter.publish_ref(scope, task_ref, head, frozen.planned_sha)).published
+    staging: str = f"refs/operations/{frozen.operation_id}"
+    retention: str = f"refs/revisions/{frozen.planned_sha}"
+    evidence: PublicationEvidence = await adapter.inspect_operation(scope, task_ref, frozen)
+    if damage == "indirect_staging":
+        git(tmp_path, scope, "symbolic-ref", staging, retention)
+    else:
+        # Mutate the real ref immediately before the adapter's delete command.
+        execute: Callable[
+            [UUID, tuple[str, ...], bytes | None, bool], subprocess.CompletedProcess[bytes]
+        ] = adapter.commands.execute
+
+        def remove_retention_before_cleanup(
+            repository_id: UUID,
+            arguments: tuple[str, ...],
+            payload: bytes | None,
+            check: bool,
+        ) -> subprocess.CompletedProcess[bytes]:
+            if arguments[0] == "update-ref":
+                git(tmp_path, scope, "update-ref", "-d", retention, frozen.planned_sha)
+            return execute(repository_id, arguments, payload, check)
+
+        monkeypatch.setattr(adapter.commands, "execute", remove_retention_before_cleanup)
+    with pytest.raises(ArchitectureFailure):
+        await adapter.cleanup_staging(scope, frozen, task_ref, evidence)
+    assert await adapter.commands.ref(scope.repository_id, staging) == frozen.planned_sha
+    assert await adapter.read_head(scope, task_ref) == frozen.planned_sha
+    if damage == "indirect_staging":
+        assert await adapter.commands.ref(scope.repository_id, retention) == frozen.planned_sha
+
+
+@pytest.mark.parametrize("damage", ["missing_staged_commit", "missing_intermediate_history"])
+async def test_inconclusive_git_inspection_requires_reconciliation(
+    damage: str,
+    tmp_path: Path,
+) -> None:
+    scope: RepositoryScope = RepositoryScope(UUID(int=1), UUID(int=2))
+    adapter: LocalArchitectureRepository = LocalArchitectureRepository(
+        tmp_path, JsonArchitectureCodec()
+    )
+    model: ArchitectureModel = ArchitectureModel(scope.workspace_id, "Uncertain history")
+    head: str = await adapter.provision(scope, model)
+    task_ref: str = "refs/heads/task/" + str(UUID(int=3))
+    await adapter.create_task_branch(scope, task_ref, head, uuid4())
+    frozen: FrozenCommit = adapter.plan_commit(
+        scope, replace(model, name="Prepared"), metadata(head)
+    )
+    await adapter.commit_changes(scope, frozen)
+    missing: str = frozen.planned_sha
+    parent: str = head
+    if damage == "missing_intermediate_history":
+        bridge: FrozenCommit = adapter.plan_commit(
+            scope, replace(model, name="Bridge"), metadata(frozen.planned_sha)
+        )
+        await adapter.write_objects(scope, bridge)
+        missing, parent = bridge.planned_sha, bridge.planned_sha
+    external: FrozenCommit = adapter.plan_commit(
+        scope, replace(model, name="External head"), metadata(parent)
+    )
+    await adapter.write_objects(scope, external)
+    git(tmp_path, scope, "update-ref", task_ref, external.planned_sha, head)
+    (
+        adapter.commands.repository_path(scope.repository_id)
+        / "objects"
+        / missing[:2]
+        / missing[2:]
+    ).unlink()
+    evidence: PublicationEvidence = await adapter.inspect_operation(scope, task_ref, frozen)
+    assert evidence.reconciliation_required
+    assert evidence.staging_sha == frozen.planned_sha
+    assert not evidence.published

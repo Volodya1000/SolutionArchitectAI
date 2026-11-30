@@ -108,4 +108,10 @@ class ArchitectureRepository(Protocol):
     async def inspect_operation(
         self, scope: RepositoryScope, branch_ref: str, frozen: FrozenCommit
     ) -> PublicationEvidence: ...
-    async def cleanup_staging(self, scope: RepositoryScope, frozen: FrozenCommit) -> None: ...
+    async def cleanup_staging(
+        self,
+        scope: RepositoryScope,
+        frozen: FrozenCommit,
+        branch_ref: str,
+        evidence: PublicationEvidence,
+    ) -> None: ...

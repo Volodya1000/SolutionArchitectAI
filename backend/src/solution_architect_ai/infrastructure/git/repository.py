@@ -347,20 +347,31 @@ class LocalArchitectureRepository:
             return PublicationEvidence(
                 present, head, staging, retention, False, True, "Operation ref mismatch"
             )
-        descendant: bool = False
+        ancestry_code: int = 1
         if present:
-            descendant = (
-                await self.commands.run(
-                    scope.repository_id,
-                    ("merge-base", "--is-ancestor", frozen.planned_sha, head),
-                    check=False,
-                )
-            ).returncode == 0
+            ancestry: CompletedProcess[bytes] = await self.commands.run(
+                scope.repository_id,
+                ("merge-base", "--is-ancestor", frozen.planned_sha, head),
+                check=False,
+            )
+            ancestry_code = ancestry.returncode
+        if ancestry_code not in (0, 1):
+            return PublicationEvidence(
+                present,
+                head,
+                staging,
+                retention,
+                False,
+                True,
+                "Publication objects or ancestry are unavailable",
+            )
+        descendant: bool = ancestry_code == 0
         published: bool = present and retention == frozen.planned_sha
         reconciliation: bool = (
             (published and not descendant)
             or (descendant and not published)
             or (retention is not None and not present)
+            or (staging is not None and not present)
         )
         return PublicationEvidence(
             present,
@@ -369,7 +380,7 @@ class LocalArchitectureRepository:
             retention,
             published,
             reconciliation,
-            "External branch rewrite" if reconciliation else None,
+            "Git publication evidence is inconsistent" if reconciliation else None,
         )
 
     async def inspect_commit(
@@ -387,17 +398,40 @@ class LocalArchitectureRepository:
             frozen.model_digest,
         )
 
-    async def cleanup_staging(self, scope: RepositoryScope, frozen: FrozenCommit) -> None:
+    async def cleanup_staging(
+        self,
+        scope: RepositoryScope,
+        frozen: FrozenCommit,
+        branch_ref: str,
+        evidence: PublicationEvidence,
+    ) -> None:
+        verify_recipe(scope, frozen)
+        require_branch(branch_ref)
+        require_sha(evidence.head_sha)
         staging: str = f"refs/operations/{frozen.operation_id}"
-        current: str | None = await self.commands.ref(scope.repository_id, staging)
-        if current is None:
+        if evidence.staging_sha is None:
             return
-        if current != frozen.planned_sha:
+        symbolic: CompletedProcess[bytes] = await self.commands.run(
+            scope.repository_id, ("symbolic-ref", "--quiet", staging), check=False
+        )
+        if (
+            symbolic.returncode != 1
+            or evidence.reconciliation_required
+            or evidence.staging_sha != frozen.planned_sha
+            or evidence.retention_sha not in (None, frozen.planned_sha)
+        ):
             raise ArchitectureFailure(
-                "reconciliation_required", "Staging ref changed before cleanup"
+                "reconciliation_required", "Staging cleanup evidence is inconsistent"
             )
+        retention: str = f"refs/revisions/{frozen.planned_sha}"
         await self.commands.run(
-            scope.repository_id, ("update-ref", "-d", staging, frozen.planned_sha)
+            scope.repository_id,
+            ("update-ref", "--no-deref", "--stdin"),
+            payload=(
+                f"start\nverify {branch_ref} {evidence.head_sha}\n"
+                f"verify {retention} {evidence.retention_sha or '0' * 40}\n"
+                f"delete {staging} {frozen.planned_sha}\nprepare\ncommit\n"
+            ).encode(),
         )
 
 

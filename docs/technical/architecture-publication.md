@@ -44,7 +44,7 @@ PostgreSQL запрещает менять intent, замороженные inpu
 5. Одна Git ref transaction выполняет task CAS H→C и retention ref C→C.
 6. SQL фиксирует доказательство git_published, затем одной TX — completed, точный
    результат, published_draft_version/head и permanent source pins.
-7. Staging удаляется только с ожидаемым C после SQL completion.
+7. Staging удаляется только с ожидаемым C после SQL completion и повторной проверки recipe/refs.
 
 Git/FileStorage не вызываются внутри пятисекундной SQL TX. Repo OS lock ограничивает
 writers; SQL uniqueness и Git CAS отдельно защищают от повторов и конкурентов.
@@ -55,8 +55,61 @@ pending journal; после shutdown/crash frozen inputs не пересобир
 
 Retention и точные commit/tree/digest доказывают исходную публикацию. Потомок или
 внешняя перезапись не сбрасывается на C. Неизвестный HEAD, противоречащие refs,
-потерянный volume или доказательство требуют reconciliation; reservations и pending
-refs сохраняются. Даже административный provisioning не выполняет такую сверку.
+потерянный volume или доказательство требуют reconciliation. При неоднозначном
+исходе reservations и pending refs сохраняются. Если отсутствие публикации доказано
+(нет retention и опубликованного потомка, recipe/refs согласованы), конфликт завершается
+с сохранённым evidence и освобождением reservations. Неизвестный Git HEAD относительно
+SQL переводит только эту задачу в reconciliation_required. Устаревший клиент при
+согласованных SQL/Git получает 409, задача остаётся READY. Даже административный provisioning не выполняет такую сверку.
+
+## Обслуживание staging и внешних конфликтов
+
+Завершённый journal и его исходный результат остаются неизменяемыми. Cleanup после
+SQL success не меняет успех на ошибку; сбой регистрируется как
+`publication_staging_cleanup_pending` с operation UUID. Повтор публикации и адресное
+обслуживание завершённой операции повторно проверяют frozen recipe, staging и retention,
+затем одной Git ref transaction проверяют наблюдаемые task/retention refs и удаляют
+только `refs/operations/<operation UUID>` с ожидаемым SHA и `--no-deref`. Символический
+staging отклоняется; ошибка проверки ancestry не считается доказательством отсутствия
+публикации. Retention,
+опубликованный commit и task ref не удаляются. Противоречивые refs остаются для оператора.
+
+Completed не включаются в обычный pending recovery. После падения между SQL completed
+и cleanup оператор может безопасно выполнить в том же настроенном окружении:
+
+```sh
+uv run --locked --project backend python -m tools.cleanup_publication_staging \
+  --task TASK_UUID --operation OPERATION_UUID
+```
+
+Команда не запускает workers или общее recovery. Она принимает только завершённую
+операцию доступной задачи, печатает её исходный
+результат и повторяет cleanup идемпотентно. Вывод успешного результата сам по себе
+не доказывает уборку: при отказе проверяйте warning и наличие staging ref. Противоречие
+не исправляется командой. Для поиска оставшихся операций оператор сопоставляет
+`refs/operations/*` с `architecture_operations` по Workspace/operation UUID; наличие
+одного ref без соответствующего журнала не даёт права удалить его. Новый планировщик
+или автоматическое принятие внешних коммитов не добавлены.
+
+При reconciliation_required:
+
+1. Остановить writers затронутой ветки, сохранить копии Git volume, SQL journal,
+   draft revisions, reservations и source files. Зафиксировать SQL HEAD, наблюдаемый
+   Git HEAD, expected/planned SHA, refs/operations, refs/revisions и commit trailers.
+2. Выполнить read-only `git fsck --full` и сравнить commit/tree/model bytes с frozen
+   recipe. Проверить происхождение внешнего HEAD. `base-review` допускает только
+   начальную базу задачи и её зарегистрированные успешные публикации; неизвестный
+   внешний D через accept-base не принимается.
+3. При неопределённом исходе сохранить reservations и refs. Не делать reset/force update,
+   не редактировать immutable journal или старые черновики. Решение о восстановлении
+   повреждённого хранилища либо отдельном переносе проверенных внешних изменений
+   принимает оператор после разбора; автоматического способа снять reconciliation
+   в этом срезе нет. До этого задача остаётся заблокированной, соседние работают.
+4. При доказанном отсутствии публикации использовать сохранённый конфликт/evidence;
+   reservations уже освобождены. После устранения причины оператором адресная команда
+   выше может убрать оставшийся согласованный staging завершённой операции.
+
+HTTP API и схема БД не изменены; гарантии immutable completed journal сохранены.
 
 ## API и сохранённые редакции
 
@@ -100,6 +153,11 @@ fake допускается на LLM-границе детерминирован
 | F: семь hard-kill границ и restart | test_architecture_publication_crashes.py |
 | SQL outage после CAS, два recovery, cancellation, ref/volume damage | test_architecture_publication_recovery.py, test_task_branch_recovery.py |
 | SQL frozen/history guards, source recheck | test_architecture_journal.py, test_architecture_publication_sources.py |
+| Final A–E: stale client, external HEAD, cleanup, ambiguous reservations | test_publication_final_acceptance.py |
+
+Git-only регрессии в `backend/tests/infrastructure/test_architecture_git.py` проверяют
+атомарность cleanup при внешнем изменении retention, символический staging и повреждённую
+историю ancestry на настоящем Git.
 
 Fixture возвращает десять coded requirements и ещё одну принятую DATA RequirementView.
 Все одиннадцать остаются требованиями. A-06 получает факт отдельным явным действием

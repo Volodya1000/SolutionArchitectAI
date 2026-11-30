@@ -5,6 +5,11 @@
 
 ## [Unreleased] — Не выпущено
 
+- Git publication: distinguish stale clients from external Git/SQL divergence, retain
+  conflict evidence and isolate reconciliation to the affected task. Retry staging
+  cleanup safely after terminal success or proven CAS loss without changing the
+  original result; provide an explicit operator command for completed operations.
+
 - Configurable import allowlists check direct Grimp module dependencies; explicit Mypy no-implicit-reexport configuration and review rules replace the custom symbol-origin analyzer. Server/workflow helpers and HTTP-only models have explicit ownership. An opt-in PostgreSQL upgrade harness verifies real historical extraction/HITL checkpoints without adding a mandatory CI service.
 
 - Backend: явная публичная граница Application и allowlist import-linter; раздельные inbound/outbound контракты, прикладные workflows и инфраструктурные retry/workers с сохранением HTTP и checkpoint-контрактов.

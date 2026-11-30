@@ -1,3 +1,4 @@
+import logging
 from dataclasses import replace
 from datetime import UTC, datetime
 from functools import partial
@@ -5,7 +6,7 @@ from hashlib import sha256
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.errors.chat_errors import Missing
+from solution_architect_ai.application.errors.chat_errors import ChatError, Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.internal.architecture.publication_candidate import (
     selected_model,
@@ -245,12 +246,14 @@ class ArchitecturePublicationService:
             binding: TaskBinding = await store.publication.lock_task(self.scope.workspace_id)
             if binding.git_state != TaskGitState.READY:
                 raise ArchitectureFailure("reconciliation_required", "Task branch is not ready")
+            if binding.head_sha != observed:
+                return await self._record_head_conflict(store, binding, command, digest, observed)
             current: DraftRevision | None = await store.current(binding.task_id, lock=True)
             if current is None or current.version != command.draft_version:
                 raise ArchitectureFailure(
                     "draft_version_conflict", "Select the current draft before publication"
                 )
-            if observed != command.expected_head or binding.head_sha != observed:
+            if observed != command.expected_head:
                 raise ArchitectureFailure(
                     "git_head_conflict", "Task HEAD changed; review its new base"
                 )
@@ -277,6 +280,49 @@ class ArchitecturePublicationService:
             operation: ArchitectureOperation = await store.publication.prepare_operation(intent)
             await self._reserve_candidate_sources(store, current, command.operation_id)
             return operation
+
+    async def _record_head_conflict(
+        self,
+        store: ArchitectureStore,
+        binding: TaskBinding,
+        command: PublishDraft,
+        digest: str,
+        observed: str,
+    ) -> ArchitectureOperation:
+        operation: ArchitectureOperation = await store.publication.prepare_operation(
+            PublicationIntent(
+                command.operation_id,
+                CommandKind.PUBLISH_DRAFT,
+                binding,
+                self.actor,
+                digest,
+                digest,
+                datetime.now(UTC),
+                None,
+                command.expected_head,
+                None,
+                command.model_dump_json(),
+            )
+        )
+        operation = replace(
+            operation,
+            stage=OperationStage.COMPLETED,
+            outcome=OperationOutcome.CONFLICT,
+            recovery_status=RecoveryStatus.RECONCILIATION_REQUIRED,
+            error=OperationFailure(
+                operation_id=command.operation_id,
+                status_code=409,
+                code="git_head_conflict",
+                message="Git and SQL task HEADs differ",
+            ),
+            evidence=PublicationEvidence(False, observed, None, None, False, False),
+            diagnostic=(
+                f"Git HEAD {observed}; SQL HEAD {binding.head_sha}; "
+                f"expected HEAD {command.expected_head}; publication absent"
+            ),
+        )
+        await store.publication.save_operation(operation)
+        return operation
 
     async def _reserve_candidate_sources(
         self, store: ArchitectureStore, revision: DraftRevision, operation_id: UUID
@@ -339,7 +385,10 @@ class ArchitecturePublicationService:
             await store.publication.save_operation(operation)
 
     async def _reject(
-        self, operation: ArchitectureOperation, error: ArchitectureFailure
+        self,
+        operation: ArchitectureOperation,
+        error: ArchitectureFailure,
+        evidence: PublicationEvidence | None = None,
     ) -> ArchitectureOperation:
         operation = replace(
             operation,
@@ -356,15 +405,30 @@ class ArchitecturePublicationService:
         )
         store: ArchitectureStore
         async with self.context.open() as store:
-            await store.publication.lock_task(self.scope.workspace_id)
+            binding: TaskBinding = await store.publication.lock_task(self.scope.workspace_id)
+            if evidence is not None:
+                divergent: bool = binding.head_sha != evidence.head_sha
+                operation = replace(
+                    operation,
+                    evidence=evidence,
+                    recovery_status=RecoveryStatus.RECONCILIATION_REQUIRED
+                    if divergent
+                    else operation.recovery_status,
+                    diagnostic=(
+                        f"Git HEAD {evidence.head_sha}; SQL HEAD {binding.head_sha}; "
+                        f"expected HEAD {operation.intent.expected_head}; publication absent"
+                    ),
+                )
             await store.publication.save_operation(operation)
             await store.publication.release_sources(
                 self.scope.workspace_id, operation.intent.operation_id
             )
+        await self._cleanup_completed(operation)
         return operation
 
     async def _resume(self, operation: ArchitectureOperation) -> ArchitectureOperation:
         if operation.stage == OperationStage.COMPLETED:
+            await self._cleanup_completed(operation)
             return operation
         if not operation.inputs_ready:
             try:
@@ -399,6 +463,7 @@ class ArchitecturePublicationService:
             return await self._reject(
                 operation,
                 ArchitectureFailure("git_head_conflict", "Another publication won the branch CAS"),
+                evidence,
             )
         return await self._write_and_publish(operation, frozen)
 
@@ -425,6 +490,7 @@ class ArchitecturePublicationService:
         return await self._reject(
             operation,
             ArchitectureFailure("git_head_conflict", "Another publication won the branch CAS"),
+            evidence,
         )
 
     async def _reconcile(
@@ -482,8 +548,34 @@ class ArchitecturePublicationService:
             await store.finalize_source_pins(frozen.operation_id, frozen.planned_sha)
             await store.publication.complete_operation(operation, evidence.head_sha)
             await self.events.reached("before_result_sql_commit", frozen.operation_id)
-        await self.repository.cleanup_staging(self.scope, frozen)
+        await self.events.reached("before_staging_cleanup", frozen.operation_id)
+        await self._cleanup_completed(operation)
         return operation
+
+    async def _cleanup_completed(self, operation: ArchitectureOperation) -> None:
+        frozen: FrozenCommit | None = operation.frozen
+        if frozen is None:
+            return
+        try:
+            evidence: PublicationEvidence = await self.repository.inspect_operation(
+                self.scope, operation.intent.binding.branch_ref or "", frozen
+            )
+            if evidence.reconciliation_required or evidence.published != (
+                operation.outcome == OperationOutcome.SUCCEEDED
+            ):
+                raise ArchitectureFailure(
+                    "reconciliation_required", "Completed outcome contradicts Git cleanup evidence"
+                )
+            await self.repository.cleanup_staging(
+                self.scope, frozen, operation.intent.binding.branch_ref or "", evidence
+            )
+        except (ChatError, OSError, TimeoutError) as error:
+            logging.getLogger(__name__).warning(
+                "publication_staging_cleanup_pending operation=%s error=%s diagnostic=%s",
+                operation.intent.operation_id,
+                type(error).__name__,
+                str(error),
+            )
 
     async def get_operation(self, operation_id: UUID) -> OperationView:
         store: ArchitectureStore
@@ -505,7 +597,9 @@ class ArchitecturePublicationService:
                 )
             if operation is None:
                 raise Missing("architecture_operation")
-            if operation.stage != OperationStage.COMPLETED:
+            if operation.stage == OperationStage.COMPLETED:
+                await self._cleanup_completed(operation)
+            else:
                 try:
                     operation = await (
                         self._resume_initialization(operation)
