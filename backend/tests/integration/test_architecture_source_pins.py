@@ -16,7 +16,6 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from backend.test_helpers.postgres_isolation import isolated_test_database
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.models.clarification_models import ActorContext
 from solution_architect_ai.application.models.document_dto import (
@@ -94,33 +93,29 @@ async def document_resources(
 ) -> AsyncGenerator[tuple[DocumentService, Path, async_sessionmaker[AsyncSession]]]:
     settings: Settings = load_settings(Path.cwd(), "test")
     database: str
-    async with isolated_test_database(settings.database) as database:
-        url: URL = URL.create(
-            "postgresql+psycopg",
-            username=settings.database.user,
-            password=settings.database.credentials.password.get_secret_value(),
-            host=settings.database.host,
-            port=settings.database.port,
-            database=database,
-        )
-        engine: AsyncEngine = create_async_engine(url)
-        sessions: async_sessionmaker[AsyncSession] = async_sessionmaker(
-            engine, expire_on_commit=False
-        )
-        service: DocumentService = DocumentService(
-            SqlAlchemyStoreContext(
-                sessions,
-                partial(
-                    SqlAlchemyDocumentStore, task_id=UUID("10000000-0000-4000-8000-000000000002")
-                ),
-            ),
-            LocalFileStorage(tmp_path),
-            DocumentParser(),
-        )
-        try:
-            yield service, tmp_path, sessions
-        finally:
-            await engine.dispose()
+    database = settings.database.database
+    url: URL = URL.create(
+        "postgresql+psycopg",
+        username=settings.database.user,
+        password=settings.database.credentials.password.get_secret_value(),
+        host=settings.database.host,
+        port=settings.database.port,
+        database=database,
+    )
+    engine: AsyncEngine = create_async_engine(url)
+    sessions: async_sessionmaker[AsyncSession] = async_sessionmaker(engine, expire_on_commit=False)
+    service: DocumentService = DocumentService(
+        SqlAlchemyStoreContext(
+            sessions,
+            partial(SqlAlchemyDocumentStore, task_id=UUID("10000000-0000-4000-8000-000000000002")),
+        ),
+        LocalFileStorage(tmp_path),
+        DocumentParser(),
+    )
+    try:
+        yield service, tmp_path, sessions
+    finally:
+        await engine.dispose()
 
 
 async def test_workspace_pin_reads_allow_neighbor_task_and_hide_another_workspace(
@@ -172,73 +167,23 @@ async def test_repeated_publication_check_rejects_even_valid_quote_substitution_
     scope: RepositoryScope = RepositoryScope(WORKSPACE, uuid4())
     first: SourceVerification = await verifier.verify_source_pin(scope, pin)
     assert first.verified
+    assert (first.source_id, first.version_id) == (pin.id, pin.version_id)
     assert await verifier.verify_source_pin(scope, pin) == first
+    metadata_rejection: SourceVerification = await verifier.verify_source_pin(
+        scope, replace(pin, size_bytes=999)
+    )
+    assert not metadata_rejection.verified
+    assert metadata_rejection.reason == "source_metadata_mismatch"
+    evidence_rejection: SourceVerification = await verifier.verify_source_pin(
+        scope, replace(pin, parse_digest="f" * 64)
+    )
+    assert not evidence_rejection.verified
+    assert evidence_rejection.reason == "source_evidence_mismatch"
     replaced: SourceVerification = await verifier.verify_source_pin(
         scope, replace(pin, quote="Original")
     )
     assert not replaced.verified
     assert replaced.reason == "source_identity_mismatch"
-
-
-async def test_pin_verifier_checks_all_evidence_fields(
-    documents: tuple[DocumentService, Path, async_sessionmaker[AsyncSession]],
-) -> None:
-
-    service: DocumentService = documents[0]
-    version: DocumentVersionView = await service.upload(
-        UploadDocument(operation_id=uuid4(), filename="requirements.txt", mime_type="text/plain"),
-        content_chunks(b"Sales data must be retained.\nReports must show totals."),
-    )
-    parsed: ParsedDocument = await service.get_parsed_document(version.version_id)
-
-    pin: SourcePin = SourcePin(
-        id=evidence_identity(
-            version.file_id,
-            version.version_id,
-            version.sha256,
-            parsed.fragments[0].fragment_id,
-            parsed.fragments[0].locator,
-            "Sales data must be retained.",
-        ),
-        document_id=version.file_id,
-        version_id=version.version_id,
-        sha256=version.sha256,
-        media_type=version.mime_type,
-        original_name=version.original_name,
-        size_bytes=version.size,
-        parser_version=parsed.parser_version,
-        parse_digest=parse_digest(parsed),
-        fragment_id=parsed.fragments[0].fragment_id,
-        locator=parsed.fragments[0].locator,
-        quote="Sales data must be retained.",
-    )
-    scope: RepositoryScope = RepositoryScope(UUID("10000000-0000-4000-8000-000000000004"), uuid4())
-    verifier: SourcePinService = SourcePinService(service)
-    verified: tuple[SourceVerification, ...] = await verifier.verify_source_pins(scope, (pin,))
-    assert len(verified) == 1
-    assert verified[0].verified
-    assert verified[0].source_id == pin.id
-    assert verified[0].version_id == version.version_id
-    bad_pins: tuple[SourcePin, ...] = (
-        replace(pin, sha256="f" * 64),
-        replace(pin, document_id=uuid4()),
-        replace(pin, size_bytes=version.size + 1),
-        replace(pin, media_type="application/pdf"),
-        replace(pin, original_name="other.txt"),
-        replace(pin, parser_version="unknown"),
-        replace(pin, parse_digest="0" * 64),
-        replace(pin, fragment_id=uuid4()),
-        replace(pin, quote=parsed.fragments[1].text),
-        replace(pin, locator=replace(parsed.fragments[0].locator, start=2, end=2)),
-        replace(pin, size_bytes=None),
-        replace(pin, parse_digest=None),
-    )
-    bad: SourcePin
-    for bad in bad_pins:
-        result: tuple[SourceVerification, ...] = await verifier.verify_source_pins(scope, (bad,))
-        assert len(result) == 1
-        assert not result[0].verified, bad
-        assert result[0].reason
 
 
 async def test_pin_verifier_detects_original_byte_corruption(

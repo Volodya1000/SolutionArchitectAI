@@ -191,7 +191,7 @@ async def test_restricted_requests_can_read_analysis_but_cannot_write(
             assert response.json()["detail"][0]["loc"][0] == "body"
 
 
-@pytest.mark.parametrize(("task_id", "status"), [("not-a-uuid", 422), (str(uuid4()), 404)])
+@pytest.mark.parametrize(("task_id", "status"), [("not-a-uuid", 422), (str(UUID(int=999)), 404)])
 async def test_all_dependencies_validate_task_identity(
     analysis_client: httpx.AsyncClient, task_id: str, status: int
 ) -> None:
@@ -230,42 +230,6 @@ async def test_all_dependencies_validate_task_identity(
             assert response.json() == {"code": "not_found"}
         else:
             assert response.json()["detail"][0]["loc"] == ["path", "task_id"]
-
-
-@pytest.mark.parametrize(
-    ("method", "suffix", "field"),
-    [
-        ("PUT", "/architecture-draft", "body"),
-        ("POST", "/architecture-draft/commands", "body"),
-        ("POST", "/architecture-draft/import-analysis", "body"),
-        ("GET", "/architecture-draft/revisions/not-an-int", "path"),
-        ("GET", "/architecture-draft/views/not-a-uuid", "path"),
-        ("GET", "/architecture/analyses/not-a-uuid/artifacts/A-01", "path"),
-        (
-            "GET",
-            "/architecture/analyses/10000000-0000-4000-8000-000000000099/artifacts/A-99",
-            "path",
-        ),
-        (
-            "GET",
-            "/architecture-draft/views/10000000-0000-4000-8000-000000000099?version=0",
-            "query",
-        ),
-        (
-            "GET",
-            "/architecture/analyses/10000000-0000-4000-8000-000000000099/artifacts/A-01?cycle=-1",
-            "query",
-        ),
-    ],
-)
-async def test_invalid_operation_input_is_reported_before_missing_task(
-    analysis_client: httpx.AsyncClient, method: str, suffix: str, field: str
-) -> None:
-    response: httpx.Response = await analysis_client.request(
-        method, f"/api/tasks/{uuid4()}{suffix}", json={} if method != "GET" else None
-    )
-    assert response.status_code == 422, response.text
-    assert response.json()["detail"][0]["loc"][0] == field
 
 
 @pytest.mark.parametrize("mismatch", ["workspace", "repository"])

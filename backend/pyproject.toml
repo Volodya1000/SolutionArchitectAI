@@ -35,10 +35,11 @@ packages = ["src/solution_architect_ai"]
 testpaths = ["tests"]
 pythonpath = [".."]
 addopts = "-ra --strict-markers"
-markers = ["integration: requires local PostgreSQL and fake LLM"]
+markers = ["integration: requires real PostgreSQL, Git or FileStorage"]
 
 [tool.coverage.run]
 branch = true
+relative_files = true
 source = ["backend/src/solution_architect_ai"]
 
 [tool.coverage.report]
@@ -104,6 +105,7 @@ dev = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "pytest-socket==0.8.1",
+    "pytest-xdist==3.8.0",
     "ruff==0.17.6",
     "types-lxml==2026.2.16",
     "types-pyyaml==6.0.12.20261122",

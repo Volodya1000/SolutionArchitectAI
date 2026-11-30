@@ -53,13 +53,21 @@ def install(name: str) -> Path:
     directory: Path = Path(__file__).resolve().parents[1] / ".build/quality-tools" / name
     directory.mkdir(parents=True, exist_ok=True)
     binary: Path = directory / (name + (".exe" if system == "Windows" else ""))
-    url: str = f"https://github.com/{repository}/releases/download/{version}/{archive}"
-
-    response: BinaryIO
-    with urllib.request.urlopen(url, timeout=60) as response:  # nosec B310
-        data: bytes = response.read()
-    if hashlib.sha256(data).hexdigest() != digest:
-        raise ValueError("Quality tool checksum mismatch")
+    cached_archive: Path = directory / archive
+    data: bytes
+    if (
+        cached_archive.is_file()
+        and hashlib.sha256(cached_archive.read_bytes()).hexdigest() == digest
+    ):
+        data = cached_archive.read_bytes()
+    else:
+        url: str = f"https://github.com/{repository}/releases/download/{version}/{archive}"
+        response: BinaryIO
+        with urllib.request.urlopen(url, timeout=60) as response:  # nosec B310
+            data = response.read()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError("Quality tool checksum mismatch")
+        cached_archive.write_bytes(data)
     write_binary(binary, data, zipped=archive.endswith(".zip"))
     return binary
 

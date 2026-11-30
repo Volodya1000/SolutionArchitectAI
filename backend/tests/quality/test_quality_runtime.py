@@ -63,9 +63,7 @@ def test_backend_config_root_only_exposes_the_project_yaml(
     assert (config_root / "config/app.yaml").read_bytes() == source.read_bytes()
 
 
-def test_cleanup_removes_only_the_scoped_projects_local_images(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_cleanup_preserves_cached_images(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     command: list[str] = compose_command(tmp_path, "saa-quality-example")
     result: CompletedProcess[str] = CompletedProcess(command, 0, stdout="", stderr="")
     docker: Mock = Mock(return_value=result)
@@ -73,7 +71,7 @@ def test_cleanup_removes_only_the_scoped_projects_local_images(
     quality_runtime.cleanup_runtime(tmp_path, command, {}, tmp_path, failed=False)
     docker.assert_called_with(
         tmp_path,
-        [*command, "down", "--volumes", "--remove-orphans", "--rmi", "local"],
+        [*command, "down", "--volumes", "--remove-orphans"],
         {},
         check=False,
     )
@@ -109,3 +107,75 @@ def test_integration_runtime_starts_only_postgres_and_fake_llm(
     started: list[list[str]] = [command for command in commands if "up" in command]
     assert len(started) == 1
     assert started[0][-2:] == ["postgres", "fake-llm"]
+
+
+def test_reuse_is_worktree_scoped_and_retains_only_credentials(tmp_path: Path) -> None:
+    first_password: str
+    first_directory: Path
+    with quality_runtime.runtime_lease(tmp_path, reuse=True) as (project, directory, env):
+        first_password = env["SAA_DATABASE__CREDENTIALS__PASSWORD"]
+        first_directory = directory
+        assert project == quality_runtime.reusable_project(tmp_path)
+        with (
+            pytest.raises(RuntimeError, match="busy"),
+            quality_runtime.runtime_lease(tmp_path, reuse=True),
+        ):
+            pytest.fail("Overlapping runs must not share the migrated template")
+        with quality_runtime.runtime_lease(tmp_path / "other-worktree", reuse=True) as other:
+            assert other[0] != project
+            assert other[2]["SAA_DATABASE__CREDENTIALS__PASSWORD"] != first_password
+    with quality_runtime.runtime_lease(tmp_path, reuse=True) as (_project, directory, env):
+        assert env["SAA_DATABASE__CREDENTIALS__PASSWORD"] == first_password
+        assert directory != first_directory
+
+
+def test_reused_cleanup_saves_logs_without_removing_containers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    command: list[str] = compose_command(tmp_path, "saa-quality-example")
+    result: CompletedProcess[str] = CompletedProcess(command, 0, stdout="test logs", stderr="")
+    docker: Mock = Mock(return_value=result)
+    monkeypatch.setattr(quality_runtime, "compose", docker)
+    quality_runtime.cleanup_runtime(tmp_path, command, {}, tmp_path, failed=False, keep=True)
+    assert (tmp_path / "compose.log").read_text(encoding="utf-8") == "test logs"
+    docker.assert_called_once_with(
+        tmp_path, [*command, "logs", "--no-color"], {}, capture=True, check=False
+    )
+
+
+def test_reused_template_is_recreated_before_migrations(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    commands: list[list[str]] = []
+
+    def docker(_root: Path, command: list[str], _env: dict[str, str]) -> CompletedProcess[str]:
+        commands.append(command)
+        return CompletedProcess(command, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(quality_runtime, "compose", docker)
+    quality_runtime.ensure_test_template(tmp_path, ["docker", "compose"], {})
+    assert commands == [
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "postgres",
+            "dropdb",
+            "-U",
+            "solution_architect",
+            "--if-exists",
+            "solution_architect_test",
+        ],
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "postgres",
+            "createdb",
+            "-U",
+            "solution_architect",
+            "solution_architect_test",
+        ],
+    ]

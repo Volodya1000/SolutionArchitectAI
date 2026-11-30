@@ -11,7 +11,6 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, create_async_engine
 
-from backend.test_helpers.postgres_isolation import isolated_test_database
 from solution_architect_ai.application.models.clarification_models import ActorContext
 from solution_architect_ai.application.protocols.architecture_protocols import DraftRevision
 from solution_architect_ai.di.main import bootstrap
@@ -25,12 +24,12 @@ pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.
 @pytest.fixture(name="engine")
 async def migration_engine() -> AsyncGenerator[AsyncEngine]:
     database: str
-    async with isolated_test_database(bootstrap().database) as database:
-        engine: AsyncEngine = create_async_engine(database_url(bootstrap()).set(database=database))
-        try:
-            yield engine
-        finally:
-            await engine.dispose()
+    database = bootstrap().database.database
+    engine: AsyncEngine = create_async_engine(database_url(bootstrap()).set(database=database))
+    try:
+        yield engine
+    finally:
+        await engine.dispose()
 
 
 def run_migration(connection: Connection, target: str, workspace_id: UUID | None) -> None:

@@ -18,7 +18,6 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from backend.test_helpers.postgres_isolation import isolated_test_database
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.models.clarification_models import ActorContext
 from solution_architect_ai.di.architecture import ScopedArchitectureFactory
@@ -40,22 +39,20 @@ async def scope_client(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> AsyncGenerator[httpx.AsyncClient]:
     database: str
-    async with isolated_test_database(bootstrap().database) as database:
-        monkeypatch.setenv("SAA_DATABASE__DATABASE", database)
-        monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
-        app: FastAPI = create_app()
-        client: httpx.AsyncClient
-        async with (
-            app.router.lifespan_context(app),
-            httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=app), base_url="http://test"
-            ) as client,
-        ):
-            factory: ScopedArchitectureFactory = await app.state.dishka_container.get(
-                ScopedArchitectureFactory
-            )
-            await factory.provision_project(PROJECT)
-            yield client
+    database = bootstrap().database.database
+    monkeypatch.setenv("SAA_DATABASE__DATABASE", database)
+    monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
+    app: FastAPI = create_app()
+    client: httpx.AsyncClient
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        factory: ScopedArchitectureFactory = await app.state.dishka_container.get(
+            ScopedArchitectureFactory
+        )
+        await factory.provision_project(PROJECT)
+        yield client
 
 
 async def test_two_tasks_same_workspace_have_independent_drafts_and_no_actor_leak(

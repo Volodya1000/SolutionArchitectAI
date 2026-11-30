@@ -16,7 +16,6 @@ from backend.test_helpers.architecture_pin_boundaries import (
     changed_inline_pin,
     pinned_boundary_model,
 )
-from backend.test_helpers.postgres_isolation import isolated_test_database
 from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
@@ -62,17 +61,17 @@ async def boundary_resources(
     monkeypatch.setenv("SAA_LOCAL_ACTOR__WORKSPACE_ID", str(WORKSPACE))
     monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path))
     database: str
-    async with isolated_test_database(bootstrap().database) as database:
-        monkeypatch.setenv("SAA_DATABASE__DATABASE", database)
-        app: FastAPI = create_app()
-        client: httpx.AsyncClient
-        async with (
-            app.router.lifespan_context(app),
-            httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=app), base_url="http://boundaries"
-            ) as client,
-        ):
-            yield BoundaryResources(app, client, tmp_path)
+    database = bootstrap().database.database
+    monkeypatch.setenv("SAA_DATABASE__DATABASE", database)
+    app: FastAPI = create_app()
+    client: httpx.AsyncClient
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://boundaries"
+        ) as client,
+    ):
+        yield BoundaryResources(app, client, tmp_path)
 
 
 @pytest.mark.parametrize("owner", ["requirement", "rule", "analysis"])

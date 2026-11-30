@@ -17,7 +17,19 @@
   Сохранены права, изоляция Workspace/Repository и защита reconciliation;
   HTTP-контракты прежние, сгенерирован только новый порядок параметров OpenAPI.
 
+### CI and test infrastructure
+
+- Run independent quality jobs in parallel and require every result, including
+  both backend coverage inputs, in the unconditional `verify` check.
+- Cache dependencies, verified repository tools, Chromium and Docker build layers.
+  Preserve diagnostic artifacts and the PDF workflow.
+- Support explicit worktree-scoped integration runtime reuse, retain image caches,
+  and remove seven redundant nested PostgreSQL database clones.
+
 ### Developer experience
+
+- Select integration files, pytest node IDs or groups in the isolated reusable runtime.
+  Start standalone integration coverage fresh; combine with unit coverage only in full.
 
 - Remove mandatory commit/push hooks and their dependency; provide conservative
   worktree-aware migration preserving foreign hooks and legacy backups.
@@ -27,6 +39,13 @@
   make minimal relevant verification the standing Codex policy.
 
 ### Test quality
+
+- Extract pure analysis assembly and clarification requirement updates from orchestration/SQL.
+  Test category, evidence and answer combinations without PostgreSQL, retaining historical
+  persistence and all real crash/recovery/concurrency checks.
+- Move SDK and assembled HTTP input adapters to an explicit fast directory; run real Git
+  tests outside PostgreSQL fixtures. Reduce PostgreSQL-dependent scenarios from 423 to 387
+  while increasing complete Python collection from 1119 to 1149.
 
 - Strengthen independent LLM requirement and message-role contracts, assembled
   route validation and streaming lifecycle regressions, with targeted mutation evidence.

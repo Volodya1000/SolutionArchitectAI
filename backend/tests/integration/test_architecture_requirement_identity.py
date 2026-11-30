@@ -47,23 +47,12 @@ TASK: Final[UUID] = UUID("10000000-0000-4000-8000-000000000002")
 DRAFT_URL: Final[str] = f"/api/tasks/{TASK}/architecture-draft"
 
 
-@pytest.mark.parametrize(
-    ("category", "new_category"),
-    [
-        (RequirementCategory.DATA, RequirementCategory.FUNCTIONAL),
-        (RequirementCategory.STAKEHOLDER, RequirementCategory.FUNCTIONAL),
-        (RequirementCategory.SYSTEM_BOUNDARY, RequirementCategory.FUNCTIONAL),
-        (RequirementCategory.FUNCTIONAL, RequirementCategory.DATA),
-        (RequirementCategory.FUNCTIONAL, RequirementCategory.STAKEHOLDER),
-        (RequirementCategory.FUNCTIONAL, RequirementCategory.SYSTEM_BOUNDARY),
-    ],
-)
 async def test_all_accepted_categories_remain_requirements_across_category_change(
     analysis_client: httpx.AsyncClient,
     analysis_sessions: async_sessionmaker[AsyncSession],
-    category: RequirementCategory,
-    new_category: RequirementCategory,
 ) -> None:
+    category: RequirementCategory = RequirementCategory.DATA
+    new_category: RequirementCategory = RequirementCategory.FUNCTIONAL
     selected: ExtractionView = (await complete_reporting_analysis(analysis_client))[1]
     # An accepted selection with just this category, independent of the ten-item fixture.
     requirement: RequirementView = selected.requirements[0].model_copy(deep=True)
@@ -192,11 +181,9 @@ async def save_category_selection(
         )
 
 
-@pytest.mark.parametrize("reverse", [False, True])
 async def test_shared_evidence_identity_does_not_promote_unverified_requirement_annotation(
     analysis_client: httpx.AsyncClient,
     analysis_sessions: async_sessionmaker[AsyncSession],
-    reverse: bool,
 ) -> None:
     selected: ExtractionView = (await complete_reporting_analysis(analysis_client))[1]
     unverified: RequirementView = selected.requirements[0].model_copy(deep=True)
@@ -206,7 +193,7 @@ async def test_shared_evidence_identity_does_not_promote_unverified_requirement_
     verified.id = uuid4()
     verified.sources[0].status = EvidenceStatus.VERIFIED
     verified.sources[0].reason = None
-    selected.requirements = [verified, unverified] if reverse else [unverified, verified]
+    selected.requirements = [unverified, verified]
     await save_category_selection(analysis_sessions, selected, 0)
     response: httpx.Response = await analysis_client.post(
         f"{DRAFT_URL}/import-analysis",

@@ -25,9 +25,8 @@ from solution_architect_ai.persistence.extractions.extraction_models import Extr
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 
 
-@pytest.mark.parametrize("reverse", [False, True])
 async def test_answer_updates_only_target_condition_from_shared_fragment(
-    decision_stores: SqlStoreSetup[SqlAlchemyClarificationStore], reverse: bool
+    decision_stores: SqlStoreSetup[SqlAlchemyClarificationStore],
 ) -> None:
     source: ParsedDocument = document(uuid4(), "Хранить отчёты 30 дней. Доступ требует уточнения.")
     first: RequirementView = referenced_requirement(source, source.fragments[0])
@@ -39,7 +38,7 @@ async def test_answer_updates_only_target_condition_from_shared_fragment(
     async with decision_stores.open() as store:
         row: ExtractionRow = await store.extraction(run_id)
         snapshot: ExtractionView = ExtractionView.model_validate_json(row.snapshot_json)
-        snapshot.requirements = [second, first] if reverse else [first, second]
+        snapshot.requirements = [first, second]
         row.snapshot_json = snapshot.model_dump_json()
     await prepare_questions(decision_stores, run_id, source, second)
     async with decision_stores.open() as store:

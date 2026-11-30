@@ -18,7 +18,6 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from backend.test_helpers.architecture_analysis_http import complete_reporting_analysis
-from backend.test_helpers.postgres_isolation import isolated_test_database
 from backend.test_helpers.reporting_model import (
     FIXTURES,
     ReportingRequirement,
@@ -442,76 +441,72 @@ async def test_requirement_registry_allocates_evidence_revisions_and_revert() ->
     )
     settings: Settings = load_settings(Path.cwd(), "test")
     database: str
-    async with isolated_test_database(settings.database) as database:
-        url: URL = URL.create(
-            "postgresql+psycopg",
-            username=settings.database.user,
-            password=settings.database.credentials.password.get_secret_value(),
-            host=settings.database.host,
-            port=settings.database.port,
-            database=database,
-        )
-        engine: AsyncEngine = create_async_engine(url)
-        sessions: async_sessionmaker[AsyncSession] = async_sessionmaker(
-            engine, expire_on_commit=False
-        )
-        requirement: RequirementInput = RequirementInput(
-            uuid4(),
-            "R-01",
-            RequirementCategory.DATA,
-            "Sales data",
-            "Retain sales data",
-            "needs_review",
-        )
-        try:
-            session: AsyncSession
-            async with sessions() as session, session.begin():
-                store: SqlAlchemyArchitectureStore = SqlAlchemyArchitectureStore(
-                    session, actor=ActorContext.local(TASK)
-                )
-                initial: Requirement = await store.register_requirement_revision(
-                    WORKSPACE, requirement
-                )
-                assert initial.revision == 1
-                assert (
-                    await store.validate_registered_revisions(
-                        WORKSPACE,
-                        ArchitectureModel(WORKSPACE, "registered", requirements=(initial,)),
-                    )
-                    == ()
-                )
-                assert (
-                    await store.validate_registered_revisions(
-                        WORKSPACE,
-                        ArchitectureModel(
-                            WORKSPACE,
-                            "tampered",
-                            requirements=(replace(initial, normalized_text="Different meaning"),),
-                        ),
-                    )
-                )[0].code == "registered_revision_conflict"
-            async with sessions() as session, session.begin():
-                store = SqlAlchemyArchitectureStore(session, actor=ActorContext.local(TASK))
-                changed: Requirement = await store.register_requirement_revision(
+    database = settings.database.database
+    url: URL = URL.create(
+        "postgresql+psycopg",
+        username=settings.database.user,
+        password=settings.database.credentials.password.get_secret_value(),
+        host=settings.database.host,
+        port=settings.database.port,
+        database=database,
+    )
+    engine: AsyncEngine = create_async_engine(url)
+    sessions: async_sessionmaker[AsyncSession] = async_sessionmaker(engine, expire_on_commit=False)
+    requirement: RequirementInput = RequirementInput(
+        uuid4(),
+        "R-01",
+        RequirementCategory.DATA,
+        "Sales data",
+        "Retain sales data",
+        "needs_review",
+    )
+    try:
+        session: AsyncSession
+        async with sessions() as session, session.begin():
+            store: SqlAlchemyArchitectureStore = SqlAlchemyArchitectureStore(
+                session, actor=ActorContext.local(TASK)
+            )
+            initial: Requirement = await store.register_requirement_revision(WORKSPACE, requirement)
+            assert initial.revision == 1
+            assert (
+                await store.validate_registered_revisions(
                     WORKSPACE,
-                    replace(requirement, normalized_text="Retain sales data for seven years"),
+                    ArchitectureModel(WORKSPACE, "registered", requirements=(initial,)),
                 )
-                assert changed.revision == 2
-                assert (
-                    await store.register_requirement_revision(
-                        WORKSPACE, replace(requirement, normalized_text=changed.normalized_text)
-                    )
-                ).revision == 2
-            async with sessions() as session, session.begin():
-                store = SqlAlchemyArchitectureStore(session, actor=ActorContext.local(TASK))
-                reverted: Requirement = await store.register_requirement_revision(
-                    WORKSPACE, requirement
+                == ()
+            )
+            assert (
+                await store.validate_registered_revisions(
+                    WORKSPACE,
+                    ArchitectureModel(
+                        WORKSPACE,
+                        "tampered",
+                        requirements=(replace(initial, normalized_text="Different meaning"),),
+                    ),
                 )
-                assert reverted.revision == 3
-                assert reverted.id == initial.id
-                assert reverted.normalized_text == "Retain sales data"
-        finally:
-            await engine.dispose()
+            )[0].code == "registered_revision_conflict"
+        async with sessions() as session, session.begin():
+            store = SqlAlchemyArchitectureStore(session, actor=ActorContext.local(TASK))
+            changed: Requirement = await store.register_requirement_revision(
+                WORKSPACE,
+                replace(requirement, normalized_text="Retain sales data for seven years"),
+            )
+            assert changed.revision == 2
+            assert (
+                await store.register_requirement_revision(
+                    WORKSPACE, replace(requirement, normalized_text=changed.normalized_text)
+                )
+            ).revision == 2
+        async with sessions() as session, session.begin():
+            store = SqlAlchemyArchitectureStore(session, actor=ActorContext.local(TASK))
+            reverted: Requirement = await store.register_requirement_revision(
+                WORKSPACE, requirement
+            )
+            assert reverted.revision == 3
+            assert reverted.id == initial.id
+            assert reverted.normalized_text == "Retain sales data"
+    finally:
+        await engine.dispose()
 
 
 async def test_evidence_only_change_allocates_new_revision_noop_and_revert(

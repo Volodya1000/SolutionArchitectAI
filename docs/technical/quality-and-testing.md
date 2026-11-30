@@ -50,7 +50,42 @@ fake LLM обязателен, реальные платные запросы н
 
 Ruff ANN проверяет аннотации функций, Mypy strict охватывает `backend/src`, `backend/tests` и `tools` и запрещает явный `Any`. Явные локальные/модульные аннотации, атрибуты и `Final` проверяются также при ревью: Ruff/Mypy допускают вывод типов локальных переменных и не обещают запрет каждой неаннотированной записи. Отдельный сложный линтер ради этого не вводится. Для loop/with/unpacking имена можно объявить перед конструкцией; Enum members и локальные переменные comprehension сохраняют корректный синтаксис Python. Тестам разрешён assert; Pylint, проверки типов, сложности и остальные security rules охватывают их без полного отключения тестовых пакетов. Адресные исключения для fixtures/mock допустимы только с конкретным обоснованием. CLI-вывод в tools не считается ошибкой T201.
 
-Application quality запускается для каждого PR и push в main, без второго запуска для push в task branch. PDF workflow имеет фильтры только по входам публикации и сохраняет ручной запуск. Его нельзя назначать безусловно обязательным status check: пропуск workflow по paths оставляет такой check Pending. При проверке 26 ноября main не имел обязательных checks или rulesets; настройки защиты ветки не изменялись. При включении защиты обязательным должен быть безусловный application `verify`, а условный PDF workflow — отдельной политикой документации.
+Application quality запускается для каждого PR, push в main и вручную, отменяя
+устаревшие прогоны. Независимые jobs: backend static, backend unit, PostgreSQL
+integration, frontend static/unit/build, repository/probes, contracts/security,
+E2E/runtime smoke. Coverage job требует оба backend-артефакта с branch data,
+объединяет переносимые относительные пути и применяет прежний порог 90%.
+Итоговый `verify` с `if: always()` требует `success` каждого обязательного job;
+пропуск, отмена и ошибка не считаются успехом. PDF workflow сохранён отдельно.
+Назначать обязательным нужно application `verify`, а не условный PDF check.
+30 ноября чтение main protection через API вернуло Forbidden; настройки защиты
+не изменены и должны быть проверены владельцем репозитория.
+
+CI кэширует uv по lockfile, pnpm store, Mypy, проверенные pinned repository binaries,
+Playwright Chromium и BuildKit layers через GHA cache. Browser cache hit по-прежнему
+устанавливает системные библиотеки, но не скачивает браузер заново. E2E и runtime
+smoke используют один выделенный Compose project; готовые CI images не пересобираются.
+Кэш pnpm/uv не означает совместное использование mutable venv/node_modules worktrees.
+Repository archives из кэша проверяются по SHA256, закреплённым в исходниках; бинарники извлекаются только из проверенного архива.
+
+Добровольное локальное переиспользование: `tools.quality backend-integration --reuse`.
+Имя проекта/образов зависит от пути checkout; credentials хранятся только в ignored
+`.build/quality/` с правами 600. Одновременное переиспользование одной БД отклоняется
+через `active.lock`; после аварии сначала убедитесь, что прежний runner завершён,
+затем удалите только эту lock-директорию. Template БД пересоздаётся и миграции выполняются при каждом запуске,
+каждый тест клонирует чистый template один раз и удаляет свою БД, сохраняя настоящие
+транзакции. Для остановки только своего retained-стенда: `tools.quality integration-stop`.
+Без `--reuse` контейнеры/volumes удаляются; Docker images сохраняются для кэша.
+
+PostgreSQL suite использует два pytest-xdist workers по умолчанию.
+`backend-integration --workers 0` запускает последовательно, `--workers 4` — с четырьмя.
+На одном облачном компьютере frozen suite из 423 сценариев прошла при 0/2/4 workers:
+426,48 / 258,64 / 244,78 с wall time. Четыре workers экономят только 5,4% относительно
+двух, увеличивая CPU с 281,86 до 397,28 CPU-секунд и peak process-tree RSS
+с 959 до 1576 MiB. Выбраны два; последовательный повтор снимается отдельно для
+оценки прогрева. После всех трёх запусков чужих/оставшихся тестовых БД не обнаружено.
+Первый xdist experiment выявил случайный UUID в parametrization: он заменён стабильным
+несуществующим task ID, без ослабления HTTP 404 assertion.
 
 | Инструмент                                                                             | Назначение и граница с другими проверками                                                                                                                                                                                                                                                                                                                    |
 | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -67,6 +102,75 @@ Application quality запускается для каждого PR и push в m
 На 12 ноября 2026 года PyPI показывает версии Mypy 2.4.1, Pylint 4.1.3, Bandit 1.9.4, wemake-python-styleguide 1.8.1 и Flake8 7.5.0. Их `Requires-Python` допускают 3.13; Mypy, Pylint, Bandit и wemake также заявляют классификатор 3.13. Это проверка метаданных, а не совместного запуска на будущем backend. [Mypy](https://pypi.org/pypi/mypy/json), [Pylint](https://pypi.org/pypi/pylint/json), [Bandit](https://pypi.org/pypi/bandit/json), [wemake](https://pypi.org/pypi/wemake-python-styleguide/json), [Flake8](https://pypi.org/pypi/flake8/json). При реализации фиксируются совместимые версии и выполняется реальный совместный запуск на Python 3.13.
 
 Для Mypy задаются `python_version = "3.13"`, строгий профиль значимых пакетов и явные типы на входах/выходах. Pydantic v2 может требовать официального `pydantic.mypy` plugin для точной проверки конструкторов; необходимость проверяется на коде. SQLAlchemy 2.x использует собственные типизированные `Mapped`/`mapped_column`, без старого SQLAlchemy mypy plugin. Async-порты должны точно указывать awaitable/result и жизненный цикл. Внешние типы LangChain/LangGraph и Dishka проверяются на выбранных версиях; неточный `Any` локализуется адаптерами и узкими stubs, не отключением проверки целых пакетов. Успешную типизацию будущего приложения нельзя утверждать до запуска Mypy на его коде.
+
+## Границы тестов после PR 26
+
+Быстрый Python job включает `tests/unit`, `tests/adapters` и выбранные quality probes.
+`adapters` содержит SDK transport и проверки входов собранного HTTP-приложения без
+lifespan, PostgreSQL и внешних процессов. `tests/integration` владеет PostgreSQL
+fixtures; `tests/infrastructure` проверяет настоящий Git без этих fixtures. Полная
+integration-команда включает обе директории один раз, поэтому Git CAS остаётся в CI.
+Ручного списка исключений `FAST_ADAPTER_TESTS` больше нет. Некоторые прежние
+FileStorage/codec/parser tests остаются в `unit`: категория определяется зависимостью
+и проверяемой гарантией, а не названием директории.
+
+Адресные примеры (без общего покрытия):
+
+```sh
+uv run --locked --project backend pytest -c backend/pyproject.toml backend/tests/unit/test_analysis_requirement_mapping.py backend/tests/unit/test_clarification_requirement_updates.py --disable-socket
+uv run --locked --project backend pytest -c backend/pyproject.toml backend/tests/adapters backend/tests/infrastructure --disable-socket --allow-unix-socket
+uv run --locked --project backend python -m tools.quality backend-integration --reuse --workers 0 -- backend/tests/integration/test_architecture_requirement_identity.py
+```
+
+Сборка analysis snapshot — чистая Application-функция; назначение ответов требованиям
+вынесено из SQL queries в `requirements_with_decisions`. Комбинации категорий,
+аннотаций evidence, целевых требований и проверки полей SourcePin выполняются без БД.
+Для категории и порядка требований сохранены репрезентативные persistence-сценарии,
+включая чтение исторической ревизии через API и новую SQL-сессию. Проверки оригинальных
+файлов, SQL retention constraints, migrations, locks, конкурентного доступа,
+checkpoints, Git CAS, Operation Journal и аварийного восстановления остаются реальными.
+
+Collection до/после PR 27 на базе завершённого PR 26: 1119 / 1149 Python-сценариев,
+включая один Windows-only skip на Linux. Основная категория показывает проверяемую
+границу; зависимость от PostgreSQL считается отдельно, в том числе для HTTP/recovery.
+
+| Основная категория Python | До | После |
+| --- | ---: | ---: |
+| Pure domain unit | 106 | 106 |
+| Application unit/component | 259 | 296 |
+| Adapter без внешних процессов | 201 | 201 |
+| PostgreSQL integration | 222 | 220 |
+| Git/FileStorage integration | 40 | 40 |
+| Cross-system recovery | 22 | 22 |
+| HTTP integration | 178 | 172 |
+| Quality probes, отдельно от продуктовых категорий | 91 | 92 |
+
+Фактически PostgreSQL требовался 423 сценариям, теперь — 387: 17 сценариев получили
+более дешёвую проверку (8 бизнес-комбинаций и 9 ошибок HTTP-ввода), а 19 Git-сценариев
+освобождены от ненужной БД. Новые матрицы содержат 37 быстрых сценариев. Fast job:
+644 / 691 collected; infrastructure job: 423 / 406; дополнительные quality probes:
+52 / 52. Frontend сохраняет 130 Vitest и 35 Playwright-сценариев.
+Результаты сопоставимых замеров, CI и адресных mutation experiments приведены в PR;
+пороги покрытия не меняются. Самые дорогие оставшиеся группы — worker job isolation,
+publication crash/recovery и analysis snapshot: их внешние гарантии не заменяются mocks.
+
+### Необязательный backlog после PR 27
+
+Инициатива Developer Experience, CI и архитектуры тестов завершена. Пункты ниже
+не блокируют merge и не являются следующим этапом roadmap. Прежняя цель трёх
+минут не требует новых изменений или повторных benchmark-прогонов.
+
+- При предметном изменении completion/revision/applicability отдельно оценить
+  оставшиеся чистые решения в persistence и достаточные Application-тесты.
+- При изменении импорта анализа сократить повторную подготовку данных в analysis
+  snapshot tests, сохранив проверки исторических ревизий, API и транзакций.
+- Возвращаться к стоимости worker isolation, publication crash/recovery и acceptance
+  только при конкретной проблеме разработки. Сохранять реальные PostgreSQL, Git,
+  FileStorage, process crashes, CAS, checkpoints и Operation Journal; не переносить
+  эти гарантии в mocks ради времени CI.
+
+Каждый пункт требует отдельного небольшого объёма работ; реализация сейчас не
+начинается. Основной приоритет — функциональность следующего этапа roadmap.
 
 ## Предлагаемый строгий профиль Ruff
 

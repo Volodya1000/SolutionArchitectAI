@@ -9,15 +9,15 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Final
 
-from tools.quality_runtime import RuntimeEnvironment, isolated_runtime
+from tools.quality_runtime import RuntimeEnvironment, isolated_runtime, stop_reused_runtime
 
 ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 PYTHON: Final[str] = sys.executable
 TARGETS: Final[tuple[str, ...]] = ("backend/src", "backend/tests", "backend/test_helpers", "tools")
 CONFIG: Final[str] = "backend/pyproject.toml"
-FAST_ADAPTER_TESTS: Final[tuple[str, ...]] = (
-    "backend/tests/integration/test_llm_adapter.py",
-    "backend/tests/integration/test_structured_adapter.py",
+INTEGRATION_TESTS: Final[tuple[str, ...]] = (
+    "backend/tests/integration",
+    "backend/tests/infrastructure",
 )
 FAST_QUALITY_TESTS: Final[tuple[str, ...]] = (
     "backend/tests/quality/test_quality_runtime.py",
@@ -154,8 +154,12 @@ def repository_static(env: dict[str, str]) -> None:
     run("local documentation links", python_tool("tools.check_links"), env)
 
 
-def backend_tests(env: dict[str, str], paths: Sequence[str], *, append: bool = False) -> None:
+def backend_tests(
+    env: dict[str, str], paths: Sequence[str], *, append: bool = False, workers: int = 0
+) -> None:
     arguments: list[str] = python_tool("pytest", "-c", CONFIG, *paths)
+    if workers:
+        arguments.extend(["-n", str(workers)])
     if env.get("QUALITY_COVERAGE") == "1":
         arguments.extend(["--cov", "--cov-config=" + CONFIG, "--cov-report=", "--cov-fail-under=0"])
         if append:
@@ -171,7 +175,7 @@ def backend_tests(env: dict[str, str], paths: Sequence[str], *, append: bool = F
 
 
 def backend_unit(env: dict[str, str]) -> None:
-    backend_tests(env, ("backend/tests/unit", *FAST_QUALITY_TESTS, *FAST_ADAPTER_TESTS))
+    backend_tests(env, ("backend/tests/unit", "backend/tests/adapters", *FAST_QUALITY_TESTS))
 
 
 def fast(env: dict[str, str]) -> None:
@@ -229,7 +233,7 @@ def browser_environment(env: dict[str, str]) -> dict[str, str]:
         base: str = os.environ.get("PROGRAMFILES(X86)", "")
         if base and (Path(base) / "Microsoft/Edge/Application/msedge.exe").is_file():
             result.setdefault("PLAYWRIGHT_CHANNEL", "msedge")
-    if not result.get("PLAYWRIGHT_CHANNEL"):
+    if not result.get("PLAYWRIGHT_CHANNEL") and result.get("QUALITY_BROWSER_READY") != "1":
         run(
             "Chromium and system dependencies",
             [pnpm(), "exec", "playwright", "install", "--with-deps", "chromium"],
@@ -254,18 +258,24 @@ def migrate(env: dict[str, str]) -> None:
     run("migrate dedicated test database", arguments, env)
 
 
-def backend_integration(env: dict[str, str]) -> None:
+def backend_integration(env: dict[str, str], selection: Sequence[str] = ()) -> None:
+    if env.get("QUALITY_COVERAGE") == "1" and env.get("QUALITY_FULL") != "1":
+        run(
+            "discard previous standalone coverage",
+            python_tool("coverage", "erase", "--rcfile", CONFIG),
+            env,
+        )
     runtime: RuntimeEnvironment
-    with isolated_runtime(ROOT, integration_only=True) as runtime:
+    with isolated_runtime(
+        ROOT, integration_only=True, reuse=env.get("QUALITY_REUSE") == "1"
+    ) as runtime:
         backend: dict[str, str] = {**runtime.backend, **env}
         migrate(backend)
         backend_tests(
             backend,
-            (
-                "backend/tests/integration",
-                *(f"--ignore={path}" for path in FAST_ADAPTER_TESTS),
-            ),
+            selection or INTEGRATION_TESTS,
             append=True,
+            workers=int(env.get("QUALITY_WORKERS", "2")),
         )
 
 
@@ -278,6 +288,15 @@ def acceptance(env: dict[str, str], *, smoke_only: bool = False) -> None:
             run("browser acceptance", [pnpm(), "test:e2e"], browser, cwd=ROOT / "frontend")
         if smoke_only or env.get("QUALITY_FULL") == "1":
             run("isolated restart and failure smoke", python_tool("tools.runtime_smoke"), browser)
+
+
+def integration_stop(_env: dict[str, str]) -> None:
+    stop_reused_runtime(ROOT)
+
+
+def combine_coverage(env: dict[str, str]) -> None:
+    run("combine required backend suites", python_tool("tools.combine_coverage"), env)
+    coverage_report(env)
 
 
 def runtime_smoke(env: dict[str, str]) -> None:
@@ -309,17 +328,34 @@ def contracts(env: dict[str, str]) -> None:
 
 
 def coverage_report(env: dict[str, str]) -> None:
-    run("backend coverage threshold", python_tool("coverage", "report", "--rcfile", CONFIG), env)
     run(
         "backend coverage XML",
-        python_tool("coverage", "xml", "--rcfile", CONFIG, "-o", ".build/backend-coverage.xml"),
+        python_tool(
+            "coverage",
+            "xml",
+            "--rcfile",
+            CONFIG,
+            "-o",
+            ".build/backend-coverage.xml",
+            "--fail-under=0",
+        ),
         env,
     )
     run(
         "backend coverage JSON",
-        python_tool("coverage", "json", "--rcfile", CONFIG, "-o", ".build/backend-coverage.json"),
+        python_tool(
+            "coverage",
+            "json",
+            "--rcfile",
+            CONFIG,
+            "-o",
+            ".build/backend-coverage.json",
+            "--fail-under=0",
+        ),
         env,
     )
+
+    run("backend coverage threshold", python_tool("coverage", "report", "--rcfile", CONFIG), env)
 
 
 def full(env: dict[str, str]) -> None:
@@ -349,22 +385,88 @@ MODES: Final[dict[str, Callable[[dict[str, str]], None]]] = {
     "e2e": acceptance,
     "runtime-smoke": runtime_smoke,
     "coverage": coverage_report,
+    "coverage-combine": combine_coverage,
+    "integration-stop": integration_stop,
     "fast": fast,
     "full": full,
 }
 
 
+def integration_selection(arguments: Sequence[str]) -> list[str]:
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(
+        description="Select integration files/node IDs, optionally filtered with pytest -k/-m."
+    )
+    parser.add_argument("tests", nargs="*")
+    parser.add_argument("-k")
+    parser.add_argument("-m")
+    args: argparse.Namespace = parser.parse_args(arguments)
+    tests: list[str] = args.tests
+    boundaries: tuple[Path, ...] = tuple(ROOT / path for path in INTEGRATION_TESTS)
+    for test in tests:
+        path: Path = (ROOT / test.split("::", 1)[0]).resolve()
+        if not any(path.is_relative_to(boundary) for boundary in boundaries):
+            parser.error(
+                "select tests within backend/tests/integration or backend/tests/infrastructure"
+            )
+    selection: list[str] = list(tests or INTEGRATION_TESTS)
+    if args.k:
+        selection.extend(["-k", args.k])
+    if args.m:
+        selection.extend(["-m", args.m])
+    return selection
+
+
+def selected_command(parser: argparse.ArgumentParser) -> tuple[argparse.Namespace, list[str]]:
+    arguments: list[str] = sys.argv[1:]
+    separator: int = arguments.index("--") if "--" in arguments else len(arguments)
+    args: argparse.Namespace = parser.parse_args(arguments[:separator])
+    selection: list[str] = []
+    if separator < len(arguments):
+        if args.mode != "backend-integration":
+            parser.error("test selection requires backend-integration")
+        selection = integration_selection(arguments[separator + 1 :])
+    return args, selection
+
+
 def main() -> None:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=MODES)
-    parser.add_argument("--coverage", action="store_true", help="collect full-suite CI coverage")
-    args: argparse.Namespace = parser.parse_args()
+    parser.add_argument(
+        "--coverage",
+        action="store_true",
+        help="collect fresh coverage (full combines unit/integration)",
+    )
+    parser.add_argument(
+        "--reuse",
+        action="store_true",
+        help="retain worktree-owned integration containers",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        choices=(0, 2, 4),
+        help="integration workers (default 2; 0 is sequential)",
+    )
+    args: argparse.Namespace
+    selection: list[str]
+    args, selection = selected_command(parser)
     mode: str = args.mode
     env: dict[str, str] = clean_environment()
+    if args.reuse and mode != "backend-integration":
+        parser.error("--reuse requires backend-integration")
+    if args.workers is not None:
+        if mode not in ("backend-integration", "full"):
+            parser.error("--workers requires backend-integration or full")
+        env["QUALITY_WORKERS"] = str(args.workers)
+    if args.reuse:
+        env["QUALITY_REUSE"] = "1"
     if args.coverage:
         env["QUALITY_COVERAGE"] = "1"
     try:
-        MODES[mode](env)
+        if selection:
+            backend_integration(env, selection)
+        else:
+            MODES[mode](env)
     except subprocess.CalledProcessError as error:
         raise SystemExit(error.returncode) from None
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:

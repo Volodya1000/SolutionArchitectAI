@@ -2,7 +2,7 @@ import re
 from dataclasses import replace
 from hashlib import sha256
 from typing import Final
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from pydantic import TypeAdapter
 
@@ -15,6 +15,7 @@ from solution_architect_ai.application.models.clarification_models import (
     DecisionResult,
 )
 from solution_architect_ai.application.models.extraction_models import RequirementView, SourceRef
+from solution_architect_ai.application.models.source_models import SourceVerification
 from solution_architect_ai.domain.architecture.analysis import (
     AnalysisAnswer,
     AnalysisAssumption,
@@ -24,7 +25,21 @@ from solution_architect_ai.domain.architecture.analysis import (
     AnalysisSnapshot,
     AnalysisSourceVersion,
 )
-from solution_architect_ai.domain.architecture.common import EntityRevision
+from solution_architect_ai.domain.architecture.checks import (
+    CheckOrigin,
+    CheckOutcome,
+    CheckResult,
+    Freshness,
+)
+from solution_architect_ai.domain.architecture.common import (
+    EntityRevision,
+    Quality,
+    QualityStatus,
+    SubjectKind,
+    SubjectRef,
+)
+from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
+from solution_architect_ai.domain.architecture.model import ArchitectureModel, Source
 from solution_architect_ai.domain.architecture.requirements import (
     Requirement,
     RequirementCoverage,
@@ -69,6 +84,14 @@ def prefer_source_annotation(previous: SourcePin | None, incoming: SourcePin) ->
         (previous, incoming),
         key=lambda pin: (pin.evidence_status == EvidenceStatus.VERIFIED, pin.evidence_reason or ""),
     )
+
+
+def source_catalogue(pins: tuple[SourcePin, ...]) -> tuple[SourcePin, ...]:
+    catalogue: dict[UUID, SourcePin] = {}
+    pin: SourcePin
+    for pin in pins:
+        catalogue[pin.id] = prefer_source_annotation(catalogue.get(pin.id), pin)
+    return tuple(sorted(catalogue.values(), key=lambda pin: str(pin.id)))
 
 
 def requirement_input(
@@ -222,3 +245,64 @@ def freeze_analysis(
 
 def snapshot_input_digest(selected: AnalysisSnapshotInput) -> str:
     return sha256(TypeAdapter(AnalysisSnapshotInput).dump_json(selected)).hexdigest()
+
+
+def source_check(result: SourceVerification) -> CheckResult:
+    return CheckResult(
+        id=uuid5(result.source_id, "analysis-source-check-v1"),
+        subject="Source fragment evidence",
+        basis="Server-owned immutable document metadata, original bytes and saved parse",
+        result=result.result,
+        details=result.details,
+        quality=Quality(
+            QualityStatus.CONFIRMED if result.verified else QualityStatus.VIOLATION,
+            "This check verifies source evidence only",
+        ),
+        method=result.method,
+        subject_refs=(SubjectRef(SubjectKind.SOURCE, result.source_id),),
+        source_ids=(result.source_id,),
+        input_digest=result.input_digest,
+        validator_id=result.validator_id,
+        validator_version=result.validator_version,
+        evaluated_scope=(result.source_id,),
+        freshness=Freshness.CURRENT,
+        origin=CheckOrigin.ANALYSIS,
+    )
+
+
+def snapshot_model(
+    model: ArchitectureModel,
+    selected: AnalysisSnapshotInput,
+    requirements: tuple[Requirement, ...],
+    verification: tuple[SourceVerification, ...],
+) -> ArchitectureModel:
+    checks: tuple[CheckResult, ...] = tuple(source_check(result) for result in verification)
+    pending: CheckResult = CheckResult(
+        uuid5(selected.extraction.id, f"architecture-not-run/{selected.clarification.cycle}"),
+        "Architecture rules",
+        "No architecture validator has run",
+        CheckOutcome.NOT_RUN,
+    )
+    sources: dict[UUID, Source | SourcePin] = {
+        pin.id: pin for pin in (*model.sources, *selected.sources)
+    }
+    requirement_records: dict[UUID, Requirement] = {
+        requirement.id: requirement for requirement in (*model.requirements, *requirements)
+    }
+    candidate: ArchitectureModel = replace(
+        model,
+        requirements=tuple(requirement_records.values()),
+        sources=tuple(sources.values()),
+        analysis=freeze_analysis(selected, requirements, tuple(check.id for check in checks)),
+    )
+    invalidated: ArchitectureModel = invalidate_changes(model, candidate)
+    check_records: dict[UUID, CheckResult] = {
+        check.id: check for check in (*invalidated.checks, *checks, pending)
+    }
+    return replace(
+        invalidated,
+        checks=tuple(check_records.values()),
+        check_report=replace(
+            invalidated.check_report, method="not_run", check_ids=tuple(check_records)
+        ),
+    )

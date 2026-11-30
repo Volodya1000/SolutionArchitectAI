@@ -22,8 +22,8 @@ from solution_architect_ai.application.models.extraction_models import (
     SourceRef,
 )
 from solution_architect_ai.application.services.analysis_mapping import (
-    prefer_source_annotation,
     snapshot_input_digest,
+    source_catalogue,
     source_pin_id,
 )
 from solution_architect_ai.domain.architecture.requirements import SourcePin
@@ -71,7 +71,7 @@ async def read_analysis_input(
         )
     validate_completion_records(clarification)
     documents: SqlAlchemyDocumentStore = SqlAlchemyDocumentStore(session, task_id=actor.task_id)
-    pins: dict[UUID, SourcePin] = {}
+    pins: list[SourcePin] = []
     history: tuple[ClarificationQuestion, ...] = await read_question_history(session, clarification)
     sources: list[SourceRef] = [
         source for requirement in clarification.requirements for source in requirement.sources
@@ -82,11 +82,11 @@ async def read_analysis_input(
     source: SourceRef
     for source in sources:
         pin: SourcePin = await read_source_pin(documents, workspace_id, source)
-        pins[pin.id] = prefer_source_annotation(pins.get(pin.id), pin)
+        pins.append(pin)
     selected: AnalysisSnapshotInput = AnalysisSnapshotInput(
         extraction,
         clarification,
-        tuple(sorted(pins.values(), key=lambda pin: str(pin.id))),
+        source_catalogue(tuple(pins)),
         "",
         history,
     )
