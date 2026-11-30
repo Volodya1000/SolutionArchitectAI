@@ -7,6 +7,11 @@ include_external_packages = True
 exclude_type_checking_imports = False
 contract_types =
     test_independence: tools.test_import_contract.TestIndependenceContract
+    application_public_interface: tools.application_import_contract.ApplicationPublicInterfaceContract
+
+[importlinter:contract:application_public_interface]
+name = Presentation uses the Application public interface
+type = application_public_interface
 
 [importlinter:contract:tests]
 name = Test modules are independent
