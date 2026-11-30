@@ -157,25 +157,33 @@ def runtime_lease(root: Path, *, reuse: bool) -> Iterator[tuple[str, Path, dict[
     state.mkdir(parents=True, exist_ok=True)
     lock: Path = state / "active.lock"
     if reuse:
-        try:
-            lock.mkdir()
-        except FileExistsError:
-            raise RuntimeError(f"Reusable integration runtime is busy; inspect {lock}") from None
+        acquire_lock(lock)
     try:
         env: dict[str, str] = runtime_environment(os.environ)
         env.setdefault("QUALITY_IMAGE_PREFIX", reusable_project(root).removesuffix("-integration"))
         if reuse:
-            password: Path = state / "postgres-password"
-            if not password.exists():
-                password.write_text(env["SAA_DATABASE__CREDENTIALS__PASSWORD"], encoding="utf-8")
-                password.chmod(0o600)
-            env["SAA_DATABASE__CREDENTIALS__PASSWORD"] = password.read_text(encoding="utf-8")
+            retain_credentials(state, env)
         directory: Path = state / uuid4().hex[:12]
         directory.mkdir()
         yield project, directory, env
     finally:
         if reuse:
             lock.rmdir()
+
+
+def acquire_lock(lock: Path) -> None:
+    try:
+        lock.mkdir()
+    except FileExistsError:
+        raise RuntimeError(f"Reusable integration runtime is busy; inspect {lock}") from None
+
+
+def retain_credentials(state: Path, env: dict[str, str]) -> None:
+    password: Path = state / "postgres-password"
+    if not password.exists():
+        password.write_text(env["SAA_DATABASE__CREDENTIALS__PASSWORD"], encoding="utf-8")
+        password.chmod(0o600)
+    env["SAA_DATABASE__CREDENTIALS__PASSWORD"] = password.read_text(encoding="utf-8")
 
 
 def ensure_test_template(root: Path, command: list[str], env: dict[str, str]) -> None:
@@ -206,15 +214,7 @@ def isolated_runtime(
     with runtime_lease(root, reuse=reuse) as (project, directory, env):
         command: list[str] = compose_command(root, project)
         try:
-            compose(root, [*command, "config", "--quiet"], env)
-            build: str = "--no-build" if env.get("QUALITY_IMAGES_READY") == "1" else "--build"
-            services: list[str] = ["postgres", "fake-llm"] if integration_only else []
-            compose(
-                root,
-                [*command, "up", "-d", build, "--wait", "--wait-timeout", "180", *services],
-                env,
-            )
-            ensure_test_template(root, command, env)
+            start_runtime(root, command, env, integration_only=integration_only)
             yield service_environments(
                 root, command, env, directory, project, integration_only=integration_only
             )
@@ -222,6 +222,20 @@ def isolated_runtime(
             cleanup_runtime(
                 root, command, env, directory, failed=sys.exc_info()[0] is not None, keep=reuse
             )
+
+
+def start_runtime(
+    root: Path, command: list[str], env: dict[str, str], *, integration_only: bool
+) -> None:
+    compose(root, [*command, "config", "--quiet"], env)
+    build: str = "--no-build" if env.get("QUALITY_IMAGES_READY") == "1" else "--build"
+    services: list[str] = ["postgres", "fake-llm"] if integration_only else []
+    compose(
+        root,
+        [*command, "up", "-d", build, "--wait", "--wait-timeout", "180", *services],
+        env,
+    )
+    ensure_test_template(root, command, env)
 
 
 def stop_reused_runtime(root: Path) -> None:

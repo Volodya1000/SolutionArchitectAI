@@ -4,6 +4,7 @@ import platform
 import tarfile
 from pathlib import Path
 from unittest.mock import Mock
+from urllib import request
 
 import pytest
 
@@ -36,7 +37,7 @@ def test_cached_archives_are_authenticated_and_binary_tampering_is_repaired(
         },
     )
     download: Mock = Mock(side_effect=lambda *_args, **_kwargs: io.BytesIO(archive))
-    monkeypatch.setattr(install_quality_tools.urllib.request, "urlopen", download)
+    monkeypatch.setattr(request, "urlopen", download)
     binary: Path = install_quality_tools.install("actionlint")
     assert binary.read_bytes() == payload
     assert download.call_count == 1
