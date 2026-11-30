@@ -22,6 +22,12 @@ from solution_architect_ai.persistence.store_context import SqlAlchemyStoreConte
 
 
 class DiscussionProvider(Provider):
+    @provide(scope=Scope.APP, override=True)
+    def optional_discussion_context(
+        self, discussion_context: DiscussionContext
+    ) -> DiscussionContext | None:
+        return discussion_context
+
     @provide(scope=Scope.APP)
     def discussion_store_context(
         self, database_sessions: async_sessionmaker[AsyncSession], actor: ActorContext

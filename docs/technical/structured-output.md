@@ -2,13 +2,15 @@
 
 [Навигация](README.md) · [Роли агентов](agents.md) · [RetryConfig](configuration.md#retryconfig)
 
-`StructuredOutputGenerator` — переиспользуемый порт Application. Он принимает промпт или сообщения, идентификатор/профиль модели, Pydantic-схему результата, параметры и общий бюджет выполнения; возвращает типизированный объект либо понятную типизированную ошибку. Агент не выбирает SDK, сервер, режим JSON или число повторов. Обычный потоковый чат может использовать отдельный LLM-порт.
+`StructuredOutputGenerator` — внутренний прикладной workflow (`application/internal/workflows/structured_output_generator.py`), использующий исходящие порты модели, decoder, retry и технического исполнения. [Архитектурные границы](backend-architecture.md) отделяют его политику от механизмов Infrastructure. Он принимает промпт или сообщения, идентификатор/профиль модели, Pydantic-схему результата, параметры и общий бюджет выполнения; возвращает типизированный объект либо поднимает типизированную прикладную ошибку. Агент не выбирает SDK, сервер, режим JSON или число повторов. Обычный потоковый чат может использовать отдельный LLM-порт.
 
 ```text
 async generate[T: BaseModel](
-    prompt_or_messages, model_profile, result_schema: type[T],
-    parameters, retry: RetryConfig, deadline, cancellation,
-) -> T | StructuredGenerationFailure
+    request: StructuredRequest,
+    schema: type[T],
+    budget: ExecutionBudget,
+    *, validator: Callable[[T], None] | None = None,
+) -> T
 ```
 
 **Базовый стек MVP:** `langchain-core` (сообщения, Runnable и базовые интерфейсы), `langchain-openai` (`ChatOpenAI` с явно заданным `base_url` для OpenAI-совместимого endpoint), Pydantic и собственный `StructuredOutputGenerator`. Полный пакет `langchain` не требуется для этих функций. В [документации ChatOpenAI](https://docs.langchain.com/oss/python/integrations/chat/openai#structured-output) `with_structured_output(Schema, method="json_schema")` явно выбирает native structured output; режим по умолчанию может использовать function calling. Поэтому режим задаётся явно, только после проверки поддержки конкретной пары модель/сервер и применимого подмножества схемы. Встроенный агент `create_agent` в этом дизайне не нужен.

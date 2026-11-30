@@ -32,19 +32,24 @@ class AsyncioTechnicalExecution:
         async with asyncio.timeout_at(limit):
             if cancellation is None:
                 return await operation()
+            return await self.wait_for_cancellation(operation, cancellation)
+
+    async def wait_for_cancellation[T](
+        self, operation: Callable[[], Awaitable[T]], cancellation: CancellationSignal
+    ) -> T:
+        if cancellation.is_set():
+            raise ExecutionCancelled
+        task: asyncio.Task[T] = asyncio.ensure_future(operation())
+        watcher: asyncio.Task[bool] = asyncio.create_task(cancellation.wait())
+        try:
+            await asyncio.wait((task, watcher), return_when=asyncio.FIRST_COMPLETED)
             if cancellation.is_set():
                 raise ExecutionCancelled
-            task: asyncio.Task[T] = asyncio.ensure_future(operation())
-            watcher: asyncio.Task[bool] = asyncio.create_task(cancellation.wait())
-            try:
-                await asyncio.wait((task, watcher), return_when=asyncio.FIRST_COMPLETED)
-                if cancellation.is_set():
-                    raise ExecutionCancelled
-                return await task
-            finally:
-                task.cancel()
-                watcher.cancel()
-                await asyncio.gather(task, watcher, return_exceptions=True)
+            return await task
+        finally:
+            task.cancel()
+            watcher.cancel()
+            await asyncio.gather(task, watcher, return_exceptions=True)
 
     async def run_sync[T](self, operation: Callable[[], T]) -> T:
         return await asyncio.to_thread(operation)

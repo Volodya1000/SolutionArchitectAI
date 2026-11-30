@@ -141,7 +141,7 @@ class AppProvider(Provider):
         settings: Settings,
         chat_token_counter: TokenCounter,
         runtime: GenerationRuntime,
-        discussion_context: DiscussionContext,
+        discussion_context: DiscussionContext | None,
     ) -> ChatGenerationWorkflow:
         profile: LLMSettings = settings.llm
         generation_policy: GenerationPolicy = GenerationPolicy(
@@ -174,6 +174,10 @@ class AppProvider(Provider):
         transactions: TransactionRunner,
     ) -> GenerationRuntime:
         return GenerationRuntime(capacity, execution, retries, transactions)
+
+    @provide(scope=Scope.APP)
+    def optional_discussion_context(self) -> DiscussionContext | None:
+        return None
 
     @provide(scope=Scope.APP)
     def chat_worker(
