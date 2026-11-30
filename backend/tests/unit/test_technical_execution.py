@@ -1,4 +1,5 @@
 import asyncio
+from time import monotonic
 
 import pytest
 
@@ -15,7 +16,7 @@ async def test_expired_deadline_does_not_start_the_operation() -> None:
         started = True
 
     with pytest.raises(TimeoutError):
-        await execution.run(operate, deadline=execution.monotonic() - 1)
+        await execution.run(operate, deadline=monotonic() - 1)
     assert not started
 
 

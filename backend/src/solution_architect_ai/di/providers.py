@@ -57,10 +57,10 @@ from solution_architect_ai.infrastructure.health import LocalResourceProbe
 from solution_architect_ai.infrastructure.llm.chat import LangChainLLM
 from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
 from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
+from solution_architect_ai.infrastructure.resilience.transaction_retry import SqlTransactionRunner
 from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
-from solution_architect_ai.persistence.transaction_runner import SqlTransactionRunner
 
 
 def database_url(settings: Settings) -> URL:

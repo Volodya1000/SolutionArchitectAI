@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy.exc import DBAPIError, IntegrityError, OperationalError, ProgrammingError
 
 from solution_architect_ai.application.errors.transaction_errors import TransactionRetriesExhausted
-from solution_architect_ai.persistence.transaction_runner import SqlTransactionRunner
+from solution_architect_ai.infrastructure.resilience.transaction_retry import SqlTransactionRunner
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 

@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from dishka import AsyncContainer, make_async_container
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -55,6 +56,7 @@ from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
+from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
 from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.extractions.extraction_models import (
     ExtractionPartRow,
@@ -473,7 +475,7 @@ async def test_cancellation_after_response_prevents_late_candidate_persistence(
 
 
 async def test_changed_model_profile_fails_with_saved_provenance(
-    resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
+    resources: ExtractionResources,
 ) -> None:
     version: DocumentVersionView = await upload(resources)
     run: ExtractionView = await resources.start([version.version_id])
@@ -482,7 +484,13 @@ async def test_changed_model_profile_fails_with_saved_provenance(
         steps, replace(steps.extraction_policy, config_digest="different-profile")
     )
     worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
-    monkeypatch.setattr(worker.workflow.extraction_graph, "extraction_steps", changed)
+    graph: ExtractionGraph = worker.workflow.extraction_graph
+    assert isinstance(graph, LangGraphExtraction)
+    checkpointer: object = graph.state_graph.checkpointer
+    assert isinstance(checkpointer, AsyncPostgresSaver)
+    worker.workflow.extraction_graph = LangGraphExtraction(
+        changed, checkpointer, graph.clarification_workflow
+    )
     await worker.execute(run.id)
     failed: ExtractionView = await resources.view(run.id)
     assert failed.status == RunStatus.FAILED

@@ -13,8 +13,6 @@ class ExecutionCancelled(Exception):
 
 
 class TechnicalExecution(Protocol):
-    def monotonic(self) -> float: ...
-
     async def run[T](
         self,
         operation: Callable[[], Awaitable[T]],

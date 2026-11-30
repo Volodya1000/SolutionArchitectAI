@@ -9,9 +9,6 @@ from solution_architect_ai.application.protocols.outbound.execution_protocols im
 
 
 class AsyncioTechnicalExecution:
-    def monotonic(self) -> float:
-        return monotonic()
-
     async def run[T](
         self,
         operation: Callable[[], Awaitable[T]],
