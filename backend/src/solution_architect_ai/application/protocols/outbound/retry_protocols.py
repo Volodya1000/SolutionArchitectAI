@@ -1,13 +1,20 @@
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from typing import Protocol
 
-from solution_architect_ai.application.retry import GenerationPolicy
+
+@dataclass(frozen=True)
+class RetrySettings:
+    max_attempts: int
+    backoff: float
+    backoff_max: float
+    jitter: float
 
 
 class RetryExecutor(Protocol):
     async def run[T](
         self,
         operation: Callable[[], Awaitable[T]],
-        policy: GenerationPolicy,
+        policy: RetrySettings,
         predicate: Callable[[BaseException], Awaitable[bool]],
     ) -> T: ...

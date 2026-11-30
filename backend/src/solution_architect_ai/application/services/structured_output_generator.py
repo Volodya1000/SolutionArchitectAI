@@ -97,7 +97,7 @@ class StructuredOutputGenerator:
                 partial(
                     self.retry_executor.run,
                     partial(self._invoke_once, request, schema, budget, validator, messages),
-                    generation_policy,
+                    generation_policy.retry_settings(),
                     partial(self.can_retry, budget, messages),
                 ),
                 deadline=budget.deadline,

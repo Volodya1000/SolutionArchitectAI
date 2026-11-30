@@ -10,7 +10,7 @@ from tenacity import (
 from tenacity.asyncio.retry import retry_if_exception
 
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure
-from solution_architect_ai.application.retry import GenerationPolicy
+from solution_architect_ai.application.protocols.outbound.retry_protocols import RetrySettings
 
 
 class TenacityRetryExecutor:
@@ -20,10 +20,10 @@ class TenacityRetryExecutor:
     async def run[T](
         self,
         operation: Callable[[], Awaitable[T]],
-        policy: GenerationPolicy,
+        policy: RetrySettings,
         predicate: Callable[[BaseException], Awaitable[bool]],
     ) -> T:
-        attempts: int = min(policy.retries + 1, policy.requests)
+        attempts: int = policy.max_attempts
         exponential: wait_exponential = wait_exponential(
             multiplier=policy.backoff, max=policy.backoff_max
         )

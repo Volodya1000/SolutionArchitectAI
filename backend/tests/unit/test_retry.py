@@ -36,7 +36,9 @@ async def test_retry_delays_follow_server_floor_and_capped_exponential_backoff()
         )
 
     with pytest.raises(GenerationFailure, match=RunErrorCode.LLM_UNAVAILABLE):
-        await TenacityRetryExecutor(sleep=record).run(unavailable, policy, retryable)
+        await TenacityRetryExecutor(sleep=record).run(
+            unavailable, policy.retry_settings(), retryable
+        )
     assert len(delays) == 3
     delay: float
     floor: float
@@ -63,6 +65,6 @@ async def test_exhausted_attempts_do_not_call_retry_predicate(retries: int, requ
         return True
 
     with pytest.raises(GenerationFailure, match=RunErrorCode.LLM_UNAVAILABLE):
-        await TenacityRetryExecutor().run(unavailable, policy, mutate_budget)
+        await TenacityRetryExecutor().run(unavailable, policy.retry_settings(), mutate_budget)
     assert attempts == min(retries + 1, requests)
     assert calls == attempts - 1
