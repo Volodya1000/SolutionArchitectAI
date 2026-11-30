@@ -103,6 +103,57 @@ PostgreSQL suite использует два pytest-xdist workers по умол�
 
 Для Mypy задаются `python_version = "3.13"`, строгий профиль значимых пакетов и явные типы на входах/выходах. Pydantic v2 может требовать официального `pydantic.mypy` plugin для точной проверки конструкторов; необходимость проверяется на коде. SQLAlchemy 2.x использует собственные типизированные `Mapped`/`mapped_column`, без старого SQLAlchemy mypy plugin. Async-порты должны точно указывать awaitable/result и жизненный цикл. Внешние типы LangChain/LangGraph и Dishka проверяются на выбранных версиях; неточный `Any` локализуется адаптерами и узкими stubs, не отключением проверки целых пакетов. Успешную типизацию будущего приложения нельзя утверждать до запуска Mypy на его коде.
 
+## Границы тестов после PR 26
+
+Быстрый Python job включает `tests/unit`, `tests/adapters` и выбранные quality probes.
+`adapters` содержит SDK transport и проверки входов собранного HTTP-приложения без
+lifespan, PostgreSQL и внешних процессов. `tests/integration` владеет PostgreSQL
+fixtures; `tests/infrastructure` проверяет настоящий Git без этих fixtures. Полная
+integration-команда включает обе директории один раз, поэтому Git CAS остаётся в CI.
+Ручного списка исключений `FAST_ADAPTER_TESTS` больше нет. Некоторые прежние
+FileStorage/codec/parser tests остаются в `unit`: категория определяется зависимостью
+и проверяемой гарантией, а не названием директории.
+
+Адресные примеры (без общего покрытия):
+
+```sh
+uv run --locked --project backend pytest -c backend/pyproject.toml backend/tests/unit/test_analysis_requirement_mapping.py backend/tests/unit/test_clarification_requirement_updates.py --disable-socket
+uv run --locked --project backend pytest -c backend/pyproject.toml backend/tests/adapters backend/tests/infrastructure --disable-socket --allow-unix-socket
+uv run --locked --project backend python -m tools.quality backend-integration --reuse --workers 0 -- backend/tests/integration/test_architecture_requirement_identity.py
+```
+
+Сборка analysis snapshot — чистая Application-функция; назначение ответов требованиям
+вынесено из SQL queries в `requirements_with_decisions`. Комбинации категорий,
+аннотаций evidence, целевых требований и проверки полей SourcePin выполняются без БД.
+Для категории и порядка требований сохранены репрезентативные persistence-сценарии,
+включая чтение исторической ревизии через API и новую SQL-сессию. Проверки оригинальных
+файлов, SQL retention constraints, migrations, locks, конкурентного доступа,
+checkpoints, Git CAS, Operation Journal и аварийного восстановления остаются реальными.
+
+Collection до/после PR 27 на базе завершённого PR 26: 1119 / 1149 Python-сценариев,
+включая один Windows-only skip на Linux. Основная категория показывает проверяемую
+границу; зависимость от PostgreSQL считается отдельно, в том числе для HTTP/recovery.
+
+| Основная категория Python | До | После |
+| --- | ---: | ---: |
+| Pure domain unit | 106 | 106 |
+| Application unit/component | 257 | 294 |
+| Adapter без внешних процессов | 201 | 201 |
+| PostgreSQL integration | 226 | 224 |
+| Git/FileStorage integration | 42 | 42 |
+| Cross-system recovery | 24 | 24 |
+| HTTP integration | 172 | 166 |
+| Quality probes, отдельно от продуктовых категорий | 91 | 92 |
+
+Фактически PostgreSQL требовался 423 сценариям, теперь — 387: 17 сценариев получили
+более дешёвую проверку (8 бизнес-комбинаций и 9 ошибок HTTP-ввода), а 19 Git-сценариев
+освобождены от ненужной БД. Новые матрицы содержат 37 быстрых сценариев. Fast job:
+644 / 691 collected; infrastructure job: 423 / 406; дополнительные quality probes:
+52 / 52. Frontend сохраняет 130 Vitest и 35 Playwright-сценариев.
+Результаты сопоставимых замеров, CI и адресных mutation experiments приведены в PR;
+пороги покрытия не меняются. Самые дорогие оставшиеся группы — worker job isolation,
+publication crash/recovery и analysis snapshot: их внешние гарантии не заменяются mocks.
+
 ## Предлагаемый строгий профиль Ruff
 
 Выбираем стабильные правила явно, а не `ALL`; точный список закрепляется и проверяется на каркасе.

@@ -101,6 +101,14 @@ uv run --locked --project backend pytest -c backend/pyproject.toml backend/tests
 pnpm --dir frontend exec vitest run src/features/chat/chat.test.tsx
 ```
 
+SDK/HTTP adapter tests без БД находятся в `backend/tests/adapters`, настоящие
+Git-тесты без PostgreSQL — в `backend/tests/infrastructure`. Для них достаточно
+адресного pytest без запуска Compose:
+
+```powershell
+uv run --locked --project backend pytest -c backend/pyproject.toml backend/tests/adapters backend/tests/infrastructure --disable-socket --allow-unix-socket
+```
+
 Адресные тесты не измеряют покрытие всего проекта. Независимые команды:
 `backend-integration`, `frontend-static`, `frontend-unit`, `frontend-build`,
 `repository-static`, `quality-probes`, `contracts`, `security`, `e2e`, `runtime-smoke`.
