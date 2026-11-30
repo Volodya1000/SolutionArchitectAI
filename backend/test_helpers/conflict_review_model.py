@@ -3,11 +3,13 @@ import json
 from pydantic import BaseModel
 
 from backend.test_helpers.bounded_review_model import CrossSectionModel, RequestPayload
-from solution_architect_ai.application.models.clarification_agent_models import ClarificationSet
-from solution_architect_ai.application.models.conflict_assessment_models import (
+from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    ClarificationSet,
+)
+from solution_architect_ai.application.models.outbound.conflict_assessment_models import (
     ConflictAssessmentVerdict,
 )
-from solution_architect_ai.application.models.structured_models import (
+from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredRequest,
     StructuredResponse,
 )

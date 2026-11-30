@@ -1,25 +1,31 @@
 from uuid import UUID
 
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    current_extraction_pipeline_versions,
+)
+from solution_architect_ai.application.internal.prompts.extraction_prompt import (
+    CONTRACT_VERSION,
+    PROMPT_VERSION,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     AnswerHistorySelection,
     ExtractionHistory,
     ExtractionMatches,
     ExtractionStart,
     ExtractionSummary,
     ExtractionView,
-    StoredExtractionMatches,
     StoredExtractionSummary,
     StoredModelProfile,
 )
-from solution_architect_ai.application.prompts.extraction_pipeline import (
-    current_extraction_pipeline_versions,
+from solution_architect_ai.application.models.outbound.extraction_models import (
+    StoredExtractionMatches,
 )
-from solution_architect_ai.application.prompts.extraction_prompt import (
-    CONTRACT_VERSION,
-    PROMPT_VERSION,
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionStore,
 )
-from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.runs import RunStatus
 

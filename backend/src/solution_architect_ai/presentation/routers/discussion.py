@@ -3,9 +3,9 @@ from uuid import UUID
 from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter
 
-from solution_architect_ai.application.models.chat_dto import ChatView
-from solution_architect_ai.application.models.clarification_models import ClarificationView
-from solution_architect_ai.application.models.discussion_models import (
+from solution_architect_ai.application.models.inbound.chat_dto import ChatView
+from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
+from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
     DiscussionView,
 )

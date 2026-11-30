@@ -14,53 +14,69 @@ from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from solution_architect_ai.application.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.agents.requirements_extraction_agent import (
+from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
+from solution_architect_ai.application.internal.agents.requirements_extraction_agent import (
     RequirementsExtractionAgent,
 )
-from solution_architect_ai.application.context.context_models import ContextPolicy
-from solution_architect_ai.application.context.extraction_context_builder import (
+from solution_architect_ai.application.internal.context.context_models import ContextPolicy
+from solution_architect_ai.application.internal.context.extraction_context_builder import (
     ExtractionContextBuilder,
+)
+from solution_architect_ai.application.internal.policies.extraction_policy import ExtractionPolicy
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.workflows.clarification_workflow import (
+    ClarificationWorkflow,
 )
 from solution_architect_ai.application.internal.workflows.extraction.execution import (
     ExtractionExecutionWorkflow,
 )
+from solution_architect_ai.application.internal.workflows.extraction_budget_builder import (
+    ExtractionBudgetBuilder,
+)
+from solution_architect_ai.application.internal.workflows.extraction_context_assembler import (
+    ExtractionContextAssembler,
+)
+from solution_architect_ai.application.internal.workflows.extraction_finalizer import (
+    ExtractionFinalizer,
+)
+from solution_architect_ai.application.internal.workflows.extraction_part_extractor import (
+    ExtractionPartExtractor,
+)
+from solution_architect_ai.application.internal.workflows.extraction_steps import ExtractionSteps
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
 )
-from solution_architect_ai.application.models.extraction_models import StoredModelProfile
-from solution_architect_ai.application.models.extraction_policy import ExtractionPolicy
-from solution_architect_ai.application.models.structured_models import ModelProfile, StructuredMode
-from solution_architect_ai.application.protocols.clarification_protocols import ClarificationStore
-from solution_architect_ai.application.protocols.extraction_protocols import (
-    ExtractionGraph,
-    ExtractionStore,
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import StoredModelProfile
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
 )
 from solution_architect_ai.application.protocols.outbound.capacity_protocols import (
     HeartbeatScheduler,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.retry import GenerationPolicy
+from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
+    ClarificationStore,
+)
+from solution_architect_ai.application.protocols.outbound.execution_protocols import (
+    TechnicalExecution,
+)
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionGraph,
+    ExtractionStore,
+)
+from solution_architect_ai.application.protocols.outbound.retry_protocols import RetryExecutor
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
+from solution_architect_ai.application.protocols.outbound.structured_protocols import (
+    ResponseDecoder,
+)
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
-)
-from solution_architect_ai.application.services.structured_output_generator import (
-    StructuredOutputGenerator,
-)
-from solution_architect_ai.application.workflows.clarification_workflow import ClarificationWorkflow
-from solution_architect_ai.application.workflows.extraction_budget_builder import (
-    ExtractionBudgetBuilder,
-)
-from solution_architect_ai.application.workflows.extraction_context_assembler import (
-    ExtractionContextAssembler,
-)
-from solution_architect_ai.application.workflows.extraction_finalizer import ExtractionFinalizer
-from solution_architect_ai.application.workflows.extraction_part_extractor import (
-    ExtractionPartExtractor,
-)
-from solution_architect_ai.application.workflows.extraction_steps import (
-    ExtractionSteps,
 )
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
@@ -69,7 +85,7 @@ from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
-from solution_architect_ai.infrastructure.structured import LangChainStructuredModel
+from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
 from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.infrastructure.workers.heartbeat import AsyncioHeartbeatScheduler
 from solution_architect_ai.persistence.extractions.extraction_store import SqlAlchemyExtractionStore
@@ -112,7 +128,11 @@ class ExtractionProvider(ClarificationProvider):
 
     @provide(scope=Scope.APP)
     async def structured_output_generator(
-        self, settings: Settings
+        self,
+        settings: Settings,
+        retry_executor: RetryExecutor,
+        technical_execution: TechnicalExecution,
+        response_decoder: ResponseDecoder,
     ) -> AsyncGenerator[StructuredOutputGenerator]:
         profile: LLMSettings = settings.llm
         stack: AsyncExitStack
@@ -149,6 +169,9 @@ class ExtractionProvider(ClarificationProvider):
                 LangChainStructuredModel(model),
                 generation_policy,
                 LangChainTokenCounter(profile.approximate_chars_per_token, chat_prompt=False),
+                retry_executor,
+                technical_execution,
+                response_decoder,
             )
 
     @provide(scope=Scope.APP)

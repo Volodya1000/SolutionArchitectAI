@@ -15,42 +15,48 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.discussion_prompt import (
+    PROMPT_VERSION as DISCUSSION_PROMPT_VERSION,
+)
 from solution_architect_ai.application.internal.workflows.chat_generation import (
     ChatGenerationWorkflow,
 )
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
 )
-from solution_architect_ai.application.prompts.discussion_prompt import (
-    PROMPT_VERSION as DISCUSSION_PROMPT_VERSION,
-)
-from solution_architect_ai.application.protocols.chat_protocols import (
+from solution_architect_ai.application.protocols.outbound.chat_protocols import (
     LLM,
     ChatStore,
     ResourceProbe,
     TokenCounter,
 )
-from solution_architect_ai.application.protocols.discussion_protocols import DiscussionContext
+from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
+    DiscussionContext,
+)
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
     TechnicalExecution,
 )
 from solution_architect_ai.application.protocols.outbound.retry_protocols import RetryExecutor
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.protocols.outbound.structured_protocols import (
     ResponseDecoder,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.protocols.transaction_protocols import TransactionRunner
-from solution_architect_ai.application.retry import GenerationPolicy
+from solution_architect_ai.application.protocols.outbound.transaction_protocols import (
+    TransactionRunner,
+)
 from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.config.models import DatabaseSettings, LLMSettings
 from solution_architect_ai.config.settings import Settings
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
-from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.health import LocalResourceProbe
-from solution_architect_ai.infrastructure.llm import LangChainLLM
-from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
-from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
+from solution_architect_ai.infrastructure.llm.chat import LangChainLLM
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext

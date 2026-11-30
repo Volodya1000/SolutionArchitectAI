@@ -6,20 +6,24 @@ from sqlalchemy.dialects.postgresql.dml import Insert
 
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     CommandResult,
     DecisionResult,
     ResolveAssumption,
     ResumeRun,
 )
-from solution_architect_ai.application.models.clarification_review_models import SourceReviewVerdict
-from solution_architect_ai.application.models.clarification_step_models import (
+from solution_architect_ai.application.models.inbound.conflict_assessment_models import (
+    ConflictAssessment,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    SourceReviewVerdict,
+)
+from solution_architect_ai.application.models.outbound.clarification_step_models import (
     ClarificationStepResult,
     clarification_step_adapter,
 )
-from solution_architect_ai.application.models.conflict_assessment_models import ConflictAssessment
-from solution_architect_ai.application.models.extraction_models import ExtractionView
 from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.persistence.clarifications.clarification_commands import (
     ClarificationCommands,

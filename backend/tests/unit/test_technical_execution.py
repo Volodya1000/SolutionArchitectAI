@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 
 
 @pytest.mark.anyio

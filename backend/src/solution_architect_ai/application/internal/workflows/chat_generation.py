@@ -4,42 +4,49 @@ from datetime import UTC, datetime
 from functools import partial
 from uuid import UUID
 
-from solution_architect_ai.application.context.chat_context_builder import select_context
-from solution_architect_ai.application.context.discussion_citations import DiscussionCitationStream
 from solution_architect_ai.application.errors.chat_errors import (
     GenerationFailure,
     StorageUnavailable,
     StoredDataCorrupt,
 )
+from solution_architect_ai.application.errors.transaction_errors import TransactionRetriesExhausted
+from solution_architect_ai.application.internal.context.chat_context_builder import select_context
+from solution_architect_ai.application.internal.context.discussion_citations import (
+    DiscussionCitationStream,
+)
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
 )
-from solution_architect_ai.application.models.chat_dto import (
+from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatSnapshot,
     MessageView,
-    PendingRun,
     RunView,
 )
-from solution_architect_ai.application.models.discussion_input_models import PreparedDiscussion
-from solution_architect_ai.application.protocols.chat_protocols import (
+from solution_architect_ai.application.models.outbound.chat_models import Chunk, PendingRun
+from solution_architect_ai.application.models.outbound.discussion_context_models import (
+    PreparedDiscussion,
+)
+from solution_architect_ai.application.protocols.outbound.capacity_protocols import CapacityGate
+from solution_architect_ai.application.protocols.outbound.chat_protocols import (
     LLM,
     ChatStore,
-    Chunk,
     TokenCounter,
 )
-from solution_architect_ai.application.protocols.discussion_protocols import DiscussionContext
-from solution_architect_ai.application.protocols.outbound.capacity_protocols import CapacityGate
+from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
+    DiscussionContext,
+)
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
     ExecutionCancelled,
     TechnicalExecution,
 )
 from solution_architect_ai.application.protocols.outbound.retry_protocols import RetryExecutor
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.protocols.transaction_protocols import (
-    TransactionRetriesExhausted,
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
+from solution_architect_ai.application.protocols.outbound.transaction_protocols import (
     TransactionRunner,
 )
-from solution_architect_ai.application.retry import GenerationPolicy
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
 
 logger: logging.Logger = logging.getLogger(__name__)

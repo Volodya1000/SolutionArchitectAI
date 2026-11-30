@@ -9,13 +9,16 @@ from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.test_helpers.publication_events import PublicationGate
-from solution_architect_ai.application.models.architecture_dto import DraftView, ImportDraft
-from solution_architect_ai.application.models.publication_models import (
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView, ImportDraft
+from solution_architect_ai.application.models.inbound.publication_models import (
     PublicationResult,
     PublishDraft,
 )
-from solution_architect_ai.application.models.task_models import RepositoryScope, TaskBinding
-from solution_architect_ai.application.protocols.publication_events import PublicationObserver
+from solution_architect_ai.application.models.inbound.task_models import TaskBinding
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
+from solution_architect_ai.application.protocols.outbound.publication_events import (
+    PublicationObserver,
+)
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )

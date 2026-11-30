@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from solution_architect_ai.application.protocols.architecture_protocols import DecodedModel
+from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
 from solution_architect_ai.domain.architecture.commands import (
     MoveViewNode,
     PutFolder,

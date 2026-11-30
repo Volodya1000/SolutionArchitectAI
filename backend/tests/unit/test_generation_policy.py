@@ -1,7 +1,7 @@
 import pytest
 
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.protocols.outbound.retry_protocols import RetrySettings
-from solution_architect_ai.application.retry import GenerationPolicy
 
 
 @pytest.mark.parametrize(

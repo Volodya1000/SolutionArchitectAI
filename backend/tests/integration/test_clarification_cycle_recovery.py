@@ -15,22 +15,26 @@ from backend.test_helpers.clarification_graph import (
 )
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.internal.workflows.clarification_workflow import (
+    ClarificationWorkflow,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationView,
     DecisionResult,
     ResolveAssumption,
 )
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import ExtractionView
-from solution_architect_ai.application.protocols.clarification_protocols import (
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
     ClarificationStore,
 )
-from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionStore,
+)
 from solution_architect_ai.application.services.clarification_service import ClarificationService
-from solution_architect_ai.application.workflows.clarification_workflow import ClarificationWorkflow
-from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 

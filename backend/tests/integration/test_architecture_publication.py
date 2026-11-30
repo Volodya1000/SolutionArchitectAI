@@ -15,8 +15,8 @@ from backend.test_helpers.architecture_resources import (
 )
 from backend.test_helpers.publication_events import PublicationBarrier
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.models.architecture_dto import DraftView
-from solution_architect_ai.application.models.publication_models import (
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.publication_models import (
     PublicationResult,
     PublishDraft,
 )

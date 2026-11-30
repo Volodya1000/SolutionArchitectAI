@@ -6,41 +6,47 @@ import pytest
 
 from backend.test_helpers.clarification_models import ClarificationModel, referenced_requirement
 from backend.test_helpers.document_builders import document
-from solution_architect_ai.application.context.clarification_context_builder import (
+from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
+from solution_architect_ai.application.internal.context.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.context.clarification_context_planner import (
+from solution_architect_ai.application.internal.context.clarification_context_planner import (
     ClarificationContextPlanner,
 )
-from solution_architect_ai.application.context.context_models import ContextFragment
-from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
-from solution_architect_ai.application.models.clarification_agent_models import ClarificationSet
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.context.context_models import ContextFragment
+from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    ClarificationSet,
+)
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.models.clarification_models import ClarificationQuestion
-from solution_architect_ai.application.models.extraction_models import RequirementView
-from solution_architect_ai.application.models.structured_models import (
-    ModelProfile,
-    StructuredMessage,
-    StructuredMode,
-    StructuredRequest,
-)
-from solution_architect_ai.application.prompts.structured_prompt import (
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.structured_prompt import (
     CORRECTION_RESERVATION,
     render_messages,
     token_messages,
 )
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    ClarificationQuestion,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredMessage,
+    StructuredRequest,
 )
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
-from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
-from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
-from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 

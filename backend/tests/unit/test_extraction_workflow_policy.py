@@ -17,7 +17,7 @@ from solution_architect_ai.application.internal.workflows.extraction.policy impo
     entry_stage,
     next_extraction_stage,
 )
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
     ClarificationView,
     CompletedCycle,

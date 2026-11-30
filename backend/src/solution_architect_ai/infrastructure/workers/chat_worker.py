@@ -3,15 +3,13 @@ import logging
 from uuid import UUID
 
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
+from solution_architect_ai.application.errors.transaction_errors import TransactionRetriesExhausted
 from solution_architect_ai.application.internal.workflows.chat_generation import (
     ChatGenerationWorkflow,
 )
-from solution_architect_ai.application.models.chat_dto import PendingRun
+from solution_architect_ai.application.models.outbound.chat_models import PendingRun
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
     ExecutionCancelled,
-)
-from solution_architect_ai.application.protocols.transaction_protocols import (
-    TransactionRetriesExhausted,
 )
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
@@ -48,9 +46,7 @@ class RunWorker:
                 task.cancel()
 
     async def dispatch(self, group: asyncio.TaskGroup) -> None:
-        pending: list[PendingRun] = await self.workflow.transaction_runner.run(
-            self.workflow.pending
-        )
+        pending: list[PendingRun] = await self.workflow.pending()
         run: PendingRun
         for run in pending:
             try:

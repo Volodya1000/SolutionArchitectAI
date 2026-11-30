@@ -7,26 +7,33 @@ from uuid import UUID
 import pytest
 
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
-from solution_architect_ai.application.models.analysis_models import ImportAnalysis
-from solution_architect_ai.application.models.architecture_dto import (
+from solution_architect_ai.application.internal.architecture.publication_runtime import (
+    PublicationRuntime,
+)
+from solution_architect_ai.application.internal.architecture.source_pin_service import (
+    SourcePinService,
+)
+from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
+from solution_architect_ai.application.models.inbound.architecture_dto import (
     DraftView,
     EditDraft,
     ImportDraft,
     RenameObjectCommand,
 )
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.models.task_models import (
-    RepositoryScope,
-    TaskBinding,
-    TaskGitState,
-)
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.models.inbound.task_models import TaskBinding, TaskGitState
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
     ArchitectureStore,
     RepositoryLock,
 )
-from solution_architect_ai.application.protocols.publication_events import PublicationObserver
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.publication_events import (
+    PublicationObserver,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.architecture_analysis_service import (
     ArchitectureAnalysisService,
 )
@@ -35,11 +42,9 @@ from solution_architect_ai.application.services.architecture_history_service imp
 )
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
-    PublicationRuntime,
 )
 from solution_architect_ai.application.services.architecture_service import ArchitectureService
 from solution_architect_ai.application.services.draft_base_service import DraftBaseService
-from solution_architect_ai.application.services.source_pin_service import SourcePinService
 from solution_architect_ai.infrastructure.concurrency.publication_runner import (
     AsyncioPublicationRunner,
 )

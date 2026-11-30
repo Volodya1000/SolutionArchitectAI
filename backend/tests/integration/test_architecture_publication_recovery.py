@@ -17,15 +17,22 @@ from backend.test_helpers.publication_faults import run_crashing_backend
 from backend.test_helpers.publication_sources import upload_publication_pin
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
-from solution_architect_ai.application.models.git_models import CommitMetadata, FrozenCommit
-from solution_architect_ai.application.models.publication_models import (
-    ArchitectureOperation,
+from solution_architect_ai.application.models.inbound.publication_models import (
     OperationView,
     PublicationResult,
     PublishDraft,
 )
-from solution_architect_ai.application.models.task_models import TaskBinding
-from solution_architect_ai.application.protocols.architecture_protocols import ArchitectureStore
+from solution_architect_ai.application.models.inbound.task_models import TaskBinding
+from solution_architect_ai.application.models.outbound.git_models import (
+    CommitMetadata,
+    FrozenCommit,
+)
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureStore,
+)
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )

@@ -11,8 +11,8 @@ from backend.test_helpers.clarification_history import (
 from backend.test_helpers.clarification_models import referenced_requirement
 from backend.test_helpers.document_builders import document
 from backend.test_helpers.sql_store_setup import SqlStoreSetup
-from solution_architect_ai.application.models.clarification_models import ClarificationView
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionView,
     RequirementView,
 )

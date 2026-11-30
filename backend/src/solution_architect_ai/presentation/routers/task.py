@@ -3,8 +3,8 @@ from uuid import UUID
 from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter
 
-from solution_architect_ai.application.models.task_models import CreateTask, TaskBinding
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.protocols.inbound.architecture_protocols import (
     TaskArchitecturePublicationFactory,
 )
 from solution_architect_ai.application.services.task_service import TaskService

@@ -1,7 +1,7 @@
 from dishka.integrations.fastapi import DishkaRoute
 from fastapi import APIRouter
 
-from solution_architect_ai.application.models.architecture_dto import (
+from solution_architect_ai.application.models.inbound.architecture_dto import (
     DraftFailure,
     DraftView,
     ViewProjection,

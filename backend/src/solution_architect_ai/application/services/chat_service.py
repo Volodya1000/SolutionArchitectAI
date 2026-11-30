@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from solution_architect_ai.application.models.chat_dto import (
+from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatCreate,
     ChatSnapshot,
     ChatView,
@@ -9,8 +9,14 @@ from solution_architect_ai.application.models.chat_dto import (
     RunView,
     StartRun,
 )
-from solution_architect_ai.application.protocols.chat_protocols import LLM, ChatStore, ResourceProbe
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.chat_protocols import (
+    LLM,
+    ChatStore,
+    ResourceProbe,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.domain.runs import RunStatus
 
 

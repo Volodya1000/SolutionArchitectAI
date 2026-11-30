@@ -6,7 +6,7 @@ from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import Response
 
-from solution_architect_ai.application.models.document_dto import (
+from solution_architect_ai.application.models.inbound.document_dto import (
     AttachDocument,
     DocumentVersionView,
     DocumentView,

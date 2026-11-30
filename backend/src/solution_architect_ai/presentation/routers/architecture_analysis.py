@@ -1,10 +1,8 @@
 from dishka.integrations.fastapi import DishkaRoute
 from fastapi import APIRouter
 
-from solution_architect_ai.application.models.analysis_models import (
-    AnalysisArtifactView,
-)
-from solution_architect_ai.application.models.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.analysis_models import AnalysisArtifactView
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.presentation.dependencies.architecture import (
     ReadAnalysisArtifact,
     WriteAnalysisImport,

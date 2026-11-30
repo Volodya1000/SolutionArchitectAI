@@ -6,7 +6,7 @@ from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from solution_architect_ai.application.models.chat_dto import (
+from solution_architect_ai.application.models.inbound.chat_dto import (
     APIError,
     ChatCreate,
     ChatSnapshot,

@@ -5,9 +5,7 @@ import psycopg
 import pytest
 from sqlalchemy.exc import DBAPIError, IntegrityError, OperationalError, ProgrammingError
 
-from solution_architect_ai.application.protocols.transaction_protocols import (
-    TransactionRetriesExhausted,
-)
+from solution_architect_ai.application.errors.transaction_errors import TransactionRetriesExhausted
 from solution_architect_ai.persistence.transaction_runner import SqlTransactionRunner
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio

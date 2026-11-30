@@ -2,11 +2,11 @@ import json
 
 from pydantic import BaseModel
 
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationPayload,
     ContextSource,
 )
-from solution_architect_ai.application.models.structured_models import (
+from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredRequest,
     StructuredResponse,
 )

@@ -20,9 +20,9 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentFailure,
 )
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.models.architecture_dto import DraftFailure
-from solution_architect_ai.application.models.chat_dto import APIError
-from solution_architect_ai.application.models.document_dto import DocumentErrorView
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftFailure
+from solution_architect_ai.application.models.inbound.chat_dto import APIError
+from solution_architect_ai.application.models.inbound.document_dto import DocumentErrorView
 
 _ERROR_STATUSES: Final[dict[DocumentErrorCode, HTTPStatus]] = {
     DocumentErrorCode.UNSUPPORTED_FORMAT: HTTPStatus.UNSUPPORTED_MEDIA_TYPE,

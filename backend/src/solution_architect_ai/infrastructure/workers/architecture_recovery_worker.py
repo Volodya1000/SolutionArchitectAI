@@ -1,6 +1,8 @@
 import asyncio
 
-from solution_architect_ai.application.workflows.architecture_recovery import ArchitectureRecovery
+from solution_architect_ai.application.internal.workflows.architecture_recovery import (
+    ArchitectureRecovery,
+)
 
 
 class ArchitectureRecoveryWorker:

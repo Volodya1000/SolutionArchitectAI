@@ -3,7 +3,7 @@ from uuid import UUID
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
-from solution_architect_ai.application.models.architecture_dto import (
+from solution_architect_ai.application.models.inbound.architecture_dto import (
     DraftCommand,
     DraftView,
     EditDraft,
@@ -11,14 +11,18 @@ from solution_architect_ai.application.models.architecture_dto import (
     ValidationView,
     ViewProjection,
 )
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.protocols.architecture_protocols import (
-    ArchitectureCodec,
-    ArchitectureStore,
+from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.models.outbound.architecture_models import (
     DecodedModel,
     DraftRevision,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+    ArchitectureStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
 from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
 from solution_architect_ai.domain.architecture.model import ArchitectureModel

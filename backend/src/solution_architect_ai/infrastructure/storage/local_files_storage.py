@@ -11,7 +11,7 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
 )
-from solution_architect_ai.application.protocols.document_protocols import StagedFile
+from solution_architect_ai.application.models.outbound.document_models import StagedFile
 
 _KEY: Final[re.Pattern[str]] = re.compile(r"[0-9a-f-]{36}/[0-9a-f-]{36}\Z")
 _TEMP: Final[re.Pattern[str]] = re.compile(r"[0-9a-f]{32}\Z")

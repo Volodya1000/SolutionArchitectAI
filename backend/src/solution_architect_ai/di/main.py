@@ -11,7 +11,9 @@ from fastapi import FastAPI
 from pydantic import TypeAdapter, ValidationError
 
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
-from solution_architect_ai.application.protocols.publication_events import PublicationObserver
+from solution_architect_ai.application.protocols.outbound.publication_events import (
+    PublicationObserver,
+)
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.config.models import Mode
 from solution_architect_ai.config.settings import Settings, load_settings

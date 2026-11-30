@@ -15,39 +15,38 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, a
 from backend.test_helpers.extraction_resources import ORIGINAL, ExtractionResources, upload
 from backend.test_helpers.extraction_steps import configured_extraction_steps
 from backend.test_helpers.sql_store_setup import SqlStoreSetup, extraction_store_setup
-from solution_architect_ai.application.agents.requirements_extraction_agent import (
-    RequirementsExtractionAgent,
-)
-from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
-from solution_architect_ai.application.context.context_models import ContextPack
 from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.document_dto import (
-    DocumentVersionView,
+from solution_architect_ai.application.internal.agents.requirements_extraction_agent import (
+    RequirementsExtractionAgent,
 )
-from solution_architect_ai.application.models.extraction_agent_models import (
+from solution_architect_ai.application.internal.context.context_models import ContextPack
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.models.extraction_agent_models import (
     AgentRequest,
     AgentResult,
 )
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.internal.workflows.extraction_steps import ExtractionSteps
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
-    PartResult,
 )
-from solution_architect_ai.application.models.structured_models import BudgetUsage, ExecutionBudget
-from solution_architect_ai.application.protocols.extraction_protocols import (
+from solution_architect_ai.application.models.outbound.extraction_models import PartResult
+from solution_architect_ai.application.models.outbound.structured_models import BudgetUsage
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
     ExtractionGraph,
     ExtractionStore,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
-from solution_architect_ai.application.workflows.extraction_steps import ExtractionSteps
-from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.documents import DocumentProvider
 from solution_architect_ai.di.extraction import ExtractionProvider
@@ -55,6 +54,8 @@ from solution_architect_ai.di.providers import AppProvider
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.extractions.extraction_models import (
     ExtractionPartRow,
     ExtractionRow,

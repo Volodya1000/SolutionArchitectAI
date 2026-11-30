@@ -3,24 +3,29 @@ from datetime import UTC, datetime
 from hashlib import sha256
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.models.architecture_dto import DraftView
-from solution_architect_ai.application.models.architecture_history_models import (
+from solution_architect_ai.application.internal.architecture.publication_identity import (
+    request_digest,
+)
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.architecture_history_models import (
     AcceptDraftBase,
     DraftBaseReview,
 )
-from solution_architect_ai.application.models.git_models import ModelDiff, Revision
-from solution_architect_ai.application.models.publication_models import (
-    ArchitectureOperation,
-    CommandKind,
+from solution_architect_ai.application.models.inbound.git_models import ModelDiff
+from solution_architect_ai.application.models.inbound.publication_models import (
     OperationOutcome,
     OperationStage,
-    PublicationIntent,
-    request_digest,
 )
-from solution_architect_ai.application.models.task_models import TaskBinding, TaskGitState
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.models.inbound.task_models import TaskBinding, TaskGitState
+from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
+from solution_architect_ai.application.models.outbound.git_models import Revision
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+    CommandKind,
+    PublicationIntent,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureStore,
-    DraftRevision,
 )
 from solution_architect_ai.application.services.architecture_history_service import (
     ArchitectureHistoryService,

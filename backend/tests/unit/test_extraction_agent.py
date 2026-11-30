@@ -6,65 +6,69 @@ from uuid import UUID, uuid4
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from solution_architect_ai.application.agents.extraction_result_mapper import (
-    requirement_view,
-    verify_result,
-)
-from solution_architect_ai.application.agents.extraction_result_merger import (
-    merge_extraction_results,
-)
-from solution_architect_ai.application.agents.extraction_sources import (
-    reverify_part,
-    verify_evidence,
-)
-from solution_architect_ai.application.agents.requirements_extraction_agent import (
-    RequirementsExtractionAgent,
-)
-from solution_architect_ai.application.context.context_models import (
-    ContextFragment,
-    ContextPart,
-    ContextPolicy,
-)
-from solution_architect_ai.application.context.extraction_context_builder import (
-    ExtractionContextBuilder,
-)
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.extraction_agent_models import (
+from solution_architect_ai.application.internal.agents.extraction_result_mapper import (
+    requirement_view,
+    verify_result,
+)
+from solution_architect_ai.application.internal.agents.extraction_result_merger import (
+    merge_extraction_results,
+)
+from solution_architect_ai.application.internal.agents.requirements_extraction_agent import (
+    RequirementsExtractionAgent,
+)
+from solution_architect_ai.application.internal.context.context_models import (
+    ContextFragment,
+    ContextPart,
+    ContextPolicy,
+)
+from solution_architect_ai.application.internal.context.extraction_context_builder import (
+    ExtractionContextBuilder,
+)
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.models.extraction_agent_models import (
     AgentRequest,
     AgentResult,
 )
-from solution_architect_ai.application.models.extraction_models import (
-    Evidence,
+from solution_architect_ai.application.internal.models.extraction_output import (
     ExtractedContradiction,
     ExtractedGap,
     ExtractedRequirement,
-    PartResult,
     RequirementsExtraction,
+)
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.validation.evidence import (
+    reverify_part,
+    verify_evidence,
+)
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
     SourceRef,
 )
-from solution_architect_ai.application.models.structured_models import (
-    ExecutionBudget,
+from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
-    StructuredMessage,
     StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
+from solution_architect_ai.application.models.outbound.extraction_models import PartResult
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredMessage,
     StructuredRequest,
     StructuredResponse,
-)
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
-    StructuredOutputGenerator,
 )
 from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
-from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
-from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
-from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 pytestmark: pytest.MarkDecorator = pytest.mark.anyio
 PROFILE: Final[ModelProfile] = ModelProfile(

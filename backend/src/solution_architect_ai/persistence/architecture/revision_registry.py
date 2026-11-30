@@ -7,7 +7,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.chat_errors import Missing, StoredDataCorrupt
-from solution_architect_ai.application.models.analysis_models import RequirementInput, RuleInput
+from solution_architect_ai.application.models.outbound.analysis_models import (
+    RequirementInput,
+    RuleInput,
+)
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
 from solution_architect_ai.domain.architecture.model import (

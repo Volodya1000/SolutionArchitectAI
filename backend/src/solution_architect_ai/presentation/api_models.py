@@ -1,6 +1,6 @@
 from pydantic import BaseModel, JsonValue
 
-from solution_architect_ai.application.models.chat_dto import DTO
+from solution_architect_ai.application.models.inbound.chat_dto import DTO
 
 
 class ApiFailure(DTO):

@@ -5,43 +5,41 @@ from uuid import uuid4
 
 import pytest
 
-from solution_architect_ai.application.context.clarification_context_builder import (
-    ClarificationContextBuilder,
-)
 from solution_architect_ai.application.errors.structured_errors import (
     EvidenceValidationFailure,
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.clarification_agent_models import (
+from solution_architect_ai.application.internal.context.clarification_context_builder import (
+    ClarificationContextBuilder,
+)
+from solution_architect_ai.application.internal.models.clarification_agent_models import (
     ClarificationSet,
     QuestionCandidate,
 )
-from solution_architect_ai.application.models.clarification_context_models import (
+from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.models.extraction_models import (
-    Evidence,
+from solution_architect_ai.application.internal.validation.clarification_validation import (
+    validate_clarifications,
+)
+from solution_architect_ai.application.internal.validation.structured_response_validator import (
+    validate_value,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
     SourceRef,
 )
-from solution_architect_ai.application.models.structured_models import (
+from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
-    StructuredResponse,
 )
-from solution_architect_ai.application.validation.clarification_validation import (
-    validate_clarifications,
-)
-from solution_architect_ai.application.validation.structured_response_validator import (
-    validate_value,
-)
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
+from solution_architect_ai.application.models.outbound.structured_models import StructuredResponse
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
+from solution_architect_ai.infrastructure.llm.response_decoder import decode_response
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
-from solution_architect_ai.infrastructure.response_decoder import (
-    decode_response,
-)
 
 SOURCE_TEXT: Final[str] = "Retain audit entries for 30 days."
 FALSE_QUOTE: Final[str] = "Retain audit entries for 90 days."

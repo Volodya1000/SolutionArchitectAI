@@ -8,18 +8,20 @@ from uuid import UUID
 from pydantic import JsonValue
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.models.git_models import (
+from solution_architect_ai.application.models.inbound.git_models import ModelDiff
+from solution_architect_ai.application.models.outbound.git_models import (
     CommitMetadata,
     FrozenCommit,
     FrozenObject,
-    ModelDiff,
     ModelFile,
     PublicationEvidence,
     PublishRefResult,
     Revision,
 )
-from solution_architect_ai.application.models.task_models import RepositoryScope
-from solution_architect_ai.application.protocols.architecture_protocols import ArchitectureCodec
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+)
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.validation import validate_model
 from solution_architect_ai.infrastructure.git.git_commands import (

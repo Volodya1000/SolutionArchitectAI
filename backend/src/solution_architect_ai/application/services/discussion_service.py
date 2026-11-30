@@ -1,24 +1,30 @@
 from uuid import UUID, uuid4
 
-from solution_architect_ai.application.context.discussion_scope import select_discussion_scope
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.models.chat_dto import ChatView
-from solution_architect_ai.application.models.clarification_models import ClarificationView
-from solution_architect_ai.application.models.discussion_models import (
+from solution_architect_ai.application.internal.context.discussion_scope import (
+    select_discussion_scope,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import ChatView
+from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
+from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
-    DiscussionBinding,
     DiscussionView,
     RequirementSubject,
     SourceSubject,
 )
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionView,
     LocatorView,
     RequirementView,
     SourceRef,
 )
-from solution_architect_ai.application.protocols.discussion_protocols import DiscussionStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.models.outbound.discussion_models import DiscussionBinding
+from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
+    DiscussionStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument

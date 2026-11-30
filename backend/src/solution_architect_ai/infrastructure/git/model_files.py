@@ -6,15 +6,15 @@ from uuid import UUID, uuid5
 from pydantic import BaseModel, ConfigDict, JsonValue, TypeAdapter
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.models.git_models import (
+from solution_architect_ai.application.models.inbound.git_models import (
     EntityDiff,
     FileDiff,
     ModelDiff,
-    ModelFile,
 )
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
+from solution_architect_ai.application.models.outbound.git_models import ModelFile
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
-    DecodedModel,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 

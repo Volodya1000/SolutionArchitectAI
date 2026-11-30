@@ -10,13 +10,15 @@ import pytest
 from backend.test_helpers.architecture_resources import publication_resources
 from backend.test_helpers.publication_events import PublicationBarrier
 from backend.test_helpers.publication_sources import upload_publication_pin
-from solution_architect_ai.application.models.architecture_dto import DraftView, ImportDraft
-from solution_architect_ai.application.models.architecture_history_models import DraftBaseReview
-from solution_architect_ai.application.models.publication_models import (
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView, ImportDraft
+from solution_architect_ai.application.models.inbound.architecture_history_models import (
+    DraftBaseReview,
+)
+from solution_architect_ai.application.models.inbound.publication_models import (
     PublicationResult,
     PublishDraft,
 )
-from solution_architect_ai.application.models.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )

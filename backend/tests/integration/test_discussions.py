@@ -1,4 +1,3 @@
-from backend.test_helpers.workers import chat_worker
 import asyncio
 from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import asynccontextmanager
@@ -9,6 +8,10 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from dishka import AsyncContainer, Provider, Scope, make_async_container
+from dishka.integrations.fastapi import setup_dishka
+from fastapi import FastAPI
+
 from backend.test_helpers.discussion_resources import (
     Resources,
     content_chunks,
@@ -20,13 +23,7 @@ from backend.test_helpers.sql_store_setup import (
     chat_store_setup,
     discussion_store_setup,
 )
-from dishka import AsyncContainer, Provider, Scope, make_async_container
-from dishka.integrations.fastapi import setup_dishka
-from fastapi import FastAPI
-
-from solution_architect_ai.application.context.discussion_context_builder import (
-    DiscussionContextBuilder,
-)
+from backend.test_helpers.workers import chat_worker
 from solution_architect_ai.application.errors.chat_errors import (
     ChatError,
     Conflict,
@@ -35,35 +32,37 @@ from solution_architect_ai.application.errors.chat_errors import (
 )
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
-from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
-from solution_architect_ai.application.models.chat_dto import (
+from solution_architect_ai.application.internal.context.discussion_context_builder import (
+    DiscussionContextBuilder,
+)
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatView,
     MessageView,
     ModelStatus,
-    PendingRun,
     RunView,
     StartRun,
 )
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
 )
-from solution_architect_ai.application.models.discussion_models import (
+from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
     DiscussionView,
     RequirementSubject,
     SourceSubject,
 )
-from solution_architect_ai.application.models.document_dto import (
+from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     UploadDocument,
 )
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionView,
     RequirementView,
     SourceRef,
 )
-from solution_architect_ai.application.protocols.chat_protocols import ChatStore, Chunk
-from solution_architect_ai.application.retry import GenerationPolicy
+from solution_architect_ai.application.models.outbound.chat_models import Chunk, PendingRun
+from solution_architect_ai.application.protocols.outbound.chat_protocols import ChatStore
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
 from solution_architect_ai.domain.documents import ParsedDocument
@@ -71,6 +70,7 @@ from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )

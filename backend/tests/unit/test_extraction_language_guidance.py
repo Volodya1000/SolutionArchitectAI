@@ -5,20 +5,27 @@ from uuid import uuid4
 import pytest
 from pydantic import BaseModel
 
-from solution_architect_ai.application.context.context_models import ContextPack, ContextPolicy
-from solution_architect_ai.application.context.extraction_context_builder import (
+from solution_architect_ai.application.internal.context.context_models import (
+    ContextPack,
+    ContextPolicy,
+)
+from solution_architect_ai.application.internal.context.extraction_context_builder import (
     ExtractionContextBuilder,
 )
-from solution_architect_ai.application.models.extraction_models import RequirementsExtraction
-from solution_architect_ai.application.models.structured_models import (
-    ModelProfile,
-    StructuredMessage,
-    StructuredMode,
-    StructuredRequest,
+from solution_architect_ai.application.internal.models.extraction_output import (
+    RequirementsExtraction,
 )
-from solution_architect_ai.application.prompts.structured_prompt import (
+from solution_architect_ai.application.internal.prompts.structured_prompt import (
     CORRECTION_PROMPT,
     render_messages,
+)
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredMessage,
+    StructuredRequest,
 )
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole

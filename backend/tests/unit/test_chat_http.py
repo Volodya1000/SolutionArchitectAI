@@ -20,7 +20,7 @@ from solution_architect_ai.application.errors.clarification_errors import (
     ClarificationConflict,
     PermissionDenied,
 )
-from solution_architect_ai.application.models.chat_dto import (
+from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatCreate,
     ChatSnapshot,
     ChatView,

@@ -6,7 +6,7 @@ from solution_architect_ai.application.errors.chat_errors import StorageUnavaila
 from solution_architect_ai.application.internal.workflows.extraction.execution import (
     ExtractionExecutionWorkflow,
 )
-from solution_architect_ai.application.models.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 

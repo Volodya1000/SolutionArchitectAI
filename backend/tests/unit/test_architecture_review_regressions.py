@@ -2,7 +2,7 @@ from uuid import UUID
 
 import pytest
 
-from solution_architect_ai.application.protocols.architecture_protocols import DecodedModel
+from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
 from solution_architect_ai.domain.architecture.commands import RemoveObject
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,

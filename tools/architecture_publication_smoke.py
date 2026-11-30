@@ -11,13 +11,13 @@ from pydantic import JsonValue, TypeAdapter
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from solution_architect_ai.application.models.architecture_dto import ImportDraft
-from solution_architect_ai.application.models.chat_dto import DTO
-from solution_architect_ai.application.models.publication_models import (
+from solution_architect_ai.application.models.inbound.architecture_dto import ImportDraft
+from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.inbound.publication_models import (
     PublicationResult,
     PublishDraft,
 )
-from solution_architect_ai.application.models.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
 from solution_architect_ai.di.architecture import ScopedArchitectureFactory
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.architecture.model import ArchitectureModel

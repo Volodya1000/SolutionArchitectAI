@@ -5,27 +5,28 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.models.analysis_models import (
-    AnalysisSnapshotInput,
-    ImportAnalysis,
+from solution_architect_ai.application.internal.architecture.analysis_mapping import (
+    snapshot_input_digest,
+    source_catalogue,
+    source_pin_id,
 )
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ActorContext,
     ClarificationQuestion,
     ClarificationView,
     CompletedCycle,
 )
-from solution_architect_ai.application.models.document_dto import DocumentVersionView, StoredParse
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.document_dto import (
+    DocumentVersionView,
+    StoredParse,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionView,
     RequirementView,
     SourceRef,
 )
-from solution_architect_ai.application.services.analysis_mapping import (
-    snapshot_input_digest,
-    source_catalogue,
-    source_pin_id,
-)
+from solution_architect_ai.application.models.outbound.analysis_models import AnalysisSnapshotInput
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
 from solution_architect_ai.domain.runs import RunStatus

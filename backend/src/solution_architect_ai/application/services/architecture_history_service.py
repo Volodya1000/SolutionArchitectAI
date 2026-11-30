@@ -3,8 +3,11 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.models.architecture_dto import DraftView
-from solution_architect_ai.application.models.architecture_history_models import (
+from solution_architect_ai.application.internal.architecture.source_pin_service import (
+    SourcePinService,
+)
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.architecture_history_models import (
     ArtifactKind,
     GitArtifactView,
     GitRevisionEnvelope,
@@ -12,20 +15,25 @@ from solution_architect_ai.application.models.architecture_history_models import
     SourceContent,
     SourcePart,
 )
-from solution_architect_ai.application.models.document_dto import DocumentVersionView, StoredParse
-from solution_architect_ai.application.models.git_models import ModelDiff, Revision
-from solution_architect_ai.application.models.task_models import (
-    RepositoryScope,
+from solution_architect_ai.application.models.inbound.document_dto import (
+    DocumentVersionView,
+    StoredParse,
+)
+from solution_architect_ai.application.models.inbound.git_models import ModelDiff
+from solution_architect_ai.application.models.inbound.task_models import (
     TaskArchitectureStatus,
     TaskBinding,
 )
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.models.outbound.git_models import Revision
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
     ArchitectureStore,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.architecture_service import ArchitectureService
-from solution_architect_ai.application.services.source_pin_service import SourcePinService
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 

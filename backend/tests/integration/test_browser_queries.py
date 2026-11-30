@@ -8,7 +8,6 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from backend.test_helpers.sql_store_setup import document_store_setup, extraction_store_setup
 from dishka import AsyncContainer, Provider, Scope, from_context, make_async_container
 from dishka.dependency_source import CompositeDependencySource
 from dishka.integrations.fastapi import setup_dishka
@@ -22,26 +21,32 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from backend.test_helpers.sql_store_setup import document_store_setup, extraction_store_setup
 from solution_architect_ai.application.errors.chat_errors import ChatError, Conflict, Missing
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.models.document_dto import DocumentView, UploadDocument
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    current_extraction_pipeline_versions,
+)
+from solution_architect_ai.application.internal.prompts.extraction_prompt import (
+    CONTRACT_VERSION,
+    PROMPT_VERSION,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.models.inbound.document_dto import (
+    DocumentView,
+    UploadDocument,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     AnswerHistorySelection,
     CoverageView,
     ExtractionProgress,
     ExtractionStart,
     ExtractionView,
-    StoredExtractionMatches,
     StoredExtractionSummary,
     StoredModelProfile,
 )
-from solution_architect_ai.application.prompts.extraction_pipeline import (
-    current_extraction_pipeline_versions,
-)
-from solution_architect_ai.application.prompts.extraction_prompt import (
-    CONTRACT_VERSION,
-    PROMPT_VERSION,
+from solution_architect_ai.application.models.outbound.extraction_models import (
+    StoredExtractionMatches,
 )
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.application.services.requirements_extraction_service import (

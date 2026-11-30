@@ -2,19 +2,20 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.models.task_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.models.inbound.task_models import (
     CreateTask,
-    ProjectScope,
     TaskBinding,
     TaskGitState,
-    TaskIntent,
 )
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.models.outbound.task_models import ProjectScope, TaskIntent
+from solution_architect_ai.application.protocols.inbound.architecture_protocols import (
     TaskArchitecturePublicationFactory,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.protocols.task_protocols import TaskStore
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
+from solution_architect_ai.application.protocols.outbound.task_protocols import TaskStore
 
 
 class TaskService:

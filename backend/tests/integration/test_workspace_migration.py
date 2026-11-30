@@ -11,8 +11,8 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, create_async_engine
 
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.protocols.architecture_protocols import DraftRevision
+from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
 from solution_architect_ai.di.main import bootstrap
 from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.domain.architecture.diagnostics import ValidationResult

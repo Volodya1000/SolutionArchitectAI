@@ -6,20 +6,20 @@ from pydantic import Field, TypeAdapter
 from sqlalchemy import Result, ScalarResult, Select, and_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from solution_architect_ai.application.context.clarification_requirement_updates import (
-    requirements_with_decisions,
-)
-from solution_architect_ai.application.context.mandatory_conflict_questions import (
-    bind_confirmed_conflicts,
-)
-from solution_architect_ai.application.context.source_fingerprints import (
-    has_changed_clarification_basis,
-    requirement_basis_fingerprint,
-)
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.internal.context.clarification_requirement_updates import (
+    requirements_with_decisions,
+)
+from solution_architect_ai.application.internal.context.mandatory_conflict_questions import (
+    bind_confirmed_conflicts,
+)
+from solution_architect_ai.application.internal.context.source_fingerprints import (
+    has_changed_clarification_basis,
+    requirement_basis_fingerprint,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ActorContext,
     ClarificationMetadata,
     ClarificationQuestion,
@@ -29,8 +29,10 @@ from solution_architect_ai.application.models.clarification_models import (
     QuestionStatus,
     RiskView,
 )
-from solution_architect_ai.application.models.conflict_assessment_models import ConflictAssessment
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.conflict_assessment_models import (
+    ConflictAssessment,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
     RequirementView,

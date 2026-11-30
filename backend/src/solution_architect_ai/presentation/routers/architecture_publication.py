@@ -8,8 +8,8 @@ from fastapi.responses import JSONResponse
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
-from solution_architect_ai.application.models.architecture_dto import DraftView
-from solution_architect_ai.application.models.architecture_history_models import (
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.architecture_history_models import (
     AcceptDraftBase,
     ArtifactKind,
     DraftBaseReview,
@@ -18,20 +18,23 @@ from solution_architect_ai.application.models.architecture_history_models import
     SourceContent,
     SourcePart,
 )
-from solution_architect_ai.application.models.document_dto import DocumentVersionView, StoredParse
-from solution_architect_ai.application.models.git_models import ModelDiff
-from solution_architect_ai.application.models.publication_models import (
+from solution_architect_ai.application.models.inbound.document_dto import (
+    DocumentVersionView,
+    StoredParse,
+)
+from solution_architect_ai.application.models.inbound.git_models import ModelDiff
+from solution_architect_ai.application.models.inbound.publication_models import (
     InitializeArchitecture,
     OperationView,
     PublicationResult,
     PublishDraft,
 )
-from solution_architect_ai.application.models.task_models import (
+from solution_architect_ai.application.models.inbound.task_models import (
     GitSha,
     TaskArchitectureStatus,
     TaskBinding,
 )
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.protocols.inbound.architecture_protocols import (
     TaskArchitecturePublicationFactory,
 )
 from solution_architect_ai.application.services.architecture_publication_service import (

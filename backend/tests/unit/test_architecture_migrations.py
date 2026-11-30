@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from typing import Final
 
-from solution_architect_ai.application.protocols.architecture_protocols import DecodedModel
+from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
 from solution_architect_ai.persistence.architecture.codec import decode_model, encode_model
 
 FIXTURE: Final[Path] = Path(__file__).parents[1] / "fixtures/pr4a/reporting-draft.json"

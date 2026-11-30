@@ -11,9 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.test_helpers.architecture_analysis_http import complete_reporting_analysis
 from backend.test_helpers.architecture_resources import publication_resources
-from solution_architect_ai.application.models.architecture_dto import DraftView, ImportDraft
-from solution_architect_ai.application.models.extraction_models import ExtractionView
-from solution_architect_ai.application.models.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView, ImportDraft
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
 from solution_architect_ai.application.services.architecture_service import ArchitectureService
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.architecture.model import ArchitectureModel

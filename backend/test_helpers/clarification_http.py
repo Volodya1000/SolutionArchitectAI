@@ -4,17 +4,17 @@ from dataclasses import dataclass
 from uuid import UUID, uuid4
 
 import httpx
-from backend.test_helpers.extraction_resources import ExtractionResources
-from backend.test_helpers.sql_store_setup import SqlStoreSetup, clarification_store_setup
 from dishka import AsyncContainer, Provider, Scope, make_async_container
 from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI
 from sqlalchemy import select
 
+from backend.test_helpers.extraction_resources import ExtractionResources
+from backend.test_helpers.sql_store_setup import SqlStoreSetup, clarification_store_setup
 from solution_architect_ai.application.errors.chat_errors import ChatError
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ActorContext,
     AnswerClarification,
     AssumptionDetails,
@@ -22,10 +22,8 @@ from solution_architect_ai.application.models.clarification_models import (
     ClarificationView,
     SourceVersion,
 )
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import (
-    ExtractionView,
-)
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationOperationRow,

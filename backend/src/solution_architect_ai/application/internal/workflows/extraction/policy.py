@@ -5,7 +5,7 @@ from enum import StrEnum
 from typing import Final
 from uuid import UUID
 
-from solution_architect_ai.application.models.clarification_models import ClarificationView
+from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
 
 
 class ExtractionStage(StrEnum):

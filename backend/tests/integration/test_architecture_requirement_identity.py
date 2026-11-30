@@ -11,14 +11,10 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from backend.test_helpers.architecture_analysis_http import complete_reporting_analysis
-from solution_architect_ai.application.models.analysis_models import (
-    AnalysisArtifactView,
-)
-from solution_architect_ai.application.models.architecture_dto import DraftView
-from solution_architect_ai.application.models.clarification_models import (
-    CompletedCycle,
-)
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.analysis_models import AnalysisArtifactView
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.clarification_models import CompletedCycle
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionView,
     RequirementView,
 )

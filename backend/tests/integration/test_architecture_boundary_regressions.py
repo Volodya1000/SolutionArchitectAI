@@ -7,25 +7,27 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from backend.test_helpers.architecture_pin_boundaries import (
-    changed_inline_pin,
-    pinned_boundary_model,
-)
 from dishka import AsyncContainer
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from backend.test_helpers.architecture_pin_boundaries import (
+    changed_inline_pin,
+    pinned_boundary_model,
+)
 from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
 )
-from solution_architect_ai.application.models.architecture_dto import DraftView
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.task_models import RepositoryScope
-from solution_architect_ai.application.services.document_identity import parse_digest
+from solution_architect_ai.application.internal.architecture.source_pin_service import (
+    SourcePinService,
+)
+from solution_architect_ai.application.internal.documents.document_identity import parse_digest
+from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
 from solution_architect_ai.application.services.document_service import DocumentService
-from solution_architect_ai.application.services.source_pin_service import SourcePinService
 from solution_architect_ai.di.main import bootstrap, create_app
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin

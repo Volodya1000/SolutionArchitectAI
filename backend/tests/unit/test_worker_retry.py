@@ -1,5 +1,5 @@
 import asyncio
-from collections.abc import AsyncGenerator, AsyncIterator, Callable
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
 from contextlib import aclosing, asynccontextmanager
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -8,26 +8,24 @@ from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID, uuid4
 
 import pytest
-from backend.test_helpers.workers import chat_worker
 
+from backend.test_helpers.workers import chat_worker
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure
-from solution_architect_ai.application.models.chat_dto import (
+from solution_architect_ai.application.errors.transaction_errors import TransactionRetriesExhausted
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatSnapshot,
     ChatView,
     MessageView,
     ModelStatus,
-    PendingRun,
     RunView,
 )
-from solution_architect_ai.application.protocols.chat_protocols import ChatStore, Chunk
-from solution_architect_ai.application.protocols.transaction_protocols import (
-    TransactionRetriesExhausted,
-)
-from solution_architect_ai.application.retry import GenerationPolicy
+from solution_architect_ai.application.models.outbound.chat_models import Chunk, PendingRun
+from solution_architect_ai.application.protocols.outbound.chat_protocols import ChatStore
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus, resolve_transition
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
-from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 
 type Response = tuple[Chunk | GenerationFailure, ...]
@@ -306,3 +304,27 @@ async def test_chat_deadline_includes_waiting_for_shared_generation_capacity() -
     assert stores.record.status == RunStatus.FAILED
     assert stores.record.error_code == RunErrorCode.DEADLINE_EXCEEDED
     assert not worker.capacity.slots.locked()
+
+
+class NonReentrantTransactions:
+    def __init__(self) -> None:
+        self.active: bool = False
+
+    async def run[T](self, operation: Callable[[], Awaitable[T]]) -> T:
+        if self.active:
+            raise RuntimeError("Nested transaction retries multiply the attempt budget")
+        self.active = True
+        try:
+            return await operation()
+        finally:
+            self.active = False
+
+
+async def test_polling_uses_one_application_transaction_boundary() -> None:
+    stores: MemoryRun = MemoryRun()
+    stores.store.queries.pending = AsyncMock(return_value=[])
+    worker: RunWorker = retry_worker(stores, ScriptedLLM([]), POLICY, LangChainTokenCounter(1))
+    worker.workflow.transaction_runner = NonReentrantTransactions()
+    async with asyncio.TaskGroup() as group:
+        await worker.dispatch(group)
+    assert not worker.active

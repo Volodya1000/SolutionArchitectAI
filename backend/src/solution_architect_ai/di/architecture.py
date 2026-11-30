@@ -6,28 +6,40 @@ from uuid import UUID
 from dishka import Provider, Scope, provide
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.models.publication_models import ArchitectureOperation
-from solution_architect_ai.application.models.task_models import (
-    CreateTask,
-    RepositoryScope,
-    TaskBinding,
+from solution_architect_ai.application.internal.architecture.publication_runtime import (
+    PublicationRuntime,
 )
-from solution_architect_ai.application.protocols.architecture_protocols import (
-    ArchitectureCodec,
-    ArchitectureStore,
+from solution_architect_ai.application.internal.architecture.source_pin_service import (
+    SourcePinService,
+)
+from solution_architect_ai.application.internal.workflows.architecture_recovery import (
+    ArchitectureRecovery,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+)
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
+from solution_architect_ai.application.protocols.inbound.architecture_protocols import (
     TaskArchitectureAnalysisFactory,
     TaskArchitectureFactory,
     TaskArchitecturePublicationFactory,
 )
-from solution_architect_ai.application.protocols.publication_events import (
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+    ArchitectureStore,
+)
+from solution_architect_ai.application.protocols.outbound.publication_events import (
     PublicationObserver,
 )
-from solution_architect_ai.application.protocols.publication_runner_protocols import (
+from solution_architect_ai.application.protocols.outbound.publication_runner_protocols import (
     PublicationCommandRunner,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.protocols.task_protocols import TaskStore
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
+from solution_architect_ai.application.protocols.outbound.task_protocols import TaskStore
 from solution_architect_ai.application.services.architecture_analysis_service import (
     ArchitectureAnalysisService,
 )
@@ -36,17 +48,14 @@ from solution_architect_ai.application.services.architecture_history_service imp
 )
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
-    PublicationRuntime,
 )
 from solution_architect_ai.application.services.architecture_service import ArchitectureService
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.application.services.draft_base_service import DraftBaseService
-from solution_architect_ai.application.services.source_pin_service import SourcePinService
 from solution_architect_ai.application.services.task_service import TaskService
 from solution_architect_ai.application.services.workspace_publication_service import (
     WorkspacePublicationService,
 )
-from solution_architect_ai.application.workflows.architecture_recovery import ArchitectureRecovery
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.infrastructure.concurrency.publication_events import PublicationEvents
 from solution_architect_ai.infrastructure.concurrency.publication_runner import (

@@ -9,11 +9,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from solution_architect_ai.application.errors.chat_errors import StoredDataCorrupt
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.models.chat_dto import ChatView, Preferences, StartRun
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import ExtractionView
-from solution_architect_ai.application.models.structured_models import BudgetUsage
+from solution_architect_ai.application.models.inbound.chat_dto import (
+    ChatView,
+    Preferences,
+    StartRun,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.outbound.structured_models import BudgetUsage
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.discussions.models import DiscussionOperationRow
 from solution_architect_ai.persistence.discussions.store import SqlAlchemyDiscussionStore

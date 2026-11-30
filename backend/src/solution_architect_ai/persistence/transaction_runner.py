@@ -4,9 +4,7 @@ import psycopg
 from sqlalchemy.exc import DBAPIError
 from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait_fixed
 
-from solution_architect_ai.application.protocols.transaction_protocols import (
-    TransactionRetriesExhausted,
-)
+from solution_architect_ai.application.errors.transaction_errors import TransactionRetriesExhausted
 
 
 def transaction_conflict(error: BaseException) -> bool:

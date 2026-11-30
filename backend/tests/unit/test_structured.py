@@ -11,27 +11,29 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.chat_dto import MessageView
-from solution_architect_ai.application.models.structured_models import (
-    BudgetUsage,
-    ExecutionBudget,
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
-    StructuredMessage,
     StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    BudgetUsage,
+    StructuredMessage,
     StructuredRequest,
     StructuredResponse,
 )
-from solution_architect_ai.application.retry import GenerationPolicy
-from solution_architect_ai.application.services.structured_output_generator import (
-    StructuredOutputGenerator,
-)
 from solution_architect_ai.domain.messages import MessageRole
-from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
-from solution_architect_ai.infrastructure.response_decoder import (
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.llm.response_decoder import (
     PydanticResponseDecoder,
     decode_response,
 )
-from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 
 class Answer(BaseModel):

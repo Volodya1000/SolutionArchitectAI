@@ -15,12 +15,16 @@ from backend.test_helpers.architecture_resources import (
 )
 from backend.test_helpers.publication_events import PublicationBarrier
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.models.publication_models import (
-    ArchitectureOperation,
+from solution_architect_ai.application.models.inbound.publication_models import (
     PublicationResult,
     PublishDraft,
 )
-from solution_architect_ai.application.protocols.architecture_protocols import ArchitectureStore
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureStore,
+)
 from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
 from solution_architect_ai.persistence.architecture.operation_store import operation_value
 

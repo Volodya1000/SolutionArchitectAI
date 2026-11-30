@@ -1,18 +1,21 @@
 from uuid import UUID
 
-from solution_architect_ai.application.models.publication_models import ArchitectureOperation
-from solution_architect_ai.application.models.task_models import (
-    CreateTask,
+from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+)
+from solution_architect_ai.application.models.outbound.task_models import (
     ProjectScope,
     RepositoryScope,
-    TaskBinding,
 )
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
     ArchitectureStore,
     RepositoryLock,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.task_service import TaskService
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 

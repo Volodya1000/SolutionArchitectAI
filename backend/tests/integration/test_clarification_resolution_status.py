@@ -13,7 +13,7 @@ from backend.test_helpers.sql_store_setup import (
     extraction_store_setup,
 )
 from solution_architect_ai.application.errors.chat_errors import Conflict
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     AssumptionDetails,
     ClarificationQuestion,
@@ -21,13 +21,15 @@ from solution_architect_ai.application.models.clarification_models import (
     DecisionResult,
     ResolveAssumption,
 )
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
 )
-from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
-from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionStore,
+)
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationOperationRow,
     QuestionRevisionRow,

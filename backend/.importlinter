@@ -53,6 +53,7 @@ forbidden_modules =
     docx
     markdown_it
     lxml
+    tenacity
 
 [importlinter:contract:application]
 name = Application has no adapter SDK dependencies
@@ -71,3 +72,4 @@ forbidden_modules =
     docx
     markdown_it
     lxml
+    tenacity

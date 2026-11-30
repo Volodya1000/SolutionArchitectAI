@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from solution_architect_ai.application.errors.clarification_errors import ClarificationConflict
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     ClarificationView,
     CommandResult,
@@ -10,8 +10,12 @@ from solution_architect_ai.application.models.clarification_models import (
     ResumeRun,
     SourceVersion,
 )
-from solution_architect_ai.application.protocols.clarification_protocols import ClarificationStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
+    ClarificationStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.document_service import DocumentService
 
 

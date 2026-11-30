@@ -16,25 +16,29 @@ from solution_architect_ai.application.errors.extraction_failure_mapper import (
     extraction_failure_code,
 )
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
+from solution_architect_ai.application.errors.transaction_errors import TransactionRetriesExhausted
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
 )
-from solution_architect_ai.application.models.extraction_models import ExtractionView
-from solution_architect_ai.application.protocols.clarification_protocols import ClarificationStore
-from solution_architect_ai.application.protocols.extraction_protocols import (
-    ExtractionGraph,
-    ExtractionStore,
-)
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.protocols.outbound.capacity_protocols import (
     CapacityGate,
     HeartbeatScheduler,
 )
+from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
+    ClarificationStore,
+)
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
     TechnicalExecution,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.protocols.transaction_protocols import (
-    TransactionRetriesExhausted,
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionGraph,
+    ExtractionStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
+from solution_architect_ai.application.protocols.outbound.transaction_protocols import (
     TransactionRunner,
 )
 from solution_architect_ai.domain.runs import RunStatus

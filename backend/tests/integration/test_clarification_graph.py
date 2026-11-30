@@ -21,22 +21,22 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
     ActorContext,
     AnswerClarification,
     ClarificationView,
     DecisionResult,
     ResolveAssumption,
 )
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import (
-    ExtractionView,
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
+    ExtractionGraph,
 )
-from solution_architect_ai.application.protocols.extraction_protocols import ExtractionGraph
 from solution_architect_ai.application.services.clarification_service import ClarificationService
-from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,
 )

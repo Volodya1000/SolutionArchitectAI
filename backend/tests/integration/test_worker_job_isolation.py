@@ -16,8 +16,8 @@ from backend.test_helpers.worker_http import (
     start_chat,
     terminal_run,
 )
-from solution_architect_ai.application.models.chat_dto import RunView
-from solution_architect_ai.application.models.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.chat_dto import RunView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
 from solution_architect_ai.persistence.discussions.models import DiscussionRow

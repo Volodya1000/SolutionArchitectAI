@@ -10,7 +10,7 @@ from solution_architect_ai.application.errors.chat_errors import (
     Missing,
     StoredDataCorrupt,
 )
-from solution_architect_ai.application.models.chat_dto import (
+from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatView,
     Preferences,
     RunView,

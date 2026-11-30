@@ -12,7 +12,8 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
 )
-from solution_architect_ai.application.models.document_dto import (
+from solution_architect_ai.application.internal.documents.document_identity import PARSED_DOCUMENT
+from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     DocumentView,
     StoredParse,
@@ -20,7 +21,6 @@ from solution_architect_ai.application.models.document_dto import (
     UploadOperationView,
     UploadStage,
 )
-from solution_architect_ai.application.services.document_identity import PARSED_DOCUMENT
 from solution_architect_ai.domain.documents import DocumentFragment, SourceLocator
 from solution_architect_ai.persistence.documents.document_models import (
     DocumentFragmentRow,

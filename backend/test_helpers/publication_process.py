@@ -11,11 +11,11 @@ from uuid import UUID
 from fastapi import FastAPI
 from pydantic import TypeAdapter
 
-from solution_architect_ai.application.models.publication_models import (
+from solution_architect_ai.application.models.inbound.publication_models import (
     InitializeArchitecture,
     PublishDraft,
 )
-from solution_architect_ai.application.models.task_models import CreateTask
+from solution_architect_ai.application.models.inbound.task_models import CreateTask
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )

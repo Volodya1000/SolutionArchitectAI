@@ -10,13 +10,17 @@ from dishka.integrations.fastapi import setup_dishka
 from fastapi import Depends, FastAPI
 
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.protocols.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.protocols.inbound.architecture_protocols import (
     TaskArchitectureAnalysisFactory,
     TaskArchitectureFactory,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.architecture_analysis_service import (
     ArchitectureAnalysisService,
 )

@@ -4,9 +4,9 @@ from typing import Final
 import pytest
 
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure
-from solution_architect_ai.application.retry import GenerationPolicy
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.domain.runs import RunErrorCode
-from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 
 
 @pytest.mark.anyio

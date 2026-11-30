@@ -13,19 +13,21 @@ from solution_architect_ai.application.internal.workflows.extraction.execution i
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
 )
-from solution_architect_ai.application.models.extraction_models import ExtractionView
-from solution_architect_ai.application.protocols.extraction_protocols import (
+from solution_architect_ai.application.internal.workflows.transactions import (
+    DirectTransactionRunner,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
     ExtractionGraph,
     ExtractionStore,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.protocols.transaction_protocols import (
-    DirectTransactionRunner,
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
 )
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
-from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
-from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.infrastructure.workers.heartbeat import AsyncioHeartbeatScheduler
 

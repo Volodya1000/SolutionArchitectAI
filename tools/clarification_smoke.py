@@ -9,10 +9,10 @@ from uuid import UUID, uuid4, uuid5
 
 import httpx
 
-from solution_architect_ai.application.models.chat_dto import DTO
-from solution_architect_ai.application.models.clarification_models import ClarificationView
-from solution_architect_ai.application.models.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
 )

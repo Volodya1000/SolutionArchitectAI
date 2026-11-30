@@ -1,4 +1,4 @@
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from datetime import UTC, datetime
 from functools import partial
 from hashlib import sha256
@@ -7,51 +7,66 @@ from uuid import UUID
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.models.git_models import (
-    CommitMetadata,
-    FrozenCommit,
-    PublicationEvidence,
-    PublishRefResult,
+from solution_architect_ai.application.internal.architecture.publication_candidate import (
+    selected_model,
+    verified_candidate,
 )
-from solution_architect_ai.application.models.publication_models import (
-    ArchitectureOperation,
-    CommandKind,
+from solution_architect_ai.application.internal.architecture.publication_identity import (
+    request_digest,
+)
+from solution_architect_ai.application.internal.architecture.publication_mapping import (
+    operation_view,
+)
+from solution_architect_ai.application.internal.architecture.publication_runtime import (
+    PublicationRuntime,
+)
+from solution_architect_ai.application.internal.architecture.source_pin_service import (
+    SourcePinService,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.models.inbound.publication_models import (
     InitializeArchitecture,
     OperationFailure,
     OperationOutcome,
     OperationStage,
     OperationView,
-    PublicationIntent,
     PublicationResult,
     PublishDraft,
     RecoveryStatus,
-    operation_view,
-    request_digest,
 )
-from solution_architect_ai.application.models.task_models import (
+from solution_architect_ai.application.models.inbound.task_models import (
     CreateTask,
-    RepositoryScope,
     TaskBinding,
     TaskGitState,
 )
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
+from solution_architect_ai.application.models.outbound.git_models import (
+    CommitMetadata,
+    FrozenCommit,
+    PublicationEvidence,
+    PublishRefResult,
+)
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+    CommandKind,
+    PublicationIntent,
+)
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
     ArchitectureRepository,
     ArchitectureStore,
-    DraftRevision,
     RepositoryLock,
 )
-from solution_architect_ai.application.protocols.publication_events import PublicationObserver
-from solution_architect_ai.application.protocols.publication_runner_protocols import (
+from solution_architect_ai.application.protocols.outbound.publication_events import (
+    PublicationObserver,
+)
+from solution_architect_ai.application.protocols.outbound.publication_runner_protocols import (
     PublicationCommandRunner,
 )
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.services.publication_candidate import (
-    selected_model,
-    verified_candidate,
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
 )
-from solution_architect_ai.application.services.source_pin_service import SourcePinService
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 
@@ -64,15 +79,6 @@ def replay_result(operation: ArchitectureOperation) -> PublicationResult | TaskB
     if isinstance(operation.result, (PublicationResult, TaskBinding)):
         return operation.result
     raise ArchitectureFailure("publication_pending", "Operation is pending recovery")
-
-
-@dataclass(frozen=True)
-class PublicationRuntime:
-    repository: ArchitectureRepository
-    lock: RepositoryLock
-    sources: SourcePinService
-    events: PublicationObserver
-    runner: PublicationCommandRunner
 
 
 class ArchitecturePublicationService:

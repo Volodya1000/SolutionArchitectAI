@@ -7,16 +7,16 @@ from uuid import UUID, uuid4
 from backend.test_helpers.sql_store_setup import (
     SqlStoreSetup,
 )
-from solution_architect_ai.application.models.clarification_models import (
+from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
     ClarificationQuestion,
     SourceVersion,
 )
-from solution_architect_ai.application.models.document_dto import (
+from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     UploadDocument,
 )
-from solution_architect_ai.application.models.extraction_models import (
+from solution_architect_ai.application.models.inbound.extraction_models import (
     CoverageView,
     ExtractionProgress,
     ExtractionStart,

@@ -2,11 +2,11 @@ from collections.abc import AsyncGenerator
 from uuid import uuid4
 
 from backend.test_helpers.architecture_resources import PublicationResources
-from solution_architect_ai.application.models.document_dto import (
+from solution_architect_ai.application.internal.documents.document_identity import parse_digest
+from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     UploadDocument,
 )
-from solution_architect_ai.application.services.document_identity import parse_digest
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.architecture.source_identity import evidence_identity

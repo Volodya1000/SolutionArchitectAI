@@ -4,23 +4,21 @@ from uuid import UUID, uuid4
 import pytest
 from pydantic import ValidationError
 
-from solution_architect_ai.application.agents.extraction_sources import verify_evidence
-from solution_architect_ai.application.context.context_models import (
+from solution_architect_ai.application.errors.extraction_errors import ContextTooLarge
+from solution_architect_ai.application.internal.context.context_models import (
     ContextPack,
     ContextPart,
     ContextPolicy,
 )
-from solution_architect_ai.application.context.extraction_context_builder import (
+from solution_architect_ai.application.internal.context.extraction_context_builder import (
     ExtractionContextBuilder,
 )
-from solution_architect_ai.application.errors.extraction_errors import ContextTooLarge
-from solution_architect_ai.application.models.chat_dto import MessageView
-from solution_architect_ai.application.models.extraction_models import (
-    Evidence,
-    ExtractedRequirement,
-    SourceRef,
-)
-from solution_architect_ai.application.models.structured_models import StructuredMode
+from solution_architect_ai.application.internal.models.extraction_output import ExtractedRequirement
+from solution_architect_ai.application.internal.validation.evidence import verify_evidence
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
+from solution_architect_ai.application.models.inbound.model_profile import StructuredMode
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.domain.documents import (
     DocumentFragment,
     LocatorKind,

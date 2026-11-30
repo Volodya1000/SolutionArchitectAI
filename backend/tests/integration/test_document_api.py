@@ -7,11 +7,6 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from backend.test_helpers.sql_store_setup import (
-    SqlStoreSetup,
-    chat_store_setup,
-    document_store_setup,
-)
 from dishka import AsyncContainer, Provider, Scope, from_context, make_async_container
 from dishka.dependency_source import CompositeDependencySource
 from dishka.integrations.fastapi import setup_dishka
@@ -19,19 +14,30 @@ from fastapi import FastAPI
 from pydantic import TypeAdapter
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from backend.test_helpers.sql_store_setup import (
+    SqlStoreSetup,
+    chat_store_setup,
+    document_store_setup,
+)
 from solution_architect_ai.application.errors.chat_errors import ChatError
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
-from solution_architect_ai.application.models.chat_dto import ChatSnapshot, ChatView, StartRun
-from solution_architect_ai.application.models.document_dto import (
+from solution_architect_ai.application.internal.documents.document_identity import PARSED_DOCUMENT
+from solution_architect_ai.application.models.inbound.chat_dto import (
+    ChatSnapshot,
+    ChatView,
+    StartRun,
+)
+from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentErrorView,
     DocumentVersionView,
     DocumentView,
     UploadOperationView,
 )
-from solution_architect_ai.application.protocols.chat_protocols import ChatStore
-from solution_architect_ai.application.protocols.document_protocols import DocumentStore
-from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.services.document_identity import PARSED_DOCUMENT
+from solution_architect_ai.application.protocols.outbound.chat_protocols import ChatStore
+from solution_architect_ai.application.protocols.outbound.document_protocols import DocumentStore
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.main import bootstrap

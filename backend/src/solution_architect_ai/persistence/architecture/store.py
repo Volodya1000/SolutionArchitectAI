@@ -9,18 +9,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing, StoredDataCorrupt
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
-from solution_architect_ai.application.models.analysis_models import (
+from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
+from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.models.outbound.analysis_models import (
     AnalysisSnapshotInput,
-    ImportAnalysis,
     RequirementInput,
     RuleInput,
 )
-from solution_architect_ai.application.models.clarification_models import ActorContext
-from solution_architect_ai.application.protocols.architecture_protocols import (
+from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
-    DraftRevision,
 )
-from solution_architect_ai.application.protocols.publication_protocols import PublicationStore
+from solution_architect_ai.application.protocols.outbound.publication_protocols import (
+    PublicationStore,
+)
 from solution_architect_ai.domain.architecture.analysis import AnalysisSnapshot
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
 from solution_architect_ai.domain.architecture.model import ArchitectureModel

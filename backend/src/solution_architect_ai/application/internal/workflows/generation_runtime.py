@@ -5,7 +5,9 @@ from solution_architect_ai.application.protocols.outbound.execution_protocols im
     TechnicalExecution,
 )
 from solution_architect_ai.application.protocols.outbound.retry_protocols import RetryExecutor
-from solution_architect_ai.application.protocols.transaction_protocols import TransactionRunner
+from solution_architect_ai.application.protocols.outbound.transaction_protocols import (
+    TransactionRunner,
+)
 
 
 @dataclass(frozen=True)
