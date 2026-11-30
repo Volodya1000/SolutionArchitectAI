@@ -2,7 +2,6 @@
 
 import hashlib
 import io
-import json
 import platform
 import tarfile
 import urllib.request
@@ -54,41 +53,23 @@ def install(name: str) -> Path:
     directory: Path = Path(__file__).resolve().parents[1] / ".build/quality-tools" / name
     directory.mkdir(parents=True, exist_ok=True)
     binary: Path = directory / (name + (".exe" if system == "Windows" else ""))
-    stamp: Path = directory / "verified.json"
-    if verified_binary(binary, stamp, digest):
-        return binary
-    url: str = f"https://github.com/{repository}/releases/download/{version}/{archive}"
-
-    response: BinaryIO
-    with urllib.request.urlopen(url, timeout=60) as response:  # nosec B310
-        data: bytes = response.read()
-    if hashlib.sha256(data).hexdigest() != digest:
-        raise ValueError("Quality tool checksum mismatch")
+    cached_archive: Path = directory / archive
+    data: bytes
+    if (
+        cached_archive.is_file()
+        and hashlib.sha256(cached_archive.read_bytes()).hexdigest() == digest
+    ):
+        data = cached_archive.read_bytes()
+    else:
+        url: str = f"https://github.com/{repository}/releases/download/{version}/{archive}"
+        response: BinaryIO
+        with urllib.request.urlopen(url, timeout=60) as response:  # nosec B310
+            data = response.read()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError("Quality tool checksum mismatch")
+        cached_archive.write_bytes(data)
     write_binary(binary, data, zipped=archive.endswith(".zip"))
-    stamp.write_text(
-        json.dumps(
-            {
-                "archive_sha256": digest,
-                "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
-            }
-        ),
-        encoding="utf-8",
-    )
     return binary
-
-
-def verified_binary(binary: Path, stamp: Path, archive_digest: str) -> bool:
-    if not binary.is_file() or not stamp.is_file():
-        return False
-    try:
-        metadata: object = json.loads(stamp.read_text(encoding="utf-8"))
-    except (ValueError, OSError):
-        return False
-    return (
-        isinstance(metadata, dict)
-        and metadata.get("archive_sha256") == archive_digest
-        and metadata.get("binary_sha256") == hashlib.sha256(binary.read_bytes()).hexdigest()
-    )
 
 
 def write_binary(binary: Path, data: bytes, *, zipped: bool) -> None:

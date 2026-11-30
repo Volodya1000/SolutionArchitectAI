@@ -77,13 +77,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
-        with:
-          version: 0.13.9
-          python-version: 3.13.9
-          enable-cache: true
-          cache-dependency-glob: backend/uv.lock
-      - run: uv sync --locked --project backend
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
         with:
           version: 12.21.0
@@ -93,9 +86,9 @@ jobs:
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: pnpm --dir frontend install --frozen-lockfile
-      - run: uv run --locked --project backend python -m tools.quality frontend-static
-      - run: uv run --locked --project backend python -m tools.quality frontend-unit --coverage
-      - run: uv run --locked --project backend python -m tools.quality frontend-build
+      - run: python -m tools.quality frontend-static
+      - run: python -m tools.quality frontend-unit --coverage
+      - run: python -m tools.quality frontend-build
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

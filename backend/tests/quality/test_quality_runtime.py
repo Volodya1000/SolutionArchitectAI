@@ -141,3 +141,41 @@ def test_reused_cleanup_saves_logs_without_removing_containers(
     docker.assert_called_once_with(
         tmp_path, [*command, "logs", "--no-color"], {}, capture=True, check=False
     )
+
+
+def test_reused_template_is_recreated_before_migrations(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    commands: list[list[str]] = []
+
+    def docker(_root: Path, command: list[str], _env: dict[str, str]) -> CompletedProcess[str]:
+        commands.append(command)
+        return CompletedProcess(command, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(quality_runtime, "compose", docker)
+    quality_runtime.ensure_test_template(tmp_path, ["docker", "compose"], {})
+    assert commands == [
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "postgres",
+            "dropdb",
+            "-U",
+            "solution_architect",
+            "--if-exists",
+            "solution_architect_test",
+        ],
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "postgres",
+            "createdb",
+            "-U",
+            "solution_architect",
+            "solution_architect_test",
+        ],
+    ]

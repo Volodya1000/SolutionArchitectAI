@@ -180,27 +180,21 @@ def runtime_lease(root: Path, *, reuse: bool) -> Iterator[tuple[str, Path, dict[
 
 def ensure_test_template(root: Path, command: list[str], env: dict[str, str]) -> None:
     arguments: list[str] = [*command, "exec", "-T", "postgres"]
-    existing: subprocess.CompletedProcess[str] = compose(
+    compose(
         root,
         [
             *arguments,
-            "psql",
+            "dropdb",
             "-U",
             "solution_architect",
-            "-d",
-            "postgres",
-            "-Atqc",
-            "SELECT 1 FROM pg_database WHERE datname = 'solution_architect_test'",
+            "--if-exists",
+            "solution_architect_test",
         ],
         env,
-        capture=True,
     )
-    if existing.stdout.strip() != "1":
-        compose(
-            root,
-            [*arguments, "createdb", "-U", "solution_architect", "solution_architect_test"],
-            env,
-        )
+    compose(
+        root, [*arguments, "createdb", "-U", "solution_architect", "solution_architect_test"], env
+    )
 
 
 @contextmanager

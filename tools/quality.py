@@ -320,17 +320,34 @@ def contracts(env: dict[str, str]) -> None:
 
 
 def coverage_report(env: dict[str, str]) -> None:
-    run("backend coverage threshold", python_tool("coverage", "report", "--rcfile", CONFIG), env)
     run(
         "backend coverage XML",
-        python_tool("coverage", "xml", "--rcfile", CONFIG, "-o", ".build/backend-coverage.xml"),
+        python_tool(
+            "coverage",
+            "xml",
+            "--rcfile",
+            CONFIG,
+            "-o",
+            ".build/backend-coverage.xml",
+            "--fail-under=0",
+        ),
         env,
     )
     run(
         "backend coverage JSON",
-        python_tool("coverage", "json", "--rcfile", CONFIG, "-o", ".build/backend-coverage.json"),
+        python_tool(
+            "coverage",
+            "json",
+            "--rcfile",
+            CONFIG,
+            "-o",
+            ".build/backend-coverage.json",
+            "--fail-under=0",
+        ),
         env,
     )
+
+    run("backend coverage threshold", python_tool("coverage", "report", "--rcfile", CONFIG), env)
 
 
 def full(env: dict[str, str]) -> None:
