@@ -1,3 +1,4 @@
+from backend.test_helpers.workers import chat_worker
 import asyncio
 from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import asynccontextmanager
@@ -34,7 +35,7 @@ from solution_architect_ai.application.errors.chat_errors import (
 )
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
-from solution_architect_ai.application.generation import RunWorker
+from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 from solution_architect_ai.application.models.chat_dto import (
     ChatView,
     MessageView,
@@ -390,7 +391,7 @@ async def test_worker_supplies_pinned_source_and_fails_visibly_if_it_disappears(
     policy: GenerationPolicy = GenerationPolicy(
         concurrency=1, deadline=30, retries=0, requests=1, backoff=0, input_budget=12000
     )
-    worker: RunWorker = RunWorker(
+    worker: RunWorker = chat_worker(
         stores,
         llm,
         policy,

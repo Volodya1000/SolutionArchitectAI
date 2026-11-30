@@ -15,8 +15,12 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from solution_architect_ai.application.capacity import GenerationCapacity
-from solution_architect_ai.application.generation import RunWorker
+from solution_architect_ai.application.internal.workflows.chat_generation import (
+    ChatGenerationWorkflow,
+)
+from solution_architect_ai.application.internal.workflows.generation_runtime import (
+    GenerationRuntime,
+)
 from solution_architect_ai.application.prompts.discussion_prompt import (
     PROMPT_VERSION as DISCUSSION_PROMPT_VERSION,
 )
@@ -26,6 +30,7 @@ from solution_architect_ai.application.protocols.chat_protocols import (
     ResourceProbe,
     TokenCounter,
 )
+from solution_architect_ai.application.protocols.discussion_protocols import DiscussionContext
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
     TechnicalExecution,
 )
@@ -39,12 +44,14 @@ from solution_architect_ai.application.retry import GenerationPolicy
 from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.config.models import DatabaseSettings, LLMSettings
 from solution_architect_ai.config.settings import Settings
+from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.health import LocalResourceProbe
 from solution_architect_ai.infrastructure.llm import LangChainLLM
 from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
 from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
+from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
 from solution_architect_ai.persistence.transaction_runner import SqlTransactionRunner
@@ -120,15 +127,16 @@ class AppProvider(Provider):
         return LangChainTokenCounter(settings.llm.approximate_chars_per_token)
 
     @provide(scope=Scope.APP)
-    def chat_worker(
+    def chat_generation_workflow(
         self,
+        *,
         chat_store_context: StoreContext[ChatStore],
         llm: LLM,
         settings: Settings,
         chat_token_counter: TokenCounter,
-        capacity: GenerationCapacity,
-        transaction_runner: TransactionRunner,
-    ) -> RunWorker:
+        runtime: GenerationRuntime,
+        discussion_context: DiscussionContext,
+    ) -> ChatGenerationWorkflow:
         profile: LLMSettings = settings.llm
         generation_policy: GenerationPolicy = GenerationPolicy(
             concurrency=profile.concurrency,
@@ -142,15 +150,30 @@ class AppProvider(Provider):
         )
         if chat_token_counter.count([]) >= generation_policy.input_budget:
             raise ValueError("output limit leaves no input budget for the system prompt")
-        worker: RunWorker = RunWorker(
+        return ChatGenerationWorkflow(
             chat_store_context,
             llm,
             generation_policy,
             chat_token_counter,
-            capacity,
+            runtime,
+            discussion_context=discussion_context,
         )
-        worker.transaction_runner = transaction_runner
-        return worker
+
+    @provide(scope=Scope.APP)
+    def generation_runtime(
+        self,
+        capacity: GenerationCapacity,
+        execution: TechnicalExecution,
+        retries: RetryExecutor,
+        transactions: TransactionRunner,
+    ) -> GenerationRuntime:
+        return GenerationRuntime(capacity, execution, retries, transactions)
+
+    @provide(scope=Scope.APP)
+    def chat_worker(
+        self, workflow: ChatGenerationWorkflow, capacity: GenerationCapacity
+    ) -> RunWorker:
+        return RunWorker(workflow, capacity)
 
     @provide(scope=Scope.APP)
     def capacity(self, settings: Settings) -> GenerationCapacity:

@@ -18,7 +18,7 @@ from backend.test_helpers.sql_store_setup import SqlStoreSetup, extraction_store
 from solution_architect_ai.application.agents.requirements_extraction_agent import (
     RequirementsExtractionAgent,
 )
-from solution_architect_ai.application.capacity import GenerationCapacity
+from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.application.context.context_models import ContextPack
 from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
 from solution_architect_ai.application.errors.structured_errors import (
@@ -47,7 +47,7 @@ from solution_architect_ai.application.services.requirements_extraction_service 
     RequirementsExtractionService,
 )
 from solution_architect_ai.application.workflows.extraction_steps import ExtractionSteps
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.documents import DocumentProvider
 from solution_architect_ai.di.extraction import ExtractionProvider
@@ -122,6 +122,7 @@ async def test_worker_dispatches_up_to_configured_capacity(
     second: ExtractionView = await resources.start([version.version_id])
     worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
     worker.capacity = GenerationCapacity(2)
+    worker.workflow.capacity = worker.capacity
     started: set[UUID] = set()
     both_started: asyncio.Event = asyncio.Event()
     release: asyncio.Event = asyncio.Event()
@@ -132,7 +133,7 @@ async def test_worker_dispatches_up_to_configured_capacity(
             both_started.set()
         await release.wait()
 
-    monkeypatch.setattr(worker.extraction_graph, "run", blocked)
+    monkeypatch.setattr(worker.workflow.extraction_graph, "run", blocked)
     group: asyncio.TaskGroup
     async with asyncio.TaskGroup() as group:
         await worker.dispatch_run(group, first)
@@ -480,7 +481,7 @@ async def test_changed_model_profile_fails_with_saved_provenance(
         steps, replace(steps.extraction_policy, config_digest="different-profile")
     )
     worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
-    monkeypatch.setattr(worker.extraction_graph, "extraction_steps", changed)
+    monkeypatch.setattr(worker.workflow.extraction_graph, "extraction_steps", changed)
     await worker.execute(run.id)
     failed: ExtractionView = await resources.view(run.id)
     assert failed.status == RunStatus.FAILED

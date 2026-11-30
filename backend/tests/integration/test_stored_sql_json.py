@@ -12,7 +12,7 @@ from solution_architect_ai.application.models.extraction_models import (
     AnswerHistorySelection,
     ExtractionView,
 )
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationOperationRow,

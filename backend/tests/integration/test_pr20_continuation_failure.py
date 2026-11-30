@@ -29,7 +29,7 @@ from solution_architect_ai.application.models.extraction_models import (
 )
 from solution_architect_ai.application.models.extraction_policy import ExtractionPolicy
 from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.clarifications.clarification_store import (

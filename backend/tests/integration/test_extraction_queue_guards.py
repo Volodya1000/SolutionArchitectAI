@@ -21,7 +21,7 @@ from solution_architect_ai.application.protocols.clarification_protocols import 
 from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
 from solution_architect_ai.application.services.clarification_service import ClarificationService
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,

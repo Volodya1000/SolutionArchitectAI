@@ -41,7 +41,7 @@ from solution_architect_ai.application.services.clarification_service import Cla
 from solution_architect_ai.application.services.structured_output_generator import (
     StructuredOutputGenerator,
 )
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.domain.runs import RunStatus

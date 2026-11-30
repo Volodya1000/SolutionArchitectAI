@@ -1,19 +1,18 @@
-import asyncio
 import logging
 from collections.abc import AsyncIterator, Mapping
 from datetime import UTC, datetime
 from functools import partial
 from uuid import UUID
 
-from tenacity import AsyncRetrying
-
-from solution_architect_ai.application.capacity import GenerationCapacity
 from solution_architect_ai.application.context.chat_context_builder import select_context
 from solution_architect_ai.application.context.discussion_citations import DiscussionCitationStream
 from solution_architect_ai.application.errors.chat_errors import (
     GenerationFailure,
     StorageUnavailable,
     StoredDataCorrupt,
+)
+from solution_architect_ai.application.internal.workflows.generation_runtime import (
+    GenerationRuntime,
 )
 from solution_architect_ai.application.models.chat_dto import (
     ChatSnapshot,
@@ -29,9 +28,14 @@ from solution_architect_ai.application.protocols.chat_protocols import (
     TokenCounter,
 )
 from solution_architect_ai.application.protocols.discussion_protocols import DiscussionContext
+from solution_architect_ai.application.protocols.outbound.capacity_protocols import CapacityGate
+from solution_architect_ai.application.protocols.outbound.execution_protocols import (
+    ExecutionCancelled,
+    TechnicalExecution,
+)
+from solution_architect_ai.application.protocols.outbound.retry_protocols import RetryExecutor
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
 from solution_architect_ai.application.protocols.transaction_protocols import (
-    DirectTransactionRunner,
     TransactionRetriesExhausted,
     TransactionRunner,
 )
@@ -41,27 +45,26 @@ from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
 logger: logging.Logger = logging.getLogger(__name__)
 
 
-class RunWorker:
+class ChatGenerationWorkflow:
     def __init__(
         self,
         chat_store_context: StoreContext[ChatStore],
         llm: LLM,
         generation_policy: GenerationPolicy,
         chat_token_counter: TokenCounter,
-        capacity: GenerationCapacity | None = None,
+        runtime: GenerationRuntime,
+        *,
         discussion_context: DiscussionContext | None = None,
     ) -> None:
         self.chat_store_context: StoreContext[ChatStore] = chat_store_context
         self.llm: LLM = llm
         self.generation_policy: GenerationPolicy = generation_policy
         self.chat_token_counter: TokenCounter = chat_token_counter
-        self.capacity: GenerationCapacity = capacity or GenerationCapacity(
-            generation_policy.concurrency
-        )
-        self.active: dict[UUID, asyncio.Task[None]] = {}
-        self.stopping: asyncio.Event = asyncio.Event()
+        self.capacity: CapacityGate = runtime.capacity
+        self.execution: TechnicalExecution = runtime.execution
+        self.retry_executor: RetryExecutor = runtime.retries
         self.discussion_context: DiscussionContext | None = discussion_context
-        self.transaction_runner: TransactionRunner = DirectTransactionRunner()
+        self.transaction_runner: TransactionRunner = runtime.transactions
 
     async def recover(self) -> None:
         await self.transaction_runner.run(self.recover_transaction)
@@ -73,50 +76,22 @@ class RunWorker:
             for run in await store.queries.pending():
                 await store.set_status(run.id, RunStatus.FAILED, RunErrorCode.PROCESS_INTERRUPTED)
 
-    async def serve(self) -> None:
-        group: asyncio.TaskGroup
-        async with asyncio.TaskGroup() as group:
-            while not self.stopping.is_set():
-                try:
-                    await self.dispatch(group)
-                except StorageUnavailable:
-                    logger.warning("worker_database_unavailable")
-                except TransactionRetriesExhausted:
-                    logger.warning("worker_poll_transaction_conflict")
-                try:
-                    await asyncio.wait_for(self.stopping.wait(), timeout=0.1)
-                except TimeoutError:
-                    continue
-            task: asyncio.Task[None]
-            for task in self.active.values():
-                task.cancel()
-
-    async def dispatch(self, group: asyncio.TaskGroup) -> None:
-        pending: list[PendingRun] = await self.transaction_runner.run(self.pending)
-        run: PendingRun
-        for run in pending:
-            try:
-                await self.dispatch_run(group, run)
-            except TransactionRetriesExhausted:
-                logger.warning("run_recovery_transaction_conflict run_id=%s", run.id)
-
     async def pending(self) -> list[PendingRun]:
+        return await self.transaction_runner.run(self.pending_transaction)
+
+    async def pending_transaction(self) -> list[PendingRun]:
         store: ChatStore
         async with self.chat_store_context.open() as store:
             return await store.queries.pending()
 
-    async def dispatch_run(self, group: asyncio.TaskGroup, run: PendingRun) -> None:
-        active: asyncio.Task[None] | None = self.active.get(run.id)
-        if active is not None:
-            if run.status == RunStatus.CANCELLING:
-                active.cancel()
-            return
+    async def recover_run(self, run: PendingRun) -> bool:
         if run.status == RunStatus.CANCELLING:
             await self.finish(run.id, RunStatus.CANCELLED)
-        elif run.status == RunStatus.RUNNING:
+            return False
+        if run.status == RunStatus.RUNNING:
             await self.finish(run.id, RunStatus.FAILED, RunErrorCode.PROCESSING_INTERRUPTED)
-        elif len(self.active) < self.generation_policy.concurrency:
-            self.active[run.id] = group.create_task(self.execute(run))
+            return False
+        return True
 
     async def finish(
         self, run_id: UUID, status: RunStatus, error: RunErrorCode | None = None
@@ -147,15 +122,10 @@ class RunWorker:
         run_id: UUID = run.id
         try:
             elapsed: float = (datetime.now(UTC) - run.created_at).total_seconds()
-            async with asyncio.timeout(max(0, self.generation_policy.deadline - elapsed)):
-                async with self.capacity.slots:
-                    await self.generate(run_id)
-        except asyncio.CancelledError:
-            if self.stopping.is_set():
-                await self.safe_finish(run_id, RunStatus.FAILED, RunErrorCode.PROCESS_INTERRUPTED)
-            else:
-                await self.safe_finish(run_id, RunStatus.CANCELLED, None)
-            raise
+            await self.execution.run(
+                partial(self.generate_with_capacity, run_id),
+                timeout=max(0, self.generation_policy.deadline - elapsed),
+            )
         except GenerationFailure as error:
             await self.safe_finish(run_id, RunStatus.FAILED, error.code)
         except TimeoutError:
@@ -166,8 +136,16 @@ class RunWorker:
             await self.safe_finish(run_id, RunStatus.FAILED, RunErrorCode.TRANSACTION_CONFLICT)
         except StorageUnavailable:
             logger.warning("run_database_unavailable run_id=%s", run_id)
-        finally:
-            self.active.pop(run_id, None)
+
+    async def generate_with_capacity(self, run_id: UUID) -> None:
+        async with self.capacity.hold():
+            await self.generate(run_id)
+
+    async def cancel(self, run_id: UUID, *, interrupted: bool) -> None:
+        if interrupted:
+            await self.safe_finish(run_id, RunStatus.FAILED, RunErrorCode.PROCESS_INTERRUPTED)
+        else:
+            await self.safe_finish(run_id, RunStatus.CANCELLED, None)
 
     async def safe_finish(
         self, run_id: UUID, status: RunStatus, error: RunErrorCode | None
@@ -200,21 +178,26 @@ class RunWorker:
             else None
         )
         prefix: list[MessageView] = discussion.messages if discussion is not None else []
-        messages: list[MessageView] = await asyncio.to_thread(
-            select_context,
-            discussion.model_history(snapshot.messages)
-            if discussion is not None
-            else snapshot.messages,
-            self.generation_policy.input_budget,
-            self.chat_token_counter,
-            prefix,
+        messages: list[MessageView] = await self.execution.run_sync(
+            partial(
+                select_context,
+                discussion.model_history(snapshot.messages)
+                if discussion is not None
+                else snapshot.messages,
+                self.generation_policy.input_budget,
+                self.chat_token_counter,
+                prefix,
+            )
         )
-        retries: AsyncRetrying = self.generation_policy.retrying(partial(self.can_retry, run_id))
-        await retries(
-            self.consume,
-            run_id,
-            messages,
-            discussion.references if discussion is not None else None,
+        await self.retry_executor.run(
+            partial(
+                self.consume,
+                run_id,
+                messages,
+                discussion.references if discussion is not None else None,
+            ),
+            self.generation_policy.retry_settings(),
+            partial(self.can_retry, run_id),
         )
         await self.finish(run_id, RunStatus.COMPLETED)
 
@@ -256,4 +239,4 @@ class RunWorker:
         store: ChatStore
         async with self.chat_store_context.open() as store:
             if not await store.append(run_id, text):
-                raise asyncio.CancelledError
+                raise ExecutionCancelled

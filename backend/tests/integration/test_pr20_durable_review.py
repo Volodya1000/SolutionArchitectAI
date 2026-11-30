@@ -67,7 +67,7 @@ from solution_architect_ai.application.workflows.clarification_review_progress i
     ClarificationReviewProgress,
 )
 from solution_architect_ai.application.workflows.clarification_workflow import ClarificationWorkflow
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.documents import (
     DocumentFragment,
     LocatorKind,
@@ -336,13 +336,7 @@ async def test_graph_restarts_clarify_node_without_repeating_completed_window(
     completed_requests: list[str] = [item.messages[-1].content for item in model.requests]
     assert completed_requests
     monkeypatch.setattr(SqlAlchemyClarificationStore, "set_review_metadata", original_metadata)
-    restarted: ExtractionWorker = ExtractionWorker(
-        worker.extraction_store_context,
-        worker.extraction_graph,
-        worker.capacity,
-        worker.deadline,
-        worker.clarification_store_context,
-    )
+    restarted: ExtractionWorker = ExtractionWorker(worker.workflow, worker.capacity)
     await restarted.execute(run_id)
     assert (await resources.view(run_id)).status == RunStatus.COMPLETED
     assert all(

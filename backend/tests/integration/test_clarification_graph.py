@@ -34,7 +34,7 @@ from solution_architect_ai.application.models.extraction_models import (
 )
 from solution_architect_ai.application.protocols.extraction_protocols import ExtractionGraph
 from solution_architect_ai.application.services.clarification_service import ClarificationService
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
 from solution_architect_ai.persistence.clarifications.clarification_models import (
@@ -128,7 +128,7 @@ async def test_answer_committed_before_checkpoint_is_recovered_by_new_graph(
     view: ClarificationView = await service.get(run.id)
     command: AnswerClarification = answer(view.questions[0])
     decision: DecisionResult = await service.answer(run.id, view.questions[0].id, command)
-    graph: ExtractionGraph = worker.extraction_graph
+    graph: ExtractionGraph = worker.workflow.extraction_graph
     assert isinstance(graph, LangGraphExtraction)
 
     async def lose_checkpoint(_run_id: UUID) -> None:
@@ -139,7 +139,7 @@ async def test_answer_committed_before_checkpoint_is_recovered_by_new_graph(
     assert (await service.get(run.id)).resume_pending
     checkpointer: object = graph.state_graph.checkpointer
     assert isinstance(checkpointer, AsyncPostgresSaver)
-    worker.extraction_graph = LangGraphExtraction(
+    worker.workflow.extraction_graph = LangGraphExtraction(
         graph.extraction_steps, checkpointer, graph.clarification_workflow
     )
     await worker.execute(run.id)
@@ -167,7 +167,7 @@ async def test_waiting_releases_resources_and_next_day_does_not_exhaust_budget(
     async with stores.open() as store:
         state: ClarificationRunRow = await store.run(run.id)
         assert state.active_started is None
-        assert state.active_seconds < worker.deadline
+        assert state.active_seconds < worker.workflow.deadline
         assert (
             await store.session.scalar(
                 text(
@@ -187,7 +187,7 @@ async def test_waiting_releases_resources_and_next_day_does_not_exhaust_budget(
     await service.answer(run.id, view.questions[0].id, answer(view.questions[0]))
     await worker.execute(run.id)
     assert (await resources.view(run.id)).status == RunStatus.COMPLETED
-    assert (await resources.view(run.id)).elapsed_seconds < worker.deadline
+    assert (await resources.view(run.id)).elapsed_seconds < worker.workflow.deadline
 
 
 async def test_nonblocking_question_remains_visible_after_completion(
@@ -217,7 +217,7 @@ async def test_resumed_failure_or_cancellation_retains_human_decision(
     await worker.execute(run.id)
     view: ClarificationView = await service.get(run.id)
     await service.answer(run.id, view.questions[0].id, answer(view.questions[0]))
-    graph: ExtractionGraph = worker.extraction_graph
+    graph: ExtractionGraph = worker.workflow.extraction_graph
     assert isinstance(graph, LangGraphExtraction)
     assert graph.clarification_workflow is not None
     entered: asyncio.Event = asyncio.Event()

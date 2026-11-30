@@ -11,11 +11,8 @@ from fastapi import FastAPI
 from pydantic import TypeAdapter, ValidationError
 
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
-from solution_architect_ai.application.generation import RunWorker
-from solution_architect_ai.application.protocols.discussion_protocols import DiscussionContext
 from solution_architect_ai.application.protocols.publication_events import PublicationObserver
 from solution_architect_ai.application.services.document_service import DocumentService
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.config.models import Mode
 from solution_architect_ai.config.settings import Settings, load_settings
 from solution_architect_ai.di.architecture import ArchitectureProvider
@@ -26,6 +23,8 @@ from solution_architect_ai.di.providers import AppProvider
 from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
     ArchitectureRecoveryWorker,
 )
+from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.presentation.api import create_http_app
 from solution_architect_ai.presentation.error_handlers import register_error_handlers
 
@@ -72,7 +71,6 @@ async def workers(
     container: AsyncContainer, required_tasks: list[asyncio.Task[None]] | None = None
 ) -> AsyncGenerator[None]:
     worker: RunWorker = await container.get(RunWorker)
-    worker.discussion_context = await container.get(DiscussionContext)
     extraction: ExtractionWorker = await container.get(ExtractionWorker)
     documents: DocumentService = await container.get(DocumentService)
     architecture: ArchitectureRecoveryWorker = await container.get(ArchitectureRecoveryWorker)

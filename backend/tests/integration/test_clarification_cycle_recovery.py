@@ -28,7 +28,7 @@ from solution_architect_ai.application.protocols.clarification_protocols import 
 from solution_architect_ai.application.protocols.extraction_protocols import ExtractionStore
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.workflows.clarification_workflow import ClarificationWorkflow
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
 
@@ -72,7 +72,7 @@ async def cycle_case_fixture(
     decision: DecisionResult = await service.answer(
         run.id, view.questions[0].id, answer(view.questions[0], assumption=True)
     )
-    graph: object = worker.extraction_graph
+    graph: object = worker.workflow.extraction_graph
     assert isinstance(graph, LangGraphExtraction)
     assert graph.clarification_workflow is not None
     return CycleCase(
@@ -124,7 +124,7 @@ async def test_rejection_supersedes_old_complete_checkpoint_after_sql_commit(
     monkeypatch.setattr(cycle_case.workflow, "complete", original)
     checkpointer: object = cycle_case.graph.state_graph.checkpointer
     assert isinstance(checkpointer, AsyncPostgresSaver)
-    cycle_case.worker.extraction_graph = LangGraphExtraction(
+    cycle_case.worker.workflow.extraction_graph = LangGraphExtraction(
         cycle_case.graph.extraction_steps, checkpointer, cycle_case.workflow
     )
     await assert_new_cycle_waits_and_completes(cycle_case)
@@ -208,10 +208,10 @@ async def test_obsolete_cycle_completion_does_not_revalidate_source(
 async def test_worker_recovery_requeues_waiting_answer_through_clarification_store(
     cycle_case: CycleCase,
 ) -> None:
-    assert cycle_case.worker.clarification_store_context is not None
+    assert cycle_case.worker.workflow.clarification_store_context is not None
     view: ClarificationView = await cycle_case.service.get(cycle_case.run_id)
     store: ClarificationStore
-    async with cycle_case.worker.clarification_store_context.open() as store:
+    async with cycle_case.worker.workflow.clarification_store_context.open() as store:
         await store.acknowledge(cycle_case.run_id, view.resume_version)
     assert not (await cycle_case.service.get(cycle_case.run_id)).resume_pending
 
@@ -227,10 +227,10 @@ async def test_worker_recovery_requeues_waiting_answer_through_clarification_sto
 async def test_scheduler_resumes_closed_blockers_without_local_resume_marker(
     cycle_case: CycleCase,
 ) -> None:
-    assert cycle_case.worker.clarification_store_context is not None
+    assert cycle_case.worker.workflow.clarification_store_context is not None
     view: ClarificationView = await cycle_case.service.get(cycle_case.run_id)
     clarification_store: ClarificationStore
-    async with cycle_case.worker.clarification_store_context.open() as clarification_store:
+    async with cycle_case.worker.workflow.clarification_store_context.open() as clarification_store:
         await clarification_store.acknowledge(cycle_case.run_id, view.resume_version)
     assert not (await cycle_case.service.get(cycle_case.run_id)).resume_pending
     extraction_store: ExtractionStore

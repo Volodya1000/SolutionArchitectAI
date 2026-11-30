@@ -56,7 +56,7 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.config.models import (
     GitSettings,
     LLMSettings,

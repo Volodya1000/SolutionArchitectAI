@@ -1,17 +1,16 @@
 import asyncio
-from collections.abc import AsyncGenerator, AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator, Callable
 from contextlib import aclosing, asynccontextmanager
 from dataclasses import replace
 from datetime import UTC, datetime
-from threading import Event
 from typing import Final
 from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID, uuid4
 
 import pytest
+from backend.test_helpers.workers import chat_worker
 
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure
-from solution_architect_ai.application.generation import RunWorker
 from solution_architect_ai.application.models.chat_dto import (
     ChatSnapshot,
     ChatView,
@@ -28,6 +27,8 @@ from solution_architect_ai.application.retry import GenerationPolicy
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus, resolve_transition
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 
 type Response = tuple[Chunk | GenerationFailure, ...]
 POLICY: Final[GenerationPolicy] = GenerationPolicy(1, 10, 2, 3, 0, 4096, jitter=0)
@@ -129,6 +130,19 @@ class MemoryRun:
         )
 
 
+class ImmediateContextExecution(AsyncioTechnicalExecution):
+    async def run_sync[T](self, operation: Callable[[], T]) -> T:
+        return operation()
+
+
+def retry_worker(
+    stores: MemoryRun, llm: ScriptedLLM, policy: GenerationPolicy, counter: LangChainTokenCounter
+) -> RunWorker:
+    worker: RunWorker = chat_worker(stores, llm, policy, counter)
+    worker.workflow.execution = ImmediateContextExecution()
+    return worker
+
+
 def failure(*, retryable: bool = True, retry_after: float = 0) -> GenerationFailure:
     return GenerationFailure(
         RunErrorCode.LLM_UNAVAILABLE, retryable=retryable, retry_after=retry_after
@@ -141,7 +155,7 @@ async def test_worker_stops_at_the_smaller_request_budget(
 ) -> None:
     stores: MemoryRun = MemoryRun()
     llm: ScriptedLLM = ScriptedLLM([(failure(),)] * expected)
-    worker: RunWorker = RunWorker(
+    worker: RunWorker = retry_worker(
         stores, llm, replace(POLICY, retries=retries, requests=requests), LangChainTokenCounter(1)
     )
     await worker.execute(stores.pending())
@@ -153,7 +167,7 @@ async def test_worker_stops_at_the_smaller_request_budget(
 async def test_transient_empty_attempt_can_be_retried_to_completion() -> None:
     stores: MemoryRun = MemoryRun()
     llm: ScriptedLLM = ScriptedLLM([(failure(),), (Chunk("answer", "stop"),)])
-    worker: RunWorker = RunWorker(stores, llm, POLICY, LangChainTokenCounter(1))
+    worker: RunWorker = retry_worker(stores, llm, POLICY, LangChainTokenCounter(1))
     await worker.execute(stores.pending())
     assert llm.attempts == 2
     assert stores.record.status == RunStatus.COMPLETED
@@ -164,7 +178,7 @@ async def test_exhausted_recovery_for_one_run_does_not_starve_queued_neighbors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     stores: MemoryRun = MemoryRun()
-    worker: RunWorker = RunWorker(
+    worker: RunWorker = retry_worker(
         stores, ScriptedLLM([(Chunk("answer", "stop"),)]), POLICY, LangChainTokenCounter(1)
     )
     poison: PendingRun = PendingRun(
@@ -178,7 +192,7 @@ async def test_exhausted_recovery_for_one_run_does_not_starve_queued_neighbors(
         assert run_id == poison.id
         raise TransactionRetriesExhausted("transaction_conflict")
 
-    monkeypatch.setattr(worker, "finish", blocked_recovery)
+    monkeypatch.setattr(worker.workflow, "finish", blocked_recovery)
     group: asyncio.TaskGroup
     async with asyncio.TaskGroup() as group:
         await worker.dispatch(group)
@@ -199,7 +213,7 @@ async def test_nonretryable_or_persisted_output_ends_attempts(
 ) -> None:
     stores: MemoryRun = MemoryRun()
     llm: ScriptedLLM = ScriptedLLM([response])
-    worker: RunWorker = RunWorker(stores, llm, POLICY, LangChainTokenCounter(1))
+    worker: RunWorker = retry_worker(stores, llm, POLICY, LangChainTokenCounter(1))
     await worker.execute(stores.pending())
     assert llm.attempts == 1
     assert stores.record.status == RunStatus.FAILED
@@ -210,7 +224,7 @@ async def test_nonretryable_or_persisted_output_ends_attempts(
 async def test_cancellation_interrupts_retry_after_without_another_request() -> None:
     stores: MemoryRun = MemoryRun()
     llm: ScriptedLLM = ScriptedLLM([(failure(retry_after=60),)])
-    worker: RunWorker = RunWorker(stores, llm, POLICY, LangChainTokenCounter(1))
+    worker: RunWorker = retry_worker(stores, llm, POLICY, LangChainTokenCounter(1))
     group: asyncio.TaskGroup
     async with asyncio.timeout(3), asyncio.TaskGroup() as group:
         task: asyncio.Task[None] = group.create_task(worker.execute(stores.pending()))
@@ -225,7 +239,7 @@ async def test_cancellation_interrupts_retry_after_without_another_request() -> 
 async def test_total_deadline_interrupts_server_retry_after() -> None:
     stores: MemoryRun = MemoryRun()
     llm: ScriptedLLM = ScriptedLLM([(failure(retry_after=60),)])
-    worker: RunWorker = RunWorker(
+    worker: RunWorker = retry_worker(
         stores, llm, replace(POLICY, deadline=1), LangChainTokenCounter(1)
     )
     async with asyncio.timeout(3):
@@ -235,25 +249,60 @@ async def test_total_deadline_interrupts_server_retry_after() -> None:
     assert stores.record.error_code == RunErrorCode.DEADLINE_EXCEEDED
 
 
-class BlockingCounter:
+class PendingContextExecution(AsyncioTechnicalExecution):
     def __init__(self) -> None:
-        self.release: Event = Event()
+        self.cancelled: bool = False
 
-    def count(self, messages: list[MessageView]) -> int:
-        self.release.wait(timeout=2)
-        return len(messages)
+    async def run_sync[T](self, operation: Callable[[], T]) -> T:
+        del operation
+        try:
+            await asyncio.Event().wait()
+        finally:
+            self.cancelled = True
+        raise AssertionError("context operation should be cancelled")
 
 
 async def test_total_deadline_remains_responsive_during_context_estimation() -> None:
     stores: MemoryRun = MemoryRun()
     llm: ScriptedLLM = ScriptedLLM([(Chunk("answer", "stop"),)])
-    tokens: BlockingCounter = BlockingCounter()
-    worker: RunWorker = RunWorker(stores, llm, replace(POLICY, deadline=0.1), tokens)
-    try:
-        async with asyncio.timeout(1):
-            await worker.execute(stores.pending())
-        assert llm.attempts == 0
-        assert stores.record.status == RunStatus.FAILED
-        assert stores.record.error_code == RunErrorCode.DEADLINE_EXCEEDED
-    finally:
-        tokens.release.set()
+    execution: PendingContextExecution = PendingContextExecution()
+    worker: RunWorker = retry_worker(
+        stores, llm, replace(POLICY, deadline=0.01), LangChainTokenCounter(1)
+    )
+    worker.workflow.execution = execution
+    async with asyncio.timeout(1):
+        await worker.execute(stores.pending())
+    assert execution.cancelled
+    assert llm.attempts == 0
+    assert stores.record.status == RunStatus.FAILED
+    assert stores.record.error_code == RunErrorCode.DEADLINE_EXCEEDED
+
+
+async def test_shutdown_marks_chat_interrupted_while_user_cancellation_marks_cancelled() -> None:
+    stores: MemoryRun = MemoryRun()
+    llm: ScriptedLLM = ScriptedLLM([(failure(retry_after=60),)])
+    worker: RunWorker = retry_worker(stores, llm, POLICY, LangChainTokenCounter(1))
+    task: asyncio.Task[None]
+    async with asyncio.timeout(3), asyncio.TaskGroup() as group:
+        task = group.create_task(worker.execute(stores.pending()))
+        await stores.checked_output.wait()
+        worker.stopping.set()
+        task.cancel()
+    assert task.cancelled()
+    assert stores.record.status == RunStatus.FAILED
+    assert stores.record.error_code == RunErrorCode.PROCESS_INTERRUPTED
+    assert not worker.active
+
+
+async def test_chat_deadline_includes_waiting_for_shared_generation_capacity() -> None:
+    stores: MemoryRun = MemoryRun()
+    llm: ScriptedLLM = ScriptedLLM([(Chunk("answer", "stop"),)])
+    worker: RunWorker = retry_worker(
+        stores, llm, replace(POLICY, deadline=0.01), LangChainTokenCounter(1)
+    )
+    async with worker.capacity.hold(), asyncio.timeout(1):
+        await worker.execute(stores.pending())
+    assert llm.attempts == 0
+    assert stores.record.status == RunStatus.FAILED
+    assert stores.record.error_code == RunErrorCode.DEADLINE_EXCEEDED
+    assert not worker.capacity.slots.locked()

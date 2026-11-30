@@ -18,10 +18,15 @@ from solution_architect_ai.application.agents.clarification_agent import Clarifi
 from solution_architect_ai.application.agents.requirements_extraction_agent import (
     RequirementsExtractionAgent,
 )
-from solution_architect_ai.application.capacity import GenerationCapacity
 from solution_architect_ai.application.context.context_models import ContextPolicy
 from solution_architect_ai.application.context.extraction_context_builder import (
     ExtractionContextBuilder,
+)
+from solution_architect_ai.application.internal.workflows.extraction.execution import (
+    ExtractionExecutionWorkflow,
+)
+from solution_architect_ai.application.internal.workflows.generation_runtime import (
+    GenerationRuntime,
 )
 from solution_architect_ai.application.models.extraction_models import StoredModelProfile
 from solution_architect_ai.application.models.extraction_policy import ExtractionPolicy
@@ -31,8 +36,10 @@ from solution_architect_ai.application.protocols.extraction_protocols import (
     ExtractionGraph,
     ExtractionStore,
 )
+from solution_architect_ai.application.protocols.outbound.capacity_protocols import (
+    HeartbeatScheduler,
+)
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
-from solution_architect_ai.application.protocols.transaction_protocols import TransactionRunner
 from solution_architect_ai.application.retry import GenerationPolicy
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.application.services.requirements_extraction_service import (
@@ -55,14 +62,16 @@ from solution_architect_ai.application.workflows.extraction_part_extractor impor
 from solution_architect_ai.application.workflows.extraction_steps import (
     ExtractionSteps,
 )
-from solution_architect_ai.application.workflows.extraction_worker import ExtractionWorker
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.clarifications import ClarificationProvider
 from solution_architect_ai.di.providers import database_url
+from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
 from solution_architect_ai.infrastructure.structured import LangChainStructuredModel
+from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
+from solution_architect_ai.infrastructure.workers.heartbeat import AsyncioHeartbeatScheduler
 from solution_architect_ai.persistence.extractions.extraction_store import SqlAlchemyExtractionStore
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
@@ -232,20 +241,31 @@ class ExtractionProvider(ClarificationProvider):
         )
 
     @provide(scope=Scope.APP)
-    def extraction_worker(
+    def heartbeat_scheduler(self) -> HeartbeatScheduler:
+        return AsyncioHeartbeatScheduler()
+
+    @provide(scope=Scope.APP)
+    def extraction_workflow(
         self,
+        *,
         extraction_store_context: StoreContext[ExtractionStore],
         extraction_graph: ExtractionGraph,
-        capacity: GenerationCapacity,
+        runtime: GenerationRuntime,
         settings: Settings,
         clarification_store_context: StoreContext[ClarificationStore],
-        transaction_runner: TransactionRunner,
-    ) -> ExtractionWorker:
-        return ExtractionWorker(
+        heartbeat_scheduler: HeartbeatScheduler,
+    ) -> ExtractionExecutionWorkflow:
+        return ExtractionExecutionWorkflow(
             extraction_store_context,
             extraction_graph,
-            capacity,
+            runtime,
             settings.llm.retry.deadline_seconds,
-            clarification_store_context,
-            transaction_runner,
+            heartbeat_scheduler=heartbeat_scheduler,
+            clarification_store_context=clarification_store_context,
         )
+
+    @provide(scope=Scope.APP)
+    def extraction_worker(
+        self, workflow: ExtractionExecutionWorkflow, capacity: GenerationCapacity
+    ) -> ExtractionWorker:
+        return ExtractionWorker(workflow, capacity)
