@@ -330,3 +330,30 @@ it.each(['unchanged', 'edited'])(
     expect(snapshot.runs).toHaveLength(1);
   },
 );
+
+it('explains a saved diagram index failure and lets the architect retry', async () => {
+  snapshot = {
+    ...empty,
+    messages: [
+      {
+        id: fixtureId('diagram'),
+        role: 'assistant',
+        content: 'Проекция модели: Черновик №1',
+        position: 1,
+        incomplete: false,
+      },
+    ],
+  };
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/diagrams', () =>
+      HttpResponse.json({ code: 'database_unavailable' }, { status: 503 }),
+    ),
+  );
+  show();
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Не удалось открыть сохранённые схемы',
+  );
+  server.use(http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])));
+  await userEvent.click(screen.getByRole('button', { name: 'Повторить загрузку схем' }));
+  await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+});

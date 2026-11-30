@@ -13,6 +13,10 @@ const component = '50000000-0000-4000-8000-000000000001';
 const root = `/api/tasks/${task}`;
 
 test('real model diagrams retain old and newly published names across reload', async ({ page }) => {
+  test.skip(
+    process.env['STAGE5_DISPOSABLE_RUNTIME'] !== '1',
+    'Requires an explicitly prepared disposable runtime',
+  );
   await page.setViewportSize({ width: 1440, height: 1400 });
   const chats = z.array(zChatView).parse(await (await page.request.get('/api/chats')).json());
   if (!chats.some((item) => item.title === 'Демонстрация PlantUML'))
@@ -24,6 +28,11 @@ test('real model diagrams retain old and newly published names across reload', a
   await page.getByRole('button', { name: 'Показать схему модели' }).click();
   const revisions = page.getByRole('combobox', { name: 'Редакция' });
   await expect(revisions.getByRole('option', { name: /Публикация черновика №1/ })).toHaveCount(1);
+  await revisions.selectOption({
+    label:
+      (await revisions.getByRole('option', { name: /Публикация черновика №1/ }).textContent()) ??
+      '',
+  });
   await page
     .getByRole('combobox', { name: 'Представление' })
     .selectOption({ label: 'Потоки данных отчётности' });

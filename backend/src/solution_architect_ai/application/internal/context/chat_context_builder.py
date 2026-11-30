@@ -1,10 +1,20 @@
 from bisect import bisect_right
+from uuid import UUID
 
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure
-from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.inbound.chat_dto import ChatSnapshot, MessageView
 from solution_architect_ai.application.protocols.outbound.chat_protocols import TokenCounter
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import RunErrorCode
+
+
+def generation_messages(snapshot: ChatSnapshot) -> list[MessageView]:
+    assistant_ids: set[UUID] = {run.assistant_message_id for run in snapshot.runs}
+    return [
+        message
+        for message in snapshot.messages
+        if message.role != MessageRole.ASSISTANT or message.id in assistant_ids
+    ]
 
 
 def pending_question_index(messages: list[MessageView]) -> int:

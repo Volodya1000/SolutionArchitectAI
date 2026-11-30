@@ -22,23 +22,24 @@ export function DiagramPicker({ taskId, chatId }: { taskId: string; chatId: stri
 }
 
 function DiagramForm({ taskId, chatId }: { taskId: string; chatId: string }) {
-  const [sourceIndex, setSourceIndex] = useState(0);
+  const [sourceKey, setSourceKey] = useState('');
   const sources = useQuery({
     queryKey: [...scopeKey, 'diagram-sources', taskId],
     queryFn: () => diagramSources(taskId),
   });
-  const selected = sources.data?.[sourceIndex];
+  const selected = sources.data?.find((choice) => JSON.stringify(choice.source) === sourceKey);
   return (
     <div className="diagram-form">
       <label>
         Редакция
         <select
           aria-label="Редакция"
-          value={sourceIndex}
-          onChange={(event) => setSourceIndex(Number(event.target.value))}
+          value={sourceKey}
+          onChange={(event) => setSourceKey(event.target.value)}
         >
-          {sources.data?.map((choice, index) => (
-            <option key={JSON.stringify(choice.source)} value={index}>
+          <option value="">Выберите редакцию</option>
+          {sources.data?.map((choice) => (
+            <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
               {choice.label}
             </option>
           ))}

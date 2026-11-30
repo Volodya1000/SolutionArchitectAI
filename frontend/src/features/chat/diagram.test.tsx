@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { DiagramPicker } from './diagram-picker';
+import { DiagramCard } from './diagram-card';
 
 const source = { kind: 'draft', version: 1, digest: 'a'.repeat(64) };
 const server = setupServer(
@@ -36,10 +37,97 @@ it('selects named revisions and views without a run, and explains renderer failu
   );
   await userEvent.click(screen.getByRole('button', { name: 'Показать схему модели' }));
   expect(await screen.findByRole('option', { name: 'Черновик №1 · сегодня' })).toBeVisible();
+  await userEvent.selectOptions(
+    screen.getByRole('combobox', { name: 'Редакция' }),
+    screen.getByRole('option', { name: 'Черновик №1 · сегодня' }),
+  );
   const view = await screen.findByRole('combobox', { name: 'Представление' });
   expect(
     await within(view).findByRole('option', { name: 'Потоки данных отчётности' }),
   ).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Добавить схему в чат' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('PlantUML');
+});
+
+it('retains the chosen immutable source when a newer revision is inserted', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <DiagramPicker taskId="task" chatId="chat" />
+    </QueryClientProvider>,
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Показать схему модели' }));
+  await userEvent.selectOptions(
+    screen.getByRole('combobox', { name: 'Редакция' }),
+    await screen.findByRole('option', { name: 'Черновик №1 · сегодня' }),
+  );
+  server.use(
+    http.get('/api/tasks/:task/diagram-sources', () =>
+      HttpResponse.json([
+        { source: { kind: 'git', sha: 'b'.repeat(40) }, label: 'Новая публикация' },
+        { source, label: 'Черновик №1 · сегодня' },
+      ]),
+    ),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Обновить редакции' }));
+  await screen.findByRole('option', { name: 'Новая публикация' });
+  expect(screen.getByRole('combobox', { name: 'Редакция' })).toHaveDisplayValue(
+    'Черновик №1 · сегодня',
+  );
+});
+
+it('renders model names literally and describes associations without claiming a call initiator', async () => {
+  const id = '50000000-0000-4000-8000-000000000001';
+  const title = '[Модель](https://external.example)';
+  const node = {
+    marker: 'N1',
+    instance_id: id,
+    entity_id: id,
+    name: 'Компонент',
+    label: 'Компонент',
+    kind: 'component',
+  };
+  server.use(
+    http.get('/api/tasks/:task/diagrams/:message', () =>
+      HttpResponse.json({
+        message_id: id,
+        task_id: id,
+        source,
+        revision_label: 'Черновик №1',
+        model_digest: 'a'.repeat(64),
+        svg_digest: 'b'.repeat(64),
+        projection: {
+          view_id: id,
+          view_name: title,
+          profile: 'light-v1',
+          puml: '@startuml\n@enduml\n',
+          nodes: [node],
+          edges: [
+            {
+              ...node,
+              marker: 'E1',
+              name: 'Общее отношение',
+              label: 'Локальная подпись',
+              kind: 'association',
+              source_id: id,
+              target_id: id,
+              source_node_id: id,
+              target_node_id: id,
+            },
+          ],
+        },
+      }),
+    ),
+  );
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <DiagramCard taskId="task" messageId="message" />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByRole('heading', { name: title })).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'Модель' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByText('Объекты и отношения (1 / 1)'));
+  expect(screen.getByText(/Связь объектов/)).toBeVisible();
+  expect(screen.getByText(/Локальная подпись/)).toBeVisible();
+  expect(screen.queryByText(/Инициатор/)).not.toBeInTheDocument();
 });

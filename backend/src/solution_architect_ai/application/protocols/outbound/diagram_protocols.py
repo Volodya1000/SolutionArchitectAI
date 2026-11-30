@@ -9,7 +9,7 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
 
 
 class DiagramRenderer(Protocol):
-    async def render(self, puml: str) -> str: ...
+    async def render(self, puml: str, *, provenance: str = "") -> str: ...
 
 
 class DiagramStore(Protocol):

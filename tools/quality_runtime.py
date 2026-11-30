@@ -141,6 +141,7 @@ def service_environments(
     (directory / "git").mkdir()
     (directory / "files").mkdir()
     browser: dict[str, str] = dict(env)
+    browser["STAGE5_DISPOSABLE_RUNTIME"] = "1"
     if not integration_only:
         browser["SAA_APP_URL"] = "http://127.0.0.1:" + published_port(
             root, command, env, "frontend", 8080

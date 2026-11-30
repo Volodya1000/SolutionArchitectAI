@@ -38,3 +38,9 @@ Reopening and downloading recheck task and revision access, never resolve HEAD.
 Shared interfaces: projector result feeds renderer and stored diagram; stored
 diagram DTO feeds generated frontend contracts. Source pins are validated by the
 service on creation and replay. No publication writer depends on visualization.
+
+Independent review completed against 972a600. Corrective checks cover ordinary chat
+turns with diagrams before and after enqueue, standalone SVG provenance, UTF-8/depth
+and paint allowlists, retained revision selection, literal labels, association semantics
+and diagram-index recovery. Historical choice queries read metadata only. Browser
+mutation is guarded to an explicitly prepared disposable runtime.

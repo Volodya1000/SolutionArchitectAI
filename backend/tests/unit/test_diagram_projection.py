@@ -7,6 +7,7 @@ from solution_architect_ai.application.errors.architecture_errors import Archite
 from solution_architect_ai.application.internal.architecture.diagram_projection import (
     project_diagram,
 )
+from solution_architect_ai.application.models.inbound.diagram_models import DiagramProjection
 from solution_architect_ai.domain.architecture.common import Provenance
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
@@ -63,8 +64,8 @@ def model() -> ArchitectureModel:
 
 def test_two_views_keep_instance_identity_and_opposite_semantic_directions() -> None:
     source: ArchitectureModel = model()
-    flow = project_diagram(source, uid(7), "light-v1")
-    calls = project_diagram(source, uid(11), "light-v1")
+    flow: DiagramProjection = project_diagram(source, uid(7), "light-v1")
+    calls: DiagramProjection = project_diagram(source, uid(11), "light-v1")
     assert [(n.instance_id, n.entity_id, n.name) for n in flow.nodes] == [
         (uid(8), uid(2), "Общий сервис"),
         (uid(9), uid(3), "Общий сервис"),
@@ -101,7 +102,7 @@ def test_labels_cannot_become_plantuml_code_or_links() -> None:
     source = replace(
         source, objects=(replace(source.objects[0], name=malicious), source.objects[1])
     )
-    result = project_diagram(source, uid(7), "light-v1")
+    result: DiagramProjection = project_diagram(source, uid(7), "light-v1")
     assert result.puml.count("\n@enduml") == 1
     assert "\n!include" not in result.puml
     assert "[[https" not in result.puml

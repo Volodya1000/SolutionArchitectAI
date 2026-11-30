@@ -45,3 +45,24 @@ def test_svg_rejects_doctype_and_non_svg() -> None:
     ):
         with pytest.raises(ArchitectureFailure):
             sanitize_svg(data)
+
+
+def test_svg_requires_utf8_and_rejects_deep_trees() -> None:
+    alternate_encoding: bytes = '<!DOCTYPE svg [<!ENTITY demo "expanded">]><svg xmlns="http://www.w3.org/2000/svg"><text>&demo;</text></svg>'.encode(
+        "utf-16"
+    )
+    deep: bytes = (
+        b'<svg xmlns="http://www.w3.org/2000/svg">' + b"<g>" * 140 + b"</g>" * 140 + b"</svg>"
+    )
+    for data in (alternate_encoding, deep):
+        with pytest.raises(ArchitectureFailure):
+            sanitize_svg(data)
+
+
+def test_svg_keeps_only_supported_paint_styles() -> None:
+    svg: str = sanitize_svg(
+        b'<svg xmlns="http://www.w3.org/2000/svg"><path style="stroke:#334155;stroke-width:1;position:fixed;fill:var(--paint);filter:blur(8px)"/></svg>'
+    )
+    assert "stroke:#334155" in svg
+    assert "stroke-width:1" in svg
+    assert all(value not in svg for value in ("position", "var(", "filter", "blur"))

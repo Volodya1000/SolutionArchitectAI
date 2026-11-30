@@ -46,11 +46,18 @@ async def test_real_svg_history_rename_publication_and_read_boundaries(
         first: httpx.Response = await client.post(f"{root}/chats/{chat}/diagrams", json=command)
         assert first.status_code == 201, first.text
         old: DiagramView = DiagramView.model_validate(first.json())
+        assert (await client.get(f"/api/chats/{chat}")).json()["messages"][0][
+            "content"
+        ] == f"Проекция модели: {old.revision_label}"
         svg: httpx.Response = await client.get(f"{root}/diagrams/{old.message_id}/files/svg")
         assert svg.status_code == 200
         assert "Сервис отчётности" in " ".join("".join(ET.fromstring(svg.text).itertext()).split())  # nosec B314: sanitized application response
         assert "Данные отчёта" in " ".join("".join(ET.fromstring(svg.text).itertext()).split())  # nosec B314: sanitized application response
         assert "sandbox" in svg.headers["content-security-policy"]
+        assert f"task={task}" in svg.text
+        assert f"view={demo_id(6)}" in svg.text
+        assert f"model_digest={old.model_digest}" in svg.text
+        assert "profile=light-v1" in svg.text
         # A second real render has equivalent SVG elements and identical source.
         again: httpx.Response = await client.post(
             f"{root}/chats/{chat}/diagrams", json={**command, "operation_id": str(uuid4())}

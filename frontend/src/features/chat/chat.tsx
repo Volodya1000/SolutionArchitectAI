@@ -84,7 +84,7 @@ export function Chat({ chatId }: { chatId: string }) {
     );
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <Conversation state={state} chatId={chatId} />
+      <Conversation state={state} chatId={chatId} diagramIndex={diagramIndex} />
     </AssistantRuntimeProvider>
   );
 }
@@ -110,12 +110,21 @@ function Welcome() {
   );
 }
 
-function Conversation({ state, chatId }: { state: ChatState; chatId: string }) {
+function Conversation({
+  state,
+  chatId,
+  diagramIndex,
+}: {
+  state: ChatState;
+  chatId: string;
+  diagramIndex: ReturnType<typeof useDiagramIndex>;
+}) {
   const data = state.query.data;
   return (
     <div className="discussion-workspace">
       <DiscussionHeader chatId={chatId} />
       <div className="chat-column">
+        <DiagramHistoryStatus query={diagramIndex} />
         {data && <DiagramPicker key={chatId} taskId={data.chat.task_id} chatId={chatId} />}
         <ThreadPrimitive.Root className="thread">
           {state.query.isError && (
@@ -140,4 +149,23 @@ function Conversation({ state, chatId }: { state: ChatState; chatId: string }) {
       </div>
     </div>
   );
+}
+
+function DiagramHistoryStatus({ query }: { query: ReturnType<typeof useDiagramIndex> }) {
+  if (query.isError)
+    return (
+      <div role="alert" className="notice">
+        Не удалось открыть сохранённые схемы.{' '}
+        <Button
+          variant="ghost"
+          onClick={() => {
+            void query.refetch();
+          }}
+        >
+          Повторить загрузку схем
+        </Button>
+      </div>
+    );
+  if (query.fetchStatus === 'fetching') return <p role="status">Загружаем сохранённые схемы…</p>;
+  return null;
 }

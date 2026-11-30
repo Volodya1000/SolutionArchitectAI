@@ -1,7 +1,7 @@
-from hashlib import sha256
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, UniqueConstraint, func, select
+from sqlalchemy import ForeignKey, Result, UniqueConstraint, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -37,43 +37,50 @@ class SqlAlchemyDiagramStore:
         self.session: AsyncSession = session
 
     async def choices(self, task_id: UUID) -> tuple[DiagramChoice, ...]:
-        drafts: list[ArchitectureRevisionRow] = list(
-            await self.session.scalars(
-                select(ArchitectureRevisionRow)
-                .where(ArchitectureRevisionRow.task_id == task_id)
-                .order_by(ArchitectureRevisionRow.version.desc())
+        drafts: Result[int, datetime, str] = await self.session.execute(
+            select(
+                ArchitectureRevisionRow.version,
+                ArchitectureRevisionRow.created_at,
+                func.encode(
+                    func.sha256(func.convert_to(ArchitectureRevisionRow.canonical_json, "UTF8")),
+                    "hex",
+                ),
             )
+            .where(
+                ArchitectureRevisionRow.task_id == task_id,
+                ArchitectureRevisionRow.canonical_json.is_not(None),
+            )
+            .order_by(ArchitectureRevisionRow.version.desc())
         )
-        publications: list[ArchitectureOperationRow] = list(
-            await self.session.scalars(
-                select(ArchitectureOperationRow)
-                .where(
-                    ArchitectureOperationRow.task_id == task_id,
-                    ArchitectureOperationRow.command_kind == "publish_draft",
-                    ArchitectureOperationRow.stage == "completed",
-                    ArchitectureOperationRow.outcome == "succeeded",
-                )
-                .order_by(ArchitectureOperationRow.created_at.desc())
+        publications: Result[int | None, datetime, str | None] = await self.session.execute(
+            select(
+                ArchitectureOperationRow.draft_version,
+                ArchitectureOperationRow.created_at,
+                ArchitectureOperationRow.planned_sha,
             )
+            .where(
+                ArchitectureOperationRow.task_id == task_id,
+                ArchitectureOperationRow.command_kind == "publish_draft",
+                ArchitectureOperationRow.stage == "completed",
+                ArchitectureOperationRow.outcome == "succeeded",
+            )
+            .order_by(ArchitectureOperationRow.created_at.desc())
         )
         return tuple(
             [
                 DiagramChoice(
-                    source=GitDiagramSource(sha=row.planned_sha),
-                    label=f"Публикация черновика №{row.draft_version} · {row.created_at:%d.%m.%Y %H:%M} · {row.planned_sha[:8]}",
+                    source=GitDiagramSource(sha=sha),
+                    label=f"Публикация черновика №{version} · {created:%d.%m.%Y %H:%M} · {sha[:8]}",
                 )
-                for row in publications
-                if row.planned_sha is not None
+                for version, created, sha in publications
+                if sha is not None
             ]
             + [
                 DiagramChoice(
-                    source=DraftDiagramSource(
-                        version=row.version, digest=sha256(row.canonical_json.encode()).hexdigest()
-                    ),
-                    label=f"Черновик №{row.version} · {row.created_at:%d.%m.%Y %H:%M}",
+                    source=DraftDiagramSource(version=version, digest=digest),
+                    label=f"Черновик №{version} · {created:%d.%m.%Y %H:%M}",
                 )
-                for row in drafts
-                if row.canonical_json is not None
+                for version, created, digest in drafts
             ]
         )
 
@@ -111,7 +118,7 @@ class SqlAlchemyDiagramStore:
                 id=result.message_id,
                 chat_id=chat_id,
                 role="assistant",
-                content=f"Проекция модели: {result.projection.view_name}. {result.revision_label}",
+                content=f"Проекция модели: {result.revision_label}",
                 position=(last or 0) + 1,
                 incomplete=False,
             )

@@ -154,8 +154,9 @@ function Manifest({ diagram }: { diagram: DiagramView }) {
             <strong>
               {edge.marker}: {edge.name}
             </strong>
+            {edge.label !== edge.name && <span> · Локальная подпись: {edge.label}</span>}
             <div>
-              {edge.kind === 'data_flow' ? 'Передача данных' : 'Инициатор → получатель'}:{' '}
+              {relationshipLabel(edge.kind)}:{' '}
               {nodes.find((node) => node.entity_id === edge.source_id)?.name} →{' '}
               {nodes.find((node) => node.entity_id === edge.target_id)?.name}
             </div>
@@ -182,4 +183,13 @@ function Manifest({ diagram }: { diagram: DiagramView }) {
       </ul>
     </details>
   );
+}
+
+function relationshipLabel(kind: string): string {
+  const labels: Readonly<Record<string, string>> = {
+    data_flow: 'Передача данных',
+    interaction: 'Инициатор → получатель',
+    association: 'Связь объектов',
+  };
+  return labels[kind] ?? 'Концы отношения';
 }
