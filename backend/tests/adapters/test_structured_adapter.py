@@ -46,10 +46,13 @@ from solution_architect_ai.application.retry import GenerationPolicy
 from solution_architect_ai.application.services.structured_output_generator import (
     StructuredOutputGenerator,
 )
-from solution_architect_ai.application.validation.structured_response_validator import (
-    validate_response,
-)
 from solution_architect_ai.domain.messages import MessageRole
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.response_decoder import (
+    PydanticResponseDecoder,
+    decode_response,
+)
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 from solution_architect_ai.infrastructure.structured import LangChainStructuredModel
 
 
@@ -87,7 +90,7 @@ def completion(text: str, *, finish: str = "stop") -> dict[str, object]:
 
 async def validated(adapter: LangChainStructuredModel, value: StructuredRequest) -> Answer:
     response: StructuredResponse[Answer] = await adapter.invoke(value, Answer)
-    return validate_response(response, Answer)
+    return decode_response(response, Answer)
 
 
 @pytest.mark.anyio
@@ -114,7 +117,7 @@ async def test_explicit_modes_use_schema_or_json_text_and_never_tools(mode: Stru
         response: StructuredResponse[Answer] = await LangChainStructuredModel(model).invoke(
             request(mode), Answer
         )
-    assert validate_response(response, Answer).count == 2
+    assert decode_response(response, Answer).count == 2
     assert len(received) == 1
     assert "tools" not in received[0]
     assert received[0].get("stream") is False
@@ -540,6 +543,9 @@ async def test_corrective_http_requests_never_exceed_the_context_budget() -> Non
             LangChainStructuredModel(model),
             GenerationPolicy(1, 5, 2, 3, 0, allowed, backoff_max=0, jitter=0),
             counter,
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
         )
         with pytest.raises(StructuredGenerationFailure) as error:
             await generator.generate(initial, Answer, execution)

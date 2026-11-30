@@ -36,6 +36,9 @@ from solution_architect_ai.domain.documents import (
     SourceLocator,
 )
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 
@@ -62,6 +65,9 @@ async def test_same_gap_merges_all_requirement_bindings_without_losing_blocker(
         ClarificationModel('{"questions":[]}'),
         GenerationPolicy(1, 10, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     agent: ClarificationAgent = ClarificationAgent(generator)
     questions: list[ClarificationQuestion] = [

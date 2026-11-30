@@ -2,11 +2,11 @@ from collections.abc import Iterator
 from typing import Final
 
 import pytest
-from tenacity import AsyncRetrying
 
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure
 from solution_architect_ai.application.retry import GenerationPolicy
 from solution_architect_ai.domain.runs import RunErrorCode
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 
 
 @pytest.mark.anyio
@@ -35,12 +35,34 @@ async def test_retry_delays_follow_server_floor_and_capped_exponential_backoff()
             RunErrorCode.LLM_UNAVAILABLE, retryable=True, retry_after=next(floors)
         )
 
-    retries: AsyncRetrying = policy.retrying(retryable).copy(sleep=record)
     with pytest.raises(GenerationFailure, match=RunErrorCode.LLM_UNAVAILABLE):
-        await retries(unavailable)
+        await TenacityRetryExecutor(sleep=record).run(unavailable, policy, retryable)
     assert len(delays) == 3
     delay: float
     floor: float
     expected: Final[tuple[int, ...]] = (1, 5, 2)
     for delay, floor in zip(delays, expected, strict=True):
         assert floor <= delay <= floor + policy.jitter
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(("retries", "requests"), [(0, 5), (4, 1), (1, 2)])
+async def test_exhausted_attempts_do_not_call_retry_predicate(retries: int, requests: int) -> None:
+    calls: int = 0
+    attempts: int = 0
+    policy: GenerationPolicy = GenerationPolicy(1, 15, retries, requests, 0, 100, jitter=0)
+
+    async def unavailable() -> None:
+        nonlocal attempts
+        attempts += 1
+        raise GenerationFailure(RunErrorCode.LLM_UNAVAILABLE, retryable=True)
+
+    async def mutate_budget(_error: BaseException) -> bool:
+        nonlocal calls
+        calls += 1
+        return True
+
+    with pytest.raises(GenerationFailure, match=RunErrorCode.LLM_UNAVAILABLE):
+        await TenacityRetryExecutor().run(unavailable, policy, mutate_budget)
+    assert attempts == min(retries + 1, requests)
+    assert calls == attempts - 1

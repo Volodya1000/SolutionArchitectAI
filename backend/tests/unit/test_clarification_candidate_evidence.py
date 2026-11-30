@@ -34,11 +34,14 @@ from solution_architect_ai.application.validation.clarification_validation impor
     validate_clarifications,
 )
 from solution_architect_ai.application.validation.structured_response_validator import (
-    validate_response,
+    validate_value,
 )
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
+from solution_architect_ai.infrastructure.response_decoder import (
+    decode_response,
+)
 
 SOURCE_TEXT: Final[str] = "Retain audit entries for 30 days."
 FALSE_QUOTE: Final[str] = "Retain audit entries for 90 days."
@@ -132,9 +135,13 @@ def test_relabeling_candidate_evidence_does_not_accept_false_source_quotes() -> 
     assert evidence_error.value.field_path == "questions.0.evidence.0"
     assert evidence_error.value.reason == "quote_not_in_context"
     with pytest.raises(StructuredGenerationFailure) as response_error:
-        validate_response(
-            StructuredResponse(ClarificationSet(questions=[candidate]).model_dump_json(), "stop"),
-            ClarificationSet,
+        validate_value(
+            decode_response(
+                StructuredResponse(
+                    ClarificationSet(questions=[candidate]).model_dump_json(), "stop"
+                ),
+                ClarificationSet,
+            ),
             partial(validate_clarifications, context=context),
         )
     assert response_error.value.reason == StructuredErrorCode.EVIDENCE_INVALID

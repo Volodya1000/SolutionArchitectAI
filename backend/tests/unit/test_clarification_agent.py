@@ -42,7 +42,10 @@ from solution_architect_ai.domain.documents import (
 )
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
+from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 
@@ -93,7 +96,12 @@ async def test_clarification_receives_all_selected_fragments_and_rejects_fabrica
     )
     profile: ModelProfile = ModelProfile("test", StructuredMode.JSON_TEXT, 16000, 2048)
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        model, GenerationPolicy(1, 10, 0, 1, 0, 12000), LangChainTokenCounter(2, chat_prompt=False)
+        model,
+        GenerationPolicy(1, 10, 0, 1, 0, 12000),
+        LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     context: ClarificationContext = ClarificationContextBuilder().build(
         (document,), [requirement], [], [], profile
@@ -134,7 +142,12 @@ async def test_full_reporting_source_and_registry_fit_loaded_model_context_witho
     )
     model: ClarificationModel = ClarificationModel('{"questions": []}')
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        model, GenerationPolicy(1, 10, 0, 1, 0, 5120), LangChainTokenCounter(2, chat_prompt=False)
+        model,
+        GenerationPolicy(1, 10, 0, 1, 0, 5120),
+        LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(generator)

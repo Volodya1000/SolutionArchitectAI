@@ -52,6 +52,9 @@ from solution_architect_ai.domain.documents import (
 )
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 
@@ -80,6 +83,9 @@ async def test_long_brd_cross_section_answer_is_reviewed_without_oversize_reques
         adapter,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     context: ClarificationContext = ClarificationContextBuilder().build(
         (document,),
@@ -159,6 +165,9 @@ async def test_growing_answer_history_is_windowed_and_accounted_for() -> None:
         adapter,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(generator)
@@ -199,6 +208,9 @@ async def test_incomplete_review_reports_unvisited_sources_before_budget_failure
         adapter,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     progress: list[ClarificationReviewCoverage] = []
 
@@ -238,6 +250,9 @@ async def test_same_window_explicit_answer_removes_a_false_proposed_gap() -> Non
         CrossSectionModel(),
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(generator)
@@ -272,6 +287,9 @@ async def test_omission_metadata_does_not_grow_with_thousands_of_source_identifi
         CrossSectionModel(),
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     windows: list[ClarificationContext] = await ClarificationContextPlanner(generator, 0).plan(
         context
@@ -314,6 +332,9 @@ async def test_source_restatement_cannot_remove_an_established_contradiction() -
         CrossSectionModel(),
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(generator)
@@ -350,6 +371,9 @@ async def test_extraction_contradiction_hypothesis_can_be_refuted_by_authentic_s
         CrossSectionModel(),
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(generator)

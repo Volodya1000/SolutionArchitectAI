@@ -77,6 +77,9 @@ from solution_architect_ai.domain.documents import (
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationStepRow,
 )
@@ -144,6 +147,9 @@ async def review_replay_fixture(
         model,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
 
     async def build_context(_run_id: UUID, _view: ClarificationView) -> ClarificationContext:
@@ -295,6 +301,9 @@ async def test_graph_restarts_clarify_node_without_repeating_completed_window(
         model,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     original_metadata: Callable[
         [SqlAlchemyClarificationStore, UUID, ClarificationMetadata], Awaitable[None]

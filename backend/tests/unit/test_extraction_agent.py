@@ -62,6 +62,9 @@ from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 
 pytestmark: pytest.MarkDecorator = pytest.mark.anyio
 PROFILE: Final[ModelProfile] = ModelProfile(
@@ -153,7 +156,14 @@ async def test_agent_uses_exact_envelope_profile_schema_and_shared_budget(
     payload: RequirementsExtraction = result_payload(part)
     adapter: ScriptedStructuredModel = ScriptedStructuredModel([payload.model_dump_json()])
     agent: RequirementsExtractionAgent = RequirementsExtractionAgent(
-        StructuredOutputGenerator(adapter, POLICY, LangChainTokenCounter(1, chat_prompt=False))
+        StructuredOutputGenerator(
+            adapter,
+            POLICY,
+            LangChainTokenCounter(1, chat_prompt=False),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        )
     )
     budget: ExecutionBudget = ExecutionBudget(3, monotonic() + 10, 3)
     command: AgentRequest = agent_request(part)
@@ -171,7 +181,14 @@ async def test_agent_cannot_reset_request_budget_between_document_parts(part: Co
         [result_payload(part).model_dump_json()]
     )
     agent: RequirementsExtractionAgent = RequirementsExtractionAgent(
-        StructuredOutputGenerator(adapter, POLICY, LangChainTokenCounter(1, chat_prompt=False))
+        StructuredOutputGenerator(
+            adapter,
+            POLICY,
+            LangChainTokenCounter(1, chat_prompt=False),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        )
     )
     budget: ExecutionBudget = ExecutionBudget(1, monotonic() + 10, 3)
     await agent.extract(agent_request(part), budget)
@@ -188,7 +205,14 @@ async def test_invalid_json_correction_uses_generator_budget_without_agent_retry
         ["{", result_payload(part).model_dump_json()]
     )
     agent: RequirementsExtractionAgent = RequirementsExtractionAgent(
-        StructuredOutputGenerator(adapter, POLICY, LangChainTokenCounter(1, chat_prompt=False))
+        StructuredOutputGenerator(
+            adapter,
+            POLICY,
+            LangChainTokenCounter(1, chat_prompt=False),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        )
     )
     budget: ExecutionBudget = ExecutionBudget(2, monotonic() + 10, 3, correction_retries=1)
     result: AgentResult = await agent.extract(agent_request(part), budget)
@@ -393,7 +417,14 @@ async def test_language_correction_uses_existing_shared_request_budget(part: Con
     translated: str = correct.replace("Сохранять отчёты.", "The system must store reports.")
     adapter: ScriptedStructuredModel = ScriptedStructuredModel([translated, correct])
     agent: RequirementsExtractionAgent = RequirementsExtractionAgent(
-        StructuredOutputGenerator(adapter, POLICY, LangChainTokenCounter(1, chat_prompt=False))
+        StructuredOutputGenerator(
+            adapter,
+            POLICY,
+            LangChainTokenCounter(1, chat_prompt=False),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        )
     )
     budget: ExecutionBudget = ExecutionBudget(2, monotonic() + 10, 3, correction_retries=1)
     result: AgentResult = await agent.extract(agent_request(part), budget)
@@ -409,7 +440,14 @@ async def test_persistent_translation_fails_after_the_correction_budget(part: Co
     )
     adapter: ScriptedStructuredModel = ScriptedStructuredModel([translated, translated])
     agent: RequirementsExtractionAgent = RequirementsExtractionAgent(
-        StructuredOutputGenerator(adapter, POLICY, LangChainTokenCounter(1, chat_prompt=False))
+        StructuredOutputGenerator(
+            adapter,
+            POLICY,
+            LangChainTokenCounter(1, chat_prompt=False),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        )
     )
     budget: ExecutionBudget = ExecutionBudget(2, monotonic() + 10, 3, correction_retries=1)
     with pytest.raises(StructuredGenerationFailure) as raised:
@@ -427,7 +465,14 @@ async def test_translated_evidence_cannot_override_the_actual_source_language(
     payload.requirements[0].evidence[0].quote = "The system must store reports."
     adapter: ScriptedStructuredModel = ScriptedStructuredModel([payload.model_dump_json()])
     agent: RequirementsExtractionAgent = RequirementsExtractionAgent(
-        StructuredOutputGenerator(adapter, POLICY, LangChainTokenCounter(1, chat_prompt=False))
+        StructuredOutputGenerator(
+            adapter,
+            POLICY,
+            LangChainTokenCounter(1, chat_prompt=False),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        )
     )
     budget: ExecutionBudget = ExecutionBudget(1, monotonic() + 10, 3, correction_retries=0)
     with pytest.raises(StructuredGenerationFailure) as raised:
@@ -446,7 +491,14 @@ async def test_translated_evidence_can_be_corrected_within_the_shared_budget(
     payload.requirements[0].evidence[0].quote = "The system must store reports."
     adapter: ScriptedStructuredModel = ScriptedStructuredModel([payload.model_dump_json(), correct])
     agent: RequirementsExtractionAgent = RequirementsExtractionAgent(
-        StructuredOutputGenerator(adapter, POLICY, LangChainTokenCounter(1, chat_prompt=False))
+        StructuredOutputGenerator(
+            adapter,
+            POLICY,
+            LangChainTokenCounter(1, chat_prompt=False),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        )
     )
     budget: ExecutionBudget = ExecutionBudget(2, monotonic() + 10, 3, correction_retries=1)
     result: AgentResult = await agent.extract(agent_request(part), budget)
@@ -483,7 +535,14 @@ async def test_verified_english_quote_inside_russian_paragraph_keeps_its_languag
     payload.requirements[0].evidence[0].quote = english
     adapter: ScriptedStructuredModel = ScriptedStructuredModel([payload.model_dump_json()])
     agent: RequirementsExtractionAgent = RequirementsExtractionAgent(
-        StructuredOutputGenerator(adapter, POLICY, LangChainTokenCounter(1, chat_prompt=False))
+        StructuredOutputGenerator(
+            adapter,
+            POLICY,
+            LangChainTokenCounter(1, chat_prompt=False),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        )
     )
     result: AgentResult = await agent.extract(
         agent_request(mixed), ExecutionBudget(1, monotonic() + 10, 3)

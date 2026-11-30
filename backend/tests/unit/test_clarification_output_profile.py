@@ -29,7 +29,10 @@ from solution_architect_ai.application.services.structured_output_generator impo
 )
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
+from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 
 
 class NoGenerationModel:
@@ -64,7 +67,12 @@ async def test_window_planner_reserves_the_full_configured_response_budget() -> 
     context: ClarificationContext = context_with_full_output_reserve()
     counter: LangChainTokenCounter = LangChainTokenCounter(2, chat_prompt=False)
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        NoGenerationModel(), GenerationPolicy(1, 60, 2, 10, 0, 5120), counter
+        NoGenerationModel(),
+        GenerationPolicy(1, 60, 2, 10, 0, 5120),
+        counter,
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     windows: list[ClarificationContext] = await ClarificationContextPlanner(generator, 2).plan(
         context

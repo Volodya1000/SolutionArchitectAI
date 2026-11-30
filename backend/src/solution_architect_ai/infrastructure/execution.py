@@ -17,12 +17,18 @@ class AsyncioTechnicalExecution:
         operation: Callable[[], Awaitable[T]],
         *,
         deadline: float | None = None,
-        timeout: float | None = None,
+        timeout: float | None = None,  # noqa: ASYNC109 - this port implements timeouts.
         cancellation: CancellationSignal | None = None,
     ) -> T:
         limit: float | None = deadline
         if timeout is not None:
-            limit = min(deadline, monotonic() + timeout) if deadline else monotonic() + timeout
+            limit = (
+                min(deadline, monotonic() + timeout)
+                if deadline is not None
+                else monotonic() + timeout
+            )
+        if limit is not None and limit <= monotonic():
+            raise TimeoutError
         async with asyncio.timeout_at(limit):
             if cancellation is None:
                 return await operation()

@@ -26,6 +26,13 @@ from solution_architect_ai.application.protocols.chat_protocols import (
     ResourceProbe,
     TokenCounter,
 )
+from solution_architect_ai.application.protocols.outbound.execution_protocols import (
+    TechnicalExecution,
+)
+from solution_architect_ai.application.protocols.outbound.retry_protocols import RetryExecutor
+from solution_architect_ai.application.protocols.outbound.structured_protocols import (
+    ResponseDecoder,
+)
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
 from solution_architect_ai.application.protocols.transaction_protocols import TransactionRunner
 from solution_architect_ai.application.retry import GenerationPolicy
@@ -33,8 +40,11 @@ from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.config.models import DatabaseSettings, LLMSettings
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.health import LocalResourceProbe
 from solution_architect_ai.infrastructure.llm import LangChainLLM
+from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
 from solution_architect_ai.persistence.transaction_runner import SqlTransactionRunner
@@ -156,12 +166,27 @@ class AppProvider(Provider):
         chat_store_context: StoreContext[ChatStore],
         settings: Settings,
         resource_probe: ResourceProbe,
+        llm: LLM,
     ) -> ChatService:
         profile: dict[str, object] = settings.llm.model_dump(mode="json", exclude={"api_key"})
         profile["discussion_prompt_version"] = DISCUSSION_PROMPT_VERSION
         config_digest: str = sha256(json.dumps(profile, sort_keys=True).encode()).hexdigest()
-        return ChatService(chat_store_context, settings.llm.model, config_digest, resource_probe)
+        return ChatService(
+            chat_store_context, settings.llm.model, config_digest, resource_probe, llm
+        )
 
     @provide(scope=Scope.APP)
     def resource_probe(self, settings: Settings) -> ResourceProbe:
         return LocalResourceProbe((settings.git.root, settings.storage.root))
+
+    @provide(scope=Scope.APP)
+    def retry_executor(self) -> RetryExecutor:
+        return TenacityRetryExecutor()
+
+    @provide(scope=Scope.APP)
+    def technical_execution(self) -> TechnicalExecution:
+        return AsyncioTechnicalExecution()
+
+    @provide(scope=Scope.APP)
+    def response_decoder(self) -> ResponseDecoder:
+        return PydanticResponseDecoder()

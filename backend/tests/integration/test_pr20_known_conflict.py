@@ -46,6 +46,9 @@ from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )
@@ -213,6 +216,9 @@ async def test_worker_false_question_refuted_by_selected_source_can_complete(
         model,
         GenerationPolicy(1, 60, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     version_id: UUID = (
         await upload(resources, "Доступ требует уточнения. При отказе отклонить запрос.")

@@ -1,6 +1,12 @@
 from collections.abc import Awaitable, Callable
 
-from tenacity import AsyncRetrying, RetryCallState, stop_after_attempt, wait_exponential, wait_random
+from tenacity import (
+    AsyncRetrying,
+    RetryCallState,
+    stop_after_attempt,
+    wait_exponential,
+    wait_random,
+)
 from tenacity.asyncio.retry import retry_if_exception
 
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure

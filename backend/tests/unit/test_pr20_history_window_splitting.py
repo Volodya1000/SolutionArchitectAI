@@ -38,6 +38,9 @@ from solution_architect_ai.application.services.structured_output_generator impo
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 
@@ -72,6 +75,9 @@ async def test_one_history_record_retries_with_source_halves_and_measured_final_
         ClarificationModel('{"questions":[]}'),
         GenerationPolicy(1, 10, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     planner: ClarificationContextPlanner = ClarificationContextPlanner(generator, corrections)
     fragment: ContextFragment = original.part.fragments[0]
@@ -147,6 +153,9 @@ async def test_indivisible_history_record_is_reported_as_context_too_large() -> 
         ClarificationModel('{"questions":[]}'),
         GenerationPolicy(1, 10, 0, 100, 0, 1000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     with pytest.raises(StructuredGenerationFailure, match="context_too_large"):
         await ClarificationContextPlanner(generator, 0).plan(original)

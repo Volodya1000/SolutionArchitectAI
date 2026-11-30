@@ -1,11 +1,9 @@
-import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from dataclasses import replace
 from functools import partial
 from typing import Final
 
 from pydantic import BaseModel
-from tenacity import AsyncRetrying
 
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
@@ -14,7 +12,6 @@ from solution_architect_ai.application.errors.structured_errors import (
 from solution_architect_ai.application.models.structured_models import (
     ExecutionBudget,
     StructuredMessage,
-    StructuredModel,
     StructuredRequest,
     StructuredResponse,
 )
@@ -24,9 +21,18 @@ from solution_architect_ai.application.prompts.structured_prompt import (
     token_messages,
 )
 from solution_architect_ai.application.protocols.chat_protocols import TokenCounter
+from solution_architect_ai.application.protocols.outbound.execution_protocols import (
+    ExecutionCancelled,
+    TechnicalExecution,
+)
+from solution_architect_ai.application.protocols.outbound.retry_protocols import RetryExecutor
+from solution_architect_ai.application.protocols.outbound.structured_protocols import (
+    ResponseDecoder,
+    StructuredModel,
+)
 from solution_architect_ai.application.retry import GenerationPolicy
 from solution_architect_ai.application.validation.structured_response_validator import (
-    validate_response,
+    validate_value,
 )
 from solution_architect_ai.domain.messages import MessageRole
 
@@ -39,38 +45,30 @@ _CORRECTABLE: Final[frozenset[StructuredErrorCode]] = frozenset(
 )
 
 
-async def cancellable[T](operation: Awaitable[T], cancellation: asyncio.Event | None) -> T:
-    if cancellation is None:
-        return await operation
-    task: asyncio.Task[T] = asyncio.ensure_future(operation)
-    watcher: asyncio.Task[bool] = asyncio.create_task(cancellation.wait())
-    try:
-        await asyncio.wait((task, watcher), return_when=asyncio.FIRST_COMPLETED)
-        if cancellation.is_set():
-            raise StructuredGenerationFailure(StructuredErrorCode.CANCELLED)
-        return await task
-    finally:
-        task.cancel()
-        watcher.cancel()
-        await asyncio.gather(task, watcher, return_exceptions=True)
-
-
 class StructuredOutputGenerator:
     def __init__(
         self,
         structured_model: StructuredModel,
         generation_policy: GenerationPolicy,
         token_counter: TokenCounter,
+        retry_executor: RetryExecutor,
+        technical_execution: TechnicalExecution,
+        response_decoder: ResponseDecoder,
     ) -> None:
         self.structured_model: StructuredModel = structured_model
         self.generation_policy: GenerationPolicy = generation_policy
         self.token_counter: TokenCounter = token_counter
+        self.retry_executor: RetryExecutor = retry_executor
+        self.technical_execution: TechnicalExecution = technical_execution
+        self.response_decoder: ResponseDecoder = response_decoder
 
     async def check_context(self, request: StructuredRequest, schema: type[BaseModel]) -> None:
         rendered: tuple[StructuredMessage, ...] = render_messages(
             request, schema, include_native_schema=True
         )
-        estimate: int = await asyncio.to_thread(self.token_counter.count, token_messages(rendered))
+        estimate: int = await self.technical_execution.run_sync(
+            partial(self.token_counter.count, token_messages(rendered))
+        )
         available: int = (
             request.profile.context_window
             - request.profile.output_limit
@@ -94,20 +92,29 @@ class StructuredOutputGenerator:
             retries=budget.network_retries + budget.correction_retries,
             requests=budget.max_total_requests,
         )
-        retries: AsyncRetrying = generation_policy.retrying(
-            partial(self.can_retry, budget, messages)
-        )
-
         try:
-            async with asyncio.timeout_at(budget.deadline):
-                return await cancellable(
-                    retries(
-                        partial(self._invoke_once, request, schema, budget, validator, messages)
-                    ),
-                    budget.cancellation,
-                )
+            return await self.technical_execution.run(
+                partial(
+                    self.retry_executor.run,
+                    partial(self._invoke_once, request, schema, budget, validator, messages),
+                    generation_policy,
+                    partial(self.can_retry, budget, messages),
+                ),
+                deadline=budget.deadline,
+                cancellation=budget.cancellation,
+            )
         except TimeoutError:
             raise StructuredGenerationFailure(StructuredErrorCode.DEADLINE_EXCEEDED) from None
+        except ExecutionCancelled:
+            raise StructuredGenerationFailure(StructuredErrorCode.CANCELLED) from None
+        except StructuredGenerationFailure as error:
+            if (
+                error.retryable
+                and budget.requests >= budget.max_total_requests
+                and self.remaining_retries(budget, error) > 0
+            ):
+                raise StructuredGenerationFailure(StructuredErrorCode.BUDGET_EXHAUSTED) from None
+            raise
 
     async def _invoke_once[T: BaseModel](
         self,
@@ -123,12 +130,14 @@ class StructuredOutputGenerator:
         budget.check()
         response: StructuredResponse[T]
         try:
-            async with asyncio.timeout(budget.request_timeout):
-                response = await self.structured_model.invoke(current, schema)
+            response = await self.technical_execution.run(
+                partial(self.structured_model.invoke, current, schema),
+                timeout=budget.request_timeout,
+            )
         except TimeoutError:
             raise StructuredGenerationFailure(StructuredErrorCode.TIMEOUT, retryable=True) from None
         budget.check()
-        return validate_response(response, schema, validator)
+        return validate_value(self.response_decoder.decode(response, schema), validator)
 
     async def can_retry(
         self, budget: ExecutionBudget, messages: list[StructuredMessage], error: BaseException
@@ -137,12 +146,7 @@ class StructuredOutputGenerator:
         if not isinstance(error, StructuredGenerationFailure) or not error.retryable:
             return False
         correctable: bool = error.reason in _CORRECTABLE
-        remaining: int = (
-            budget.correction_retries - budget.corrections
-            if correctable
-            else budget.network_retries - budget.network_failures
-        )
-        if remaining <= 0:
+        if self.remaining_retries(budget, error) <= 0:
             return False
         if budget.requests >= budget.max_total_requests:
             raise StructuredGenerationFailure(StructuredErrorCode.BUDGET_EXHAUSTED) from None
@@ -156,3 +160,11 @@ class StructuredOutputGenerator:
             budget.network_failures += 1
         await budget.observe()
         return True
+
+    @staticmethod
+    def remaining_retries(budget: ExecutionBudget, error: StructuredGenerationFailure) -> int:
+        return (
+            budget.correction_retries - budget.corrections
+            if error.reason in _CORRECTABLE
+            else budget.network_retries - budget.network_failures
+        )

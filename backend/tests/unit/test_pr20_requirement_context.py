@@ -30,6 +30,9 @@ from solution_architect_ai.domain.documents import (
 )
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 
 
 class RequirementPayload(BaseModel):
@@ -74,6 +77,9 @@ async def test_adapter_receives_unambiguous_wording_for_same_fragment(reverse: b
         adapter,
         GenerationPolicy(1, 10, 0, 1, 0, 12000),
         LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     await ClarificationAgent(generator).clarify(context, ExecutionBudget(1, monotonic() + 10, 5))
     payload: Payload = Payload.model_validate_json(adapter.requests[0].messages[-1].content)

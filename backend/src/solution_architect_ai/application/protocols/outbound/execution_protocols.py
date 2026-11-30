@@ -20,7 +20,7 @@ class TechnicalExecution(Protocol):
         operation: Callable[[], Awaitable[T]],
         *,
         deadline: float | None = None,
-        timeout: float | None = None,
+        timeout: float | None = None,  # noqa: ASYNC109 - this port implements timeouts.
         cancellation: CancellationSignal | None = None,
     ) -> T: ...
 

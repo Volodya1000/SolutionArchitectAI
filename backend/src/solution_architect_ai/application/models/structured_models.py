@@ -3,7 +3,6 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from time import monotonic
-from typing import Protocol
 
 from pydantic import BaseModel
 
@@ -86,9 +85,3 @@ class ExecutionBudget:
     async def observe(self) -> None:
         if self.on_usage is not None:
             await self.on_usage(BudgetUsage(self.requests, self.network_failures, self.corrections))
-
-
-class StructuredModel(Protocol):
-    async def invoke[T: BaseModel](
-        self, request: StructuredRequest, schema: type[T]
-    ) -> StructuredResponse[T]: ...

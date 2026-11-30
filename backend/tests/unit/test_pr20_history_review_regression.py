@@ -54,6 +54,9 @@ from solution_architect_ai.application.validation.clarification_review_validatio
 from solution_architect_ai.application.workflows.clarification_review import ClarificationReview
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.retry import TenacityRetryExecutor
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 SAVED_ANSWER: Final[str] = "При отказе отклонить запрос."
@@ -150,7 +153,12 @@ async def test_saved_answer_on_another_history_page_removes_false_blocker() -> N
     )
     model: PagedHistoryModel = PagedHistoryModel()
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
-        model, GenerationPolicy(1, 60, 0, 100, 0, 1000), LangChainTokenCounter(2, chat_prompt=False)
+        model,
+        GenerationPolicy(1, 60, 0, 100, 0, 1000),
+        LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(generator)
