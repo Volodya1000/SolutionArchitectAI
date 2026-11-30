@@ -70,16 +70,3 @@ class TaskService:
                 command, scope, base_main_sha=base_main_sha
             )
             return intent.binding
-
-    async def project_scope(self, project_id: UUID) -> ProjectScope:
-        store: TaskStore
-        async with self.store_context.open() as store:
-            scope: ProjectScope = await store.resolve_project(project_id, self.workspace_id)
-        if not self.actor.can_write:
-            raise PermissionDenied("architecture_write_denied")
-        return scope
-
-    async def find_creation(self, command: CreateTask, scope: ProjectScope) -> TaskBinding | None:
-        store: TaskStore
-        async with self.store_context.open() as store:
-            return await store.find_creation(command, scope)

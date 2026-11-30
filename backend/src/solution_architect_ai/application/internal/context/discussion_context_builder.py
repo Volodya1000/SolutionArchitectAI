@@ -2,6 +2,10 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure, Missing
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
+from solution_architect_ai.application.internal.context.discussion_binding import (
+    get_discussion_binding,
+    get_discussion_clarifications,
+)
 from solution_architect_ai.application.internal.context.discussion_model_input import (
     DiscussionInputBuilder,
 )
@@ -62,7 +66,9 @@ class DiscussionContextBuilder:
         return DiscussionInputBuilder(context).prepare()
 
     async def messages(self, chat_id: UUID) -> list[MessageView]:
-        binding: DiscussionBinding | None = await self.discussion_service.get_binding(chat_id)
+        binding: DiscussionBinding | None = await get_discussion_binding(
+            self.discussion_service.discussion_store_context, chat_id
+        )
         if binding is None:
             return []
         sources: list[SourceRef]
@@ -72,8 +78,8 @@ class DiscussionContextBuilder:
         except (DocumentFailure, Missing, ValueError) as error:
             raise GenerationFailure(RunErrorCode.DISCUSSION_SOURCE_UNAVAILABLE) from error
         try:
-            state: ClarificationView | None = await self.discussion_service.clarification_scope(
-                binding
+            state: ClarificationView | None = await get_discussion_clarifications(
+                self.discussion_service.clarification_service, binding
             )
         except Missing as error:
             raise GenerationFailure(RunErrorCode.DISCUSSION_SUBJECT_UNAVAILABLE) from error

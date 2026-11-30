@@ -14,6 +14,9 @@ from solution_architect_ai.application.internal.architecture.publication_candida
 from solution_architect_ai.application.internal.architecture.publication_identity import (
     request_digest,
 )
+from solution_architect_ai.application.internal.architecture.publication_lookup import (
+    lookup_publication,
+)
 from solution_architect_ai.application.internal.architecture.publication_mapping import (
     operation_view,
     replay_result,
@@ -136,7 +139,9 @@ class ArchitecturePublicationService:
             digest: str = request_digest(
                 self.actor, self.binding, CommandKind.CREATE_TASK_BRANCH, command.model_dump_json()
             )
-            operation: ArchitectureOperation | None = await self.lookup(operation_id, digest)
+            operation: ArchitectureOperation | None = await lookup_publication(
+                self.context, self.scope.workspace_id, operation_id, digest
+            )
             if operation is None:
                 base: str = await self.repository.read_head(self.scope, "refs/heads/main")
                 store: ArchitectureStore
@@ -218,8 +223,8 @@ class ArchitecturePublicationService:
             digest: str = request_digest(
                 self.actor, self.binding, CommandKind.PUBLISH_DRAFT, command.model_dump_json()
             )
-            operation: ArchitectureOperation | None = await self.lookup(
-                command.operation_id, digest
+            operation: ArchitectureOperation | None = await lookup_publication(
+                self.context, self.scope.workspace_id, command.operation_id, digest
             )
             if operation is None:
                 operation = await self._prepare(command, digest)
@@ -232,19 +237,6 @@ class ArchitecturePublicationService:
                 )
             await self.events.reached("before_http_response", command.operation_id)
             return result
-
-    async def lookup(self, operation_id: UUID, digest: str) -> ArchitectureOperation | None:
-        store: ArchitectureStore
-        async with self.context.open() as store:
-            await store.publication.lock_task(self.scope.workspace_id)
-            operation: ArchitectureOperation | None = await store.publication.find_operation(
-                self.scope.workspace_id, operation_id
-            )
-            if operation is not None and operation.intent.request_digest != digest:
-                raise ArchitectureFailure(
-                    "operation_payload_conflict", "Operation payload, scope or actor changed"
-                )
-            return operation
 
     async def _prepare(self, command: PublishDraft, digest: str) -> ArchitectureOperation:
         observed: str = await self.repository.read_head(self.scope, self.binding.branch_ref or "")

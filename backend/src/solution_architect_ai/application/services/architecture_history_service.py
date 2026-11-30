@@ -3,6 +3,9 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
+from solution_architect_ai.application.internal.architecture.revision_access import (
+    read_authorized_revision,
+)
 from solution_architect_ai.application.internal.architecture.source_pin_service import (
     SourcePinService,
 )
@@ -67,13 +70,6 @@ class ArchitectureHistoryService:
             observed = await self.repository.read_head(self.scope, status.binding.branch_ref)
         return replace(status, observed_head=observed)
 
-    async def authorized_revision(self, sha: str) -> Revision:
-        store: ArchitectureStore
-        async with self.context.open() as store:
-            if not await store.publication.revision_accessible(self.binding, sha):
-                raise Missing("architecture_revision")
-        return await self.repository.read_revision(self.scope, sha)
-
     def _envelope(self, revision: Revision) -> GitRevisionEnvelope:
         return GitRevisionEnvelope(
             task_id=self.binding.task_id,
@@ -83,7 +79,9 @@ class ArchitectureHistoryService:
         )
 
     async def read_revision(self, sha: str) -> RevisionView:
-        revision: Revision = await self.authorized_revision(sha)
+        revision: Revision = await read_authorized_revision(
+            self.context, self.binding, self.repository, self.scope, sha
+        )
         return RevisionView(
             revision=self._envelope(revision),
             parent_shas=revision.parent_shas,
@@ -92,12 +90,18 @@ class ArchitectureHistoryService:
         )
 
     async def diff(self, from_sha: str, to_sha: str) -> ModelDiff:
-        await self.authorized_revision(from_sha)
-        await self.authorized_revision(to_sha)
+        await read_authorized_revision(
+            self.context, self.binding, self.repository, self.scope, from_sha
+        )
+        await read_authorized_revision(
+            self.context, self.binding, self.repository, self.scope, to_sha
+        )
         return await self.repository.diff(self.scope, from_sha, to_sha)
 
     async def artifact(self, sha: str, artifact: ArtifactKind) -> GitArtifactView:
-        revision: Revision = await self.authorized_revision(sha)
+        revision: Revision = await read_authorized_revision(
+            self.context, self.binding, self.repository, self.scope, sha
+        )
         return GitArtifactView(
             artifact=artifact, revision=self._envelope(revision), model=revision.model
         )
@@ -105,7 +109,9 @@ class ArchitectureHistoryService:
     async def revision_source(
         self, sha: str, source_id: UUID, part: SourcePart
     ) -> DocumentVersionView | StoredParse | SourceContent:
-        revision: Revision = await self.authorized_revision(sha)
+        revision: Revision = await read_authorized_revision(
+            self.context, self.binding, self.repository, self.scope, sha
+        )
         return await self._read_source(revision.model, source_id, part)
 
     async def draft_source(
