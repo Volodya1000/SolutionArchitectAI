@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from tools import quality
+from tools.quality_runtime import RuntimeEnvironment
 
 
 @pytest.fixture(name="commands")
@@ -70,9 +71,9 @@ def test_integration_keeps_runner_coverage_settings(
         observed.append(dict(env))
 
     @contextmanager
-    def runtime(_root: Path, *, integration_only: bool) -> Iterator[quality.RuntimeEnvironment]:
+    def runtime(_root: Path, *, integration_only: bool) -> Iterator[RuntimeEnvironment]:
         assert integration_only
-        yield quality.RuntimeEnvironment(
+        yield RuntimeEnvironment(
             backend={"COVERAGE_FILE": "foreign.coverage", "QUALITY_COVERAGE": "0"}, browser={}
         )
 
