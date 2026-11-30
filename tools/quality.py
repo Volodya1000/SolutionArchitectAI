@@ -258,7 +258,13 @@ def migrate(env: dict[str, str]) -> None:
     run("migrate dedicated test database", arguments, env)
 
 
-def backend_integration(env: dict[str, str]) -> None:
+def backend_integration(env: dict[str, str], selection: Sequence[str] = ()) -> None:
+    if env.get("QUALITY_COVERAGE") == "1" and env.get("QUALITY_FULL") != "1":
+        run(
+            "discard previous standalone coverage",
+            python_tool("coverage", "erase", "--rcfile", CONFIG),
+            env,
+        )
     runtime: RuntimeEnvironment
     with isolated_runtime(
         ROOT, integration_only=True, reuse=env.get("QUALITY_REUSE") == "1"
@@ -268,7 +274,7 @@ def backend_integration(env: dict[str, str]) -> None:
         backend_tests(
             backend,
             (
-                "backend/tests/integration",
+                *(selection or ("backend/tests/integration",)),
                 *(f"--ignore={path}" for path in FAST_ADAPTER_TESTS),
             ),
             append=True,
@@ -389,12 +395,52 @@ MODES: Final[dict[str, Callable[[dict[str, str]], None]]] = {
 }
 
 
+def integration_selection(arguments: Sequence[str]) -> list[str]:
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(
+        description="Select integration files/node IDs, optionally filtered with pytest -k/-m."
+    )
+    parser.add_argument("tests", nargs="*")
+    parser.add_argument("-k")
+    parser.add_argument("-m")
+    args: argparse.Namespace = parser.parse_args(arguments)
+    tests: list[str] = args.tests
+    boundary: Path = ROOT / "backend/tests/integration"
+    for test in tests:
+        path: Path = (ROOT / test.split("::", 1)[0]).resolve()
+        if not path.is_relative_to(boundary):
+            parser.error("select tests within backend/tests/integration")
+    selection: list[str] = list(tests or ("backend/tests/integration",))
+    if args.k:
+        selection.extend(["-k", args.k])
+    if args.m:
+        selection.extend(["-m", args.m])
+    return selection
+
+
+def selected_command(parser: argparse.ArgumentParser) -> tuple[argparse.Namespace, list[str]]:
+    arguments: list[str] = sys.argv[1:]
+    separator: int = arguments.index("--") if "--" in arguments else len(arguments)
+    args: argparse.Namespace = parser.parse_args(arguments[:separator])
+    selection: list[str] = []
+    if separator < len(arguments):
+        if args.mode != "backend-integration":
+            parser.error("test selection requires backend-integration")
+        selection = integration_selection(arguments[separator + 1 :])
+    return args, selection
+
+
 def main() -> None:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=MODES)
-    parser.add_argument("--coverage", action="store_true", help="collect full-suite CI coverage")
     parser.add_argument(
-        "--reuse", action="store_true", help="retain worktree-owned integration containers"
+        "--coverage",
+        action="store_true",
+        help="collect fresh coverage (full combines unit/integration)",
+    )
+    parser.add_argument(
+        "--reuse",
+        action="store_true",
+        help="retain worktree-owned integration containers",
     )
     parser.add_argument(
         "--workers",
@@ -402,7 +448,9 @@ def main() -> None:
         choices=(0, 2, 4),
         help="integration workers (default 2; 0 is sequential)",
     )
-    args: argparse.Namespace = parser.parse_args()
+    args: argparse.Namespace
+    selection: list[str]
+    args, selection = selected_command(parser)
     mode: str = args.mode
     env: dict[str, str] = clean_environment()
     if args.reuse and mode != "backend-integration":
@@ -416,7 +464,10 @@ def main() -> None:
     if args.coverage:
         env["QUALITY_COVERAGE"] = "1"
     try:
-        MODES[mode](env)
+        if selection:
+            backend_integration(env, selection)
+        else:
+            MODES[mode](env)
     except subprocess.CalledProcessError as error:
         raise SystemExit(error.returncode) from None
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:

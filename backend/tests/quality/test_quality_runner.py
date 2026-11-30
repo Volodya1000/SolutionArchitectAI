@@ -1,3 +1,4 @@
+import sys
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
@@ -84,6 +85,80 @@ def test_integration_keeps_runner_coverage_settings(
     monkeypatch.setattr(quality, "isolated_runtime", runtime)
     expected: str = str(tmp_path / "backend.coverage")
     quality.backend_integration({"COVERAGE_FILE": expected, "QUALITY_COVERAGE": "1"})
-    assert len(observed) == 2
+    assert len(observed) == 3
     assert all(env["COVERAGE_FILE"] == expected for env in observed)
     assert all(env["QUALITY_COVERAGE"] == "1" for env in observed)
+
+
+@pytest.fixture(name="integration_runtime")
+def integration_runtime_fixture(monkeypatch: pytest.MonkeyPatch) -> None:
+    @contextmanager
+    def runtime(
+        _root: Path, *, integration_only: bool, reuse: bool
+    ) -> Iterator[RuntimeEnvironment]:
+        assert integration_only
+        assert reuse
+        yield RuntimeEnvironment(backend={}, browser={})
+
+    monkeypatch.setattr(quality, "isolated_runtime", runtime)
+
+
+@pytest.mark.usefixtures("integration_runtime")
+@pytest.mark.parametrize(
+    "selection",
+    [
+        ["backend/tests/integration/test_architecture_scope.py"],
+        [
+            "backend/tests/integration/test_architecture_scope.py::test_two_tasks_same_workspace_have_independent_drafts_and_no_actor_leak"
+        ],
+        [
+            "backend/tests/integration/test_architecture_scope.py",
+            "backend/tests/integration/test_chat.py",
+        ],
+        ["-k", "architecture and not recovery"],
+    ],
+)
+def test_cli_selects_only_requested_integration_tests(
+    commands: list[list[str]], monkeypatch: pytest.MonkeyPatch, selection: list[str]
+) -> None:
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["quality", "backend-integration", "--reuse", "--workers", "0", "--", *selection],
+    )
+    quality.main()
+    assert len(commands) == 2
+    pytest_command: list[str] = commands[-1]
+    assert all(argument in pytest_command for argument in selection)
+    assert ("backend/tests/integration" in pytest_command) == (selection[0] == "-k")
+    assert "--disable-socket" in pytest_command
+    assert "--allow-hosts=127.0.0.1,localhost" in pytest_command
+    assert "--cov" not in pytest_command
+    assert "-n" not in pytest_command
+
+
+@pytest.mark.parametrize(
+    "selection", [["backend/tests/unit"], ["--allow-hosts=example.com"], ["-c", "other.toml"]]
+)
+def test_invalid_selection_fails_before_starting_infrastructure(
+    monkeypatch: pytest.MonkeyPatch, selection: list[str], commands: list[list[str]]
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["quality", "backend-integration", "--", *selection])
+    with pytest.raises(SystemExit) as error:
+        quality.main()
+    assert error.value.code == 2
+    assert not commands
+
+
+@pytest.mark.usefixtures("integration_runtime")
+@pytest.mark.parametrize("full", [False, True])
+def test_integration_erases_old_coverage_only_for_standalone_runs(
+    commands: list[list[str]], full: bool
+) -> None:
+    quality.backend_integration(
+        {"QUALITY_REUSE": "1", "QUALITY_COVERAGE": "1", "QUALITY_FULL": "1" if full else "0"}
+    )
+    erase: list[str] = [quality.PYTHON, "-m", "coverage", "erase", "--rcfile", quality.CONFIG]
+    assert (erase in commands) is not full
+    assert "--append" in commands[-2]
+    assert "--cov-append" in commands[-1]

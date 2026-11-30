@@ -28,6 +28,9 @@
 
 ### Developer experience
 
+- Select integration files, pytest node IDs or groups in the isolated reusable runtime.
+  Start standalone integration coverage fresh; combine with unit coverage only in full.
+
 - Remove mandatory commit/push hooks and their dependency; provide conservative
   worktree-aware migration preserving foreign hooks and legacy backups.
 - Split voluntary quality commands by component and test level. Targeted tests

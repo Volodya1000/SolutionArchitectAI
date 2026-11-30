@@ -114,22 +114,63 @@ pnpm --dir frontend exec vitest run src/features/chat/chat.test.tsx
 Для применения добавьте `--apply`. Команда учитывает общую Git-директорию worktrees,
 удаляет только неизменённые проектные hooks и восстанавливает `.legacy` backup.
 Пользовательский `core.hooksPath` требует ручного просмотра и не изменяется.
-Подробнее — [quality-and-testing](docs/technical/quality-and-testing.md#локальные-проверки-и-ci).
-
-Backend integration-тесты требуют отдельную БД и fake endpoint:
+Миграция из любого доступного worktree проверяет общие hooks всех перечисленных
+Git worktrees. Для другого checkout выполните обе команды из его корня:
 
 ```powershell
-docker compose exec -T postgres createdb -U solution_architect solution_architect_test
-$env:SAA_MODE = 'test'
-$env:SAA_DATABASE__HOST = '127.0.0.1'
-$env:SAA_DATABASE__PORT = '5433'
-$env:SAA_DATABASE__DATABASE = 'solution_architect_test'
-$env:SAA_LLM__BASE_URL = 'http://127.0.0.1:8001/v1'
-uv run --project backend python -m solution_architect_ai.di.migrate
-uv run --project backend pytest backend/tests --disable-socket --allow-hosts=127.0.0.1,localhost --allow-unix-socket
+uv run --locked --project backend python -m tools.remove_legacy_hooks
+uv run --locked --project backend python -m tools.remove_legacy_hooks --apply
 ```
 
-`createdb` нужен только при первом создании тестовой БД. Playwright: `$env:PLAYWRIGHT_CHANNEL='chrome'; pnpm.cmd --dir frontend test:e2e` при работающем Compose с fake-профилем. При изменении опубликованных портов задайте `SAA_APP_URL` для Playwright и соответствующие `SAA_DATABASE__PORT` / `SAA_LLM__BASE_URL` для backend-тестов. `uv run --locked --project backend python -m tools.runtime_smoke` создаёт собственный временный fake-стенд, перезапускает в нём backend/PostgreSQL и проверяет отказ БД. Рабочий Compose-проект этот smoke не использует.
+В GitHub Settings → Branches / Rulesets для защищённой целевой ветки включите
+Require status checks to pass before merging и выберите `verify` workflow
+`Application quality` (GitHub Actions). Примените правило к `main` и другим веткам,
+в которые разрешён merge цепочки PR. Успешный job сам по себе не включает защиту;
+если API отвечает Forbidden, настройку проверяет владелец репозитория вручную.
+Подробнее — [quality-and-testing](docs/technical/quality-and-testing.md#локальные-проверки-и-ci).
+
+Адресные integration-тесты запускайте через выделенный runtime: он поднимает только
+PostgreSQL и fake LLM на случайных loopback-портах, заново готовит тестовую БД и
+сохраняет запрет внешних сетевых запросов. Обычный рабочий Compose не используется.
+После `--` укажите один или несколько файлов/node ID; `-k` и `-m` выбирают группу.
+Другие pytest-параметры здесь не принимаются, чтобы сохранить настройки изоляции.
+Без выборки CI и локальная команда запускают весь integration suite.
+
+```sh
+uv run --locked --project backend python -m tools.quality backend-integration --reuse --workers 0 -- backend/tests/integration/test_architecture_scope.py
+uv run --locked --project backend python -m tools.quality backend-integration --reuse --workers 0 -- backend/tests/integration/test_architecture_scope.py::test_two_tasks_same_workspace_have_independent_drafts_and_no_actor_leak
+uv run --locked --project backend python -m tools.quality backend-integration --reuse -- backend/tests/integration/test_architecture_scope.py backend/tests/integration/test_architecture_requirement_identity.py
+uv run --locked --project backend python -m tools.quality backend-integration --reuse -- -k 'architecture and not recovery'
+```
+
+В Windows PowerShell используйте те же команды в одну строку или перенос с backtick:
+
+```powershell
+uv run --locked --project backend python -m tools.quality `
+  backend-integration --reuse --workers 0 -- `
+  backend/tests/integration/test_architecture_scope.py
+uv run --locked --project backend python -m tools.quality `
+  backend-integration --reuse --workers 0 -- `
+  'backend/tests/integration/test_architecture_scope.py::test_two_tasks_same_workspace_have_independent_drafts_and_no_actor_leak'
+uv run --locked --project backend python -m tools.quality `
+  backend-integration --reuse -- `
+  backend/tests/integration/test_architecture_scope.py `
+  backend/tests/integration/test_architecture_requirement_identity.py -k 'not recovery'
+uv run --locked --project backend python -m tools.quality integration-stop
+```
+
+Покрытие по умолчанию выключено. `backend-unit --coverage` и
+`backend-integration --coverage` каждый начинают самостоятельный свежий сбор в
+`.build/backend.coverage`: данные прежних запусков не объединяются. Адресный сбор
+отражает только выбранные сценарии. Команда `coverage` показывает последний сбор;
+только `full` намеренно объединяет unit/integration в одном запуске. В CI отдельные
+свежие артефакты объединяет `coverage-combine`; порог backend остаётся 90%.
+
+Playwright: `$env:PLAYWRIGHT_CHANNEL='chrome'; pnpm.cmd --dir frontend test:e2e`
+при работающем Compose с fake-профилем. При изменении опубликованных портов задайте
+`SAA_APP_URL`. `uv run --locked --project backend python -m tools.runtime_smoke`
+создаёт собственный временный fake-стенд, перезапускает backend/PostgreSQL и
+проверяет отказ БД. Рабочий Compose-проект этот smoke не использует.
 
 Обычный чат имеет неизменяемые терминальные статусы run, `incomplete` отдельно от статуса, UUID команды для идемпотентного запуска и монотонный sequence. SSE передаёт полные сохранённые снимки; reconnect не запускает LLM повторно. После прерывания процесса чат становится failed/incomplete и автоматически не повторяется. Извлечение требований возобновляется по PostgreSQL checkpoints с уже сохранёнными частями и общим бюджетом запросов; смена профиля модели или повреждение источника приводят к явному отказу. Закрытие вкладки не отменяет генерацию; кнопка остановки отправляет отдельную серверную команду. Backend подтверждает остановку локального потока, без гарантии прекращения вычислений внешнего сервера.
 
