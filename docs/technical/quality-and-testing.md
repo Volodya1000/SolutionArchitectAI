@@ -137,12 +137,12 @@ Collection до/после PR 27 на базе завершённого PR 26: 1
 | Основная категория Python | До | После |
 | --- | ---: | ---: |
 | Pure domain unit | 106 | 106 |
-| Application unit/component | 257 | 294 |
+| Application unit/component | 259 | 296 |
 | Adapter без внешних процессов | 201 | 201 |
-| PostgreSQL integration | 226 | 224 |
-| Git/FileStorage integration | 42 | 42 |
-| Cross-system recovery | 24 | 24 |
-| HTTP integration | 172 | 166 |
+| PostgreSQL integration | 222 | 220 |
+| Git/FileStorage integration | 40 | 40 |
+| Cross-system recovery | 22 | 22 |
+| HTTP integration | 178 | 172 |
 | Quality probes, отдельно от продуктовых категорий | 91 | 92 |
 
 Фактически PostgreSQL требовался 423 сценариям, теперь — 387: 17 сценариев получили

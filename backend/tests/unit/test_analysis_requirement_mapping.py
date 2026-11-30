@@ -1,5 +1,5 @@
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pytest
@@ -19,9 +19,9 @@ from solution_architect_ai.application.models.extraction_models import (
     StoredModelProfile,
 )
 from solution_architect_ai.application.services.analysis_mapping import (
-    prefer_source_annotation,
     requirement_input,
     snapshot_model,
+    source_catalogue,
 )
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -100,6 +100,32 @@ def selection_fixture() -> AnalysisSnapshotInput:
     return AnalysisSnapshotInput(extraction, clarification, (pin,), "c" * 64)
 
 
+def selected_requirements(
+    selection: AnalysisSnapshotInput, requirements: list[RequirementView], cycle: int
+) -> AnalysisSnapshotInput:
+    completion: CompletedCycle = CompletedCycle(
+        cycle=cycle,
+        completed_at=selection.extraction.created_at + timedelta(seconds=cycle),
+        decision_ids=[],
+        requirements=requirements,
+    )
+    clarification: ClarificationView = selection.clarification.model_copy(
+        update={
+            "cycle": cycle,
+            "requirements": requirements,
+            "completed_cycles": [
+                item for item in selection.clarification.completed_cycles if item.cycle != cycle
+            ]
+            + [completion],
+        }
+    )
+    return replace(
+        selection,
+        extraction=selection.extraction.model_copy(update={"requirements": requirements}),
+        clarification=clarification,
+    )
+
+
 @pytest.mark.parametrize(
     ("category", "new_category"),
     [
@@ -119,10 +145,12 @@ def test_category_changes_preserve_requirement_identity_evidence_and_model_role(
     original: RequirementView = selection.clarification.requirements[0].model_copy(
         update={"category": category}, deep=True
     )
+    selection = selected_requirements(selection, [original], 0)
     first: Requirement = requirement_input(original, selection).at_revision(1)
     base: ArchitectureModel = ArchitectureModel(UUID(int=10), "Accepted analysis")
     initial: ArchitectureModel = snapshot_model(base, selection, (first,), ())
     changed: RequirementView = original.model_copy(update={"category": new_category})
+    selection = selected_requirements(selection, [changed], 1)
     second: Requirement = requirement_input(changed, selection).at_revision(2)
     current: ArchitectureModel = snapshot_model(initial, selection, (second,), ())
     assert first == replace(second, revision=1, category=category)
@@ -155,21 +183,19 @@ def test_shared_pin_keeps_each_requirements_own_verification_annotation(
         update={"id": UUID(int=7)}, deep=True
     )
     inputs: list[RequirementView] = [verified, unverified] if reverse else [unverified, verified]
-    catalogue: SourcePin | None = None
-    item: RequirementView
-    for item in inputs:
-        catalogue = prefer_source_annotation(
-            catalogue,
-            replace(
-                selection.sources[0],
-                evidence_status=item.sources[0].status,
-                evidence_reason=item.sources[0].reason,
-            ),
+    pins: tuple[SourcePin, ...] = tuple(
+        replace(
+            selection.sources[0],
+            evidence_status=item.sources[0].status,
+            evidence_reason=item.sources[0].reason,
         )
-    assert catalogue is not None
-    assert catalogue.evidence_status == EvidenceStatus.UNVERIFIED
-    assert catalogue.evidence_reason == "Review pending"
-    selection = replace(selection, sources=(catalogue,))
+        for item in inputs
+    )
+    catalogue: tuple[SourcePin, ...] = source_catalogue(pins)
+    assert len(catalogue) == 1
+    assert catalogue[0].evidence_status == EvidenceStatus.UNVERIFIED
+    assert catalogue[0].evidence_reason == "Review pending"
+    selection = selected_requirements(replace(selection, sources=catalogue), inputs, 0)
     requirements: tuple[Requirement, ...] = tuple(
         requirement_input(item, selection).at_revision(1) for item in inputs
     )

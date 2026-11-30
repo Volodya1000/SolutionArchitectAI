@@ -86,6 +86,14 @@ def prefer_source_annotation(previous: SourcePin | None, incoming: SourcePin) ->
     )
 
 
+def source_catalogue(pins: tuple[SourcePin, ...]) -> tuple[SourcePin, ...]:
+    catalogue: dict[UUID, SourcePin] = {}
+    pin: SourcePin
+    for pin in pins:
+        catalogue[pin.id] = prefer_source_annotation(catalogue.get(pin.id), pin)
+    return tuple(sorted(catalogue.values(), key=lambda pin: str(pin.id)))
+
+
 def requirement_input(
     requirement: RequirementView, selected: AnalysisSnapshotInput
 ) -> RequirementInput:

@@ -169,6 +169,16 @@ async def test_repeated_publication_check_rejects_even_valid_quote_substitution_
     assert first.verified
     assert (first.source_id, first.version_id) == (pin.id, pin.version_id)
     assert await verifier.verify_source_pin(scope, pin) == first
+    metadata_rejection: SourceVerification = await verifier.verify_source_pin(
+        scope, replace(pin, size_bytes=999)
+    )
+    assert not metadata_rejection.verified
+    assert metadata_rejection.reason == "source_metadata_mismatch"
+    evidence_rejection: SourceVerification = await verifier.verify_source_pin(
+        scope, replace(pin, parse_digest="f" * 64)
+    )
+    assert not evidence_rejection.verified
+    assert evidence_rejection.reason == "source_evidence_mismatch"
     replaced: SourceVerification = await verifier.verify_source_pin(
         scope, replace(pin, quote="Original")
     )
