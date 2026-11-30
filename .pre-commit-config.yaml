@@ -1,0 +1,10 @@
+repos:
+  - repo: local
+    hooks:
+      - id: backend-architecture
+        name: Backend architecture import contracts
+        entry: uv run --locked --project backend lint-imports backend/.importlinter
+        language: system
+        pass_filenames: false
+        always_run: true
+        require_serial: true
