@@ -71,3 +71,8 @@
 - Initial checkout was clean on unrelated `work`; fetched PR head and created requested local branch at reviewed SHA.
 - User explicitly requested autonomous execution; intermediate design/plan approvals are omitted as instructed.
 - Public API and checkpoint tasks run in separate sibling worktrees; root owns import contract and final integration.
+
+- Task 1 complete: `1f34015`; original 12 and generic 16 CLI cases pass; strict Mypy/Ruff pass. Pylint field inference subsequently fixed by typed tuple normalization (no suppression).
+- Task 2 complete: 59 real CLI cases pass, 15/15 negative origin cases killed by disabling origin analysis; source restored and passing. Pylint 10/10, Mypy strict and WPS231 pass. External squashed Grimp nodes remain opaque rather than parsing third-party packages as local export trees.
+- Fixture correction: existing positive transitive-dependency setup previously overwrote the injected service import; setup now preserves it.
+- Environment finding: default sandbox cannot wake/close asyncio.to_thread loops reliably; the minimal unchanged Python reproducer succeeds under escalation. Integration and async suites use escalation, with no product workaround.

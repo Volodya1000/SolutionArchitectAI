@@ -42,7 +42,10 @@ def check_contract(root: Path, source: str, *, importer: str = "presentation.nes
         "new_private",
         "protocols.outbound",
     ):
-        write_package(root, f"{package}.application.{target}", "VALUE: int = 1\n")
+        if not root.joinpath(
+            *package.split("."), "application", *target.split("."), "probe.py"
+        ).exists():
+            write_package(root, f"{package}.application.{target}", "VALUE: int = 1\n")
     write_package(root, "backend.tests")
     write_package(root, "backend.test_helpers")
     write_package(root, f"{package}.{importer}", source)
@@ -125,24 +128,32 @@ def configured_contract(
 source_modules =
     example.web
     example.cli
- target_modules =
+target_modules =
     example.core
     example.catalog
 allowed_modules =
     example.core.api
     example.catalog.dto
-""".replace("\n target_modules", "\ntarget_modules")
+"""
     )
     config: Path = root / "contract.ini"
     config.write_text(
-        "[importlinter]\nroot_package = example\nexclude_type_checking_imports = False\n"
+        "[importlinter]\nroot_package = example\ninclude_external_packages = True\nexclude_type_checking_imports = False\n"
         "contract_types =\n    allowed_imports: tools.allowed_imports_contract.AllowedImportsContract\n"
         "[importlinter:contract:first]\nname = Configurable boundary\ntype = allowed_imports\n"
         + contract,
         encoding="utf-8",
     )
     module: str
-    for module in ("web", "cli", "core.api", "core.private", "core.api_extra", "catalog.dto"):
+    for module in (
+        "web",
+        "cli",
+        "core.api",
+        "core.private",
+        "core.api_extra",
+        "catalog.dto",
+        "catalog.private",
+    ):
         write_package(root, "example." + module)
     return subprocess.run(  # nosec B603
         [
@@ -177,7 +188,7 @@ def test_generic_contract_accepts_multiple_sources_targets_and_allowances(
 
 
 @pytest.mark.parametrize("source", ["web", "cli"])
-@pytest.mark.parametrize("target", ["core.private", "core.api_extra"])
+@pytest.mark.parametrize("target", ["core.private", "core.api_extra", "catalog.private"])
 def test_generic_contract_denies_new_private_packages_and_name_prefixes(
     tmp_path: Path, source: str, target: str
 ) -> None:
@@ -267,3 +278,107 @@ def test_second_independent_configuration_needs_no_python_changes(tmp_path: Path
     assert result.returncode == 1, result.stdout + result.stderr
     assert "Configurable boundary KEPT" in result.stdout
     assert "Independent catalog boundary BROKEN" in result.stdout
+
+
+def write_module(root: Path, module: str, source: str) -> None:
+    path: Path = root.joinpath(*module.split(".")).with_suffix(".py")
+    write_package(root, module.rsplit(".", 1)[0])
+    path.write_text(source, encoding="utf-8")
+
+
+def reexport_fixture(root: Path, source: str) -> None:
+    modules: dict[str, str] = {
+        "core.private.port": "class Port: pass\n",
+        "core.api.service": (
+            "from ..private.port import Port, Port as Store\n"
+            "from ..private import port as internal_module\n"
+            "class Service:\n    def __init__(self, store: Port): self.store = store\n"
+        ),
+        "core.api.facade": (
+            "from .service import Store as Hidden, Service\nfrom . import service as module\n"
+        ),
+        "core.api.__init__": (
+            "from ..private.port import Port as Hidden\n"
+            "from ...catalog.dto.probe import Value as PublicValue\n"
+        ),
+        "catalog.dto.probe": "class Value: pass\n",
+        "core.api.errors": "class PublicError(Exception): pass\n",
+        "web.probe": source,
+    }
+    module: str
+    body: str
+    for module, body in modules.items():
+        write_module(root, "example." + module, body)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from example.core.api.service import Port\n",
+        "from example.core.api.service import Store as Renamed\n",
+        "from example.core.api import Hidden\n",
+        "from example.core.api.facade import Hidden\n",
+        "from example.core.api import service\nstore_type = service.Port\n",
+        "from example.core.api import service as chat\nstore_type = chat.Store\n",
+        "import example.core.api.service as chat\nstore_type = chat.Port\n",
+        "import example.core.api.service\nstore_type = example.core.api.service.Port\n",
+        "from example.core.api.facade import module as chat\nstore_type = chat.Port\n",
+        "from example.core.api.service import internal_module as ports\nstore_type = ports.Port\n",
+        "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from example.core.api.service import Port\n",
+        "from ..core.api.service import Store as Context\n",
+        "from ..core.api import service as chat\nstore_type = chat.Store\n",
+        "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from example.core.api import service as chat\n    store_type = chat.Port\n",
+        "from example.core.api import *\n",
+        "def use():\n    from example.core.api.service import Port\n    return Port\n",
+    ],
+)
+def test_static_reexports_cannot_expose_private_origins(tmp_path: Path, source: str) -> None:
+    reexport_fixture(tmp_path, source)
+    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "Configurable boundary BROKEN" in result.stdout
+    assert "origin" in result.stdout or "wildcard" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from example.core.api.service import Service\n",
+        "from pydantic import BaseModel\nfrom example.core.api.service import Service\n",
+        "from example.core.api.facade import Service\n",
+        "from example.core.api import PublicValue\n",
+        "from example.core.api.errors import PublicError\n",
+        "from example.core.api import service as chat\nservice_type = chat.Service\n",
+        "import example.core.api.service as chat\nservice = chat.Service(None)\nstore = service.store\n",
+        "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from example.core.api.service import Service\n",
+        "from ..core.api.service import Service as ApplicationService\n",
+        "def use():\n    import example.core.api.service as chat\n    return chat.Service\n",
+        "import example.core.api.service as chat\ndef use(chat):\n    return chat.Port\n",
+    ],
+)
+def test_public_definitions_and_service_dependencies_remain_allowed(
+    tmp_path: Path, source: str
+) -> None:
+    reexport_fixture(tmp_path, source)
+    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Configurable boundary KEPT" in result.stdout
+
+
+def test_wildcard_reexport_cannot_hide_a_private_symbol(tmp_path: Path) -> None:
+    reexport_fixture(tmp_path, "from example.core.api.facade import Port\n")
+    write_module(tmp_path, "example.core.api.facade", "from ..private.port import *\n")
+    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "Configurable boundary BROKEN" in result.stdout
+
+
+def test_application_modules_are_never_imported_for_origin_analysis(tmp_path: Path) -> None:
+    reexport_fixture(tmp_path, "from example.core.api.service import Service\n")
+    module: Path = tmp_path / "example/core/api/service.py"
+    module.write_text(
+        "raise RuntimeError('static analysis executed product code')\n" + module.read_text(),
+        encoding="utf-8",
+    )
+    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
