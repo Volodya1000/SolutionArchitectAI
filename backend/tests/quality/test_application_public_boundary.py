@@ -229,8 +229,8 @@ def test_generic_contract_denies_new_private_packages_and_name_prefixes(
         ),
         (
             "source_modules = example.web\ntarget_modules = example.core\n"
-            "allowed_modules = example.core.api\nallowed_moduls = example.core.private\n",
-            "allowed_moduls",
+            "allowed_modules = example.core.api\nallowed_module = example.core.private\n",
+            "allowed_module",
         ),
     ],
 )

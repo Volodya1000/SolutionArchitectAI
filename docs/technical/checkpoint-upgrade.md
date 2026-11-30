@@ -48,18 +48,18 @@ and new commits, operation IDs, thread/run IDs and counters are recorded in
 unchanged dependency lock: LangGraph 1.2.24, PostgreSQL saver 3.2.1, psycopg 3.3.9,
 SQLAlchemy 2.1.9. No paid model calls occurred.
 
-| Scenario | Historical state | New outcome | Requests old → new | New HTTP calls |
-| --- | --- | --- | --- | --- |
-| A | One of three extraction parts saved; next node `extract` | Completed all three | 1 → 4 | 2 extraction + 1 clarification |
-| B | `waiting_input`, genuine `wait_input` interrupt | User answer preserved; completed cycle 0 | 3 → 3 | 0 |
-| C | Confirmed unresolved mandatory conflict, interrupted | Answer retained, independently rejected; still `waiting_input` | 3 → 4 | 1 mandatory review |
-| D | Completed checkpoint | Completed without duplicate work | 2 → 2 | 0 |
-| E | Checkpoint cycle 0; rejected assumption opened durable cycle 1 | Clarification-only cycle 1 completed | 3 → 3 | 0 |
+| Scenario | Historical state                                               | New outcome                                                    | Requests old → new | New HTTP calls                 |
+| -------- | -------------------------------------------------------------- | -------------------------------------------------------------- | ------------------ | ------------------------------ |
+| A        | One of three extraction parts saved; next node `extract`       | Completed all three                                            | 1 → 4              | 2 extraction + 1 clarification |
+| B        | `waiting_input`, genuine `wait_input` interrupt                | User answer preserved; completed cycle 0                       | 3 → 3              | 0                              |
+| C        | Confirmed unresolved mandatory conflict, interrupted           | Answer retained, independently rejected; still `waiting_input` | 3 → 4              | 1 mandatory review             |
+| D        | Completed checkpoint                                           | Completed without duplicate work                               | 2 → 2              | 0                              |
+| E        | Checkpoint cycle 0; rejected assumption opened durable cycle 1 | Clarification-only cycle 1 completed                           | 3 → 3              | 0                              |
 
 Assertions cover original operation/thread identity, exact retained part payloads,
 requirement IDs and source evidence, question identity/revisions, human decisions,
 completed cycles, resume versions and acknowledgements, persisted request budget
-and released active-time accounting. Scenario A compares actual old/new extraction
+and released active-time accounting (monotonic and deadline-bounded; exact elapsed time is not proven). Scenario A compares actual old/new extraction
 request source texts and requires exactly the remaining two extraction calls.
 Scenario C requires the unresolved mandatory question to block completion even
 after a submitted answer. Scenario E retains the old decision and completed cycle.
@@ -75,3 +75,12 @@ specified baseline/refactor upgrade, not arbitrary dependency or schema upgrades
 No product compatibility shim or persistence migration was necessary: persisted
 stage names and primitive channel fields remained compatible across the moved
 state type and extracted workflow orchestration.
+
+Independent review strengthened the assertions: scenario A compares every saved
+historical requirement, ID and source evidence with the final merged result;
+scenario C requires exactly one actual `clarification_review` request and its
+persisted unresolved verdict, retained confirmed assessment and submitted answer.
+Exact old/new resume versions are B `0→1`, C `0→2`, E `2→3`, with the submitted
+resume intent retained and acknowledged. Twenty-one targeted mutations of recorded
+verifier inputs were rejected, including dropped results/evidence, skipped review,
+changed verdict/answer data, missing intent and arbitrary version inflation.

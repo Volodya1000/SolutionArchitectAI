@@ -5,6 +5,8 @@
 
 ## [Unreleased] — Не выпущено
 
+- Configurable import allowlists now check static symbol origins through public reexports; server/workflow helpers and HTTP-only models have explicit ownership. An opt-in PostgreSQL upgrade harness verifies real historical extraction/HITL checkpoints without adding a mandatory CI service.
+
 - Backend: явная публичная граница Application и allowlist import-linter; раздельные inbound/outbound контракты, прикладные workflows и инфраструктурные retry/workers с сохранением HTTP и checkpoint-контрактов.
 
 ### Архитектурные зависимости
