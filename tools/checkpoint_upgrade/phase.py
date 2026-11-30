@@ -33,7 +33,12 @@ from solution_architect_ai.application.models.inbound.document_dto import Docume
 from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
+    RequirementView,
 )
+from solution_architect_ai.application.models.outbound.clarification_step_models import (
+    SourceReviewWindowResult,
+)
+from solution_architect_ai.application.models.outbound.extraction_models import PartResult
 from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
     ExtractionGraph,
     ExtractionStore,
@@ -89,9 +94,16 @@ class Snapshot(BaseModel):
     clarification: ClarificationView
     checkpoint: Checkpoint
     parts: list[tuple[str, str]]
+    review_steps: list[tuple[str, str]]
     revisions: int
     active_seconds: float
     active_started: str
+
+
+class SubmittedAnswer(BaseModel):
+    command: AnswerClarification
+    decision: DecisionResult
+    clarification: ClarificationView
 
 
 class ResumeEvidence(BaseModel):
@@ -99,6 +111,7 @@ class ResumeEvidence(BaseModel):
     before: Snapshot
     after: Snapshot
     calls: list[ModelCall]
+    submitted_answer: SubmittedAnswer | None
 
 
 class CountingHandler(Handler):
@@ -191,6 +204,16 @@ async def snapshot(resource: ExtractionResources, run_id: UUID) -> dict[str, obj
                 {"run": run_id},
             )
         ).one()
+        reviews: list[Row[tuple[str, str]]] = list(
+            (
+                await session.execute(
+                    text(
+                        "SELECT step_key, result_json FROM clarification_review_steps WHERE run_id=:run ORDER BY step_key"
+                    ),
+                    {"run": run_id},
+                )
+            ).all()
+        )
         revisions: int = int(
             (
                 await session.execute(
@@ -211,6 +234,7 @@ async def snapshot(resource: ExtractionResources, run_id: UUID) -> dict[str, obj
             "interrupts": [item.value for task in state.tasks for item in task.interrupts],
         },
         "parts": [list(item) for item in parts],
+        "review_steps": [list(item) for item in reviews],
         "revisions": revisions,
         "active_seconds": timing.active_seconds,
         "active_started": str(timing.active_started),
@@ -271,14 +295,18 @@ async def seed(resource: ExtractionResources, scenario: str) -> dict[str, object
     return result
 
 
-def verify_upgrade(scenario: str, old: Snapshot, new: Snapshot) -> None:
+def verify_upgrade(
+    scenario: str, old: Snapshot, new: Snapshot, submitted: SubmittedAnswer | None
+) -> None:
     assert old.extraction.id == new.extraction.id
     assert str(new.extraction.id) == new.checkpoint.thread_id
     assert new.checkpoint.values.run_id == new.checkpoint.thread_id
     assert old.extraction.version_ids == new.extraction.version_ids
     assert set(old.parts) <= set(new.parts)
+    assert set(old.review_steps) <= set(new.review_steps)
     assert new.extraction.progress.completed_parts == new.extraction.progress.total_parts
     assert new.active_started == "None"
+    # Monotonic durable accounting and a deadline bound; exact elapsed time is not proven.
     assert old.active_seconds <= new.active_seconds < 120
     assert new.extraction.requests <= new.extraction.model_profile.retry.max_total_requests
     assert new.extraction.requests >= old.extraction.requests
@@ -299,18 +327,94 @@ def verify_upgrade(scenario: str, old: Snapshot, new: Snapshot) -> None:
             len([item for item in calls if item["kind"] == "extraction"])
             == new.extraction.progress.total_parts - 1
         )
+        verify_historical_requirements(old, new)
     elif scenario == "C":
-        assert new.clarification.questions[0].mandatory_conflict is not None
-        assert not new.clarification.questions[0].mandatory_conflict_resolved
-        assert new.clarification.questions[0].status == "open"
-        assert len(new.clarification.decisions) == 1
-        assert new.clarification.questions[0].blocks_completion
-        assert not new.clarification.completed_cycles
-        assert new.checkpoint.interrupts
+        verify_mandatory_review(old, new, calls)
     else:
         assert not calls
         assert old.extraction.requests == new.extraction.requests
     verify_human_state(scenario, old, new)
+    verify_submitted_answer(scenario, old, new, submitted)
+
+
+def verify_historical_requirements(old: Snapshot, new: Snapshot) -> None:
+    historical: list[RequirementView] = [
+        requirement
+        for _part_id, payload in old.parts
+        for requirement in PartResult.model_validate_json(payload).requirements
+    ]
+    assert historical
+    final: dict[UUID, RequirementView] = {item.id: item for item in new.extraction.requirements}
+    assert len(final) == len(new.extraction.requirements)
+    for requirement in historical:
+        assert final.get(requirement.id) == requirement
+
+
+def verify_mandatory_review(old: Snapshot, new: Snapshot, calls: list[ModelCall]) -> None:
+    assert [call["kind"] for call in calls] == ["clarification_review"]
+    assert all(
+        source.quote in calls[0]["source_text"] for source in old.clarification.questions[0].sources
+    )
+    assert len(old.clarification.conflict_assessments) == 1
+    assert old.clarification.conflict_assessments[0].status == "confirmed"
+    assert old.clarification.conflict_assessments[0].sources
+    assert new.clarification.conflict_assessments == old.clarification.conflict_assessments
+    added: set[tuple[str, str]] = set(new.review_steps) - set(old.review_steps)
+    assert len(added) == 1
+    review: SourceReviewWindowResult = SourceReviewWindowResult.model_validate_json(
+        next(iter(added))[1]
+    )
+    assert review.model_requests == 1
+    assert not review.verdict.resolved
+    assert review.verdict.evidence == []
+    assert review.verdict.answer_decision_ids == []
+    assert new.clarification.questions[0].id == old.clarification.questions[0].id
+    assert new.clarification.questions[0].sources == old.clarification.questions[0].sources
+    assert (
+        new.clarification.questions[0].mandatory_conflict
+        == old.clarification.questions[0].mandatory_conflict
+    )
+    assert (
+        new.clarification.questions[0].revision == old.clarification.questions[0].revision + 1 == 2
+    )
+    assert new.clarification.questions[0].basis == review.verdict.reason
+    assert new.clarification.questions[0].previous_basis == old.clarification.questions[0].basis
+    assert not new.clarification.questions[0].mandatory_conflict_resolved
+    assert new.clarification.questions[0].status == "open"
+    assert len(new.clarification.decisions) == 1
+    assert new.clarification.questions[0].blocks_completion
+    assert not new.clarification.completed_cycles
+    assert new.clarification.cycle == new.checkpoint.values.cycle == 1
+    assert new.checkpoint.interrupts
+
+
+def verify_submitted_answer(
+    scenario: str, old: Snapshot, new: Snapshot, submitted: SubmittedAnswer | None
+) -> None:
+    if scenario not in {"B", "C", "E"}:
+        assert submitted is None
+        return
+    assert submitted is not None
+    assert submitted.decision in new.clarification.decisions
+    assert submitted.decision.operation_id == submitted.command.operation_id
+    assert submitted.decision.question_id == old.clarification.questions[0].id
+    assert submitted.decision.question_revision == submitted.command.expected_question_revision
+    assert submitted.command.expected_question_revision == old.clarification.questions[0].revision
+    assert submitted.decision.kind == submitted.command.kind == "answer"
+    assert submitted.decision.text == submitted.command.text
+    assert submitted.decision.basis == submitted.command.basis
+    assert submitted.decision.source_versions == submitted.command.source_versions
+    assert submitted.clarification.questions[0].status == "answered"
+    assert submitted.clarification.resume_pending
+    assert submitted.clarification.cycle == old.clarification.cycle
+    assert old.clarification.resume_pending == (scenario == "E")
+    assert submitted.clarification.resume_version == old.clarification.resume_version + 1
+    assert not new.clarification.resume_pending
+    assert (old.clarification.resume_version, new.clarification.resume_version) == {
+        "B": (0, 1),
+        "C": (0, 2),
+        "E": (2, 3),
+    }[scenario]
 
 
 def verify_human_state(scenario: str, old: Snapshot, new: Snapshot) -> None:
@@ -323,7 +427,6 @@ def verify_human_state(scenario: str, old: Snapshot, new: Snapshot) -> None:
         assert new.clarification.questions[0].id == old.clarification.questions[0].id
         assert len(new.clarification.decisions) == (2 if scenario == "E" else 1)
         assert not new.clarification.resume_pending
-        assert new.clarification.resume_version > old.clarification.resume_version
         assert len(new.clarification.completed_cycles) == (2 if scenario == "E" else 1)
     if scenario == "E":
         assert old.clarification.cycle == 1
@@ -339,7 +442,7 @@ def verify_human_state(scenario: str, old: Snapshot, new: Snapshot) -> None:
 
 async def apply_answer(
     resource: ExtractionResources, scenario: str, run_id: UUID
-) -> tuple[AnswerClarification, DecisionResult] | None:
+) -> SubmittedAnswer | None:
     if scenario not in {"B", "C", "E"}:
         return None
     service: ClarificationService = await resource.container.get(ClarificationService)
@@ -354,7 +457,9 @@ async def apply_answer(
     decision: DecisionResult = await service.answer(run_id, view.questions[0].id, command)
     assert await service.answer(run_id, view.questions[0].id, command) == decision
     assert await service.operation(command.operation_id) == decision
-    return command, decision
+    return SubmittedAnswer(
+        command=command, decision=decision, clarification=await service.get(run_id)
+    )
 
 
 async def resume(
@@ -368,9 +473,7 @@ async def resume(
     assert before == {key: value for key, value in previous.items() if key != "start_command"}
     command: ExtractionStart = ExtractionStart.model_validate(previous["start_command"])
     assert (await resource.service.start(command)).id == run_id
-    answered: tuple[AnswerClarification, DecisionResult] | None = await apply_answer(
-        resource, scenario, run_id
-    )
+    answered: SubmittedAnswer | None = await apply_answer(resource, scenario, run_id)
     await worker.execute(run_id)
     first: dict[str, object] = await snapshot(resource, run_id)
     calls: int = len(CountingHandler.calls)
@@ -382,19 +485,26 @@ async def resume(
         exclude={"elapsed_seconds"}
     ) == ExtractionView.model_validate(second["extraction"]).model_dump(exclude={"elapsed_seconds"})
     assert first["parts"] == second["parts"]
+    assert first["review_steps"] == second["review_steps"]
     assert first["revisions"] == second["revisions"]
-    verify_upgrade(scenario, Snapshot.model_validate(previous), Snapshot.model_validate(second))
+    verify_upgrade(
+        scenario, Snapshot.model_validate(previous), Snapshot.model_validate(second), answered
+    )
     assert Snapshot.model_validate(second).extraction.status == (
         RunStatus.WAITING_INPUT if scenario == "C" else RunStatus.COMPLETED
     )
     if answered is not None:
-        assert await service.answer(run_id, answered[1].question_id, answered[0]) == answered[1]
-        assert answered[1] in (await service.get(run_id)).decisions
+        assert (
+            await service.answer(run_id, answered.decision.question_id, answered.command)
+            == answered.decision
+        )
+        assert answered.decision in (await service.get(run_id)).decisions
     return {
         "operation_id": str(command.operation_id),
         "before": before,
         "after": second,
         "calls": [item for item in CountingHandler.calls if item["scenario"] == scenario],
+        "submitted_answer": answered.model_dump(mode="json") if answered is not None else None,
     }
 
 
@@ -413,6 +523,8 @@ def summarize(results: dict[str, dict[str, object]]) -> dict[str, dict[str, obje
             "completed_parts": evidence.after.extraction.progress.completed_parts,
             "resume_version": evidence.after.clarification.resume_version,
             "cycle": evidence.after.clarification.cycle,
+            "old_active_seconds": evidence.before.active_seconds,
+            "new_active_seconds": evidence.after.active_seconds,
         }
     return summary
 
