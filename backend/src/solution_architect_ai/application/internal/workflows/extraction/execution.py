@@ -194,6 +194,12 @@ class ExtractionExecutionWorkflow:
         async with self.extraction_store_context.open() as store:
             return await store.pending()
 
+    async def recover_run(self, run: ExtractionView) -> bool:
+        if run.status == RunStatus.CANCELLING:
+            await self.finish(run.id, RunStatus.CANCELLED)
+            return False
+        return True
+
     async def recover(self) -> None:
         if self.clarification_store_context is not None:
             store: ClarificationStore

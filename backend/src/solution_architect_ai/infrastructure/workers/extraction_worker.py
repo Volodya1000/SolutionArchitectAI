@@ -41,9 +41,7 @@ class ExtractionWorker:
         if active is not None:
             if run.status == RunStatus.CANCELLING:
                 active.cancel()
-        elif run.status == RunStatus.CANCELLING:
-            await self.workflow.finish(run.id, RunStatus.CANCELLED)
-        elif len(self.active) < self.capacity.concurrency:
+        elif await self.workflow.recover_run(run) and len(self.active) < self.capacity.concurrency:
             self.active[run.id] = group.create_task(self.execute(run.id))
 
     async def serve(self) -> None:
