@@ -2,16 +2,18 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
+from solution_architect_ai.application.internal.architecture.draft_mapping import draft_view
+from solution_architect_ai.application.internal.context.actor_context import (
+    ActorContext,
+    ensure_can_write,
+)
 from solution_architect_ai.application.models.inbound.architecture_dto import (
     DraftCommand,
     DraftView,
     EditDraft,
     ImportDraft,
-    ValidationView,
     ViewProjection,
 )
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
 from solution_architect_ai.application.models.outbound.architecture_models import (
     DecodedModel,
     DraftRevision,
@@ -33,30 +35,6 @@ from solution_architect_ai.domain.architecture.operations import (
     project_view,
 )
 from solution_architect_ai.domain.architecture.validation import validate_model
-
-
-def ensure_can_write(actor: ActorContext) -> None:
-    if not actor.can_write:
-        raise PermissionDenied("architecture_write_denied")
-
-
-def draft_view(revision: DraftRevision, codec: ArchitectureCodec) -> DraftView:
-    decoded: DecodedModel = codec.decode(revision.canonical_json or revision.raw_json)
-    return DraftView(
-        task_id=revision.task_id,
-        version=revision.version,
-        last_valid_version=revision.last_valid_version,
-        raw_json=revision.raw_json,
-        canonical_json=revision.canonical_json,
-        model=decoded.model,
-        validation=ValidationView(
-            valid=revision.validation.valid, issues=revision.validation.issues
-        ),
-        author_id=revision.author_id,
-        author_name=revision.author_name,
-        created_at=revision.created_at,
-        base_head=revision.base_head,
-    )
 
 
 class ArchitectureService:

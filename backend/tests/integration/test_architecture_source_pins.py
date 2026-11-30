@@ -21,11 +21,11 @@ from solution_architect_ai.application.internal.architecture.source_models impor
 from solution_architect_ai.application.internal.architecture.source_pin_service import (
     SourcePinService,
 )
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.documents.document_identity import (
     PARSED_DOCUMENT,
     parse_digest,
 )
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
 from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     UploadDocument,

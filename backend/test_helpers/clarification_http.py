@@ -14,8 +14,8 @@ from backend.test_helpers.sql_store_setup import SqlStoreSetup, clarification_st
 from solution_architect_ai.application.errors.chat_errors import ChatError
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.clarification_models import (
-    ActorContext,
     AnswerClarification,
     AssumptionDetails,
     ClarificationQuestion,

@@ -26,6 +26,7 @@ from backend.test_helpers.sql_store_setup import (
     document_store_setup,
 )
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.context_models import ContextFragment
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
@@ -33,7 +34,6 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.validation.evidence import verify_evidence
 from solution_architect_ai.application.models.inbound.clarification_models import (
-    ActorContext,
     ClarificationQuestion,
     ClarificationView,
 )

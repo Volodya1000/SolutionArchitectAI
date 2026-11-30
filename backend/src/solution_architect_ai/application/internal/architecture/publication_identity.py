@@ -1,6 +1,6 @@
 from hashlib import sha256
 
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.task_models import TaskBinding
 from solution_architect_ai.application.models.outbound.publication_models import CommandKind
 

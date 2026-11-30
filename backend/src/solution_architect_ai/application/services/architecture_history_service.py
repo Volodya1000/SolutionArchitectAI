@@ -74,7 +74,7 @@ class ArchitectureHistoryService:
                 raise Missing("architecture_revision")
         return await self.repository.read_revision(self.scope, sha)
 
-    def envelope(self, revision: Revision) -> GitRevisionEnvelope:
+    def _envelope(self, revision: Revision) -> GitRevisionEnvelope:
         return GitRevisionEnvelope(
             task_id=self.binding.task_id,
             commit_sha=revision.sha,
@@ -85,7 +85,7 @@ class ArchitectureHistoryService:
     async def read_revision(self, sha: str) -> RevisionView:
         revision: Revision = await self.authorized_revision(sha)
         return RevisionView(
-            revision=self.envelope(revision),
+            revision=self._envelope(revision),
             parent_shas=revision.parent_shas,
             commit_bytes=revision.commit_bytes,
             model=revision.model,
@@ -99,14 +99,14 @@ class ArchitectureHistoryService:
     async def artifact(self, sha: str, artifact: ArtifactKind) -> GitArtifactView:
         revision: Revision = await self.authorized_revision(sha)
         return GitArtifactView(
-            artifact=artifact, revision=self.envelope(revision), model=revision.model
+            artifact=artifact, revision=self._envelope(revision), model=revision.model
         )
 
     async def revision_source(
         self, sha: str, source_id: UUID, part: SourcePart
     ) -> DocumentVersionView | StoredParse | SourceContent:
         revision: Revision = await self.authorized_revision(sha)
-        return await self.read_source(revision.model, source_id, part)
+        return await self._read_source(revision.model, source_id, part)
 
     async def draft_source(
         self, version: int, source_id: UUID, part: SourcePart
@@ -114,9 +114,9 @@ class ArchitectureHistoryService:
         draft: DraftView = await self.drafts.get(version)
         if draft.model is None:
             raise ArchitectureFailure("draft_not_restorable", "Draft source cannot be resolved")
-        return await self.read_source(draft.model, source_id, part)
+        return await self._read_source(draft.model, source_id, part)
 
-    async def read_source(
+    async def _read_source(
         self, model: ArchitectureModel, source_id: UUID, part: SourcePart
     ) -> DocumentVersionView | StoredParse | SourceContent:
         pin: SourcePin | None = next(

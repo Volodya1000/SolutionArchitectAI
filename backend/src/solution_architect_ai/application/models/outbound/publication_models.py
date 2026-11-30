@@ -3,10 +3,10 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.architecture_dto import (
     DraftView,
 )
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
 from solution_architect_ai.application.models.inbound.publication_models import (
     OperationFailure,
     OperationOutcome,

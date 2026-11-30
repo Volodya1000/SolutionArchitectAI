@@ -28,7 +28,6 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
     StartRun,
 )
 from solution_architect_ai.application.models.inbound.document_dto import (
-    DocumentErrorView,
     DocumentVersionView,
     DocumentView,
     UploadOperationView,
@@ -47,6 +46,7 @@ from solution_architect_ai.infrastructure.parsers.document_parser import Documen
 from solution_architect_ai.infrastructure.storage.local_files_storage import LocalFileStorage
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.presentation.api import create_http_app
+from solution_architect_ai.presentation.api_models import DocumentErrorView
 from solution_architect_ai.presentation.error_handlers import chat_error, document_error
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]

@@ -9,8 +9,8 @@ from backend.test_helpers.clarification_graph import answer, start_fresh
 from backend.test_helpers.clarification_http import HttpCase, actor_client
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from backend.test_helpers.sql_store_setup import SqlStoreSetup, clarification_store_setup
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.clarification_models import (
-    ActorContext,
     AnswerClarification,
     ClarificationView,
     DecisionResult,

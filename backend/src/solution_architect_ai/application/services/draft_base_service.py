@@ -109,9 +109,9 @@ class DraftBaseService:
             ):
                 raise ArchitectureFailure("draft_base_conflict", "Draft or reviewed diff changed")
             head: Revision = await self.history.authorized_revision(command.new_head)
-            return await self.append_accepted_base(command, digest, review, head)
+            return await self._append_accepted_base(command, digest, review, head)
 
-    async def append_accepted_base(
+    async def _append_accepted_base(
         self, command: AcceptDraftBase, digest: str, review: DraftBaseReview, head: Revision
     ) -> DraftView:
         store: ArchitectureStore

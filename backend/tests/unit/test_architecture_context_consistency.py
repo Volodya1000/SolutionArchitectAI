@@ -13,6 +13,7 @@ from solution_architect_ai.application.internal.architecture.publication_runtime
 from solution_architect_ai.application.internal.architecture.source_pin_service import (
     SourcePinService,
 )
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
 from solution_architect_ai.application.models.inbound.architecture_dto import (
     DraftView,
@@ -20,7 +21,6 @@ from solution_architect_ai.application.models.inbound.architecture_dto import (
     ImportDraft,
     RenameObjectCommand,
 )
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
 from solution_architect_ai.application.models.inbound.task_models import TaskBinding, TaskGitState
 from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (

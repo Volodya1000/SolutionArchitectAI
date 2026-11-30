@@ -17,7 +17,7 @@ from solution_architect_ai.application.internal.architecture.publication_runtime
 from solution_architect_ai.application.internal.architecture.source_pin_service import (
     SourcePinService,
 )
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.task_models import (
     CreateTask,
     TaskBinding,

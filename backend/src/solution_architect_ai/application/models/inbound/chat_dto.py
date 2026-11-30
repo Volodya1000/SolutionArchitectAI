@@ -80,11 +80,3 @@ class Preferences(DTO):
 class ModelStatus(DTO):
     model: str
     available: bool
-
-
-class APIError(DTO):
-    code: Literal["not_found", "conflict", "database_unavailable"]
-
-
-class HealthStatus(DTO):
-    status: Literal["alive", "ready"]

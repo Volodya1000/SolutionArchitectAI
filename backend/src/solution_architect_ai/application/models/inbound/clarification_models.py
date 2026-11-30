@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
@@ -18,18 +17,6 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
 
 type QuestionStatus = Literal["open", "answered", "assumed"]
-
-
-@dataclass(frozen=True)
-class ActorContext:
-    id: UUID
-    name: str
-    task_id: UUID
-    can_write: bool = True
-
-    @classmethod
-    def local(cls, task_id: UUID) -> ActorContext:
-        return cls(UUID("10000000-0000-4000-8000-000000000003"), "Локальный архитектор", task_id)
 
 
 class SourceVersion(DTO):

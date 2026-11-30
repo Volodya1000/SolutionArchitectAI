@@ -28,11 +28,6 @@ class ValidationView(ArchitectureDTO):
     architecture_rules: Literal["not_checked"] = "not_checked"
 
 
-class DraftFailure(ArchitectureDTO):
-    code: str
-    message: str
-
-
 class DraftView(ArchitectureDTO):
     task_id: UUID
     version: int

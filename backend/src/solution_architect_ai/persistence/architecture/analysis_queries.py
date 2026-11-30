@@ -10,9 +10,9 @@ from solution_architect_ai.application.internal.architecture.analysis_mapping im
     source_catalogue,
     source_pin_id,
 )
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
 from solution_architect_ai.application.models.inbound.clarification_models import (
-    ActorContext,
     ClarificationQuestion,
     ClarificationView,
     CompletedCycle,

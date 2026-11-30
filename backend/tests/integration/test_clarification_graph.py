@@ -21,8 +21,8 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.clarification_models import (
-    ActorContext,
     AnswerClarification,
     ClarificationView,
     DecisionResult,

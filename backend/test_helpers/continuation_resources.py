@@ -9,8 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.test_helpers.extraction_resources import ExtractionResources
 from backend.test_helpers.sql_store_setup import SqlStoreSetup, clarification_store_setup
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.policies.extraction_policy import ExtractionPolicy
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.protocols.outbound.document_protocols import DocumentStore
 from solution_architect_ai.application.protocols.outbound.extraction_protocols import (

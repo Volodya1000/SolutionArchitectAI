@@ -12,10 +12,13 @@ from solution_architect_ai.application.internal.architecture.publication_runtime
 from solution_architect_ai.application.internal.architecture.source_pin_service import (
     SourcePinService,
 )
+from solution_architect_ai.application.internal.architecture.workspace_publication_service import (
+    WorkspacePublicationService,
+)
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.workflows.architecture_recovery import (
     ArchitectureRecovery,
 )
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
 from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
 from solution_architect_ai.application.models.outbound.publication_models import (
     ArchitectureOperation,
@@ -53,9 +56,6 @@ from solution_architect_ai.application.services.architecture_service import Arch
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.application.services.draft_base_service import DraftBaseService
 from solution_architect_ai.application.services.task_service import TaskService
-from solution_architect_ai.application.services.workspace_publication_service import (
-    WorkspacePublicationService,
-)
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.infrastructure.concurrency.publication_events import PublicationEvents
 from solution_architect_ai.infrastructure.concurrency.publication_runner import (

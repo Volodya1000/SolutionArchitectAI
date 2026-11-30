@@ -14,8 +14,8 @@ from backend.test_helpers.clarification_http import (
     sql_snapshot,
 )
 from backend.test_helpers.extraction_resources import upload
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.clarification_models import (
-    ActorContext,
     AnswerClarification,
     ClarificationQuestion,
     ClarificationView,

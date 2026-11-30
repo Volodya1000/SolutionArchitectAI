@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import (
 from backend.test_helpers.sql_store_setup import document_store_setup, extraction_store_setup
 from solution_architect_ai.application.errors.chat_errors import ChatError, Conflict, Missing
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
     current_extraction_pipeline_versions,
 )
@@ -31,7 +32,6 @@ from solution_architect_ai.application.internal.prompts.extraction_prompt import
     CONTRACT_VERSION,
     PROMPT_VERSION,
 )
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
 from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentView,
     UploadDocument,

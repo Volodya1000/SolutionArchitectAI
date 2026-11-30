@@ -3,7 +3,7 @@ from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import Field, StringConstraints
+from pydantic import StringConstraints
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
 from solution_architect_ai.domain.documents import ParsedDocument
@@ -56,7 +56,3 @@ class StoredParse(DTO):
 
 class AttachDocument(DTO):
     version_id: UUID
-
-
-class DocumentErrorView(DTO):
-    code: str = Field(min_length=1)

@@ -49,9 +49,9 @@ class DiscussionService:
         if replay is not None:
             return replay
         binding: DiscussionBinding = (
-            await self.requirement_binding(command.subject)
+            await self._requirement_binding(command.subject)
             if isinstance(command.subject, RequirementSubject)
-            else await self.source_binding(command.subject)
+            else await self._source_binding(command.subject)
         )
         async with self.discussion_store_context.open() as store:
             return await store.create(command, binding)
@@ -83,7 +83,7 @@ class DiscussionService:
             reason=None,
         )
 
-    async def requirement_binding(self, subject: RequirementSubject) -> DiscussionBinding:
+    async def _requirement_binding(self, subject: RequirementSubject) -> DiscussionBinding:
         store: DiscussionStore
         async with self.discussion_store_context.open() as store:
             analysis: ExtractionView = await store.analysis(subject.run_id)
@@ -123,7 +123,7 @@ class DiscussionService:
             candidate_sources=requirement.sources,
         )
 
-    async def source_binding(self, subject: SourceSubject) -> DiscussionBinding:
+    async def _source_binding(self, subject: SourceSubject) -> DiscussionBinding:
         source: SourceRef = await self.source_reference(subject.version_id, subject.fragment_id)
         history_id: UUID | None = None
         if subject.analysis_id is not None:

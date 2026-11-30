@@ -23,13 +23,13 @@ from backend.test_helpers.reporting_model import (
     ReportingRequirement,
 )
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.analysis_models import (
     AnalysisArtifactView,
     ImportAnalysis,
 )
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.clarification_models import (
-    ActorContext,
     ClarificationView,
     DecisionResult,
 )

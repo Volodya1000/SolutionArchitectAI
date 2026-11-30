@@ -19,6 +19,7 @@ from solution_architect_ai.application.errors.structured_errors import Structure
 from solution_architect_ai.application.internal.agents.requirements_extraction_agent import (
     RequirementsExtractionAgent,
 )
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.clarification_context_builder import (
     ClarificationContextBuilder,
 )
@@ -55,7 +56,6 @@ from solution_architect_ai.application.internal.workflows.structured_output_gene
     StructuredOutputGenerator,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
-    ActorContext,
     ClarificationMetadata,
     ClarificationQuestion,
     ClarificationView,

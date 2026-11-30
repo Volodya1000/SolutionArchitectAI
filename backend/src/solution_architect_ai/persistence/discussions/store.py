@@ -10,8 +10,8 @@ from solution_architect_ai.application.errors.chat_errors import (
 )
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.chat_dto import ChatView
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
 from solution_architect_ai.application.models.inbound.discussion_models import CreateDiscussion
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.models.outbound.discussion_models import DiscussionBinding

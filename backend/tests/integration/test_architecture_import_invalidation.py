@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.outbound.analysis_models import RequirementInput
 from solution_architect_ai.di.main import bootstrap, create_app
 from solution_architect_ai.di.providers import database_url

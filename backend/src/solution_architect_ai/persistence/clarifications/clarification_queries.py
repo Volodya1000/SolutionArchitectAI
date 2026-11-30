@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.clarification_requirement_updates import (
     requirements_with_decisions,
 )
@@ -20,7 +21,6 @@ from solution_architect_ai.application.internal.context.source_fingerprints impo
     requirement_basis_fingerprint,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
-    ActorContext,
     ClarificationMetadata,
     ClarificationQuestion,
     ClarificationView,

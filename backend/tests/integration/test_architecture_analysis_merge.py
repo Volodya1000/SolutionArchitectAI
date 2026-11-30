@@ -17,8 +17,8 @@ from sqlalchemy.ext.asyncio import (
 
 from backend.test_helpers.architecture_analysis_http import complete_reporting_analysis
 from backend.test_helpers.reporting_model import reporting_model_server
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
-from solution_architect_ai.application.models.inbound.clarification_models import ActorContext
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.models.outbound.analysis_models import RuleInput

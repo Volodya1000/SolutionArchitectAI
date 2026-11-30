@@ -12,11 +12,11 @@ from solution_architect_ai.application.errors.extraction_errors import (
     ExtractionError,
     StoredExtractionCorrupt,
 )
-from solution_architect_ai.application.errors.extraction_failure_mapper import (
-    extraction_failure_code,
-)
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
 from solution_architect_ai.application.errors.transaction_errors import TransactionRetriesExhausted
+from solution_architect_ai.application.internal.workflows.extraction.failure_mapping import (
+    extraction_failure_code,
+)
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
 )
