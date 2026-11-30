@@ -10,7 +10,7 @@ from solution_architect_ai.application.protocols.architecture_protocols import (
     DecodedModel,
     DraftRevision,
 )
-from solution_architect_ai.application.services.architecture_analysis_service import source_check
+from solution_architect_ai.application.services.analysis_mapping import source_check
 from solution_architect_ai.application.services.source_pin_service import SourcePinService
 from solution_architect_ai.domain.architecture.checks import (
     CheckOrigin,

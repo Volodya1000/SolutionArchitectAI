@@ -1,7 +1,6 @@
-from dataclasses import replace
 from hashlib import sha256
 from typing import Literal
-from uuid import UUID, uuid5
+from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
@@ -25,56 +24,18 @@ from solution_architect_ai.application.protocols.architecture_protocols import (
 )
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
 from solution_architect_ai.application.services.analysis_mapping import (
-    freeze_analysis,
     requirement_input,
+    snapshot_model,
 )
 from solution_architect_ai.application.services.architecture_service import (
     draft_view,
     ensure_can_write,
 )
 from solution_architect_ai.application.services.source_pin_service import SourcePinService
-from solution_architect_ai.domain.architecture.checks import (
-    CheckOrigin,
-    CheckOutcome,
-    CheckResult,
-    Freshness,
-)
-from solution_architect_ai.domain.architecture.common import (
-    Quality,
-    QualityStatus,
-    SubjectKind,
-    SubjectRef,
-)
-from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
-    Source,
-    SourcePin,
 )
 from solution_architect_ai.domain.architecture.requirements import Requirement
-
-
-def source_check(result: SourceVerification) -> CheckResult:
-    return CheckResult(
-        id=uuid5(result.source_id, "analysis-source-check-v1"),
-        subject="Source fragment evidence",
-        basis="Server-owned immutable document metadata, original bytes and saved parse",
-        result=result.result,
-        details=result.details,
-        quality=Quality(
-            QualityStatus.CONFIRMED if result.verified else QualityStatus.VIOLATION,
-            "This check verifies source evidence only",
-        ),
-        method=result.method,
-        subject_refs=(SubjectRef(SubjectKind.SOURCE, result.source_id),),
-        source_ids=(result.source_id,),
-        input_digest=result.input_digest,
-        validator_id=result.validator_id,
-        validator_version=result.validator_version,
-        evaluated_scope=(result.source_id,),
-        freshness=Freshness.CURRENT,
-        origin=CheckOrigin.ANALYSIS,
-    )
 
 
 class ArchitectureAnalysisService:
@@ -133,7 +94,7 @@ class ArchitectureAnalysisService:
                         self.scope.workspace_id, requirement_input(requirement, selected)
                     )
                 )
-            model = self.snapshot_model(model, selected, tuple(requirements), verification)
+            model = snapshot_model(model, selected, tuple(requirements), verification)
             revision: DraftRevision = await store.append_analysis_snapshot(
                 task_id, self.scope.workspace_id, command, selected, model, self.architecture_codec
             )
@@ -170,44 +131,6 @@ class ArchitectureAnalysisService:
                 "workspace_mismatch", "Draft belongs to a different workspace"
             )
         return decoded.model
-
-    def snapshot_model(
-        self,
-        model: ArchitectureModel,
-        selected: AnalysisSnapshotInput,
-        requirements: tuple[Requirement, ...],
-        verification: tuple[SourceVerification, ...],
-    ) -> ArchitectureModel:
-        checks: tuple[CheckResult, ...] = tuple(source_check(result) for result in verification)
-        pending: CheckResult = CheckResult(
-            uuid5(selected.extraction.id, f"architecture-not-run/{selected.clarification.cycle}"),
-            "Architecture rules",
-            "No architecture validator has run",
-            CheckOutcome.NOT_RUN,
-        )
-        sources: dict[UUID, Source | SourcePin] = {
-            pin.id: pin for pin in (*model.sources, *selected.sources)
-        }
-        requirement_records: dict[UUID, Requirement] = {
-            requirement.id: requirement for requirement in (*model.requirements, *requirements)
-        }
-        candidate: ArchitectureModel = replace(
-            model,
-            requirements=tuple(requirement_records.values()),
-            sources=tuple(sources.values()),
-            analysis=freeze_analysis(selected, requirements, tuple(check.id for check in checks)),
-        )
-        invalidated: ArchitectureModel = invalidate_changes(model, candidate)
-        check_records: dict[UUID, CheckResult] = {
-            check.id: check for check in (*invalidated.checks, *checks, pending)
-        }
-        return replace(
-            invalidated,
-            checks=tuple(check_records.values()),
-            check_report=replace(
-                invalidated.check_report, method="not_run", check_ids=tuple(check_records)
-            ),
-        )
 
     async def artifact(
         self, run_id: UUID, cycle: int, artifact: Literal["A-01", "A-06", "A-07"]

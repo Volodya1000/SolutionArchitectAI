@@ -6,6 +6,9 @@ from pydantic import Field, TypeAdapter
 from sqlalchemy import Result, ScalarResult, Select, and_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from solution_architect_ai.application.context.clarification_requirement_updates import (
+    requirements_with_decisions,
+)
 from solution_architect_ai.application.context.mandatory_conflict_questions import (
     bind_confirmed_conflicts,
 )
@@ -205,7 +208,9 @@ class ClarificationQueries:
                             failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
                         )
                     )
-        self.apply_decisions(view)
+        view.requirements = requirements_with_decisions(
+            view.requirements, view.questions, view.decisions
+        )
         return view
 
     @staticmethod
@@ -269,24 +274,6 @@ class ClarificationQueries:
         for decision, risk in rows:
             decisions.setdefault(decision.question_id, []).append((decision, risk))
         return decisions
-
-    @staticmethod
-    def apply_decisions(view: ClarificationView) -> None:
-        revisions: dict[UUID, int] = {question.id: question.revision for question in view.questions}
-        requirement_ids: dict[UUID, list[UUID]] = {
-            question.id: question.requirement_ids for question in view.questions
-        }
-        requirement: RequirementView
-        for requirement in view.requirements:
-            additions: list[str] = [
-                decision.text
-                for decision in view.decisions
-                if requirement.id in requirement_ids.get(decision.question_id, [])
-                and decision.resolution != "rejected"
-                and decision.question_revision == revisions.get(decision.question_id)
-            ]
-            if additions:
-                requirement.normalized_text += "\n" + "\n".join(additions)
 
     async def save_questions(
         self,

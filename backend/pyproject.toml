@@ -35,7 +35,7 @@ packages = ["src/solution_architect_ai"]
 testpaths = ["tests"]
 pythonpath = [".."]
 addopts = "-ra --strict-markers"
-markers = ["integration: requires local PostgreSQL and fake LLM"]
+markers = ["integration: requires real PostgreSQL, Git or FileStorage"]
 
 [tool.coverage.run]
 branch = true
