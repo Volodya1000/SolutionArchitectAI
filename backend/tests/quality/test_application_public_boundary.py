@@ -286,126 +286,60 @@ def write_module(root: Path, module: str, source: str) -> None:
     path.write_text(source, encoding="utf-8")
 
 
-def reexport_fixture(root: Path, source: str) -> None:
-    modules: dict[str, str] = {
-        "core.private.port": "class Port: pass\n",
-        "core.api.service": (
-            "from ..private.port import Port, Port as Store\n"
-            "from ..private import port as internal_module\n"
-            "class Service:\n    def __init__(self, store: Port): self.store = store\n"
-        ),
-        "core.api.facade": (
-            "from .service import Store as Hidden, Service\nfrom . import service as module\n"
-        ),
-        "core.api.__init__": (
-            "from ..private.port import Port as Hidden\n"
-            "from ...catalog.dto.probe import Value as PublicValue\n"
-        ),
-        "catalog.dto.probe": "class Value: pass\n",
-        "core.api.errors": "class PublicError(Exception): pass\n",
-        "web.probe": source,
-    }
-    module: str
-    body: str
-    for module, body in modules.items():
-        write_module(root, "example." + module, body)
-
-
-@pytest.mark.parametrize(
-    "source",
-    [
-        "from example.core.api.service import Port\n",
-        "from example.core.api.service import Store as Renamed\n",
-        "from example.core.api import Hidden\n",
-        "from example.core.api.facade import Hidden\n",
-        "from example.core.api import service\nstore_type = service.Port\n",
-        "from example.core.api import service as chat\nstore_type = chat.Store\n",
-        "import example.core.api.service as chat\nstore_type = chat.Port\n",
-        "import example.core.api.service\nstore_type = example.core.api.service.Port\n",
-        "from example.core.api.facade import module as chat\nstore_type = chat.Port\n",
-        "from example.core.api.service import internal_module as ports\nstore_type = ports.Port\n",
-        "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from example.core.api.service import Port\n",
-        "from ..core.api.service import Store as Context\n",
-        "from ..core.api import service as chat\nstore_type = chat.Store\n",
-        "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from example.core.api import service as chat\n    store_type = chat.Port\n",
-        "from example.core.api import *\n",
-        "def use():\n    from example.core.api.service import Port\n    return Port\n",
-    ],
-)
-def test_static_reexports_cannot_expose_private_origins(tmp_path: Path, source: str) -> None:
-    reexport_fixture(tmp_path, source)
-    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
-    assert result.returncode == 1, result.stdout + result.stderr
-    assert "Configurable boundary BROKEN" in result.stdout
-    assert "origin" in result.stdout or "wildcard" in result.stdout
-
-
-@pytest.mark.parametrize(
-    "source",
-    [
-        "from example.core.api.service import Service\n",
-        "from pydantic import BaseModel\nfrom example.core.api.service import Service\n",
-        "from example.core.api.facade import Service\n",
-        "from example.core.api import PublicValue\n",
-        "from example.core.api.errors import PublicError\n",
-        "from example.core.api import service as chat\nservice_type = chat.Service\n",
-        "import example.core.api.service as chat\nservice = chat.Service(None)\nstore = service.store\n",
-        "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from example.core.api.service import Service\n",
-        "from ..core.api.service import Service as ApplicationService\n",
-        "def use():\n    import example.core.api.service as chat\n    return chat.Service\n",
-        "import example.core.api.service as chat\ndef use(chat):\n    return chat.Port\n",
-    ],
-)
-def test_public_definitions_and_service_dependencies_remain_allowed(
-    tmp_path: Path, source: str
-) -> None:
-    reexport_fixture(tmp_path, source)
-    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "Configurable boundary KEPT" in result.stdout
-
-
-def test_wildcard_reexport_cannot_hide_a_private_symbol(tmp_path: Path) -> None:
-    reexport_fixture(tmp_path, "from example.core.api.facade import Port\n")
-    write_module(tmp_path, "example.core.api.facade", "from ..private.port import *\n")
-    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
-    assert result.returncode == 1, result.stdout + result.stderr
-    assert "Configurable boundary BROKEN" in result.stdout
-
-
-def test_application_modules_are_never_imported_for_origin_analysis(tmp_path: Path) -> None:
-    reexport_fixture(tmp_path, "from example.core.api.service import Service\n")
-    module: Path = tmp_path / "example/core/api/service.py"
-    module.write_text(
-        "raise RuntimeError('static analysis executed product code')\n" + module.read_text(),
-        encoding="utf-8",
+def check_mypy_exports(
+    root: Path, imported_name: str, *, explicit_reexport: bool = False
+) -> subprocess.CompletedProcess[str]:
+    write_module(root, "boundary_case.private", "class Port:\n    pass\n")
+    import_statement: str = "from .private import Port" + (
+        " as Port\n" if explicit_reexport else "\n"
     )
-    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
+    write_module(
+        root,
+        "boundary_case.public",
+        import_statement + "class Service:\n"
+        "    def __init__(self, port: Port) -> None:\n"
+        "        self.port: Port = port\n",
+    )
+    write_module(root, "boundary_case.consumer", f"from .public import {imported_name}\n")
+    config: Path = Path(__file__).parents[2] / "pyproject.toml"
+    return subprocess.run(  # nosec B603
+        [
+            sys.executable,
+            "-m",
+            "mypy",
+            "--config-file",
+            str(config),
+            "--no-incremental",
+            "--cache-dir",
+            str(root / "mypy-cache"),
+            "boundary_case/consumer.py",
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+
+
+def test_mypy_rejects_implicit_reexport_of_an_internal_dependency(tmp_path: Path) -> None:
+    result: subprocess.CompletedProcess[str] = check_mypy_exports(tmp_path, "Port")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert 'does not explicitly export attribute "Port"' in result.stdout
+    assert "[attr-defined]" in result.stdout
+
+
+def test_mypy_accepts_a_public_class_with_an_internal_constructor_dependency(
+    tmp_path: Path,
+) -> None:
+    result: subprocess.CompletedProcess[str] = check_mypy_exports(tmp_path, "Service")
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize(
-    "source",
-    [
-        "if CONDITION:\n    from example.core.api import service as chat\nelse:\n    chat = None\nvalue = chat.Port\n",
-        "def use():\n    return chat.Port\nfrom example.core.api import service as chat\n",
-        "from example.core.api import service as chat\nclass Consumer:\n    chat = None\n    def use(self):\n        return chat.Port\n",
-    ],
-)
-def test_static_origins_follow_python_branch_and_global_scope_rules(
-    tmp_path: Path, source: str
+def test_mypy_accepts_explicit_reexports_so_the_architecture_policy_still_matters(
+    tmp_path: Path,
 ) -> None:
-    reexport_fixture(tmp_path, source)
-    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
-    assert result.returncode == 1, result.stdout + result.stderr
-    assert "Configurable boundary BROKEN" in result.stdout
-    assert "origin example.core.private.port.Port" in " ".join(result.stdout.split())
-
-
-def test_sequential_alias_rebinding_does_not_invent_a_private_access(tmp_path: Path) -> None:
-    reexport_fixture(
-        tmp_path,
-        "from example.core.api import service as chat\nchat = get_public_value()\nvalue = chat.Port\n",
+    result: subprocess.CompletedProcess[str] = check_mypy_exports(
+        tmp_path, "Port", explicit_reexport=True
     )
-    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
     assert result.returncode == 0, result.stdout + result.stderr

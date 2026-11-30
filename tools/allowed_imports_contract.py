@@ -1,15 +1,12 @@
 """Configurable allowlist for direct dependencies on selected package trees."""
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Final, cast
 
 from grimp import ImportGraph
 from importlinter.application import output
 from importlinter.domain import fields
 from importlinter.domain.contract import Contract, ContractCheck, InvalidContractOptions
-
-from tools.import_origins import OriginAccess, SourceModules, source_accesses
 
 
 def within(module: str, package: str) -> bool:
@@ -38,8 +35,6 @@ class ModuleNamesField(fields.Field[tuple[str, ...]]):
 class DisallowedImport:
     importer: str
     imported: str
-    line: int = 0
-    origin: str = ""
 
 
 class AllowedImportsContract(Contract):
@@ -90,50 +85,11 @@ class AllowedImportsContract(Contract):
             if within_any(imported, self.module_names("target_modules"))
             and not within_any(imported, self.module_names("allowed_modules"))
         ]
-        self.violations.extend(self.origin_violations(graph))
         return ContractCheck(kept=not self.violations)
-
-    def origin_violations(self, graph: ImportGraph) -> list[DisallowedImport]:
-        sources: SourceModules = SourceModules(
-            {module for module in graph.modules if not graph.is_module_squashed(module)}
-        )
-        violations: list[DisallowedImport] = []
-        importer: str
-        for importer in sorted(graph.modules):
-            if within_any(importer, self.module_names("source_modules")):
-                violations.extend(self.module_origin_violations(importer, sources))
-        return violations
-
-    def module_origin_violations(
-        self, importer: str, sources: SourceModules
-    ) -> list[DisallowedImport]:
-        path: Path | None = sources.path(importer)
-        if path is None:
-            return []
-        return [
-            DisallowedImport(importer, access.reference, access.line, origin)
-            for access in source_accesses(importer, path)
-            for origin in sorted(sources.origins(access.reference))
-            if self.disallowed_origin(access, origin)
-        ]
-
-    def disallowed_origin(self, access: OriginAccess, origin: str) -> bool:
-        return within_any(origin, self.module_names("target_modules")) and (
-            access.wildcard or not within_any(origin, self.module_names("allowed_modules"))
-        )
 
     def render_broken_contract(self, check: ContractCheck) -> None:
         del check
         violation: DisallowedImport
         for violation in self.violations:
-            if violation.origin:
-                message: str = (
-                    f"{violation.importer}:{violation.line} accesses {violation.imported}; "
-                    f"origin {violation.origin}"
-                )
-                if violation.imported.endswith(".*"):
-                    message += " (wildcard imports across the boundary are forbidden)"
-                output.print(message)
-            else:
-                output.print(f"{violation.importer} directly imports {violation.imported}")
+            output.print(f"{violation.importer} directly imports {violation.imported}")
         output.print("Allowed modules: " + ", ".join(self.module_names("allowed_modules")))

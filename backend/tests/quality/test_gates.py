@@ -24,6 +24,7 @@ import pytest
             "PT012",
         ),
         ("ruff", ["check", "--select", "F821"], "missing_name()\n", "F821"),
+        ("ruff", ["check", "--select", "F403"], "from public_api import *\n", "F403"),
         (
             "pylint",
             ["--disable=all", "--enable=no-member"],

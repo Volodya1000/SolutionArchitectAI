@@ -1,5 +1,11 @@
 # PR 29 final architecture review implementation plan
 
+Historical plan: the subsequent decision removes the custom symbol-origin AST
+checker and its exclusive tests. Current policy is direct Grimp allowlists plus
+Mypy `implicit_reexport = false` and review rules; see the canonical
+[architecture](../../technical/backend-architecture.md). Public cleanup and
+checkpoint compatibility work below remain in place.
+
 > **For agentic workers:** Use superpowers:executing-plans for integration; independent public API and checkpoint tasks use isolated worktrees under superpowers:dispatching-parallel-agents.
 
 **Goal:** Resolve the final review of PR #29 without revisiting accepted architecture.
