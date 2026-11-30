@@ -50,6 +50,11 @@ real PostgreSQL/Git/FileStorage integration, then E2E when no simpler level suff
 Keep business-rule boundary combinations at the cheapest level; integration tests
 own real external behavior and representative cross-component scenarios.
 
+The DX, CI and test-architecture initiative in PRs 25–27 is complete. Do not reopen
+broad test refactoring or CI optimization solely to reach earlier timing targets.
+Optional follow-ups are recorded in the quality plan; prioritize the agreed
+functional roadmap and start a follow-up only for an explicitly scoped need.
+
 ## Backend naming and structure
 
 - Prefer names that explain the object or action without surrounding context:
