@@ -21,7 +21,7 @@ Domain использует dataclasses/enum и чистые валидатор�
 | --- | --- |
 | domain | Архитектурные объекты, требования, решения и инварианты; стандартная библиотека и свой код |
 | application | Use cases, агентные DTO и Pydantic-схемы результатов, ExtractionContextBuilder, запуск графа, порты; зависит от domain, не от адаптеров |
-| persistence | SQLAlchemy, Alembic, SQL-хранилища, планируемый Git-адаптер; реализует протоколы application, может использовать domain |
+| persistence | SQLAlchemy, Alembic, SQL-хранилища, реализует протоколы application, может использовать domain |
 | infrastructure | LangChain LLM-адаптер, композиция LangGraph и PostgreSQL checkpointer, парсеры документов, локальное файловое хранилище, PlantUML; реализует протоколы application |
 | presentation | FastAPI, HTTP DTO, SSE и возможный CLI; вызывает application, не конкретные persistence/infrastructure |
 | config | Чтение и валидация настроек; не импортируется domain/application |
@@ -31,27 +31,21 @@ Domain использует dataclasses/enum и чистые валидатор�
 
 ```text
 backend/src/solution_architect_ai/
-  domain/                 # architecture, requirements, decisions, verification
+  domain/
   application/
-    agents/               # агент и преобразование/проверка результатов
-    context/              # построение, нарезка и бюджеты контекста
-    errors/               # типизированные прикладные ошибки
-    models/               # команды, результаты и политики
-    prompts/              # один промпт — один Python-файл
-    protocols/            # контракты адаптеров
-    services/             # координация сценариев
-    validation/           # чистая валидация результатов
-    workflows/            # подготовка, обработка частей, финализация и воркер
+    services/             # публичные прикладные операции
+    errors/
+    models/{inbound,outbound}/
+    protocols/{inbound,outbound}/
+    internal/             # agents, prompts, context, policies, workflows, validation
   persistence/            # SQL-хранилища и миграции
-    documents/
-    extractions/
-  infrastructure/         # LLM, LangGraph, rendering
-    parsers/
-    storage/
-  presentation/           # http, streaming
+  infrastructure/         # llm, resilience, concurrency, workers, parsers, storage, git
+  presentation/           # routers, dependencies, HTTP errors и SSE
   config/
   di/
 ```
+
+Распределение ответственности и публичная граница: [архитектура backend](backend-architecture.md).
 
 Application DTO выражают команду/результат, а не копируют HTTP-объекты. Общие Pydantic-схемы LLM принадлежат Application, SDK-типы не выходят из Infrastructure. Mapping в domain явный; неизвестные поля внешних контрактов отклоняются.
 
