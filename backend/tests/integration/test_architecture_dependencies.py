@@ -191,7 +191,7 @@ async def test_restricted_requests_can_read_analysis_but_cannot_write(
             assert response.json()["detail"][0]["loc"][0] == "body"
 
 
-@pytest.mark.parametrize(("task_id", "status"), [("not-a-uuid", 422), (str(uuid4()), 404)])
+@pytest.mark.parametrize(("task_id", "status"), [("not-a-uuid", 422), (str(UUID(int=999)), 404)])
 async def test_all_dependencies_validate_task_identity(
     analysis_client: httpx.AsyncClient, task_id: str, status: int
 ) -> None:
