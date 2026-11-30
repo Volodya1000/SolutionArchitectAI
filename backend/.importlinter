@@ -7,11 +7,20 @@ include_external_packages = True
 exclude_type_checking_imports = False
 contract_types =
     test_independence: tools.test_import_contract.TestIndependenceContract
-    application_public_interface: tools.application_import_contract.ApplicationPublicInterfaceContract
+    allowed_imports: tools.allowed_imports_contract.AllowedImportsContract
 
 [importlinter:contract:application_public_interface]
 name = Presentation uses the Application public interface
-type = application_public_interface
+type = allowed_imports
+source_modules =
+    solution_architect_ai.presentation
+target_modules =
+    solution_architect_ai.application
+allowed_modules =
+    solution_architect_ai.application.services
+    solution_architect_ai.application.models.inbound
+    solution_architect_ai.application.protocols.inbound
+    solution_architect_ai.application.errors
 
 [importlinter:contract:tests]
 name = Test modules are independent

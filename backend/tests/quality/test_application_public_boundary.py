@@ -112,3 +112,158 @@ def test_public_service_can_depend_on_internal_implementation(tmp_path: Path) ->
         tmp_path, "from solution_architect_ai.application.services import probe\n"
     )
     assert "Presentation uses the Application public interface KEPT" in output
+
+
+def configured_contract(
+    root: Path,
+    *,
+    options: str = "",
+) -> subprocess.CompletedProcess[str]:
+    contract: str = (
+        options
+        or """
+source_modules =
+    example.web
+    example.cli
+ target_modules =
+    example.core
+    example.catalog
+allowed_modules =
+    example.core.api
+    example.catalog.dto
+""".replace("\n target_modules", "\ntarget_modules")
+    )
+    config: Path = root / "contract.ini"
+    config.write_text(
+        "[importlinter]\nroot_package = example\nexclude_type_checking_imports = False\n"
+        "contract_types =\n    allowed_imports: tools.allowed_imports_contract.AllowedImportsContract\n"
+        "[importlinter:contract:first]\nname = Configurable boundary\ntype = allowed_imports\n"
+        + contract,
+        encoding="utf-8",
+    )
+    module: str
+    for module in ("web", "cli", "core.api", "core.private", "core.api_extra", "catalog.dto"):
+        write_package(root, "example." + module)
+    return subprocess.run(  # nosec B603
+        [
+            sys.executable,
+            "-P",
+            "-c",
+            "from importlinter.cli import lint_imports_command; lint_imports_command()",
+            str(config),
+            "--no-cache",
+        ],
+        cwd=root,
+        env={
+            **os.environ,
+            "PYTHONPATH": os.pathsep.join((str(root), str(Path(__file__).parents[3]))),
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+
+
+@pytest.mark.parametrize("source", ["web", "cli"])
+@pytest.mark.parametrize("target", ["core.api", "catalog.dto"])
+def test_generic_contract_accepts_multiple_sources_targets_and_allowances(
+    tmp_path: Path, source: str, target: str
+) -> None:
+    write_package(tmp_path, "example." + source, f"import example.{target}.probe\n")
+    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Configurable boundary KEPT" in result.stdout
+
+
+@pytest.mark.parametrize("source", ["web", "cli"])
+@pytest.mark.parametrize("target", ["core.private", "core.api_extra"])
+def test_generic_contract_denies_new_private_packages_and_name_prefixes(
+    tmp_path: Path, source: str, target: str
+) -> None:
+    write_package(tmp_path, "example." + source, f"import example.{target}.probe\n")
+    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "Configurable boundary BROKEN" in result.stdout
+    assert "example." + target in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("options", "diagnostic"),
+    [
+        ("target_modules = example.core\nallowed_modules = example.core.api\n", "source_modules"),
+        (
+            "source_modules = example.web\ntarget_modules = example.core\nallowed_modules =\n",
+            "allowed_modules",
+        ),
+        (
+            "source_modules = example.*\ntarget_modules = example.core\n"
+            "allowed_modules = example.core.api\n",
+            "source_modules",
+        ),
+        (
+            "source_modules = example.web\ntarget_modules = example.core\n"
+            "allowed_modules = example.catalog.dto\n",
+            "allowed_modules",
+        ),
+        (
+            "source_modules = example.web\ntarget_modules = example.core\n"
+            "allowed_modules = example.core.missing\n",
+            "example.core.missing",
+        ),
+        (
+            "source_modules = example.core.api\ntarget_modules = example.core\n"
+            "allowed_modules = example.core.api\n",
+            "source_modules",
+        ),
+        (
+            "source_modules = example.web\ntarget_modules = example.core\n"
+            "allowed_modules = example.core.api\nallowed_moduls = example.core.private\n",
+            "allowed_moduls",
+        ),
+    ],
+)
+def test_generic_contract_rejects_invalid_configuration(
+    tmp_path: Path, options: str, diagnostic: str
+) -> None:
+    result: subprocess.CompletedProcess[str] = configured_contract(tmp_path, options=options)
+    assert result.returncode != 0
+    assert diagnostic in result.stdout + result.stderr
+    assert "Traceback" not in result.stdout + result.stderr
+
+
+def test_second_independent_configuration_needs_no_python_changes(tmp_path: Path) -> None:
+    write_package(tmp_path, "example.web", "import example.core.api.probe\n")
+    write_package(tmp_path, "example.catalog.dto", "import example.core.private.probe\n")
+    first: subprocess.CompletedProcess[str] = configured_contract(tmp_path)
+    assert first.returncode == 0, first.stdout + first.stderr
+    config: Path = tmp_path / "contract.ini"
+    config.write_text(
+        config.read_text(encoding="utf-8")
+        + "\n[importlinter:contract:second]\nname = Independent catalog boundary\n"
+        "type = allowed_imports\nsource_modules = example.catalog\n"
+        "target_modules = example.core\nallowed_modules = example.core.api\n",
+        encoding="utf-8",
+    )
+    result: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603
+        [
+            sys.executable,
+            "-P",
+            "-c",
+            "from importlinter.cli import lint_imports_command; lint_imports_command()",
+            str(config),
+            "--no-cache",
+        ],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "PYTHONPATH": os.pathsep.join((str(tmp_path), str(Path(__file__).parents[3]))),
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "Configurable boundary KEPT" in result.stdout
+    assert "Independent catalog boundary BROKEN" in result.stdout
