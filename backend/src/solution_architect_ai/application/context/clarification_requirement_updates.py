@@ -1,0 +1,38 @@
+from uuid import UUID
+
+from solution_architect_ai.application.models.clarification_models import (
+    ClarificationQuestion,
+    DecisionResult,
+)
+from solution_architect_ai.application.models.extraction_models import RequirementView
+
+
+def requirements_with_decisions(
+    requirements: list[RequirementView],
+    questions: list[ClarificationQuestion],
+    decisions: list[DecisionResult],
+) -> list[RequirementView]:
+    revisions: dict[UUID, int] = {question.id: question.revision for question in questions}
+    targets: dict[UUID, list[UUID]] = {
+        question.id: question.requirement_ids for question in questions
+    }
+    updated: list[RequirementView] = []
+    requirement: RequirementView
+    for requirement in requirements:
+        additions: list[str] = [
+            decision.text
+            for decision in decisions
+            if requirement.id in targets.get(decision.question_id, [])
+            and decision.resolution != "rejected"
+            and decision.question_revision == revisions.get(decision.question_id)
+        ]
+        updated.append(
+            requirement.model_copy(
+                update={
+                    "normalized_text": requirement.normalized_text + "\n" + "\n".join(additions)
+                }
+            )
+            if additions
+            else requirement
+        )
+    return updated

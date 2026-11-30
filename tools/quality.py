@@ -15,9 +15,9 @@ ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 PYTHON: Final[str] = sys.executable
 TARGETS: Final[tuple[str, ...]] = ("backend/src", "backend/tests", "backend/test_helpers", "tools")
 CONFIG: Final[str] = "backend/pyproject.toml"
-FAST_ADAPTER_TESTS: Final[tuple[str, ...]] = (
-    "backend/tests/integration/test_llm_adapter.py",
-    "backend/tests/integration/test_structured_adapter.py",
+INTEGRATION_TESTS: Final[tuple[str, ...]] = (
+    "backend/tests/integration",
+    "backend/tests/infrastructure",
 )
 FAST_QUALITY_TESTS: Final[tuple[str, ...]] = (
     "backend/tests/quality/test_quality_runtime.py",
@@ -175,7 +175,7 @@ def backend_tests(
 
 
 def backend_unit(env: dict[str, str]) -> None:
-    backend_tests(env, ("backend/tests/unit", *FAST_QUALITY_TESTS, *FAST_ADAPTER_TESTS))
+    backend_tests(env, ("backend/tests/unit", "backend/tests/adapters", *FAST_QUALITY_TESTS))
 
 
 def fast(env: dict[str, str]) -> None:
@@ -273,10 +273,7 @@ def backend_integration(env: dict[str, str], selection: Sequence[str] = ()) -> N
         migrate(backend)
         backend_tests(
             backend,
-            (
-                *(selection or ("backend/tests/integration",)),
-                *(f"--ignore={path}" for path in FAST_ADAPTER_TESTS),
-            ),
+            selection or INTEGRATION_TESTS,
             append=True,
             workers=int(env.get("QUALITY_WORKERS", "2")),
         )
@@ -404,12 +401,14 @@ def integration_selection(arguments: Sequence[str]) -> list[str]:
     parser.add_argument("-m")
     args: argparse.Namespace = parser.parse_args(arguments)
     tests: list[str] = args.tests
-    boundary: Path = ROOT / "backend/tests/integration"
+    boundaries: tuple[Path, ...] = tuple(ROOT / path for path in INTEGRATION_TESTS)
     for test in tests:
         path: Path = (ROOT / test.split("::", 1)[0]).resolve()
-        if not path.is_relative_to(boundary):
-            parser.error("select tests within backend/tests/integration")
-    selection: list[str] = list(tests or ("backend/tests/integration",))
+        if not any(path.is_relative_to(boundary) for boundary in boundaries):
+            parser.error(
+                "select tests within backend/tests/integration or backend/tests/infrastructure"
+            )
+    selection: list[str] = list(tests or INTEGRATION_TESTS)
     if args.k:
         selection.extend(["-k", args.k])
     if args.m:

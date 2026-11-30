@@ -164,3 +164,13 @@ def test_integration_erases_old_coverage_only_for_standalone_runs(
     assert (erase in commands) is not full
     assert "--append" in commands[-2]
     assert "--cov-append" in commands[-1]
+
+
+@pytest.mark.usefixtures("integration_runtime")
+def test_full_integration_selection_includes_postgres_and_git_boundaries_once(
+    commands: list[list[str]],
+) -> None:
+    quality.backend_integration({"QUALITY_REUSE": "1"})
+    assert commands[-1].count("backend/tests/integration") == 1
+    assert commands[-1].count("backend/tests/infrastructure") == 1
+    assert not any(argument.startswith("--ignore") for argument in commands[-1])
