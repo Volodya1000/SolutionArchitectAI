@@ -2,8 +2,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from dishka.integrations.fastapi import DishkaRoute, FromDishka
-from fastapi import APIRouter, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Query
 
 from solution_architect_ai.application.models.extraction_models import (
     AnswerHistorySelection,
@@ -18,10 +17,6 @@ from solution_architect_ai.application.services.requirements_extraction_service 
 )
 
 router: APIRouter = APIRouter(prefix="/api", route_class=DishkaRoute)
-
-
-async def extraction_error(_request: Request, _error: Exception) -> JSONResponse:
-    return JSONResponse(status_code=500, content={"code": "stored_extraction_corrupt"})
 
 
 @router.post("/extractions", status_code=202)

@@ -9,7 +9,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from solution_architect_ai.application.models.chat_dto import RunSnapshotEvent, RunView
 from solution_architect_ai.domain.runs import RunStatus
-from solution_architect_ai.presentation.routes import events
+from solution_architect_ai.presentation.routers.chat import events
 
 
 class SnapshotJSON(TypedDict):
@@ -93,7 +93,9 @@ async def test_heartbeats_keep_unchanged_stream_alive_until_terminal_snapshot(
     async def immediate_sleep(_seconds: float) -> None:
         return None
 
-    monkeypatch.setattr("solution_architect_ai.presentation.routes.asyncio.sleep", immediate_sleep)
+    monkeypatch.setattr(
+        "solution_architect_ai.presentation.routers.chat.asyncio.sleep", immediate_sleep
+    )
     stream: AsyncGenerator[str] = events(run.id, lookup, request)
     first: str = await anext(stream)
     assert first.startswith("id: 3\ndata: ")

@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from backend.test_helpers.sql_store_setup import document_store_setup, extraction_store_setup
 from dishka import AsyncContainer, Provider, Scope, from_context, make_async_container
 from dishka.dependency_source import CompositeDependencySource
 from dishka.integrations.fastapi import setup_dishka
@@ -21,7 +22,6 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from backend.test_helpers.sql_store_setup import document_store_setup, extraction_store_setup
 from solution_architect_ai.application.errors.chat_errors import ChatError, Conflict, Missing
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.models.clarification_models import ActorContext
@@ -48,7 +48,7 @@ from solution_architect_ai.application.services.requirements_extraction_service 
     RequirementsExtractionService,
 )
 from solution_architect_ai.config.models import LLMSettings
-from solution_architect_ai.di.main import bootstrap, chat_error
+from solution_architect_ai.di.main import bootstrap
 from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
@@ -69,6 +69,7 @@ from solution_architect_ai.persistence.extractions.extraction_store import SqlAl
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.presentation.api import create_http_app
+from solution_architect_ai.presentation.error_handlers import chat_error
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 PROFILE: Final[StoredModelProfile] = StoredModelProfile.model_validate(

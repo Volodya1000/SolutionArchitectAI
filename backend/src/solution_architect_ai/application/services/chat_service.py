@@ -1,10 +1,15 @@
 from uuid import UUID
 
 from solution_architect_ai.application.models.chat_dto import (
+    ChatCreate,
+    ChatSnapshot,
+    ChatView,
+    ModelStatus,
+    Preferences,
     RunView,
     StartRun,
 )
-from solution_architect_ai.application.protocols.chat_protocols import ChatStore, ResourceProbe
+from solution_architect_ai.application.protocols.chat_protocols import LLM, ChatStore, ResourceProbe
 from solution_architect_ai.application.protocols.store_context_protocols import StoreContext
 from solution_architect_ai.domain.runs import RunStatus
 
@@ -16,11 +21,41 @@ class ChatService:
         model: str,
         config_digest: str,
         resource_probe: ResourceProbe,
+        llm: LLM,
     ) -> None:
         self.chat_store_context: StoreContext[ChatStore] = chat_store_context
         self.model: str = model
         self.config_digest: str = config_digest
         self.resource_probe: ResourceProbe = resource_probe
+        self.llm: LLM = llm
+
+    async def model_status(self) -> ModelStatus:
+        return await self.llm.status()
+
+    async def list_chats(self) -> list[ChatView]:
+        store: ChatStore
+        async with self.chat_store_context.open() as store:
+            return await store.queries.list_chats()
+
+    async def create_chat(self, command: ChatCreate) -> ChatView:
+        store: ChatStore
+        async with self.chat_store_context.open() as store:
+            return await store.create_chat(command.title)
+
+    async def snapshot(self, chat_id: UUID) -> ChatSnapshot:
+        store: ChatStore
+        async with self.chat_store_context.open() as store:
+            return await store.queries.snapshot(chat_id)
+
+    async def preferences(self) -> Preferences:
+        store: ChatStore
+        async with self.chat_store_context.open() as store:
+            return await store.queries.preferences()
+
+    async def save_preferences(self, command: Preferences) -> Preferences:
+        store: ChatStore
+        async with self.chat_store_context.open() as store:
+            return await store.update_preferences(command)
 
     async def start(self, chat_id: UUID, command: StartRun) -> RunView:
         store: ChatStore

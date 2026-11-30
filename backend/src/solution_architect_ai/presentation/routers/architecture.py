@@ -1,8 +1,6 @@
 from dishka.integrations.fastapi import DishkaRoute
-from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter
 
-from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.models.architecture_dto import (
     DraftFailure,
     DraftView,
@@ -22,15 +20,6 @@ router: APIRouter = APIRouter(
     route_class=DishkaRoute,
     responses={409: {"model": DraftFailure}},
 )
-
-
-async def architecture_error(_request: Request, error: Exception) -> JSONResponse:
-    if not isinstance(error, ArchitectureFailure):
-        raise TypeError("Expected ArchitectureFailure")
-    return JSONResponse(
-        status_code=error.status_code,
-        content=DraftFailure(code=error.code, message=str(error)).model_dump(),
-    )
 
 
 @router.get("")

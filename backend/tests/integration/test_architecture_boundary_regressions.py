@@ -7,15 +7,15 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from backend.test_helpers.architecture_pin_boundaries import (
+    changed_inline_pin,
+    pinned_boundary_model,
+)
 from dishka import AsyncContainer
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from backend.test_helpers.architecture_pin_boundaries import (
-    changed_inline_pin,
-    pinned_boundary_model,
-)
 from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
@@ -38,7 +38,7 @@ from solution_architect_ai.persistence.models import (
     WorkspaceRow,
 )
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
-from solution_architect_ai.presentation.document_routes import document_error
+from solution_architect_ai.presentation.error_handlers import document_error
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 WORKSPACE: Final[UUID] = UUID("10000000-0000-4000-8000-000000000004")

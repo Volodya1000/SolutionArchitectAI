@@ -8,10 +8,6 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from dishka import AsyncContainer, Provider, Scope, make_async_container
-from dishka.integrations.fastapi import setup_dishka
-from fastapi import FastAPI
-
 from backend.test_helpers.discussion_resources import (
     Resources,
     content_chunks,
@@ -23,6 +19,10 @@ from backend.test_helpers.sql_store_setup import (
     chat_store_setup,
     discussion_store_setup,
 )
+from dishka import AsyncContainer, Provider, Scope, make_async_container
+from dishka.integrations.fastapi import setup_dishka
+from fastapi import FastAPI
+
 from solution_architect_ai.application.context.discussion_context_builder import (
     DiscussionContextBuilder,
 )
@@ -65,7 +65,6 @@ from solution_architect_ai.application.protocols.chat_protocols import ChatStore
 from solution_architect_ai.application.retry import GenerationPolicy
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
-from solution_architect_ai.di.main import chat_error
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import RequirementCategory
@@ -80,7 +79,7 @@ from solution_architect_ai.persistence.models import ChatRow
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.presentation.api import create_http_app
-from solution_architect_ai.presentation.document_routes import document_error
+from solution_architect_ai.presentation.error_handlers import chat_error, document_error
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 

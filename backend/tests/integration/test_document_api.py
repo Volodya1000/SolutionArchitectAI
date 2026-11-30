@@ -7,6 +7,11 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from backend.test_helpers.sql_store_setup import (
+    SqlStoreSetup,
+    chat_store_setup,
+    document_store_setup,
+)
 from dishka import AsyncContainer, Provider, Scope, from_context, make_async_container
 from dishka.dependency_source import CompositeDependencySource
 from dishka.integrations.fastapi import setup_dishka
@@ -14,11 +19,6 @@ from fastapi import FastAPI
 from pydantic import TypeAdapter
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from backend.test_helpers.sql_store_setup import (
-    SqlStoreSetup,
-    chat_store_setup,
-    document_store_setup,
-)
 from solution_architect_ai.application.errors.chat_errors import ChatError
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
 from solution_architect_ai.application.models.chat_dto import ChatSnapshot, ChatView, StartRun
@@ -34,14 +34,14 @@ from solution_architect_ai.application.protocols.store_context_protocols import 
 from solution_architect_ai.application.services.document_identity import PARSED_DOCUMENT
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.main import bootstrap, chat_error
+from solution_architect_ai.di.main import bootstrap
 from solution_architect_ai.di.providers import AppProvider
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
 from solution_architect_ai.infrastructure.storage.local_files_storage import LocalFileStorage
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.presentation.api import create_http_app
-from solution_architect_ai.presentation.document_routes import document_error
+from solution_architect_ai.presentation.error_handlers import chat_error, document_error
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 VERSIONS: Final[TypeAdapter[list[DocumentVersionView]]] = TypeAdapter(list[DocumentVersionView])

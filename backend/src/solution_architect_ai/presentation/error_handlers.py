@@ -1,0 +1,86 @@
+from http import HTTPStatus
+from typing import Final
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.errors.chat_errors import (
+    ChatError,
+    Conflict,
+    Missing,
+    StoredDataCorrupt,
+)
+from solution_architect_ai.application.errors.clarification_errors import (
+    ClarificationConflict,
+    PermissionDenied,
+)
+from solution_architect_ai.application.errors.document_errors import (
+    DocumentErrorCode,
+    DocumentFailure,
+)
+from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
+from solution_architect_ai.application.models.architecture_dto import DraftFailure
+from solution_architect_ai.application.models.chat_dto import APIError
+from solution_architect_ai.application.models.document_dto import DocumentErrorView
+
+_ERROR_STATUSES: Final[dict[DocumentErrorCode, HTTPStatus]] = {
+    DocumentErrorCode.UNSUPPORTED_FORMAT: HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
+    DocumentErrorCode.INVALID_MIME: HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
+    DocumentErrorCode.TOO_LARGE: HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+    DocumentErrorCode.MISSING_FILE: HTTPStatus.NOT_FOUND,
+    DocumentErrorCode.CORRUPT_FILE: HTTPStatus.CONFLICT,
+    DocumentErrorCode.CORRUPT_PARSE: HTTPStatus.CONFLICT,
+    DocumentErrorCode.CORRUPT_METADATA: HTTPStatus.INTERNAL_SERVER_ERROR,
+    DocumentErrorCode.FILE_CONFLICT: HTTPStatus.CONFLICT,
+    DocumentErrorCode.STORAGE_UNAVAILABLE: HTTPStatus.SERVICE_UNAVAILABLE,
+}
+
+
+async def document_error(_request: Request, error: Exception) -> JSONResponse:
+    code: DocumentErrorCode = (
+        error.code if isinstance(error, DocumentFailure) else DocumentErrorCode.STORAGE_UNAVAILABLE
+    )
+    status: HTTPStatus = _ERROR_STATUSES.get(code, HTTPStatus.UNPROCESSABLE_ENTITY)
+    return JSONResponse(status_code=status, content=DocumentErrorView(code=code.value).model_dump())
+
+
+async def chat_error(_request: Request, error: Exception) -> JSONResponse:
+    if isinstance(error, StoredDataCorrupt):
+        return JSONResponse(status_code=500, content={"code": "stored_data_corrupt"})
+    if isinstance(error, PermissionDenied):
+        return JSONResponse(status_code=403, content={"code": "permission_denied"})
+    if isinstance(error, ClarificationConflict):
+        return JSONResponse(status_code=409, content={"code": error.code})
+    if isinstance(error, Missing):
+        return JSONResponse(
+            status_code=HTTPStatus.NOT_FOUND, content=APIError(code="not_found").model_dump()
+        )
+    if isinstance(error, Conflict):
+        return JSONResponse(
+            status_code=HTTPStatus.CONFLICT, content=APIError(code="conflict").model_dump()
+        )
+    return JSONResponse(
+        status_code=HTTPStatus.SERVICE_UNAVAILABLE,
+        content=APIError(code="database_unavailable").model_dump(),
+    )
+
+
+async def architecture_error(_request: Request, error: Exception) -> JSONResponse:
+    if not isinstance(error, ArchitectureFailure):
+        raise TypeError("Expected ArchitectureFailure")
+    return JSONResponse(
+        status_code=error.status_code,
+        content=DraftFailure(code=error.code, message=str(error)).model_dump(),
+    )
+
+
+async def extraction_error(_request: Request, _error: Exception) -> JSONResponse:
+    return JSONResponse(status_code=500, content={"code": "stored_extraction_corrupt"})
+
+
+def register_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(ChatError, chat_error)
+    app.add_exception_handler(ArchitectureFailure, architecture_error)
+    app.add_exception_handler(DocumentFailure, document_error)
+    app.add_exception_handler(StoredExtractionCorrupt, extraction_error)
