@@ -16,7 +16,6 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from backend.test_helpers.postgres_isolation import isolated_test_database
 from solution_architect_ai.application.models.analysis_models import RequirementInput
 from solution_architect_ai.application.models.clarification_models import ActorContext
 from solution_architect_ai.di.main import bootstrap, create_app
@@ -54,17 +53,15 @@ URL: Final[str] = f"/api/tasks/{DEFAULT_TASK_ID}/architecture-draft"
 @pytest.fixture(name="client")
 async def import_client(monkeypatch: pytest.MonkeyPatch) -> AsyncGenerator[httpx.AsyncClient]:
     database: str
-    async with isolated_test_database(bootstrap().database) as database:
-        monkeypatch.setenv("SAA_DATABASE__DATABASE", database)
-        app: FastAPI = create_app()
-        client: httpx.AsyncClient
-        async with (
-            app.router.lifespan_context(app),
-            httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=app), base_url="http://test"
-            ) as client,
-        ):
-            yield client
+    database = bootstrap().database.database
+    monkeypatch.setenv("SAA_DATABASE__DATABASE", database)
+    app: FastAPI = create_app()
+    client: httpx.AsyncClient
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        yield client
 
 
 def checked_model() -> ArchitectureModel:

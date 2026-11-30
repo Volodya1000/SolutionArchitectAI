@@ -1,6 +1,7 @@
 name: solutionarchitectai
 services:
   backend:
+    image: ${QUALITY_IMAGE_PREFIX:-solutionarchitectai}-backend
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -45,6 +46,7 @@ services:
     networks: [default, rendering]
     stop_grace_period: 20s
   migrate:
+    image: ${QUALITY_IMAGE_PREFIX:-solutionarchitectai}-backend
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -56,6 +58,7 @@ services:
       postgres:
         condition: service_healthy
   frontend:
+    image: ${QUALITY_IMAGE_PREFIX:-solutionarchitectai}-frontend
     build:
       context: .
       dockerfile: frontend/Dockerfile
@@ -101,6 +104,7 @@ services:
       timeout: 3s
       retries: 20
   fake-llm:
+    image: ${QUALITY_IMAGE_PREFIX:-solutionarchitectai}-fake-llm
     build:
       context: .
       dockerfile: tools/fake_llm/Dockerfile

@@ -1,5 +1,6 @@
 """Run acceptance checks without touching the developer's Compose project or model."""
 
+import hashlib
 import os
 import re
 import shutil
@@ -144,52 +145,114 @@ def service_environments(
     return RuntimeEnvironment(backend=backend, browser=browser)
 
 
+def reusable_project(root: Path) -> str:
+    identity: str = hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:16]
+    return f"saa-quality-{identity}-integration"
+
+
 @contextmanager
-def isolated_runtime(root: Path, *, integration_only: bool = False) -> Iterator[RuntimeEnvironment]:
-    project: str = f"saa-quality-{uuid4().hex[:12]}"
-    command: list[str] = compose_command(root, project)
-    env: dict[str, str] = runtime_environment(os.environ)
-    directory: Path = root / ".build" / "quality" / project
-    directory.mkdir(parents=True)
+def runtime_lease(root: Path, *, reuse: bool) -> Iterator[tuple[str, Path, dict[str, str]]]:
+    project: str = reusable_project(root) if reuse else f"saa-quality-{uuid4().hex[:12]}"
+    state: Path = root / ".build" / "quality" / project
+    state.mkdir(parents=True, exist_ok=True)
+    lock: Path = state / "active.lock"
+    if reuse:
+        try:
+            lock.mkdir()
+        except FileExistsError:
+            raise RuntimeError(f"Reusable integration runtime is busy; inspect {lock}") from None
     try:
-        compose(root, [*command, "config", "--quiet"], env)
-        services: list[str] = ["postgres", "fake-llm"] if integration_only else []
-        compose(
-            root,
-            [*command, "up", "-d", "--build", "--wait", "--wait-timeout", "180", *services],
-            env,
-        )
-        compose(
-            root,
-            [
-                *command,
-                "exec",
-                "-T",
-                "postgres",
-                "createdb",
-                "-U",
-                "solution_architect",
-                "solution_architect_test",
-            ],
-            env,
-        )
-        yield service_environments(
-            root, command, env, directory, project, integration_only=integration_only
-        )
+        env: dict[str, str] = runtime_environment(os.environ)
+        env.setdefault("QUALITY_IMAGE_PREFIX", reusable_project(root).removesuffix("-integration"))
+        if reuse:
+            password: Path = state / "postgres-password"
+            if not password.exists():
+                password.write_text(env["SAA_DATABASE__CREDENTIALS__PASSWORD"], encoding="utf-8")
+                password.chmod(0o600)
+            env["SAA_DATABASE__CREDENTIALS__PASSWORD"] = password.read_text(encoding="utf-8")
+        directory: Path = state / uuid4().hex[:12]
+        directory.mkdir()
+        yield project, directory, env
     finally:
-        cleanup_runtime(root, command, env, directory, failed=sys.exc_info()[0] is not None)
+        if reuse:
+            lock.rmdir()
+
+
+def ensure_test_template(root: Path, command: list[str], env: dict[str, str]) -> None:
+    arguments: list[str] = [*command, "exec", "-T", "postgres"]
+    existing: subprocess.CompletedProcess[str] = compose(
+        root,
+        [
+            *arguments,
+            "psql",
+            "-U",
+            "solution_architect",
+            "-d",
+            "postgres",
+            "-Atqc",
+            "SELECT 1 FROM pg_database WHERE datname = 'solution_architect_test'",
+        ],
+        env,
+        capture=True,
+    )
+    if existing.stdout.strip() != "1":
+        compose(
+            root,
+            [*arguments, "createdb", "-U", "solution_architect", "solution_architect_test"],
+            env,
+        )
+
+
+@contextmanager
+def isolated_runtime(
+    root: Path, *, integration_only: bool = False, reuse: bool = False
+) -> Iterator[RuntimeEnvironment]:
+    if reuse and not integration_only:
+        raise ValueError("Only the dedicated integration runtime supports reuse")
+    with runtime_lease(root, reuse=reuse) as (project, directory, env):
+        command: list[str] = compose_command(root, project)
+        try:
+            compose(root, [*command, "config", "--quiet"], env)
+            build: str = "--no-build" if env.get("QUALITY_IMAGES_READY") == "1" else "--build"
+            services: list[str] = ["postgres", "fake-llm"] if integration_only else []
+            compose(
+                root,
+                [*command, "up", "-d", build, "--wait", "--wait-timeout", "180", *services],
+                env,
+            )
+            ensure_test_template(root, command, env)
+            yield service_environments(
+                root, command, env, directory, project, integration_only=integration_only
+            )
+        finally:
+            cleanup_runtime(
+                root, command, env, directory, failed=sys.exc_info()[0] is not None, keep=reuse
+            )
+
+
+def stop_reused_runtime(root: Path) -> None:
+    with runtime_lease(root, reuse=True) as (project, directory, env):
+        cleanup_runtime(root, compose_command(root, project), env, directory, failed=False)
 
 
 def cleanup_runtime(
-    root: Path, command: list[str], env: dict[str, str], directory: Path, *, failed: bool
+    root: Path,
+    command: list[str],
+    env: dict[str, str],
+    directory: Path,
+    *,
+    failed: bool,
+    keep: bool = False,
 ) -> None:
     logs: subprocess.CompletedProcess[str] = compose(
         root, [*command, "logs", "--no-color"], env, capture=True, check=False
     )
     (directory / "compose.log").write_text(logs.stdout + logs.stderr, encoding="utf-8")
+    if keep:
+        return
     cleanup: subprocess.CompletedProcess[str] = compose(
         root,
-        [*command, "down", "--volumes", "--remove-orphans", "--rmi", "local"],
+        [*command, "down", "--volumes", "--remove-orphans"],
         env,
         check=False,
     )

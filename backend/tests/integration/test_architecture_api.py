@@ -10,12 +10,10 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from backend.test_helpers.postgres_isolation import isolated_test_database
 from solution_architect_ai.application.models.architecture_dto import (
     DraftView,
     ViewProjection,
 )
-from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.main import bootstrap, create_app
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -28,12 +26,8 @@ URL: Final[str] = f"/api/tasks/{DEFAULT_TASK_ID}/architecture-draft"
 
 
 @pytest.fixture(name="database")
-async def architecture_database(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[str]:
-    settings: Settings = bootstrap()
-    database: str
-    async with isolated_test_database(settings.database) as database:
-        monkeypatch.setenv("SAA_DATABASE__DATABASE", database)
-        yield database
+def architecture_database() -> str:
+    return bootstrap().database.database
 
 
 @pytest.fixture(name="client")

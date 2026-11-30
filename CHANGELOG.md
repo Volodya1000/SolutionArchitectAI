@@ -17,6 +17,15 @@
   Сохранены права, изоляция Workspace/Repository и защита reconciliation;
   HTTP-контракты прежние, сгенерирован только новый порядок параметров OpenAPI.
 
+### CI and test infrastructure
+
+- Run independent quality jobs in parallel and require every result, including
+  both backend coverage inputs, in the unconditional `verify` check.
+- Cache dependencies, verified repository tools, Chromium and Docker build layers.
+  Preserve diagnostic artifacts and the PDF workflow.
+- Support explicit worktree-scoped integration runtime reuse, retain image caches,
+  and remove seven redundant nested PostgreSQL database clones.
+
 ### Developer experience
 
 - Remove mandatory commit/push hooks and their dependency; provide conservative

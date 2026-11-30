@@ -71,8 +71,11 @@ def test_integration_keeps_runner_coverage_settings(
         observed.append(dict(env))
 
     @contextmanager
-    def runtime(_root: Path, *, integration_only: bool) -> Iterator[RuntimeEnvironment]:
+    def runtime(
+        _root: Path, *, integration_only: bool, reuse: bool
+    ) -> Iterator[RuntimeEnvironment]:
         assert integration_only
+        assert not reuse
         yield RuntimeEnvironment(
             backend={"COVERAGE_FILE": "foreign.coverage", "QUALITY_COVERAGE": "0"}, browser={}
         )

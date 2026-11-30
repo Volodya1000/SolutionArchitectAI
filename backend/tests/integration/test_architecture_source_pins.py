@@ -16,7 +16,6 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from backend.test_helpers.postgres_isolation import isolated_test_database
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.models.clarification_models import ActorContext
 from solution_architect_ai.application.models.document_dto import (
@@ -94,33 +93,29 @@ async def document_resources(
 ) -> AsyncGenerator[tuple[DocumentService, Path, async_sessionmaker[AsyncSession]]]:
     settings: Settings = load_settings(Path.cwd(), "test")
     database: str
-    async with isolated_test_database(settings.database) as database:
-        url: URL = URL.create(
-            "postgresql+psycopg",
-            username=settings.database.user,
-            password=settings.database.credentials.password.get_secret_value(),
-            host=settings.database.host,
-            port=settings.database.port,
-            database=database,
-        )
-        engine: AsyncEngine = create_async_engine(url)
-        sessions: async_sessionmaker[AsyncSession] = async_sessionmaker(
-            engine, expire_on_commit=False
-        )
-        service: DocumentService = DocumentService(
-            SqlAlchemyStoreContext(
-                sessions,
-                partial(
-                    SqlAlchemyDocumentStore, task_id=UUID("10000000-0000-4000-8000-000000000002")
-                ),
-            ),
-            LocalFileStorage(tmp_path),
-            DocumentParser(),
-        )
-        try:
-            yield service, tmp_path, sessions
-        finally:
-            await engine.dispose()
+    database = settings.database.database
+    url: URL = URL.create(
+        "postgresql+psycopg",
+        username=settings.database.user,
+        password=settings.database.credentials.password.get_secret_value(),
+        host=settings.database.host,
+        port=settings.database.port,
+        database=database,
+    )
+    engine: AsyncEngine = create_async_engine(url)
+    sessions: async_sessionmaker[AsyncSession] = async_sessionmaker(engine, expire_on_commit=False)
+    service: DocumentService = DocumentService(
+        SqlAlchemyStoreContext(
+            sessions,
+            partial(SqlAlchemyDocumentStore, task_id=UUID("10000000-0000-4000-8000-000000000002")),
+        ),
+        LocalFileStorage(tmp_path),
+        DocumentParser(),
+    )
+    try:
+        yield service, tmp_path, sessions
+    finally:
+        await engine.dispose()
 
 
 async def test_workspace_pin_reads_allow_neighbor_task_and_hide_another_workspace(

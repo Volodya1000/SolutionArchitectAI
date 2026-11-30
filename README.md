@@ -104,6 +104,8 @@ pnpm --dir frontend exec vitest run src/features/chat/chat.test.tsx
 Адресные тесты не измеряют покрытие всего проекта. Независимые команды:
 `backend-integration`, `frontend-static`, `frontend-unit`, `frontend-build`,
 `repository-static`, `quality-probes`, `contracts`, `security`, `e2e`, `runtime-smoke`.
+`backend-integration --reuse` добровольно сохраняет выделенный PostgreSQL/fake-стенд
+этого checkout; `integration-stop` удаляет только его контейнеры и volumes.
 `full` остаётся добровольной комплексной проверкой с прежними порогами покрытия;
 `fast` — совместимый добровольный набор быстрых проверок.
 

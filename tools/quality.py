@@ -9,7 +9,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Final
 
-from tools.quality_runtime import RuntimeEnvironment, isolated_runtime
+from tools.quality_runtime import RuntimeEnvironment, isolated_runtime, stop_reused_runtime
 
 ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 PYTHON: Final[str] = sys.executable
@@ -229,7 +229,7 @@ def browser_environment(env: dict[str, str]) -> dict[str, str]:
         base: str = os.environ.get("PROGRAMFILES(X86)", "")
         if base and (Path(base) / "Microsoft/Edge/Application/msedge.exe").is_file():
             result.setdefault("PLAYWRIGHT_CHANNEL", "msedge")
-    if not result.get("PLAYWRIGHT_CHANNEL"):
+    if not result.get("PLAYWRIGHT_CHANNEL") and result.get("QUALITY_BROWSER_READY") != "1":
         run(
             "Chromium and system dependencies",
             [pnpm(), "exec", "playwright", "install", "--with-deps", "chromium"],
@@ -256,7 +256,9 @@ def migrate(env: dict[str, str]) -> None:
 
 def backend_integration(env: dict[str, str]) -> None:
     runtime: RuntimeEnvironment
-    with isolated_runtime(ROOT, integration_only=True) as runtime:
+    with isolated_runtime(
+        ROOT, integration_only=True, reuse=env.get("QUALITY_REUSE") == "1"
+    ) as runtime:
         backend: dict[str, str] = {**runtime.backend, **env}
         migrate(backend)
         backend_tests(
@@ -278,6 +280,15 @@ def acceptance(env: dict[str, str], *, smoke_only: bool = False) -> None:
             run("browser acceptance", [pnpm(), "test:e2e"], browser, cwd=ROOT / "frontend")
         if smoke_only or env.get("QUALITY_FULL") == "1":
             run("isolated restart and failure smoke", python_tool("tools.runtime_smoke"), browser)
+
+
+def integration_stop(_env: dict[str, str]) -> None:
+    stop_reused_runtime(ROOT)
+
+
+def combine_coverage(env: dict[str, str]) -> None:
+    run("combine required backend suites", python_tool("tools.combine_coverage"), env)
+    coverage_report(env)
 
 
 def runtime_smoke(env: dict[str, str]) -> None:
@@ -349,6 +360,8 @@ MODES: Final[dict[str, Callable[[dict[str, str]], None]]] = {
     "e2e": acceptance,
     "runtime-smoke": runtime_smoke,
     "coverage": coverage_report,
+    "coverage-combine": combine_coverage,
+    "integration-stop": integration_stop,
     "fast": fast,
     "full": full,
 }
@@ -358,9 +371,16 @@ def main() -> None:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=MODES)
     parser.add_argument("--coverage", action="store_true", help="collect full-suite CI coverage")
+    parser.add_argument(
+        "--reuse", action="store_true", help="retain worktree-owned integration containers"
+    )
     args: argparse.Namespace = parser.parse_args()
     mode: str = args.mode
     env: dict[str, str] = clean_environment()
+    if args.reuse and mode != "backend-integration":
+        parser.error("--reuse requires backend-integration")
+    if args.reuse:
+        env["QUALITY_REUSE"] = "1"
     if args.coverage:
         env["QUALITY_COVERAGE"] = "1"
     try:
