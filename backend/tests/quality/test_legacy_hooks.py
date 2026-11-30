@@ -1,5 +1,6 @@
 import os
 import shlex
+import shutil
 import subprocess  # nosec B404
 from pathlib import Path
 
@@ -9,8 +10,10 @@ from tools.remove_legacy_hooks import HOOK_TEMPLATE, remove_hooks
 
 
 def git(root: Path, *arguments: str) -> str:
+    executable: str | None = shutil.which("git")
+    assert executable is not None
     return subprocess.run(  # nosec B603
-        ["git", "-C", str(root), *arguments],
+        [executable, "-C", str(root), *arguments],
         check=True,
         capture_output=True,
         text=True,

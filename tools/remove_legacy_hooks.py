@@ -3,6 +3,7 @@
 import argparse
 import os
 import shlex
+import shutil
 import subprocess  # nosec B404
 from pathlib import Path
 from typing import Final
@@ -31,9 +32,20 @@ fi
 """
 
 
+def git_executable() -> str:
+    executable: str | None = shutil.which("git")
+    if executable is None:
+        raise RuntimeError("Git is required for hook migration")
+    return executable
+
+
 def git(root: Path, *arguments: str) -> str:
     result: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603
-        ["git", "-C", str(root), *arguments], check=True, capture_output=True, text=True, timeout=30
+        [git_executable(), "-C", str(root), *arguments],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
     return result.stdout.strip()
 
@@ -41,7 +53,7 @@ def git(root: Path, *arguments: str) -> str:
 def remove_hooks(root: Path, *, apply: bool = False) -> list[Path]:
     """Respect hooksPath, common worktree hooks and pre-commit's legacy backup."""
     configured: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603
-        ["git", "-C", str(root), "config", "--get", "core.hooksPath"],
+        [git_executable(), "-C", str(root), "config", "--get", "core.hooksPath"],
         check=False,
         capture_output=True,
         text=True,
