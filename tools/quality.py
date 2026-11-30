@@ -154,8 +154,12 @@ def repository_static(env: dict[str, str]) -> None:
     run("local documentation links", python_tool("tools.check_links"), env)
 
 
-def backend_tests(env: dict[str, str], paths: Sequence[str], *, append: bool = False) -> None:
+def backend_tests(
+    env: dict[str, str], paths: Sequence[str], *, append: bool = False, workers: int = 0
+) -> None:
     arguments: list[str] = python_tool("pytest", "-c", CONFIG, *paths)
+    if workers:
+        arguments.extend(["-n", str(workers)])
     if env.get("QUALITY_COVERAGE") == "1":
         arguments.extend(["--cov", "--cov-config=" + CONFIG, "--cov-report=", "--cov-fail-under=0"])
         if append:
@@ -268,6 +272,7 @@ def backend_integration(env: dict[str, str]) -> None:
                 *(f"--ignore={path}" for path in FAST_ADAPTER_TESTS),
             ),
             append=True,
+            workers=int(env.get("QUALITY_WORKERS", "2")),
         )
 
 
@@ -391,11 +396,21 @@ def main() -> None:
     parser.add_argument(
         "--reuse", action="store_true", help="retain worktree-owned integration containers"
     )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        choices=(0, 2, 4),
+        help="integration workers (default 2; 0 is sequential)",
+    )
     args: argparse.Namespace = parser.parse_args()
     mode: str = args.mode
     env: dict[str, str] = clean_environment()
     if args.reuse and mode != "backend-integration":
         parser.error("--reuse requires backend-integration")
+    if args.workers is not None:
+        if mode not in ("backend-integration", "full"):
+            parser.error("--workers requires backend-integration or full")
+        env["QUALITY_WORKERS"] = str(args.workers)
     if args.reuse:
         env["QUALITY_REUSE"] = "1"
     if args.coverage:
