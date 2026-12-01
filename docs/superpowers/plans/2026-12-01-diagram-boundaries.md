@@ -41,7 +41,7 @@ PlantUML, вызывает переиспользуемый HTTP renderer и о�
   собрать history/draft из единого авторизованного task context, добавить base choice.
 - [x] Исправить frontend index; сохранить простой DiagramCard, если выделение
   image viewer не даёт текущего повторного использования.
-- [ ] Перегенерировать OpenAPI/TS/Zod, выполнить static/frontend checks,
+- [x] Перегенерировать OpenAPI/TS/Zod, выполнить static/frontend checks,
   PostgreSQL/Git/real PlantUML integration и 36 browser scenarios.
 - [ ] Обновить контракт/CHANGELOG, review, commit/push в PR 31; дождаться verify CI.
 
@@ -55,3 +55,9 @@ PlantUML, вызывает переиспользуемый HTTP renderer и о�
   Git-база не скрывает draft choices, подпись генерации base SHA остаётся прежней,
   публичное чтение отдаёт SVG bytes вместо исходящего adapter DTO. Все пять
   адресных diagram integration tests прошли после исправлений.
+- Браузерная приёмка: 36/36 и restart/failure smoke passed в изолированном
+  runtime с реальными PostgreSQL/Git/PlantUML. Для Cloud использованы временные
+  CA mounts и loopback healthcheck без proxy; конфигурация проекта не менялась.
+- Обнаруженный CI security defect: cross-spawn 7.0.6 / GHSA-ghv9-86vm-4v8m.
+  Минимальный override 7.1.0 и lockfile; frontend audit RED→GREEN, API contracts
+  по-прежнему совпадают. Окончательный SHA и verify CI фиксируются в PR.
