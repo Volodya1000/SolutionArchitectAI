@@ -404,7 +404,7 @@ async def test_read_revalidates_real_historical_source_without_disclosing_paths_
     first: httpx.Response = await proposal_api.client.get(url)
     assert first.status_code == 200, first.text
     assert first.json()["requirement"]["sources"] == [
-        {"id": str(pin.id), "quote": pin.quote, "locator": str(pin.locator)}
+        {"id": str(pin.id), "quote": pin.quote, "locator": str(pin.locator), "view_url": None}
     ]
     original: Path = proposal_api.source_root / version.storage_key
     if corruption == "bytes":

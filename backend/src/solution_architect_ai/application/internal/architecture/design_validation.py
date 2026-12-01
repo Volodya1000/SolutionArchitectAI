@@ -123,7 +123,8 @@ def validate_choice(result: DesignProposal, context: DesignContext, candidates: 
 
 
 def validate_reuse(result: DesignProposal, context: DesignContext, candidates: set[str]) -> None:
-    assert isinstance(result.choice, ReuseComponent)
+    if not isinstance(result.choice, ReuseComponent):
+        raise EvidenceValidationFailure("result.choice", "expected_reuse_component")
     component: ArchitectureObject = resolve_object(context, result.choice.existing_ref)
     if component.kind != ObjectKind.COMPONENT:
         raise EvidenceValidationFailure("result.choice.existing_ref", "expected_component")

@@ -158,7 +158,8 @@ async function checkEvidence(page: Page, proposal: Proposal, baseline: Architect
   await expect(card.getByText(rule.text, { exact: true }).first()).toBeVisible();
   const source = proposal.requirement.sources[0];
   if (!source) throw new Error('R-01 must retain its historical source quotation');
-  const href = `/api/tasks/${proposal.task_id}/architecture-draft/revisions/${String(proposal.base_version)}/sources/${source.id}/parsed`;
+  const pinnedSource = `/api/tasks/${proposal.task_id}/architecture-draft/revisions/${String(proposal.base_version)}/sources/${source.id}/parsed`;
+  const href = source.view_url ?? pinnedSource;
   const link = card.getByRole('link', { name: source.locator }).first();
   await expect(link).toHaveAttribute('href', href);
   const openedSource = page.waitForEvent('popup');
@@ -166,8 +167,14 @@ async function checkEvidence(page: Page, proposal: Proposal, baseline: Architect
   const sourcePage = await openedSource;
   await sourcePage.waitForLoadState();
   expect(sourcePage.url()).toBe(new URL(href, page.url()).toString());
+  if (source.view_url) {
+    const selected = sourcePage.locator('.selected-fragment').first();
+    await expect(selected).toBeVisible();
+    await expect(selected).toContainText(source.quote);
+    await expect(selected).toBeFocused();
+  }
   await sourcePage.close();
-  const parsedResponse = await page.request.get(href);
+  const parsedResponse = await page.request.get(pinnedSource);
   expect(parsedResponse.ok()).toBe(true);
   const parsed = zStoredParse.parse(await parsedResponse.json());
   expect(parsed.document.fragments.some((item) => item.text.includes(source.quote))).toBe(true);

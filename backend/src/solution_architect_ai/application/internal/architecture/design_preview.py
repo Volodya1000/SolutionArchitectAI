@@ -80,7 +80,8 @@ def preview(
     result: DesignProposal | DesignPreview = checked_proposal(context, response)
     if isinstance(result, DesignPreview):
         return result
-    assert context.model.scope is not None
+    if context.model.scope is None:
+        raise ValueError("A checked proposal requires a task scope")
     decision_id: UUID = uuid5(
         context.model.scope.task_id, f"component-responsibility/v1/{context.requirement_ref.id}"
     )
