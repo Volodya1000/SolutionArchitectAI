@@ -32,11 +32,11 @@
 
 ## 6A
 
-- [ ] **Pure proposal core:** create bounded internal schema, versioned prompt, context aliases, ArchitectureDesignAgent, deterministic candidate/diff/review digest and guarded Decision insertion. Target tests: reuse/create, needs_input, references/quotes, owner invariant, assignment identity, full before/after, provenance and no base mutation.
-- [ ] **Persistence and use case:** add proposal/replay tables and migration, typed inbound/outbound contracts, scoped store, preflight of current draft/HEAD/imported analysis and actual pins, durable claim before generation, cancellation/recovery and reject/revise transitions. Test task/chat isolation, replay, stale input and immutable payload.
-- [ ] **API and DI:** task-scoped read/write factory/dependencies, choices/start/read/index/cancel/reject/revise endpoints; retain long model execution outside SQL and Git locks. Generate OpenAPI and TS/Zod contracts.
-- [ ] **Chat UI:** explicit picker with requirement revision/quote confirmation, durable message index, proposal card with sources/alternative/full diff/status, rejection and parent-linked revision. Tests verify visible actions/history/error recovery and normal chat.
-- [ ] **Reproduction:** isolated idempotent demo preparation, fixed nine-case semantic evaluation inputs before prompt tuning, fake-LLM path and opt-in real-model runner. Record limitations honestly. Update Unreleased and documentation. Run targeted/static checks and open 6A PR.
+- [x] **Pure proposal core:** create bounded internal schema, versioned prompt, context aliases, ArchitectureDesignAgent, deterministic candidate/diff/review digest and guarded Decision insertion. Target tests: reuse/create, needs_input, references/quotes, owner invariant, assignment identity, full before/after, provenance and no base mutation.
+- [x] **Persistence and use case:** add proposal/replay tables and migration, typed inbound/outbound contracts, scoped store, preflight of current draft/HEAD/imported analysis and actual pins, durable claim before generation, cancellation/recovery and reject/revise transitions. Test task/chat isolation, replay, stale input and immutable payload.
+- [x] **API and DI:** task-scoped read/write factory/dependencies, choices/start/read/index/cancel/reject/revise endpoints; retain long model execution outside SQL and Git locks. Generate OpenAPI and TS/Zod contracts.
+- [x] **Chat UI:** explicit picker with requirement revision/quote confirmation, durable message index, proposal card with sources/alternative/full diff/status, rejection and parent-linked revision. Tests verify visible actions/history/error recovery and normal chat.
+- [x] **Reproduction:** isolated idempotent demo preparation, fixed nine-case semantic evaluation inputs before prompt tuning, fake-LLM path and opt-in real-model runner. Record limitations honestly. Update Unreleased and documentation. Run targeted/static checks and open 6A PR.
 
 ## 6B
 
