@@ -1,6 +1,8 @@
 import asyncio
 from collections.abc import Awaitable, Sequence
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import Final
 from uuid import UUID, uuid4
 
@@ -13,6 +15,9 @@ from backend.test_helpers.proposals import proposal_record, proposal_stores, rea
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
+from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+    recover_proposals,
+)
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
@@ -21,7 +26,7 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalStatus,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
-from solution_architect_ai.persistence.models import ChatRow, MessageRow, TaskRow
+from solution_architect_ai.persistence.models import ChatRow, MessageRow, TaskRow, WorkspaceRow
 from solution_architect_ai.persistence.proposals.models import ProposalCommandRow, ProposalRow
 from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
@@ -166,8 +171,7 @@ async def test_recovery_interrupts_attempt_and_late_result_cannot_revive_it(
     context: SqlAlchemyStoreContext[SqlAlchemyProposalStore] = proposal_stores(analysis_sessions)
     await claim(context, record, "1" * 64)
     store: SqlAlchemyProposalStore
-    async with context.open() as store:
-        await store.recover()
+    await recover_proposals(context)
     async with context.open() as store:
         assert not await store.finish(ready_record(record))
     async with context.open() as store:
@@ -182,6 +186,85 @@ async def test_recovery_interrupts_attempt_and_late_result_cannot_revive_it(
             parent_proposal_id=None,
             status=ProposalStatus.INTERRUPTED,
         )
+
+
+@pytest.mark.parametrize("expired_only", [False, True])
+async def test_recovery_is_workspace_scoped_and_leaves_terminal_results_unchanged(
+    analysis_sessions: async_sessionmaker[AsyncSession], proposal_chat: UUID, expired_only: bool
+) -> None:
+    context: SqlAlchemyStoreContext[SqlAlchemyProposalStore] = proposal_stores(analysis_sessions)
+    record: ProposalRecord = replace(
+        proposal_record(proposal_chat), deadline=datetime.now(UTC) - timedelta(seconds=1)
+    )
+    ready: ProposalRecord = proposal_record(proposal_chat)
+    await claim(context, record, "1" * 64)
+    await claim(context, ready, "2" * 64)
+    store: SqlAlchemyProposalStore
+    async with context.open() as store:
+        assert await store.finish(ready_record(ready))
+    foreign_workspace: UUID = uuid4()
+    session: AsyncSession
+    async with analysis_sessions() as session, session.begin():
+        session.add(WorkspaceRow(id=foreign_workspace, title="Other recovery scope"))
+    foreign: SqlAlchemyStoreContext[SqlAlchemyProposalStore] = SqlAlchemyStoreContext(
+        analysis_sessions,
+        partial(
+            SqlAlchemyProposalStore,
+            actor=ActorContext.local(DEFAULT_TASK_ID),
+            workspace_id=foreign_workspace,
+        ),
+    )
+
+    await recover_proposals(foreign, expired_only=expired_only)
+
+    async with context.open() as store:
+        assert await store.get(record.view.proposal_id) == record
+    await recover_proposals(context, expired_only=expired_only)
+    async with context.open() as store:
+        recovered: ProposalRecord = await store.get(record.view.proposal_id)
+        assert recovered.view.status == ("failed" if expired_only else "interrupted")
+        assert recovered.view.diagnostics == (
+            "deadline_exceeded"
+            if expired_only
+            else "Выполнение прервано перезапуском. Запросите новый вариант.",
+        )
+    await recover_proposals(context, expired_only=not expired_only)
+    async with context.open() as store:
+        assert await store.get(record.view.proposal_id) == recovered
+        assert await store.get(ready.view.proposal_id) == ready_record(ready)
+
+
+async def test_expiry_skips_locked_cancellation_and_cannot_overwrite_its_commit(
+    analysis_sessions: async_sessionmaker[AsyncSession], proposal_chat: UUID
+) -> None:
+    context: SqlAlchemyStoreContext[SqlAlchemyProposalStore] = proposal_stores(analysis_sessions)
+    record: ProposalRecord = replace(
+        proposal_record(proposal_chat), deadline=datetime.now(UTC) - timedelta(seconds=1)
+    )
+    await claim(context, record, "1" * 64)
+    holder: SqlAlchemyProposalStore
+    async with context.open() as holder:
+        await holder.get(record.view.proposal_id, lock=True)
+        async with asyncio.timeout(3):
+            await recover_proposals(context, expired_only=True)
+        await holder.decision(
+            record.view.with_status(ProposalStatus.CANCELLED),
+            uuid4(),
+            "2" * 64,
+            ProposalAction.CANCEL,
+        )
+
+    await recover_proposals(context, expired_only=True)
+    await recover_proposals(context)
+
+    store: SqlAlchemyProposalStore
+    async with context.open() as store:
+        assert not await store.finish(ready_record(record))
+        saved: ProposalRecord = await store.get(record.view.proposal_id)
+        assert saved.view.status == "cancelled"
+        assert saved.view.diagnostics == ()
+        assert saved.candidate_json is None
+        assert saved.response_json is None
 
 
 @pytest.mark.parametrize(

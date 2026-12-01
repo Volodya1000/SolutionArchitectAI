@@ -1,6 +1,7 @@
 import asyncio
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from typing import Final
 from uuid import UUID
 
@@ -22,6 +23,21 @@ def retryable_persistence_failure(error: BaseException) -> bool:
 class AsyncioProposalExecutor:
     def __init__(self) -> None:
         self.tasks: dict[UUID, asyncio.Task[None]] = {}
+
+    @asynccontextmanager
+    async def lifespan(
+        self,
+        recover: Callable[[], Awaitable[None]],
+        expire: Callable[[], Awaitable[None]],
+    ) -> AsyncGenerator[None]:
+        await recover()
+        expiry: asyncio.Task[None] = asyncio.create_task(self.watch_expiry(expire))
+        try:
+            yield
+        finally:
+            expiry.cancel()
+            await asyncio.gather(expiry, return_exceptions=True)
+            await self.stop()
 
     def submit(self, proposal_id: UUID, operation: Callable[[], Awaitable[None]]) -> None:
         if proposal_id in self.tasks:

@@ -2,9 +2,17 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalStatus,
     ProposalView,
     StartProposal,
 )
+
+
+@dataclass(frozen=True)
+class ProposalTermination:
+    expected_status: ProposalStatus
+    status: ProposalStatus
+    diagnostic: str
 
 
 @dataclass(frozen=True)

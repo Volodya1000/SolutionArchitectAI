@@ -1,4 +1,5 @@
 from collections.abc import Awaitable, Callable
+from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
@@ -9,7 +10,10 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalStatus,
     ProposalView,
 )
-from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
+from solution_architect_ai.application.models.outbound.proposal_models import (
+    ProposalRecord,
+    ProposalTermination,
+)
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureStore,
 )
@@ -31,7 +35,9 @@ class ProposalStore(Protocol):
         self, view: ProposalView, operation_id: UUID, digest: str, action: ProposalAction
     ) -> None: ...
     async def messages(self, chat_id: UUID) -> tuple[UUID, ...]: ...
-    async def recover(self, *, expired_only: bool = False) -> None: ...
+    async def recover(
+        self, termination: ProposalTermination, *, expired_before: datetime | None = None
+    ) -> None: ...
 
 
 class ProposalExecutor(Protocol):

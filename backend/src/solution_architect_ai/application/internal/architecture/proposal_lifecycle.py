@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime
 from hashlib import sha256
 from logging import Logger
 from pathlib import Path
@@ -19,8 +20,36 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalView,
     StartProposal,
 )
+from solution_architect_ai.application.models.outbound.proposal_models import ProposalTermination
+from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
 
 DEADLINE_EXCEEDED: Final[str] = "deadline_exceeded"
+DEADLINE_TERMINATION: Final[ProposalTermination] = ProposalTermination(
+    ProposalStatus.RUNNING, ProposalStatus.FAILED, DEADLINE_EXCEEDED
+)
+RESTART_TERMINATION: Final[ProposalTermination] = ProposalTermination(
+    ProposalStatus.RUNNING,
+    ProposalStatus.INTERRUPTED,
+    "Выполнение прервано перезапуском. Запросите новый вариант.",
+)
+
+
+def deadline_termination(deadline: datetime, now: datetime) -> ProposalTermination | None:
+    return DEADLINE_TERMINATION if deadline <= now else None
+
+
+async def recover_proposals(
+    context: StoreContext[ProposalStore], *, expired_only: bool = False
+) -> None:
+    termination: ProposalTermination = DEADLINE_TERMINATION if expired_only else RESTART_TERMINATION
+    cutoff: datetime | None = datetime.now(UTC) if expired_only else None
+    store: ProposalStore
+    async with context.open() as store:
+        await store.recover(termination, expired_before=cutoff)
+
 
 _TRANSITIONS: Final[dict[ProposalStatus, dict[ProposalAction, ProposalStatus]]] = {
     ProposalStatus.RUNNING: {ProposalAction.CANCEL: ProposalStatus.CANCELLED},

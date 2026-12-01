@@ -1,4 +1,3 @@
-import asyncio
 from collections.abc import AsyncGenerator
 from functools import partial
 from uuid import UUID
@@ -9,6 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
+)
+from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+    recover_proposals,
 )
 from solution_architect_ai.application.internal.architecture.proposal_preflight import (
     ProposalPreflight,
@@ -55,12 +57,6 @@ from solution_architect_ai.infrastructure.concurrency.proposal_executor import (
 )
 from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
-
-
-async def expire_proposals(context: StoreContext[ProposalStore]) -> None:
-    store: ProposalStore
-    async with context.open() as store:
-        await store.recover(expired_only=True)
 
 
 class ScopedProposalFactory:
@@ -117,17 +113,11 @@ class ProposalProvider(Provider):
                 SqlAlchemyProposalStore, actor=actor, workspace_id=settings.local_actor.workspace_id
             ),
         )
-        async with context.open() as store:
-            await store.recover()
-        expiry: asyncio.Task[None] = asyncio.create_task(
-            executor.watch_expiry(partial(expire_proposals, context))
-        )
-        try:
+        async with executor.lifespan(
+            partial(recover_proposals, context),
+            partial(recover_proposals, context, expired_only=True),
+        ):
             yield executor
-        finally:
-            expiry.cancel()
-            await asyncio.gather(expiry, return_exceptions=True)
-            await executor.stop()
 
     @provide(scope=Scope.APP)
     def proposal_runtime(

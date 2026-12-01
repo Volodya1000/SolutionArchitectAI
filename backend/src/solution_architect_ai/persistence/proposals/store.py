@@ -11,7 +11,7 @@ from solution_architect_ai.application.errors.proposal_errors import (
     ProposalFailure,
 )
 from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
-    DEADLINE_EXCEEDED,
+    deadline_termination,
     proposal_receipt,
     require_transition,
 )
@@ -26,7 +26,10 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalStatus,
     ProposalView,
 )
-from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
+from solution_architect_ai.application.models.outbound.proposal_models import (
+    ProposalRecord,
+    ProposalTermination,
+)
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureStore,
 )
@@ -193,8 +196,11 @@ class SqlAlchemyProposalStore:
         row: ProposalRow = await self._lock_attempt(record.view.proposal_id)
         if row.state != ProposalStatus.RUNNING:
             return False
-        if row.deadline <= datetime.now(UTC):
-            terminate_attempt(row, ProposalStatus.FAILED, DEADLINE_EXCEEDED)
+        termination: ProposalTermination | None = deadline_termination(
+            row.deadline, datetime.now(UTC)
+        )
+        if termination is not None:
+            terminate_attempt(row, termination)
             return False
         write_view(row, record.view)
         row.candidate_json = record.candidate_json
@@ -205,7 +211,7 @@ class SqlAlchemyProposalStore:
     async def fail(self, proposal_id: UUID, status: ProposalStatus, diagnostic: str) -> None:
         row: ProposalRow = await self._lock_attempt(proposal_id)
         if row.state == ProposalStatus.RUNNING:
-            terminate_attempt(row, status, diagnostic)
+            terminate_attempt(row, ProposalTermination(ProposalStatus.RUNNING, status, diagnostic))
 
     async def _lock_attempt(self, proposal_id: UUID) -> ProposalRow:
         row: ProposalRow | None = await self.session.scalar(
@@ -257,24 +263,20 @@ class SqlAlchemyProposalStore:
             )
         )
 
-    async def recover(self, *, expired_only: bool = False) -> None:
+    async def recover(
+        self, termination: ProposalTermination, *, expired_before: datetime | None = None
+    ) -> None:
         query: Select[ProposalRow] = select(ProposalRow).where(
             ProposalRow.workspace_id == self.workspace_id,
-            ProposalRow.state == ProposalStatus.RUNNING,
+            ProposalRow.state == termination.expected_status,
         )
-        if expired_only:
-            query = query.where(ProposalRow.deadline <= datetime.now(UTC))
+        if expired_before is not None:
+            query = query.where(ProposalRow.deadline <= expired_before)
         rows: ScalarResult[ProposalRow] = await self.session.scalars(
-            query.with_for_update(skip_locked=expired_only)
-        )
-        status: ProposalStatus = (
-            ProposalStatus.FAILED if expired_only else ProposalStatus.INTERRUPTED
-        )
-        diagnostic: str = (
-            DEADLINE_EXCEEDED
-            if expired_only
-            else "Выполнение прервано перезапуском. Запросите новый вариант."
+            query.with_for_update(skip_locked=expired_before is not None).execution_options(
+                populate_existing=True
+            )
         )
         row: ProposalRow
         for row in rows:
-            terminate_attempt(row, status, diagnostic)
+            terminate_attempt(row, termination)
