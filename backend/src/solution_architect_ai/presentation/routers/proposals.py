@@ -53,6 +53,11 @@ async def reject(
     return await service.decide(proposal_id, ProposalAction.REJECT, body)
 
 
+@router.post("/proposals/{proposal_id}/accept")
+async def accept(proposal_id: UUID, body: ProposalCommand, service: WriteProposal) -> ProposalView:
+    return await service.accept(proposal_id, body)
+
+
 @router.post("/proposals/{proposal_id}/cancel")
 async def cancel(
     proposal_id: UUID, body: ProposalCommand, service: WriteProposal

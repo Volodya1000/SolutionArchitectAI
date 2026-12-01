@@ -1,0 +1,422 @@
+"""Real SQL/Git transaction tests; source validation has a controlled boundary here."""
+
+import asyncio
+from collections.abc import AsyncGenerator, Sequence
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, replace
+from pathlib import Path
+from subprocess import CompletedProcess
+from typing import Final
+from unittest.mock import AsyncMock
+from uuid import UUID, uuid4
+
+import httpx
+import pytest
+from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
+from backend.test_helpers.proposal_acceptance import acceptance_record
+from backend.test_helpers.proposals import proposal_stores
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
+from solution_architect_ai.application.internal.architecture.proposal_acceptance import (
+    ProposalAcceptance,
+)
+from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+    require_transition,
+)
+from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+    ProposalPreflight,
+    VerifiedProposalBase,
+)
+from solution_architect_ai.application.internal.architecture.publication_runtime import (
+    PublicationRuntime,
+)
+from solution_architect_ai.application.internal.context.architecture_task_context import (
+    ArchitectureTaskContext,
+)
+from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalCommand,
+    ProposalView,
+)
+from solution_architect_ai.application.models.outbound.git_models import (
+    CommitMetadata,
+    FrozenCommit,
+)
+from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
+from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+)
+from solution_architect_ai.di.architecture import TaskContextResolver
+from solution_architect_ai.application.services.task_service import TaskAccess
+from solution_architect_ai.domain.architecture.common import EntityRevision
+from solution_architect_ai.domain.architecture.model import ArchitectureModel
+from solution_architect_ai.persistence.architecture.models import ArchitectureRevisionRow
+from solution_architect_ai.persistence.models import ChatRow
+from solution_architect_ai.persistence.proposals import ProposalCommandRow, SqlAlchemyProposalStore
+
+pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
+
+
+class ControlledPreflight(ProposalPreflight):
+    """No byte/parse claims: these tests isolate the acceptance SQL/Git boundary."""
+
+    def __init__(
+        self,
+        task: ArchitectureTaskContext,
+        codec: ArchitectureCodec,
+        publication: PublicationRuntime,
+        base: VerifiedProposalBase,
+    ) -> None:
+        super().__init__(task, codec, publication.repository, publication.sources)
+        self.base: VerifiedProposalBase = base
+        self.verified: int = 0
+        self.source_error: bool = False
+
+    async def verify(self, _model: ArchitectureModel) -> None:
+        self.verified += 1
+        if self.source_error:
+            raise ArchitectureFailure("proposal_source_unavailable", "Source access revoked")
+
+    async def load(
+        self,
+        expected_version: int | None = None,
+        expected_digest: str | None = None,
+        requirement_ref: EntityRevision | None = None,
+        view_id: UUID | None = None,
+    ) -> VerifiedProposalBase:
+        assert expected_version == self.base.pins.version
+        assert expected_digest == self.base.pins.digest
+        assert requirement_ref == self.base.pins.requirement_refs[0]
+        assert view_id == self.base.model.views[0].id
+        return self.base
+
+
+@dataclass
+class AcceptanceCase:
+    resources: PublicationResources
+    record: ProposalRecord
+    preflight: ControlledPreflight
+    acceptance: ProposalAcceptance
+
+    def command(self) -> ProposalCommand:
+        return ProposalCommand(
+            operation_id=uuid4(),
+            expected_version=1,
+            expected_review_digest=self.record.view.review_digest,
+        )
+
+    async def accept(self, command: ProposalCommand) -> ProposalView:
+        return await self.acceptance.accept(self.record.view.proposal_id, command)
+
+    async def assert_durable(self, version: int, status: str) -> None:
+        session: AsyncSession
+        async with self.resources.sessions() as session:
+            assert (
+                await session.scalar(select(func.count()).select_from(ArchitectureRevisionRow))
+                == version
+            )
+        store: SqlAlchemyProposalStore
+        async with proposal_stores(self.resources.sessions).open() as store:
+            assert (await store.get(self.record.view.proposal_id)).view.status == status
+
+
+@pytest.fixture(name="acceptance_case")
+async def acceptance_case_fixture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncGenerator[AcceptanceCase]:
+    async with publication_resources(tmp_path, monkeypatch) as resources:
+        chat_id: UUID = uuid4()
+        session: AsyncSession
+        async with resources.sessions() as session, session.begin():
+            session.add(
+                ChatRow(id=chat_id, task_id=resources.binding.task_id, title="Accept exact diff")
+            )
+        record: ProposalRecord
+        base: VerifiedProposalBase
+        record, base = acceptance_record(
+            resources.scope.workspace_id,
+            resources.binding.task_id,
+            chat_id,
+            resources.binding.head_sha or "",
+        )
+        await resources.save_model(base.model, 0)
+        store: SqlAlchemyProposalStore
+        async with proposal_stores(resources.sessions).open() as store:
+            await store.claim(
+                replace(record, view=record.view.model_copy(update={"status": "running"})), "1" * 64
+            )
+            assert await store.finish(record)
+        resolver: TaskContextResolver = await resources.app.state.dishka_container.get(
+            TaskContextResolver
+        )
+        task: ArchitectureTaskContext = await resolver.resolve(resources.binding.task_id, TaskAccess.READ)
+        publication: PublicationRuntime = await resources.app.state.dishka_container.get(
+            PublicationRuntime
+        )
+        codec: ArchitectureCodec = await resources.app.state.dishka_container.get(ArchitectureCodec)
+        preflight: ControlledPreflight = ControlledPreflight(task, codec, publication, base)
+        yield AcceptanceCase(
+            resources,
+            record,
+            preflight,
+            ProposalAcceptance(
+                proposal_stores(resources.sessions), preflight, task, codec, publication
+            ),
+        )
+
+
+async def external_commit(case: AcceptanceCase) -> FrozenCommit:
+    head: str = case.record.view.observed_head
+    frozen: FrozenCommit = case.resources.repository.plan_commit(
+        case.resources.scope,
+        replace(case.preflight.base.model, name="External event after acceptance"),
+        CommitMetadata(
+            uuid4(),
+            case.record.view.task_id,
+            1,
+            head,
+            "a" * 64,
+            case.resources.drafts.actor.id,
+            "External writer",
+            "External event",
+            1,
+            "+0000",
+        ),
+    )
+    await case.resources.repository.write_objects(case.resources.scope, frozen)
+    return frozen
+
+
+async def test_accept_commits_exact_candidate_and_replays_after_head_advances(
+    acceptance_case: AcceptanceCase,
+) -> None:
+    case: AcceptanceCase = acceptance_case
+    command: ProposalCommand = case.command()
+    accepted: ProposalView = await case.accept(command)
+    assert accepted.status == "accepted"
+    assert accepted.accepted_version == 2
+    assert accepted.accepted_digest == case.record.view.candidate_digest
+    assert accepted.decision_actor_id == case.resources.drafts.actor.id
+    assert accepted.decided_at is not None
+    assert (await case.resources.drafts.get()).canonical_json == case.record.candidate_json
+    frozen: FrozenCommit = await external_commit(case)
+    await case.resources.repository.commands.run(
+        case.resources.scope.repository_id,
+        (
+            "update-ref",
+            case.resources.binding.branch_ref or "",
+            frozen.planned_sha,
+            case.record.view.observed_head,
+        ),
+    )
+
+    assert await case.accept(command) == accepted
+    await case.assert_durable(2, "accepted")
+    with pytest.raises(ArchitectureFailure, match="уже решено"):
+        await case.accept(case.command())
+    case.preflight.source_error = True
+    with pytest.raises(ArchitectureFailure) as inaccessible:
+        await case.accept(command)
+    assert inaccessible.value.code == "proposal_source_unavailable"
+
+
+async def test_receipt_failure_rolls_back_append_and_allows_same_operation_retry(
+    acceptance_case: AcceptanceCase,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    case: AcceptanceCase = acceptance_case
+    command: ProposalCommand = case.command()
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            SqlAlchemyProposalStore,
+            "decision",
+            AsyncMock(side_effect=RuntimeError("receipt crash")),
+        )
+        with pytest.raises(RuntimeError, match="receipt crash"):
+            await case.accept(command)
+    await case.assert_durable(1, "ready")
+    assert (await case.accept(command)).accepted_version == 2
+    await case.assert_durable(2, "accepted")
+
+
+async def test_changed_only_actual_head_persists_stale_without_append(
+    acceptance_case: AcceptanceCase,
+) -> None:
+    case: AcceptanceCase = acceptance_case
+    frozen: FrozenCommit = await external_commit(case)
+    await case.resources.repository.commands.run(
+        case.resources.scope.repository_id,
+        (
+            "update-ref",
+            case.resources.binding.branch_ref or "",
+            frozen.planned_sha,
+            case.record.view.observed_head,
+        ),
+    )
+    command: ProposalCommand = case.command()
+    result: ProposalView = await case.accept(command)
+    assert result.status == "stale"
+    assert "git_head_conflict" in result.diagnostics
+    assert result.diff == case.record.view.diff
+    assert await case.accept(command) == result
+    await case.assert_durable(1, "stale")
+
+
+async def test_two_independent_accepts_append_once(acceptance_case: AcceptanceCase) -> None:
+    case: AcceptanceCase = acceptance_case
+    command: ProposalCommand = case.command()
+    results: Sequence[ProposalView] = await asyncio.gather(
+        case.accept(command), case.accept(command)
+    )
+    assert results[0] == results[1]
+    await case.assert_durable(2, "accepted")
+    session: AsyncSession
+    async with case.resources.sessions() as session:
+        assert await session.scalar(select(func.count()).select_from(ProposalCommandRow)) == 2
+
+
+async def test_distinct_accept_commands_compete_for_one_version(
+    acceptance_case: AcceptanceCase,
+) -> None:
+    case: AcceptanceCase = acceptance_case
+    results: Sequence[ProposalView | BaseException] = await asyncio.gather(
+        case.accept(case.command()), case.accept(case.command()), return_exceptions=True
+    )
+    assert sum(isinstance(item, ProposalView) for item in results) == 1
+    assert sum(isinstance(item, ArchitectureFailure) for item in results) == 1
+    await case.assert_durable(2, "accepted")
+
+
+async def test_operation_reuse_with_changed_payload_and_read_only_actor_is_blocked(
+    acceptance_case: AcceptanceCase,
+) -> None:
+    case: AcceptanceCase = acceptance_case
+    command: ProposalCommand = case.command()
+    await case.accept(command)
+    with pytest.raises(ArchitectureFailure) as conflict:
+        await case.accept(command.model_copy(update={"reason": "Changed payload"}))
+    assert conflict.value.code == "proposal_operation_conflict"
+    case.acceptance.actor = replace(case.acceptance.actor, can_write=False)
+    with pytest.raises(PermissionDenied):
+        await case.accept(command)
+    await case.assert_durable(2, "accepted")
+
+
+async def test_changed_draft_is_stale_and_does_not_append_the_original_diff(
+    acceptance_case: AcceptanceCase,
+) -> None:
+    case: AcceptanceCase = acceptance_case
+    await case.resources.save_model(replace(case.preflight.base.model, name="Newer draft"), 1)
+    stale: ProposalView = await case.accept(case.command())
+    assert stale.status == "stale"
+    assert stale.diff == case.record.view.diff
+    assert stale.accepted_version is None
+    assert "proposal_base_changed" in stale.diagnostics
+    await case.assert_durable(2, "stale")
+
+
+async def test_independent_git_writer_is_blocked_through_sql_commit(
+    acceptance_case: AcceptanceCase,
+) -> None:
+    case: AcceptanceCase = acceptance_case
+    frozen: FrozenCommit = await external_commit(case)
+    attempted: list[str] = []
+
+    async def write_head(phase: str) -> None:
+        result: CompletedProcess[bytes] = await case.resources.repository.commands.run(
+            case.resources.scope.repository_id,
+            (
+                "-c",
+                "core.filesRefLockTimeout=0",
+                "update-ref",
+                case.resources.binding.branch_ref or "",
+                frozen.planned_sha,
+                case.record.view.observed_head,
+            ),
+            check=False,
+        )
+        assert result.returncode != 0
+        assert b"cannot lock ref" in result.stderr
+        attempted.append(phase)
+
+    class CommitProbe:
+        @asynccontextmanager
+        async def open(self) -> AsyncGenerator[ProposalStore]:
+            store: SqlAlchemyProposalStore
+            probe: bool = False
+            async with proposal_stores(case.resources.sessions).open() as store:
+                yield store
+                probe = (await store.get(case.record.view.proposal_id)).view.status == "accepted"
+                if probe:
+                    await write_head("before SQL commit")
+            if probe:
+                await write_head("after SQL commit")
+
+    case.acceptance.context = CommitProbe()
+    assert (await case.accept(case.command())).accepted_version == 2
+    assert attempted == ["before SQL commit", "after SQL commit"]
+    await case.resources.repository.commands.run(
+        case.resources.scope.repository_id,
+        (
+            "update-ref",
+            case.resources.binding.branch_ref or "",
+            frozen.planned_sha,
+            case.record.view.observed_head,
+        ),
+    )
+    await case.assert_durable(2, "accepted")
+
+
+async def test_assembled_accept_route_returns_a_durable_exact_receipt(
+    acceptance_case: AcceptanceCase,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    case: AcceptanceCase = acceptance_case
+    monkeypatch.setattr(ProposalPreflight, "verify", AsyncMock())
+    monkeypatch.setattr(ProposalPreflight, "load", AsyncMock(return_value=case.preflight.base))
+    command: ProposalCommand = case.command()
+    url: str = f"/api/tasks/{case.record.view.task_id}/proposals/{case.record.view.proposal_id}"
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=case.resources.app), base_url="http://test"
+    ) as client:
+        response: httpx.Response = await client.post(
+            f"{url}/accept", json=command.model_dump(mode="json")
+        )
+        assert response.status_code == 200, response.text
+        assert response.json()["accepted_digest"] == case.record.view.candidate_digest
+        replay: httpx.Response = await client.post(
+            f"{url}/accept", json=command.model_dump(mode="json")
+        )
+        assert replay.json() == response.json()
+        restored: httpx.Response = await client.get(url)
+        assert restored.json() == response.json()
+    await case.assert_durable(2, "accepted")
+
+
+@pytest.mark.parametrize("action", ["reject", "revise"])
+async def test_accept_races_competing_decision_with_one_winner(
+    acceptance_case: AcceptanceCase,
+    action: str,
+) -> None:
+    case: AcceptanceCase = acceptance_case
+
+    async def compete() -> ProposalView:
+        store: SqlAlchemyProposalStore
+        async with proposal_stores(case.resources.sessions).open() as store:
+            await store.lock_commands()
+            current: ProposalRecord = await store.get(case.record.view.proposal_id, lock=True)
+            status: str = require_transition(current.view.status, action)
+            view: ProposalView = current.view.model_copy(update={"status": status})
+            await store.decision(view, uuid4(), "2" * 64, action)
+            return view
+
+    results: Sequence[ProposalView | BaseException] = await asyncio.gather(
+        case.accept(case.command()), compete(), return_exceptions=True
+    )
+    winners: list[ProposalView] = [item for item in results if isinstance(item, ProposalView)]
+    assert len(winners) == 1
+    assert sum(isinstance(item, ArchitectureFailure) for item in results) == 1
+    await case.assert_durable(2 if winners[0].status == "accepted" else 1, winners[0].status)
