@@ -13,13 +13,15 @@ from solution_architect_ai.application.internal.models.design_context_models imp
 )
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
 from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalAnalysisRef,
     ProposalDelta,
     ProposalEvidence,
     ProposalRequirement,
     ProposalSource,
     ProposalView,
 )
-from solution_architect_ai.domain.architecture.requirements import Requirement
+from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer, AnalysisSnapshot
+from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
 
 
 def requirement_view(requirement: Requirement) -> ProposalRequirement:
@@ -29,10 +31,7 @@ def requirement_view(requirement: Requirement) -> ProposalRequirement:
         code=requirement.code,
         title=requirement.normalized_text[:160],
         text=requirement.original_text,
-        sources=tuple(
-            ProposalSource(id=pin.id, quote=pin.quote or "", locator=str(pin.locator))
-            for pin in requirement.evidence
-        ),
+        sources=tuple(source_view(pin) for pin in requirement.evidence),
     )
 
 
@@ -82,6 +81,13 @@ def preview_view(
             if isinstance(result, DesignProposal)
             else None,
             "question": result.question if isinstance(result, DesignNeedsInput) else None,
+            "unknown_conditions": tuple(result.unknown_conditions)
+            if isinstance(result, DesignProposal)
+            else (),
+            "gap": result.gap if isinstance(result, DesignNeedsInput) else None,
+            "dependent_decision": result.dependent_decision
+            if isinstance(result, DesignNeedsInput)
+            else None,
             "diff": tuple(
                 ProposalDelta(path=delta.path, before=delta.before, after=delta.after)
                 for delta in preview.diff
@@ -118,18 +124,60 @@ def proposal_evidence(
     for claim, citations in claims:
         for citation in citations:
             alias: DesignAlias = aliases[citation.ref]
+            analysis_ref: ProposalAnalysisRef | None = analysis_reference(alias, context)
             references.append(
                 ProposalEvidence(
                     claim=claim,
                     ref=alias.alias,
-                    kind=alias.ref.kind.value,
-                    entity_id=alias.ref.id,
-                    revision=alias.ref.revision,
+                    kind=analysis_ref.kind if analysis_ref is not None else alias.ref.kind.value,
+                    entity_id=analysis_ref.id if analysis_ref is not None else alias.ref.id,
+                    revision=analysis_ref.revision
+                    if analysis_ref is not None
+                    else alias.ref.revision,
                     quote=citation.quote,
-                    sources=tuple(
-                        ProposalSource(id=pin.id, quote=pin.quote or "", locator=str(pin.locator))
-                        for pin in alias.pins
-                    ),
+                    sources=tuple(source_view(pin) for pin in alias.pins),
+                    analysis_ref=analysis_ref,
+                    context_text=alias.text,
                 )
             )
     return tuple(references)
+
+
+def source_view(pin: SourcePin) -> ProposalSource:
+    return ProposalSource(
+        id=pin.id,
+        quote=pin.quote or "",
+        locator=str(pin.locator),
+        view_url=f"/documents?version={pin.version_id}&fragment={pin.fragment_id}"
+        if pin.fragment_id is not None
+        else None,
+    )
+
+
+def analysis_reference(alias: DesignAlias, context: DesignContext) -> ProposalAnalysisRef | None:
+    if alias.analysis_ref is None:
+        return None
+    reference: ProposalAnalysisRef = ProposalAnalysisRef.model_validate(alias.analysis_ref)
+    snapshot: AnalysisSnapshot | None = context.model.analysis
+    if snapshot is None or reference.kind != "answer":
+        return reference
+    answer: AnalysisAnswer | None = next(
+        (
+            item
+            for item in snapshot.answers
+            if item.operation_id == reference.id and item.revision == reference.revision
+        ),
+        None,
+    )
+    if answer is None:
+        return reference
+    return reference.model_copy(
+        update={
+            "answer_kind": answer.kind,
+            "status": answer.resolution,
+            "author": answer.author,
+            "created_at": answer.created_at,
+            "unverified_assumption": answer.assumption is not None
+            and answer.resolution != "confirmed",
+        }
+    )

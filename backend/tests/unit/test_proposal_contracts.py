@@ -81,14 +81,15 @@ def test_same_draft_digest_does_not_hide_changed_git_base() -> None:
     pins: ProposalBasePins = ProposalBasePins(
         2, "a" * 64, "b" * 40, "c" * 40, "c" * 40, "c" * 40, "b" * 40, ()
     )
-    assert require_same_proposal_base(pins, pins) is None
-    for changed in (
-        "literal_base_head",
-        "effective_base_head",
-        "observed_head",
-        "recorded_head",
-        "base_main_sha",
-    ):
+    require_same_proposal_base(pins, pins)
+    variants: tuple[ProposalBasePins, ...] = (
+        replace(pins, literal_base_head="d" * 40),
+        replace(pins, effective_base_head="d" * 40),
+        replace(pins, observed_head="d" * 40),
+        replace(pins, recorded_head="d" * 40),
+        replace(pins, base_main_sha="d" * 40),
+    )
+    for changed in variants:
         with pytest.raises(ArchitectureFailure) as error:
-            require_same_proposal_base(pins, replace(pins, **{changed: "d" * 40}))
+            require_same_proposal_base(pins, changed)
         assert error.value.code == "proposal_base_changed"

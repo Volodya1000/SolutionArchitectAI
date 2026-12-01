@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import Field, StringConstraints, field_validator, model_validator
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.domain.architecture.analysis import AnalysisSourceVersion
 
 type ProposalText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)
@@ -49,6 +50,7 @@ class ProposalSource(DTO):
     id: UUID
     quote: str
     locator: str
+    view_url: str | None = None
 
 
 class ProposalRequirement(DTO):
@@ -81,6 +83,23 @@ class ProposalDelta(DTO):
     after: str | None
 
 
+class ProposalAnalysisRef(DTO):
+    kind: Literal["question", "answer", "risk"]
+    id: UUID
+    revision: int
+    run_id: UUID
+    cycle: int
+    question_id: UUID | None = None
+    question_revision: int | None = None
+    decision_id: UUID | None = None
+    source_versions: tuple[AnalysisSourceVersion, ...] = ()
+    answer_kind: str | None = None
+    status: str | None = None
+    author: str | None = None
+    created_at: datetime | None = None
+    unverified_assumption: bool = False
+
+
 class ProposalEvidence(DTO):
     claim: str
     ref: str
@@ -89,6 +108,8 @@ class ProposalEvidence(DTO):
     revision: int
     quote: str
     sources: tuple[ProposalSource, ...]
+    analysis_ref: ProposalAnalysisRef | None = None
+    context_text: str = ""
 
 
 class ProposalView(DTO):
@@ -125,3 +146,6 @@ class ProposalView(DTO):
     evidence: tuple[ProposalEvidence, ...] = ()
     coverage: tuple[str, ...] = ()
     model_profile: str = ""
+    unknown_conditions: tuple[str, ...] = ()
+    gap: str | None = None
+    dependent_decision: str | None = None
