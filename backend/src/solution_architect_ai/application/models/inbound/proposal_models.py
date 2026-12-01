@@ -149,3 +149,6 @@ class ProposalView(DTO):
     unknown_conditions: tuple[str, ...] = ()
     gap: str | None = None
     dependent_decision: str | None = None
+    decision_actor_id: UUID | None = None
+    decision_actor_name: str | None = None
+    decided_at: datetime | None = None

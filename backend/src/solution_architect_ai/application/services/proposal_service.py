@@ -370,7 +370,13 @@ class ProposalService:
                 )
             status: str = require_transition(record.view.status, action)
             view: ProposalView = record.view.model_copy(
-                update={"status": status, "reason": command.reason}
+                update={
+                    "status": status,
+                    "reason": command.reason,
+                    "decision_actor_id": self.actor.id,
+                    "decision_actor_name": self.actor.name,
+                    "decided_at": datetime.now(UTC),
+                }
             )
             await store.decision(view, command.operation_id, digest, action)
         if action == "cancel":

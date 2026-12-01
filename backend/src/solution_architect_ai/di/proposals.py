@@ -13,7 +13,10 @@ from solution_architect_ai.application.internal.architecture.proposal_preflight 
     ProposalPreflight,
 )
 from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
-from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.internal.context.actor_context import (
+    ActorContext,
+    ensure_can_write,
+)
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
@@ -61,7 +64,9 @@ class ScopedProposalFactory:
         self.runtime: ProposalRuntime = runtime
 
     async def for_task(self, task_id: UUID, *, write: bool = False) -> ProposalService:
-        await self.architecture.task_service.authorize(task_id, write=write)
+        await self.architecture.task_service.authorize(task_id)
+        if write:
+            ensure_can_write(self.architecture.actor)
         history: ArchitectureHistoryService = await self.architecture.history_for_task(task_id)
         context: StoreContext[ProposalStore] = SqlAlchemyStoreContext(
             self.sessions,
