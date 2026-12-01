@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import httpx
 import pytest
 from dishka import AsyncContainer, make_async_container
 
@@ -14,6 +15,7 @@ from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.discussions import DiscussionProvider
 from solution_architect_ai.di.documents import DocumentProvider
 from solution_architect_ai.di.extraction import ExtractionProvider
+from solution_architect_ai.di.llm_transport import LLMHttpClients
 from solution_architect_ai.di.providers import AppProvider
 from solution_architect_ai.infrastructure.llm.chat import LangChainLLM
 from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
@@ -85,3 +87,45 @@ async def test_discussion_provider_binds_the_optional_chat_context(tmp_path: Pat
     async with container:
         context: DiscussionContext | None = await container.get(DiscussionContext | None)
         assert context is not None
+
+
+@pytest.mark.anyio
+async def test_shared_clients_close_after_exceptional_app_exit(tmp_path: Path) -> None:
+    settings: Settings = Settings(config_root=tmp_path, mode="test")
+    container: AsyncContainer = make_async_container(AppProvider(), context={Settings: settings})
+
+    async def fail_with_clients() -> LLMHttpClients:
+        async with container:
+            shared: LLMHttpClients = await container.get(LLMHttpClients)
+            assert await container.get(LLMHttpClients) is shared
+            raise RuntimeError("diagnostic failed")
+
+    clients: LLMHttpClients = await container.get(LLMHttpClients)
+    with pytest.raises(RuntimeError, match="diagnostic failed"):
+        await fail_with_clients()
+    assert clients.synchronous.is_closed
+    assert clients.asynchronous.is_closed
+
+
+@pytest.mark.anyio
+async def test_sync_client_closes_if_async_client_construction_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings: Settings = Settings(config_root=tmp_path, mode="test")
+    synchronous: httpx.Client = httpx.Client(trust_env=False)
+
+    def sync_client(*, trust_env: bool) -> httpx.Client:
+        assert not trust_env
+        return synchronous
+
+    def fail_async_client(*, trust_env: bool) -> httpx.AsyncClient:
+        assert not trust_env
+        raise RuntimeError("async client setup failed")
+
+    monkeypatch.setattr("solution_architect_ai.di.providers.httpx.Client", sync_client)
+    monkeypatch.setattr("solution_architect_ai.di.providers.httpx.AsyncClient", fail_async_client)
+    container: AsyncContainer = make_async_container(AppProvider(), context={Settings: settings})
+    async with container:
+        with pytest.raises(RuntimeError, match="async client setup failed"):
+            await container.get(LLMHttpClients)
+    assert synchronous.is_closed

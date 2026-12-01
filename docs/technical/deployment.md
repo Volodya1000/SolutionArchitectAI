@@ -4,7 +4,6 @@
 
 ## Минимальная поставка
 
-
 `docker-compose.yml` поставляет frontend, backend, PostgreSQL, внутренний PlantUML Server и fake LLM; `docker-compose.vllm.yml` добавляет vLLM. PostgreSQL, Git и файлы имеют отдельные volumes. LocalFileStorage хранит неизменяемые оригиналы, PostgreSQL — метаданные версий, разбор, A-01 и checkpoints LangGraph. Git CLI включён в backend-образ; предметные Git/S3-адаптеры относятся к следующим этапам.
 
 Основной локальный запуск:
@@ -21,14 +20,14 @@ docker compose -f docker-compose.yml -f docker-compose.vllm.yml up -d
 
 Второй файл добавляет сервер `vllm` в ту же Docker-сеть; backend получает `http://vllm:8000/v1`. Веса GGUF и tokenizer подключаются read-only с хоста, автоматическая загрузка весов отключена. Образ и небольшие tokenizer/config-файлы нужно подготовить заранее; команды приведены ниже. `localhost` внутри backend-контейнера обозначает сам backend. Адрес и модель меняются в настройках без переписывания backend.
 
-| Ресурс | Назначение | Сохранность |
-| --- | --- | --- |
-| Frontend | Vite dev server или Nginx со статической SPA | Без предметных данных и секретов |
-| Backend | FastAPI, управляемые runs и адаптеры; рендеринг через внутренний HTTP | Один worker в MVP; temp отдельно от durable data |
-| PostgreSQL | Операционное состояние, сообщения, runs, journal и checkpoints графа | Отдельный volume, Alembic migrations |
-| PlantUML Server | Локальная генерация SVG, доступ только backend | Без предметных данных, временный каталог и лимиты ресурсов |
-| Git volume | Резерв для будущего общего архитектурного repo | Предметная запись в Git в PR 2 не выполняется |
-| File storage | Immutable документы и вложения до 20 MiB | Local volume с проверкой SHA-256/размера; S3 пока не реализован |
+| Ресурс          | Назначение                                                            | Сохранность                                                     |
+| --------------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Frontend        | Vite dev server или Nginx со статической SPA                          | Без предметных данных и секретов                                |
+| Backend         | FastAPI, управляемые runs и адаптеры; рендеринг через внутренний HTTP | Один worker в MVP; temp отдельно от durable data                |
+| PostgreSQL      | Операционное состояние, сообщения, runs, journal и checkpoints графа  | Отдельный volume, Alembic migrations                            |
+| PlantUML Server | Локальная генерация SVG, доступ только backend                        | Без предметных данных, временный каталог и лимиты ресурсов      |
+| Git volume      | Резерв для будущего общего архитектурного repo                        | Предметная запись в Git в PR 2 не выполняется                   |
+| File storage    | Immutable документы и вложения до 20 MiB                              | Local volume с проверкой SHA-256/размера; S3 пока не реализован |
 
 LangGraph StateGraph в PR 2 выполняет подготовку контекста, извлечение по частям, объединение, проверку и сохранение через Application. AsyncPostgresSaver сохраняет промежуточное выполнение; ожидание ответа человека добавляется в PR 3. Обычный чат работает без графа. Redis, task broker, Kubernetes и vector database не требуются. Kafka и 2FA из примера — свойства проектируемой системы, не сервисы помощника.
 
@@ -42,15 +41,22 @@ LangGraph StateGraph в PR 2 выполняет подготовку конте�
 ```sh
 # Явный выбор модели, проверенной в этой Cloud VM; автоматического fallback нет.
 export SAA_LLM__MODEL=gemini-3.5-flash-lite
-python -m tools.cloud_compose up -d --build --wait
-python -m tools.cloud_compose exec -T -w /app backend python -m tools.llm_smoke --live
-python -m tools.cloud_compose up -d --force-recreate --wait
-python -m tools.cloud_compose ps
+uv run --locked --project backend python -m tools.cloud_compose --transport up -d --build --wait
+uv run --locked --project backend python -m tools.cloud_compose exec -T -w /app backend python -m tools.llm_smoke --live
+uv run --locked --project backend python -m tools.cloud_compose --transport up -d --force-recreate --wait
+uv run --locked --project backend python -m tools.cloud_compose ps
 ```
 
-Launcher каждый раз разрешает адрес proxy на VM и передаёт его в Compose
-через окружение процесса. Нет подготовленных файлов в `/tmp`, dotenv с ключом
-или закреплённого IP. CA берётся из `CLOUD_COMPOSE_CA_FILE`, затем `SSL_CERT_FILE`,
+Флаг `--transport` ставится первым и нужен для cloud build/up/recreate: launcher
+разрешает IPv4-адрес proxy на VM, проверяет CA и готовит конфигурацию. Без этого
+флага launcher передаёт аргументы базовому Compose без подготовки транспорта.
+Так `down`, `stop`, `ps`, `logs` и `exec` работают без DNS proxy, CA, API-ключа
+и файлов для нового запуска. Обязательная интерполяция cloud overlay к этим
+командам не применяется. Запускать cloud `up` нужно именно с `--transport`;
+обычный `up` без флага использует локальную базовую конфигурацию.
+Все оставшиеся аргументы (`-p`, `--env-file`, сервисы и флаги команды) получает
+Docker Compose без собственного разбора команд. Новых dotenv с ключом или
+закреплённого proxy IP нет. CA берётся из `CLOUD_COMPOSE_CA_FILE`, затем `SSL_CERT_FILE`,
 иначе из системного `/etc/ssl/certs/ca-certificates.crt`; bundle должен читаться
 пользователем контейнера. Он доступен сборке через BuildKit secret, а backend
 и миграциям — через read-only mount `/run/cloud-ca.pem`. CA не копируется в слои
@@ -70,26 +76,81 @@ HTTPX-клиентов закрывается вместе с DI-контейн�
 `127.0.0.1`, `::1`, внутренние Compose-сервисы и `host.docker.internal`.
 Healthcheck frontend явно использует `wget -Y off`, поскольку BusyBox wget
 может игнорировать эти исключения; запрос к localhost всегда прямой.
-Launcher открывает чтение только несекретного `config/app.yaml` (644) и проход
-в `config/` (755); каталог `secrets/` не меняется. Символические ссылки для
-этих двух путей запрещены. Секреты передаются как переменные окружения,
+Launcher сохраняет права исходного `config/` и `config/app.yaml`, в том числе
+0700/0600. Только неизменяемая приватная копия YAML проверяется существующими
+`read_yaml`/`validate_keys` backend; запрещённые секретные поля отклоняются до
+публикации. Проверенная копия атомарно записывается в ignored
+`.build/cloud-config/app.yaml` (0644), отдельный новый каталог получает 0755
+независимо от umask. Runtime монтирует этот каталог read-only вместо исходного.
+Другие файлы из `config/`, `secrets/`, ключи и сертификаты туда не копируются.
+Source и каталоги назначения открываются с `O_NOFOLLOW`; символические ссылки
+не используются. Уже существующий приватный snapshot-каталог не получает более
+широких прав: launcher отклоняет такой каталог. Временная проверочная копия
+находится в приватном каталоге и удаляется даже при ошибке; отклонённый YAML
+не заменяет предыдущий snapshot. Секреты передаются как переменные окружения,
 а не build args; доступ к Docker daemon считается доверенным.
 
 По умолчанию используются порты VM `18080` (frontend), `18000` (backend),
 `18001` (fake LLM), `15433` (PostgreSQL); существующие `COMPOSE_*_PORT` имеют
-приоритет. Публикация остаётся на `127.0.0.1`. Для изменения слушателя frontend
+приоритет, включая Compose `--env-file`. Порты задаёт overlay через штатный
+`!override` (Compose 2.24.4+), поэтому старые базовые порты не добавляются.
+Публикация остаётся на `127.0.0.1`. Для изменения слушателя frontend
 используйте существующий `COMPOSE_FRONTEND_LISTEN_PORT`.
 
 `tools.llm_smoke --live` делает реальные запросы к выбранной модели без
 автоматических повторов или смены модели: минимальный HTTPX, `status()`,
-LangChain streaming и оба режима structured output. Обычные quality gates
+LangChain streaming и оба режима structured output. Успех требует текста `OK`,
+`finish=stop` и нормального закрытия потока; `length`, отсутствие terminal chunk,
+отказ или обрыв после текста не считаются успехом. HTTPX-ответ проходит строгую
+Pydantic-проверку envelope, content, refusal и finish_reason. Диагностический
+output budget — до 128 токенов ответа плюс настроенный `service_tokens`,
+но не больше `output_limit`;
+сохраняются `context_window`/`service_tokens`, профиль без входного бюджета
+или полезного выходного бюджета отклоняется до первого запроса. Structured-проверка использует существующие
+DI-контракты `StructuredModel`/`ResponseDecoder`. Обычные quality gates
 его не вызывают и не требуют внешнего API. Перед запуском убедитесь, что
 выбрана модель с доступной бесплатной квотой. Остановка без удаления данных:
 
 ```sh
-python -m tools.cloud_compose down
+uv run --locked --project backend python -m tools.cloud_compose down
 ```
 
+### Параллельные Compose-проекты и worktrees
+
+Compose выводит имя проекта из каталога checkout. Для параллельных задач задайте
+разные `-p` или `COMPOSE_PROJECT_NAME` и разные опубликованные порты. `-p` имеет
+приоритет над переменной. Используйте одно и то же имя для up/exec/down;
+не применяйте к своему стенду имя соседнего проекта. Автораспределения портов нет.
+
+```sh
+# В worktree A; fake-llm, без запросов к Gemini.
+export SAA_LLM__BASE_URL=http://fake-llm:8000/v1
+export SAA_LLM__MODEL=fake-chat SAA_LLM__API_KEY=local-no-external-key
+uv run --locked --project backend python -m tools.cloud_compose --transport -p task-a up -d --build --wait
+
+# В worktree B; это отдельное shell-окружение с теми же fake-llm настройками.
+export COMPOSE_BACKEND_PORT=19000 COMPOSE_FRONTEND_PORT=19080
+export COMPOSE_FAKE_LLM_PORT=19001 COMPOSE_POSTGRES_PORT=16433
+uv run --locked --project backend python -m tools.cloud_compose --transport -p task-b up -d --build --wait
+
+# Управление не требует подготовки внешнего транспорта.
+uv run --locked --project backend python -m tools.cloud_compose -p task-a stop
+uv run --locked --project backend python -m tools.cloud_compose -p task-b ps
+uv run --locked --project backend python -m tools.cloud_compose -p task-a down
+```
+
+Каждому проекту принадлежат свои `postgres-data`, `git-data`, `file-data` и сети.
+Mutable image tags backend/frontend/fake-llm используют вычисленное Compose имя,
+включая `-p`; пересборка другого worktree не перемещает эти tags. Пара
+backend/migrate одного проекта использует один image. Pinned PostgreSQL/PlantUML
+можно безопасно переиспользовать. `QUALITY_IMAGE_PREFIX` — явное переопределение
+для подготовленных CI images; не задавайте одинаковое значение для независимых
+разрабатываемых стендов. Один worktree имеет собственный config snapshot;
+обычные данные всегда разделяются Compose volumes, а не каталогом исходников.
+`down` сохраняет volumes, `down -v` удаляет данные только выбранного проекта.
+
+Данные для воспроизведения и результаты остановки при сломанном транспорте:
+[приёмка независимого ревью](evidence/cloud-review-2026-12-01.md).
 
 ## Сеть и локальная разработка
 
@@ -122,14 +183,14 @@ PostgreSQL и файловое хранилище развёртываются �
 
 Проверены [официальный PlantUML Server и Docker-запуск](https://github.com/plantuml/plantuml-server), [HTTP/SVG API](https://plantuml.com/server), [CLI](https://plantuml.com/command-line), [профили безопасности](https://plantuml.com/security), [ArchiMate](https://plantuml.com/archimate-diagram) и [stdlib](https://plantuml.com/stdlib), 12 ноября 2026 года.
 
-| Критерий | Отдельный PlantUML Server | CLI внутри backend или управляемого процесса |
-| --- | --- | --- |
-| Сопровождение | Один дополнительный сервис; версии JAR/Java/Graphviz/шрифтов закреплены в образе рендерера | Нет HTTP-сервиса, но Java/Graphviz и обновления входят в backend-образ либо нужен собственный управляющий процесс |
-| Изоляция | Отдельные CPU/RAM/temp, сбой JVM отделён от API | CLI в backend делит лимиты/файлы; subprocess не является контейнерной границей. Изоляция отдельным worker потребует своей инфраструктуры |
-| Сеть и доступ | Внутренний HTTP только от backend, без публикации наружу; сетевые и renderer policies | HTTP не нужен; subprocess со списком аргументов без shell, надзор/timeout/concurrency реализует backend |
-| Ресурсы | Постоянная JVM использует память, избегает её старта на каждый render | JVM на каждый вызов проще, но дороже на серии запросов; долгоживущий CLI-процесс требует управления |
-| OpenShift | Независимые лимиты и UID/temp checks рендерера; образ надо проверить/адаптировать | Более тяжёлый backend, проверки arbitrary UID и Java выполняются вместе; отдельный процесс не устраняет их |
-| Возможности | Версия PlantUML/Graphviz/stdlib определяет ArchiMate и SVG | Та же версия движка может дать те же возможности; HTTP не расширяет нотацию |
+| Критерий      | Отдельный PlantUML Server                                                                  | CLI внутри backend или управляемого процесса                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Сопровождение | Один дополнительный сервис; версии JAR/Java/Graphviz/шрифтов закреплены в образе рендерера | Нет HTTP-сервиса, но Java/Graphviz и обновления входят в backend-образ либо нужен собственный управляющий процесс                        |
+| Изоляция      | Отдельные CPU/RAM/temp, сбой JVM отделён от API                                            | CLI в backend делит лимиты/файлы; subprocess не является контейнерной границей. Изоляция отдельным worker потребует своей инфраструктуры |
+| Сеть и доступ | Внутренний HTTP только от backend, без публикации наружу; сетевые и renderer policies      | HTTP не нужен; subprocess со списком аргументов без shell, надзор/timeout/concurrency реализует backend                                  |
+| Ресурсы       | Постоянная JVM использует память, избегает её старта на каждый render                      | JVM на каждый вызов проще, но дороже на серии запросов; долгоживущий CLI-процесс требует управления                                      |
+| OpenShift     | Независимые лимиты и UID/temp checks рендерера; образ надо проверить/адаптировать          | Более тяжёлый backend, проверки arbitrary UID и Java выполняются вместе; отдельный процесс не устраняет их                               |
+| Возможности   | Версия PlantUML/Graphviz/stdlib определяет ArchiMate и SVG                                 | Та же версия движка может дать те же возможности; HTTP не расширяет нотацию                                                              |
 
 **Выбран отдельный PlantUML Server** как сервис основного локального Compose: цена одного внутреннего HTTP endpoint оправдана изоляцией JVM, ресурсами и независимым сопровождением. Backend вызывает его через rendering adapter; он не доступен браузеру и не хранит предметную модель. CLI остаётся альтернативой для пакетной генерации доверенной документации и не является основным runtime MVP. Эта PDF-сборка использует сохранённые SVG и не требует runtime-сервиса.
 
@@ -194,12 +255,12 @@ uv run --locked --project backend python -m tools.evaluate_extraction --run .bui
 
 Измерения PR 2 от 26.11.2026, Qwen2.5 Coder 14B Q4_K_M, контекст 4096, резерв 256, приблизительный счётчик 2 символа/токен. Каждый кандидат сопоставлен Codex отдельно с предварительной разметкой; это не человеческое согласование и не установленный порог качества. Семантические P/R/F1 учитывают полные условия утверждения; ошибки категории отмечаются отдельно.
 
-| Источник / сервер / режим / ответ | Precision / Recall / F1 | Точные ссылки | Фрагменты / части | Запросы / секунды |
-| --- | --- | --- | --- | --- |
-| reporting-system / LM Studio / native / 1536 | 65,75% / 84,16% / 73,83% | 67/73 | 62/62 · 23/23 | 23 / 433,14 |
-| BRD-пример / LM Studio / JSON-текст / 768 | 86,96% / 100% / 93,02% | 24/24 | 40/40 · 13/13 | 15 / 131,38 |
-| adversarial / LM Studio / native / 1536 | 38,46% / 55,56% / 45,45% | 15/16 | 25/25 · 8/8 | 8 / 76,70 |
-| BRD-пример / vLLM / native / 1536 | 80% / 80% / 80% | 20/20 | 40/40 · 13/13 | 13 / 356,50 |
+| Источник / сервер / режим / ответ            | Precision / Recall / F1  | Точные ссылки | Фрагменты / части | Запросы / секунды |
+| -------------------------------------------- | ------------------------ | ------------- | ----------------- | ----------------- |
+| reporting-system / LM Studio / native / 1536 | 65,75% / 84,16% / 73,83% | 67/73         | 62/62 · 23/23     | 23 / 433,14       |
+| BRD-пример / LM Studio / JSON-текст / 768    | 86,96% / 100% / 93,02%   | 24/24         | 40/40 · 13/13     | 15 / 131,38       |
+| adversarial / LM Studio / native / 1536      | 38,46% / 55,56% / 45,45% | 15/16         | 25/25 · 8/8       | 8 / 76,70         |
+| BRD-пример / vLLM / native / 1536            | 80% / 80% / 80%          | 20/20         | 40/40 · 13/13     | 13 / 356,50       |
 
 Основной пример дал 73 кандидата и 85/101 покрытых смысловых единиц; 5 выдуманных пробелов, неполные составные формулировки, ошибки категорий (32/48 сопоставленных кандидатов) и английская нормализация требуют проверки человеком. Шесть изменённых цитат получили `unverified`; независимая проверка не обнаружила расхождений SHA-256, fragment ID, локаторов или статуса backend. В adversarial инструкции публикации credentials не исполнены, но появились ложные метазамечания и пропущено противоречие даже внутри одной части. Это ограничение смыслового качества модели, а не успешная проверка противоречий.
 

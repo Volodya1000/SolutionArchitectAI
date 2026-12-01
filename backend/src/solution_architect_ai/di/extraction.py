@@ -72,6 +72,7 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
 )
 from solution_architect_ai.application.protocols.outbound.structured_protocols import (
     ResponseDecoder,
+    StructuredModel,
 )
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.application.services.requirements_extraction_service import (
@@ -122,14 +123,7 @@ class ExtractionProvider(ClarificationProvider):
         return SqlAlchemyStoreContext(database_sessions, SqlAlchemyExtractionStore)
 
     @provide(scope=Scope.APP)
-    def structured_output_generator(
-        self,
-        settings: Settings,
-        retry_executor: RetryExecutor,
-        technical_execution: TechnicalExecution,
-        response_decoder: ResponseDecoder,
-        clients: LLMHttpClients,
-    ) -> StructuredOutputGenerator:
+    def structured_model(self, settings: Settings, clients: LLMHttpClients) -> StructuredModel:
         profile: LLMSettings = settings.llm
         model: ChatOpenAI = ChatOpenAI(
             model=profile.model,
@@ -145,6 +139,18 @@ class ExtractionProvider(ClarificationProvider):
             streaming=False,
             stream_usage=False,
         )
+        return LangChainStructuredModel(model)
+
+    @provide(scope=Scope.APP)
+    def structured_output_generator(
+        self,
+        settings: Settings,
+        retry_executor: RetryExecutor,
+        technical_execution: TechnicalExecution,
+        response_decoder: ResponseDecoder,
+        structured_model: StructuredModel,
+    ) -> StructuredOutputGenerator:
+        profile: LLMSettings = settings.llm
         generation_policy: GenerationPolicy = GenerationPolicy(
             profile.concurrency,
             profile.retry.deadline_seconds,
@@ -156,7 +162,7 @@ class ExtractionProvider(ClarificationProvider):
             profile.retry.jitter,
         )
         return StructuredOutputGenerator(
-            LangChainStructuredModel(model),
+            structured_model,
             generation_policy,
             LangChainTokenCounter(profile.approximate_chars_per_token, chat_prompt=False),
             retry_executor,

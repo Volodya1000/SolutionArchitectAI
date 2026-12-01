@@ -3,12 +3,19 @@
 import os
 import shutil
 import socket
+import stat
 import subprocess  # nosec B404
 import sys
-from collections.abc import Mapping, Sequence
+import tempfile
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Final
 from urllib.parse import SplitResult, urlsplit, urlunsplit
+from uuid import uuid4
+
+from solution_architect_ai.config.settings import Settings
+from solution_architect_ai.config.sources import read_yaml, validate_keys
 
 INTERNAL_HOSTS: Final[tuple[str, ...]] = (
     "localhost",
@@ -25,14 +32,41 @@ INTERNAL_HOSTS: Final[tuple[str, ...]] = (
 )
 
 
+def parse_proxy(value: str) -> tuple[SplitResult, str]:
+    message: str = "Cloud launcher requires a valid IPv4 http:// CONNECT proxy URL"
+    try:
+        parsed: SplitResult = urlsplit(value)
+        port: int | None = parsed.port
+    except ValueError:
+        raise ValueError(message) from None
+    hostname: str | None = parsed.hostname
+    if hostname is None:
+        raise ValueError(message)
+    whitespace: bool = any(character.isspace() for character in value)
+    if any(
+        (
+            parsed.scheme != "http",
+            ":" in hostname,
+            port == 0,
+            parsed.path not in {"", "/"},
+            bool(parsed.query),
+            bool(parsed.fragment),
+            whitespace,
+        )
+    ):
+        raise ValueError(message)
+    return parsed, hostname
+
+
 def proxy_address(value: str) -> str:
-    if not value:
-        return ""
-    parsed: SplitResult = urlsplit(value)
-    if parsed.scheme != "http" or parsed.hostname is None:
-        raise ValueError("Cloud launcher requires an http:// CONNECT proxy")
+    parsed: SplitResult
+    hostname: str
+    parsed, hostname = parse_proxy(value)
     # The outer VM's proxy hostname need not exist in Docker's DNS namespace.
-    address: str = socket.gethostbyname(parsed.hostname)
+    try:
+        address: str = socket.gethostbyname(hostname)
+    except OSError:
+        raise ValueError("Cloud proxy DNS resolution failed") from None
     credentials: str = parsed.netloc.rpartition("@")[0]
     authority: str = (credentials + "@" if credentials else "") + address
     if parsed.port is not None:
@@ -68,64 +102,123 @@ def cloud_environment(original: Mapping[str, str]) -> dict[str, str]:
             "CLOUD_COMPOSE_NO_PROXY": ",".join(dict.fromkeys(item for item in bypass if item)),
         }
     )
-    # Avoid the Cloud desktop/browser's reserved ports; explicit values win.
-    name: str
-    port: str
-    for name, port in (
-        ("COMPOSE_BACKEND_PORT", "18000"),
-        ("COMPOSE_FRONTEND_PORT", "18080"),
-        ("COMPOSE_FAKE_LLM_PORT", "18001"),
-        ("COMPOSE_POSTGRES_PORT", "15433"),
-    ):
-        result.setdefault(name, port)
     return result
 
 
-def prepare_config_permissions(root: Path) -> None:
-    # Only this tracked non-secret configuration is shared with UID 10001.
-    config: Path = root / "config"
-    app: Path = config / "app.yaml"
-    if config.is_symlink() or app.is_symlink():
-        raise ValueError("Cloud configuration must not be a symbolic link")
-    config.chmod(0o755)
-    app.chmod(0o644)
+@contextmanager
+def directory(parent: int, name: str, mode: int = 0o700) -> Iterator[int]:
+    created: bool = False
+    try:
+        os.mkdir(name, mode=mode, dir_fd=parent)
+        created = True
+    except FileExistsError:
+        pass
+    descriptor: int = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+    try:
+        if created:
+            os.fchmod(descriptor, mode)
+        yield descriptor
+    finally:
+        os.close(descriptor)
+
+
+def prepare_config(root: Path) -> Path:
+    # Read through no-follow directory/file descriptors; never chmod a source.
+    config: int = os.open(root / "config", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        descriptor: int = os.open(
+            "app.yaml", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=config
+        )
+        with os.fdopen(descriptor, "rb") as source:
+            if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+                raise ValueError("Cloud config/app.yaml must be a regular file")
+            content: bytes = source.read()
+    finally:
+        os.close(config)
+    # Validate an immutable private snapshot with the backend's YAML rules.
+    # No environment credentials or unrelated files are copied to the snapshot.
+    with tempfile.TemporaryDirectory(prefix="saa-config-") as temporary:
+        app: Path = Path(temporary) / "app.yaml"
+        app.write_bytes(content)
+        validate_keys(read_yaml(app), Settings)
+    root_descriptor: int = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        with (
+            directory(root_descriptor, ".build") as build,
+            directory(build, "cloud-config", 0o755) as staged,
+        ):
+            if os.fstat(staged).st_mode & 0o555 != 0o555:
+                raise ValueError("Cloud snapshot directory must be readable by the container")
+            name: str = f".app-{uuid4().hex}"
+            try:
+                descriptor = os.open(
+                    name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=staged
+                )
+                with os.fdopen(descriptor, "wb") as destination:
+                    destination.write(content)
+                    destination.flush()
+                    os.fchmod(destination.fileno(), 0o644)
+                os.replace(name, "app.yaml", src_dir_fd=staged, dst_dir_fd=staged)
+            finally:
+                with suppress(FileNotFoundError):
+                    os.unlink(name, dir_fd=staged)
+    finally:
+        os.close(root_descriptor)
+    return root / ".build" / "cloud-config"
+
+
+def config_snapshot(root: Path) -> Path:
+    try:
+        return prepare_config(root)
+    except FileNotFoundError:
+        raise ValueError("Cloud config/app.yaml or its directory is missing") from None
+    except (ValueError, OSError):
+        raise ValueError(
+            "Cannot prepare valid non-secret config/app.yaml; check YAML, file permissions and symlinks"
+        ) from None
+
+
+def compose(root: Path, arguments: Sequence[str], environment: Mapping[str, str]) -> int:
+    docker: str | None = shutil.which("docker")
+    if docker is None:
+        raise ValueError("Docker CLI is required")
+    try:
+        return subprocess.run(  # nosec B603
+            [docker, "compose", *arguments], cwd=root, env=environment, check=False
+        ).returncode
+    except (ValueError, OSError):
+        raise ValueError("Docker CLI execution failed") from None
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
     args: list[str] = list(sys.argv[1:] if arguments is None else arguments)
+    transport: bool = args[:1] == ["--transport"]
+    if transport:
+        args.pop(0)
     if not args:
-        print("Usage: python -m tools.cloud_compose [Compose options] COMMAND [ARGS...]")
+        print(
+            "Usage: python -m tools.cloud_compose [--transport] [Compose options] COMMAND [ARGS...]"
+        )
         return 2
     root: Path = Path(__file__).resolve().parents[1]
     try:
-        docker: str | None = shutil.which("docker")
-        if docker is None:
-            raise ValueError("Docker CLI is required")
-        environment: dict[str, str] = cloud_environment(os.environ)
-        prepare_config_permissions(root)
+        environment: dict[str, str] = dict(os.environ)
+        files: list[str] = ["-f", str(root / "docker-compose.yml")]
+        if transport:
+            environment = cloud_environment(environment)
+            environment["CLOUD_COMPOSE_CONFIG_DIR"] = str(config_snapshot(root))
+            files.extend(["-f", str(root / "docker-compose.cloud.yml")])
+        return compose(root, [*files, *args], environment)
     except ValueError as error:
+        # Only controlled messages reach here; external errors are translated above.
         print(f"Cloud setup failed: {error}", file=sys.stderr)
         return 2
     except OSError:
         print(
-            "Cloud setup failed: check Docker CLI, proxy DNS/URL, CA bundle and config permissions.",
+            "Cloud setup failed: cannot launch Docker or prepare proxy DNS, CA bundle or config/app.yaml. Check that the configuration exists and paths are regular files/directories, not symlinks.",
             file=sys.stderr,
         )
         return 2
-    return subprocess.run(  # nosec B603
-        [
-            docker,
-            "compose",
-            "-f",
-            str(root / "docker-compose.yml"),
-            "-f",
-            str(root / "docker-compose.cloud.yml"),
-            *args,
-        ],
-        cwd=root,
-        env=environment,
-        check=False,
-    ).returncode
 
 
 if __name__ == "__main__":

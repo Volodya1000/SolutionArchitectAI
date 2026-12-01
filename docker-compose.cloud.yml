@@ -23,9 +23,15 @@ x-cloud-environment: &cloud-environment
 
 services:
   backend:
+    ports: !override
+      - "${COMPOSE_BIND_HOST:-127.0.0.1}:${COMPOSE_BACKEND_PORT:-18000}:${SAA_SERVER__PORT:-8000}"
     build: *cloud-build
     environment: *cloud-environment
     volumes:
+      - type: bind
+        source: ${CLOUD_COMPOSE_CONFIG_DIR:?Use tools.cloud_compose --transport}
+        target: /app/config
+        read_only: true
       - type: bind
         source: ${CLOUD_COMPOSE_CA_FILE:?Use tools.cloud_compose}
         target: /run/cloud-ca.pem
@@ -35,11 +41,23 @@ services:
     environment: *cloud-environment
     volumes:
       - type: bind
+        source: ${CLOUD_COMPOSE_CONFIG_DIR:?Use tools.cloud_compose --transport}
+        target: /app/config
+        read_only: true
+      - type: bind
         source: ${CLOUD_COMPOSE_CA_FILE}
         target: /run/cloud-ca.pem
         read_only: true
   frontend:
+    ports: !override
+      - "${COMPOSE_BIND_HOST:-127.0.0.1}:${COMPOSE_FRONTEND_PORT:-18080}:${COMPOSE_FRONTEND_LISTEN_PORT:-8080}"
     build: *cloud-build
+  fake-llm:
+    ports: !override
+      - "${COMPOSE_BIND_HOST:-127.0.0.1}:${COMPOSE_FAKE_LLM_PORT:-18001}:8000"
+  postgres:
+    ports: !override
+      - "${COMPOSE_BIND_HOST:-127.0.0.1}:${COMPOSE_POSTGRES_PORT:-15433}:5432"
 
 secrets:
   proxy_ca:
