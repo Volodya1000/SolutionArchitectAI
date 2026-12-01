@@ -67,4 +67,7 @@ export const proposalFixture: ProposalView = {
   unknown_conditions: [],
   gap: null,
   dependent_decision: null,
+  decision_actor_id: null,
+  decision_actor_name: null,
+  decided_at: null,
 };
