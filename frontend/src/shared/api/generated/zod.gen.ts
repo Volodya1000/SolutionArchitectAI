@@ -729,6 +729,17 @@ export const zProposalRequirement = z.object({
 });
 
 /**
+ * ProposalStaleBase
+ */
+export const zProposalStaleBase = z.object({
+  diagnostic: z.string().nullable(),
+  diff: z.array(zProposalDelta).default([]),
+  digest: z.string(),
+  observed_head: z.string().nullable(),
+  version: z.int(),
+});
+
+/**
  * ProposalStatus
  */
 export const zProposalStatus = z.enum([
@@ -818,6 +829,7 @@ export const zProposalView = z.object({
   request_text: z.string(),
   requirement: zProposalRequirement,
   review_digest: z.string().nullable(),
+  stale_base: zProposalStaleBase.nullable(),
   status: zProposalStatus,
   task_id: z.uuid(),
   unknown_conditions: z.array(z.string()).default([]),
@@ -2952,6 +2964,18 @@ export const zGetApiTasksTaskIdProposalsProposalIdGetPath = z.object({
  * Successful Response
  */
 export const zGetApiTasksTaskIdProposalsProposalIdGetResponse = zProposalView;
+
+export const zAcceptApiTasksTaskIdProposalsProposalIdAcceptPostBody = zProposalCommand;
+
+export const zAcceptApiTasksTaskIdProposalsProposalIdAcceptPostPath = z.object({
+  proposal_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zAcceptApiTasksTaskIdProposalsProposalIdAcceptPostResponse = zProposalView;
 
 export const zCancelApiTasksTaskIdProposalsProposalIdCancelPostBody = zProposalCommand;
 

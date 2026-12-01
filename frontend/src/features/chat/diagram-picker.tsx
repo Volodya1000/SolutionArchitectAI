@@ -6,6 +6,7 @@ import {
   diagramError,
   diagramSources,
   diagramViews,
+  type DiagramSource,
 } from '../../shared/api/diagrams';
 import { Button } from '../../shared/ui/button';
 
@@ -17,6 +18,39 @@ export function DiagramPicker({ taskId, chatId }: { taskId: string; chatId: stri
         Показать схему модели
       </Button>
       {open && <DiagramForm taskId={taskId} chatId={chatId} />}
+    </div>
+  );
+}
+
+export function PinnedDiagramAction({
+  taskId,
+  chatId,
+  source,
+  viewId,
+  label,
+}: {
+  taskId: string;
+  chatId: string;
+  source: DiagramSource;
+  viewId: string;
+  label: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="proposal-pinned-diagram">
+      <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {label}
+      </Button>
+      {open && (
+        <>
+          <p>
+            {source.kind === 'draft'
+              ? `Черновик №${String(source.version)}`
+              : `Git-версия · ${source.sha.slice(0, 8)}`}
+          </p>
+          <ViewForm taskId={taskId} chatId={chatId} source={source} initialViewId={viewId} />
+        </>
+      )}
     </div>
   );
 }
@@ -74,19 +108,22 @@ function ViewForm({
   taskId,
   chatId,
   source,
+  initialViewId = '',
 }: {
   taskId: string;
   chatId: string;
   source: Parameters<typeof diagramViews>[1];
+  initialViewId?: string;
 }) {
   const client = useQueryClient();
-  const [viewId, setViewId] = useState('');
+  const [viewId, setViewId] = useState(initialViewId);
   const operation = useRef(crypto.randomUUID());
   const views = useQuery({
     queryKey: [...scopeKey, 'diagram-views', taskId, source],
     queryFn: () => diagramViews(taskId, source),
   });
-  const selected = viewId || views.data?.views[0]?.id;
+  const selected = selectedDiagramView(views.data, viewId);
+  const selectedExists = views.data?.views.some((view) => view.id === selected);
   const create = useMutation({
     retry: false,
     mutationFn: () =>
@@ -126,7 +163,7 @@ function ViewForm({
         </select>
       </label>
       <ViewStatus query={views} />
-      <Button disabled={!selected || create.isPending} onClick={() => create.mutate()}>
+      <Button disabled={!selectedExists || create.isPending} onClick={() => create.mutate()}>
         {create.isPending ? 'Строим схему…' : 'Добавить схему в чат'}
       </Button>
       {create.isError && <p role="alert">{diagramError(create.error)}</p>}
@@ -144,4 +181,11 @@ function ViewStatus({
   if (query.isError) return <p role="alert">{diagramError(query.error)}</p>;
   if (query.data.views.length === 0) return <p>В этой редакции нет представлений.</p>;
   return null;
+}
+
+function selectedDiagramView(
+  views: Awaited<ReturnType<typeof diagramViews>> | undefined,
+  viewId: string,
+) {
+  return viewId || views?.views[0]?.id;
 }

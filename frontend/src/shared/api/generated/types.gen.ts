@@ -2786,6 +2786,32 @@ export type ProposalSource = {
 };
 
 /**
+ * ProposalStaleBase
+ */
+export type ProposalStaleBase = {
+  /**
+   * Diagnostic
+   */
+  diagnostic: string | null;
+  /**
+   * Diff
+   */
+  diff: Array<ProposalDelta>;
+  /**
+   * Digest
+   */
+  digest: string;
+  /**
+   * Observed Head
+   */
+  observed_head: string | null;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
  * ProposalStatus
  */
 export type ProposalStatus =
@@ -2945,6 +2971,7 @@ export type ProposalView = {
    * Review Digest
    */
   review_digest: string | null;
+  stale_base: ProposalStaleBase | null;
   status: ProposalStatus;
   /**
    * Task Id
@@ -9501,6 +9528,76 @@ export type GetApiTasksTaskIdProposalsProposalIdGetResponses = {
 
 export type GetApiTasksTaskIdProposalsProposalIdGetResponse =
   GetApiTasksTaskIdProposalsProposalIdGetResponses[keyof GetApiTasksTaskIdProposalsProposalIdGetResponses];
+
+export type AcceptApiTasksTaskIdProposalsProposalIdAcceptPostData = {
+  body: ProposalCommand;
+  path: {
+    /**
+     * Proposal Id
+     */
+    proposal_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/proposals/{proposal_id}/accept';
+};
+
+export type AcceptApiTasksTaskIdProposalsProposalIdAcceptPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Accept Api Tasks  Task Id  Proposals  Proposal Id  Accept Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type AcceptApiTasksTaskIdProposalsProposalIdAcceptPostError =
+  AcceptApiTasksTaskIdProposalsProposalIdAcceptPostErrors[keyof AcceptApiTasksTaskIdProposalsProposalIdAcceptPostErrors];
+
+export type AcceptApiTasksTaskIdProposalsProposalIdAcceptPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProposalView;
+};
+
+export type AcceptApiTasksTaskIdProposalsProposalIdAcceptPostResponse =
+  AcceptApiTasksTaskIdProposalsProposalIdAcceptPostResponses[keyof AcceptApiTasksTaskIdProposalsProposalIdAcceptPostResponses];
 
 export type CancelApiTasksTaskIdProposalsProposalIdCancelPostData = {
   body: ProposalCommand;

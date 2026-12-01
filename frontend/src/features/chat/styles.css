@@ -160,6 +160,18 @@
   margin-top: 12px;
 }
 
+.proposal-publication {
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+  padding-top: 12px;
+}
+
+.proposal-pinned-diagram {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 @media (max-width: 760px) {
   .proposal-diff-columns {
     grid-template-columns: minmax(0, 1fr);

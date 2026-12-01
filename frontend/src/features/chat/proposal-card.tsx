@@ -3,6 +3,7 @@ import { Button } from '../../shared/ui/button';
 import { ProposalClaims, ProposalEvidence } from './proposal-evidence';
 import { ProposalActions } from './proposal-actions';
 import { useProposalQueries } from './use-proposal-queries';
+import { ProposalPublication } from './proposal-publication';
 
 const statuses: Readonly<Record<ProposalView['status'], string>> = {
   running: 'Готовим предложение…',
@@ -103,6 +104,7 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
       )}
       <ProposalDecisionAudit proposal={proposal} />
       <ProposalTechnical proposal={proposal} />
+      <ProposalPublication proposal={proposal} taskId={taskId} />
     </>
   );
 }
