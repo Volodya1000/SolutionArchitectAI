@@ -7,6 +7,7 @@ from uuid import UUID
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.internal.architecture.proposal_preflight_sources import (
+    validate_selected_requirement_evidence,
     verify_proposal_sources,
 )
 from solution_architect_ai.application.internal.architecture.proposal_preflight_validation import (
@@ -106,6 +107,8 @@ class ProposalPreflight:
                     "proposal_revision_conflict", "Draft revision references cannot be verified"
                 )
         validate_selected_basis(model, status.binding.task_id, requirement_ref, view_id)
+        if requirement_ref is not None:
+            validate_selected_requirement_evidence(model, requirement_ref)
         await self.verify(model)
         # The validation above establishes that each head is non-null; retain
         # separate values so a published current draft keeps its literal parent.

@@ -51,16 +51,31 @@ def require_evidence_set(pins: tuple[SourcePin, ...], catalogue: dict[UUID, Sour
         require_catalogue_pin(pin, catalogue, verified=True)
 
 
-def validate_required_evidence(model: ArchitectureModel, catalogue: dict[UUID, SourcePin]) -> None:
-    imported_refs: tuple[EntityRevision, ...] = (
-        model.analysis.requirement_refs if model.analysis is not None else ()
+def validate_selected_requirement_evidence(
+    model: ArchitectureModel, requirement_ref: EntityRevision
+) -> None:
+    requirement: Requirement | None = next(
+        (
+            record
+            for record in model.requirements
+            if EntityRevision(record.id, record.revision) == requirement_ref
+        ),
+        None,
     )
-    evidence_sets: list[tuple[SourcePin, ...]] = [
-        requirement.evidence
-        for requirement in model.requirements
-        if EntityRevision(requirement.id, requirement.revision) in imported_refs
-    ]
-    evidence_sets.extend(rule.evidence for rule in model.rules if rule.mandatory)
+    if requirement is None:
+        raise ArchitectureFailure(
+            "proposal_requirement_conflict", "The selected requirement revision is unavailable"
+        )
+    catalogue: dict[UUID, SourcePin] = {
+        pin.id: pin for pin in model.sources if isinstance(pin, SourcePin)
+    }
+    require_evidence_set(requirement.evidence, catalogue)
+
+
+def validate_required_evidence(model: ArchitectureModel, catalogue: dict[UUID, SourcePin]) -> None:
+    evidence_sets: tuple[tuple[SourcePin, ...], ...] = tuple(
+        rule.evidence for rule in model.rules if rule.mandatory
+    )
     pins: tuple[SourcePin, ...]
     for pins in evidence_sets:
         require_evidence_set(pins, catalogue)

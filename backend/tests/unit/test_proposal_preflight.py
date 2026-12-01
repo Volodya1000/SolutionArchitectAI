@@ -578,6 +578,50 @@ async def test_open_question_blocks_only_directly_linked_selected_requirement(
 
 
 @pytest.mark.anyio
+@pytest.mark.parametrize("evidence_status", ["missing", "unverified"])
+async def test_unsupported_unrelated_requirement_does_not_block_selected_verified_basis(
+    preflight: PreflightFixture,
+    evidence_status: str,
+) -> None:
+    selected: Requirement = preflight.model.requirements[0]
+    other: Requirement = replace(
+        selected,
+        id=UUID(int=90),
+        category=RequirementCategory.GAP,
+        evidence=()
+        if evidence_status == "missing"
+        else (replace(selected.evidence[0], evidence_status=EvidenceStatus.UNVERIFIED),),
+    )
+    analysis: AnalysisSnapshot | None = preflight.model.analysis
+    assert analysis is not None
+    preflight.set_current(
+        replace(
+            preflight.model,
+            requirements=(selected, other),
+            analysis=replace(analysis, requirement_refs=(SELECTED, EntityRevision(other.id, 1))),
+        )
+    )
+    preflight.freeze_current()
+    base: VerifiedProposalBase = await preflight.preflight.load(requirement_ref=SELECTED)
+    assert base.pins.requirement_refs == (SELECTED, EntityRevision(other.id, 1))
+    assert preflight.documents.get_parse_in_workspace.await_count == 3
+    preflight.assert_read_only()
+
+
+@pytest.mark.anyio
+async def test_loading_choices_keeps_requirement_without_support_for_caller_to_disclose(
+    preflight: PreflightFixture,
+) -> None:
+    requirement: Requirement = replace(preflight.model.requirements[0], evidence=())
+    preflight.set_current(replace(preflight.model, requirements=(requirement,)))
+    preflight.freeze_current()
+    base: VerifiedProposalBase = await preflight.preflight.load()
+    assert base.pins.requirement_refs == (SELECTED,)
+    assert base.model.requirements[0].evidence == ()
+    preflight.assert_read_only()
+
+
+@pytest.mark.anyio
 async def test_unresolved_mandatory_conflict_blocks_even_an_answered_question(
     preflight: PreflightFixture,
 ) -> None:
