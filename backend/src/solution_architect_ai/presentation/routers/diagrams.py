@@ -71,8 +71,8 @@ async def download(
 ) -> Response:
     result, preview = await service.get(message_id)
     return Response(
-        content=preview.data if file_format == "svg" else result.projection.puml,
-        media_type=preview.mime_type if file_format == "svg" else "text/plain; charset=utf-8",
+        content=preview if file_format == "svg" else result.projection.puml,
+        media_type="image/svg+xml" if file_format == "svg" else "text/plain; charset=utf-8",
         headers={
             "Content-Disposition": f'inline; filename="view-{result.projection.view_id}-{message_id}.{file_format}"',
             "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",

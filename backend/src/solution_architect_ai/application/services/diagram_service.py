@@ -2,6 +2,7 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.internal.context.actor_context import ensure_can_write
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.architecture_history_models import (
@@ -65,10 +66,10 @@ class DiagramService:
             # Read only the base explicitly authorized by the existing Git protocol.
             # A task-scoped model from another task is still not a diagram source.
             await self._snapshot(source)
-        except ArchitectureFailure as failure:
-            if failure.code == "diagram_scope_mismatch":
-                return choices
-            raise
+        except (ArchitectureFailure, Missing):
+            # The optional Git base must not hide usable PostgreSQL draft pins.
+            # A direct request for the same pin still reports its precise failure.
+            return choices
         return (*choices, DiagramChoice(source=source, label=f"Базовая редакция main · {base_sha}"))
 
     async def _snapshot(self, source: DiagramSource) -> tuple[ArchitectureModel, str, str]:
@@ -84,8 +85,6 @@ class DiagramService:
             model = revision.model
             digest = revision.revision.model_digest
             label = f"Публикация · {source.sha}"
-            if source.sha == self.architecture_history_service.binding.base_main_sha:
-                label = f"Базовая редакция main · {source.sha}"
         if model.workspace_id != self.architecture_service.workspace_id or (
             model.scope is not None and model.scope.task_id != self.task_id
         ):
@@ -144,7 +143,7 @@ class DiagramService:
         async with self.diagram_store_context.open() as store:
             return await store.list_messages(self.task_id, chat_id)
 
-    async def get(self, message_id: UUID) -> tuple[DiagramView, DiagramArtifact]:
+    async def get(self, message_id: UUID) -> tuple[DiagramView, bytes]:
         store: DiagramStore
         async with self.diagram_store_context.open() as store:
             result: DiagramView
@@ -156,4 +155,4 @@ class DiagramService:
             raise ArchitectureFailure(
                 "diagram_digest_mismatch", "Сохранённая проекция не соответствует снимку"
             )
-        return result, preview
+        return result, preview.data

@@ -32,14 +32,14 @@ PlantUML, вызывает переиспользуемый HTTP renderer и о�
 
 ## Tasks
 
-- [ ] Добавить тесты новых границ: enum/JSON, generator identity/digests/лимиты,
+- [x] Добавить тесты новых границ: enum/JSON, generator identity/digests/лимиты,
   индекс сообщений и допустимый/чужой base main. Запустить и зафиксировать RED.
-- [ ] Ввести минимальные outbound identity/artifact/result и `DiagramGenerator`;
+- [x] Ввести минимальные outbound identity/artifact/result и `DiagramGenerator`;
   перенести PlantUML projection в rendering, отделить SVG sanitization от HTTP.
   Сохранить исходный документ побайтно для прежних входов; запустить unit/component.
-- [ ] Адаптировать DiagramService и точное SVG-хранилище; улучшить имена,
+- [x] Адаптировать DiagramService и точное SVG-хранилище; улучшить имена,
   собрать history/draft из единого авторизованного task context, добавить base choice.
-- [ ] Исправить frontend index; сохранить простой DiagramCard, если выделение
+- [x] Исправить frontend index; сохранить простой DiagramCard, если выделение
   image viewer не даёт текущего повторного использования.
 - [ ] Перегенерировать OpenAPI/TS/Zod, выполнить static/frontend checks,
   PostgreSQL/Git/real PlantUML integration и 36 browser scenarios.
@@ -49,3 +49,9 @@ PlantUML, вызывает переиспользуемый HTTP renderer и о�
 
 - Baseline: SHA cab0aa5; 8 существующих unit/component tests passed.
 - Решение: отдельные typed bytes artifacts с MIME/format, без миграции SVG storage.
+- Проверены 32 backend unit/component, 27 адресных PostgreSQL/Git/PlantUML/chat
+  integration и 135 Vitest; static и API contracts passed.
+- Независимое ревью: исправлены три замечания с RED→GREEN: недоступная optional
+  Git-база не скрывает draft choices, подпись генерации base SHA остаётся прежней,
+  публичное чтение отдаёт SVG bytes вместо исходящего adapter DTO. Все пять
+  адресных diagram integration tests прошли после исправлений.

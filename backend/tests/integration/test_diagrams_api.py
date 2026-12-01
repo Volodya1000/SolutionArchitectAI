@@ -1,3 +1,4 @@
+import asyncio
 import os
 import xml.etree.ElementTree as ET  # nosec B405: only sanitized application SVG
 from dataclasses import replace
@@ -21,6 +22,8 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramView,
     GitDiagramSource,
 )
+from solution_architect_ai.application.protocols.inbound.diagram_protocols import TaskDiagramFactory
+from solution_architect_ai.application.services.diagram_service import DiagramService
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.persistence.models import MessageRow
@@ -33,6 +36,7 @@ pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.
 async def test_base_main_choice_respects_model_task_scope(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, foreign_scope: bool
 ) -> None:
+    monkeypatch.setenv("SAA_PLANTUML__BASE_URL", os.environ["PLANTUML_TEST_URL"])
     seed: ArchitectureModel = demo_model(UUID("10000000-0000-4000-8000-000000000004"), uuid4())
     if not foreign_scope:
         seed = replace(seed, scope=None)
@@ -65,9 +69,74 @@ async def test_base_main_choice_respects_model_task_scope(
                 {"id": str(demo_id(6)), "name": "Потоки данных отчётности"},
                 {"id": str(demo_id(10)), "name": "Взаимодействия отчётности"},
             ]
+            await assert_base_diagram_keeps_historical_label(resources, client, source)
         assert (
             await client.post(root + "/diagram-views", json={"kind": "git", "sha": "f" * 40})
         ).status_code == 404
+
+
+async def assert_base_diagram_keeps_historical_label(
+    resources: PublicationResources, client: httpx.AsyncClient, source: GitDiagramSource
+) -> None:
+    chat: str = (await client.post("/api/chats", json={"title": "База"})).json()["id"]
+    root: str = f"/api/tasks/{resources.binding.task_id}"
+    response: httpx.Response = await client.post(
+        f"{root}/chats/{chat}/diagrams",
+        json={
+            "operation_id": str(uuid4()),
+            "source": source.model_dump(mode="json"),
+            "view_id": str(demo_id(6)),
+        },
+    )
+    assert response.status_code == 201, response.text
+    diagram: DiagramView = DiagramView.model_validate(response.json())
+    assert diagram.revision_label == f"Публикация · {source.sha}"
+    diagram_factory: TaskDiagramFactory = await resources.app.state.dishka_container.get(
+        TaskDiagramFactory
+    )
+    diagram_service: DiagramService = await diagram_factory.for_task(resources.binding.task_id)
+    metadata, svg = await diagram_service.get(diagram.message_id)
+    assert metadata == diagram
+    assert isinstance(svg, bytes)
+    assert svg == (await client.get(f"{root}/diagrams/{diagram.message_id}/files/svg")).content
+
+
+async def test_unavailable_optional_git_base_does_not_hide_saved_drafts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with (
+        publication_resources(tmp_path, monkeypatch) as resources,
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=resources.app), base_url="http://test"
+        ) as client,
+    ):
+        await resources.save_model(
+            demo_model(resources.scope.workspace_id, resources.binding.task_id), 0
+        )
+        root: str = f"/api/tasks/{resources.binding.task_id}"
+        before: list[DiagramChoice] = [
+            DiagramChoice.model_validate(value)
+            for value in (await client.get(root + "/diagram-sources")).json()
+        ]
+        repository_path: Path = resources.repository.commands.repository_path(
+            resources.scope.repository_id
+        )
+        moved: Path = repository_path.with_suffix(".unavailable")
+        await asyncio.to_thread(repository_path.rename, moved)
+        try:
+            response: httpx.Response = await client.get(root + "/diagram-sources")
+            assert response.status_code == 200, response.text
+            assert response.json() == [
+                choice.model_dump(mode="json") for choice in before if choice.source.kind == "draft"
+            ]
+            assert resources.binding.base_main_sha is not None
+            direct: httpx.Response = await client.post(
+                root + "/diagram-views",
+                json={"kind": "git", "sha": resources.binding.base_main_sha},
+            )
+            assert direct.json()["code"] == "reconciliation_required"
+        finally:
+            await asyncio.to_thread(moved.rename, repository_path)
 
 
 # One cross-store scenario verifies the unchanged publication/read boundaries.
