@@ -240,46 +240,6 @@ export const zCoverageView = z.object({
 export const zDecisionStatus = z.enum(['proposed', 'accepted', 'rejected', 'superseded']);
 
 /**
- * DiagramEdge
- */
-export const zDiagramEdge = z.object({
-  entity_id: z.uuid(),
-  instance_id: z.uuid(),
-  kind: z.string(),
-  label: z.string(),
-  marker: z.string(),
-  name: z.string(),
-  source_id: z.uuid(),
-  source_node_id: z.uuid(),
-  target_id: z.uuid(),
-  target_node_id: z.uuid(),
-});
-
-/**
- * DiagramNode
- */
-export const zDiagramNode = z.object({
-  entity_id: z.uuid(),
-  instance_id: z.uuid(),
-  kind: z.string(),
-  label: z.string(),
-  marker: z.string(),
-  name: z.string(),
-});
-
-/**
- * DiagramProjection
- */
-export const zDiagramProjection = z.object({
-  edges: z.array(zDiagramEdge),
-  nodes: z.array(zDiagramNode),
-  profile: z.literal('light-v1'),
-  puml: z.string(),
-  view_id: z.uuid(),
-  view_name: z.string(),
-});
-
-/**
  * DiagramViewChoice
  */
 export const zDiagramViewChoice = z.object({
@@ -477,19 +437,6 @@ export const zDiagramChoice = z.object({
   source: zDiagramSourceOutput,
 });
 
-/**
- * DiagramView
- */
-export const zDiagramView = z.object({
-  message_id: z.uuid(),
-  model_digest: z.string(),
-  projection: zDiagramProjection,
-  revision_label: z.string(),
-  source: zDiagramSourceOutput,
-  svg_digest: z.string(),
-  task_id: z.uuid(),
-});
-
 export const zGitSha = z.string().regex(/^[0-9a-f]{40}$/);
 
 /**
@@ -673,6 +620,18 @@ export const zObjectKind = z.enum([
 ]);
 
 /**
+ * DiagramNode
+ */
+export const zDiagramNode = z.object({
+  entity_id: z.uuid(),
+  instance_id: z.uuid(),
+  kind: zObjectKind,
+  label: z.string(),
+  marker: z.string(),
+  name: z.string(),
+});
+
+/**
  * OperationOutcome
  */
 export const zOperationOutcome = z.enum(['pending', 'succeeded', 'conflict', 'rejected']);
@@ -738,6 +697,47 @@ export const zRecoveryStatus = z.enum(['ready', 'retryable', 'reconciliation_req
  * RelationshipKind
  */
 export const zRelationshipKind = z.enum(['data_flow', 'interaction', 'association']);
+
+/**
+ * DiagramEdge
+ */
+export const zDiagramEdge = z.object({
+  entity_id: z.uuid(),
+  instance_id: z.uuid(),
+  kind: zRelationshipKind,
+  label: z.string(),
+  marker: z.string(),
+  name: z.string(),
+  source_id: z.uuid(),
+  source_node_id: z.uuid(),
+  target_id: z.uuid(),
+  target_node_id: z.uuid(),
+});
+
+/**
+ * PlantUMLProjection
+ */
+export const zPlantUmlProjection = z.object({
+  edges: z.array(zDiagramEdge),
+  nodes: z.array(zDiagramNode),
+  profile: z.literal('light-v1'),
+  puml: z.string(),
+  view_id: z.uuid(),
+  view_name: z.string(),
+});
+
+/**
+ * DiagramView
+ */
+export const zDiagramView = z.object({
+  message_id: z.uuid(),
+  model_digest: z.string(),
+  projection: zPlantUmlProjection,
+  revision_label: z.string(),
+  source: zDiagramSourceOutput,
+  svg_digest: z.string(),
+  task_id: z.uuid(),
+});
 
 /**
  * RelationshipSemantics

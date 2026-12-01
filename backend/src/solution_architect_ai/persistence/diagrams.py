@@ -13,6 +13,12 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramView,
     DraftDiagramSource,
     GitDiagramSource,
+    PlantUMLProjection,
+)
+from solution_architect_ai.application.models.outbound.diagram_models import (
+    DiagramArtifact,
+    DiagramSourceIdentity,
+    GeneratedDiagram,
 )
 from solution_architect_ai.persistence.architecture.models import ArchitectureRevisionRow
 from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
@@ -104,8 +110,14 @@ class SqlAlchemyDiagramStore:
         return DiagramView.model_validate_json(row.result_json)
 
     async def save(
-        self, chat_id: UUID, command: DiagramCommand, result: DiagramView, svg: str
+        self,
+        chat_id: UUID,
+        command: DiagramCommand,
+        message_id: UUID,
+        source_identity: DiagramSourceIdentity,
+        generated: GeneratedDiagram,
     ) -> DiagramView:
+        result: DiagramView = _svg_diagram_view(message_id, source_identity, generated)
         await Queries(self.session, task_id=result.task_id).chat_row(chat_id, lock=True)
         replay: DiagramView | None = await self.replay(result.task_id, chat_id, command)
         if replay is not None:
@@ -132,13 +144,13 @@ class SqlAlchemyDiagramStore:
                 operation_id=command.operation_id,
                 command_json=command.model_dump_json(),
                 result_json=result.model_dump_json(),
-                svg=svg,
+                svg=generated.preview.data.decode("utf-8"),
             )
         )
         await self.session.flush()
         return result
 
-    async def get(self, task_id: UUID, message_id: UUID) -> tuple[DiagramView, str]:
+    async def get(self, task_id: UUID, message_id: UUID) -> tuple[DiagramView, DiagramArtifact]:
         row: DiagramRow | None = await self.session.scalar(
             select(DiagramRow).where(
                 DiagramRow.task_id == task_id,
@@ -148,7 +160,9 @@ class SqlAlchemyDiagramStore:
         if row is None:
             raise Missing("diagram")
         await Queries(self.session, task_id=task_id).chat_row(row.chat_id)
-        return DiagramView.model_validate_json(row.result_json), row.svg
+        return DiagramView.model_validate_json(row.result_json), DiagramArtifact(
+            "svg", "image/svg+xml", row.svg.encode("utf-8")
+        )
 
     async def list_messages(self, task_id: UUID, chat_id: UUID) -> tuple[UUID, ...]:
         await Queries(self.session, task_id=task_id).chat_row(chat_id)
@@ -160,3 +174,30 @@ class SqlAlchemyDiagramStore:
                 )
             )
         )
+
+
+def _svg_diagram_view(
+    message_id: UUID, source_identity: DiagramSourceIdentity, generated: GeneratedDiagram
+) -> DiagramView:
+    # This MVP table stores UTF-8 PlantUML/SVG, not arbitrary media attachments.
+    if (generated.source_document.file_format, generated.source_document.mime_type) != (
+        "puml",
+        "text/plain; charset=utf-8",
+    ) or (generated.preview.file_format, generated.preview.mime_type) != ("svg", "image/svg+xml"):
+        raise ValueError("chat_diagrams requires UTF-8 PlantUML source and sanitized SVG preview")
+    return DiagramView(
+        message_id=message_id,
+        task_id=source_identity.task_id,
+        source=source_identity.source,
+        revision_label=source_identity.revision_label,
+        model_digest=source_identity.model_digest,
+        projection=PlantUMLProjection(
+            view_id=generated.manifest.view_id,
+            view_name=generated.manifest.view_name,
+            profile=generated.manifest.profile,
+            nodes=generated.manifest.nodes,
+            edges=generated.manifest.edges,
+            puml=generated.source_document.data.decode("utf-8"),
+        ),
+        svg_digest=generated.preview.digest,
+    )

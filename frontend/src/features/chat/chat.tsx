@@ -23,9 +23,7 @@ function useDiagramIndex(snapshot: Snapshot | undefined, chatId: string) {
   return useQuery({
     queryKey: [...scopeKey, 'diagram-messages', taskId, chatId],
     queryFn: () => diagramMessages(taskId, chatId),
-    enabled: Boolean(
-      snapshot?.messages.some((message) => message.content.startsWith('Проекция модели: ')),
-    ),
+    enabled: Boolean(snapshot),
   });
 }
 

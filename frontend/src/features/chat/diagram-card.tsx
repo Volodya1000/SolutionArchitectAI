@@ -119,7 +119,7 @@ function SavedDiagram({ diagram }: { diagram: DiagramView }) {
 function Manifest({ diagram }: { diagram: DiagramView }) {
   const [search, setSearch] = useState('');
   const { nodes, edges } = diagram.projection;
-  const matches = (entry: (typeof nodes)[number]) =>
+  const matches = (entry: (typeof nodes)[number] | (typeof edges)[number]) =>
     `${entry.marker} ${entry.name} ${entry.label} ${entry.entity_id} ${entry.instance_id}`
       .toLocaleLowerCase()
       .includes(search.toLocaleLowerCase());
@@ -185,11 +185,11 @@ function Manifest({ diagram }: { diagram: DiagramView }) {
   );
 }
 
-function relationshipLabel(kind: string): string {
-  const labels: Readonly<Record<string, string>> = {
+function relationshipLabel(kind: DiagramView['projection']['edges'][number]['kind']): string {
+  const labels: Readonly<Record<typeof kind, string>> = {
     data_flow: 'Передача данных',
     interaction: 'Инициатор → получатель',
     association: 'Связь объектов',
   };
-  return labels[kind] ?? 'Концы отношения';
+  return labels[kind];
 }

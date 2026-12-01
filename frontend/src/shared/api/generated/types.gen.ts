@@ -1309,10 +1309,7 @@ export type DiagramEdge = {
    * Instance Id
    */
   instance_id: string;
-  /**
-   * Kind
-   */
-  kind: string;
+  kind: RelationshipKind;
   /**
    * Label
    */
@@ -1355,10 +1352,7 @@ export type DiagramNode = {
    * Instance Id
    */
   instance_id: string;
-  /**
-   * Kind
-   */
-  kind: string;
+  kind: ObjectKind;
   /**
    * Label
    */
@@ -1371,36 +1365,6 @@ export type DiagramNode = {
    * Name
    */
   name: string;
-};
-
-/**
- * DiagramProjection
- */
-export type DiagramProjection = {
-  /**
-   * Edges
-   */
-  edges: Array<DiagramEdge>;
-  /**
-   * Nodes
-   */
-  nodes: Array<DiagramNode>;
-  /**
-   * Profile
-   */
-  profile: 'light-v1';
-  /**
-   * Puml
-   */
-  puml: string;
-  /**
-   * View Id
-   */
-  view_id: string;
-  /**
-   * View Name
-   */
-  view_name: string;
 };
 
 export type DiagramSourceInput =
@@ -1431,7 +1395,7 @@ export type DiagramView = {
    * Model Digest
    */
   model_digest: string;
-  projection: DiagramProjection;
+  projection: PlantUmlProjection;
   /**
    * Revision Label
    */
@@ -2471,6 +2435,36 @@ export type ParsedDocument = {
    * Warnings
    */
   warnings?: Array<string>;
+};
+
+/**
+ * PlantUMLProjection
+ */
+export type PlantUmlProjection = {
+  /**
+   * Edges
+   */
+  edges: Array<DiagramEdge>;
+  /**
+   * Nodes
+   */
+  nodes: Array<DiagramNode>;
+  /**
+   * Profile
+   */
+  profile: 'light-v1';
+  /**
+   * Puml
+   */
+  puml: string;
+  /**
+   * View Id
+   */
+  view_id: string;
+  /**
+   * View Name
+   */
+  view_name: string;
 };
 
 /**

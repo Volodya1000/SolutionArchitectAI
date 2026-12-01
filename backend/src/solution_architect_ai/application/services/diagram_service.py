@@ -2,9 +2,6 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.diagram_projection import (
-    project_diagram,
-)
 from solution_architect_ai.application.internal.context.actor_context import ensure_can_write
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.architecture_history_models import (
@@ -13,15 +10,20 @@ from solution_architect_ai.application.models.inbound.architecture_history_model
 from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramChoice,
     DiagramCommand,
-    DiagramProjection,
     DiagramSource,
     DiagramView,
     DiagramViewChoice,
     DiagramViews,
     DraftDiagramSource,
+    GitDiagramSource,
+)
+from solution_architect_ai.application.models.outbound.diagram_models import (
+    DiagramArtifact,
+    DiagramSourceIdentity,
+    GeneratedDiagram,
 )
 from solution_architect_ai.application.protocols.outbound.diagram_protocols import (
-    DiagramRenderer,
+    DiagramGenerator,
     DiagramStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
@@ -38,21 +40,36 @@ from solution_architect_ai.domain.architecture.validation import validate_model
 class DiagramService:
     def __init__(
         self,
-        drafts: ArchitectureService,
-        history: ArchitectureHistoryService,
-        stores: StoreContext[DiagramStore],
-        renderer: DiagramRenderer,
+        architecture_service: ArchitectureService,
+        architecture_history_service: ArchitectureHistoryService,
+        diagram_store_context: StoreContext[DiagramStore],
+        diagram_generator: DiagramGenerator,
     ) -> None:
-        self.drafts: ArchitectureService = drafts
-        self.history: ArchitectureHistoryService = history
-        self.stores: StoreContext[DiagramStore] = stores
-        self.renderer: DiagramRenderer = renderer
-        self.task_id: UUID = drafts.actor.task_id
+        self.architecture_service: ArchitectureService = architecture_service
+        self.architecture_history_service: ArchitectureHistoryService = architecture_history_service
+        self.diagram_store_context: StoreContext[DiagramStore] = diagram_store_context
+        self.diagram_generator: DiagramGenerator = diagram_generator
+        self.task_id: UUID = architecture_service.actor.task_id
 
     async def choices(self) -> tuple[DiagramChoice, ...]:
         store: DiagramStore
-        async with self.stores.open() as store:
-            return await store.choices(self.task_id)
+        async with self.diagram_store_context.open() as store:
+            choices: tuple[DiagramChoice, ...] = await store.choices(self.task_id)
+        base_sha: str | None = self.architecture_history_service.binding.base_main_sha
+        if base_sha is None:
+            return choices
+        source: GitDiagramSource = GitDiagramSource(sha=base_sha)
+        if any(choice.source == source for choice in choices):
+            return choices
+        try:
+            # Read only the base explicitly authorized by the existing Git protocol.
+            # A task-scoped model from another task is still not a diagram source.
+            await self._snapshot(source)
+        except ArchitectureFailure as failure:
+            if failure.code == "diagram_scope_mismatch":
+                return choices
+            raise
+        return (*choices, DiagramChoice(source=source, label=f"Базовая редакция main · {base_sha}"))
 
     async def _snapshot(self, source: DiagramSource) -> tuple[ArchitectureModel, str, str]:
         model: ArchitectureModel
@@ -61,11 +78,15 @@ class DiagramService:
         if isinstance(source, DraftDiagramSource):
             model, digest, label = await self._draft_snapshot(source)
         else:
-            revision: RevisionView = await self.history.read_revision(source.sha)
+            revision: RevisionView = await self.architecture_history_service.read_revision(
+                source.sha
+            )
             model = revision.model
             digest = revision.revision.model_digest
             label = f"Публикация · {source.sha}"
-        if model.workspace_id != self.drafts.workspace_id or (
+            if source.sha == self.architecture_history_service.binding.base_main_sha:
+                label = f"Базовая редакция main · {source.sha}"
+        if model.workspace_id != self.architecture_service.workspace_id or (
             model.scope is not None and model.scope.task_id != self.task_id
         ):
             raise ArchitectureFailure(
@@ -78,7 +99,7 @@ class DiagramService:
     async def _draft_snapshot(
         self, source: DraftDiagramSource
     ) -> tuple[ArchitectureModel, str, str]:
-        draft: DraftView = await self.drafts.get(source.version)
+        draft: DraftView = await self.architecture_service.get(source.version)
         if not draft.validation.valid or draft.model is None or draft.canonical_json is None:
             raise ArchitectureFailure(
                 "diagram_invalid_model", "Сохранённый снимок структурно некорректен"
@@ -98,9 +119,9 @@ class DiagramService:
         )
 
     async def create(self, chat_id: UUID, command: DiagramCommand) -> DiagramView:
-        ensure_can_write(self.drafts.actor)
+        ensure_can_write(self.architecture_service.actor)
         store: DiagramStore
-        async with self.stores.open() as store:
+        async with self.diagram_store_context.open() as store:
             replay: DiagramView | None = await store.replay(self.task_id, chat_id, command)
         if replay is not None:
             await self._snapshot(replay.source)
@@ -109,50 +130,30 @@ class DiagramService:
         digest: str
         label: str
         model, digest, label = await self._snapshot(command.source)
-        projection: DiagramProjection = project_diagram(model, command.view_id, command.profile)
-        # Pin the source identity in both artifacts without including user supplied code.
-        projection = projection.model_copy(
-            update={
-                "puml": projection.puml.replace(
-                    "@startuml\n",
-                    f"@startuml\n' task={self.task_id} view={command.view_id} model_digest={digest}\n' {label}\n",
-                    1,
-                )
-            }
+        source_identity: DiagramSourceIdentity = DiagramSourceIdentity(
+            self.task_id, command.source, label, digest
         )
-        if len(projection.puml.encode()) > 100_000:
-            raise ArchitectureFailure(
-                "diagram_too_large", "Исходник превышает 100 КБ", status_code=413
-            )
-        provenance: str = f"task={self.task_id}; view={command.view_id}; profile={command.profile}; model_digest={digest}; revision={label}"
-        svg: str = await self.renderer.render(projection.puml, provenance=provenance)
-        result: DiagramView = DiagramView(
-            message_id=uuid4(),
-            task_id=self.task_id,
-            source=command.source,
-            revision_label=label,
-            model_digest=digest,
-            projection=projection,
-            svg_digest=sha256(svg.encode()).hexdigest(),
+        generated: GeneratedDiagram = await self.diagram_generator.generate(
+            model, command.view_id, source_identity, command.profile
         )
-        async with self.stores.open() as store:
-            return await store.save(chat_id, command, result, svg)
+        async with self.diagram_store_context.open() as store:
+            return await store.save(chat_id, command, uuid4(), source_identity, generated)
 
     async def messages(self, chat_id: UUID) -> tuple[UUID, ...]:
         store: DiagramStore
-        async with self.stores.open() as store:
+        async with self.diagram_store_context.open() as store:
             return await store.list_messages(self.task_id, chat_id)
 
-    async def get(self, message_id: UUID) -> tuple[DiagramView, str]:
+    async def get(self, message_id: UUID) -> tuple[DiagramView, DiagramArtifact]:
         store: DiagramStore
-        async with self.stores.open() as store:
+        async with self.diagram_store_context.open() as store:
             result: DiagramView
-            svg: str
-            result, svg = await store.get(self.task_id, message_id)
+            preview: DiagramArtifact
+            result, preview = await store.get(self.task_id, message_id)
         digest: str
         _, digest, _ = await self._snapshot(result.source)
-        if result.model_digest != digest or sha256(svg.encode()).hexdigest() != result.svg_digest:
+        if result.model_digest != digest or preview.digest != result.svg_digest:
             raise ArchitectureFailure(
                 "diagram_digest_mismatch", "Сохранённая проекция не соответствует снимку"
             )
-        return result, svg
+        return result, preview

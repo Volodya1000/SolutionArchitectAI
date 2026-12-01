@@ -61,6 +61,7 @@ function acceptQuestion() {
 const server = setupServer(
   http.get(`/api/chats/${fixtureId('a')}`, () => HttpResponse.json(snapshot)),
   http.get('/api/chats/:id/discussion', () => HttpResponse.json(null)),
+  http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
@@ -338,7 +339,7 @@ it('explains a saved diagram index failure and lets the architect retry', async 
       {
         id: fixtureId('diagram'),
         role: 'assistant',
-        content: 'Проекция модели: Черновик №1',
+        content: 'Сохранённый вид архитектуры',
         position: 1,
         incomplete: false,
       },
@@ -356,4 +357,57 @@ it('explains a saved diagram index failure and lets the architect retry', async 
   server.use(http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])));
   await userEvent.click(screen.getByRole('button', { name: 'Повторить загрузку схем' }));
   await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+});
+
+it('restores diagrams by message ID after a text change and ignores similar ordinary text', async () => {
+  const diagramId = fixtureId('saved-diagram');
+  snapshot = {
+    ...empty,
+    messages: [
+      {
+        id: diagramId,
+        role: 'assistant',
+        content: 'Изменённая подпись',
+        position: 1,
+        incomplete: false,
+      },
+      {
+        id: fixtureId('ordinary'),
+        role: 'assistant',
+        content: 'Проекция модели: обычный ответ',
+        position: 2,
+        incomplete: false,
+      },
+    ],
+  };
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([diagramId])),
+    http.get('/api/tasks/:task/diagrams/:message', ({ params }) => {
+      expect(params['message']).toBe(diagramId);
+      return HttpResponse.json({
+        message_id: diagramId,
+        task_id: empty.chat.task_id,
+        source: { kind: 'draft', version: 1, digest: 'a'.repeat(64) },
+        revision_label: 'Черновик №1',
+        model_digest: 'a'.repeat(64),
+        svg_digest: 'b'.repeat(64),
+        projection: {
+          view_id: fixtureId('view'),
+          view_name: 'Исторический вид',
+          profile: 'light-v1',
+          puml: '@startuml\n@enduml\n',
+          nodes: [],
+          edges: [],
+        },
+      });
+    }),
+  );
+  const view = show();
+  expect(await screen.findByRole('heading', { name: 'Исторический вид' })).toBeVisible();
+  expect(screen.getAllByRole('img', { name: /Схема «/ })).toHaveLength(1);
+  expect(screen.getByText('Проекция модели: обычный ответ')).toBeVisible();
+  view.unmount();
+  // A fresh QueryClient models history reconstruction without retained in-memory metadata.
+  show();
+  expect(await screen.findByRole('heading', { name: 'Исторический вид' })).toBeVisible();
 });

@@ -2469,8 +2469,7 @@
             "type": "string"
           },
           "kind": {
-            "title": "Kind",
-            "type": "string"
+            "$ref": "#/components/schemas/RelationshipKind"
           },
           "label": {
             "title": "Label",
@@ -2534,8 +2533,7 @@
             "type": "string"
           },
           "kind": {
-            "title": "Kind",
-            "type": "string"
+            "$ref": "#/components/schemas/ObjectKind"
           },
           "label": {
             "title": "Label",
@@ -2552,46 +2550,6 @@
         },
         "required": ["marker", "instance_id", "entity_id", "name", "label", "kind"],
         "title": "DiagramNode",
-        "type": "object"
-      },
-      "DiagramProjection": {
-        "additionalProperties": false,
-        "properties": {
-          "edges": {
-            "items": {
-              "$ref": "#/components/schemas/DiagramEdge"
-            },
-            "title": "Edges",
-            "type": "array"
-          },
-          "nodes": {
-            "items": {
-              "$ref": "#/components/schemas/DiagramNode"
-            },
-            "title": "Nodes",
-            "type": "array"
-          },
-          "profile": {
-            "const": "light-v1",
-            "title": "Profile",
-            "type": "string"
-          },
-          "puml": {
-            "title": "Puml",
-            "type": "string"
-          },
-          "view_id": {
-            "format": "uuid",
-            "title": "View Id",
-            "type": "string"
-          },
-          "view_name": {
-            "title": "View Name",
-            "type": "string"
-          }
-        },
-        "required": ["view_id", "view_name", "profile", "puml", "nodes", "edges"],
-        "title": "DiagramProjection",
         "type": "object"
       },
       "DiagramSource-Input": {
@@ -2641,7 +2599,7 @@
             "type": "string"
           },
           "projection": {
-            "$ref": "#/components/schemas/DiagramProjection"
+            "$ref": "#/components/schemas/PlantUMLProjection"
           },
           "revision_label": {
             "title": "Revision Label",
@@ -4379,6 +4337,46 @@
         },
         "required": ["file_id", "version_id", "sha256", "parser_version", "text", "fragments"],
         "title": "ParsedDocument",
+        "type": "object"
+      },
+      "PlantUMLProjection": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/DiagramEdge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/DiagramNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "profile": {
+            "const": "light-v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "puml": {
+            "title": "Puml",
+            "type": "string"
+          },
+          "view_id": {
+            "format": "uuid",
+            "title": "View Id",
+            "type": "string"
+          },
+          "view_name": {
+            "title": "View Name",
+            "type": "string"
+          }
+        },
+        "required": ["view_id", "view_name", "profile", "nodes", "edges", "puml"],
+        "title": "PlantUMLProjection",
         "type": "object"
       },
       "Preferences-Input": {

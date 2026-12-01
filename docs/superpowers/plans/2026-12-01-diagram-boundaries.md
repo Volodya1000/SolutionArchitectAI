@@ -1,0 +1,51 @@
+# PR 31: адресные границы генерации диаграмм
+
+> **For agentic workers:** use superpowers:executing-plans; проверять адресные изменения до расширенной приёмки.
+
+**Goal:** выполнить замечания пользователя к PR 31 без нового функционального этапа.
+
+**Architecture:** Application проверяет снимок и права, вызывает `DiagramGenerator`
+и передаёт типизированный результат хранилищу. Infrastructure формирует закрытый
+PlantUML, вызывает переиспользуемый HTTP renderer и очищает SVG чистыми функциями.
+Текущий persistence adapter явно принимает только UTF-8 puml/SVG; JSON и данные
+существующих записей сохраняются. Frontend использует индекс message IDs.
+
+**Spec:** запрос пользователя; `docs/technical/backend-architecture.md`,
+`docs/technical/architecture-diagrams.md`, `AGENTS.md`.
+
+**Tech Stack:** Python Domain, Pydantic, PostgreSQL/Git, httpx, React/TypeScript/Zod.
+
+## Global Constraints
+
+- Только PlantUML, без нового media storage, plugin discovery и изменения Git-протокола.
+- Не менять JSON-значения enum и сохранённые puml/SVG; не выполнять merge.
+- Один APP HTTP client с отдельными сетевыми настройками PlantUML.
+- Сохранять task/workspace/repository scope, immutable pins и атомарный replay.
+
+## Review Focus
+
+- Размер исходника проверяется вместе с полной source identity.
+- Node/edge enum не взаимозаменяемы, старый JSON продолжает читаться.
+- Другое содержимое сообщения не скрывает карточку; похожий текст её не создаёт.
+- Base main с чужим TaskArchitectureScope не становится доступным.
+- Sanitizer сохраняет подписи/состав и удаляет активное содержимое.
+
+## Tasks
+
+- [ ] Добавить тесты новых границ: enum/JSON, generator identity/digests/лимиты,
+  индекс сообщений и допустимый/чужой base main. Запустить и зафиксировать RED.
+- [ ] Ввести минимальные outbound identity/artifact/result и `DiagramGenerator`;
+  перенести PlantUML projection в rendering, отделить SVG sanitization от HTTP.
+  Сохранить исходный документ побайтно для прежних входов; запустить unit/component.
+- [ ] Адаптировать DiagramService и точное SVG-хранилище; улучшить имена,
+  собрать history/draft из единого авторизованного task context, добавить base choice.
+- [ ] Исправить frontend index; сохранить простой DiagramCard, если выделение
+  image viewer не даёт текущего повторного использования.
+- [ ] Перегенерировать OpenAPI/TS/Zod, выполнить static/frontend checks,
+  PostgreSQL/Git/real PlantUML integration и 36 browser scenarios.
+- [ ] Обновить контракт/CHANGELOG, review, commit/push в PR 31; дождаться verify CI.
+
+## Progress
+
+- Baseline: SHA cab0aa5; 8 существующих unit/component tests passed.
+- Решение: отдельные typed bytes artifacts с MIME/format, без миграции SVG storage.

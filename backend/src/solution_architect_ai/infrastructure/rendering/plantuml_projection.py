@@ -7,11 +7,13 @@ from solution_architect_ai.application.errors.architecture_errors import Archite
 from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramEdge,
     DiagramNode,
-    DiagramProjection,
+    PlantUMLProjection,
 )
+from solution_architect_ai.application.models.outbound.diagram_models import DiagramSourceIdentity
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
     ArchitectureObject,
+    ObjectKind,
     Relationship,
     View,
     ViewEdge,
@@ -19,13 +21,31 @@ from solution_architect_ai.domain.architecture.model import (
 )
 from solution_architect_ai.domain.architecture.validation import validate_model
 
-_SHAPES: Final[dict[str, str]] = {
-    "system": "rectangle",
-    "component": "component",
-    "platform": "node",
-    "actor": "actor",
-    "data": "database",
-    "interface": "rectangle",
+type PlantUMLShape = Literal["rectangle", "component", "node", "actor", "database"]
+
+MAX_SOURCE_BYTES: Final[int] = 100_000
+MAX_VIEW_ELEMENTS: Final[int] = 400
+PLANTUML_HEADER: Final[tuple[str, ...]] = (
+    "@startuml",
+    "' saa-projector light-v1; automatic layout",
+    "skinparam backgroundColor #FFFFFF",
+    "skinparam defaultFontName SansSerif",
+    "skinparam defaultFontColor #172033",
+    "skinparam shadowing false",
+    "skinparam componentStyle rectangle",
+    "skinparam ArrowColor #334155",
+    "skinparam defaultTextAlignment center",
+    "skinparam wrapWidth 180",
+)
+PLANTUML_END: Final[str] = "@enduml"
+
+_SHAPES: Final[dict[ObjectKind, PlantUMLShape]] = {
+    ObjectKind.SYSTEM: "rectangle",
+    ObjectKind.COMPONENT: "component",
+    ObjectKind.PLATFORM: "node",
+    ObjectKind.ACTOR: "actor",
+    ObjectKind.DATA: "database",
+    ObjectKind.INTERFACE: "rectangle",
 }
 
 
@@ -36,8 +56,11 @@ def safe_label(value: str) -> str:
 
 
 def project_diagram(
-    model: ArchitectureModel, view_id: UUID, profile: Literal["light-v1"]
-) -> DiagramProjection:
+    model: ArchitectureModel,
+    view_id: UUID,
+    profile: Literal["light-v1"],
+    source_identity: DiagramSourceIdentity,
+) -> PlantUMLProjection:
     if not validate_model(model).valid:
         raise ArchitectureFailure("diagram_invalid_model", "Снимок структурно некорректен")
     view: View | None = next((v for v in model.views if v.id == view_id), None)
@@ -45,9 +68,11 @@ def project_diagram(
         raise ArchitectureFailure(
             "diagram_view_missing", "Вид отсутствует в выбранной редакции", status_code=404
         )
-    if len(view.nodes) + len(view.edges) + len(view.references) > 400:
+    if len(view.nodes) + len(view.edges) + len(view.references) > MAX_VIEW_ELEMENTS:
         raise ArchitectureFailure(
-            "diagram_too_large", "Вид превышает лимит 400 элементов", status_code=413
+            "diagram_too_large",
+            f"Вид превышает лимит {MAX_VIEW_ELEMENTS} элементов",
+            status_code=413,
         )
     objects: dict[UUID, ArchitectureObject] = {o.id: o for o in model.objects}
     relationships: dict[UUID, Relationship] = {r.id: r for r in model.relationships}
@@ -60,16 +85,10 @@ def project_diagram(
         for index, edge in enumerate(sorted(view.edges, key=lambda e: e.id), 1)
     )
     lines: list[str] = [
-        "@startuml",
-        "' saa-projector light-v1; automatic layout",
-        "skinparam backgroundColor #FFFFFF",
-        "skinparam defaultFontName SansSerif",
-        "skinparam defaultFontColor #172033",
-        "skinparam shadowing false",
-        "skinparam componentStyle rectangle",
-        "skinparam ArrowColor #334155",
-        "skinparam defaultTextAlignment center",
-        "skinparam wrapWidth 180",
+        PLANTUML_HEADER[0],
+        f"' task={source_identity.task_id} view={view_id} model_digest={source_identity.model_digest}",
+        f"' {source_identity.revision_label}",
+        *PLANTUML_HEADER[1:],
         "title " + safe_label(view.name),
     ]
     for node in nodes:
@@ -91,11 +110,13 @@ def project_diagram(
             f'rectangle "Включённый вид: {safe_label(target.name)}" as v_{reference.id.hex}'
         )
         lines.append(f"' include instance={reference.id} view={target.id}")
-    lines.append("@enduml")
+    lines.append(PLANTUML_END)
     puml: str = "\n".join(lines) + "\n"
-    if len(puml.encode()) > 100_000:
-        raise ArchitectureFailure("diagram_too_large", "Исходник превышает 100 КБ", status_code=413)
-    return DiagramProjection(
+    if len(puml.encode()) > MAX_SOURCE_BYTES:
+        raise ArchitectureFailure(
+            "diagram_too_large", f"Исходник превышает {MAX_SOURCE_BYTES} байт", status_code=413
+        )
+    return PlantUMLProjection(
         view_id=view.id, view_name=view.name, profile=profile, puml=puml, nodes=nodes, edges=edges
     )
 
@@ -107,7 +128,7 @@ def _node(node: ViewNode, obj: ArchitectureObject, index: int) -> DiagramNode:
         entity_id=obj.id,
         name=obj.name,
         label=node.label_override if node.label_override is not None else obj.name,
-        kind=obj.kind.value,
+        kind=obj.kind,
     )
 
 
@@ -118,7 +139,7 @@ def _edge(edge: ViewEdge, relation: Relationship, index: int) -> DiagramEdge:
         entity_id=relation.id,
         name=relation.name,
         label=edge.label_override if edge.label_override is not None else relation.name,
-        kind=relation.kind.value,
+        kind=relation.kind,
         source_id=relation.source_id,
         target_id=relation.target_id,
         source_node_id=edge.source_node_id,

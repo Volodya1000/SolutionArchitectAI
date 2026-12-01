@@ -4,6 +4,7 @@ from uuid import UUID
 from pydantic import Field
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.domain.architecture.model import ObjectKind, RelationshipKind
 
 
 class DraftDiagramSource(DTO):
@@ -27,29 +28,36 @@ class DiagramCommand(DTO):
     profile: Literal["light-v1"] = "light-v1"
 
 
-class DiagramNode(DTO):
+class DiagramEntry(DTO):
     marker: str
     instance_id: UUID
     entity_id: UUID
     name: str
     label: str
-    kind: str
 
 
-class DiagramEdge(DiagramNode):
+class DiagramNode(DiagramEntry):
+    kind: ObjectKind
+
+
+class DiagramEdge(DiagramEntry):
+    kind: RelationshipKind
     source_id: UUID
     target_id: UUID
     source_node_id: UUID
     target_node_id: UUID
 
 
-class DiagramProjection(DTO):
+class DiagramManifest(DTO):
     view_id: UUID
     view_name: str
     profile: Literal["light-v1"]
-    puml: str
     nodes: tuple[DiagramNode, ...]
     edges: tuple[DiagramEdge, ...]
+
+
+class PlantUMLProjection(DiagramManifest):
+    puml: str
 
 
 class DiagramView(DTO):
@@ -58,7 +66,7 @@ class DiagramView(DTO):
     source: DiagramSource
     revision_label: str
     model_digest: str
-    projection: DiagramProjection
+    projection: PlantUMLProjection
     svg_digest: str
 
 

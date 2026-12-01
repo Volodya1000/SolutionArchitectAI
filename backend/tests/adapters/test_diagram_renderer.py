@@ -2,7 +2,8 @@ import httpx
 import pytest
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.infrastructure.rendering.plantuml import PlantUMLRenderer, sanitize_svg
+from solution_architect_ai.infrastructure.rendering.plantuml import PlantUMLRenderer
+from solution_architect_ai.infrastructure.rendering.svg_sanitization import sanitize_svg
 
 
 def test_svg_removes_active_content_links_and_external_resources() -> None:
