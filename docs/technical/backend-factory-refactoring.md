@@ -310,3 +310,25 @@ frontend, coverage, security и browser gates относятся к оконча
 Продуктовая готовность 6A/6B остаётся заблокированной R-03: необходимы доступная
 реальная модель, все 27 наблюдений и предметное заключение архитектора.
 Оба PR остаются draft, merge не выполнялся.
+
+Дополнительная browser-проверка после согласования контрактов: оба opt-in
+сценария выполнены на отдельных disposable PostgreSQL databases и Git/FileStorage
+roots с настоящим Chromium, backend, frontend и PlantUML; fake LLM — только
+для инженерной проверки. `proposals.spec.ts`: 1 passed; `proposal-acceptance.spec.ts`:
+1 passed. Подтверждены HTTP 202, preview без изменения V/digest/HEAD,
+reject/reload/revise, потеря ответа после acceptance commit, reload/replay той же
+квитанции, ровно V3, отдельная публикация и три настоящих исторических SVG.
+Старый 6B browser test ожидал ProposalView от start; теперь декодирует
+ProposalReceipt, как требует новый 6A. Существующие проверки принятия и публикации
+не ослаблены, таймауты не увеличены.
+
+Профиль smoke: fake-chat, json_text, context 65536, output 4096,
+approximate_chars_per_token 4. Первоначальный запуск с коэффициентом 1 честно
+остановился на `context_too_large` после расширения manifest 6A; этот guard
+сохранён. Исправлена воспроизводимая команда в существующей design-demo
+документации. Это не подтверждает бюджет контекста реальной модели и не меняет
+её критерии приёмки. Первые попытки запуска disposable-стенда также выявили
+разделение browser/backend env и занятый порт; продуктовый код ради них не менялся.
+CI 6A дополнительно подтвердил 478 PostgreSQL/Git integration tests.
+Адресные acceptance-тесты на опубликованном 6B прошли: 14 passed;
+остались два прежних Alembic deprecation warnings, не относящихся к lifecycle.

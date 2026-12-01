@@ -11,6 +11,7 @@
 
 ```sh
 COMPOSE_FRONTEND_PORT=3000 SAA_LLM__CONTEXT_WINDOW=65536 SAA_LLM__OUTPUT_LIMIT=4096 \
+  SAA_LLM__APPROXIMATE_CHARS_PER_TOKEN=4 \
   docker compose -p saa-design-demo up -d --build --wait
 docker compose -p saa-design-demo exec -T -w /app backend \
   python -m tools.design_demo prepare --frontend-url http://localhost:3000
@@ -109,7 +110,11 @@ uv run --locked --project backend python -m tools.design_demo prepare \
 ```
 
 Запускайте локальный backend и подготовку с одинаковыми переменными
-`SAA_LLM__CONTEXT_WINDOW=65536` и `SAA_LLM__OUTPUT_LIMIT=4096` для fake-профиля.
+`SAA_LLM__CONTEXT_WINDOW=65536`, `SAA_LLM__OUTPUT_LIMIT=4096` и
+`SAA_LLM__APPROXIMATE_CHARS_PER_TOKEN=4` для fake-профиля. После расширения
+контекста 6A консервативный коэффициент 1 возвращает `context_too_large`
+на этом полном демо; guard остаётся включён. Профиль smoke с fake LLM
+не подтверждает доступный контекст или качество реальной модели.
 
 Без `--api` скрипт поднимает lifespan собранного приложения внутри процесса,
 включая worker извлечения, и использует публичные HTTP-маршруты через ASGI.

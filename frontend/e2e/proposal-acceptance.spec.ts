@@ -10,6 +10,7 @@ import {
   zDraftView,
   zOperationView,
   zProposalCommand,
+  zProposalReceipt,
   zProposalView,
   zPublicationResult,
   zPublishDraft,
@@ -52,7 +53,7 @@ async function architectureState(page: Page, root: string) {
   };
 }
 
-function proposalCard(page: Page, proposal: Proposal) {
+function proposalCard(page: Page, proposal: Pick<Proposal, 'proposal_id'>) {
   return page.locator(`#proposal-${proposal.proposal_id}`);
 }
 
@@ -87,7 +88,7 @@ async function generateProposal(page: Page, root: string, chatId: string) {
   await activate(page, submit);
   const response = await responsePromise;
   expect(response.status()).toBe(202);
-  const started = zProposalView.parse(await response.json());
+  const started = zProposalReceipt.parse(await response.json());
   await expectStatus(proposalCard(page, started), 'Готово к рассмотрению');
   await activate(page, page.getByRole('button', { name: 'Предложить изменение', exact: true }));
   const readyResponse = await page.request.get(`${root}/proposals/${started.proposal_id}`);
