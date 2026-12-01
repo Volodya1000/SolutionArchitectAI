@@ -25,6 +25,7 @@ class ArchitectureDesignAgent:
         profile: ModelProfile,
         budget: ExecutionBudget,
     ) -> DesignResponse:
+        budget.check()
         question: DesignResponse | None = preflight_question(context)
         if question is not None:
             return question

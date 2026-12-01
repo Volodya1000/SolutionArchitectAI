@@ -4,6 +4,7 @@ from solution_architect_ai.application.internal.architecture.design_rules import
     validate_role_assignment,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
+    CandidateAssessment,
     CreateInternalComponent,
     DesignCitation,
     DesignNeedsInput,
@@ -79,6 +80,10 @@ def validate_design(response: DesignResponse, context: DesignContext) -> None:
             "result.rationale.evidence", "selected_requirement_not_cited"
         )
     validate_citations(result.alternative.evidence, context, "result.alternative.evidence")
+    validate_choice(result, context, validate_candidates(result, context))
+
+
+def validate_candidates(result: DesignProposal, context: DesignContext) -> set[str]:
     candidates: set[str] = set()
     index: int
     for index, candidate in enumerate(result.considered_candidates):
@@ -93,36 +98,12 @@ def validate_design(response: DesignResponse, context: DesignContext) -> None:
             context,
             f"result.considered_candidates.{index}.reason.evidence",
         )
-    validate_choice(result, context, candidates)
+    return candidates
 
 
 def validate_choice(result: DesignProposal, context: DesignContext, candidates: set[str]) -> None:
     if isinstance(result.choice, ReuseComponent):
-        component: ArchitectureObject = resolve_object(context, result.choice.existing_ref)
-        if component.kind != ObjectKind.COMPONENT:
-            raise EvidenceValidationFailure("result.choice.existing_ref", "expected_component")
-        if result.choice.existing_ref not in candidates:
-            raise EvidenceValidationFailure(
-                "result.considered_candidates", "selected_component_not_considered"
-            )
-        facts: tuple[str, ...] = responsibility_facts(component)
-        citations: list[DesignCitation] = [
-            *result.rationale.evidence,
-            *(
-                citation
-                for candidate in result.considered_candidates
-                if candidate.existing_ref == result.choice.existing_ref
-                for citation in candidate.reason.evidence
-            ),
-        ]
-        if not any(
-            item.ref == result.choice.existing_ref and any(item.quote in fact for fact in facts)
-            for item in citations
-        ):
-            raise EvidenceValidationFailure(
-                "result.choice.existing_ref", "responsibility_fact_not_cited"
-            )
-        validate_role_assignment(context, component)
+        validate_reuse(result, context, candidates)
         return
     choice: CreateInternalComponent = result.choice
     # Owner kind remains a Domain invariant, so a schema-valid DATA owner yields its exact diagnostic.
@@ -139,6 +120,32 @@ def validate_choice(result: DesignProposal, context: DesignContext, candidates: 
         raise EvidenceValidationFailure(
             "result.choice.responsibility", "documented_responsibility_already_exists"
         )
+
+
+def validate_reuse(result: DesignProposal, context: DesignContext, candidates: set[str]) -> None:
+    assert isinstance(result.choice, ReuseComponent)
+    component: ArchitectureObject = resolve_object(context, result.choice.existing_ref)
+    if component.kind != ObjectKind.COMPONENT:
+        raise EvidenceValidationFailure("result.choice.existing_ref", "expected_component")
+    if result.choice.existing_ref not in candidates:
+        raise EvidenceValidationFailure(
+            "result.considered_candidates", "selected_component_not_considered"
+        )
+    assessment: CandidateAssessment = next(
+        item
+        for item in result.considered_candidates
+        if item.existing_ref == result.choice.existing_ref
+    )
+    facts: tuple[str, ...] = responsibility_facts(component)
+    citations: list[DesignCitation] = [*result.rationale.evidence, *assessment.reason.evidence]
+    if not any(
+        item.ref == result.choice.existing_ref and any(item.quote in fact for fact in facts)
+        for item in citations
+    ):
+        raise EvidenceValidationFailure(
+            "result.choice.existing_ref", "responsibility_fact_not_cited"
+        )
+    validate_role_assignment(context, component)
 
 
 def normalized(value: str) -> str:

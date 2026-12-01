@@ -77,32 +77,10 @@ def preview(
     proposal_id: UUID,
     codec: ArchitectureCodec,
 ) -> DesignPreview:
-    try:
-        validate_design(response, context)
-    except DesignRuleFailure as error:
-        return DesignPreview("invalid", diagnostics=(error.issue,))
-    except EvidenceValidationFailure as error:
-        return DesignPreview(
-            "invalid",
-            diagnostics=(
-                ValidationIssue("design_reference_invalid", None, error.field_path, error.reason),
-            ),
-        )
-    if isinstance(response.result, DesignNeedsInput):
-        return DesignPreview("needs_input")
-    if context.model.scope is None:
-        return DesignPreview(
-            "invalid",
-            diagnostics=(
-                ValidationIssue(
-                    "task_scope_required",
-                    None,
-                    "scope",
-                    "Assignment identity requires the server task scope",
-                ),
-            ),
-        )
-    result: DesignProposal = response.result
+    result: DesignProposal | DesignPreview = checked_proposal(context, response)
+    if isinstance(result, DesignPreview):
+        return result
+    assert context.model.scope is not None
     decision_id: UUID = uuid5(
         context.model.scope.task_id, f"component-responsibility/v1/{context.requirement_ref.id}"
     )
@@ -131,6 +109,38 @@ def preview(
             return identifier_conflict(node.id)
         candidate = apply_command(candidate, PutView(replace(view, nodes=(*view.nodes, node))))
     return describe_candidate(context, candidate, proposal_id, codec, bindings)
+
+
+def checked_proposal(
+    context: DesignContext,
+    response: DesignResponse,
+) -> DesignProposal | DesignPreview:
+    try:
+        validate_design(response, context)
+    except DesignRuleFailure as error:
+        return DesignPreview("invalid", diagnostics=(error.issue,))
+    except EvidenceValidationFailure as error:
+        return DesignPreview(
+            "invalid",
+            diagnostics=(
+                ValidationIssue("design_reference_invalid", None, error.field_path, error.reason),
+            ),
+        )
+    if isinstance(response.result, DesignNeedsInput):
+        return DesignPreview("needs_input")
+    if context.model.scope is None:
+        return DesignPreview(
+            "invalid",
+            diagnostics=(
+                ValidationIssue(
+                    "task_scope_required",
+                    None,
+                    "scope",
+                    "Assignment identity requires the server task scope",
+                ),
+            ),
+        )
+    return response.result
 
 
 def identifier_conflict(identifier: UUID) -> DesignPreview:

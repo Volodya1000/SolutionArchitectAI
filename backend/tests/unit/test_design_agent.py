@@ -139,7 +139,7 @@ async def test_oversized_pack_stops_before_model_invocation() -> None:
             context_fixture(), ModelProfile("tiny", StructuredMode.JSON_TEXT, 200, 100), budget()
         )
     assert raised.value.reason == StructuredErrorCode.CONTEXT_TOO_LARGE
-    assert scripted_model.requests == []
+    assert not scripted_model.requests
 
 
 @pytest.mark.anyio

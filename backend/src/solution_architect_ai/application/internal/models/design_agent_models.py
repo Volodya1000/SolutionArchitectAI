@@ -68,7 +68,7 @@ class DesignProposal(DesignRecord):
     requirement_ref: DesignRef
     choice: ComponentChoice
     rationale: DesignClaim
-    considered_candidates: Annotated[list[CandidateAssessment], Field(min_length=1, max_length=30)]
+    considered_candidates: Annotated[list[CandidateAssessment], Field(max_length=30)]
     alternative: DesignAlternative
     unknown_conditions: Annotated[list[DesignText], Field(max_length=10)]
 

@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from solution_architect_ai.application.internal.architecture.design_context import build_context
 from solution_architect_ai.application.internal.architecture.design_preview import preview
+from solution_architect_ai.application.internal.architecture.design_rules import preflight_question
 from solution_architect_ai.application.internal.architecture.design_validation import (
     validate_design,
 )
@@ -23,7 +24,10 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     DesignResponse,
     ReuseComponent,
 )
-from solution_architect_ai.application.internal.models.design_context_models import DesignContext
+from solution_architect_ai.application.internal.models.design_context_models import (
+    DesignAlias,
+    DesignContext,
+)
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
@@ -197,7 +201,7 @@ def test_insert_decision_is_guarded_and_preserves_the_previous_snapshot() -> Non
         Provenance("ai", "architecture-design"),
     )
     candidate: ArchitectureModel = insert_decision(base, decision)
-    assert base.decisions == ()
+    assert not base.decisions
     assert candidate.decisions == (decision,)
     with pytest.raises(ArchitectureCommandError, match="already"):
         insert_decision(candidate, replace(decision, proposal="Overwrite"))
@@ -214,7 +218,7 @@ def test_context_is_reproducible_contains_exact_pins_and_full_frozen_catalogue()
     assert "Manual label" in context.manifest_json
     assert "Load sales daily." in context.manifest_json
     selected: str = alias_for(context, SubjectKind.REQUIREMENT, "req")
-    binding = next(item for item in context.aliases if item.alias == selected)
+    binding: DesignAlias = next(item for item in context.aliases if item.alias == selected)
     assert binding.ref == SubjectRef(SubjectKind.REQUIREMENT, identifier("req"), 3)
     assert binding.pins == base.requirements[0].evidence
     assert context_fixture(replace(base, name="Another model")).input_digest != context.input_digest
@@ -330,7 +334,7 @@ def test_preview_reuses_identity_preserves_manual_members_and_has_complete_diff(
     )
     assert result.status == "ready"
     assert result.candidate is not None
-    assert context.model.decisions == ()
+    assert not context.model.decisions
     assert result.candidate.objects == context.model.objects
     assert result.candidate.views[0].nodes[:-1] == context.model.views[0].nodes
     assert result.candidate.views[0].nodes[-1].object_id == identifier("component")
@@ -385,7 +389,7 @@ def test_assignment_identity_survives_codec_and_existing_assignment_is_not_rewri
     )
     assert again.status == "already_accounted"
     assert again.candidate == decoded
-    assert again.diff == ()
+    assert not again.diff
     modified: ArchitectureModel = replace(
         decoded,
         decisions=(
@@ -501,7 +505,7 @@ def test_create_with_data_owner_returns_domain_diagnostic_without_modifying_base
         item.field == "owner_id" and item.code == "invalid_endpoint_type"
         for item in result.diagnostics
     )
-    assert base.decisions == ()
+    assert not base.decisions
 
 
 def test_needs_input_has_no_candidate_and_no_model_effect() -> None:
@@ -520,7 +524,7 @@ def test_needs_input_has_no_candidate_and_no_model_effect() -> None:
     )
     assert result.status == "needs_input"
     assert result.candidate is None
-    assert result.diff == ()
+    assert not result.diff
 
 
 def test_bound_role_rule_rejects_renamed_query_component_and_preserves_rule_revision() -> None:
@@ -572,10 +576,6 @@ def test_bound_role_rule_rejects_renamed_query_component_and_preserves_rule_revi
 
 
 def test_unknown_role_under_bound_rule_requires_input_before_generation() -> None:
-    from solution_architect_ai.application.internal.architecture.design_rules import (
-        preflight_question,
-    )
-
     base: ArchitectureModel = model_fixture()
     rule: ArchitectureRule = ArchitectureRule(
         identifier("rule"),
@@ -763,9 +763,11 @@ def test_analysis_aliases_preserve_exact_question_revision_author_time_and_risk_
         risks=(risk,),
     )
     context: DesignContext = context_fixture(replace(base, analysis=analysis))
-    question_alias = next(item for item in context.aliases if item.alias.startswith("Q"))
-    answer_alias = next(item for item in context.aliases if item.alias.startswith("A"))
-    risk_alias = next(item for item in context.aliases if item.alias.startswith("K"))
+    question_alias: DesignAlias = next(
+        item for item in context.aliases if item.alias.startswith("Q")
+    )
+    answer_alias: DesignAlias = next(item for item in context.aliases if item.alias.startswith("A"))
+    risk_alias: DesignAlias = next(item for item in context.aliases if item.alias.startswith("K"))
     assert question_alias.analysis_ref is not None
     assert question_alias.analysis_ref.id == question.id
     assert question_alias.analysis_ref.revision == 2

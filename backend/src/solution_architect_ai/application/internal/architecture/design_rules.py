@@ -83,30 +83,41 @@ def preflight_question(context: DesignContext) -> DesignResponse | None:
 
 
 def validate_role_assignment(context: DesignContext, component: ArchitectureObject) -> None:
+    roles: set[str] = component_roles(context, component)
     rule: ArchitectureRule
     for rule in role_rules(context):
         forbidden: set[str] | None = forbidden_roles(rule, responsibility_role(context))
-        roles: set[str] = {
-            role
-            for alias in context.aliases
-            if alias.ref.kind == SubjectKind.OBJECT and alias.ref.id == component.id
-            for role in alias.roles
-        }
-        if forbidden is None or (forbidden and not roles):
-            raise DesignRuleFailure(
-                ValidationIssue(
-                    "mandatory_role_unknown",
-                    rule.id,
-                    "choice.existing_ref",
-                    "The mandatory rule requires explicit pinned responsibility roles",
-                )
-            )
-        if forbidden & roles:
-            raise DesignRuleFailure(
-                ValidationIssue(
-                    "mandatory_role_conflict",
-                    rule.id,
-                    "choice.existing_ref",
-                    f"Selected component conflicts with rule revision {rule.revision}",
-                )
-            )
+        issue: ValidationIssue | None = role_assignment_issue(rule, forbidden, roles)
+        if issue is not None:
+            raise DesignRuleFailure(issue)
+
+
+def role_assignment_issue(
+    rule: ArchitectureRule,
+    forbidden: set[str] | None,
+    roles: set[str],
+) -> ValidationIssue | None:
+    if forbidden is None or (forbidden and not roles):
+        return ValidationIssue(
+            "mandatory_role_unknown",
+            rule.id,
+            "choice.existing_ref",
+            "The mandatory rule requires explicit pinned responsibility roles",
+        )
+    if forbidden & roles:
+        return ValidationIssue(
+            "mandatory_role_conflict",
+            rule.id,
+            "choice.existing_ref",
+            f"Selected component conflicts with rule revision {rule.revision}",
+        )
+    return None
+
+
+def component_roles(context: DesignContext, component: ArchitectureObject) -> set[str]:
+    return {
+        role
+        for alias in context.aliases
+        if alias.ref.kind == SubjectKind.OBJECT and alias.ref.id == component.id
+        for role in alias.roles
+    }
