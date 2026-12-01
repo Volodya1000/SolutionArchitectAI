@@ -55,4 +55,7 @@ export const proposalFixture: ProposalView = {
   accepted_version: null,
   accepted_digest: null,
   actions: ['reject', 'revise'],
+  evidence: [],
+  coverage: [],
+  model_profile: '',
 };

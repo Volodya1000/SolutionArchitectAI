@@ -460,3 +460,96 @@ it('closes the revision command when a refreshed card no longer permits revision
     screen.queryByRole('button', { name: 'Получить исправленное предложение' }),
   ).not.toBeInTheDocument();
 });
+
+it('associates each claim with its exact rule or related requirement evidence and frozen source', async () => {
+  server.use(
+    http.get('/api/tasks/:task/proposals/:proposal', () =>
+      HttpResponse.json({
+        ...proposalFixture,
+        evidence: [
+          {
+            claim: 'Загрузка отделена от обслуживания запросов.',
+            ref: 'RULE1',
+            kind: 'rule',
+            entity_id: fixtureId('rule'),
+            revision: 2,
+            quote: 'Обязанности загрузки и обслуживания запросов должны быть разделены.',
+            sources: [
+              {
+                id: fixtureId('rules-source'),
+                quote: 'ARCH-02: отделить загрузку от запросов.',
+                locator: 'Каталог и правила § ARCH-02',
+              },
+            ],
+          },
+          {
+            claim: 'Минутная цель не действует при восстановлении.',
+            ref: 'REQ2',
+            kind: 'requirement',
+            entity_id: fixtureId('exception'),
+            revision: 5,
+            quote: 'Во время восстановления допустима задержка до часа.',
+            sources: [
+              {
+                id: fixtureId('exception-source'),
+                quote: 'R-06: исключение при восстановлении.',
+                locator: 'BRD § R-06',
+              },
+            ],
+          },
+        ],
+        coverage: [
+          'Каталог текущей модели рассмотрен целиком.',
+          'Внешние системы не входят в рассмотрение.',
+        ],
+        model_profile:
+          '{"model":"local-design","structured_mode":"native_json_schema","output_limit":2048}',
+      }),
+    ),
+  );
+  show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
+  const evidence = await screen.findByRole('region', { name: 'Основания утверждений' });
+  const rule = within(evidence).getByRole('region', {
+    name: 'Загрузка отделена от обслуживания запросов.',
+  });
+  expect(
+    within(rule).getByText('Обязанности загрузки и обслуживания запросов должны быть разделены.'),
+  ).toBeVisible();
+  expect(within(rule).getByText(/RULE1.*редакция №2/)).toBeVisible();
+  expect(within(rule).getByRole('link', { name: 'Каталог и правила § ARCH-02' })).toHaveAttribute(
+    'href',
+    `/api/tasks/task/architecture-draft/revisions/7/sources/${fixtureId('rules-source')}/parsed`,
+  );
+  expect(within(rule).queryByText('R-06: исключение при восстановлении.')).not.toBeInTheDocument();
+  const related = within(evidence).getByRole('region', {
+    name: 'Минутная цель не действует при восстановлении.',
+  });
+  expect(within(related).getByText('R-06: исключение при восстановлении.')).toBeVisible();
+  expect(within(related).getByRole('link', { name: 'BRD § R-06' })).toHaveAttribute(
+    'href',
+    `/api/tasks/task/architecture-draft/revisions/7/sources/${fixtureId('exception-source')}/parsed`,
+  );
+  expect(screen.getByText('Каталог текущей модели рассмотрен целиком.')).toBeVisible();
+  expect(screen.getByText('Внешние системы не входят в рассмотрение.')).toBeVisible();
+  await userEvent.click(screen.getByText('Технические сведения предложения'));
+  expect(screen.getByText(/"model":"local-design"/)).toBeVisible();
+});
+
+it.each([
+  {
+    code: 'source_pin_unverifiable',
+    text: 'Обязательный источник недоступен или не прошёл проверку',
+  },
+  { code: 'proposal_question_open', text: 'Остался открытый вопрос по выбранному требованию' },
+  { code: 'proposal_base_unavailable', text: 'База задачи требует подготовки или проверки' },
+])('explains $code as a concrete prerequisite', async ({ code, text }) => {
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
+      HttpResponse.json({ code }, { status: 409 }),
+    ),
+  );
+  show(<ProposalPicker taskId="task" chatId="chat" />);
+  await userEvent.click(screen.getByRole('button', { name: 'Предложить изменение' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(text);
+  expect(screen.queryByRole('button', { name: 'Получить предложение' })).not.toBeInTheDocument();
+});

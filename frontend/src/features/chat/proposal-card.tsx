@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { scopeKey } from '../../shared/api/client';
 import { proposalError, readProposal, type ProposalView } from '../../shared/api/proposals';
 import { Button } from '../../shared/ui/button';
-import { ProposalEvidence } from './proposal-evidence';
+import { ProposalClaims, ProposalEvidence } from './proposal-evidence';
 import { ProposalActions } from './proposal-actions';
 
 const statuses: Readonly<Record<string, string>> = {
@@ -80,7 +80,9 @@ function SavedProposal({ proposal, taskId }: { proposal: ProposalView; taskId: s
         version={proposal.base_version}
       />
       <ProposalExplanation proposal={proposal} />
+      <ProposalClaims proposal={proposal} taskId={taskId} />
       <ProposalDiff proposal={proposal} />
+      <ProposalCoverage proposal={proposal} />
       {proposal.diagnostics.length > 0 && (
         <section aria-label="Проверки и область покрытия">
           <h4>Проверки и область покрытия</h4>
@@ -167,9 +169,29 @@ function ProposalTechnical({ proposal }: { proposal: ProposalView }) {
       <p>Digest кандидата: {proposal.candidate_digest ?? 'нет'}</p>
       <p>Digest review: {proposal.review_digest ?? 'нет'}</p>
       <p>Выбранный вид: {proposal.view_id}</p>
+      {proposal.model_profile && (
+        <>
+          <h4>Профиль модели</h4>
+          <pre className="proposal-text">{proposal.model_profile}</pre>
+        </>
+      )}
       <p>Затронутые объекты: {proposal.affected_ids.join(', ') || 'нет'}</p>
       <p>Затронутые виды: {proposal.affected_views.join(', ') || 'нет'}</p>
       {proposal.accepted_digest && <p>Digest принятого черновика: {proposal.accepted_digest}</p>}
     </details>
+  );
+}
+
+function ProposalCoverage({ proposal }: { proposal: ProposalView }) {
+  if (proposal.coverage.length === 0) return null;
+  return (
+    <section aria-label="Область рассмотрения">
+      <h4>Область рассмотрения</h4>
+      <ul>
+        {proposal.coverage.map((item, index) => (
+          <li key={index}>{item}</li>
+        ))}
+      </ul>
+    </section>
   );
 }
