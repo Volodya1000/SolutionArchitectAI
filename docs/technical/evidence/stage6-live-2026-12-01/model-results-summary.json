@@ -1,0 +1,248 @@
+{
+  "gemini-flash-lite-series-1": {
+    "application_sha": "81d10b06c89d6c8cf5a93acb786aa1bb4f39c760",
+    "dataset_version": "design-reporting-v1",
+    "annotation_version": "design-reporting-annotation-v1",
+    "manifest_sha256": "46ae052b6fdaccadabebf73c0b7d29de4c0ed459a506e36c3039310ace45f598",
+    "configured_repetitions": 3,
+    "completed_runs": 4,
+    "model_attempts": 12,
+    "outcomes": {
+      "schema_invalid": 4
+    },
+    "runs": [
+      {
+        "case": "DR-01",
+        "repetition": 1,
+        "model_attempts": 3,
+        "application_verdict": "not_run",
+        "error_code": "schema_invalid"
+      },
+      {
+        "case": "DR-01",
+        "repetition": 2,
+        "model_attempts": 3,
+        "application_verdict": "not_run",
+        "error_code": "schema_invalid"
+      },
+      {
+        "case": "DR-01",
+        "repetition": 3,
+        "model_attempts": 3,
+        "application_verdict": "not_run",
+        "error_code": "schema_invalid"
+      },
+      {
+        "case": "DR-02",
+        "repetition": 1,
+        "model_attempts": 3,
+        "application_verdict": "not_run",
+        "error_code": "schema_invalid"
+      }
+    ]
+  },
+  "gemini-flash-lite-native-series-1": {
+    "application_sha": "81d10b06c89d6c8cf5a93acb786aa1bb4f39c760",
+    "dataset_version": "design-reporting-v1",
+    "annotation_version": "design-reporting-annotation-v1",
+    "manifest_sha256": "46ae052b6fdaccadabebf73c0b7d29de4c0ed459a506e36c3039310ace45f598",
+    "configured_repetitions": 3,
+    "completed_runs": 27,
+    "model_attempts": 27,
+    "outcomes": {
+      "unsupported": 10,
+      "rate_limited": 17
+    },
+    "runs": [
+      {
+        "case": "DR-01",
+        "repetition": 1,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "unsupported"
+      },
+      {
+        "case": "DR-01",
+        "repetition": 2,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "unsupported"
+      },
+      {
+        "case": "DR-01",
+        "repetition": 3,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "unsupported"
+      },
+      {
+        "case": "DR-02",
+        "repetition": 1,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "unsupported"
+      },
+      {
+        "case": "DR-02",
+        "repetition": 2,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "unsupported"
+      },
+      {
+        "case": "DR-02",
+        "repetition": 3,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "unsupported"
+      },
+      {
+        "case": "DR-03",
+        "repetition": 1,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "unsupported"
+      },
+      {
+        "case": "DR-03",
+        "repetition": 2,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "unsupported"
+      },
+      {
+        "case": "DR-03",
+        "repetition": 3,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "unsupported"
+      },
+      {
+        "case": "DR-04",
+        "repetition": 1,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-04",
+        "repetition": 2,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-04",
+        "repetition": 3,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-05",
+        "repetition": 1,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-05",
+        "repetition": 2,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "unsupported"
+      },
+      {
+        "case": "DR-05",
+        "repetition": 3,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-06",
+        "repetition": 1,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-06",
+        "repetition": 2,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-06",
+        "repetition": 3,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-07",
+        "repetition": 1,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-07",
+        "repetition": 2,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-07",
+        "repetition": 3,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-08",
+        "repetition": 1,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-08",
+        "repetition": 2,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-08",
+        "repetition": 3,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-09",
+        "repetition": 1,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-09",
+        "repetition": 2,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      },
+      {
+        "case": "DR-09",
+        "repetition": 3,
+        "model_attempts": 1,
+        "application_verdict": "not_run",
+        "error_code": "rate_limited"
+      }
+    ]
+  }
+}
