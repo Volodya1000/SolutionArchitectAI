@@ -52,9 +52,9 @@ def test_dataset_rejects_changed_source_bytes_before_model_input_is_available(
     tmp_path: Path,
 ) -> None:
     root: Path = copy_dataset(tmp_path)
-    source: Path = root / "sources/01.md"
+    source: Path = root / "sources/01.md.source"
     source.write_bytes(source.read_bytes() + b"Changed responsibility.\n")
-    with pytest.raises(DatasetFailure, match=r"sources/01.md.*hash"):
+    with pytest.raises(DatasetFailure, match=r"sources/01.md.source.*hash"):
         load_dataset(root)
 
 

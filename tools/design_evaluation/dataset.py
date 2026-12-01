@@ -19,6 +19,7 @@ from tools.design_evaluation.models import (
     CaseInput,
     DatasetManifest,
     InputDocument,
+    ManifestCase,
     ManifestFile,
     VerifiedFact,
 )
@@ -76,27 +77,31 @@ def safe_path(root: Path, name: str) -> Path:
         or ".." in relative.parts
         or relative.as_posix() != name
         or "\\" in name
-        or not path.resolve().is_relative_to(root.resolve())
-        or path.is_symlink()
     ):
         raise DatasetFailure(f"{name}: expected a canonical relative fixture path")
+    if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
+        raise DatasetFailure(f"{name}: expected a server-owned relative fixture path")
     return path
+
+
+def checked_file(root: Path, entry: ManifestFile) -> bytes:
+    path: Path = safe_path(root, entry.path)
+    try:
+        raw: bytes = path.read_bytes()
+    except OSError as error:
+        raise DatasetFailure(f"{entry.path}: source artifact unavailable") from error
+    if (len(raw), sha256(raw).hexdigest()) != (entry.size_bytes, entry.sha256):
+        raise DatasetFailure(f"{entry.path}: hash/size mismatch")
+    return raw
 
 
 def verify_files(root: Path, manifest: DatasetManifest) -> dict[str, bytes]:
     content: dict[str, bytes] = {}
     entry: ManifestFile
     for entry in manifest.files:
-        path: Path = safe_path(root, entry.path)
         if entry.path in content:
             raise DatasetFailure(f"{entry.path}: duplicate manifest path")
-        try:
-            raw: bytes = path.read_bytes()
-        except OSError as error:
-            raise DatasetFailure(f"{entry.path}: source artifact unavailable") from error
-        if len(raw) != entry.size_bytes or sha256(raw).hexdigest() != entry.sha256:
-            raise DatasetFailure(f"{entry.path}: hash/size mismatch")
-        content[entry.path] = raw
+        content[entry.path] = checked_file(root, entry)
     actual: set[str] = {
         path.relative_to(root).as_posix()
         for path in root.rglob("*")
@@ -135,26 +140,22 @@ def verify_pin(pin: SourcePin, documents: tuple[ParsedDocument, ...]) -> None:
         if document is not None
         else None
     )
-    if (
-        document is None
-        or fragment is None
-        or pin.sha256 != document.sha256
-        or pin.parser_version != document.parser_version
-        or pin.parse_digest != parse_digest(document)
-        or pin.locator != fragment.locator
-        or not pin.quote
-        or pin.quote not in fragment.text
-        or pin.id
-        != evidence_identity(
-            pin.document_id, pin.version_id, pin.sha256, pin.fragment_id, pin.locator, pin.quote
-        )
-    ):
+    if document is None or fragment is None:
+        raise DatasetFailure(f"{pin.id}: source document fragment is unavailable")
+    origin_matches: bool = (pin.sha256, pin.parser_version, pin.parse_digest) == (
+        document.sha256,
+        document.parser_version,
+        parse_digest(document),
+    )
+    identity_matches: bool = pin.id == evidence_identity(
+        pin.document_id, pin.version_id, pin.sha256, pin.fragment_id, pin.locator, pin.quote
+    )
+    quote_matches: bool = bool(pin.quote) and (pin.quote or "") in fragment.text
+    if not all((origin_matches, identity_matches, quote_matches, pin.locator == fragment.locator)):
         raise DatasetFailure(f"{pin.id}: source pin does not bind the exact document fragment")
 
 
-def verify_input(
-    case: CaseInput, model: ArchitectureModel, documents: tuple[ParsedDocument, ...]
-) -> None:
+def verify_selection(case: CaseInput, model: ArchitectureModel) -> None:
     if model.scope is None or model.scope.task_id != case.task_id:
         raise DatasetFailure(f"{case.case_id}: runtime task scope differs")
     if not any(item.id == case.selected_view_id for item in model.views):
@@ -165,6 +166,12 @@ def verify_input(
         for item in model.requirements
     ):
         raise DatasetFailure(f"{case.case_id}: selected requirement revision is unavailable")
+
+
+def verify_input(
+    case: CaseInput, model: ArchitectureModel, documents: tuple[ParsedDocument, ...]
+) -> None:
+    verify_selection(case, model)
     pin: SourcePin
     pins: tuple[SourcePin, ...] = tuple(
         item for item in model.sources if isinstance(item, SourcePin)
@@ -181,6 +188,21 @@ def verify_input(
             )
 
 
+def load_case(entry: ManifestCase, content: dict[str, bytes]) -> EvaluationCase:
+    case: CaseInput = CaseInput.model_validate_json(content[entry.input_path])
+    annotation: CaseAnnotation = CaseAnnotation.model_validate_json(content[entry.annotation_path])
+    if (case.case_id, annotation.case_id) != (entry.case_id, entry.case_id):
+        raise DatasetFailure(f"{entry.case_id}: case and annotation identity differ")
+    decoded: DecodedModel = JsonArchitectureCodec().decode(content[case.runtime_path].decode())
+    if decoded.model is None or not decoded.validation.valid:
+        raise DatasetFailure(f"{entry.case_id}: runtime model fails Domain validation")
+    documents: tuple[ParsedDocument, ...] = tuple(
+        checked_document(item, content) for item in case.documents
+    )
+    verify_input(case, decoded.model, documents)
+    return EvaluationCase(case.case_id, case, annotation, decoded.model, documents)
+
+
 def load_dataset(root: Path = DATASET_ROOT) -> EvaluationDataset:
     try:
         manifest_raw: bytes = (root / "manifest.json").read_bytes()
@@ -191,29 +213,11 @@ def load_dataset(root: Path = DATASET_ROOT) -> EvaluationDataset:
             raise DatasetFailure(
                 "design-reporting-v1 requires exactly the fixed nine ordered cases"
             )
-        cases: list[EvaluationCase] = []
-        for entry in manifest.cases:
-            case: CaseInput = CaseInput.model_validate_json(content[entry.input_path])
-            annotation: CaseAnnotation = CaseAnnotation.model_validate_json(
-                content[entry.annotation_path]
-            )
-            if (case.case_id, annotation.case_id) != (entry.case_id, entry.case_id):
-                raise DatasetFailure(f"{entry.case_id}: case and annotation identity differ")
-            decoded: DecodedModel = JsonArchitectureCodec().decode(
-                content[case.runtime_path].decode()
-            )
-            if decoded.model is None or not decoded.validation.valid:
-                raise DatasetFailure(f"{entry.case_id}: runtime model fails Domain validation")
-            documents: tuple[ParsedDocument, ...] = tuple(
-                checked_document(item, content) for item in case.documents
-            )
-            verify_input(case, decoded.model, documents)
-            cases.append(EvaluationCase(case.case_id, case, annotation, decoded.model, documents))
         return EvaluationDataset(
             manifest.dataset_version,
             manifest.annotation_version,
             sha256(manifest_raw).hexdigest(),
-            tuple(cases),
+            tuple(load_case(entry, content) for entry in manifest.cases),
         )
     except (OSError, KeyError, ValidationError) as error:
         raise DatasetFailure("Dataset artifact is missing or has an invalid schema") from error

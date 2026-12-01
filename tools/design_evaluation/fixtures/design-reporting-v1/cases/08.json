@@ -7,7 +7,7 @@
   "runtime_path": "runtime/08.json",
   "documents": [
     {
-      "source_path": "sources/08.md",
+      "source_path": "sources/08.md.source",
       "parsed_path": "parsed/08.json",
       "original_name": "Сведения 08.md",
       "mime_type": "text/markdown"
