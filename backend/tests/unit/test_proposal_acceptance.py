@@ -33,26 +33,33 @@ def test_exact_candidate_revalidates_the_saved_model_with_preallocated_ids() -> 
     }
 
 
-@pytest.mark.parametrize("mutation", ["context", "candidate", "diff", "review", "pins", "response"])
-def test_modified_review_artifacts_cannot_be_accepted(mutation: str) -> None:
+@pytest.mark.parametrize("field", ["context_json", "candidate_json", "pins_json", "response_json"])
+def test_modified_saved_artifacts_cannot_be_accepted(field: str) -> None:
     record: ProposalRecord
     base: VerifiedProposalBase
     record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
-    changed: ProposalRecord = record
-    if mutation == "context":
-        changed = replace(record, context_json="{}")
-    elif mutation == "candidate":
-        changed = replace(record, candidate_json=record.base_json)
-    elif mutation == "diff":
-        changed = replace(record, view=record.view.model_copy(update={"diff": ()}))
-    elif mutation == "review":
-        changed = replace(record, view=record.view.model_copy(update={"review_digest": "b" * 64}))
-    elif mutation == "response":
-        changed = replace(
+    mutations: dict[str, ProposalRecord] = {
+        "context_json": replace(record, context_json="{}"),
+        "candidate_json": replace(record, candidate_json=record.base_json),
+        "pins_json": replace(record, pins_json=record.pins_json.replace("a" * 40, "b" * 40)),
+        "response_json": replace(
             record, response_json=(record.response_json or "").replace('"R1"', '"R999"')
-        )
-    else:
-        base = replace(base, pins=replace(base.pins, observed_head="b" * 40))
+        ),
+    }
+    changed: ProposalRecord = mutations[field]
+    with pytest.raises(ArchitectureFailure) as error:
+        validated_candidate(changed, base, JsonArchitectureCodec())
+    assert error.value.code == "proposal_review_conflict"
+
+
+@pytest.mark.parametrize("field", ["diff", "review_digest"])
+def test_modified_visible_review_cannot_be_accepted(field: str) -> None:
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
+    changed: ProposalRecord = replace(
+        record, view=record.view.model_copy(update={field: () if field == "diff" else "b" * 64})
+    )
     with pytest.raises(ArchitectureFailure) as error:
         validated_candidate(changed, base, JsonArchitectureCodec())
     assert error.value.code == "proposal_review_conflict"

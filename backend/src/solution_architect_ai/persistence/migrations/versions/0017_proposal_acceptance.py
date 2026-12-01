@@ -34,11 +34,12 @@ def protect_proposal_input(metadata: str) -> None:
 def upgrade() -> None:
     protect_proposal_input(
         "'status', 'actions', 'reason', 'accepted_version', 'accepted_digest', 'diagnostics', "
-        "'decision_actor_id', 'decision_actor_name', 'decided_at'"
+        "'decision_actor_id', 'decision_actor_name', 'decided_at', 'stale_base'"
     )
 
 
 def downgrade() -> None:
     protect_proposal_input(
-        "'status', 'actions', 'reason', 'accepted_version', 'accepted_digest', 'diagnostics'"
+        "'status', 'actions', 'reason', 'accepted_version', 'accepted_digest', 'diagnostics', "
+        "'decision_actor_id', 'decision_actor_name', 'decided_at'"
     )

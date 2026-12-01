@@ -21,6 +21,10 @@ from solution_architect_ai.application.internal.architecture.proposal_preflight 
     ProposalPreflight,
     VerifiedProposalBase,
 )
+from solution_architect_ai.application.internal.architecture.proposal_staleness import (
+    read_stale_base,
+    verify_stale_view,
+)
 from solution_architect_ai.application.internal.architecture.publication_runtime import (
     PublicationRuntime,
 )
@@ -33,6 +37,7 @@ from solution_architect_ai.application.internal.context.architecture_task_contex
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalCommand,
+    ProposalStaleBase,
     ProposalView,
 )
 from solution_architect_ai.application.models.inbound.task_models import TaskArchitectureStatus
@@ -72,6 +77,10 @@ class ProposalAcceptance:
 
     async def accept(self, proposal_id: UUID, command: ProposalCommand) -> ProposalView:
         ensure_can_write(self.actor)
+        result: ProposalView = await self._accept(proposal_id, command)
+        return await verify_stale_view(result, self.preflight, self.task, self.codec)
+
+    async def _accept(self, proposal_id: UUID, command: ProposalCommand) -> ProposalView:
         store: ProposalStore
         async with self.context.open() as store:
             record: ProposalRecord = await store.get(proposal_id)
@@ -216,6 +225,9 @@ class ProposalAcceptance:
         digest: str,
         error: ArchitectureFailure,
     ) -> ProposalView:
+        stale_base: ProposalStaleBase | None = await read_stale_base(
+            record, self.preflight, error.code, self.task, self.codec, self.publication.repository
+        )
         store: ProposalStore
         async with self.context.open() as store:
             await store.lock_commands()
@@ -228,6 +240,7 @@ class ProposalAcceptance:
             view: ProposalView = current.view.model_copy(
                 update={
                     "status": "stale",
+                    "stale_base": stale_base,
                     "diagnostics": (*current.view.diagnostics, error.code),
                 }
             )

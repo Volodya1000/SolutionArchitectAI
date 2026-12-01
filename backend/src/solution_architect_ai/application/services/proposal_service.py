@@ -48,6 +48,9 @@ from solution_architect_ai.application.internal.architecture.proposal_revision i
     require_revision_parent,
 )
 from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
+from solution_architect_ai.application.internal.architecture.proposal_staleness import (
+    verify_stale_view,
+)
 from solution_architect_ai.application.internal.context.actor_context import (
     ActorContext,
     ensure_can_write,
@@ -151,7 +154,9 @@ class ProposalService:
         async with self.context.open() as store:
             record: ProposalRecord = await store.get(proposal_id)
         await self._verify_record(record)
-        view: ProposalView = record.view
+        view: ProposalView = await verify_stale_view(
+            record.view, self.preflight, self.task, self.codec
+        )
         if view.status == ProposalStatus.READY:
             try:
                 await self._current_base(record)

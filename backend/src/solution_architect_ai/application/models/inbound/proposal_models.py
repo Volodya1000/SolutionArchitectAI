@@ -128,6 +128,14 @@ class ProposalAnalysisRef(DTO):
     unverified_assumption: bool = False
 
 
+class ProposalStaleBase(DTO):
+    version: int
+    digest: str
+    observed_head: str | None = None
+    diff: tuple[ProposalDelta, ...] = ()
+    diagnostic: str | None = None
+
+
 class ProposalEvidence(DTO):
     claim: str
     ref: str
@@ -214,6 +222,7 @@ class ProposalView(DTO):
     feedback: str | None = None
     accepted_version: int | None = None
     accepted_digest: str | None = None
+    stale_base: ProposalStaleBase | None = None
     actions: tuple[ProposalAction, ...] = ()
     evidence: tuple[ProposalEvidence, ...] = ()
     coverage: tuple[str, ...] = ()
