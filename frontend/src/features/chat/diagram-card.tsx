@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
+import { Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { scopeKey } from '../../shared/api/client';
 import {
   diagramError,
@@ -35,18 +36,22 @@ export function DiagramCard({ taskId, messageId }: { taskId: string; messageId: 
 
 function SavedDiagram({ diagram }: { diagram: DiagramView }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const zoomCanvas = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(100);
   const [imageError, setImageError] = useState(false);
   const projection = diagram.projection;
   const src = diagramFile(diagram.task_id, diagram.message_id, 'svg');
+  const revision =
+    diagram.source.kind === 'draft'
+      ? `Черновик №${diagram.source.version}`
+      : `Git-версия · ${diagram.source.sha.slice(0, 8)}`;
   return (
-    <section className="diagram-card" aria-label={`Схема: ${projection.view_name}`}>
-      <span className="eyebrow">ПРОЕКЦИЯ ПРОВЕРЕННОГО СНИМКА</span>
-      <h3>{projection.view_name}</h3>
-      <p className="diagram-revision">{diagram.revision_label}</p>
-      <p className="diagram-note">
-        Структура проверена. Архитектурное согласование — отдельное действие.
-      </p>
+    <figure className="diagram-card" aria-label={`Схема: ${projection.view_name} · ${revision}`}>
+      <figcaption>
+        <h3>{projection.view_name}</h3>
+        <p className="diagram-revision">{revision}</p>
+      </figcaption>
       <div className="diagram-canvas">
         <img
           src={src}
@@ -59,7 +64,7 @@ function SavedDiagram({ diagram }: { diagram: DiagramView }) {
       )}
       <div className="diagram-actions">
         <Button variant="outline" onClick={() => dialog.current?.showModal()}>
-          Увеличить схему
+          <Maximize2 size={16} aria-hidden="true" /> Развернуть схему
         </Button>
         <a
           className="button button-outline"
@@ -73,24 +78,66 @@ function SavedDiagram({ diagram }: { diagram: DiagramView }) {
         </a>
       </div>
       <details>
-        <summary>Происхождение схемы</summary>
+        <summary>Технические сведения</summary>
+        <p>
+          {diagram.source.kind === 'git'
+            ? `Git SHA: ${diagram.source.sha}`
+            : `Черновик №${diagram.source.version} · SHA-256 снимка: ${diagram.source.digest}`}
+        </p>
         <p>Вид: {projection.view_id}</p>
         <p>SHA-256 модели: {diagram.model_digest}</p>
         <p>SHA-256 SVG: {diagram.svg_digest}</p>
         <p>Профиль: {projection.profile}. Автоматическая компоновка.</p>
+        <p className="diagram-note">
+          Структура проверена. Это проверка целостности модели, а не согласование архитектуры
+          человеком. Согласование выбранной редакции — отдельное действие.
+        </p>
       </details>
       <Manifest diagram={diagram} />
       <dialog
         ref={dialog}
         className="diagram-dialog"
         aria-label={`Увеличенная схема: ${projection.view_name}`}
+        onKeyDown={(event) => {
+          if (event.key !== 'Tab') return;
+          if (event.shiftKey && event.target === closeButton.current) {
+            event.preventDefault();
+            zoomCanvas.current?.focus();
+          }
+          if (!event.shiftKey && event.target === zoomCanvas.current) {
+            event.preventDefault();
+            closeButton.current?.focus();
+          }
+        }}
       >
         <div className="diagram-actions">
-          <Button variant="outline" onClick={() => dialog.current?.close()}>
+          <Button ref={closeButton} variant="outline" onClick={() => dialog.current?.close()}>
             Закрыть схему
           </Button>
+          <Button
+            variant="outline"
+            aria-label="Уменьшить масштаб"
+            disabled={zoom <= 50}
+            onClick={() => setZoom((value) => Math.max(50, value - 25))}
+          >
+            <ZoomOut size={18} aria-hidden="true" />
+          </Button>
+          <output aria-live="polite" aria-label="Текущий масштаб">
+            {zoom}%
+          </output>
+          <Button
+            variant="outline"
+            aria-label="Увеличить масштаб"
+            disabled={zoom >= 300}
+            onClick={() => setZoom((value) => Math.min(300, value + 25))}
+          >
+            <ZoomIn size={18} aria-hidden="true" />
+          </Button>
+          <Button variant="outline" onClick={() => setZoom(100)}>
+            <RotateCcw size={16} aria-hidden="true" /> Сбросить масштаб
+          </Button>
           <label>
-            Масштаб {zoom}%
+            Масштаб
             <input
               aria-label="Масштаб схемы"
               type="range"
@@ -103,8 +150,16 @@ function SavedDiagram({ diagram }: { diagram: DiagramView }) {
           </label>
         </div>
         <h3>{projection.view_name}</h3>
-        <p className="diagram-revision">{diagram.revision_label}</p>
-        <div className="diagram-zoom-canvas" role="region" aria-label="Прокрутка увеличенной схемы">
+        <p className="diagram-revision">{revision}</p>
+        <div
+          ref={zoomCanvas}
+          className="diagram-zoom-canvas"
+          role="region"
+          aria-label="Прокрутка увеличенной схемы"
+          // Keyboard users need a focus target to scroll the enlarged SVG (WCAG 2.1.1).
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+        >
           <img
             src={src}
             alt={projection.view_name}
@@ -112,7 +167,7 @@ function SavedDiagram({ diagram }: { diagram: DiagramView }) {
           />
         </div>
       </dialog>
-    </section>
+    </figure>
   );
 }
 

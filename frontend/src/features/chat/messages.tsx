@@ -39,24 +39,27 @@ export function AssistantMessage() {
       </div>
       <div className="message-body">
         <div className="message-author">SolutionArchitectAI</div>
-        <div className="markdown">
-          <MessagePrimitive.Content components={{ Text: MarkdownText }} />
-        </div>
-        <MessageStatus />
-        <MessageDiagram />
+        <AssistantContent />
       </div>
     </MessagePrimitive.Root>
   );
 }
 
-function MessageDiagram() {
+function AssistantContent() {
   const metadata = useAuiState((s) => s.message.metadata.custom);
   if (
     metadata['diagram'] !== true ||
     typeof metadata['taskId'] !== 'string' ||
     typeof metadata['messageId'] !== 'string'
   )
-    return null;
+    return (
+      <>
+        <div className="markdown">
+          <MessagePrimitive.Content components={{ Text: MarkdownText }} />
+        </div>
+        <MessageStatus />
+      </>
+    );
   return <DiagramCard taskId={metadata['taskId']} messageId={metadata['messageId']} />;
 }
 

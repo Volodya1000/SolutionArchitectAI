@@ -6,8 +6,69 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { DiagramPicker } from './diagram-picker';
 import { DiagramCard } from './diagram-card';
+import type { DiagramSource, DiagramView } from '../../shared/api/diagrams';
 
 const source = { kind: 'draft', version: 1, digest: 'a'.repeat(64) };
+
+it.each<{ source: DiagramSource; label: string; pin: string }>([
+  {
+    source: { kind: 'git', sha: 'c'.repeat(40) },
+    label: `Git-версия · ${'c'.repeat(8)}`,
+    pin: 'c'.repeat(40),
+  },
+  {
+    source: { kind: 'draft', version: 7, digest: 'd'.repeat(64) },
+    label: 'Черновик №7',
+    pin: 'd'.repeat(64),
+  },
+])(
+  'keeps $label concise and preserves its exact provenance in details',
+  async ({ source: pinSource, label, pin }) => {
+    const id = '50000000-0000-4000-8000-000000000001';
+    const diagram: DiagramView = {
+      message_id: id,
+      task_id: id,
+      source: pinSource,
+      revision_label: `Сохранённая техническая подпись ${pin}`,
+      model_digest: 'a'.repeat(64),
+      svg_digest: 'b'.repeat(64),
+      projection: {
+        view_id: id,
+        view_name: 'Отчётность',
+        profile: 'light-v1',
+        puml: '@startuml\n@enduml\n',
+        nodes: [],
+        edges: [],
+      },
+    };
+    server.use(http.get('/api/tasks/:task/diagrams/:message', () => HttpResponse.json(diagram)));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <DiagramCard taskId="task" messageId="message" />
+      </QueryClientProvider>,
+    );
+    await screen.findByRole('heading', { name: 'Отчётность' });
+    expect(screen.getAllByText(label)[0]).toBeVisible();
+    expect(screen.queryByText('ПРОЕКЦИЯ ПРОВЕРЕННОГО СНИМКА')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Согласовано/)).not.toBeInTheDocument();
+    expect(screen.getByText(pin, { exact: false })).not.toBeVisible();
+    await userEvent.click(screen.getByText('Технические сведения', { exact: true }));
+    expect(screen.getByText(pin, { exact: false })).toBeVisible();
+    expect(screen.getByText(`Вид: ${id}`)).toBeVisible();
+    expect(screen.getByText(`SHA-256 модели: ${diagram.model_digest}`)).toBeVisible();
+    expect(screen.getByText(`SHA-256 SVG: ${diagram.svg_digest}`)).toBeVisible();
+    expect(screen.getByText(/Профиль: light-v1/)).toBeVisible();
+    expect(screen.getByText(/Структура проверена/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Скачать .puml' })).toHaveAttribute(
+      'href',
+      `/api/tasks/${id}/diagrams/${id}/files/puml`,
+    );
+    expect(screen.getByRole('link', { name: 'Скачать SVG' })).toHaveAttribute(
+      'href',
+      `/api/tasks/${id}/diagrams/${id}/files/svg`,
+    );
+  },
+);
 const server = setupServer(
   http.get('/api/tasks/:task/diagram-sources', () =>
     HttpResponse.json([{ source, label: 'Черновик №1 · сегодня' }]),

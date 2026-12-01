@@ -49,11 +49,13 @@
   background: var(--surface);
 }
 .diagram-card h3 {
-  margin: 8px 0;
+  margin: 0 0 6px;
 }
 .diagram-revision {
   overflow-wrap: anywhere;
   font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 12px;
 }
 .diagram-note {
   font-size: 12px;
@@ -109,6 +111,14 @@
 }
 .diagram-zoom-canvas {
   max-height: 65vh;
+}
+.diagram-zoom-canvas img {
+  display: block;
+}
+.diagram-dialog output {
+  min-width: 5ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .welcome p {
