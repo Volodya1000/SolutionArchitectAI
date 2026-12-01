@@ -70,13 +70,14 @@ def preflight_question(context: DesignContext) -> DesignResponse | None:
                 for item in context.aliases
                 if item.ref.kind == SubjectKind.RULE and item.ref.id == rule.id
             )
+            quote: str = rule.text.lstrip()[:2000]
             return DesignResponse(
                 result=DesignNeedsInput(
                     tag="needs_input",
                     question="Какую роль выполняет выбранное требование в обязательном разделении?",
                     gap="Область обязательного запрета не подтверждена явным фактом роли требования.",
                     dependent_decision="Выбрать компонент для назначения ответственности без нарушения правила.",
-                    available_evidence=[DesignCitation(ref=alias, quote=rule.text)],
+                    available_evidence=[DesignCitation(ref=alias, quote=quote)] if quote else [],
                 )
             )
     return None

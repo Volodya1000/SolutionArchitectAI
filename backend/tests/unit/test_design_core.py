@@ -595,6 +595,54 @@ def test_unknown_role_under_bound_rule_requires_input_before_generation() -> Non
     assert "роль" in result.result.question
 
 
+@pytest.mark.parametrize("prefix", ["", " \n\t" * 1000])
+def test_long_rule_preflight_cites_bounded_exact_nonblank_text(prefix: str) -> None:
+    base: ArchitectureModel = model_fixture()
+    text: str = prefix + "Separate responsibility roles. " * 150
+    rule: ArchitectureRule = ArchitectureRule(
+        identifier("long-rule"),
+        1,
+        None,
+        text,
+        "Separate roles.",
+        True,
+        formalization=RuleFormalization(
+            expression="ingestion|query", validator_id="component-responsibility-separation/v1"
+        ),
+    )
+    context: DesignContext = context_fixture(replace(base, rules=(rule,)))
+    assert validate_model(context.model).valid
+    response: DesignResponse | None = preflight_question(context)
+    assert response is not None
+    assert isinstance(response.result, DesignNeedsInput)
+    citation: DesignCitation = response.result.available_evidence[0]
+    assert citation.quote == text.lstrip()[:2000]
+    assert len(citation.quote) == 2000
+    assert citation.quote.strip()
+    validate_design(response, context)
+
+
+def test_whitespace_only_rule_preflight_has_no_fabricated_citation() -> None:
+    base: ArchitectureModel = model_fixture()
+    rule: ArchitectureRule = ArchitectureRule(
+        identifier("blank-rule"),
+        1,
+        None,
+        " \n\t" * 1000,
+        "",
+        True,
+        formalization=RuleFormalization(
+            expression="ingestion|query", validator_id="component-responsibility-separation/v1"
+        ),
+    )
+    context: DesignContext = context_fixture(replace(base, rules=(rule,)))
+    assert validate_model(context.model).valid
+    response: DesignResponse | None = preflight_question(context)
+    assert response is not None
+    assert isinstance(response.result, DesignNeedsInput)
+    assert not response.result.available_evidence
+
+
 def test_create_cannot_duplicate_an_explicit_existing_responsibility() -> None:
     context: DesignContext = context_fixture()
     response: DesignResponse = response_fixture(context)

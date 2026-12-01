@@ -1,4 +1,5 @@
 from collections import deque
+from dataclasses import replace
 from time import monotonic
 from typing import Final
 from uuid import UUID, uuid5
@@ -36,7 +37,12 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 )
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel, View, ViewFolder
-from solution_architect_ai.domain.architecture.requirements import Requirement
+from solution_architect_ai.domain.architecture.requirements import (
+    ArchitectureRule,
+    Requirement,
+    RuleFormalization,
+)
+from solution_architect_ai.domain.architecture.validation import validate_model
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
@@ -82,7 +88,12 @@ def context_fixture() -> DesignContext:
     folder: ViewFolder = ViewFolder(uuid5(NAMESPACE, "folder"), "Logical")
     view: View = View(uuid5(NAMESPACE, "view"), "Reporting", folder.id, "logical")
     model: ArchitectureModel = ArchitectureModel(
-        NAMESPACE, "Test", requirements=(requirement,), folders=(folder,), views=(view,)
+        NAMESPACE,
+        "Test",
+        requirements=(requirement,),
+        folders=(folder,),
+        views=(view,),
+        tree_order=(folder.id, view.id),
     )
     return build_context(
         model,
@@ -156,3 +167,36 @@ async def test_extra_command_is_corrected_within_the_same_logical_budget() -> No
     assert execution.requests == 2
     assert execution.corrections == 1
     assert len(scripted_model.requests) == 2
+
+
+@pytest.mark.anyio
+async def test_long_rule_preflight_returns_needs_input_without_reserving_a_model_call() -> None:
+    context: DesignContext = context_fixture()
+    text: str = " \n\t" * 1000 + "Separate responsibility roles. " * 150
+    rule: ArchitectureRule = ArchitectureRule(
+        uuid5(NAMESPACE, "long-rule"),
+        1,
+        None,
+        text,
+        "Separate roles.",
+        True,
+        formalization=RuleFormalization(
+            expression="ingestion|query", validator_id="component-responsibility-separation/v1"
+        ),
+    )
+    context = build_context(
+        replace(context.model, rules=(rule,)),
+        context.requirement_ref,
+        context.view_id,
+        context.request_text,
+    )
+    assert validate_model(context.model).valid
+    scripted_model: DesignScriptedModel = DesignScriptedModel([])
+    execution: ExecutionBudget = budget()
+    response: DesignResponse = await agent_fixture(scripted_model).design(
+        context, ModelProfile("fake", StructuredMode.JSON_TEXT, 50000, 5000), execution
+    )
+    assert isinstance(response.result, DesignNeedsInput)
+    assert response.result.available_evidence[0].quote == text.lstrip()[:2000]
+    assert execution.requests == 0
+    assert not scripted_model.requests
