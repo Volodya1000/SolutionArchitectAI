@@ -160,7 +160,12 @@ function Conversation({
               </Button>
             </div>
           )}
-          <ThreadPrimitive.Viewport className="thread-viewport">
+          <ThreadPrimitive.Viewport
+            className="thread-viewport"
+            role="region"
+            aria-label="История сообщений"
+            tabIndex={0}
+          >
             {data?.messages.length === 0 && <Welcome />}
             <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
           </ThreadPrimitive.Viewport>

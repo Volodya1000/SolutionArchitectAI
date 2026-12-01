@@ -115,6 +115,13 @@ it('reconstructs proposal cards by message ID while preserving similar ordinary 
   expect(screen.getByRole('textbox', { name: 'Сообщение' })).toHaveValue('Обычный черновик');
 });
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+it('lets keyboard users focus the scrollable conversation history', async () => {
+  show();
+  const history = await screen.findByRole('region', { name: 'История сообщений' });
+  expect(history).toHaveAttribute('tabindex', '0');
+  history.focus();
+  expect(history).toHaveFocus();
+});
 afterEach(() => {
   vi.restoreAllMocks();
   server.resetHandlers();
