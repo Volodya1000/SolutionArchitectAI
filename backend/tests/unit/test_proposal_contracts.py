@@ -39,7 +39,7 @@ def test_start_requires_explicit_evidence_and_exact_revision() -> None:
         {"requirement_revision": 0},
         {"expected_digest": "abc"},
         {"request_text": " "},
-        {"repository_path": "/tmp/other"},
+        {"repository_path": "/untrusted/repository"},
         {"feedback": "Исправь"},
     ):
         with pytest.raises(ValidationError):
