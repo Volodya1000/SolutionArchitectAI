@@ -1,11 +1,11 @@
 import { fixtureHash, fixtureId } from './test-network-fixtures';
-import type { ProposalChoices, ProposalView } from './proposals';
+import type { ProposalChoices, ProposalProgress, ProposalReceipt, ProposalView } from './proposals';
 
 export const proposalChoicesFixture: ProposalChoices = {
   base_version: 7,
   base_digest: fixtureHash('base'),
   base_head: 'a'.repeat(40),
-  observed_head: 'a'.repeat(40),
+  observed_head: 'b'.repeat(40),
   requirements: [
     {
       id: fixtureId('requirement'),
@@ -38,7 +38,7 @@ export const proposalFixture: ProposalView = {
   base_version: 7,
   base_digest: fixtureHash('base'),
   base_head: 'a'.repeat(40),
-  observed_head: 'a'.repeat(40),
+  observed_head: 'b'.repeat(40),
   input_digest: fixtureHash('input'),
   candidate_digest: fixtureHash('candidate'),
   review_digest: fixtureHash('review'),
@@ -71,3 +71,25 @@ export const proposalFixture: ProposalView = {
   decision_actor_name: null,
   decided_at: null,
 };
+
+export function proposalReceiptFixture(overrides: Partial<ProposalReceipt> = {}): ProposalReceipt {
+  return {
+    proposal_id: proposalFixture.proposal_id,
+    chat_id: proposalFixture.chat_id,
+    parent_proposal_id: proposalFixture.parent_proposal_id,
+    status: proposalFixture.status,
+    ...overrides,
+  };
+}
+
+export function proposalProgressFixture(
+  status: ProposalView['status'] = proposalFixture.status,
+): ProposalProgress {
+  return {
+    proposal_id: proposalFixture.proposal_id,
+    chat_id: proposalFixture.chat_id,
+    status,
+    base_version: proposalFixture.base_version,
+    actions: status === 'running' ? ['cancel'] : [],
+  };
+}

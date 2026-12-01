@@ -5,11 +5,16 @@ import { ApiError } from './api-error';
 import {
   zProposalChoices as choicesSchema,
   zProposalView as proposalSchema,
+  zProposalProgress as progressSchema,
+  zProposalReceipt as receiptSchema,
   zStartProposal,
   zProposalCommand,
 } from './generated/zod.gen';
 
-export const startProposalSchema = zStartProposal.required();
+export const startProposalSchema = zStartProposal.required({
+  parent_proposal_id: true,
+  feedback: true,
+});
 export const proposalDecisionSchema = zProposalCommand.required();
 export const pendingProposalDecisionSchema = z.object({
   action: z.enum(['reject', 'cancel', 'accept']),
@@ -17,26 +22,30 @@ export const pendingProposalDecisionSchema = z.object({
 });
 export type ProposalChoices = z.infer<typeof choicesSchema>;
 export type ProposalView = z.infer<typeof proposalSchema>;
+export type ProposalProgress = z.infer<typeof progressSchema>;
+export type ProposalReceipt = z.infer<typeof receiptSchema>;
 export type StartProposal = z.infer<typeof startProposalSchema>;
 export type PendingProposalDecision = z.infer<typeof pendingProposalDecisionSchema>;
 export const proposalRoot = (taskId: string) => `/tasks/${taskId}`;
 export const proposalChoices = (taskId: string, chatId: string) =>
   request(`${proposalRoot(taskId)}/chats/${chatId}/proposal-choices`, choicesSchema);
 export const startProposal = (taskId: string, chatId: string, command: StartProposal) =>
-  request(`${proposalRoot(taskId)}/chats/${chatId}/proposals`, proposalSchema, {
+  request(`${proposalRoot(taskId)}/chats/${chatId}/proposals`, receiptSchema, {
     method: 'POST',
     body: JSON.stringify(command),
   });
 export const proposalMessages = (taskId: string, chatId: string) =>
   request(`${proposalRoot(taskId)}/chats/${chatId}/proposals`, z.array(z.uuid()));
-export const readProposal = (taskId: string, proposalId: string) =>
-  request(`${proposalRoot(taskId)}/proposals/${proposalId}`, proposalSchema);
+export const readProposal = (taskId: string, proposalId: string, signal: AbortSignal) =>
+  request(`${proposalRoot(taskId)}/proposals/${proposalId}`, proposalSchema, { signal });
+export const readProposalProgress = (taskId: string, proposalId: string, signal: AbortSignal) =>
+  request(`${proposalRoot(taskId)}/proposals/${proposalId}/status`, progressSchema, { signal });
 export const decideProposal = (
   taskId: string,
   proposalId: string,
   decision: PendingProposalDecision,
 ) =>
-  request(`${proposalRoot(taskId)}/proposals/${proposalId}/${decision.action}`, proposalSchema, {
+  request(`${proposalRoot(taskId)}/proposals/${proposalId}/${decision.action}`, receiptSchema, {
     method: 'POST',
     body: JSON.stringify(decision.command),
   });

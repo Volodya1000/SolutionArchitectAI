@@ -1,7 +1,14 @@
-import json
-from hashlib import sha256
-from typing import Final
+from dataclasses import dataclass
+from typing import Final, Literal, TypedDict
+from uuid import UUID
 
+from pydantic import JsonValue, TypeAdapter
+
+from solution_architect_ai.application.internal.architecture.design_serialization import (
+    JSON_ADAPTER,
+    canonical_payload,
+    digest_text,
+)
 from solution_architect_ai.application.internal.models.design_agent_models import (
     DesignCitation,
     DesignNeedsInput,
@@ -10,18 +17,25 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
 )
 from solution_architect_ai.application.internal.models.design_context_models import (
     DesignAlias,
+    DesignAnalysisRef,
     DesignContext,
 )
-from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.design_preview_models import (
+    DesignDelta,
+    DesignPreview,
+    DesignPreviewStatus,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAnalysisRef,
     ProposalDelta,
     ProposalEvidence,
     ProposalRequirement,
     ProposalSource,
+    ProposalStatus,
     ProposalView,
 )
 from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer, AnalysisSnapshot
+from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
 from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
 
@@ -33,7 +47,42 @@ _LOCATOR_LABELS: Final[dict[LocatorKind, str]] = {
 }
 
 
-def requirement_view(requirement: Requirement) -> ProposalRequirement:
+@dataclass(frozen=True)
+class ProposalReviewPayload:
+    version: Literal["proposal-review/v1"]
+    task_id: UUID
+    chat_id: UUID
+    proposal_id: UUID
+    input_digest: str | None
+    pins: JsonValue
+    core_review_digest: str | None
+    candidate_digest: str | None
+    diff: tuple[DesignDelta, ...]
+
+
+REVIEW_ADAPTER: Final[TypeAdapter[ProposalReviewPayload]] = TypeAdapter(ProposalReviewPayload)
+
+
+class ProposalPreviewFields(TypedDict):
+    status: ProposalStatus
+    candidate_digest: str | None
+    review_digest: str
+    rationale: str | None
+    alternative: str | None
+    question: str | None
+    unknown_conditions: tuple[str, ...]
+    gap: str | None
+    dependent_decision: str | None
+    diff: tuple[ProposalDelta, ...]
+    diagnostics: tuple[str, ...]
+    affected_ids: tuple[UUID, ...]
+    affected_views: tuple[UUID, ...]
+    evidence: tuple[ProposalEvidence, ...]
+
+
+def requirement_view(
+    requirement: Requirement, *, blockers: tuple[str, ...] = ()
+) -> ProposalRequirement:
     return ProposalRequirement(
         id=requirement.id,
         revision=requirement.revision,
@@ -41,29 +90,23 @@ def requirement_view(requirement: Requirement) -> ProposalRequirement:
         title=requirement.normalized_text[:160],
         text=requirement.original_text,
         sources=tuple(source_view(pin) for pin in requirement.evidence),
+        blockers=blockers,
     )
 
 
 def review_digest(view: ProposalView, preview: DesignPreview, pins_json: str) -> str:
-    values: dict[str, object] = {
-        "version": "proposal-review/v1",
-        "task_id": str(view.task_id),
-        "chat_id": str(view.chat_id),
-        "proposal_id": str(view.proposal_id),
-        "input_digest": view.input_digest,
-        "pins": json.loads(pins_json),
-        "core_review_digest": preview.review_digest,
-        "candidate_digest": preview.candidate_digest,
-        "diff": [
-            ProposalDelta(path=delta.path, before=delta.before, after=delta.after).model_dump()
-            for delta in preview.diff
-        ],
-    }
-    return sha256(
-        json.dumps(values, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(
-            "utf-8"
-        )
-    ).hexdigest()
+    payload: ProposalReviewPayload = ProposalReviewPayload(
+        "proposal-review/v1",
+        view.task_id,
+        view.chat_id,
+        view.proposal_id,
+        view.input_digest,
+        JSON_ADAPTER.validate_json(pins_json),
+        preview.review_digest,
+        preview.candidate_digest,
+        preview.diff,
+    )
+    return digest_text(canonical_payload(payload, REVIEW_ADAPTER))
 
 
 def preview_view(
@@ -74,42 +117,43 @@ def preview_view(
     context: DesignContext,
 ) -> ProposalView:
     result: DesignProposal | DesignNeedsInput = response.result
-    return view.model_copy(
-        update={
-            "status": "stale" if preview.status == "conflict" else preview.status,
-            "candidate_digest": preview.candidate_digest,
-            "review_digest": review_digest(view, preview, pins_json),
-            "rationale": result.rationale.statement if isinstance(result, DesignProposal) else None,
-            "alternative": "\n".join(
-                (
-                    result.alternative.description,
-                    result.alternative.consequences,
-                    result.alternative.boundaries,
-                )
+    changes: ProposalPreviewFields = {
+        "status": ProposalStatus.STALE
+        if preview.status == DesignPreviewStatus.CONFLICT
+        else ProposalStatus(preview.status.value),
+        "candidate_digest": preview.candidate_digest,
+        "review_digest": review_digest(view, preview, pins_json),
+        "rationale": result.rationale.statement if isinstance(result, DesignProposal) else None,
+        "alternative": "\n".join(
+            (
+                result.alternative.description,
+                result.alternative.consequences,
+                result.alternative.boundaries,
             )
-            if isinstance(result, DesignProposal)
-            else None,
-            "question": result.question if isinstance(result, DesignNeedsInput) else None,
-            "unknown_conditions": tuple(result.unknown_conditions)
-            if isinstance(result, DesignProposal)
-            else (),
-            "gap": result.gap if isinstance(result, DesignNeedsInput) else None,
-            "dependent_decision": result.dependent_decision
-            if isinstance(result, DesignNeedsInput)
-            else None,
-            "diff": tuple(
-                ProposalDelta(path=delta.path, before=delta.before, after=delta.after)
-                for delta in preview.diff
-            ),
-            "diagnostics": tuple(
-                f"{issue.code}: {issue.entity_id or ''} {issue.field}: {issue.message}"
-                for issue in preview.diagnostics
-            ),
-            "affected_ids": preview.affected_ids,
-            "affected_views": preview.affected_view_ids,
-            "evidence": proposal_evidence(response, context),
-        }
-    )
+        )
+        if isinstance(result, DesignProposal)
+        else None,
+        "question": result.question if isinstance(result, DesignNeedsInput) else None,
+        "unknown_conditions": tuple(result.unknown_conditions)
+        if isinstance(result, DesignProposal)
+        else (),
+        "gap": result.gap if isinstance(result, DesignNeedsInput) else None,
+        "dependent_decision": result.dependent_decision
+        if isinstance(result, DesignNeedsInput)
+        else None,
+        "diff": tuple(
+            ProposalDelta(path=delta.path, before=delta.before, after=delta.after)
+            for delta in preview.diff
+        ),
+        "diagnostics": tuple(
+            f"{issue.code}: {issue.entity_id or ''} {issue.field}: {issue.message}"
+            for issue in preview.diagnostics
+        ),
+        "affected_ids": preview.affected_ids,
+        "affected_views": preview.affected_view_ids,
+        "evidence": proposal_evidence(response, context),
+    }
+    return ProposalView.model_validate(view.model_dump() | changes)
 
 
 def proposal_evidence(
@@ -130,6 +174,9 @@ def proposal_evidence(
         claims = [(result.question, result.available_evidence)]
     aliases: dict[str, DesignAlias] = {alias.alias: alias for alias in context.aliases}
     references: list[ProposalEvidence] = []
+    claim: str
+    citations: list[DesignCitation]
+    citation: DesignCitation
     for claim, citations in claims:
         for citation in citations:
             alias: DesignAlias = aliases[citation.ref]
@@ -177,29 +224,50 @@ def source_locator(pin: SourcePin) -> str:
 
 
 def analysis_reference(alias: DesignAlias, context: DesignContext) -> ProposalAnalysisRef | None:
-    if alias.analysis_ref is None:
+    reference: DesignAnalysisRef | None = alias.analysis_ref
+    if reference is None:
         return None
-    reference: ProposalAnalysisRef = ProposalAnalysisRef.model_validate(alias.analysis_ref)
     snapshot: AnalysisSnapshot | None = context.model.analysis
-    if snapshot is None or reference.kind != "answer":
-        return reference
-    answer: AnalysisAnswer | None = next(
-        (
-            item
-            for item in snapshot.answers
-            if item.operation_id == reference.id and item.revision == reference.revision
-        ),
-        None,
+    answer: AnalysisAnswer | None = (
+        next(
+            (
+                item
+                for item in snapshot.answers
+                if item.operation_id == reference.id and item.revision == reference.revision
+            ),
+            None,
+        )
+        if snapshot is not None and reference.kind == "answer"
+        else None
     )
     if answer is None:
-        return reference
-    return reference.model_copy(
-        update={
-            "answer_kind": answer.kind,
-            "status": answer.resolution,
-            "author": answer.author,
-            "created_at": answer.created_at,
-            "unverified_assumption": answer.assumption is not None
-            and answer.resolution != "confirmed",
-        }
+        return ProposalAnalysisRef.model_validate(reference)
+    return ProposalAnalysisRef(
+        kind=reference.kind,
+        id=reference.id,
+        revision=reference.revision,
+        run_id=reference.run_id,
+        cycle=reference.cycle,
+        question_id=reference.question_id,
+        question_revision=reference.question_revision,
+        decision_id=reference.decision_id,
+        source_versions=reference.source_versions,
+        answer_kind=answer.kind,
+        status=answer.resolution,
+        author=answer.author,
+        created_at=answer.created_at,
+        unverified_assumption=answer.assumption is not None and answer.resolution != "confirmed",
     )
+
+
+def requirement_choice(model: ArchitectureModel, requirement: Requirement) -> ProposalRequirement:
+    blockers: tuple[str, ...] = (
+        ()
+        if model.analysis is None
+        else tuple(
+            f"{question.text} — {question.dependent_decision}"
+            for question in model.analysis.questions
+            if question.status == "open" and requirement.id in question.requirement_ids
+        )
+    )
+    return requirement_view(requirement, blockers=blockers)

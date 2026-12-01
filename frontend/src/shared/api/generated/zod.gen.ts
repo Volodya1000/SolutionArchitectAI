@@ -655,6 +655,11 @@ export const zProjectedNode = z.object({
 });
 
 /**
+ * ProposalAction
+ */
+export const zProposalAction = z.enum(['cancel', 'reject', 'revise', 'accept']);
+
+/**
  * ProposalAnalysisRef
  */
 export const zProposalAnalysisRef = z.object({
@@ -723,6 +728,45 @@ export const zProposalRequirement = z.object({
   title: z.string(),
 });
 
+/**
+ * ProposalStatus
+ */
+export const zProposalStatus = z.enum([
+  'running',
+  'ready',
+  'needs_input',
+  'invalid',
+  'failed',
+  'cancelled',
+  'interrupted',
+  'rejected',
+  'superseded',
+  'stale',
+  'already_accounted',
+  'accepted',
+]);
+
+/**
+ * ProposalProgress
+ */
+export const zProposalProgress = z.object({
+  actions: z.array(zProposalAction),
+  base_version: z.int(),
+  chat_id: z.uuid(),
+  proposal_id: z.uuid(),
+  status: zProposalStatus,
+});
+
+/**
+ * ProposalReceipt
+ */
+export const zProposalReceipt = z.object({
+  chat_id: z.uuid(),
+  parent_proposal_id: z.uuid().nullable(),
+  proposal_id: z.uuid(),
+  status: zProposalStatus,
+});
+
 export const zProposalText = z.string().min(1).max(4000);
 
 /**
@@ -741,7 +785,7 @@ export const zProposalCommand = z.object({
 export const zProposalView = z.object({
   accepted_digest: z.string().nullable(),
   accepted_version: z.int().nullable(),
-  actions: z.array(z.string()).default([]),
+  actions: z.array(zProposalAction).default([]),
   affected_ids: z.array(z.uuid()).default([]),
   affected_views: z.array(z.uuid()).default([]),
   alternative: z.string().nullable(),
@@ -774,7 +818,7 @@ export const zProposalView = z.object({
   request_text: z.string(),
   requirement: zProposalRequirement,
   review_digest: z.string().nullable(),
-  status: z.string(),
+  status: zProposalStatus,
   task_id: z.uuid(),
   unknown_conditions: z.array(z.string()).default([]),
   view_id: z.uuid(),
@@ -1354,7 +1398,9 @@ export const zResumeRun = z.object({
  */
 export const zStartProposal = z.object({
   confirm_evidence: z.literal(true),
+  expected_base_head: zGitSha.nullish(),
   expected_digest: zProposalDigest,
+  expected_observed_head: zGitSha.nullish(),
   expected_version: z.int().gte(1),
   feedback: zProposalText.nullish(),
   operation_id: z.uuid(),
@@ -2846,7 +2892,7 @@ export const zStartApiTasksTaskIdChatsChatIdProposalsPostPath = z.object({
 /**
  * Successful Response
  */
-export const zStartApiTasksTaskIdChatsChatIdProposalsPostResponse = zProposalView;
+export const zStartApiTasksTaskIdChatsChatIdProposalsPostResponse = zProposalReceipt;
 
 export const zSourcesApiTasksTaskIdDiagramSourcesGetPath = z.object({
   task_id: z.uuid(),
@@ -2917,7 +2963,7 @@ export const zCancelApiTasksTaskIdProposalsProposalIdCancelPostPath = z.object({
 /**
  * Successful Response
  */
-export const zCancelApiTasksTaskIdProposalsProposalIdCancelPostResponse = zProposalView;
+export const zCancelApiTasksTaskIdProposalsProposalIdCancelPostResponse = zProposalReceipt;
 
 export const zRejectApiTasksTaskIdProposalsProposalIdRejectPostBody = zProposalCommand;
 
@@ -2929,4 +2975,14 @@ export const zRejectApiTasksTaskIdProposalsProposalIdRejectPostPath = z.object({
 /**
  * Successful Response
  */
-export const zRejectApiTasksTaskIdProposalsProposalIdRejectPostResponse = zProposalView;
+export const zRejectApiTasksTaskIdProposalsProposalIdRejectPostResponse = zProposalReceipt;
+
+export const zProgressApiTasksTaskIdProposalsProposalIdStatusGetPath = z.object({
+  proposal_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zProgressApiTasksTaskIdProposalsProposalIdStatusGetResponse = zProposalProgress;

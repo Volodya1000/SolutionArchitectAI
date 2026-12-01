@@ -1,11 +1,12 @@
-"""Read-only validation of source evidence consumed by a design proposal."""
-
 from uuid import UUID
 
-from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing, StorageUnavailable
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
+from solution_architect_ai.application.errors.proposal_errors import (
+    ProposalErrorCode,
+    ProposalFailure,
+)
 from solution_architect_ai.application.internal.architecture.source_models import SourceVerification
 from solution_architect_ai.application.internal.architecture.source_pin_service import (
     SourcePinService,
@@ -36,15 +37,17 @@ def require_catalogue_pin(
         or source_pin_input_digest(pin) != source_pin_input_digest(registered)
         or (verified and pin.evidence_status != EvidenceStatus.VERIFIED)
     ):
-        raise ArchitectureFailure(
-            "source_pin_unverifiable", "Required evidence does not match its source catalogue"
+        raise ProposalFailure(
+            ProposalErrorCode.SOURCE_PIN_UNVERIFIABLE,
+            "Required evidence does not match its source catalogue",
         )
 
 
 def require_evidence_set(pins: tuple[SourcePin, ...], catalogue: dict[UUID, SourcePin]) -> None:
     if not pins:
-        raise ArchitectureFailure(
-            "source_pin_unverifiable", "Required proposal evidence has no immutable source pin"
+        raise ProposalFailure(
+            ProposalErrorCode.SOURCE_PIN_UNVERIFIABLE,
+            "Required proposal evidence has no immutable source pin",
         )
     pin: SourcePin
     for pin in pins:
@@ -63,8 +66,9 @@ def validate_selected_requirement_evidence(
         None,
     )
     if requirement is None:
-        raise ArchitectureFailure(
-            "proposal_requirement_conflict", "The selected requirement revision is unavailable"
+        raise ProposalFailure(
+            ProposalErrorCode.REQUIREMENT_CONFLICT,
+            "The selected requirement revision is unavailable",
         )
     catalogue: dict[UUID, SourcePin] = {
         pin.id: pin for pin in model.sources if isinstance(pin, SourcePin)
@@ -98,8 +102,9 @@ def validate_provenance_source(source_pin: SourcePin | None, provenance_kind: st
         # limitations; they cannot serve as a verified catalogue fact.
         return
     if source_pin is None or source_pin.evidence_status != EvidenceStatus.VERIFIED:
-        raise ArchitectureFailure(
-            "source_pin_unverifiable", "Catalogue evidence has no verified source pin"
+        raise ProposalFailure(
+            ProposalErrorCode.SOURCE_PIN_UNVERIFIABLE,
+            "Catalogue evidence has no verified source pin",
         )
 
 
@@ -142,13 +147,15 @@ async def verify_proposal_sources(
     ):
         # Paths, storage keys and content from inaccessible documents must never
         # escape through a proposal diagnostic.
-        raise ArchitectureFailure(
-            "source_pin_unverifiable", "Required source evidence is unavailable or unverifiable"
+        raise ProposalFailure(
+            ProposalErrorCode.SOURCE_PIN_UNVERIFIABLE,
+            "Required source evidence is unavailable or unverifiable",
         ) from None
     if len(results) != len(pins) or any(
         not result.verified or result.source_id != pin.id
         for pin, result in zip(pins, results, strict=True)
     ):
-        raise ArchitectureFailure(
-            "source_pin_unverifiable", "Required source evidence is unavailable or unverifiable"
+        raise ProposalFailure(
+            ProposalErrorCode.SOURCE_PIN_UNVERIFIABLE,
+            "Required source evidence is unavailable or unverifiable",
         )

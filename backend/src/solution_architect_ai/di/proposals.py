@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncGenerator
 from functools import partial
 from uuid import UUID
@@ -13,8 +14,8 @@ from solution_architect_ai.application.internal.architecture.proposal_preflight 
     ProposalPreflight,
 )
 from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
-    SourcePinService,
+from solution_architect_ai.application.internal.architecture.publication_runtime import (
+    PublicationRuntime,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.architecture_task_context import (
@@ -32,7 +33,6 @@ from solution_architect_ai.application.protocols.inbound.proposal_protocols impo
 )
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
-    ArchitectureRepository,
 )
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
     TechnicalExecution,
@@ -53,8 +53,14 @@ from solution_architect_ai.infrastructure.concurrency.generation_capacity import
 from solution_architect_ai.infrastructure.concurrency.proposal_executor import (
     AsyncioProposalExecutor,
 )
-from solution_architect_ai.persistence.proposals import SqlAlchemyProposalStore
+from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
+
+
+async def expire_proposals(context: StoreContext[ProposalStore]) -> None:
+    store: ProposalStore
+    async with context.open() as store:
+        await store.recover(expired_only=True)
 
 
 class ScopedProposalFactory:
@@ -64,15 +70,13 @@ class ScopedProposalFactory:
         sessions: async_sessionmaker[AsyncSession],
         runtime: ProposalRuntime,
         codec: ArchitectureCodec,
-        repository: ArchitectureRepository,
-        sources: SourcePinService,
+        publication: PublicationRuntime,
     ) -> None:
         self._resolver: TaskContextResolver = resolver
         self._sessions: async_sessionmaker[AsyncSession] = sessions
         self._runtime: ProposalRuntime = runtime
         self._codec: ArchitectureCodec = codec
-        self._repository: ArchitectureRepository = repository
-        self._sources: SourcePinService = sources
+        self._publication: PublicationRuntime = publication
 
     async def for_task(self, task_id: UUID, *, write: bool = False) -> ProposalService:
         task: ArchitectureTaskContext = await self._resolver.resolve(
@@ -85,9 +89,11 @@ class ScopedProposalFactory:
             ),
         )
         preflight: ProposalPreflight = ProposalPreflight(
-            task, self._codec, self._repository, self._sources
+            task, self._codec, self._publication.repository, self._publication.sources
         )
-        return ProposalService(context, preflight, task, self._codec, self._runtime)
+        return ProposalService(
+            context, preflight, self._runtime, task, self._codec, self._publication.lock
+        )
 
 
 class ProposalProvider(Provider):
@@ -113,9 +119,14 @@ class ProposalProvider(Provider):
         )
         async with context.open() as store:
             await store.recover()
+        expiry: asyncio.Task[None] = asyncio.create_task(
+            executor.watch_expiry(partial(expire_proposals, context))
+        )
         try:
             yield executor
         finally:
+            expiry.cancel()
+            await asyncio.gather(expiry, return_exceptions=True)
             await executor.stop()
 
     @provide(scope=Scope.APP)

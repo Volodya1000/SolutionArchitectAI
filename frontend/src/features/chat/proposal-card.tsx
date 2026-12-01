@@ -1,11 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
-import { scopeKey } from '../../shared/api/client';
-import { proposalError, readProposal, type ProposalView } from '../../shared/api/proposals';
+import { proposalError, type ProposalView } from '../../shared/api/proposals';
 import { Button } from '../../shared/ui/button';
 import { ProposalClaims, ProposalEvidence } from './proposal-evidence';
 import { ProposalActions } from './proposal-actions';
+import { useProposalQueries } from './use-proposal-queries';
 
-const statuses: Readonly<Record<string, string>> = {
+const statuses: Readonly<Record<ProposalView['status'], string>> = {
   running: 'Готовим предложение…',
   ready: 'Готово к рассмотрению',
   needs_input: 'Нужно уточнение',
@@ -21,22 +20,31 @@ const statuses: Readonly<Record<string, string>> = {
 };
 
 export function ProposalCard({ taskId, messageId }: { taskId: string; messageId: string }) {
-  const proposal = useQuery({
-    queryKey: [...scopeKey, 'proposal', taskId, messageId],
-    queryFn: () => readProposal(taskId, messageId),
-    retry: false,
-    refetchInterval: (query) => (query.state.data?.status === 'running' ? 750 : false),
-  });
-  if (proposal.isPending) return <p role="status">Открываем сохранённое предложение…</p>;
+  const { progress, review, refresh } = useProposalQueries(taskId, messageId);
+  const proposal = review.isSuccess ? review.data : undefined;
+  if (progress.isPending) return <p role="status">Открываем сохранённое предложение…</p>;
   return (
     <>
-      {proposal.isError && <div role="alert">{proposalError(proposal.error)}</div>}
-      {proposal.data && <SavedProposal proposal={proposal.data} taskId={taskId} />}
+      {progress.isError && <div role="alert">{proposalError(progress.error)}</div>}
+      {progress.isSuccess && (
+        <article
+          className="proposal-card"
+          aria-label="Предложение изменения модели"
+          id={`proposal-${progress.data.proposal_id}`}
+        >
+          <h3>Предложение изменения</h3>
+          <p role="status">{statuses[proposal?.status ?? progress.data.status]}</p>
+          <p>База: черновик №{progress.data.base_version}</p>
+          {review.isError && <div role="alert">{proposalError(review.error)}</div>}
+          {proposal && <ProposalReview proposal={proposal} taskId={taskId} />}
+          <ProposalActions progress={progress.data} proposal={proposal} taskId={taskId} />
+        </article>
+      )}
       <Button
         variant="ghost"
-        disabled={proposal.isFetching}
+        disabled={progress.isFetching || review.isFetching}
         onClick={() => {
-          void proposal.refetch();
+          void refresh();
         }}
       >
         Обновить предложение
@@ -45,16 +53,9 @@ export function ProposalCard({ taskId, messageId }: { taskId: string; messageId:
   );
 }
 
-function SavedProposal({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
+function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
   return (
-    <article
-      className="proposal-card"
-      aria-label="Предложение изменения модели"
-      id={`proposal-${proposal.proposal_id}`}
-    >
-      <h3>Предложение изменения</h3>
-      <p role="status">{statuses[proposal.status] ?? proposal.status}</p>
-      <p>База: черновик №{proposal.base_version}</p>
+    <>
       <p className="proposal-author">
         Автор запроса: {proposal.author_name} ·{' '}
         <time dateTime={proposal.created_at}>
@@ -102,8 +103,7 @@ function SavedProposal({ proposal, taskId }: { proposal: ProposalView; taskId: s
       )}
       <ProposalDecisionAudit proposal={proposal} />
       <ProposalTechnical proposal={proposal} />
-      <ProposalActions proposal={proposal} taskId={taskId} />
-    </article>
+    </>
   );
 }
 

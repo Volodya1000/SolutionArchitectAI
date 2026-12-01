@@ -1,5 +1,6 @@
 from dataclasses import replace
 from datetime import UTC, datetime
+from enum import StrEnum
 from hashlib import sha256
 from typing import Final
 from uuid import UUID, uuid5
@@ -333,6 +334,7 @@ def test_preview_reuses_identity_preserves_manual_members_and_has_complete_diff(
         context, response_fixture(context), identifier("proposal"), JsonArchitectureCodec()
     )
     assert result.status == "ready"
+    assert isinstance(result.status, StrEnum)
     assert result.candidate is not None
     assert not context.model.decisions
     assert result.candidate.objects == context.model.objects
@@ -366,10 +368,10 @@ def test_preview_reuses_identity_preserves_manual_members_and_has_complete_diff(
         == sha256(JsonArchitectureCodec().encode(result.candidate).encode()).hexdigest()
     )
     assert (
-        result.review_digest
-        == preview(
-            context, response_fixture(context), identifier("proposal"), JsonArchitectureCodec()
-        ).review_digest
+        context.input_digest == "e44b582b3451ff398664f4b9cff7b288f569883b6828a38817a7ad94981e2a6a"
+    )
+    assert (
+        result.review_digest == "5c3c132ed6578fdd8e380818997939c33ba313b2b679f99f1391efbed2eed7cb"
     )
 
 

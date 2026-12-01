@@ -1,14 +1,22 @@
 from dataclasses import dataclass
-from typing import Literal
+from enum import StrEnum
 from uuid import UUID
 
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
 
+class DesignPreviewStatus(StrEnum):
+    READY = "ready"
+    INVALID = "invalid"
+    CONFLICT = "conflict"
+    ALREADY_ACCOUNTED = "already_accounted"
+    NEEDS_INPUT = "needs_input"
+
+
 @dataclass(frozen=True)
 class DesignDelta:
-    """Full JSON records, including nested before/after values; these are not Git SHAs."""
+    """Full canonical JSON records, including nested before and after values."""
 
     path: str
     before: str | None
@@ -30,7 +38,7 @@ class DesignBinding:
 
 @dataclass(frozen=True)
 class DesignPreview:
-    status: Literal["ready", "invalid", "conflict", "already_accounted", "needs_input"]
+    status: DesignPreviewStatus
     candidate: ArchitectureModel | None = None
     candidate_digest: str | None = None
     review_digest: str | None = None

@@ -3,6 +3,7 @@ import {
   proposalError,
   startProposalSchema,
   type PendingProposalDecision,
+  type ProposalProgress,
   type ProposalView,
 } from '../../shared/api/proposals';
 import { Button } from '../../shared/ui/button';
@@ -11,27 +12,36 @@ import { readStoredCommand } from './pending-command';
 import { ProposalForm } from './proposal-picker';
 import { useProposalDecision } from './use-proposal-command';
 
-export function ProposalActions({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
+export function ProposalActions({
+  progress,
+  proposal,
+  taskId,
+}: {
+  progress: ProposalProgress;
+  proposal: ProposalView | undefined;
+  taskId: string;
+}) {
   const [rejecting, setRejecting] = useState(false);
   const [revising, setRevising] = useState(() =>
     Boolean(
       readStoredCommand(
-        `pending-proposal:${taskId}:${proposal.chat_id}:${proposal.proposal_id}`,
+        `pending-proposal:${taskId}:${progress.chat_id}:${progress.proposal_id}`,
         startProposalSchema,
       ),
     ),
   );
-  const reasonKey = `proposal-reject-reason:${taskId}:${proposal.proposal_id}`;
-  const [reason, setReason] = useState(() => sessionStore.get(reasonKey) ?? '');
-  const decision = useProposalDecision(proposal, taskId);
+  const decision = useProposalDecision(progress, taskId);
   const blocked = decision.mutation.isPending || Boolean(decision.pending);
+  const actions = proposal?.actions ?? [];
+  const canCancel =
+    progress.actions.includes('cancel') && (proposal ?? progress).status === 'running';
   const decide = (action: PendingProposalDecision['action'], reason: string | null) => {
     decision.mutation.mutate({
       action,
       command: {
         operation_id: crypto.randomUUID(),
-        expected_review_digest: proposal.review_digest,
-        expected_version: proposal.base_version,
+        expected_review_digest: action === 'cancel' ? null : (proposal?.review_digest ?? null),
+        expected_version: progress.base_version,
         reason,
       },
     });
@@ -39,34 +49,63 @@ export function ProposalActions({ proposal, taskId }: { proposal: ProposalView; 
   return (
     <div className="proposal-actions">
       <DecisionButtons
-        actions={proposal.actions}
+        actions={actions}
+        canCancel={canCancel}
         blocked={blocked}
         reject={() => setRejecting(!rejecting)}
         revise={() => setRevising(!revising)}
         decide={decide}
       />
-      {rejecting && proposal.actions.includes('reject') && (
-        <div className="proposal-form">
-          <label>
-            Причина отклонения
-            <textarea
-              value={reason}
-              disabled={blocked}
-              onChange={(event) => {
-                setReason(event.target.value);
-                sessionStore.set(reasonKey, event.target.value);
-              }}
-            />
-          </label>
-          <Button
-            disabled={blocked || !reason.trim()}
-            onClick={() => decide('reject', reason.trim())}
-          >
-            Подтвердить отклонение
-          </Button>
-        </div>
+      {rejecting && actions.includes('reject') && (
+        <ProposalRejection
+          storageKey={`proposal-reject-reason:${taskId}:${progress.proposal_id}`}
+          blocked={blocked}
+          onReject={(reason) => decide('reject', reason)}
+        />
       )}
-      {revising && <ProposalRevision taskId={taskId} proposal={proposal} />}
+      {revising && proposal && <ProposalRevision taskId={taskId} proposal={proposal} />}
+      <ProposalDecisionStatus decision={decision} />
+    </div>
+  );
+}
+
+function ProposalRejection({
+  storageKey,
+  blocked,
+  onReject,
+}: {
+  storageKey: string;
+  blocked: boolean;
+  onReject: (reason: string) => void;
+}) {
+  const [reason, setReason] = useState(() => sessionStore.get(storageKey) ?? '');
+  return (
+    <div className="proposal-form">
+      <label>
+        Причина отклонения
+        <textarea
+          value={reason}
+          disabled={blocked}
+          onChange={(event) => {
+            setReason(event.target.value);
+            sessionStore.set(storageKey, event.target.value);
+          }}
+        />
+      </label>
+      <Button disabled={blocked || !reason.trim()} onClick={() => onReject(reason.trim())}>
+        Подтвердить отклонение
+      </Button>
+    </div>
+  );
+}
+
+function ProposalDecisionStatus({
+  decision,
+}: {
+  decision: ReturnType<typeof useProposalDecision>;
+}) {
+  return (
+    <>
       {decision.mutation.isPending && <p role="status">Сохраняем решение…</p>}
       {decision.mutation.isError && <p role="alert">{proposalError(decision.mutation.error)}</p>}
       {decision.pending && !decision.mutation.isPending && (
@@ -84,7 +123,7 @@ export function ProposalActions({ proposal, taskId }: { proposal: ProposalView; 
           </Button>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -99,12 +138,14 @@ function ProposalRevision({ taskId, proposal }: { taskId: string; proposal: Prop
 
 function DecisionButtons({
   actions,
+  canCancel,
   blocked,
   reject,
   revise,
   decide,
 }: {
-  actions: string[];
+  actions: ProposalView['actions'];
+  canCancel: boolean;
   blocked: boolean;
   reject: () => void;
   revise: () => void;
@@ -122,7 +163,7 @@ function DecisionButtons({
           Исправить
         </Button>
       )}
-      {actions.includes('cancel') && (
+      {canCancel && (
         <Button variant="outline" disabled={blocked} onClick={() => decide('cancel', null)}>
           Отменить предложение
         </Button>

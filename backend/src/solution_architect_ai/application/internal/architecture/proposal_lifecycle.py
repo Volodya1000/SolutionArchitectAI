@@ -1,49 +1,107 @@
 import json
 from hashlib import sha256
-from typing import Final
+from logging import Logger
+from pathlib import Path
+from traceback import walk_tb
+from typing import Final, Literal, TypedDict
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, JsonValue
 
-from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.errors.proposal_errors import (
+    ProposalErrorCode,
+    ProposalFailure,
+)
+from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalAction,
+    ProposalReceipt,
+    ProposalStatus,
+    ProposalView,
+    StartProposal,
+)
 
-_TRANSITIONS: Final[dict[str, dict[str, str]]] = {
-    "running": {"cancel": "cancelled"},
-    "ready": {"reject": "rejected", "revise": "superseded", "accept": "accepted"},
-    "needs_input": {"revise": "superseded"},
-    "invalid": {"revise": "superseded"},
-    "stale": {"revise": "superseded"},
-    "failed": {"revise": "superseded"},
-    "interrupted": {"revise": "superseded"},
-    "cancelled": {"revise": "superseded"},
+DEADLINE_EXCEEDED: Final[str] = "deadline_exceeded"
+
+_TRANSITIONS: Final[dict[ProposalStatus, dict[ProposalAction, ProposalStatus]]] = {
+    ProposalStatus.RUNNING: {ProposalAction.CANCEL: ProposalStatus.CANCELLED},
+    ProposalStatus.READY: {
+        ProposalAction.REJECT: ProposalStatus.REJECTED,
+        ProposalAction.REVISE: ProposalStatus.SUPERSEDED,
+        ProposalAction.ACCEPT: ProposalStatus.ACCEPTED,
+    },
+    ProposalStatus.NEEDS_INPUT: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
+    ProposalStatus.INVALID: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
+    ProposalStatus.STALE: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
+    ProposalStatus.FAILED: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
+    ProposalStatus.INTERRUPTED: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
+    ProposalStatus.CANCELLED: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
 }
 
 
-def require_transition(state: str, action: str) -> str:
-    target: str | None = _TRANSITIONS.get(state, {}).get(action)
+def require_transition(state: ProposalStatus, action: ProposalAction) -> ProposalStatus:
+    target: ProposalStatus | None = _TRANSITIONS.get(state, {}).get(action)
     if target is None:
-        raise ArchitectureFailure(
-            "proposal_state_conflict", "Предложение уже решено или действие недоступно"
+        raise ProposalFailure(
+            ProposalErrorCode.STATE_CONFLICT, "Предложение уже решено или действие недоступно"
         )
     return target
 
 
-def proposal_actions(state: str, *, write: bool, accept: bool = False) -> tuple[str, ...]:
+def proposal_actions(
+    state: ProposalStatus, *, write: bool, accept: bool = False
+) -> tuple[ProposalAction, ...]:
     return tuple(
-        action for action in _TRANSITIONS.get(state, {}) if write and (action != "accept" or accept)
+        action
+        for action in _TRANSITIONS.get(state, {})
+        if write and (action != ProposalAction.ACCEPT or accept)
+    )
+
+
+def proposal_receipt(view: ProposalView) -> ProposalReceipt:
+    return ProposalReceipt(
+        proposal_id=view.proposal_id,
+        chat_id=view.chat_id,
+        parent_proposal_id=view.parent_proposal_id,
+        status=view.status,
+    )
+
+
+class CommandDigestEnvelope(TypedDict):
+    namespace: Literal["architecture-proposal/v1"]
+    actor_id: str
+    task_id: str
+    chat_id: str
+    action: str
+    command: dict[str, JsonValue]
+
+
+def log_proposal_failure(logger: Logger, error: BaseException, proposal_id: UUID | None) -> None:
+    frames: tuple[str, ...] = tuple(
+        f"{Path(frame.f_code.co_filename).name}:{line}:{frame.f_code.co_name}"
+        for frame, line in walk_tb(error.__traceback__)
+    )
+    logger.error(
+        "proposal_execution_failed proposal_id=%s error_class=%s frames=%s",
+        proposal_id,
+        type(error).__name__,
+        frames,
     )
 
 
 def command_digest(
     actor_id: UUID, task_id: UUID, chat_id: UUID, action: str, command: BaseModel
 ) -> str:
-    envelope: dict[str, object] = {
+    body: dict[str, JsonValue] = command.model_dump(mode="json")
+    if isinstance(command, StartProposal) and command.expected_base_head is None:
+        # Requests issued before HEAD confirmation must still match their journal entry.
+        del body["expected_base_head"], body["expected_observed_head"]
+    envelope: CommandDigestEnvelope = {
         "namespace": "architecture-proposal/v1",
         "actor_id": str(actor_id),
         "task_id": str(task_id),
         "chat_id": str(chat_id),
         "action": action,
-        "command": command.model_dump(mode="json"),
+        "command": body,
     }
     return sha256(
         json.dumps(envelope, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(

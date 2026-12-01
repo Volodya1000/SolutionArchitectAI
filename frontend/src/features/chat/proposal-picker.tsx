@@ -59,7 +59,7 @@ export function ProposalForm({
           storageKey={key}
           revising={Boolean(parent)}
         />
-        {choices.data && (
+        {choices.isSuccess && (
           <ProposalChoiceFields
             choices={choices.data}
             draft={draft}
@@ -67,7 +67,7 @@ export function ProposalForm({
             taskId={taskId}
           />
         )}
-        {choices.data && (
+        {choices.isSuccess && (
           <ProposalSubmit
             choices={choices.data}
             draft={draft}
@@ -228,6 +228,8 @@ function ProposalSubmit({
       request_text: draft.request.trim(),
       expected_version: choices.base_version,
       expected_digest: choices.base_digest,
+      expected_base_head: choices.base_head,
+      expected_observed_head: choices.observed_head,
       requirement_id: selected.id,
       requirement_revision: selected.revision,
       view_id: draft.viewId,

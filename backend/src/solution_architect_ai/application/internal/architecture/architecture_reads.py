@@ -10,6 +10,7 @@ from solution_architect_ai.application.models.inbound.architecture_dto import Dr
 from solution_architect_ai.application.models.inbound.task_models import TaskArchitectureStatus
 from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
 from solution_architect_ai.application.models.outbound.git_models import Revision
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
     ArchitectureRepository,
@@ -51,9 +52,15 @@ async def read_architecture_status(
         status: TaskArchitectureStatus = await store.publication.architecture_status(
             context.scope.workspace_id
         )
+    return await observe_architecture_status(status, context.scope, repository)
+
+
+async def observe_architecture_status(
+    status: TaskArchitectureStatus, scope: RepositoryScope, repository: ArchitectureRepository
+) -> TaskArchitectureStatus:
     observed: str | None = None
     if status.binding.branch_ref is not None and status.binding.head_sha is not None:
-        observed = await repository.read_head(context.scope, status.binding.branch_ref)
+        observed = await repository.read_head(scope, status.binding.branch_ref)
     return replace(status, observed_head=observed)
 
 

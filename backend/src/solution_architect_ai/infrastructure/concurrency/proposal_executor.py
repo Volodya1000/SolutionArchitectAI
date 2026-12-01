@@ -1,7 +1,22 @@
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable
+from typing import Final
 from uuid import UUID
+
+from tenacity import AsyncRetrying, retry_if_exception, wait_fixed
+
+from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
+from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+    log_proposal_failure,
+)
+from solution_architect_ai.infrastructure.resilience.transaction_retry import transaction_conflict
+
+logger: Final[logging.Logger] = logging.getLogger(__name__)
+
+
+def retryable_persistence_failure(error: BaseException) -> bool:
+    return isinstance(error, StorageUnavailable) or transaction_conflict(error)
 
 
 class AsyncioProposalExecutor:
@@ -21,10 +36,26 @@ class AsyncioProposalExecutor:
 
     def finished(self, proposal_id: UUID, task: asyncio.Task[None]) -> None:
         self.tasks.pop(proposal_id, None)
-        if not task.cancelled() and task.exception() is not None:
-            logging.getLogger(__name__).error(
-                "proposal_execution_failed proposal_id=%s", proposal_id
-            )
+        if not task.cancelled():
+            error: BaseException | None = task.exception()
+            if error is not None:
+                log_proposal_failure(logger, error, proposal_id)
+
+    async def retry_persistence[T](self, operation: Callable[[], Awaitable[T]]) -> T:
+        # The caller limits the elapsed time. Each attempt opens a fresh store context.
+        retrying: AsyncRetrying = AsyncRetrying(
+            retry=retry_if_exception(retryable_persistence_failure), wait=wait_fixed(0.2)
+        )
+        return await retrying(operation)
+
+    async def watch_expiry(self, operation: Callable[[], Awaitable[None]]) -> None:
+        while True:
+            await asyncio.sleep(1)
+            try:
+                await operation()
+            # pylint: disable-next=broad-exception-caught
+            except Exception as error:  # noqa: BLE001 - retry expiry after a broken sweep.
+                log_proposal_failure(logger, error, None)
 
     def cancel(self, proposal_id: UUID) -> None:
         task: asyncio.Task[None] | None = self.tasks.get(proposal_id)

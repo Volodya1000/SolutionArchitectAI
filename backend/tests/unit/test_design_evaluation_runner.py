@@ -10,7 +10,7 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 )
 from tools.design_evaluation.dataset import EvaluationDataset, load_dataset
 from tools.design_evaluation.run_models import EvaluationProfile, EvaluationReport, RunResult
-from tools.design_evaluation.runner import evaluate_case, validation_report
+from tools.design_evaluation.runner import evaluate_case, evaluation_report
 
 pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 
@@ -38,12 +38,18 @@ class NeedsInputModel:
 
 def test_validate_only_never_claims_model_or_semantic_success() -> None:
     dataset: EvaluationDataset = load_dataset()
-    report: EvaluationReport = validation_report(dataset, "a" * 40)
+    report: EvaluationReport = evaluation_report(dataset, "a" * 40)
     assert report.mode == "validation_only"
     assert report.semantic_acceptance == "open"
     assert report.model_calls == 0
     assert report.runs == ()
     assert len(report.cases) == 9
+    assert report.cases[0].input_sha256 == (
+        "ac86f12c21f16adf3fb9491d751594464fc6c74d0811f224dc0c47deb304d3c2"
+    )
+    assert report.cases[0].pack_sha256 == (
+        "66fbf6276d3395b09bcf1ded7a916f88b9247ee3a8474bd3f94d5d11e6c30748"
+    )
 
 
 async def test_empty_content_retains_actual_attempt_and_typed_failure() -> None:

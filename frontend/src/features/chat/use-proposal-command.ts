@@ -8,30 +8,30 @@ import {
   startProposal,
   startProposalSchema,
   type PendingProposalDecision,
-  type ProposalView,
+  type ProposalProgress,
+  type ProposalReceipt,
   type StartProposal,
 } from '../../shared/api/proposals';
 import { readStoredCommand, saveStoredCommand } from './pending-command';
+import { proposalProgressKey } from './use-proposal-queries';
 
-function useProposalRefresh(taskId: string, chatId: string) {
+function useProposalRefresh(taskId: string) {
   const client = useQueryClient();
-  return async (proposal: ProposalView) => {
-    client.setQueryData([...scopeKey, 'proposal', taskId, proposal.proposal_id], proposal);
+  return async ({ proposal_id, chat_id, parent_proposal_id }: ProposalReceipt) => {
     await Promise.all([
-      client.invalidateQueries({ queryKey: [...scopeKey, 'chat', chatId] }),
-      client.invalidateQueries({ queryKey: [...scopeKey, 'proposal-messages', taskId, chatId] }),
+      client.invalidateQueries({ queryKey: [...scopeKey, 'chat', chat_id] }),
+      client.invalidateQueries({ queryKey: [...scopeKey, 'proposal-messages', taskId, chat_id] }),
+      client.invalidateQueries({ queryKey: proposalProgressKey(taskId, proposal_id) }),
+      parent_proposal_id &&
+        client.invalidateQueries({ queryKey: proposalProgressKey(taskId, parent_proposal_id) }),
     ]);
-    if (proposal.parent_proposal_id)
-      await client.invalidateQueries({
-        queryKey: [...scopeKey, 'proposal', taskId, proposal.parent_proposal_id],
-      });
   };
 }
 
 export function useProposalCommand(taskId: string, chatId: string, parentId: string | null = null) {
   const key = `pending-proposal:${taskId}:${chatId}:${parentId ?? 'new'}`;
   const [pending, setPending] = useState(() => readStoredCommand(key, startProposalSchema));
-  const refresh = useProposalRefresh(taskId, chatId);
+  const refresh = useProposalRefresh(taskId);
   const mutation = useMutation({
     retry: false,
     mutationFn: async (command: StartProposal) => {
@@ -55,19 +55,19 @@ export function useProposalCommand(taskId: string, chatId: string, parentId: str
   return { pending, mutation };
 }
 
-export function useProposalDecision(proposal: ProposalView, taskId: string) {
-  const key = `pending-proposal-decision:${taskId}:${proposal.proposal_id}`;
+export function useProposalDecision(progress: ProposalProgress, taskId: string) {
+  const key = `pending-proposal-decision:${taskId}:${progress.proposal_id}`;
   const [pending, setPending] = useState(() =>
     readStoredCommand(key, pendingProposalDecisionSchema),
   );
-  const refresh = useProposalRefresh(taskId, proposal.chat_id);
+  const refresh = useProposalRefresh(taskId);
   const mutation = useMutation({
     retry: false,
     mutationFn: async (decision: PendingProposalDecision) => {
       saveStoredCommand(key, decision);
       setPending(decision);
       try {
-        const value = await decideProposal(taskId, proposal.proposal_id, decision);
+        const value = await decideProposal(taskId, progress.proposal_id, decision);
         saveStoredCommand(key, null);
         setPending(null);
         return value;

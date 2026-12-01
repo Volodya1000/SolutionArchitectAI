@@ -1,5 +1,3 @@
-"""Validate aliases and mechanical evidence attribution, independently of semantic review."""
-
 from solution_architect_ai.application.internal.architecture.design_rules import (
     validate_role_assignment,
 )
@@ -20,7 +18,11 @@ from solution_architect_ai.application.internal.validation.validation_errors imp
     EvidenceValidationFailure,
 )
 from solution_architect_ai.domain.architecture.common import SubjectKind
-from solution_architect_ai.domain.architecture.model import ArchitectureObject, ObjectKind
+from solution_architect_ai.domain.architecture.model import (
+    ArchitectureObject,
+    Attribute,
+    ObjectKind,
+)
 
 
 def resolve_alias(
@@ -86,6 +88,7 @@ def validate_design(response: DesignResponse, context: DesignContext) -> None:
 def validate_candidates(result: DesignProposal, context: DesignContext) -> set[str]:
     candidates: set[str] = set()
     index: int
+    candidate: CandidateAssessment
     for index, candidate in enumerate(result.considered_candidates):
         component: ArchitectureObject = resolve_object(context, candidate.existing_ref)
         if component.kind != ObjectKind.COMPONENT or candidate.existing_ref in candidates:
@@ -159,6 +162,7 @@ def documented_responsibilities(value: ArchitectureObject) -> set[str]:
 
 def responsibility_facts(value: ArchitectureObject) -> tuple[str, ...]:
     responsibilities: list[str] = list(value.provenance.basis)
+    attribute: Attribute
     for attribute in value.attributes:
         if attribute.name in {"responsibility", "responsibilities"}:
             if isinstance(attribute.value, str):

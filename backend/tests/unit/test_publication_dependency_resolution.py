@@ -258,18 +258,18 @@ def task_resolver(*, can_write: bool, git_state: TaskGitState) -> tuple[TaskCont
     ), store
 
 
-def publication_factory(resolver: TaskContextResolver) -> ScopedArchitectureFactory:
-    return ScopedArchitectureFactory(
-        resolver,
-        JsonArchitectureCodec(),
-        PublicationRuntime(
-            Mock(spec=ArchitectureRepository),
-            Mock(spec=RepositoryLock),
-            Mock(spec=SourcePinService),
-            Mock(spec=PublicationObserver),
-            Mock(spec=PublicationCommandRunner),
-        ),
+def publication_runtime() -> PublicationRuntime:
+    return PublicationRuntime(
+        Mock(spec=ArchitectureRepository),
+        Mock(spec=RepositoryLock),
+        Mock(spec=SourcePinService),
+        Mock(spec=PublicationObserver),
+        Mock(spec=PublicationCommandRunner),
     )
+
+
+def publication_factory(resolver: TaskContextResolver) -> ScopedArchitectureFactory:
+    return ScopedArchitectureFactory(resolver, JsonArchitectureCodec(), publication_runtime())
 
 
 @pytest.mark.parametrize(
@@ -339,8 +339,7 @@ async def test_building_proposal_resolves_task_once() -> None:
         Mock(spec=async_sessionmaker),
         Mock(spec=ProposalRuntime),
         JsonArchitectureCodec(),
-        Mock(spec=ArchitectureRepository),
-        Mock(spec=SourcePinService),
+        publication_runtime(),
     )
 
     await factory.for_task(TASK, write=True)

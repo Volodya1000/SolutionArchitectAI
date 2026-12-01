@@ -1,13 +1,18 @@
-import json
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 from typing import Final
+from uuid import UUID
 
-from pydantic import TypeAdapter, ValidationError
+from pydantic import JsonValue, TypeAdapter, ValidationError
 
+from solution_architect_ai.application.internal.architecture.design_serialization import (
+    JSON_ADAPTER,
+    canonical_payload,
+)
 from solution_architect_ai.application.internal.documents.document_identity import parse_digest
 from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
+from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.architecture.source_identity import evidence_identity
@@ -33,6 +38,21 @@ class DatasetFailure(ValueError):
 
 
 @dataclass(frozen=True)
+class EvaluationInputs:
+    question: str
+    task_id: UUID
+    chat_id: UUID
+    selected_requirement: EntityRevision
+    selected_view_id: UUID
+    runtime: JsonValue
+    documents: tuple[ParsedDocument, ...]
+    facts: tuple[VerifiedFact, ...]
+
+
+INPUTS_ADAPTER: Final[TypeAdapter[EvaluationInputs]] = TypeAdapter(EvaluationInputs)
+
+
+@dataclass(frozen=True)
 class EvaluationCase:
     case_id: str
     input: CaseInput
@@ -42,23 +62,17 @@ class EvaluationCase:
 
     def model_payload(self) -> str:
         """Only independently supplied inputs cross the model boundary."""
-        return json.dumps(
-            {
-                "question": self.input.question,
-                "task_id": str(self.input.task_id),
-                "chat_id": str(self.input.chat_id),
-                "selected_requirement": self.input.model_dump(mode="json")["selected_requirement"],
-                "selected_view_id": str(self.input.selected_view_id),
-                "runtime": json.loads(JsonArchitectureCodec().encode(self.model)),
-                "documents": [
-                    PARSED_DOCUMENT.dump_python(item, mode="json") for item in self.documents
-                ],
-                "facts": [item.model_dump(mode="json") for item in self.input.facts],
-            },
-            ensure_ascii=False,
-            sort_keys=True,
-            separators=(",", ":"),
+        inputs: EvaluationInputs = EvaluationInputs(
+            self.input.question,
+            self.input.task_id,
+            self.input.chat_id,
+            self.input.selected_requirement,
+            self.input.selected_view_id,
+            JSON_ADAPTER.validate_json(JsonArchitectureCodec().encode(self.model)),
+            self.documents,
+            self.input.facts,
         )
+        return canonical_payload(inputs, INPUTS_ADAPTER)
 
 
 @dataclass(frozen=True)

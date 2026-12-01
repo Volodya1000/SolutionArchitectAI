@@ -8,6 +8,7 @@ establish a unique choice. Names, requirement codes and fixed IDs are irrelevant
 import json
 import re
 from dataclasses import dataclass
+from typing import Literal, TypedDict
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,64 @@ class DesignManifest:
     components: tuple[CatalogFact, ...]
     owners: tuple[CatalogFact, ...]
     basis: tuple[CatalogBasis, ...]
+
+
+class Citation(TypedDict):
+    ref: str
+    quote: str
+
+
+class Claim(TypedDict):
+    statement: str
+    evidence: list[Citation]
+
+
+class NeedsInput(TypedDict):
+    tag: Literal["needs_input"]
+    question: str
+    gap: str
+    dependent_decision: str
+    available_evidence: list[Citation]
+
+
+class ReuseComponent(TypedDict):
+    tag: Literal["reuse_component"]
+    existing_ref: str
+
+
+class CreateComponent(TypedDict):
+    tag: Literal["create_internal_component"]
+    local_key: str
+    name: str
+    owner_ref: str
+    responsibility: str
+    necessity: str
+
+
+class Assessment(TypedDict):
+    existing_ref: str
+    reason: Claim
+
+
+class Alternative(TypedDict):
+    description: str
+    consequences: str
+    boundaries: str
+    evidence: list[Citation]
+
+
+class Proposal(TypedDict):
+    tag: Literal["propose"]
+    requirement_ref: str
+    choice: ReuseComponent | CreateComponent
+    rationale: Claim
+    considered_candidates: list[Assessment]
+    alternative: Alternative
+    unknown_conditions: list[str]
+
+
+class DesignAnswer(TypedDict):
+    result: Proposal | NeedsInput
 
 
 def record(value: object) -> dict[str, object]:
@@ -70,7 +129,7 @@ def request_manifest(body: object) -> dict[str, object] | None:
         except ValueError:
             continue
         candidate: dict[str, object] = record(payload)
-        if candidate.get("context_version") == "design-context-1":
+        if candidate.get("context_version") in ("design-context-1", "design-context-revision-1"):
             return candidate
     return None
 
@@ -238,12 +297,12 @@ def suitable(fact: CatalogFact, manifest: DesignManifest) -> bool:
     )
 
 
-def citation(alias: str, quote: str) -> dict[str, str]:
+def citation(alias: str, quote: str) -> Citation:
     return {"ref": alias, "quote": quote[:2000]}
 
 
-def needs_input(manifest: DesignManifest | None) -> dict[str, object]:
-    evidence: list[dict[str, str]] = (
+def needs_input(manifest: DesignManifest | None) -> DesignAnswer:
+    evidence: list[Citation] = (
         []
         if manifest is None
         else [citation(manifest.requirement_alias, manifest.requirement_text)]
@@ -272,7 +331,9 @@ def can_create(manifest: DesignManifest) -> bool:
     )
 
 
-def component_choice(manifest: DesignManifest, chosen: CatalogFact | None) -> dict[str, object]:
+def component_choice(
+    manifest: DesignManifest, chosen: CatalogFact | None
+) -> ReuseComponent | CreateComponent:
     if chosen is not None:
         return {"tag": "reuse_component", "existing_ref": chosen.alias}
     return {
@@ -285,8 +346,8 @@ def component_choice(manifest: DesignManifest, chosen: CatalogFact | None) -> di
     }
 
 
-def proposed_result(manifest: DesignManifest, chosen: CatalogFact | None) -> dict[str, object]:
-    evidence: list[dict[str, str]] = [
+def proposed_result(manifest: DesignManifest, chosen: CatalogFact | None) -> DesignAnswer:
+    evidence: list[Citation] = [
         citation(manifest.requirement_alias, manifest.requirement_text),
         *(citation(item.alias, item.text) for item in manifest.basis),
     ]
@@ -295,7 +356,7 @@ def proposed_result(manifest: DesignManifest, chosen: CatalogFact | None) -> dic
     candidates: tuple[CatalogFact, ...] = tuple(
         sorted(manifest.components, key=lambda item: (item != chosen, item.alias))
     )[:30]
-    assessments: list[dict[str, object]] = [
+    assessments: list[Assessment] = [
         {
             "existing_ref": item.alias,
             "reason": {
@@ -365,7 +426,7 @@ def design_answer(body: object) -> str | None:
     matches: tuple[CatalogFact, ...] = tuple(
         item for item in manifest.components if suitable(item, manifest)
     )
-    result: dict[str, object] = needs_input(manifest)
+    result: DesignAnswer = needs_input(manifest)
     if len(matches) == 1:
         result = proposed_result(manifest, matches[0])
     elif not matches and can_create(manifest):

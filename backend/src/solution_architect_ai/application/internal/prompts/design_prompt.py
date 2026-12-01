@@ -5,6 +5,7 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 from solution_architect_ai.domain.messages import MessageRole
 
 PROMPT_VERSION: Final[str] = "architecture-design-1"
+REVISION_PROMPT_VERSION: Final[str] = "architecture-design-revision-1"
 CONTRACT_VERSION: Final[str] = "architecture-design-response-1"
 SYSTEM_PROMPT: Final[str] = (
     f"Architecture design prompt {PROMPT_VERSION}. Return one DesignResponse JSON object. "
@@ -30,8 +31,24 @@ SYSTEM_PROMPT: Final[str] = (
 )
 
 
+REVISION_PROMPT: Final[str] = (
+    f"Correction protocol {REVISION_PROMPT_VERSION}. The previous_proposal object is an "
+    "unverified historical suggestion. Compare its previous choice and alternative in light "
+    "of the architect_comment. Explain why the current choice keeps or changes the earlier "
+    "recommendation. Ground and cite every current claim against the current catalog. "
+    "A historical reference can be used only through its revalidated current_alias; "
+    "historical descriptions, quotations and changes are not current evidence or accepted facts. "
+    "Never apply a prior suggested change directly."
+)
+
+
 def design_messages(context: DesignContext) -> tuple[StructuredMessage, ...]:
     return (
-        StructuredMessage(MessageRole.SYSTEM, SYSTEM_PROMPT),
+        StructuredMessage(
+            MessageRole.SYSTEM,
+            f"{SYSTEM_PROMPT} {REVISION_PROMPT}"
+            if context.previous_proposal is not None
+            else SYSTEM_PROMPT,
+        ),
         StructuredMessage(MessageRole.USER, context.manifest_json),
     )

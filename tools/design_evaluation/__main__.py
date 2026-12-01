@@ -18,10 +18,35 @@ from tools.design_evaluation.dataset import (
     load_dataset,
 )
 from tools.design_evaluation.run_models import EvaluationProfile, EvaluationReport, RunResult
-from tools.design_evaluation.runner import case_identity, evaluate_case, validation_report
+from tools.design_evaluation.runner import evaluate_case, evaluation_report
 from tools.structured_smoke import validate_url
 
 ROOT: Final[Path] = Path(__file__).resolve().parents[2]
+
+
+class EvaluationArguments(argparse.Namespace):
+    dataset: Path
+    output_dir: Path
+    real: bool
+    base_url: str | None
+    model: str | None
+    mode: StructuredMode
+    repetitions: int
+    context_window: int
+    output_limit: int
+    service_tokens: int
+    temperature: float
+    seed: int | None
+    request_timeout: float
+    deadline: float
+    max_requests: int
+    network_retries: int
+    correction_retries: int
+    model_revision: str
+    quantization: str
+    runtime: str
+    hardware: str
+    thinking: str
 
 
 def application_sha() -> str:
@@ -49,7 +74,10 @@ def parser_for_evaluation() -> argparse.ArgumentParser:
     parser.add_argument("--base-url")
     parser.add_argument("--model")
     parser.add_argument(
-        "--mode", choices=[mode.value for mode in StructuredMode], default="json_text"
+        "--mode",
+        type=StructuredMode,
+        choices=list(StructuredMode),
+        default=StructuredMode.JSON_TEXT,
     )
     parser.add_argument("--repetitions", type=int, default=3)
     parser.add_argument("--context-window", type=int, default=65536)
@@ -70,13 +98,13 @@ def parser_for_evaluation() -> argparse.ArgumentParser:
     return parser
 
 
-def configured_profile(args: argparse.Namespace) -> EvaluationProfile:
+def configured_profile(args: EvaluationArguments) -> EvaluationProfile:
     if not args.base_url or not args.model:
         raise ValueError("--real requires an explicit --base-url and --model")
     return EvaluationProfile(
         endpoint=validate_url(args.base_url),
         model=args.model,
-        mode=StructuredMode(args.mode),
+        mode=args.mode,
         context_window=args.context_window,
         output_limit=args.output_limit,
         service_tokens=args.service_tokens,
@@ -137,8 +165,9 @@ async def real_series(
                     ) as handle:
                         handle.write(result.model_dump_json(indent=2) + "\n")
                     runs.append(result)
-                    report = report.model_copy(
-                        update={
+                    report = EvaluationReport.model_validate(
+                        {
+                            **report.model_dump(),
                             "runs": tuple(runs),
                             "model_calls": sum(len(item.attempts) for item in runs),
                         }
@@ -153,7 +182,7 @@ async def real_series(
 
 def main() -> None:
     parser: argparse.ArgumentParser = parser_for_evaluation()
-    args: argparse.Namespace = parser.parse_args()
+    args: EvaluationArguments = parser.parse_args(namespace=EvaluationArguments())
     if not 1 <= args.repetitions <= 10:
         parser.error("--repetitions must be between 1 and 10; full pilot evaluation uses 3")
     profile: EvaluationProfile | None = None
@@ -163,22 +192,12 @@ def main() -> None:
         except (ValueError, ValidationError) as error:
             parser.error(str(error))
     dataset: EvaluationDataset = load_dataset(args.dataset)
-    report: EvaluationReport = validation_report(dataset, application_sha())
-    if profile is not None:
-        report = report.model_copy(
-            update={
-                "mode": "real",
-                "profile": profile,
-                "repetitions": args.repetitions,
-                "cases": tuple(case_identity(case, profile) for case in dataset.cases),
-            }
-        )
+    repetitions: int = args.repetitions if profile is not None else 0
+    report: EvaluationReport = evaluation_report(dataset, application_sha(), profile, repetitions)
     args.output_dir.mkdir(parents=True, exist_ok=False)
     write_report(args.output_dir, report)
     if profile is not None:
-        report = asyncio.run(
-            real_series(dataset, profile, report, args.output_dir, args.repetitions)
-        )
+        report = asyncio.run(real_series(dataset, profile, report, args.output_dir, repetitions))
     print(
         f"{report.mode}: cases={len(report.cases)} model_attempts={report.model_calls}; semantic_acceptance=open; report={args.output_dir / 'report.json'}"
     )

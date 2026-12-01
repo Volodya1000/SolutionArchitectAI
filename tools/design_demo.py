@@ -10,8 +10,9 @@ from urllib.parse import urlsplit
 from uuid import UUID, uuid5
 
 import httpx
+from dishka import AsyncContainer
 from fastapi import FastAPI
-from pydantic import TypeAdapter
+from pydantic import JsonValue, TypeAdapter
 
 from solution_architect_ai.application.models.inbound.architecture_dto import (
     DraftView,
@@ -69,12 +70,18 @@ class DemoReport:
     reused: bool
 
 
+class DemoArguments(argparse.Namespace):
+    frontend_url: str
+    api: str | None
+    timeout: float
+
+
 def operation_id(action: str) -> UUID:
     return uuid5(DEMO_NAMESPACE, f"{DEMO_VERSION}/{action}")
 
 
 async def request(
-    client: httpx.AsyncClient, method: str, path: str, body: object = None
+    client: httpx.AsyncClient, method: str, path: str, body: JsonValue = None
 ) -> httpx.Response:
     response: httpx.Response = await client.request(method, path, json=body)
     response.raise_for_status()
@@ -369,6 +376,9 @@ async def run(api: str | None, frontend_url: str, time_limit: float) -> None:
             print_report(await prepare(client, time_limit=time_limit), frontend_url)
         return
     app: FastAPI = create_app()
+    container: object = app.state.dishka_container
+    if not isinstance(container, AsyncContainer):
+        raise RuntimeError("Application dependency container is unavailable")
     lifespan_started: bool = False
     try:
         async with httpx.AsyncClient(
@@ -382,13 +392,13 @@ async def run(api: str | None, frontend_url: str, time_limit: float) -> None:
                 return
             lifespan_started = True
             async with app.router.lifespan_context(app):
-                workspace: WorkspacePublicationService = await app.state.dishka_container.get(
+                workspace: WorkspacePublicationService = await container.get(
                     WorkspacePublicationService
                 )
                 print_report(await prepare(client, workspace, time_limit=time_limit), frontend_url)
     finally:
         if not lifespan_started:
-            await app.state.dishka_container.close()
+            await container.close()
 
 
 def main() -> None:
@@ -397,7 +407,7 @@ def main() -> None:
     parser.add_argument("--frontend-url", default="http://localhost:3000")
     parser.add_argument("--api", help="Existing local API; its task must already be initialized")
     parser.add_argument("--timeout", type=float, default=180)
-    options: argparse.Namespace = parser.parse_args()
+    options: DemoArguments = parser.parse_args(namespace=DemoArguments())
     if options.api is not None and urlsplit(options.api).hostname not in {
         "localhost",
         "127.0.0.1",

@@ -19,7 +19,10 @@ from solution_architect_ai.application.internal.architecture.design_validation i
 )
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
-from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.design_preview_models import (
+    DesignPreview,
+    DesignPreviewStatus,
+)
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.prompts.design_prompt import design_messages
@@ -181,18 +184,25 @@ def case_identity(case: EvaluationCase, profile: EvaluationProfile) -> CaseIdent
     )
 
 
-def validation_report(dataset: EvaluationDataset, application_sha: str) -> EvaluationReport:
-    profile: EvaluationProfile = EvaluationProfile(model="unconfigured; validation only")
+def evaluation_report(
+    dataset: EvaluationDataset,
+    application_sha: str,
+    profile: EvaluationProfile | None = None,
+    repetitions: int = 0,
+) -> EvaluationReport:
+    request_profile: EvaluationProfile = (
+        profile if profile is not None else EvaluationProfile(model="unconfigured; validation only")
+    )
     return EvaluationReport(
-        mode="validation_only",
+        mode="validation_only" if profile is None else "real",
         created_at=datetime.now(UTC),
         application_sha=application_sha,
         dataset_version=dataset.version,
         annotation_version=dataset.annotation_version,
         manifest_sha256=dataset.manifest_sha256,
-        profile=None,
-        repetitions=0,
-        cases=tuple(case_identity(case, profile) for case in dataset.cases),
+        profile=profile,
+        repetitions=repetitions,
+        cases=tuple(case_identity(case, request_profile) for case in dataset.cases),
         runs=(),
         model_calls=0,
     )
@@ -234,7 +244,7 @@ async def evaluate_case(
     )
     started: float = monotonic()
     response: DesignResponse | None = None
-    candidate: DesignPreview = DesignPreview("invalid")
+    candidate: DesignPreview = DesignPreview(DesignPreviewStatus.INVALID)
     error_code: str | None = None
     error_class: str | None = None
     error_detail: str | None = None
@@ -263,7 +273,7 @@ async def evaluate_case(
         pack_json=context.manifest_json,
         model_called=bool(observed.attempts),
         result=response,
-        application_verdict=candidate.status if response is not None else "not_run",
+        application_verdict=candidate.status.value if response is not None else "not_run",
         diff=candidate.diff,
         diagnostics=candidate.diagnostics,
         error_code=error_code,

@@ -70,8 +70,20 @@ functional roadmap and start a follow-up only for an explicitly scoped need.
   focused packages as the layer grows. Avoid packages containing only a trivial file.
 - Keep use-case orchestration in application services and database access in
   persistence stores. A service coordinating storage and parsing is not a repository.
-- Prefer domain enums and typed dataclasses/DTOs over repeated string literals and
-  unstructured dictionaries. Keep framework-required mappings at adapter boundaries.
+- Prefer `StrEnum` for repeated domain statuses, actions, error codes and stable
+  protocol values. Preserve wire representations and use literals for Pydantic
+  discriminators where required.
+- Prefer typed dataclasses, DTOs and `TypedDict` for fixed-shape data. Keep
+  unstructured JSON mappings at serialization and integration boundaries. Use
+  dictionaries for genuinely dynamic keys and framework contracts.
+- Prefer composition over flat DTOs with many mutually dependent optional fields.
+  Preserve established public contracts through explicit mapping when practical.
+- Avoid unvalidated `model_copy(update=...)` for business state transitions. Use
+  validated constructors or typed immutable transformations.
+- Keep pure transformations outside orchestration services. Inject dependencies
+  through the Composition Root instead of accessing nested service internals.
+- Use comments and docstrings to explain constraints, invariants and rationale that
+  the code cannot express clearly. Remove explanations that merely restate code.
 - Retain explicit local annotations, including obvious assignment types; the user
   confirmed this preference during the PR 2 review. Annotate asynchronous generators
   with `AsyncGenerator`, and iterator inputs/contracts with `AsyncIterator` as appropriate.
@@ -109,7 +121,7 @@ functional roadmap and start a follow-up only for an explicitly scoped need.
 ## Backend architecture contracts
 
 - Follow [backend architecture](docs/technical/backend-architecture.md), the canonical description of layer responsibilities, workflows and execution boundaries.
-- Presentation imports Application only through `services`, `models.inbound`, `protocols.inbound` and `errors`. Put HTTP endpoints in `presentation/routers`; resolve task-scoped architecture services through read/write Depends. HTTP error translation belongs to Presentation.
+- Presentation imports Application only through `services`, `models.inbound`, `protocols.inbound` and `errors`. Put HTTP endpoints in `presentation/routers` and FastAPI dependency resolution in `presentation/dependencies`. Use task-scoped read/write Depends for architecture services. HTTP error translation belongs to Presentation.
 - Inbound ports/models describe public operations. Outbound ports/models describe dependencies consumed by Application. Internal agent models, prompts, context, policies and workflows belong in `application/internal`; helper components do not belong in public `services`.
 - Keep source identity, source-pin validation, budgets, retry eligibility and extraction/HITL transition decisions in Application. Keep Tenacity, JSON decoding, SDK calls, semaphore capacity, polling and background task lifecycle in Infrastructure. Share generation capacity between chat and extraction.
 - DI is the Composition Root and may import internal Application components. Keep application decisions out of factories and SQLAlchemy out of Application. Preserve task/workspace/repository authorization.

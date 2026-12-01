@@ -4440,6 +4440,11 @@
         "title": "ProjectedNode",
         "type": "object"
       },
+      "ProposalAction": {
+        "enum": ["cancel", "reject", "revise", "accept"],
+        "title": "ProposalAction",
+        "type": "string"
+      },
       "ProposalAnalysisRef": {
         "additionalProperties": false,
         "properties": {
@@ -4765,6 +4770,71 @@
         "title": "ProposalEvidence",
         "type": "object"
       },
+      "ProposalProgress": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalAction"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "base_version": {
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "chat_id": {
+            "format": "uuid",
+            "title": "Chat Id",
+            "type": "string"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          }
+        },
+        "required": ["proposal_id", "chat_id", "status", "base_version", "actions"],
+        "title": "ProposalProgress",
+        "type": "object"
+      },
+      "ProposalReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "chat_id": {
+            "format": "uuid",
+            "title": "Chat Id",
+            "type": "string"
+          },
+          "parent_proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Proposal Id"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          }
+        },
+        "required": ["proposal_id", "chat_id", "parent_proposal_id", "status"],
+        "title": "ProposalReceipt",
+        "type": "object"
+      },
       "ProposalRequirement": {
         "additionalProperties": false,
         "properties": {
@@ -4848,6 +4918,24 @@
         "title": "ProposalSource",
         "type": "object"
       },
+      "ProposalStatus": {
+        "enum": [
+          "running",
+          "ready",
+          "needs_input",
+          "invalid",
+          "failed",
+          "cancelled",
+          "interrupted",
+          "rejected",
+          "superseded",
+          "stale",
+          "already_accounted",
+          "accepted"
+        ],
+        "title": "ProposalStatus",
+        "type": "string"
+      },
       "ProposalText": {
         "maxLength": 4000,
         "minLength": 1,
@@ -4881,7 +4969,7 @@
           "actions": {
             "default": [],
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ProposalAction"
             },
             "title": "Actions",
             "type": "array"
@@ -5146,8 +5234,7 @@
             "title": "Review Digest"
           },
           "status": {
-            "title": "Status",
-            "type": "string"
+            "$ref": "#/components/schemas/ProposalStatus"
           },
           "task_id": {
             "format": "uuid",
@@ -6930,8 +7017,28 @@
             "title": "Confirm Evidence",
             "type": "boolean"
           },
+          "expected_base_head": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GitSha"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "expected_digest": {
             "$ref": "#/components/schemas/ProposalDigest"
+          },
+          "expected_observed_head": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GitSha"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "expected_version": {
             "minimum": 1.0,
@@ -17115,7 +17222,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProposalView"
+                  "$ref": "#/components/schemas/ProposalReceipt"
                 }
               }
             },
@@ -17985,7 +18092,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProposalView"
+                  "$ref": "#/components/schemas/ProposalReceipt"
                 }
               }
             },
@@ -18134,7 +18241,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProposalView"
+                  "$ref": "#/components/schemas/ProposalReceipt"
                 }
               }
             },
@@ -18240,6 +18347,145 @@
           }
         },
         "summary": "Reject",
+        "tags": ["Architecture proposals"]
+      }
+    },
+    "/api/tasks/{task_id}/proposals/{proposal_id}/status": {
+      "get": {
+        "operationId": "progress_api_tasks__task_id__proposals__proposal_id__status_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalProgress"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Progress Api Tasks  Task Id  Proposals  Proposal Id  Status Get"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Progress",
         "tags": ["Architecture proposals"]
       }
     }

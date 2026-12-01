@@ -14,7 +14,9 @@ from solution_architect_ai.application.internal.architecture.proposal_preflight 
     require_same_proposal_base,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalAction,
     ProposalCommand,
+    ProposalStatus,
     StartProposal,
 )
 
@@ -65,16 +67,16 @@ def test_journal_digest_binds_actor_action_scope_and_body() -> None:
 @pytest.mark.parametrize("state", ["rejected", "superseded", "accepted", "cancelled", "invalid"])
 def test_resolved_proposal_cannot_be_accepted(state: str) -> None:
     with pytest.raises(ArchitectureFailure) as error:
-        require_transition(state, "accept")
+        require_transition(ProposalStatus(state), ProposalAction.ACCEPT)
     assert error.value.code == "proposal_state_conflict"
 
 
 def test_review_and_cancel_have_disjoint_transitions() -> None:
-    assert require_transition("ready", "reject") == "rejected"
-    assert require_transition("running", "cancel") == "cancelled"
-    assert require_transition("needs_input", "revise") == "superseded"
+    assert require_transition(ProposalStatus.READY, ProposalAction.REJECT) == "rejected"
+    assert require_transition(ProposalStatus.RUNNING, ProposalAction.CANCEL) == "cancelled"
+    assert require_transition(ProposalStatus.NEEDS_INPUT, ProposalAction.REVISE) == "superseded"
     with pytest.raises(ArchitectureFailure):
-        require_transition("ready", "cancel")
+        require_transition(ProposalStatus.READY, ProposalAction.CANCEL)
 
 
 def test_same_draft_digest_does_not_hide_changed_git_base() -> None:
@@ -93,3 +95,32 @@ def test_same_draft_digest_does_not_hide_changed_git_base() -> None:
         with pytest.raises(ArchitectureFailure) as error:
             require_same_proposal_base(pins, changed)
         assert error.value.code == "proposal_base_changed"
+
+
+def test_legacy_start_replays_with_same_digest_and_new_heads_bind_the_request() -> None:
+    identity: UUID = UUID(int=1)
+    stored: dict[str, object] = {
+        "operation_id": str(identity),
+        "request_text": "Сравнить границы",
+        "expected_version": 7,
+        "expected_digest": "a" * 64,
+        "requirement_id": str(identity),
+        "requirement_revision": 3,
+        "view_id": str(identity),
+        "confirm_evidence": True,
+        "parent_proposal_id": None,
+        "feedback": None,
+    }
+    old: StartProposal = StartProposal.model_validate(stored)
+    pinned: StartProposal = StartProposal.model_validate(
+        {**stored, "expected_base_head": "b" * 40, "expected_observed_head": "b" * 40}
+    )
+    new_head: StartProposal = StartProposal.model_validate(
+        {**stored, "expected_base_head": "d" * 40, "expected_observed_head": "d" * 40}
+    )
+    scope: tuple[UUID, UUID, UUID] = (UUID(int=2), UUID(int=3), UUID(int=4))
+
+    digest: str = command_digest(*scope, "start", old)
+    assert digest == "57b3e79305164d5117443657ec5d7a8c3e541fdc950da9d946fa8eaf528eb7cd"
+    assert command_digest(*scope, "start", pinned) != digest
+    assert command_digest(*scope, "start", new_head) != command_digest(*scope, "start", pinned)

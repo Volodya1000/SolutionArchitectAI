@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { proposalFixture } from '../../shared/api/proposal-test-fixtures';
+import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
 import { fixtureId } from '../../shared/api/test-network-fixtures';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { ProposalCard } from './proposal-card';
@@ -29,11 +29,14 @@ function show() {
   );
 }
 
-it.each(['rejected', 'accepted'])(
+it.each(['rejected', 'accepted'] as const)(
   'shows the server reviewer and decision time for $0 without attributing the decision to the requester',
   async (status) => {
     const decidedAt = '2026-12-02T13:14:15Z';
     server.use(
+      http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+        HttpResponse.json(proposalProgressFixture(status)),
+      ),
       http.get('/api/tasks/:task/proposals/:proposal', () =>
         HttpResponse.json({
           ...proposalFixture,

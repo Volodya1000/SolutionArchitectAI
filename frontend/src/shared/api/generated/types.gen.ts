@@ -2516,6 +2516,11 @@ export type ProjectedNode = {
 };
 
 /**
+ * ProposalAction
+ */
+export type ProposalAction = 'cancel' | 'reject' | 'revise' | 'accept';
+
+/**
  * ProposalAnalysisRef
  */
 export type ProposalAnalysisRef = {
@@ -2683,6 +2688,48 @@ export type ProposalEvidence = {
 };
 
 /**
+ * ProposalProgress
+ */
+export type ProposalProgress = {
+  /**
+   * Actions
+   */
+  actions: Array<ProposalAction>;
+  /**
+   * Base Version
+   */
+  base_version: number;
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  status: ProposalStatus;
+};
+
+/**
+ * ProposalReceipt
+ */
+export type ProposalReceipt = {
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Parent Proposal Id
+   */
+  parent_proposal_id: string | null;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  status: ProposalStatus;
+};
+
+/**
  * ProposalRequirement
  */
 export type ProposalRequirement = {
@@ -2738,6 +2785,23 @@ export type ProposalSource = {
   view_url: string | null;
 };
 
+/**
+ * ProposalStatus
+ */
+export type ProposalStatus =
+  | 'running'
+  | 'ready'
+  | 'needs_input'
+  | 'invalid'
+  | 'failed'
+  | 'cancelled'
+  | 'interrupted'
+  | 'rejected'
+  | 'superseded'
+  | 'stale'
+  | 'already_accounted'
+  | 'accepted';
+
 export type ProposalText = string;
 
 /**
@@ -2755,7 +2819,7 @@ export type ProposalView = {
   /**
    * Actions
    */
-  actions: Array<string>;
+  actions: Array<ProposalAction>;
   /**
    * Affected Ids
    */
@@ -2881,10 +2945,7 @@ export type ProposalView = {
    * Review Digest
    */
   review_digest: string | null;
-  /**
-   * Status
-   */
-  status: string;
+  status: ProposalStatus;
   /**
    * Task Id
    */
@@ -3911,7 +3972,9 @@ export type StartProposal = {
    * Confirm Evidence
    */
   confirm_evidence: true;
+  expected_base_head?: GitSha | null;
   expected_digest: ProposalDigest;
+  expected_observed_head?: GitSha | null;
   /**
    * Expected Version
    */
@@ -9076,7 +9139,7 @@ export type StartApiTasksTaskIdChatsChatIdProposalsPostResponses = {
   /**
    * Successful Response
    */
-  202: ProposalView;
+  202: ProposalReceipt;
 };
 
 export type StartApiTasksTaskIdChatsChatIdProposalsPostResponse =
@@ -9503,7 +9566,7 @@ export type CancelApiTasksTaskIdProposalsProposalIdCancelPostResponses = {
   /**
    * Successful Response
    */
-  200: ProposalView;
+  200: ProposalReceipt;
 };
 
 export type CancelApiTasksTaskIdProposalsProposalIdCancelPostResponse =
@@ -9573,8 +9636,78 @@ export type RejectApiTasksTaskIdProposalsProposalIdRejectPostResponses = {
   /**
    * Successful Response
    */
-  200: ProposalView;
+  200: ProposalReceipt;
 };
 
 export type RejectApiTasksTaskIdProposalsProposalIdRejectPostResponse =
   RejectApiTasksTaskIdProposalsProposalIdRejectPostResponses[keyof RejectApiTasksTaskIdProposalsProposalIdRejectPostResponses];
+
+export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetData = {
+  body?: never;
+  path: {
+    /**
+     * Proposal Id
+     */
+    proposal_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/proposals/{proposal_id}/status';
+};
+
+export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Progress Api Tasks  Task Id  Proposals  Proposal Id  Status Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetError =
+  ProgressApiTasksTaskIdProposalsProposalIdStatusGetErrors[keyof ProgressApiTasksTaskIdProposalsProposalIdStatusGetErrors];
+
+export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProposalProgress;
+};
+
+export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponse =
+  ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses[keyof ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses];

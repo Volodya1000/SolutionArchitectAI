@@ -1,7 +1,6 @@
-"""Short aliases retain exact imported question/answer/risk identities and their status."""
-
 from solution_architect_ai.application.internal.models.design_context_models import (
     DesignAlias,
+    DesignAliasPrefix,
     DesignAnalysisRef,
 )
 from solution_architect_ai.domain.architecture.analysis import (
@@ -26,7 +25,7 @@ def analysis_aliases(model: ArchitectureModel, selected: EntityRevision) -> tupl
         if selected.id in item.requirement_ids
     }
     aliases: list[DesignAlias] = [
-        question_alias(f"Q{index}", question, snapshot, owner)
+        question_alias(f"{DesignAliasPrefix.QUESTION}{index}", question, snapshot, owner)
         for index, question in enumerate((questions[key] for key in sorted(questions)), 1)
     ]
     answers: tuple[AnalysisAnswer, ...] = tuple(
@@ -41,7 +40,7 @@ def analysis_aliases(model: ArchitectureModel, selected: EntityRevision) -> tupl
         )
     )
     aliases.extend(
-        answer_alias(f"A{index}", answer, snapshot, model, owner)
+        answer_alias(f"{DesignAliasPrefix.ANSWER}{index}", answer, snapshot, model, owner)
         for index, answer in enumerate(answers, 1)
     )
     risks: tuple[AnalysisRisk, ...] = tuple(
@@ -56,7 +55,7 @@ def analysis_aliases(model: ArchitectureModel, selected: EntityRevision) -> tupl
     )
     aliases.extend(
         DesignAlias(
-            f"K{index}",
+            f"{DesignAliasPrefix.RISK}{index}",
             owner,
             f"status: {risk.status}\n{risk.consequences}\n{risk.mitigation}\n"
             f"resolution_reason: {risk.resolution_reason}",

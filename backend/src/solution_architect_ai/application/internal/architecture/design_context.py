@@ -1,25 +1,22 @@
-"""Build a small complete catalog pack from a server-verified immutable snapshot.
-
-Authorization, accepted-analysis membership and current byte-level pin verification
-belong to the calling service. This builder performs no storage or model calls.
-"""
-
-from typing import Final
+from dataclasses import dataclass
+from typing import Annotated, Final, Literal
 from uuid import UUID
 
-from pydantic import JsonValue, TypeAdapter
+from pydantic import Field, JsonValue, TypeAdapter
 
 from solution_architect_ai.application.internal.architecture.design_analysis_context import (
     analysis_aliases,
 )
 from solution_architect_ai.application.internal.architecture.design_serialization import (
-    canonical_json,
+    canonical_payload,
     digest_text,
     model_payload,
 )
 from solution_architect_ai.application.internal.models.design_context_models import (
     DesignAlias,
+    DesignAliasPrefix,
     DesignContext,
+    PreviousProposal,
 )
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectKind, SubjectRef
 from solution_architect_ai.domain.architecture.model import (
@@ -36,8 +33,6 @@ from solution_architect_ai.domain.architecture.requirements import (
     SourcePin,
 )
 
-CONTEXT_VERSION: Final[str] = "design-context-1"
-ALIAS_ADAPTER: Final[TypeAdapter[tuple[DesignAlias, ...]]] = TypeAdapter(tuple[DesignAlias, ...])
 COVERAGE: Final[tuple[str, ...]] = (
     "Complete frozen object, relationship, requirement, rule and decision catalog.",
     "Selected named view and all frozen view memberships; no external catalog search.",
@@ -45,6 +40,27 @@ COVERAGE: Final[tuple[str, ...]] = (
     "Free-text mandatory rules require architect semantic review; no inferred object roles.",
     "Legacy source metadata is not verified evidence; historical answers and assumptions retain status.",
 )
+type CatalogRecord = (
+    Requirement | ArchitectureRule | ArchitectureObject | Decision | Relationship | View
+)
+
+
+@dataclass(frozen=True)
+class DesignContextManifest:
+    context_version: Literal["design-context-1", "design-context-revision-1"]
+    request_text: str
+    feedback: str | None
+    requirement_ref: EntityRevision
+    view_id: UUID
+    model: dict[str, JsonValue]
+    aliases: tuple[DesignAlias, ...]
+    coverage: tuple[str, ...]
+    previous_proposal: Annotated[
+        PreviousProposal | None, Field(exclude_if=lambda value: value is None)
+    ] = None
+
+
+MANIFEST_ADAPTER: Final[TypeAdapter[DesignContextManifest]] = TypeAdapter(DesignContextManifest)
 
 
 def build_context(
@@ -68,18 +84,17 @@ def build_context(
         *build_aliases(model),
         *analysis_aliases(model, requirement_ref),
     )
-    alias_json: JsonValue = ALIAS_ADAPTER.dump_python(aliases, mode="json")
-    manifest: dict[str, JsonValue] = {
-        "context_version": CONTEXT_VERSION,
-        "request_text": request_text,
-        "feedback": feedback,
-        "requirement_ref": {"id": str(requirement_ref.id), "revision": requirement_ref.revision},
-        "view_id": str(view_id),
-        "model": model_payload(model),
-        "aliases": alias_json,
-        "coverage": list(COVERAGE),
-    }
-    manifest_json: str = canonical_json(manifest)
+    manifest: DesignContextManifest = DesignContextManifest(
+        "design-context-1",
+        request_text,
+        feedback,
+        requirement_ref,
+        view_id,
+        model_payload(model),
+        aliases,
+        COVERAGE,
+    )
+    manifest_json: str = canonical_payload(manifest, MANIFEST_ADAPTER)
     return DesignContext(
         model,
         requirement_ref,
@@ -122,36 +137,19 @@ def referenced_pins(
 
 def build_aliases(model: ArchitectureModel) -> tuple[DesignAlias, ...]:
     aliases: list[DesignAlias] = []
-    value: Requirement | ArchitectureRule | ArchitectureObject | Decision | Relationship | View
-    groups: tuple[
-        tuple[
-            str,
-            SubjectKind,
-            tuple[
-                Requirement
-                | ArchitectureRule
-                | ArchitectureObject
-                | Decision
-                | Relationship
-                | View,
-                ...,
-            ],
-        ],
-        ...,
-    ] = (
-        ("R", SubjectKind.REQUIREMENT, model.requirements),
-        ("L", SubjectKind.RULE, model.rules),
-        ("C", SubjectKind.OBJECT, model.objects),
-        ("D", SubjectKind.DECISION, model.decisions),
-        ("E", SubjectKind.RELATIONSHIP, model.relationships),
-        ("V", SubjectKind.VIEW, model.views),
+    groups: tuple[tuple[DesignAliasPrefix, SubjectKind, tuple[CatalogRecord, ...]], ...] = (
+        (DesignAliasPrefix.REQUIREMENT, SubjectKind.REQUIREMENT, model.requirements),
+        (DesignAliasPrefix.RULE, SubjectKind.RULE, model.rules),
+        (DesignAliasPrefix.OBJECT, SubjectKind.OBJECT, model.objects),
+        (DesignAliasPrefix.DECISION, SubjectKind.DECISION, model.decisions),
+        (DesignAliasPrefix.RELATIONSHIP, SubjectKind.RELATIONSHIP, model.relationships),
+        (DesignAliasPrefix.VIEW, SubjectKind.VIEW, model.views),
     )
-    prefix: str
+    prefix: DesignAliasPrefix
     kind: SubjectKind
-    values: tuple[
-        Requirement | ArchitectureRule | ArchitectureObject | Decision | Relationship | View, ...
-    ]
+    values: tuple[CatalogRecord, ...]
     index: int
+    value: CatalogRecord
     for prefix, kind, values in groups:
         for index, value in enumerate(sorted(values, key=lambda item: str(item.id)), 1):
             aliases.append(record_alias(model, f"{prefix}{index}", kind, value))
@@ -165,7 +163,7 @@ def build_aliases(model: ArchitectureModel) -> tuple[DesignAlias, ...]:
     ):
         aliases.append(
             DesignAlias(
-                f"S{index}",
+                f"{DesignAliasPrefix.SOURCE}{index}",
                 SubjectRef(SubjectKind.SOURCE, pin.id),
                 pin.quote or "Legacy source without verifiable fragment",
                 (pin,),
@@ -178,7 +176,7 @@ def record_alias(
     model: ArchitectureModel,
     alias: str,
     kind: SubjectKind,
-    value: Requirement | ArchitectureRule | ArchitectureObject | Decision | Relationship | View,
+    value: CatalogRecord,
 ) -> DesignAlias:
     revision: int = value.revision if not isinstance(value, View) else 1
     ref: SubjectRef = SubjectRef(kind, value.id, revision)

@@ -1,17 +1,15 @@
-"""Pure conditional candidate creation. No repository, registration or write operations."""
-
-from dataclasses import replace
-from typing import Literal
+from dataclasses import dataclass, replace
+from typing import Final, Literal
 from uuid import UUID, uuid5
 
-from pydantic import JsonValue
+from pydantic import TypeAdapter
 
 from solution_architect_ai.application.internal.architecture.design_rules import (
     DesignRuleFailure,
     responsibility_role,
 )
 from solution_architect_ai.application.internal.architecture.design_serialization import (
-    canonical_json,
+    canonical_payload,
     digest_text,
     model_payload,
     model_records,
@@ -37,6 +35,7 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
     DesignDelta,
     DesignPrecondition,
     DesignPreview,
+    DesignPreviewStatus,
 )
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
@@ -69,6 +68,19 @@ from solution_architect_ai.domain.architecture.operations import (
     object_usages,
 )
 from solution_architect_ai.domain.architecture.validation import validate_model
+
+
+@dataclass(frozen=True)
+class DesignReviewPayload:
+    version: Literal["design-review-core-1"]
+    proposal_id: UUID
+    workspace_id: UUID
+    input_digest: str
+    candidate_digest: str
+    diff: tuple[DesignDelta, ...]
+
+
+REVIEW_ADAPTER: Final[TypeAdapter[DesignReviewPayload]] = TypeAdapter(DesignReviewPayload)
 
 
 def preview(
@@ -119,19 +131,19 @@ def checked_proposal(
     try:
         validate_design(response, context)
     except DesignRuleFailure as error:
-        return DesignPreview("invalid", diagnostics=(error.issue,))
+        return DesignPreview(DesignPreviewStatus.INVALID, diagnostics=(error.issue,))
     except EvidenceValidationFailure as error:
         return DesignPreview(
-            "invalid",
+            DesignPreviewStatus.INVALID,
             diagnostics=(
                 ValidationIssue("design_reference_invalid", None, error.field_path, error.reason),
             ),
         )
     if isinstance(response.result, DesignNeedsInput):
-        return DesignPreview("needs_input")
+        return DesignPreview(DesignPreviewStatus.NEEDS_INPUT)
     if context.model.scope is None:
         return DesignPreview(
-            "invalid",
+            DesignPreviewStatus.INVALID,
             diagnostics=(
                 ValidationIssue(
                     "task_scope_required",
@@ -146,7 +158,7 @@ def checked_proposal(
 
 def identifier_conflict(identifier: UUID) -> DesignPreview:
     return DesignPreview(
-        "conflict",
+        DesignPreviewStatus.CONFLICT,
         diagnostics=(
             ValidationIssue(
                 "generated_identifier_conflict",
@@ -293,12 +305,12 @@ def existing_assignment(
         and existing.alternative.strip()
     ):
         return DesignPreview(
-            "already_accounted",
+            DesignPreviewStatus.ALREADY_ACCOUNTED,
             candidate=context.model,
             candidate_digest=digest_text(codec.encode(context.model)),
         )
     return DesignPreview(
-        "conflict",
+        DesignPreviewStatus.CONFLICT,
         diagnostics=(
             ValidationIssue(
                 "assignment_conflict",
@@ -331,14 +343,14 @@ def describe_candidate(
     diff: tuple[DesignDelta, ...] = full_diff(context.model, candidate)
     candidate_digest: str = digest_text(codec.encode(candidate))
     expected_old: tuple[DesignPrecondition, ...] = preconditions(context, diff)
-    review_payload: dict[str, JsonValue] = {
-        "version": "design-review-core-1",
-        "proposal_id": str(proposal_id),
-        "workspace_id": str(context.model.workspace_id),
-        "input_digest": context.input_digest,
-        "candidate_digest": candidate_digest,
-        "diff": [{"path": item.path, "before": item.before, "after": item.after} for item in diff],
-    }
+    review_payload: DesignReviewPayload = DesignReviewPayload(
+        "design-review-core-1",
+        proposal_id,
+        context.model.workspace_id,
+        context.input_digest,
+        candidate_digest,
+        diff,
+    )
     changed: tuple[UUID, ...] = changed_ids(diff)
     subjects: set[UUID] = {
         ref.id
@@ -358,12 +370,14 @@ def describe_candidate(
         for view in model.views
         if view.id in {*changed, *usages}
     }
-    status: Literal["ready", "invalid"] = "ready" if validation.valid else "invalid"
+    status: DesignPreviewStatus = (
+        DesignPreviewStatus.READY if validation.valid else DesignPreviewStatus.INVALID
+    )
     return DesignPreview(
         status,
         candidate,
         candidate_digest,
-        digest_text(canonical_json(review_payload)),
+        digest_text(canonical_payload(review_payload, REVIEW_ADAPTER)),
         diff,
         expected_old,
         bindings,
@@ -382,7 +396,6 @@ def changed_ids(diff: tuple[DesignDelta, ...]) -> tuple[UUID, ...]:
 def preconditions(
     context: DesignContext, diff: tuple[DesignDelta, ...]
 ) -> tuple[DesignPrecondition, ...]:
-    # Full frozen records pin all used fields, kinds, revisions, memberships and absent inserts.
     records: dict[str, str] = model_records(model_payload(context.model))
     paths: set[str] = records.keys() | {item.path for item in diff}
     return tuple(

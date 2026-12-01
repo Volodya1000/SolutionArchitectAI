@@ -1,5 +1,3 @@
-"""Canonical, pure serialization of the reproducible design input and review records."""
-
 import json
 from hashlib import sha256
 from typing import Final
@@ -27,6 +25,10 @@ def canonical_json(value: JsonValue) -> str:
     return json.dumps(
         value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")
     )
+
+
+def canonical_payload[T](value: T, adapter: TypeAdapter[T]) -> str:
+    return canonical_json(JSON_ADAPTER.validate_json(adapter.dump_json(value)))
 
 
 def digest_text(value: str) -> str:

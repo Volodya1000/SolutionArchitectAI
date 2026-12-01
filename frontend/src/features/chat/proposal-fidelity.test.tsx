@@ -4,12 +4,16 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { proposalFixture } from '../../shared/api/proposal-test-fixtures';
+import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
 import { fixtureHash, fixtureId } from '../../shared/api/test-network-fixtures';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { ProposalCard } from './proposal-card';
 
-const server = setupServer();
+const server = setupServer(
+  http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+    HttpResponse.json(proposalProgressFixture()),
+  ),
+);
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   server.resetHandlers();
@@ -57,6 +61,9 @@ it('preserves unknown conditions as visible conditions of the proposed choice', 
 
 it('shows the missing fact and dependent decision alongside a needs-input question', async () => {
   server.use(
+    http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+      HttpResponse.json(proposalProgressFixture('needs_input')),
+    ),
     http.get('/api/tasks/:task/proposals/:proposal', () =>
       HttpResponse.json({
         ...proposalFixture,

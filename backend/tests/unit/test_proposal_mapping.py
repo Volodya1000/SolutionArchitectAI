@@ -21,7 +21,10 @@ from solution_architect_ai.application.internal.models.design_context_models imp
     DesignAnalysisRef,
     DesignContext,
 )
-from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.design_preview_models import (
+    DesignPreview,
+    DesignPreviewStatus,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import ProposalView
 from solution_architect_ai.domain.architecture.analysis import (
     AnalysisAnswer,
@@ -92,9 +95,18 @@ def test_question_card_retains_gap_and_exact_answer_identity() -> None:
             available_evidence=[DesignCitation(ref="A1", quote="Ответ архитектора")],
         )
     )
-    card: ProposalView = preview_view(
-        proposal_record(UUID(int=4)).view, response, DesignPreview("needs_input"), "{}", context
+    base: ProposalView = ProposalView.model_validate(
+        proposal_record(UUID(int=4), task_id=UUID(int=6)).view.model_dump()
+        | {"proposal_id": UUID(int=5)}
     )
+    card: ProposalView = preview_view(
+        base,
+        response,
+        DesignPreview(DesignPreviewStatus.NEEDS_INPUT),
+        "{}",
+        context,
+    )
+    assert card.review_digest == "690a7bcfca5911f6cc3c4fa688195587f16684c731c0e1c2ee73573758777e5d"
     assert card.gap == "Граница ответственности не указана"
     assert card.dependent_decision == "Назначить исполнителя"
     evidence = card.evidence[0]
@@ -141,7 +153,11 @@ def test_ready_card_retains_model_declared_unknown_conditions() -> None:
         (),
     )
     card: ProposalView = preview_view(
-        proposal_record(UUID(int=4)).view, response, DesignPreview("ready"), "{}", context
+        proposal_record(UUID(int=4)).view,
+        response,
+        DesignPreview(DesignPreviewStatus.READY),
+        "{}",
+        context,
     )
     assert card.unknown_conditions == ("Владелец пока не проверен",)
 

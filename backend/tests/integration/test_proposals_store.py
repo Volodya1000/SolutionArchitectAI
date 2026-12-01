@@ -15,16 +15,15 @@ from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalAction,
     ProposalDelta,
-    ProposalView,
+    ProposalReceipt,
+    ProposalStatus,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, TaskRow
-from solution_architect_ai.persistence.proposals import (
-    ProposalCommandRow,
-    ProposalRow,
-    SqlAlchemyProposalStore,
-)
+from solution_architect_ai.persistence.proposals.models import ProposalCommandRow, ProposalRow
+from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
 
@@ -42,7 +41,7 @@ async def proposal_chat_fixture(analysis_sessions: async_sessionmaker[AsyncSessi
 
 async def claim(
     context: SqlAlchemyStoreContext[SqlAlchemyProposalStore], record: ProposalRecord, digest: str
-) -> tuple[ProposalView, bool]:
+) -> tuple[ProposalReceipt, bool]:
     store: SqlAlchemyProposalStore
     async with context.open() as store:
         return await store.claim(record, digest)
@@ -55,12 +54,12 @@ async def test_concurrent_claim_replays_one_durable_attempt_and_exact_inputs(
     retry: ProposalRecord = proposal_record(proposal_chat, command=record.command)
     context: SqlAlchemyStoreContext[SqlAlchemyProposalStore] = proposal_stores(analysis_sessions)
 
-    results: Sequence[tuple[ProposalView, bool]] = await asyncio.gather(
+    results: Sequence[tuple[ProposalReceipt, bool]] = await asyncio.gather(
         claim(context, record, "1" * 64), claim(context, retry, "1" * 64)
     )
 
     assert sorted(created for _, created in results) == [False, True]
-    winner: ProposalView = next(view for view, created in results if created)
+    winner: ProposalReceipt = next(view for view, created in results if created)
     assert [view for view, _ in results] == [winner, winner]
     expected: ProposalRecord = record if winner.proposal_id == record.view.proposal_id else retry
     store: SqlAlchemyProposalStore
@@ -74,7 +73,7 @@ async def test_concurrent_claim_replays_one_durable_attempt_and_exact_inputs(
         messages: list[MessageRow] = list(await session.scalars(select(MessageRow)))
         assert [
             (row.id, row.chat_id, row.role, row.position, row.incomplete) for row in messages
-        ] == [(winner.message_id, proposal_chat, "assistant", 1, False)]
+        ] == [(winner.proposal_id, proposal_chat, "assistant", 1, False)]
 
 
 async def test_workspace_operation_namespace_conflicts_across_chats_without_extra_rows(
@@ -90,12 +89,12 @@ async def test_workspace_operation_namespace_conflicts_across_chats_without_extr
         command=first.command.model_copy(update={"request_text": "Different architecture request"}),
     )
     context: SqlAlchemyStoreContext[SqlAlchemyProposalStore] = proposal_stores(analysis_sessions)
-    operations: tuple[Awaitable[tuple[ProposalView, bool]], ...] = (
+    operations: tuple[Awaitable[tuple[ProposalReceipt, bool]], ...] = (
         claim(context, first, "1" * 64),
         claim(context, second, "2" * 64),
     )
 
-    results: list[tuple[ProposalView, bool] | BaseException] = await asyncio.gather(
+    results: list[tuple[ProposalReceipt, bool] | BaseException] = await asyncio.gather(
         *operations, return_exceptions=True
     )
 
@@ -157,7 +156,7 @@ async def test_read_only_actor_cannot_claim_or_write_decision(
         with pytest.raises(PermissionDenied, match="architecture_write_denied"):
             await store.claim(proposal_record(proposal_chat), "2" * 64)
         with pytest.raises(PermissionDenied, match="architecture_write_denied"):
-            await store.decision(record.view, uuid4(), "3" * 64, "cancel")
+            await store.decision(record.view, uuid4(), "3" * 64, ProposalAction.CANCEL)
 
 
 async def test_recovery_interrupts_attempt_and_late_result_cannot_revive_it(
@@ -177,7 +176,12 @@ async def test_recovery_interrupts_attempt_and_late_result_cannot_revive_it(
         assert persisted.command == record.command
         assert persisted.candidate_json is None
         assert persisted.response_json is None
-        assert (await store.replay(record.command.operation_id, "1" * 64)) == persisted.view
+        assert (await store.replay(record.command.operation_id, "1" * 64)) == ProposalReceipt(
+            proposal_id=persisted.view.proposal_id,
+            chat_id=persisted.view.chat_id,
+            parent_proposal_id=None,
+            status=ProposalStatus.INTERRUPTED,
+        )
 
 
 @pytest.mark.parametrize(
@@ -244,7 +248,12 @@ async def test_database_protects_operation_receipt_from_rewrite_and_deletion(
                 await session.execute(text(statement))
     store: SqlAlchemyProposalStore
     async with proposal_stores(analysis_sessions).open() as store:
-        assert await store.replay(record.command.operation_id, "1" * 64) == record.view
+        assert await store.replay(record.command.operation_id, "1" * 64) == ProposalReceipt(
+            proposal_id=record.view.proposal_id,
+            chat_id=record.view.chat_id,
+            parent_proposal_id=None,
+            status=ProposalStatus.RUNNING,
+        )
 
 
 @pytest.mark.parametrize("field", ["rationale", "alternative", "diff", "review_digest"])

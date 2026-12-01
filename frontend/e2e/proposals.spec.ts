@@ -7,6 +7,7 @@ import {
   zChatView,
   zDecision,
   zDraftView,
+  zProposalReceipt,
   zProposalView,
   zStoredParse,
   zTaskArchitectureStatus,
@@ -50,7 +51,7 @@ async function keyboardActivate(page: Page, button: Locator) {
   await page.keyboard.press('Enter');
 }
 
-function proposalCard(page: Page, proposal: Proposal) {
+function proposalCard(page: Page, proposal: Pick<Proposal, 'proposal_id'>) {
   return page.locator(`#proposal-${proposal.proposal_id}`);
 }
 
@@ -60,7 +61,13 @@ async function expectStatus(card: Locator, status: string) {
   });
 }
 
-async function submitProposal(page: Page, form: Locator, endpoint: string, revising = false) {
+async function submitProposal(
+  page: Page,
+  form: Locator,
+  root: string,
+  chatId: string,
+  revising = false,
+) {
   await form.getByRole('textbox', { name: 'Запрос изменения', exact: true }).fill(request);
   if (revising) await form.getByRole('textbox', { name: 'Что исправить' }).fill(feedback);
   const requirements = form.getByRole('combobox', { name: 'Требование', exact: true });
@@ -82,17 +89,16 @@ async function submitProposal(page: Page, form: Locator, endpoint: string, revis
   await form
     .getByRole('checkbox', { name: 'Использовать как основание для этого предложения' })
     .check();
+  const endpoint = `${root}/chats/${chatId}/proposals`;
   const responsePromise = page.waitForResponse(
     (response) => response.url().endsWith(endpoint) && response.request().method() === 'POST',
   );
   await keyboardActivate(page, submit);
   const response = await responsePromise;
   expect(response.status()).toBe(202);
-  const started = zProposalView.parse(await response.json());
+  const started = zProposalReceipt.parse(await response.json());
   await expectStatus(proposalCard(page, started), 'Готово к рассмотрению');
-  const finishedResponse = await page.request.get(
-    `/api/tasks/${started.task_id}/proposals/${started.proposal_id}`,
-  );
+  const finishedResponse = await page.request.get(`${root}/proposals/${started.proposal_id}`);
   expect(finishedResponse.ok()).toBe(true);
   return zProposalView.parse(await finishedResponse.json());
 }
@@ -238,7 +244,7 @@ test('real chat proposals retain rejection and independent revisions across relo
   await keyboardActivate(page, page.getByRole('button', { name: 'Предложить изменение' }));
   const form = page.getByRole('group', { name: 'Основание и запрос изменения' });
   const endpoint = `${root}/chats/${chat.id}/proposals`;
-  const first = await submitProposal(page, form, endpoint);
+  const first = await submitProposal(page, form, root, chat.id);
   await keyboardActivate(page, page.getByRole('button', { name: 'Предложить изменение' }));
   await expect(form).not.toBeVisible();
   checkedPreview(first, baseline);
@@ -261,13 +267,13 @@ test('real chat proposals retain rejection and independent revisions across relo
   await attachEvidence(page, rejected, 'proposal-rejected', info);
   expect(await architectureState(page, root)).toEqual(baseline);
   await keyboardActivate(page, page.getByRole('button', { name: 'Предложить изменение' }));
-  const parent = await submitProposal(page, form, endpoint);
+  const parent = await submitProposal(page, form, root, chat.id);
   await keyboardActivate(page, page.getByRole('button', { name: 'Предложить изменение' }));
   const parentNode = checkedPreview(parent, baseline);
   const parentCard = proposalCard(page, parent);
   await keyboardActivate(page, parentCard.getByRole('button', { name: 'Исправить', exact: true }));
   const revision = parentCard.getByRole('group', { name: 'Исправление отдельным предложением' });
-  const child = await submitProposal(page, revision, endpoint, true);
+  const child = await submitProposal(page, revision, root, chat.id, true);
   expect(child.parent_proposal_id).toBe(parent.proposal_id);
   expect(child.feedback).toBe(feedback);
   expect(child.proposal_id).not.toBe(parent.proposal_id);

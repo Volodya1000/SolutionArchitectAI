@@ -6,17 +6,28 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { ProposalPicker } from './proposal-picker';
 import { ProposalCard } from './proposal-card';
-import { proposalChoicesFixture, proposalFixture } from '../../shared/api/proposal-test-fixtures';
+import {
+  proposalChoicesFixture,
+  proposalFixture,
+  proposalProgressFixture,
+  proposalReceiptFixture,
+} from '../../shared/api/proposal-test-fixtures';
 import { fixtureId } from '../../shared/api/test-network-fixtures';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { scopeKey } from '../../shared/api/client';
+import type { ProposalProgress } from '../../shared/api/proposals';
 
 const server = setupServer(
   http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
     HttpResponse.json(proposalChoicesFixture),
   ),
-  http.post('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json(proposalFixture)),
+  http.post('/api/tasks/:task/chats/:chat/proposals', () =>
+    HttpResponse.json(proposalReceiptFixture({ status: 'running' })),
+  ),
   http.get('/api/tasks/:task/proposals/:proposal', () => HttpResponse.json(proposalFixture)),
+  http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+    HttpResponse.json(proposalProgressFixture()),
+  ),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
@@ -76,7 +87,7 @@ it('requires explicit confirmation of the exact requirement revision before star
   server.use(
     http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
       commands.push(await request.json());
-      return HttpResponse.json(proposalFixture);
+      return HttpResponse.json(proposalReceiptFixture({ status: 'running' }));
     }),
   );
   show(<ProposalPicker taskId="task" chatId="chat" />);
@@ -108,6 +119,8 @@ it('requires explicit confirmation of the exact requirement revision before star
       request_text: 'Назначить загрузчик',
       expected_version: 7,
       expected_digest: proposalChoicesFixture.base_digest,
+      expected_base_head: 'a'.repeat(40),
+      expected_observed_head: 'b'.repeat(40),
       requirement_id: fixtureId('requirement'),
       requirement_revision: 3,
       view_id: fixtureId('view'),
@@ -123,7 +136,9 @@ it('replays the original start after a transport failure and reopening without c
   server.use(
     http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
       commands.push(await request.json());
-      return commands.length === 1 ? HttpResponse.error() : HttpResponse.json(proposalFixture);
+      return commands.length === 1
+        ? HttpResponse.error()
+        : HttpResponse.json(proposalReceiptFixture({ status: 'running' }));
     }),
   );
   const first = show(<ProposalPicker taskId="task" chatId="chat" />);
@@ -144,10 +159,39 @@ it('replays the original start after a transport failure and reopening without c
   expect(commands[1]).toEqual(commands[0]);
 });
 
+it('replays an unresolved legacy start with the original payload when Git HEADs were absent', async () => {
+  const legacy = {
+    operation_id: fixtureId('legacy-start'),
+    request_text: 'Сохранённая команда',
+    expected_version: 7,
+    expected_digest: proposalChoicesFixture.base_digest,
+    requirement_id: fixtureId('requirement'),
+    requirement_revision: 3,
+    view_id: fixtureId('view'),
+    confirm_evidence: true,
+    parent_proposal_id: null,
+    feedback: null,
+  };
+  const commands: unknown[] = [];
+  sessionStore.set('pending-proposal:task:chat:new', JSON.stringify(legacy));
+  server.use(
+    http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
+      commands.push(await request.json());
+      return HttpResponse.json(proposalReceiptFixture({ status: 'running' }));
+    }),
+  );
+
+  show(<ProposalPicker taskId="task" chatId="chat" />);
+  await userEvent.click(screen.getByRole('button', { name: 'Проверить / повторить предложение' }));
+
+  expect(await screen.findByText('Предложение сохранено в истории чата.')).toBeVisible();
+  expect(commands).toEqual([legacy]);
+});
+
 it('shows the frozen source, alternative, complete before/after and only server-permitted actions', async () => {
   show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
-  expect(await screen.findByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
-  expect(screen.getByText(proposalFixture.request_text)).toBeVisible();
+  expect(await screen.findByText(proposalFixture.request_text)).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
   expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
   expect(screen.getByRole('link', { name: 'BRD § 2' })).toHaveAttribute(
     'href',
@@ -170,6 +214,9 @@ it('requires a rejection reason and persists the server decision', async () => {
   const commands: unknown[] = [];
   server.use(
     http.get('/api/tasks/:task/proposals/:proposal', () => HttpResponse.json(saved)),
+    http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+      HttpResponse.json(proposalProgressFixture(saved.status)),
+    ),
     http.post('/api/tasks/:task/proposals/:proposal/reject', async ({ request }) => {
       commands.push(await request.json());
       saved = {
@@ -178,7 +225,7 @@ it('requires a rejection reason and persists the server decision', async () => {
         reason: 'Не подходит граница ответственности',
         actions: [],
       };
-      return HttpResponse.json(saved);
+      return HttpResponse.json(proposalReceiptFixture({ status: saved.status }));
     }),
   );
   const first = show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
@@ -212,12 +259,13 @@ it('creates a separate revision linked to its parent with feedback and fresh evi
   server.use(
     http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
       commands.push(await request.json());
-      return HttpResponse.json({
-        ...proposalFixture,
-        proposal_id: fixtureId('child'),
-        message_id: fixtureId('child'),
-        parent_proposal_id: proposalFixture.proposal_id,
-      });
+      return HttpResponse.json(
+        proposalReceiptFixture({
+          proposal_id: fixtureId('child'),
+          parent_proposal_id: proposalFixture.proposal_id,
+          status: 'running',
+        }),
+      );
     }),
   );
   show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
@@ -243,13 +291,20 @@ it('creates a separate revision linked to its parent with feedback and fresh evi
   expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
 });
 
-it('polls a running attempt and shows its question without inventing a diff or acceptance', async () => {
-  let reads = 0;
+it('polls progress while running and rereads protected details when the attempt finishes', async () => {
+  let progressReads = 0;
+  let reviewReads = 0;
   server.use(
-    http.get('/api/tasks/:task/proposals/:proposal', () => {
-      reads++;
+    http.get('/api/tasks/:task/proposals/:proposal/status', () => {
+      progressReads++;
       return HttpResponse.json(
-        reads === 1
+        proposalProgressFixture(progressReads < 3 ? 'running' : 'needs_input'),
+      );
+    }),
+    http.get('/api/tasks/:task/proposals/:proposal', () => {
+      reviewReads++;
+      return HttpResponse.json(
+        progressReads < 3
           ? {
               ...proposalFixture,
               status: 'running',
@@ -271,7 +326,9 @@ it('polls a running attempt and shows its question without inventing a diff or a
   show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
   expect(await screen.findByText('Готовим предложение…')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Отменить предложение' })).toBeEnabled();
-  expect(await screen.findByText('Кто владеет загрузчиком?')).toBeVisible();
+  expect(await screen.findByText('Кто владеет загрузчиком?', {}, { timeout: 4000 })).toBeVisible();
+  expect(progressReads).toBe(3);
+  expect(reviewReads).toBe(2);
   expect(screen.queryByText('Изменения модели (0)')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /Принять/ })).not.toBeInTheDocument();
 });
@@ -345,6 +402,9 @@ it('recovers a committed rejection after a lost response using its original revi
   const commands: unknown[] = [];
   server.use(
     http.get('/api/tasks/:task/proposals/:proposal', () => HttpResponse.json(saved)),
+    http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+      HttpResponse.json(proposalProgressFixture(saved.status)),
+    ),
     http.post('/api/tasks/:task/proposals/:proposal/reject', async ({ request }) => {
       commands.push(await request.json());
       saved = {
@@ -353,7 +413,9 @@ it('recovers a committed rejection after a lost response using its original revi
         reason: 'Требуется другая граница',
         actions: [],
       };
-      return commands.length === 1 ? HttpResponse.error() : HttpResponse.json(saved);
+      return commands.length === 1
+        ? HttpResponse.error()
+        : HttpResponse.json(proposalReceiptFixture({ status: saved.status }));
     }),
   );
   const first = show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
@@ -376,7 +438,7 @@ it('recovers a committed rejection after a lost response using its original revi
   );
   expect(commands).toHaveLength(2);
   expect(commands[1]).toEqual(commands[0]);
-  expect(screen.getByText('Требуется другая граница')).toBeVisible();
+  expect(await screen.findByText('Требуется другая граница')).toBeVisible();
 });
 
 it('explains missing write permission before exposing a proposal command', async () => {
@@ -398,45 +460,78 @@ it('explains missing write permission before exposing a proposal command', async
   expect(await screen.findByRole('button', { name: 'Получить предложение' })).toBeDisabled();
 });
 
-it('retains a stale card and its exact diff without exposing unavailable actions after a reload error', async () => {
+it('hides previously loaded evidence when the choices refresh is denied', async () => {
+  show(<ProposalPicker taskId="task" chatId="chat" />);
+  await userEvent.click(screen.getByRole('button', { name: 'Предложить изменение' }));
+  await chooseEvidence();
+  const request = screen.getByRole('textbox', { name: 'Запрос изменения' });
+  await userEvent.type(request, 'Сохранённый запрос');
+  expect(screen.getByRole('link', { name: 'BRD § 2' })).toBeVisible();
   server.use(
-    http.get('/api/tasks/:task/proposals/:proposal', () =>
-      HttpResponse.json({ ...proposalFixture, status: 'stale', actions: [] }),
+    http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
+      HttpResponse.json({ code: 'permission_denied' }, { status: 403 }),
     ),
   );
-  show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
-  expect(await screen.findByText('База предложения изменилась')).toBeVisible();
-  expect(screen.queryByRole('button', { name: 'Исправить' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Отклонить' })).not.toBeInTheDocument();
-  server.use(
-    http.get('/api/tasks/:task/proposals/:proposal', () =>
-      HttpResponse.json({ code: 'unavailable' }, { status: 503 }),
-    ),
-  );
-  await userEvent.click(screen.getByRole('button', { name: 'Обновить предложение' }));
-  await screen.findByRole('alert');
-  expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
-  await userEvent.click(screen.getByText('Изменения модели (2)'));
-  expect(screen.getByText('Загрузчик отвечает за R-01.')).toBeVisible();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Обновить основания' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Нет права изменять архитектуру');
+  expect(screen.queryByRole('link', { name: 'BRD § 2' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Получить предложение' })).not.toBeInTheDocument();
+  expect(request).toHaveValue('Сохранённый запрос');
 });
 
-it('cancels only the selected running proposal with its pinned review inputs', async () => {
+it.each([403, 503])(
+  'hides cached protected proposal content after an HTTP %d reload error',
+  async (status) => {
+    server.use(
+      http.get('/api/tasks/:task/proposals/:proposal', () => HttpResponse.json(proposalFixture)),
+    );
+    show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
+    expect(await screen.findByText(proposalFixture.alternative!)).toBeVisible();
+    await userEvent.click(screen.getByText('Изменения модели (2)'));
+    expect(screen.getByText('Загрузчик отвечает за R-01.')).toBeVisible();
+    server.use(
+      http.get('/api/tasks/:task/proposals/:proposal', () =>
+        HttpResponse.json(
+          { code: 'source_pin_unverifiable', message: 'Source unavailable' },
+          { status },
+        ),
+      ),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Обновить предложение' }));
+    await screen.findByRole('alert');
+    expect(screen.getByText('Готово к рассмотрению')).toBeVisible();
+    expect(screen.queryByText(proposalFixture.request_text)).not.toBeInTheDocument();
+    expect(screen.queryByText(proposalFixture.alternative!)).not.toBeInTheDocument();
+    expect(screen.queryByText('Загрузчик отвечает за R-01.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Исправить' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Отклонить' })).not.toBeInTheDocument();
+  },
+);
+
+it('cancels a running proposal from safe status when its protected details are inaccessible', async () => {
+  let status: ProposalProgress['status'] = 'running';
   const commands: unknown[] = [];
   server.use(
+    http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+      HttpResponse.json(proposalProgressFixture(status)),
+    ),
     http.get('/api/tasks/:task/proposals/:proposal', () =>
-      HttpResponse.json({
-        ...proposalFixture,
-        status: 'running',
-        review_digest: null,
-        actions: ['cancel'],
-      }),
+      HttpResponse.json(
+        { code: 'source_pin_unverifiable', message: 'Source unavailable' },
+        { status: 403 },
+      ),
     ),
     http.post('/api/tasks/:task/proposals/:proposal/cancel', async ({ request }) => {
       commands.push(await request.json());
-      return HttpResponse.json({ ...proposalFixture, status: 'cancelled', actions: [] });
+      status = 'cancelled';
+      return HttpResponse.json(proposalReceiptFixture({ status }));
     }),
   );
   show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
+  expect(await screen.findByRole('alert')).toBeVisible();
+  expect(screen.queryByText(proposalFixture.request_text)).not.toBeInTheDocument();
   await userEvent.click(await screen.findByRole('button', { name: 'Отменить предложение' }));
   expect(await screen.findByText('Предложение отменено')).toBeVisible();
   expect(commands).toEqual([
@@ -475,6 +570,9 @@ it('closes the revision command when a refreshed card no longer permits revision
   await chooseEvidence();
   expect(screen.getByRole('button', { name: 'Получить исправленное предложение' })).toBeVisible();
   server.use(
+    http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+      HttpResponse.json(proposalProgressFixture('superseded')),
+    ),
     http.get('/api/tasks/:task/proposals/:proposal', () =>
       HttpResponse.json({ ...proposalFixture, status: 'superseded', actions: [] }),
     ),

@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { type Snapshot, scopeKey } from '../../shared/api/client';
 import { Chat } from './chat';
 import { sessionStore } from '../../shared/ui/session-storage';
-import { proposalFixture } from '../../shared/api/proposal-test-fixtures';
+import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
 
 const empty: Snapshot = {
   chat: {
@@ -90,6 +90,9 @@ it('reconstructs proposal cards by message ID while preserving similar ordinary 
   server.use(
     http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([id])),
     http.get('/api/tasks/:task/proposals/:proposal', () => HttpResponse.json(proposalFixture)),
+    http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+      HttpResponse.json(proposalProgressFixture()),
+    ),
   );
   const first = show();
   expect(await screen.findByRole('heading', { name: 'Предложение изменения' })).toBeVisible();

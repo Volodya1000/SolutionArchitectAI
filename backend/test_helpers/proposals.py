@@ -1,5 +1,3 @@
-"""Visible proposal scenario data shared by persistence and assembled HTTP tests."""
-
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from functools import partial
@@ -12,13 +10,14 @@ from solution_architect_ai.application.internal.context.actor_context import Act
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalDelta,
     ProposalRequirement,
+    ProposalStatus,
     ProposalView,
     StartProposal,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.persistence.architecture.codec import encode_model
-from solution_architect_ai.persistence.proposals import SqlAlchemyProposalStore
+from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
 
@@ -56,7 +55,7 @@ def proposal_record(
         view_id=uuid4(),
         confirm_evidence=True,
     )
-    created_at: datetime = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
+    created_at: datetime = datetime.now(UTC)
     return ProposalRecord(
         ProposalView(
             proposal_id=proposal_id,
@@ -65,7 +64,7 @@ def proposal_record(
             chat_id=chat_id,
             parent_proposal_id=command.parent_proposal_id,
             request_text=command.request_text,
-            status="running",
+            status=ProposalStatus.RUNNING,
             base_version=command.expected_version,
             base_digest=command.expected_digest,
             base_head="b" * 40,
@@ -98,7 +97,7 @@ def ready_record(record: ProposalRecord) -> ProposalRecord:
         record,
         view=record.view.model_copy(
             update={
-                "status": "ready",
+                "status": ProposalStatus.READY,
                 "rationale": "The ingestion component owns daily sales loading.",
                 "alternative": "A separate worker adds another deployment to maintain.",
                 "candidate_digest": "e" * 64,

@@ -1,5 +1,3 @@
-"""The model selects one bounded intent; it never receives a write command schema."""
-
 from typing import Annotated, ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
