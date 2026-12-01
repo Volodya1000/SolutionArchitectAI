@@ -1,0 +1,106 @@
+from datetime import datetime
+from typing import Annotated, Literal, Self
+from uuid import UUID
+
+from pydantic import Field, StringConstraints, model_validator
+
+from solution_architect_ai.application.models.inbound.chat_dto import DTO
+
+type ProposalText = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)
+]
+type ProposalDigest = Annotated[str, StringConstraints(pattern="^[0-9a-f]{64}$")]
+
+
+class StartProposal(DTO):
+    operation_id: UUID
+    request_text: ProposalText
+    expected_version: Annotated[int, Field(ge=1)]
+    expected_digest: ProposalDigest
+    requirement_id: UUID
+    requirement_revision: Annotated[int, Field(ge=1)]
+    view_id: UUID
+    confirm_evidence: Literal[True]
+    parent_proposal_id: UUID | None = None
+    feedback: ProposalText | None = None
+
+    @model_validator(mode="after")
+    def revision_feedback(self) -> Self:
+        if (self.parent_proposal_id is None) != (self.feedback is None):
+            raise ValueError("A revision requires both parent_proposal_id and feedback")
+        return self
+
+
+class ProposalCommand(DTO):
+    operation_id: UUID
+    expected_version: Annotated[int, Field(ge=1)]
+    expected_review_digest: ProposalDigest | None = None
+    reason: ProposalText | None = None
+
+
+class ProposalSource(DTO):
+    id: UUID
+    quote: str
+    locator: str
+
+
+class ProposalRequirement(DTO):
+    id: UUID
+    revision: int
+    code: str | None
+    title: str
+    text: str
+    sources: tuple[ProposalSource, ...]
+
+
+class ProposalViewChoice(DTO):
+    id: UUID
+    name: str
+
+
+class ProposalChoices(DTO):
+    base_version: int
+    base_digest: str
+    base_head: str
+    observed_head: str
+    requirements: tuple[ProposalRequirement, ...]
+    views: tuple[ProposalViewChoice, ...]
+
+
+class ProposalDelta(DTO):
+    path: str
+    before: str | None
+    after: str | None
+
+
+class ProposalView(DTO):
+    proposal_id: UUID
+    message_id: UUID
+    task_id: UUID
+    chat_id: UUID
+    parent_proposal_id: UUID | None
+    request_text: str
+    status: str
+    base_version: int
+    base_digest: str
+    base_head: str
+    observed_head: str
+    input_digest: str | None = None
+    candidate_digest: str | None = None
+    review_digest: str | None = None
+    requirement: ProposalRequirement
+    view_id: UUID
+    rationale: str | None = None
+    alternative: str | None = None
+    question: str | None = None
+    diff: tuple[ProposalDelta, ...] = ()
+    diagnostics: tuple[str, ...] = ()
+    affected_ids: tuple[UUID, ...] = ()
+    affected_views: tuple[UUID, ...] = ()
+    author_name: str
+    created_at: datetime
+    reason: str | None = None
+    feedback: str | None = None
+    accepted_version: int | None = None
+    accepted_digest: str | None = None
+    actions: tuple[str, ...] = ()

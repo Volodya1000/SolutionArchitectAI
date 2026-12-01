@@ -22,6 +22,7 @@ from solution_architect_ai.di.diagrams import DiagramProvider
 from solution_architect_ai.di.discussions import DiscussionProvider
 from solution_architect_ai.di.documents import DocumentProvider
 from solution_architect_ai.di.extraction import ExtractionProvider
+from solution_architect_ai.di.proposals import ProposalProvider
 from solution_architect_ai.di.providers import AppProvider
 from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
     ArchitectureRecoveryWorker,
@@ -51,6 +52,7 @@ def create_app(*, publication_observer: PublicationObserver | None = None) -> Fa
         DiscussionProvider(),
         ArchitectureProvider(publication_observer),
         DiagramProvider(),
+        ProposalProvider(),
         context={Settings: settings},
     )
 
