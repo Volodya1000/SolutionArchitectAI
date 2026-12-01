@@ -70,6 +70,7 @@ export const proposalFixture: ProposalView = {
   decision_actor_id: null,
   decision_actor_name: null,
   decided_at: null,
+  stale_base: null,
 };
 
 export function proposalReceiptFixture(overrides: Partial<ProposalReceipt> = {}): ProposalReceipt {

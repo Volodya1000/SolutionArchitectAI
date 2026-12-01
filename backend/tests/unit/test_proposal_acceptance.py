@@ -2,8 +2,8 @@ from dataclasses import replace
 from uuid import uuid4
 
 import pytest
-from backend.test_helpers.proposal_acceptance import acceptance_record
 
+from backend.test_helpers.proposal_acceptance import acceptance_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.internal.architecture.proposal_acceptance_validation import (
     validated_candidate,

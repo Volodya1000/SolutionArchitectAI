@@ -16,13 +16,13 @@ import httpx
 import pytest
 from alembic import command as migration_command
 from alembic.config import Config
-from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
-from backend.test_helpers.proposal_acceptance import acceptance_record
-from backend.test_helpers.proposals import proposal_stores
 from sqlalchemy import func, select, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
+from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
+from backend.test_helpers.proposal_acceptance import acceptance_record
+from backend.test_helpers.proposals import proposal_stores
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.internal.architecture.proposal_acceptance import (
