@@ -77,18 +77,21 @@ def validate_inline_evidence(model: ArchitectureModel, catalogue: dict[UUID, Sou
             require_catalogue_pin(pin, catalogue, verified=False)
 
 
+def validate_provenance_source(source_pin: SourcePin | None, provenance_kind: str) -> None:
+    if source_pin is None and provenance_kind != "source_fact":
+        # Historical document-only references remain disclosed
+        # limitations; they cannot serve as a verified catalogue fact.
+        return
+    if source_pin is None or source_pin.evidence_status != EvidenceStatus.VERIFIED:
+        raise ArchitectureFailure(
+            "source_pin_unverifiable", "Catalogue evidence has no verified source pin"
+        )
+
+
 def validate_provenance_sources(provenance: Provenance, catalogue: dict[UUID, SourcePin]) -> None:
     source_id: UUID
     for source_id in provenance.source_ids:
-        source_pin: SourcePin | None = catalogue.get(source_id)
-        if source_pin is None and provenance.kind != "source_fact":
-            # Historical document-only references remain disclosed
-            # limitations; they cannot serve as a verified catalogue fact.
-            continue
-        if source_pin is None or source_pin.evidence_status != EvidenceStatus.VERIFIED:
-            raise ArchitectureFailure(
-                "source_pin_unverifiable", "Catalogue evidence has no verified source pin"
-            )
+        validate_provenance_source(catalogue.get(source_id), provenance.kind)
 
 
 def required_source_pins(model: ArchitectureModel) -> tuple[SourcePin, ...]:
