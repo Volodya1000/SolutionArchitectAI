@@ -5,7 +5,10 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.test_helpers.architecture_resources import publication_resources
+from backend.test_helpers.architecture_resources import (
+    prepare_uninitialized_task,
+    publication_resources,
+)
 from backend.test_helpers.publication_faults import run_crashing_backend
 from solution_architect_ai.application.models.inbound.publication_models import OperationView
 from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
@@ -30,8 +33,8 @@ async def test_task_and_creation_journal_are_atomic_and_recovery_does_not_hide_r
         tasks: TaskService = await resources.app.state.dishka_container.get(TaskService)
         command: CreateTask = CreateTask(operation_id=uuid4(), title="Recover task creation")
         assert resources.binding.head_sha is not None
-        prepared: TaskBinding = await tasks.prepare(
-            resources.binding.project_id, command, base_main_sha=resources.binding.head_sha
+        prepared: TaskBinding = await prepare_uninitialized_task(
+            resources.app, resources.binding, command, base_main_sha=resources.binding.head_sha
         )
         session: AsyncSession
         async with resources.sessions() as session:

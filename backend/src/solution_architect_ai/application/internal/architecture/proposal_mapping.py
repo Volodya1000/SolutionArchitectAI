@@ -1,0 +1,273 @@
+from dataclasses import dataclass
+from typing import Final, Literal, TypedDict
+from uuid import UUID
+
+from pydantic import JsonValue, TypeAdapter
+
+from solution_architect_ai.application.internal.architecture.design_serialization import (
+    JSON_ADAPTER,
+    canonical_payload,
+    digest_text,
+)
+from solution_architect_ai.application.internal.models.design_agent_models import (
+    DesignCitation,
+    DesignNeedsInput,
+    DesignProposal,
+    DesignResponse,
+)
+from solution_architect_ai.application.internal.models.design_context_models import (
+    DesignAlias,
+    DesignAnalysisRef,
+    DesignContext,
+)
+from solution_architect_ai.application.internal.models.design_preview_models import (
+    DesignDelta,
+    DesignPreview,
+    DesignPreviewStatus,
+)
+from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalAnalysisRef,
+    ProposalDelta,
+    ProposalEvidence,
+    ProposalRequirement,
+    ProposalSource,
+    ProposalStatus,
+    ProposalView,
+)
+from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer, AnalysisSnapshot
+from solution_architect_ai.domain.architecture.model import ArchitectureModel
+from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
+from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
+
+_LOCATOR_LABELS: Final[dict[LocatorKind, str]] = {
+    LocatorKind.LINES: "Строки",
+    LocatorKind.PAGE: "Страницы",
+    LocatorKind.PARAGRAPH: "Абзацы",
+    LocatorKind.TABLE_CELL: "Ячейка таблицы",
+}
+
+
+@dataclass(frozen=True)
+class ProposalReviewPayload:
+    version: Literal["proposal-review/v1"]
+    task_id: UUID
+    chat_id: UUID
+    proposal_id: UUID
+    input_digest: str | None
+    pins: JsonValue
+    core_review_digest: str | None
+    candidate_digest: str | None
+    diff: tuple[DesignDelta, ...]
+
+
+REVIEW_ADAPTER: Final[TypeAdapter[ProposalReviewPayload]] = TypeAdapter(ProposalReviewPayload)
+
+
+class ProposalPreviewFields(TypedDict):
+    status: ProposalStatus
+    candidate_digest: str | None
+    review_digest: str
+    rationale: str | None
+    alternative: str | None
+    question: str | None
+    unknown_conditions: tuple[str, ...]
+    gap: str | None
+    dependent_decision: str | None
+    diff: tuple[ProposalDelta, ...]
+    diagnostics: tuple[str, ...]
+    affected_ids: tuple[UUID, ...]
+    affected_views: tuple[UUID, ...]
+    evidence: tuple[ProposalEvidence, ...]
+
+
+def requirement_view(
+    requirement: Requirement, *, blockers: tuple[str, ...] = ()
+) -> ProposalRequirement:
+    return ProposalRequirement(
+        id=requirement.id,
+        revision=requirement.revision,
+        code=requirement.code,
+        title=requirement.normalized_text[:160],
+        text=requirement.original_text,
+        sources=tuple(source_view(pin) for pin in requirement.evidence),
+        blockers=blockers,
+    )
+
+
+def review_digest(view: ProposalView, preview: DesignPreview, pins_json: str) -> str:
+    payload: ProposalReviewPayload = ProposalReviewPayload(
+        "proposal-review/v1",
+        view.task_id,
+        view.chat_id,
+        view.proposal_id,
+        view.input_digest,
+        JSON_ADAPTER.validate_json(pins_json),
+        preview.review_digest,
+        preview.candidate_digest,
+        preview.diff,
+    )
+    return digest_text(canonical_payload(payload, REVIEW_ADAPTER))
+
+
+def preview_view(
+    view: ProposalView,
+    response: DesignResponse,
+    preview: DesignPreview,
+    pins_json: str,
+    context: DesignContext,
+) -> ProposalView:
+    result: DesignProposal | DesignNeedsInput = response.result
+    changes: ProposalPreviewFields = {
+        "status": ProposalStatus.STALE
+        if preview.status == DesignPreviewStatus.CONFLICT
+        else ProposalStatus(preview.status.value),
+        "candidate_digest": preview.candidate_digest,
+        "review_digest": review_digest(view, preview, pins_json),
+        "rationale": result.rationale.statement if isinstance(result, DesignProposal) else None,
+        "alternative": "\n".join(
+            (
+                result.alternative.description,
+                result.alternative.consequences,
+                result.alternative.boundaries,
+            )
+        )
+        if isinstance(result, DesignProposal)
+        else None,
+        "question": result.question if isinstance(result, DesignNeedsInput) else None,
+        "unknown_conditions": tuple(result.unknown_conditions)
+        if isinstance(result, DesignProposal)
+        else (),
+        "gap": result.gap if isinstance(result, DesignNeedsInput) else None,
+        "dependent_decision": result.dependent_decision
+        if isinstance(result, DesignNeedsInput)
+        else None,
+        "diff": tuple(
+            ProposalDelta(path=delta.path, before=delta.before, after=delta.after)
+            for delta in preview.diff
+        ),
+        "diagnostics": tuple(
+            f"{issue.code}: {issue.entity_id or ''} {issue.field}: {issue.message}"
+            for issue in preview.diagnostics
+        ),
+        "affected_ids": preview.affected_ids,
+        "affected_views": preview.affected_view_ids,
+        "evidence": proposal_evidence(response, context),
+    }
+    return ProposalView.model_validate(view.model_dump() | changes)
+
+
+def proposal_evidence(
+    response: DesignResponse, context: DesignContext
+) -> tuple[ProposalEvidence, ...]:
+    result: DesignProposal | DesignNeedsInput = response.result
+    claims: list[tuple[str, list[DesignCitation]]] = []
+    if isinstance(result, DesignProposal):
+        claims = [
+            (result.rationale.statement, result.rationale.evidence),
+            (result.alternative.description, result.alternative.evidence),
+        ]
+        claims.extend(
+            (candidate.reason.statement, candidate.reason.evidence)
+            for candidate in result.considered_candidates
+        )
+    else:
+        claims = [(result.question, result.available_evidence)]
+    aliases: dict[str, DesignAlias] = {alias.alias: alias for alias in context.aliases}
+    references: list[ProposalEvidence] = []
+    claim: str
+    citations: list[DesignCitation]
+    citation: DesignCitation
+    for claim, citations in claims:
+        for citation in citations:
+            alias: DesignAlias = aliases[citation.ref]
+            references.append(evidence_view(claim, citation, alias, context))
+    return tuple(references)
+
+
+def evidence_view(
+    claim: str, citation: DesignCitation, alias: DesignAlias, context: DesignContext
+) -> ProposalEvidence:
+    analysis_ref: ProposalAnalysisRef | None = analysis_reference(alias, context)
+    return ProposalEvidence(
+        claim=claim,
+        ref=alias.alias,
+        kind=analysis_ref.kind if analysis_ref is not None else alias.ref.kind.value,
+        entity_id=analysis_ref.id if analysis_ref is not None else alias.ref.id,
+        revision=analysis_ref.revision if analysis_ref is not None else alias.ref.revision,
+        quote=citation.quote,
+        sources=tuple(source_view(pin) for pin in alias.pins),
+        analysis_ref=analysis_ref,
+        context_text=alias.text,
+    )
+
+
+def source_view(pin: SourcePin) -> ProposalSource:
+    return ProposalSource(
+        id=pin.id,
+        quote=pin.quote or "",
+        locator=source_locator(pin),
+        view_url=f"/documents?version={pin.version_id}&fragment={pin.fragment_id}"
+        if pin.fragment_id is not None
+        else None,
+    )
+
+
+def source_locator(pin: SourcePin) -> str:
+    locator: SourceLocator | None = pin.locator
+    if locator is None:
+        return pin.section or "Источник"
+    position: str = (
+        str(locator.start) if locator.start == locator.end else f"{locator.start}-{locator.end}"
+    )
+    section: str = f" · {locator.section}" if locator.section else ""
+    return f"{_LOCATOR_LABELS[locator.kind]} {position}{section}"
+
+
+def analysis_reference(alias: DesignAlias, context: DesignContext) -> ProposalAnalysisRef | None:
+    reference: DesignAnalysisRef | None = alias.analysis_ref
+    if reference is None:
+        return None
+    snapshot: AnalysisSnapshot | None = context.model.analysis
+    answer: AnalysisAnswer | None = (
+        next(
+            (
+                item
+                for item in snapshot.answers
+                if item.operation_id == reference.id and item.revision == reference.revision
+            ),
+            None,
+        )
+        if snapshot is not None and reference.kind == "answer"
+        else None
+    )
+    if answer is None:
+        return ProposalAnalysisRef.model_validate(reference)
+    return ProposalAnalysisRef(
+        kind=reference.kind,
+        id=reference.id,
+        revision=reference.revision,
+        run_id=reference.run_id,
+        cycle=reference.cycle,
+        question_id=reference.question_id,
+        question_revision=reference.question_revision,
+        decision_id=reference.decision_id,
+        source_versions=reference.source_versions,
+        answer_kind=answer.kind,
+        status=answer.resolution,
+        author=answer.author,
+        created_at=answer.created_at,
+        unverified_assumption=answer.assumption is not None and answer.resolution != "confirmed",
+    )
+
+
+def requirement_choice(model: ArchitectureModel, requirement: Requirement) -> ProposalRequirement:
+    blockers: tuple[str, ...] = (
+        ()
+        if model.analysis is None
+        else tuple(
+            f"{question.text} — {question.dependent_decision}"
+            for question in model.analysis.questions
+            if question.status == "open" and requirement.id in question.requirement_ids
+        )
+    )
+    return requirement_view(requirement, blockers=blockers)

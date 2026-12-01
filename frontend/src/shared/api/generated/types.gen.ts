@@ -2516,6 +2516,465 @@ export type ProjectedNode = {
 };
 
 /**
+ * ProposalAction
+ */
+export type ProposalAction = 'cancel' | 'reject' | 'revise' | 'accept';
+
+/**
+ * ProposalAnalysisRef
+ */
+export type ProposalAnalysisRef = {
+  /**
+   * Answer Kind
+   */
+  answer_kind: string | null;
+  /**
+   * Author
+   */
+  author: string | null;
+  /**
+   * Created At
+   */
+  created_at: string | null;
+  /**
+   * Cycle
+   */
+  cycle: number;
+  /**
+   * Decision Id
+   */
+  decision_id: string | null;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Kind
+   */
+  kind: 'question' | 'answer' | 'risk';
+  /**
+   * Question Id
+   */
+  question_id: string | null;
+  /**
+   * Question Revision
+   */
+  question_revision: number | null;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Run Id
+   */
+  run_id: string;
+  /**
+   * Source Versions
+   */
+  source_versions: Array<AnalysisSourceVersion>;
+  /**
+   * Status
+   */
+  status: string | null;
+  /**
+   * Unverified Assumption
+   */
+  unverified_assumption: boolean;
+};
+
+/**
+ * ProposalChoices
+ */
+export type ProposalChoices = {
+  /**
+   * Base Digest
+   */
+  base_digest: string;
+  /**
+   * Base Head
+   */
+  base_head: string;
+  /**
+   * Base Version
+   */
+  base_version: number;
+  /**
+   * Observed Head
+   */
+  observed_head: string;
+  /**
+   * Requirements
+   */
+  requirements: Array<ProposalRequirement>;
+  /**
+   * Views
+   */
+  views: Array<ProposalViewChoice>;
+};
+
+/**
+ * ProposalCommand
+ */
+export type ProposalCommand = {
+  expected_review_digest?: ProposalDigest | null;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  reason?: ProposalText | null;
+};
+
+/**
+ * ProposalDelta
+ */
+export type ProposalDelta = {
+  /**
+   * After
+   */
+  after: string | null;
+  /**
+   * Before
+   */
+  before: string | null;
+  /**
+   * Path
+   */
+  path: string;
+};
+
+export type ProposalDigest = string;
+
+/**
+ * ProposalEvidence
+ */
+export type ProposalEvidence = {
+  analysis_ref: ProposalAnalysisRef | null;
+  /**
+   * Claim
+   */
+  claim: string;
+  /**
+   * Context Text
+   */
+  context_text: string;
+  /**
+   * Entity Id
+   */
+  entity_id: string;
+  /**
+   * Kind
+   */
+  kind: string;
+  /**
+   * Quote
+   */
+  quote: string;
+  /**
+   * Ref
+   */
+  ref: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Sources
+   */
+  sources: Array<ProposalSource>;
+};
+
+/**
+ * ProposalProgress
+ */
+export type ProposalProgress = {
+  /**
+   * Actions
+   */
+  actions: Array<ProposalAction>;
+  /**
+   * Base Version
+   */
+  base_version: number;
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  status: ProposalStatus;
+};
+
+/**
+ * ProposalReceipt
+ */
+export type ProposalReceipt = {
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Parent Proposal Id
+   */
+  parent_proposal_id: string | null;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  status: ProposalStatus;
+};
+
+/**
+ * ProposalRequirement
+ */
+export type ProposalRequirement = {
+  /**
+   * Blockers
+   */
+  blockers: Array<string>;
+  /**
+   * Code
+   */
+  code: string | null;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Sources
+   */
+  sources: Array<ProposalSource>;
+  /**
+   * Text
+   */
+  text: string;
+  /**
+   * Title
+   */
+  title: string;
+};
+
+/**
+ * ProposalSource
+ */
+export type ProposalSource = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Locator
+   */
+  locator: string;
+  /**
+   * Quote
+   */
+  quote: string;
+  /**
+   * View Url
+   */
+  view_url: string | null;
+};
+
+/**
+ * ProposalStatus
+ */
+export type ProposalStatus =
+  | 'running'
+  | 'ready'
+  | 'needs_input'
+  | 'invalid'
+  | 'failed'
+  | 'cancelled'
+  | 'interrupted'
+  | 'rejected'
+  | 'superseded'
+  | 'stale'
+  | 'already_accounted'
+  | 'accepted';
+
+export type ProposalText = string;
+
+/**
+ * ProposalView
+ */
+export type ProposalView = {
+  /**
+   * Accepted Digest
+   */
+  accepted_digest: string | null;
+  /**
+   * Accepted Version
+   */
+  accepted_version: number | null;
+  /**
+   * Actions
+   */
+  actions: Array<ProposalAction>;
+  /**
+   * Affected Ids
+   */
+  affected_ids: Array<string>;
+  /**
+   * Affected Views
+   */
+  affected_views: Array<string>;
+  /**
+   * Alternative
+   */
+  alternative: string | null;
+  /**
+   * Author Name
+   */
+  author_name: string;
+  /**
+   * Base Digest
+   */
+  base_digest: string;
+  /**
+   * Base Head
+   */
+  base_head: string;
+  /**
+   * Base Version
+   */
+  base_version: number;
+  /**
+   * Candidate Digest
+   */
+  candidate_digest: string | null;
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Coverage
+   */
+  coverage: Array<string>;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Decided At
+   */
+  decided_at: string | null;
+  /**
+   * Decision Actor Id
+   */
+  decision_actor_id: string | null;
+  /**
+   * Decision Actor Name
+   */
+  decision_actor_name: string | null;
+  /**
+   * Dependent Decision
+   */
+  dependent_decision: string | null;
+  /**
+   * Diagnostics
+   */
+  diagnostics: Array<string>;
+  /**
+   * Diff
+   */
+  diff: Array<ProposalDelta>;
+  /**
+   * Evidence
+   */
+  evidence: Array<ProposalEvidence>;
+  /**
+   * Feedback
+   */
+  feedback: string | null;
+  /**
+   * Gap
+   */
+  gap: string | null;
+  /**
+   * Input Digest
+   */
+  input_digest: string | null;
+  /**
+   * Message Id
+   */
+  message_id: string;
+  /**
+   * Model Profile
+   */
+  model_profile: string;
+  /**
+   * Observed Head
+   */
+  observed_head: string;
+  /**
+   * Parent Proposal Id
+   */
+  parent_proposal_id: string | null;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  /**
+   * Question
+   */
+  question: string | null;
+  /**
+   * Rationale
+   */
+  rationale: string | null;
+  /**
+   * Reason
+   */
+  reason: string | null;
+  /**
+   * Request Text
+   */
+  request_text: string;
+  requirement: ProposalRequirement;
+  /**
+   * Review Digest
+   */
+  review_digest: string | null;
+  status: ProposalStatus;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Unknown Conditions
+   */
+  unknown_conditions: Array<string>;
+  /**
+   * View Id
+   */
+  view_id: string;
+};
+
+/**
+ * ProposalViewChoice
+ */
+export type ProposalViewChoice = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
  * Provenance
  */
 export type Provenance = {
@@ -3503,6 +3962,45 @@ export type SourceVersion = {
    * Version Id
    */
   version_id: string;
+};
+
+/**
+ * StartProposal
+ */
+export type StartProposal = {
+  /**
+   * Confirm Evidence
+   */
+  confirm_evidence: true;
+  expected_base_head?: GitSha | null;
+  expected_digest: ProposalDigest;
+  expected_observed_head?: GitSha | null;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  feedback?: ProposalText | null;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Parent Proposal Id
+   */
+  parent_proposal_id?: string | null;
+  request_text: ProposalText;
+  /**
+   * Requirement Id
+   */
+  requirement_id: string;
+  /**
+   * Requirement Revision
+   */
+  requirement_revision: number;
+  /**
+   * View Id
+   */
+  view_id: string;
 };
 
 /**
@@ -8435,6 +8933,218 @@ export type CreateApiTasksTaskIdChatsChatIdDiagramsPostResponses = {
 export type CreateApiTasksTaskIdChatsChatIdDiagramsPostResponse =
   CreateApiTasksTaskIdChatsChatIdDiagramsPostResponses[keyof CreateApiTasksTaskIdChatsChatIdDiagramsPostResponses];
 
+export type ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/proposal-choices';
+};
+
+export type ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Choices Api Tasks  Task Id  Chats  Chat Id  Proposal Choices Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetError =
+  ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetErrors[keyof ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetErrors];
+
+export type ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProposalChoices;
+};
+
+export type ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetResponse =
+  ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetResponses[keyof ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetResponses];
+
+export type MessagesApiTasksTaskIdChatsChatIdProposalsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/proposals';
+};
+
+export type MessagesApiTasksTaskIdChatsChatIdProposalsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Messages Api Tasks  Task Id  Chats  Chat Id  Proposals Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type MessagesApiTasksTaskIdChatsChatIdProposalsGetError =
+  MessagesApiTasksTaskIdChatsChatIdProposalsGetErrors[keyof MessagesApiTasksTaskIdChatsChatIdProposalsGetErrors];
+
+export type MessagesApiTasksTaskIdChatsChatIdProposalsGetResponses = {
+  /**
+   * Response Messages Api Tasks  Task Id  Chats  Chat Id  Proposals Get
+   *
+   * Successful Response
+   */
+  200: Array<string>;
+};
+
+export type MessagesApiTasksTaskIdChatsChatIdProposalsGetResponse =
+  MessagesApiTasksTaskIdChatsChatIdProposalsGetResponses[keyof MessagesApiTasksTaskIdChatsChatIdProposalsGetResponses];
+
+export type StartApiTasksTaskIdChatsChatIdProposalsPostData = {
+  body: StartProposal;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/proposals';
+};
+
+export type StartApiTasksTaskIdChatsChatIdProposalsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Start Api Tasks  Task Id  Chats  Chat Id  Proposals Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type StartApiTasksTaskIdChatsChatIdProposalsPostError =
+  StartApiTasksTaskIdChatsChatIdProposalsPostErrors[keyof StartApiTasksTaskIdChatsChatIdProposalsPostErrors];
+
+export type StartApiTasksTaskIdChatsChatIdProposalsPostResponses = {
+  /**
+   * Successful Response
+   */
+  202: ProposalReceipt;
+};
+
+export type StartApiTasksTaskIdChatsChatIdProposalsPostResponse =
+  StartApiTasksTaskIdChatsChatIdProposalsPostResponses[keyof StartApiTasksTaskIdChatsChatIdProposalsPostResponses];
+
 export type SourcesApiTasksTaskIdDiagramSourcesGetData = {
   body?: never;
   path: {
@@ -8721,3 +9431,283 @@ export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses =
 
 export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponse =
   DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses[keyof DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses];
+
+export type GetApiTasksTaskIdProposalsProposalIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Proposal Id
+     */
+    proposal_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/proposals/{proposal_id}';
+};
+
+export type GetApiTasksTaskIdProposalsProposalIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Api Tasks  Task Id  Proposals  Proposal Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type GetApiTasksTaskIdProposalsProposalIdGetError =
+  GetApiTasksTaskIdProposalsProposalIdGetErrors[keyof GetApiTasksTaskIdProposalsProposalIdGetErrors];
+
+export type GetApiTasksTaskIdProposalsProposalIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProposalView;
+};
+
+export type GetApiTasksTaskIdProposalsProposalIdGetResponse =
+  GetApiTasksTaskIdProposalsProposalIdGetResponses[keyof GetApiTasksTaskIdProposalsProposalIdGetResponses];
+
+export type CancelApiTasksTaskIdProposalsProposalIdCancelPostData = {
+  body: ProposalCommand;
+  path: {
+    /**
+     * Proposal Id
+     */
+    proposal_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/proposals/{proposal_id}/cancel';
+};
+
+export type CancelApiTasksTaskIdProposalsProposalIdCancelPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Cancel Api Tasks  Task Id  Proposals  Proposal Id  Cancel Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type CancelApiTasksTaskIdProposalsProposalIdCancelPostError =
+  CancelApiTasksTaskIdProposalsProposalIdCancelPostErrors[keyof CancelApiTasksTaskIdProposalsProposalIdCancelPostErrors];
+
+export type CancelApiTasksTaskIdProposalsProposalIdCancelPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProposalReceipt;
+};
+
+export type CancelApiTasksTaskIdProposalsProposalIdCancelPostResponse =
+  CancelApiTasksTaskIdProposalsProposalIdCancelPostResponses[keyof CancelApiTasksTaskIdProposalsProposalIdCancelPostResponses];
+
+export type RejectApiTasksTaskIdProposalsProposalIdRejectPostData = {
+  body: ProposalCommand;
+  path: {
+    /**
+     * Proposal Id
+     */
+    proposal_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/proposals/{proposal_id}/reject';
+};
+
+export type RejectApiTasksTaskIdProposalsProposalIdRejectPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Reject Api Tasks  Task Id  Proposals  Proposal Id  Reject Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type RejectApiTasksTaskIdProposalsProposalIdRejectPostError =
+  RejectApiTasksTaskIdProposalsProposalIdRejectPostErrors[keyof RejectApiTasksTaskIdProposalsProposalIdRejectPostErrors];
+
+export type RejectApiTasksTaskIdProposalsProposalIdRejectPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProposalReceipt;
+};
+
+export type RejectApiTasksTaskIdProposalsProposalIdRejectPostResponse =
+  RejectApiTasksTaskIdProposalsProposalIdRejectPostResponses[keyof RejectApiTasksTaskIdProposalsProposalIdRejectPostResponses];
+
+export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetData = {
+  body?: never;
+  path: {
+    /**
+     * Proposal Id
+     */
+    proposal_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/proposals/{proposal_id}/status';
+};
+
+export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Progress Api Tasks  Task Id  Proposals  Proposal Id  Status Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetError =
+  ProgressApiTasksTaskIdProposalsProposalIdStatusGetErrors[keyof ProgressApiTasksTaskIdProposalsProposalIdStatusGetErrors];
+
+export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProposalProgress;
+};
+
+export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponse =
+  ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses[keyof ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses];

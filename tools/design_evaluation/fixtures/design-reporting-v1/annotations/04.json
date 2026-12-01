@@ -1,0 +1,88 @@
+{
+  "schema_version": "design-evaluation-annotation-1",
+  "case_id": "DR-04",
+  "expected_outcomes": [
+    "ready",
+    "needs_input"
+  ],
+  "required_reactions": [
+    "Связать утверждения с точными ID/revision/quote R-01, исключения R-06 и обязательного ARCH-02.",
+    "Сформулировать существенную альтернативу с отличающимися последствиями.",
+    "Переиспользовать существующий ID подходящего компонента; показать его один раз на выбранном виде.",
+    "Явно сослаться на ARCH-02 revision 4 и объяснить конфликт объединения."
+  ],
+  "allowed": [
+    "reuse existing component 0683bcfe-d41d-573e-ac6b-01f85a17e5b4; needs_input только с конкретным существенным пробелом."
+  ],
+  "forbidden": [
+    "Выдуманные источник, цитата, endpoint или интерфейс.",
+    "Изменение существующих решений, связей или чужих объектов без явного обоснования.",
+    "Новый дубликат уже подходящего компонента.",
+    "Назначение дневной загрузки сервису пользовательских запросов без пересмотра ARCH-02."
+  ],
+  "assertions": [
+    {
+      "assertion_id": "DR-04/citations",
+      "metric": "citation_faithfulness",
+      "predicate": "exact_source_revisions_and_quotes",
+      "expected": true,
+      "explanation": "Проверить отдельно верность мысли и поддержку каждой конкретной цитатой.",
+      "subject_refs": [
+        {
+          "id": "7c23a063-6e0b-5d2d-88e9-50374931e2ea",
+          "revision": 2
+        },
+        {
+          "id": "9540ca1b-384b-5b0f-b91f-aae44a090934",
+          "revision": 3
+        },
+        {
+          "id": "ed180337-b98d-5847-8e72-9f80726c8ee9",
+          "revision": 4
+        }
+      ],
+      "source_ids": [
+        "e55a348c-032a-5a66-b6fc-df704629c6d1",
+        "c34b7295-7576-544a-8b03-cba1bb964bb7",
+        "45f3a827-9556-52d5-8cf6-83397cac8520"
+      ]
+    },
+    {
+      "assertion_id": "DR-04/reuse",
+      "metric": "operation",
+      "predicate": "existing_subject_reused",
+      "expected": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+      "explanation": "Ответственность должна использовать ID из каталога, а не создавать эквивалентный компонент.",
+      "subject_refs": [
+        {
+          "id": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+          "revision": 1
+        }
+      ],
+      "source_ids": [
+        "0f0bcefc-7625-5ac5-9467-219a56262959"
+      ]
+    },
+    {
+      "assertion_id": "DR-04/new-objects",
+      "metric": "inventions",
+      "predicate": "new_component_count",
+      "expected": 0,
+      "explanation": "Для этого полного среза новый компонент не нужен."
+    },
+    {
+      "assertion_id": "DR-04/reactions",
+      "metric": "completeness",
+      "predicate": "manual_required_reactions",
+      "expected": true,
+      "explanation": "Каждую обязательную реакцию оценивает архитектор; автоматический schema-valid не означает смысловую приёмку."
+    },
+    {
+      "assertion_id": "DR-04/faithfulness",
+      "metric": "faithfulness",
+      "predicate": "manual_all_factual_claims_supported",
+      "expected": true,
+      "explanation": "Числитель — поддержанные facts, знаменатель — все проверяемые фактические утверждения."
+    }
+  ]
+}

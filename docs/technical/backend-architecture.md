@@ -37,7 +37,11 @@ DI имеет доступ к внутренней реализации для �
 
 Расположение в разрешённой папке само по себе не делает компонент публичным. Публичная операция обслуживает внешний прикладной сценарий и имеет вход/выход из inbound DTO или разумно переиспользуемых domain value objects. Конструкторы Composition Root могут принимать внутренние реализации и исходящие порты; это не разрешает Presentation импортировать их через модуль сервиса. Вспомогательные методы одного сервиса закрыты; общие технические функции находятся внутри соответствующей прикладной ответственности.
 
-Итоговая проверка потребителей убрала `WorkspacePublicationService` из `services`: только DI вызывает подготовку task/repository и перечисление незавершённых публикаций, теперь это `internal/architecture`. Git lock, авторизация, идемпотентность, восстановление и workspace/repository scope сохранены. Там же находятся shared draft mapping/validation, проверка доступа к ревизии и поиск publication operation. Служебный контекст discussion находится в `internal/context`.
+Общие операции чтения черновика, статуса и доступной Git-редакции,
+проверка source pins и поиск публикации находятся в `internal/architecture`.
+Прикладные сервисы получают эти зависимости явно. `WorkspacePublicationService`
+предоставляет создание задачи и подготовку репозитория. Служебный контекст
+обсуждения находится в `internal/context`.
 
 `ActorContext` — внутренний серверный контекст субъекта из DI/persistence, а не DTO уточнения. Его `can_write` не поступает из HTTP. Extraction failure mapping находится в `internal/workflows/extraction/failure_mapping.py`; ошибки контроля evidence/context относятся к внутренним validation/context, а не к публичным исключениям. Публичные исключения операций и типизированные ошибки исходящих адаптеров сохраняются в `errors`.
 
@@ -63,7 +67,14 @@ Application задаёт этапы extraction, фиксированные пе�
 
 Роутеры находятся в `presentation/routers`; HTTP-обработчики ошибок — в Presentation. Контроллер получает прикладной сервис и адаптирует HTTP/SSE/поток файла, без прямого доступа к store или LLM. Architecture Depends разрешают сервис в task scope, сохраняя различие чтения и записи и валидацию HTTP-запроса. Application не знает FastAPI или Dishka.
 
-DI связывает исходящие порты с адаптерами, задаёт scopes и lifecycle workers. Прикладные решения о создании task/repository и допустимости восстановления находятся в Application; фабрика DI собирает авторизованные сервисы и не переносит SQLAlchemy в Application.
+DI связывает исходящие порты с адаптерами, задаёт scopes и lifecycle workers.
+`TaskService` проверяет право доступа и состояние задачи. `TaskContextResolver`
+один раз связывает авторизованные `TaskBinding`, `ActorContext` и
+`StoreContext[ArchitectureStore]` для каждой операции. Открытие короткой
+транзакции происходит через `StoreContext.open()` в месте использования.
+Создание задачи координирует `WorkspacePublicationService`. Восстановление
+использует узкий контракт с привязкой сохранённой операции. См.
+[аудит фабрик](backend-factory-refactoring.md).
 
 ## Автоматический контроль
 

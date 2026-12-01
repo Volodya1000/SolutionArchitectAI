@@ -655,6 +655,196 @@ export const zProjectedNode = z.object({
 });
 
 /**
+ * ProposalAction
+ */
+export const zProposalAction = z.enum(['cancel', 'reject', 'revise', 'accept']);
+
+/**
+ * ProposalAnalysisRef
+ */
+export const zProposalAnalysisRef = z.object({
+  answer_kind: z.string().nullable(),
+  author: z.string().nullable(),
+  created_at: z.iso.datetime({ offset: true }).nullable(),
+  cycle: z.int(),
+  decision_id: z.uuid().nullable(),
+  id: z.uuid(),
+  kind: z.enum(['question', 'answer', 'risk']),
+  question_id: z.uuid().nullable(),
+  question_revision: z.int().nullable(),
+  revision: z.int(),
+  run_id: z.uuid(),
+  source_versions: z.array(zAnalysisSourceVersion).default([]),
+  status: z.string().nullable(),
+  unverified_assumption: z.boolean().default(false),
+});
+
+/**
+ * ProposalDelta
+ */
+export const zProposalDelta = z.object({
+  after: z.string().nullable(),
+  before: z.string().nullable(),
+  path: z.string(),
+});
+
+export const zProposalDigest = z.string().regex(/^[0-9a-f]{64}$/);
+
+/**
+ * ProposalSource
+ */
+export const zProposalSource = z.object({
+  id: z.uuid(),
+  locator: z.string(),
+  quote: z.string(),
+  view_url: z.string().nullable(),
+});
+
+/**
+ * ProposalEvidence
+ */
+export const zProposalEvidence = z.object({
+  analysis_ref: zProposalAnalysisRef.nullable(),
+  claim: z.string(),
+  context_text: z.string().default(''),
+  entity_id: z.uuid(),
+  kind: z.string(),
+  quote: z.string(),
+  ref: z.string(),
+  revision: z.int(),
+  sources: z.array(zProposalSource),
+});
+
+/**
+ * ProposalRequirement
+ */
+export const zProposalRequirement = z.object({
+  blockers: z.array(z.string()).default([]),
+  code: z.string().nullable(),
+  id: z.uuid(),
+  revision: z.int(),
+  sources: z.array(zProposalSource),
+  text: z.string(),
+  title: z.string(),
+});
+
+/**
+ * ProposalStatus
+ */
+export const zProposalStatus = z.enum([
+  'running',
+  'ready',
+  'needs_input',
+  'invalid',
+  'failed',
+  'cancelled',
+  'interrupted',
+  'rejected',
+  'superseded',
+  'stale',
+  'already_accounted',
+  'accepted',
+]);
+
+/**
+ * ProposalProgress
+ */
+export const zProposalProgress = z.object({
+  actions: z.array(zProposalAction),
+  base_version: z.int(),
+  chat_id: z.uuid(),
+  proposal_id: z.uuid(),
+  status: zProposalStatus,
+});
+
+/**
+ * ProposalReceipt
+ */
+export const zProposalReceipt = z.object({
+  chat_id: z.uuid(),
+  parent_proposal_id: z.uuid().nullable(),
+  proposal_id: z.uuid(),
+  status: zProposalStatus,
+});
+
+export const zProposalText = z.string().min(1).max(4000);
+
+/**
+ * ProposalCommand
+ */
+export const zProposalCommand = z.object({
+  expected_review_digest: zProposalDigest.nullish(),
+  expected_version: z.int().gte(1),
+  operation_id: z.uuid(),
+  reason: zProposalText.nullish(),
+});
+
+/**
+ * ProposalView
+ */
+export const zProposalView = z.object({
+  accepted_digest: z.string().nullable(),
+  accepted_version: z.int().nullable(),
+  actions: z.array(zProposalAction).default([]),
+  affected_ids: z.array(z.uuid()).default([]),
+  affected_views: z.array(z.uuid()).default([]),
+  alternative: z.string().nullable(),
+  author_name: z.string(),
+  base_digest: z.string(),
+  base_head: z.string(),
+  base_version: z.int(),
+  candidate_digest: z.string().nullable(),
+  chat_id: z.uuid(),
+  coverage: z.array(z.string()).default([]),
+  created_at: z.iso.datetime({ offset: true }),
+  decided_at: z.iso.datetime({ offset: true }).nullable(),
+  decision_actor_id: z.uuid().nullable(),
+  decision_actor_name: z.string().nullable(),
+  dependent_decision: z.string().nullable(),
+  diagnostics: z.array(z.string()).default([]),
+  diff: z.array(zProposalDelta).default([]),
+  evidence: z.array(zProposalEvidence).default([]),
+  feedback: z.string().nullable(),
+  gap: z.string().nullable(),
+  input_digest: z.string().nullable(),
+  message_id: z.uuid(),
+  model_profile: z.string().default(''),
+  observed_head: z.string(),
+  parent_proposal_id: z.uuid().nullable(),
+  proposal_id: z.uuid(),
+  question: z.string().nullable(),
+  rationale: z.string().nullable(),
+  reason: z.string().nullable(),
+  request_text: z.string(),
+  requirement: zProposalRequirement,
+  review_digest: z.string().nullable(),
+  status: zProposalStatus,
+  task_id: z.uuid(),
+  unknown_conditions: z.array(z.string()).default([]),
+  view_id: z.uuid(),
+});
+
+/**
+ * ProposalViewChoice
+ */
+export const zProposalViewChoice = z.object({
+  id: z.uuid(),
+  name: z.string(),
+});
+
+/**
+ * ProposalChoices
+ */
+export const zProposalChoices = z.object({
+  base_digest: z.string(),
+  base_head: z.string(),
+  base_version: z.int(),
+  observed_head: z.string(),
+  requirements: z.array(zProposalRequirement),
+  views: z.array(zProposalViewChoice),
+});
+
+/**
  * PublicationResult
  */
 export const zPublicationResult = z.object({
@@ -1201,6 +1391,24 @@ export const zResumeRun = z.object({
   operation_id: z.uuid(),
   question_revisions: z.record(z.string(), z.int()),
   source_versions: z.array(zSourceVersion).max(20),
+});
+
+/**
+ * StartProposal
+ */
+export const zStartProposal = z.object({
+  confirm_evidence: z.literal(true),
+  expected_base_head: zGitSha.nullish(),
+  expected_digest: zProposalDigest,
+  expected_observed_head: zGitSha.nullish(),
+  expected_version: z.int().gte(1),
+  feedback: zProposalText.nullish(),
+  operation_id: z.uuid(),
+  parent_proposal_id: z.uuid().nullish(),
+  request_text: zProposalText,
+  requirement_id: z.uuid(),
+  requirement_revision: z.int().gte(1),
+  view_id: z.uuid(),
 });
 
 /**
@@ -2652,6 +2860,40 @@ export const zCreateApiTasksTaskIdChatsChatIdDiagramsPostPath = z.object({
  */
 export const zCreateApiTasksTaskIdChatsChatIdDiagramsPostResponse = zDiagramView;
 
+export const zChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetResponse = zProposalChoices;
+
+export const zMessagesApiTasksTaskIdChatsChatIdProposalsGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Messages Api Tasks  Task Id  Chats  Chat Id  Proposals Get
+ *
+ * Successful Response
+ */
+export const zMessagesApiTasksTaskIdChatsChatIdProposalsGetResponse = z.array(z.uuid());
+
+export const zStartApiTasksTaskIdChatsChatIdProposalsPostBody = zStartProposal;
+
+export const zStartApiTasksTaskIdChatsChatIdProposalsPostPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zStartApiTasksTaskIdChatsChatIdProposalsPostResponse = zProposalReceipt;
+
 export const zSourcesApiTasksTaskIdDiagramSourcesGetPath = z.object({
   task_id: z.uuid(),
 });
@@ -2700,3 +2942,47 @@ export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetPath = z.
  * Successful Response
  */
 export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponse = z.string();
+
+export const zGetApiTasksTaskIdProposalsProposalIdGetPath = z.object({
+  proposal_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetApiTasksTaskIdProposalsProposalIdGetResponse = zProposalView;
+
+export const zCancelApiTasksTaskIdProposalsProposalIdCancelPostBody = zProposalCommand;
+
+export const zCancelApiTasksTaskIdProposalsProposalIdCancelPostPath = z.object({
+  proposal_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCancelApiTasksTaskIdProposalsProposalIdCancelPostResponse = zProposalReceipt;
+
+export const zRejectApiTasksTaskIdProposalsProposalIdRejectPostBody = zProposalCommand;
+
+export const zRejectApiTasksTaskIdProposalsProposalIdRejectPostPath = z.object({
+  proposal_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRejectApiTasksTaskIdProposalsProposalIdRejectPostResponse = zProposalReceipt;
+
+export const zProgressApiTasksTaskIdProposalsProposalIdStatusGetPath = z.object({
+  proposal_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zProgressApiTasksTaskIdProposalsProposalIdStatusGetResponse = zProposalProgress;

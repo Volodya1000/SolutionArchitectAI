@@ -37,28 +37,24 @@ factory)` возвращает `AuthorizedCommand[ArchitectureService, EditDraft
 
 ## Контекст и прикладной слой
 
-Неизменяемый `ArchitectureTaskContext` остаётся в composition-слое `di`.
-Он объединяет авторизованный `TaskBinding`, локальный `ActorContext` задачи
-и `StoreContext[ArchitectureStore]`. Оба метода фабрики получают контекст
-через `_create_task_context()`. Фабрика stateless в `Scope.APP`, контекст
-и сервис принадлежат конкретному разрешению зависимости.
+Неизменяемый `ArchitectureTaskContext` в `application/internal/context`
+объединяет авторизованный `TaskBinding`, `ActorContext` задачи и
+`StoreContext[ArchitectureStore]`. `TaskContextResolver` в DI привязывает
+адаптер после проверки `TaskService`. Фабрики имеют `Scope.APP`, а контекст
+и каждый собранный сервис принадлежат конкретному разрешению зависимости.
+`StoreContext` хранит способ открыть короткую транзакцию.
 
-`ArchitectureAnalysisService` получает store context, codec, actor,
-repository scope и source pin service явно. Зависимость от экземпляра
-`ArchitectureService` удалена. Общие функции `ensure_can_write(actor)` и
-`draft_view(revision, codec)` находятся в существующем модуле
-`architecture_service`; классы, протоколы и дополнительные фабрики
-для двух функций не вводятся. Метод `ArchitectureService.view()`
-делегирует общее преобразование для существующих history/base вызовов.
+Черновики и анализ требуют writer и блокируют запись в
+`RECONCILIATION_REQUIRED`. Создание предложений и операции публикации имеют
+собственные транзакционные проверки и при первоначальном разрешении требуют
+только writer. Восстановление сверяет сохранённую привязку задачи, репозитория
+и ветки, затем использует actor операции.
 
-Операции обоих сервисов используют `actor.task_id`. Удалено только
-сравнение этого ID с самим собой. Сохранены проверка `can_write`,
-`TaskService.authorize()` в фабрике, Workspace/Repository isolation,
-проверки persistence и reconciliation. Границы `StoreContext.open()`
-не изменены. Конструкторы history/base отклоняют несовместимые
-идентификаторы задач и Workspace; base также проверяет repository scope
-history относительно publication. Это сохраняет защиту, которую раньше
-обеспечивала передача task ID в draft-операции.
+Base review и предложение используют одно начальное разрешение задачи.
+Черновики, история, диаграммы и preflight переиспользуют прикладные операции
+чтения из `architecture_reads.py`. `WorkspacePublicationService` выполняет
+создание задачи через журнал и инициализацию ветки. Подробности в
+[аудите фабрик](backend-factory-refactoring.md).
 
 ## Проверки и границы
 
@@ -67,7 +63,8 @@ FastAPI/Dishka и простую фабрику на внешней границ
 валидацию до авторизации, точные поля ошибок без дублей, read/write режим
 и один вызов фабрики для валидного ввода всех восьми операций.
 Отдельный небольшой FastAPI-тест проверяет готовый сервис в кеше Depends.
-Unit-тесты проверяют отклонение несовместимых history/base контекстов.
+Unit-тесты проверяют согласованность task/actor, авторизацию reader и одно
+разрешение задачи при сборке предложения или draft base.
 
 Прежние PostgreSQL-тесты переиспользуются для успешных операций,
 параллельных задач, read-only/reconciliation и Workspace/Repository.
@@ -76,7 +73,4 @@ Unit-тесты проверяют отклонение несовместимы
 безопасность, persistence, HTTP, frontend и runtime. `api:check` проверяет
 совпадение OpenAPI/TypeScript/Zod с автономной backend-схемой.
 
-Одиннадцать ручных разрешений в `architecture_publication_routes.py`,
-повторные разрешения вложенных history/base сервисов и Git publication
-остаются за границей этой доработки. Миграции и обновления зависимостей
-не требуются; используются закреплённые FastAPI 0.165.0 и Dishka 1.10.1.
+Используются закреплённые FastAPI 0.165.0 и Dishka 1.10.1.

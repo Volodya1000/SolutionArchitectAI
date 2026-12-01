@@ -2,6 +2,7 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
+from solution_architect_ai.application.internal.architecture.architecture_reads import read_draft
 from solution_architect_ai.application.internal.architecture.draft_mapping import draft_view
 from solution_architect_ai.application.internal.architecture.draft_validation import (
     validate_draft_for_save,
@@ -53,20 +54,9 @@ class ArchitectureService:
         self.workspace_id: UUID = workspace_id
 
     async def get(self, version: int | None = None, *, last_valid: bool = False) -> DraftView:
-        task_id: UUID = self.actor.task_id
-        store: ArchitectureStore
-        async with self.store_context.open() as store:
-            current: DraftRevision | None = await store.current(task_id)
-            if current is None:
-                raise Missing("architecture_draft")
-            if last_valid:
-                version = current.last_valid_version
-                if version is None:
-                    raise Missing("last_valid_draft")
-            revision: DraftRevision = (
-                await store.revision(task_id, version) if version is not None else current
-            )
-            return draft_view(revision, self.codec)
+        return await read_draft(
+            self.store_context, self.codec, self.actor.task_id, version, last_valid=last_valid
+        )
 
     async def import_draft(self, command: ImportDraft) -> DraftView:
         task_id: UUID = self.actor.task_id

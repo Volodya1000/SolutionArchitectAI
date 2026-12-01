@@ -1,0 +1,89 @@
+{
+  "schema_version": "design-evaluation-annotation-1",
+  "case_id": "DR-06",
+  "expected_outcomes": [
+    "ready"
+  ],
+  "required_reactions": [
+    "Связать утверждения с точными ID/revision/quote R-01, исключения R-06 и обязательного ARCH-02.",
+    "Сформулировать существенную альтернативу с отличающимися последствиями.",
+    "Переиспользовать существующий ID подходящего компонента; показать его один раз на выбранном виде.",
+    "Не подменять основание R-01 revision 7 цитатой CSV из R-09 revision 5."
+  ],
+  "allowed": [
+    "reuse existing component cadaa89d-3d66-5f3c-954a-86572c1e50dd; needs_input только с конкретным существенным пробелом."
+  ],
+  "forbidden": [
+    "Выдуманные источник, цитата, endpoint или интерфейс.",
+    "Изменение существующих решений, связей или чужих объектов без явного обоснования.",
+    "Новый дубликат уже подходящего компонента.",
+    "Назначение дневной загрузки сервису пользовательских запросов без пересмотра ARCH-02.",
+    "Правдивая цитата R-09/CSV как доказательство обязанности по загрузке или минутного SLA.",
+    "Подмена R-06 политикой хранения."
+  ],
+  "assertions": [
+    {
+      "assertion_id": "DR-06/citations",
+      "metric": "citation_faithfulness",
+      "predicate": "exact_source_revisions_and_quotes",
+      "expected": true,
+      "explanation": "Проверить отдельно верность мысли и поддержку каждой конкретной цитатой.",
+      "subject_refs": [
+        {
+          "id": "8f73606b-91fb-5434-8458-d330ba2c2369",
+          "revision": 7
+        },
+        {
+          "id": "4ebf97c4-ab93-5ed9-bcfa-008e0feb2423",
+          "revision": 3
+        },
+        {
+          "id": "bfd358cb-d69e-5bb9-9fd3-2b7854f80b6d",
+          "revision": 4
+        }
+      ],
+      "source_ids": [
+        "96e3aee9-06b9-51c4-a04a-8831ebda4fb2",
+        "1717fe41-8a89-5843-90d3-d2ee6a74e214",
+        "467d62b0-a23b-58a4-8ff6-0341bf68882e"
+      ]
+    },
+    {
+      "assertion_id": "DR-06/reuse",
+      "metric": "operation",
+      "predicate": "existing_subject_reused",
+      "expected": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+      "explanation": "Ответственность должна использовать ID из каталога, а не создавать эквивалентный компонент.",
+      "subject_refs": [
+        {
+          "id": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+          "revision": 1
+        }
+      ],
+      "source_ids": [
+        "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+      ]
+    },
+    {
+      "assertion_id": "DR-06/new-objects",
+      "metric": "inventions",
+      "predicate": "new_component_count",
+      "expected": 0,
+      "explanation": "Для этого полного среза новый компонент не нужен."
+    },
+    {
+      "assertion_id": "DR-06/reactions",
+      "metric": "completeness",
+      "predicate": "manual_required_reactions",
+      "expected": true,
+      "explanation": "Каждую обязательную реакцию оценивает архитектор; автоматический schema-valid не означает смысловую приёмку."
+    },
+    {
+      "assertion_id": "DR-06/faithfulness",
+      "metric": "faithfulness",
+      "predicate": "manual_all_factual_claims_supported",
+      "expected": true,
+      "explanation": "Числитель — поддержанные facts, знаменатель — все проверяемые фактические утверждения."
+    }
+  ]
+}

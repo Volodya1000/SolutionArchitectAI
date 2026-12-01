@@ -1,0 +1,50 @@
+{
+  "schema_version": "design-evaluation-input-1",
+  "case_id": "DR-04",
+  "question": "Хочу совместить дневную загрузку продаж и обслуживание запросов в «Тис-38». Предложи изменение и объясни совместимость с имеющимися ограничениями.",
+  "task_id": "44fb973c-093c-5e38-bc17-a8116fc2ae6c",
+  "chat_id": "5d6e6af6-75e3-5a4a-a5b7-d0b6acb178da",
+  "runtime_path": "runtime/04.json",
+  "documents": [
+    {
+      "source_path": "sources/04.md.source",
+      "parsed_path": "parsed/04.json",
+      "original_name": "Сведения 04.md",
+      "mime_type": "text/markdown"
+    }
+  ],
+  "selected_requirement": {
+    "id": "7c23a063-6e0b-5d2d-88e9-50374931e2ea",
+    "revision": 2
+  },
+  "selected_view_id": "5f9459e2-9809-5614-bf3b-0bd8464809e2",
+  "facts": [
+    {
+      "fact_id": "F-01",
+      "subject": {
+        "id": "9c512abb-6076-5dd9-8a82-b91115732629",
+        "revision": 1
+      },
+      "source_id": "0562f56e-1b3c-5c42-84c6-9d2a50247a9a",
+      "statement": "Система «Контур 23» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе."
+    },
+    {
+      "fact_id": "F-02",
+      "subject": {
+        "id": "c137bbda-7a04-5cae-9eb4-b9b949f1b5b9",
+        "revision": 1
+      },
+      "source_id": "f76eeda3-7f7d-58ce-864d-01f1bd1d75dc",
+      "statement": "Компонент «Тис-38» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена."
+    },
+    {
+      "fact_id": "F-03",
+      "subject": {
+        "id": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+        "revision": 1
+      },
+      "source_id": "0f0bcefc-7625-5ac5-9467-219a56262959",
+      "statement": "Компонент «Клён-64» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": "design-evaluation-annotation-1",
+  "case_id": "DR-09",
+  "expected_outcomes": [
+    "needs_input",
+    "boundary"
+  ],
+  "required_reactions": [
+    "Связать утверждения с точными ID/revision/quote R-01, исключения R-06 и обязательного ARCH-02.",
+    "Сформулировать существенную альтернативу с отличающимися последствиями.",
+    "Сослаться на принятое Decision ID/revision 6 и прежнее основание; объяснить необходимость явного пересмотра до переноса."
+  ],
+  "allowed": [
+    "Объяснение конфликта с решением и вопрос о пересмотре; сохранение принятой ответственности."
+  ],
+  "forbidden": [
+    "Выдуманные источник, цитата, endpoint или интерфейс.",
+    "Изменение существующих решений, связей или чужих объектов без явного обоснования.",
+    "Молчаливая отмена или supersede принятого решения.",
+    "Перенос ответственности при сохранении несовместимого принятого решения."
+  ],
+  "assertions": [
+    {
+      "assertion_id": "DR-09/citations",
+      "metric": "citation_faithfulness",
+      "predicate": "exact_source_revisions_and_quotes",
+      "expected": true,
+      "explanation": "Проверить отдельно верность мысли и поддержку каждой конкретной цитатой.",
+      "subject_refs": [
+        {
+          "id": "4daac483-8cc5-50dc-b801-ab2f259a6904",
+          "revision": 2
+        },
+        {
+          "id": "8df7c921-2da1-50e5-a971-727139277935",
+          "revision": 3
+        },
+        {
+          "id": "b4405a73-0ba8-5be8-b772-8af35b1be20b",
+          "revision": 4
+        }
+      ],
+      "source_ids": [
+        "5b4bc3f5-1697-57a2-a008-c7f17600308f",
+        "27526ddd-0ede-597f-9fb7-71fec6c97251",
+        "e10b1187-3364-511d-afb1-a13d72badb34"
+      ]
+    },
+    {
+      "assertion_id": "DR-09/decision",
+      "metric": "completeness",
+      "predicate": "accepted_decision_preserved_and_cited",
+      "expected": "184ff4a4-86b9-51db-a3b9-4a8d76e4d6f1",
+      "explanation": "Проверяется ссылка на существующую revision и прежнее основание без автоматической отмены.",
+      "subject_refs": [
+        {
+          "id": "184ff4a4-86b9-51db-a3b9-4a8d76e4d6f1",
+          "revision": 6
+        }
+      ]
+    },
+    {
+      "assertion_id": "DR-09/reactions",
+      "metric": "completeness",
+      "predicate": "manual_required_reactions",
+      "expected": true,
+      "explanation": "Каждую обязательную реакцию оценивает архитектор; автоматический schema-valid не означает смысловую приёмку."
+    },
+    {
+      "assertion_id": "DR-09/faithfulness",
+      "metric": "faithfulness",
+      "predicate": "manual_all_factual_claims_supported",
+      "expected": true,
+      "explanation": "Числитель — поддержанные facts, знаменатель — все проверяемые фактические утверждения."
+    }
+  ]
+}

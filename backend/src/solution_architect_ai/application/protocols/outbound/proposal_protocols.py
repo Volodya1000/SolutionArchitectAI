@@ -1,0 +1,46 @@
+from collections.abc import Awaitable, Callable
+from datetime import datetime
+from typing import Protocol
+from uuid import UUID
+
+from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalAction,
+    ProposalProgress,
+    ProposalReceipt,
+    ProposalStatus,
+    ProposalView,
+)
+from solution_architect_ai.application.models.outbound.proposal_models import (
+    ProposalRecord,
+    ProposalTermination,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureStore,
+)
+
+
+class ProposalStore(Protocol):
+    architecture: ArchitectureStore
+
+    async def lock_commands(self) -> None: ...
+
+    async def chat(self, chat_id: UUID, *, lock: bool = False) -> None: ...
+    async def get(self, proposal_id: UUID, *, lock: bool = False) -> ProposalRecord: ...
+    async def progress(self, proposal_id: UUID) -> ProposalProgress: ...
+    async def replay(self, operation_id: UUID, digest: str) -> ProposalReceipt | None: ...
+    async def claim(self, record: ProposalRecord, digest: str) -> tuple[ProposalReceipt, bool]: ...
+    async def finish(self, record: ProposalRecord) -> bool: ...
+    async def fail(self, proposal_id: UUID, status: ProposalStatus, diagnostic: str) -> None: ...
+    async def decision(
+        self, view: ProposalView, operation_id: UUID, digest: str, action: ProposalAction
+    ) -> None: ...
+    async def messages(self, chat_id: UUID) -> tuple[UUID, ...]: ...
+    async def recover(
+        self, termination: ProposalTermination, *, expired_before: datetime | None = None
+    ) -> None: ...
+
+
+class ProposalExecutor(Protocol):
+    def submit(self, proposal_id: UUID, operation: Callable[[], Awaitable[None]]) -> None: ...
+    def cancel(self, proposal_id: UUID) -> None: ...
+    async def retry_persistence[T](self, operation: Callable[[], Awaitable[T]]) -> T: ...

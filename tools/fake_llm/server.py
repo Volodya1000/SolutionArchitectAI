@@ -1,14 +1,24 @@
 """Deterministic OpenAI-compatible endpoint. Test controls require the fake profile."""
 
 import json
+import os
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Final, Literal, TypedDict
+
+from tools.fake_llm.design import design_answer
 
 LISTEN_HOST: Final[str] = "0.0.0.0"  # nosec B104
 MODEL: Final[str] = "fake-chat"
 MANDATORY_CONFLICT_MARKER: Final[str] = "[clarification:mandatory-conflict]"
 type FinishReason = Literal["length", "stop"]
+
+
+def configured_port(value: str = "8000") -> int:
+    port: int = int(value)
+    if not 1 <= port <= 65535:
+        raise ValueError("FAKE_LLM_PORT must be between 1 and 65535")
+    return port
 
 
 class CompletionChoice(TypedDict):
@@ -183,6 +193,9 @@ def mandatory_review_answer(payload: dict[str, object]) -> str | None:
 
 
 def structured_answer(body: object) -> str:
+    design: str | None = design_answer(body)
+    if design is not None:
+        return design
     if any(payload.get("role") == "conflict_assessment" for payload in request_payloads(body)):
         conflict_evidence: list[dict[str, str]] = controlled_conflict_evidence(
             document_fragments(body)
@@ -449,4 +462,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer((LISTEN_HOST, 8000), Handler).serve_forever()
+    ThreadingHTTPServer(
+        (LISTEN_HOST, configured_port(os.environ.get("FAKE_LLM_PORT", "8000"))), Handler
+    ).serve_forever()

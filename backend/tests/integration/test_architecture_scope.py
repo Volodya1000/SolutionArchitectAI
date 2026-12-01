@@ -20,7 +20,9 @@ from sqlalchemy.ext.asyncio import (
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
-from solution_architect_ai.di.architecture import ScopedArchitectureFactory
+from solution_architect_ai.application.services.workspace_publication_service import (
+    WorkspacePublicationService,
+)
 from solution_architect_ai.di.main import bootstrap, create_app
 from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.domain.architecture.diagnostics import ValidationResult
@@ -48,10 +50,10 @@ async def scope_client(
         app.router.lifespan_context(app),
         httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client,
     ):
-        factory: ScopedArchitectureFactory = await app.state.dishka_container.get(
-            ScopedArchitectureFactory
+        publications: WorkspacePublicationService = await app.state.dishka_container.get(
+            WorkspacePublicationService
         )
-        await factory.provision_project(PROJECT)
+        await publications.provision_project(PROJECT)
         yield client
 
 
@@ -271,10 +273,10 @@ async def test_task_intent_keys_are_scoped_to_workspace(
         app.router.lifespan_context(app),
         httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://other") as other,
     ):
-        factory: ScopedArchitectureFactory = await app.state.dishka_container.get(
-            ScopedArchitectureFactory
+        publications: WorkspacePublicationService = await app.state.dishka_container.get(
+            WorkspacePublicationService
         )
-        await factory.provision_project(project)
+        await publications.provision_project(project)
         second: httpx.Response = await other.post(
             f"/api/projects/{project}/tasks", json={"title": "Other", "operation_id": operation}
         )
@@ -303,9 +305,19 @@ async def test_reconciliation_is_rechecked_after_waiting_for_task_row_lock(
             task.git_state = "reconciliation_required"
             await holder.flush()
 
-            pending: asyncio.Task[None] = asyncio.create_task(append_test_draft(reader))
+            # An observer may sample activity before the writer starts waiting.
+            # PostgreSQL caches this statistics snapshot for its transaction.
+            assert not await observer.scalar(
+                text(
+                    "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND cardinality(pg_blocking_pids(pid))>0)"
+                )
+            )
+
+            writer_pid: asyncio.Future[int] = asyncio.get_running_loop().create_future()
+            pending: asyncio.Task[None] = asyncio.create_task(append_test_draft(reader, writer_pid))
             try:
-                await wait_for_task_lock(observer)
+                async with asyncio.timeout(3):
+                    await wait_for_task_lock(observer, await writer_pid)
                 await holder.commit()
                 with pytest.raises(ArchitectureFailure, match="Reconcile"):
                     await pending
@@ -315,21 +327,19 @@ async def test_reconciliation_is_rechecked_after_waiting_for_task_row_lock(
     assert (await client.get(f"/api/tasks/{DEFAULT_TASK_ID}/architecture-draft")).status_code == 404
 
 
-async def wait_for_task_lock(observer: AsyncSession) -> None:
-    async with asyncio.timeout(3):
-        for _ in range(300):
-            if await observer.scalar(
-                text(
-                    "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND cardinality(pg_blocking_pids(pid))>0)"
-                )
-            ):
-                return
-            await asyncio.sleep(0.01)
-    pytest.fail("Expected the draft writer to wait for the task row lock")
+async def wait_for_task_lock(observer: AsyncSession, writer_pid: int) -> None:
+    # pg_blocking_pids reads live lock state; pg_stat_activity caches its PID set.
+    while not await observer.scalar(
+        text("SELECT cardinality(pg_blocking_pids(:pid)) > 0"), {"pid": writer_pid}
+    ):
+        pass
 
 
-async def append_test_draft(reader: AsyncSession) -> None:
+async def append_test_draft(reader: AsyncSession, writer_pid: asyncio.Future[int]) -> None:
     async with reader.begin():
+        pid: int | None = await reader.scalar(text("SELECT pg_backend_pid()"))
+        assert pid is not None
+        writer_pid.set_result(pid)
         store: SqlAlchemyArchitectureStore = SqlAlchemyArchitectureStore(
             reader, actor=ActorContext.local(DEFAULT_TASK_ID)
         )

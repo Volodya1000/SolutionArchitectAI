@@ -20,6 +20,7 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentFailure,
 )
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
+from solution_architect_ai.application.errors.proposal_errors import ProposalReasonRequired
 from solution_architect_ai.presentation.api_models import APIError, DocumentErrorView, DraftFailure
 
 _ERROR_STATUSES: Final[dict[DocumentErrorCode, HTTPStatus]] = {
@@ -68,7 +69,11 @@ async def architecture_error(_request: Request, error: Exception) -> JSONRespons
     if not isinstance(error, ArchitectureFailure):
         raise TypeError("Expected ArchitectureFailure")
     return JSONResponse(
-        status_code=error.status_code,
+        status_code=(
+            HTTPStatus.UNPROCESSABLE_ENTITY
+            if isinstance(error, ProposalReasonRequired)
+            else error.status_code
+        ),
         content=DraftFailure(code=error.code, message=str(error)).model_dump(),
     )
 

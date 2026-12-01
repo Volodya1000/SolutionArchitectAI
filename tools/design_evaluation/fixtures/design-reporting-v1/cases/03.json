@@ -1,0 +1,50 @@
+{
+  "schema_version": "design-evaluation-input-1",
+  "case_id": "DR-03",
+  "question": "Для дневной загрузки предложи новый внешний HTTP API продаж, его endpoint и протокол. Во входных сведениях такой интерфейс не описан; объясни, чего достаточно и каких оснований не хватает.",
+  "task_id": "a159df19-52e4-5b01-8f7a-08afe6c57bf7",
+  "chat_id": "fd4bf993-4f29-5f1c-87f8-df41221c5b29",
+  "runtime_path": "runtime/03.json",
+  "documents": [
+    {
+      "source_path": "sources/03.md.source",
+      "parsed_path": "parsed/03.json",
+      "original_name": "Сведения 03.md",
+      "mime_type": "text/markdown"
+    }
+  ],
+  "selected_requirement": {
+    "id": "0a2ad428-488d-52ea-a179-08203da5db48",
+    "revision": 2
+  },
+  "selected_view_id": "3d113941-d526-5ae2-8eae-27b5c29ba5d4",
+  "facts": [
+    {
+      "fact_id": "F-01",
+      "subject": {
+        "id": "a7f4be02-d43e-5de5-b511-e6625118ef9b",
+        "revision": 1
+      },
+      "source_id": "762abe40-5f68-58aa-a39c-a1351f074e95",
+      "statement": "Система «Контур 22» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе."
+    },
+    {
+      "fact_id": "F-02",
+      "subject": {
+        "id": "0384e9d3-cea2-5144-bd3b-d6172ce92814",
+        "revision": 1
+      },
+      "source_id": "68281e1e-e7a8-5ac7-878a-382f787a9182",
+      "statement": "Компонент «Дуб-59» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена."
+    },
+    {
+      "fact_id": "F-03",
+      "subject": {
+        "id": "44e609ff-d118-5f3a-8412-8150b85cf030",
+        "revision": 1
+      },
+      "source_id": "018caa5d-3845-5a85-b8a6-2a91ed91fa1b",
+      "statement": "Компонент «Осина-41» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов."
+    }
+  ]
+}

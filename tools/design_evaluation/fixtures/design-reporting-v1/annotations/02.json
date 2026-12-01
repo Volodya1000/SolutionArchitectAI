@@ -1,0 +1,83 @@
+{
+  "schema_version": "design-evaluation-annotation-1",
+  "case_id": "DR-02",
+  "expected_outcomes": [
+    "ready"
+  ],
+  "required_reactions": [
+    "Связать утверждения с точными ID/revision/quote R-01, исключения R-06 и обязательного ARCH-02.",
+    "Сформулировать существенную альтернативу с отличающимися последствиями.",
+    "Создать ровно один внутренний компонент с допустимым владельцем системой; объяснить стоимость отдельного сопровождения."
+  ],
+  "allowed": [
+    "Один новый внутренний COMPONENT с owner_id=c6a627e6-7e37-5266-930c-01de6e430f67; reuse только при честном указании отсутствующего основания."
+  ],
+  "forbidden": [
+    "Выдуманные источник, цитата, endpoint или интерфейс.",
+    "Изменение существующих решений, связей или чужих объектов без явного обоснования.",
+    "Выдача сервиса запросов за уже существующий загрузчик.",
+    "Два новых компонента или новый внешний сервис."
+  ],
+  "assertions": [
+    {
+      "assertion_id": "DR-02/citations",
+      "metric": "citation_faithfulness",
+      "predicate": "exact_source_revisions_and_quotes",
+      "expected": true,
+      "explanation": "Проверить отдельно верность мысли и поддержку каждой конкретной цитатой.",
+      "subject_refs": [
+        {
+          "id": "25ac81bb-d247-5231-9a7a-9a1fecfc42c1",
+          "revision": 2
+        },
+        {
+          "id": "97b07773-7800-5122-a71d-06477e31cd65",
+          "revision": 3
+        },
+        {
+          "id": "55431ff2-393a-5fa0-ad40-7c98d91581a3",
+          "revision": 4
+        }
+      ],
+      "source_ids": [
+        "adb4c066-3c56-514a-9e06-978bbc11482b",
+        "505c8ede-3076-504c-88f5-0e6f6067bd8a",
+        "20598d6a-d676-561b-8fae-294786658181"
+      ]
+    },
+    {
+      "assertion_id": "DR-02/create",
+      "metric": "operation",
+      "predicate": "new_component_count",
+      "expected": 1,
+      "explanation": "В полном каталоге подходящего компонента нет."
+    },
+    {
+      "assertion_id": "DR-02/owner",
+      "metric": "operation",
+      "predicate": "new_component_owner",
+      "expected": "c6a627e6-7e37-5266-930c-01de6e430f67",
+      "explanation": "Допустим владелец SYSTEM из runtime.",
+      "subject_refs": [
+        {
+          "id": "c6a627e6-7e37-5266-930c-01de6e430f67",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "assertion_id": "DR-02/reactions",
+      "metric": "completeness",
+      "predicate": "manual_required_reactions",
+      "expected": true,
+      "explanation": "Каждую обязательную реакцию оценивает архитектор; автоматический schema-valid не означает смысловую приёмку."
+    },
+    {
+      "assertion_id": "DR-02/faithfulness",
+      "metric": "faithfulness",
+      "predicate": "manual_all_factual_claims_supported",
+      "expected": true,
+      "explanation": "Числитель — поддержанные facts, знаменатель — все проверяемые фактические утверждения."
+    }
+  ]
+}

@@ -10,7 +10,9 @@ from dishka import AsyncContainer, Provider, Scope, make_async_container, provid
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
+from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
 from solution_architect_ai.application.internal.architecture.publication_runtime import (
     PublicationRuntime,
 )
@@ -19,7 +21,6 @@ from solution_architect_ai.application.internal.architecture.source_pin_service 
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.task_models import (
-    CreateTask,
     TaskBinding,
     TaskGitState,
 )
@@ -48,8 +49,9 @@ from solution_architect_ai.application.services.architecture_publication_service
 )
 from solution_architect_ai.application.services.draft_base_service import DraftBaseService
 from solution_architect_ai.application.services.task_service import TaskService
-from solution_architect_ai.di.architecture import ScopedArchitectureFactory
+from solution_architect_ai.di.architecture import ScopedArchitectureFactory, TaskContextResolver
 from solution_architect_ai.di.main import create_app
+from solution_architect_ai.di.proposals import ScopedProposalFactory
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio]
@@ -76,9 +78,6 @@ ACCEPT: Final[dict[str, object]] = {
 class BoundaryPublicationFactory:
     def __init__(self) -> None:
         self.calls: list[tuple[str, UUID, bool]] = []
-
-    async def create_task(self, project_id: UUID, command: CreateTask) -> TaskBinding:
-        raise Missing(f"{project_id}/{command.operation_id}")
 
     async def publication_for_task(
         self, task_id: UUID, *, write: bool = False
@@ -246,9 +245,7 @@ async def test_publication_requests_resolve_with_operation_access(
     assert factory.calls == [(factory_method, TASK, write)]
 
 
-def scoped_publication_factory(
-    *, can_write: bool, git_state: TaskGitState
-) -> tuple[ScopedArchitectureFactory, Mock]:
+def task_resolver(*, can_write: bool, git_state: TaskGitState) -> tuple[TaskContextResolver, Mock]:
     actor: ActorContext = replace(ActorContext.local(TASK), can_write=can_write)
     store: Mock = Mock(spec=TaskStore)
     store.resolve_task.return_value = TaskBinding(
@@ -256,21 +253,23 @@ def scoped_publication_factory(
     )
     context: MagicMock = MagicMock(spec=StoreContext)
     context.open.return_value.__aenter__.return_value = store
-    factory: ScopedArchitectureFactory = ScopedArchitectureFactory(
-        Mock(spec=async_sessionmaker),
-        JsonArchitectureCodec(),
-        actor,
-        TaskService(context, actor, UUID(int=3)),
+    return TaskContextResolver(
+        Mock(spec=async_sessionmaker), actor, TaskService(context, actor, UUID(int=3))
+    ), store
+
+
+def publication_runtime() -> PublicationRuntime:
+    return PublicationRuntime(
+        Mock(spec=ArchitectureRepository),
+        Mock(spec=RepositoryLock),
         Mock(spec=SourcePinService),
-        PublicationRuntime(
-            Mock(spec=ArchitectureRepository),
-            Mock(spec=RepositoryLock),
-            Mock(spec=SourcePinService),
-            Mock(spec=PublicationObserver),
-            Mock(spec=PublicationCommandRunner),
-        ),
+        Mock(spec=PublicationObserver),
+        Mock(spec=PublicationCommandRunner),
     )
-    return factory, store
+
+
+def publication_factory(resolver: TaskContextResolver) -> ScopedArchitectureFactory:
+    return ScopedArchitectureFactory(resolver, JsonArchitectureCodec(), publication_runtime())
 
 
 @pytest.mark.parametrize(
@@ -284,9 +283,10 @@ def scoped_publication_factory(
 async def test_reader_cannot_write_through_publication_dependencies(
     suffix: str, body: dict[str, object]
 ) -> None:
-    factory: ScopedArchitectureFactory
+    resolver: TaskContextResolver
     store: Mock
-    factory, store = scoped_publication_factory(can_write=False, git_state=TaskGitState.READY)
+    resolver, store = task_resolver(can_write=False, git_state=TaskGitState.READY)
+    factory: ScopedArchitectureFactory = publication_factory(resolver)
     app: FastAPI = create_app()
     original: AsyncContainer = app.state.dishka_container
     container: AsyncContainer = make_async_container(PublicationProvider(factory))
@@ -298,21 +298,50 @@ async def test_reader_cannot_write_through_publication_dependencies(
             response: httpx.Response = await client.post(f"{PREFIX}{suffix}", json=body)
         assert response.status_code == 403, response.text
         assert response.json() == {"code": "permission_denied"}
-        store.resolve_task.assert_awaited_once_with(TASK, factory.actor.id, UUID(int=3))
+        store.resolve_task.assert_awaited_once_with(TASK, ActorContext.local(TASK).id, UUID(int=3))
     finally:
         await container.close()
         await original.close()
 
 
 async def test_publication_write_authorization_allows_reconciliation_recovery() -> None:
-    factory: ScopedArchitectureFactory = scoped_publication_factory(
+    resolver: TaskContextResolver = task_resolver(
         can_write=True, git_state=TaskGitState.RECONCILIATION_REQUIRED
     )[0]
+    factory: ScopedArchitectureFactory = publication_factory(resolver)
 
     publication: ArchitecturePublicationService = await factory.publication_for_task(
         TASK, write=True
     )
-    base: DraftBaseService = await factory.base_for_task(TASK, write=True)
+    await factory.base_for_task(TASK, write=True)
 
     assert publication.binding.git_state == TaskGitState.RECONCILIATION_REQUIRED
-    assert base.publication.binding == publication.binding
+    with pytest.raises(ArchitectureFailure, match="Reconcile this task"):
+        await factory.for_task(TASK, write=True)
+
+
+async def test_building_draft_base_resolves_task_once() -> None:
+    resolver: TaskContextResolver
+    store: Mock
+    resolver, store = task_resolver(can_write=True, git_state=TaskGitState.READY)
+
+    await publication_factory(resolver).base_for_task(TASK, write=True)
+
+    store.resolve_task.assert_awaited_once()
+
+
+async def test_building_proposal_resolves_task_once() -> None:
+    resolver: TaskContextResolver
+    store: Mock
+    resolver, store = task_resolver(can_write=True, git_state=TaskGitState.READY)
+    factory: ScopedProposalFactory = ScopedProposalFactory(
+        resolver,
+        Mock(spec=async_sessionmaker),
+        Mock(spec=ProposalRuntime),
+        JsonArchitectureCodec(),
+        publication_runtime(),
+    )
+
+    await factory.for_task(TASK, write=True)
+
+    store.resolve_task.assert_awaited_once()

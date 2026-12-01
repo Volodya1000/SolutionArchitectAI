@@ -7,7 +7,10 @@ from uuid import UUID, uuid4
 import httpx
 import pytest
 
-from backend.test_helpers.architecture_resources import publication_resources
+from backend.test_helpers.architecture_resources import (
+    prepare_uninitialized_task,
+    publication_resources,
+)
 from backend.test_helpers.publication_events import PublicationBarrier
 from backend.test_helpers.publication_sources import upload_publication_pin
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView, ImportDraft
@@ -23,7 +26,6 @@ from solution_architect_ai.application.services.architecture_publication_service
     ArchitecturePublicationService,
 )
 from solution_architect_ai.application.services.architecture_service import ArchitectureService
-from solution_architect_ai.application.services.task_service import TaskService
 from solution_architect_ai.domain.architecture.common import Provenance
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
@@ -188,9 +190,9 @@ async def test_legacy_null_base_is_accepted_by_appending_a_new_revision(
             transport=httpx.ASGITransport(app=resources.app), base_url="http://test"
         ) as client,
     ):
-        tasks: TaskService = await resources.app.state.dishka_container.get(TaskService)
-        prepared: TaskBinding = await tasks.prepare(
-            resources.binding.project_id,
+        prepared: TaskBinding = await prepare_uninitialized_task(
+            resources.app,
+            resources.binding,
             CreateTask(operation_id=uuid4(), title="Legacy draft without a Git base"),
         )
         drafts: ArchitectureService = await resources.factory.for_task(prepared.task_id)

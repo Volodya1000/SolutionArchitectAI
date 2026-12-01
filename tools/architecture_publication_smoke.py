@@ -9,7 +9,7 @@ import httpx
 from fastapi import FastAPI
 from pydantic import JsonValue, TypeAdapter
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.models.inbound.architecture_dto import ImportDraft
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
@@ -18,7 +18,12 @@ from solution_architect_ai.application.models.inbound.publication_models import 
     PublishDraft,
 )
 from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
-from solution_architect_ai.di.architecture import ScopedArchitectureFactory
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+)
+from solution_architect_ai.application.services.workspace_publication_service import (
+    WorkspacePublicationService,
+)
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.infrastructure.git.repository import LocalArchitectureRepository
@@ -71,7 +76,7 @@ class SmokeClient:
 
 
 async def exercise_publication(
-    client: SmokeClient, factory: ScopedArchitectureFactory, project_id: UUID
+    client: SmokeClient, codec: ArchitectureCodec, project_id: UUID
 ) -> tuple[TaskBinding, PublicationResult, PublicationResult]:
     created: httpx.Response = await client.call(
         "POST",
@@ -87,7 +92,7 @@ async def exercise_publication(
         draft_url,
         ImportDraft(
             expected_version=0,
-            model_json=factory.codec.encode(ArchitectureModel(binding.workspace_id, "Smoke first")),
+            model_json=codec.encode(ArchitectureModel(binding.workspace_id, "Smoke first")),
         ).model_dump_json(),
     )
     if binding.head_sha is None:
@@ -106,9 +111,7 @@ async def exercise_publication(
         draft_url,
         ImportDraft(
             expected_version=1,
-            model_json=factory.codec.encode(
-                ArchitectureModel(binding.workspace_id, "Smoke second")
-            ),
+            model_json=codec.encode(ArchitectureModel(binding.workspace_id, "Smoke second")),
         ).model_dump_json(),
     )
     second: PublicationResult = PublicationResult.model_validate_json(
@@ -142,6 +145,21 @@ async def exercise_publication(
     return binding, first, second
 
 
+async def read_smoke_journal(
+    sessions: async_sessionmaker[AsyncSession], binding: TaskBinding
+) -> tuple[JsonValue, ...]:
+    session: AsyncSession
+    async with sessions() as session:
+        return tuple(
+            TypeAdapter(JsonValue).validate_json(value)
+            for value in await session.scalars(
+                select(ArchitectureOperationRow.value_json)
+                .where(ArchitectureOperationRow.task_id == binding.task_id)
+                .order_by(ArchitectureOperationRow.created_at)
+            )
+        )
+
+
 async def run_smoke(project_id: UUID, *, provision: bool) -> PublicationSmokeReport:
     app: FastAPI = create_app()
     async with (
@@ -150,16 +168,20 @@ async def run_smoke(project_id: UUID, *, provision: bool) -> PublicationSmokeRep
             transport=httpx.ASGITransport(app=app), base_url="http://local-smoke"
         ) as http,
     ):
-        factory: ScopedArchitectureFactory = await app.state.dishka_container.get(
-            ScopedArchitectureFactory
-        )
         if provision:
-            await factory.provision_project(project_id)
+            workspace: WorkspacePublicationService = await app.state.dishka_container.get(
+                WorkspacePublicationService
+            )
+            await workspace.provision_project(project_id)
+        codec: ArchitectureCodec = await app.state.dishka_container.get(ArchitectureCodec)
+        sessions: async_sessionmaker[AsyncSession] = await app.state.dishka_container.get(
+            async_sessionmaker[AsyncSession]
+        )
         client: SmokeClient = SmokeClient(http)
         binding: TaskBinding
         first: PublicationResult
         second: PublicationResult
-        binding, first, second = await exercise_publication(client, factory, project_id)
+        binding, first, second = await exercise_publication(client, codec, project_id)
         repository: LocalArchitectureRepository = await app.state.dishka_container.get(
             LocalArchitectureRepository
         )
@@ -172,16 +194,6 @@ async def run_smoke(project_id: UUID, *, provision: bool) -> PublicationSmokeRep
         fsck: str = (
             await repository.commands.run(binding.repository_id, ("fsck", "--full"))
         ).stdout.decode()
-        session: AsyncSession
-        async with factory.database_sessions() as session:
-            journal: tuple[JsonValue, ...] = tuple(
-                TypeAdapter(JsonValue).validate_json(value)
-                for value in await session.scalars(
-                    select(ArchitectureOperationRow.value_json)
-                    .where(ArchitectureOperationRow.task_id == binding.task_id)
-                    .order_by(ArchitectureOperationRow.created_at)
-                )
-            )
         return PublicationSmokeReport(
             task_id=binding.task_id,
             main_sha=binding.base_main_sha or "",
@@ -191,7 +203,7 @@ async def run_smoke(project_id: UUID, *, provision: bool) -> PublicationSmokeRep
             refs=refs,
             git_log=git_log,
             fsck=fsck,
-            journal=journal,
+            journal=await read_smoke_journal(sessions, binding),
         )
 
 

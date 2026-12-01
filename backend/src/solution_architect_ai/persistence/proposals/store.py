@@ -1,0 +1,282 @@
+from datetime import UTC, datetime
+from uuid import UUID
+
+from sqlalchemy import ScalarResult, Select, cast, func, select
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from solution_architect_ai.application.errors.chat_errors import Missing
+from solution_architect_ai.application.errors.proposal_errors import (
+    ProposalErrorCode,
+    ProposalFailure,
+)
+from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+    deadline_termination,
+    proposal_receipt,
+    require_transition,
+)
+from solution_architect_ai.application.internal.context.actor_context import (
+    ActorContext,
+    ensure_can_write,
+)
+from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalAction,
+    ProposalProgress,
+    ProposalReceipt,
+    ProposalStatus,
+    ProposalView,
+)
+from solution_architect_ai.application.models.outbound.proposal_models import (
+    ProposalRecord,
+    ProposalTermination,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureStore,
+)
+from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
+from solution_architect_ai.persistence.models import MessageRow, WorkspaceRepositoryRow
+from solution_architect_ai.persistence.proposals.mapping import (
+    proposal_record,
+    terminate_attempt,
+    write_view,
+)
+from solution_architect_ai.persistence.proposals.models import ProposalCommandRow, ProposalRow
+from solution_architect_ai.persistence.queries import Queries
+
+
+class SqlAlchemyProposalStore:
+    def __init__(self, session: AsyncSession, *, actor: ActorContext, workspace_id: UUID) -> None:
+        self.session: AsyncSession = session
+        self.actor: ActorContext = actor
+        self.workspace_id: UUID = workspace_id
+        self.architecture: ArchitectureStore = SqlAlchemyArchitectureStore(session, actor=actor)
+
+    async def lock_commands(self) -> None:
+        ensure_can_write(self.actor)
+        await self.session.scalar(
+            select(WorkspaceRepositoryRow)
+            .where(WorkspaceRepositoryRow.workspace_id == self.workspace_id)
+            .with_for_update()
+        )
+
+    async def chat(self, chat_id: UUID, *, lock: bool = False) -> None:
+        if lock:
+            ensure_can_write(self.actor)
+        await Queries(self.session, task_id=self.actor.task_id).chat_row(chat_id, lock=lock)
+
+    async def get(self, proposal_id: UUID, *, lock: bool = False) -> ProposalRecord:
+        query = (
+            select(ProposalRow)
+            .where(
+                ProposalRow.id == proposal_id,
+                ProposalRow.task_id == self.actor.task_id,
+                ProposalRow.workspace_id == self.workspace_id,
+            )
+            .execution_options(populate_existing=True)
+        )
+        row: ProposalRow | None = await self.session.scalar(
+            query.with_for_update() if lock else query
+        )
+        if row is None:
+            raise Missing("proposal")
+        await self.chat(row.chat_id)
+        return proposal_record(row)
+
+    async def progress(self, proposal_id: UUID) -> ProposalProgress:
+        result = await self.session.execute(
+            select(
+                ProposalRow.chat_id,
+                ProposalRow.state,
+                cast(ProposalRow.command_json, JSONB)["expected_version"].as_integer(),
+            ).where(
+                ProposalRow.id == proposal_id,
+                ProposalRow.task_id == self.actor.task_id,
+                ProposalRow.workspace_id == self.workspace_id,
+            )
+        )
+        row = result.one_or_none()
+        if row is None:
+            raise Missing("proposal")
+        await self.chat(row.chat_id)
+        status: ProposalStatus = ProposalStatus(row.state)
+        return ProposalProgress(
+            proposal_id=proposal_id,
+            chat_id=row.chat_id,
+            status=status,
+            base_version=row[2],
+            actions=(ProposalAction.CANCEL,)
+            if status == ProposalStatus.RUNNING and self.actor.can_write
+            else (),
+        )
+
+    async def replay(self, operation_id: UUID, digest: str) -> ProposalReceipt | None:
+        row: ProposalCommandRow | None = await self.session.get(
+            ProposalCommandRow, (self.workspace_id, operation_id)
+        )
+        if row is None:
+            return None
+        progress: ProposalProgress = await self.progress(row.proposal_id)
+        if row.payload_digest != digest:
+            raise ProposalFailure(
+                ProposalErrorCode.OPERATION_CONFLICT, "Параметры ключа команды изменились"
+            )
+        if row.action == "start":
+            return ProposalReceipt(
+                proposal_id=progress.proposal_id,
+                chat_id=progress.chat_id,
+                parent_proposal_id=ProposalReceipt.model_validate_json(
+                    row.receipt_json, extra="ignore"
+                ).parent_proposal_id,
+                status=progress.status,
+            )
+        return ProposalReceipt.model_validate_json(row.receipt_json, extra="ignore")
+
+    async def claim(self, record: ProposalRecord, digest: str) -> tuple[ProposalReceipt, bool]:
+        ensure_can_write(self.actor)
+        await self.lock_commands()
+        await self.chat(record.view.chat_id, lock=True)
+        replay: ProposalReceipt | None = await self.replay(record.command.operation_id, digest)
+        if replay is not None:
+            return replay, False
+        if record.command.parent_proposal_id is not None:
+            parent: ProposalRecord = await self.get(record.command.parent_proposal_id, lock=True)
+            if (
+                parent.view.chat_id != record.view.chat_id
+                or parent.command.requirement_id != record.command.requirement_id
+            ):
+                raise Missing("parent_proposal")
+            state: ProposalStatus = require_transition(parent.view.status, ProposalAction.REVISE)
+            await self._update_view(parent.view.with_status(state))
+        last: int | None = await self.session.scalar(
+            select(func.max(MessageRow.position)).where(MessageRow.chat_id == record.view.chat_id)
+        )
+        self.session.add(
+            MessageRow(
+                id=record.view.message_id,
+                chat_id=record.view.chat_id,
+                role="assistant",
+                content="Предложение изменения архитектуры",
+                position=(last or 0) + 1,
+                incomplete=False,
+            )
+        )
+        await self.session.flush()
+        self.session.add(
+            ProposalRow(
+                id=record.view.proposal_id,
+                workspace_id=self.workspace_id,
+                task_id=record.view.task_id,
+                chat_id=record.view.chat_id,
+                parent_id=record.command.parent_proposal_id,
+                command_json=record.command.model_dump_json(),
+                base_json=record.base_json,
+                pins_json=record.pins_json,
+                context_json=record.context_json,
+                profile_json=record.profile_json,
+                deadline=record.deadline,
+                view_json=record.view.model_dump_json(),
+                state=record.view.status,
+                candidate_json=None,
+                response_json=None,
+            )
+        )
+        await self.session.flush()
+        await self._receipt(record.view, record.command.operation_id, digest, "start")
+        return proposal_receipt(record.view), True
+
+    async def _update_view(self, view: ProposalView) -> ProposalRow:
+        row: ProposalRow | None = await self.session.get(ProposalRow, view.proposal_id)
+        if row is None:
+            raise Missing("proposal")
+        write_view(row, view)
+        await self.session.flush()
+        return row
+
+    async def finish(self, record: ProposalRecord) -> bool:
+        row: ProposalRow = await self._lock_attempt(record.view.proposal_id)
+        if row.state != ProposalStatus.RUNNING:
+            return False
+        termination: ProposalTermination | None = deadline_termination(
+            row.deadline, datetime.now(UTC)
+        )
+        if termination is not None:
+            terminate_attempt(row, termination)
+            return False
+        write_view(row, record.view)
+        row.candidate_json = record.candidate_json
+        row.response_json = record.response_json
+        await self.session.flush()
+        return True
+
+    async def fail(self, proposal_id: UUID, status: ProposalStatus, diagnostic: str) -> None:
+        row: ProposalRow = await self._lock_attempt(proposal_id)
+        if row.state == ProposalStatus.RUNNING:
+            terminate_attempt(row, ProposalTermination(ProposalStatus.RUNNING, status, diagnostic))
+
+    async def _lock_attempt(self, proposal_id: UUID) -> ProposalRow:
+        row: ProposalRow | None = await self.session.scalar(
+            select(ProposalRow)
+            .where(
+                ProposalRow.id == proposal_id,
+                ProposalRow.task_id == self.actor.task_id,
+                ProposalRow.workspace_id == self.workspace_id,
+            )
+            .execution_options(populate_existing=True)
+            .with_for_update()
+        )
+        if row is None:
+            raise Missing("proposal")
+        await self.chat(row.chat_id)
+        return row
+
+    async def _receipt(
+        self, view: ProposalView, operation_id: UUID, digest: str, action: str
+    ) -> None:
+        self.session.add(
+            ProposalCommandRow(
+                workspace_id=self.workspace_id,
+                operation_id=operation_id,
+                proposal_id=view.proposal_id,
+                action=action,
+                payload_digest=digest,
+                receipt_json=proposal_receipt(view).model_dump_json(),
+            )
+        )
+        await self.session.flush()
+
+    async def decision(
+        self, view: ProposalView, operation_id: UUID, digest: str, action: ProposalAction
+    ) -> None:
+        ensure_can_write(self.actor)
+        await self._update_view(view)
+        await self._receipt(view, operation_id, digest, action)
+
+    async def messages(self, chat_id: UUID) -> tuple[UUID, ...]:
+        await self.chat(chat_id)
+        return tuple(
+            await self.session.scalars(
+                select(ProposalRow.id).where(
+                    ProposalRow.task_id == self.actor.task_id,
+                    ProposalRow.chat_id == chat_id,
+                    ProposalRow.workspace_id == self.workspace_id,
+                )
+            )
+        )
+
+    async def recover(
+        self, termination: ProposalTermination, *, expired_before: datetime | None = None
+    ) -> None:
+        query: Select[ProposalRow] = select(ProposalRow).where(
+            ProposalRow.workspace_id == self.workspace_id,
+            ProposalRow.state == termination.expected_status,
+        )
+        if expired_before is not None:
+            query = query.where(ProposalRow.deadline <= expired_before)
+        rows: ScalarResult[ProposalRow] = await self.session.scalars(
+            query.with_for_update(skip_locked=expired_before is not None).execution_options(
+                populate_existing=True
+            )
+        )
+        row: ProposalRow
+        for row in rows:
+            terminate_attempt(row, termination)

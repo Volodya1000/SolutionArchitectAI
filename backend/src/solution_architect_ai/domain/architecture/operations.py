@@ -13,10 +13,14 @@ from solution_architect_ai.domain.architecture.commands import (
     RenameObject,
     SetRelationshipTarget,
 )
-from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
+from solution_architect_ai.domain.architecture.invalidation import (
+    invalidate_changes,
+    subject_records,
+)
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
     ArchitectureObject,
+    Decision,
     Relationship,
     View,
     ViewFolder,
@@ -27,6 +31,27 @@ from solution_architect_ai.domain.architecture.validation import Identified
 
 class ArchitectureCommandError(ValueError):
     pass
+
+
+def insert_decision(model: ArchitectureModel, decision: Decision) -> ArchitectureModel:
+    """Insert a new decision, never silently replace an existing assignment."""
+    if decision.id in architecture_identifiers(model):
+        raise ArchitectureCommandError(f"Decision ID {decision.id} is already used")
+    return invalidate_changes(model, replace(model, decisions=(*model.decisions, decision)))
+
+
+def architecture_identifiers(model: ArchitectureModel) -> set[UUID]:
+    """All runtime and visual identities share the model's collision boundary."""
+    return {
+        model.workspace_id,
+        *(key[1] for key in subject_records(model)),
+        *(
+            item.id
+            for view in model.views
+            for collection in (view.nodes, view.edges, view.groups, view.references)
+            for item in collection
+        ),
+    }
 
 
 def replace_record[RecordT: Identified](

@@ -18,6 +18,7 @@ from solution_architect_ai.presentation.routers.diagrams import router as diagra
 from solution_architect_ai.presentation.routers.discussion import router as discussion_router
 from solution_architect_ai.presentation.routers.document import router as document_router
 from solution_architect_ai.presentation.routers.extraction import router as extraction_router
+from solution_architect_ai.presentation.routers.proposals import router as proposals_router
 from solution_architect_ai.presentation.routers.task import router as task_router
 
 _HTTP_ERRORS: Final[dict[int | str, dict[str, object]]] = {
@@ -42,4 +43,5 @@ def create_http_app(*, lifespan: Lifespan[FastAPI] | None = None) -> FastAPI:
     app.include_router(architecture_analysis_router)
     app.include_router(task_router)
     app.include_router(diagrams_router)
+    app.include_router(proposals_router)
     return app

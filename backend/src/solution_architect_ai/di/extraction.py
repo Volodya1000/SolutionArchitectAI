@@ -82,7 +82,6 @@ from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.clarifications import ClarificationProvider
 from solution_architect_ai.di.providers import database_url
-from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
 from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
@@ -110,11 +109,7 @@ class ExtractionProvider(ClarificationProvider):
     )
     extraction_finalizer: CompositeDependencySource = provide(ExtractionFinalizer, scope=Scope.APP)
 
-    @provide(scope=Scope.APP)
-    def clarification_agent(
-        self, structured_output_generator: StructuredOutputGenerator
-    ) -> ClarificationAgent:
-        return ClarificationAgent(structured_output_generator)
+    clarification_agent: CompositeDependencySource = provide(ClarificationAgent, scope=Scope.APP)
 
     clarification_workflow: CompositeDependencySource = provide(
         ClarificationWorkflow, scope=Scope.APP
@@ -188,11 +183,9 @@ class ExtractionProvider(ClarificationProvider):
             ),
         )
 
-    @provide(scope=Scope.APP)
-    def requirements_extraction_agent(
-        self, structured_output_generator: StructuredOutputGenerator
-    ) -> RequirementsExtractionAgent:
-        return RequirementsExtractionAgent(structured_output_generator)
+    requirements_extraction_agent: CompositeDependencySource = provide(
+        RequirementsExtractionAgent, scope=Scope.APP
+    )
 
     @provide(scope=Scope.APP)
     def extraction_policy(self, settings: Settings) -> ExtractionPolicy:
@@ -263,9 +256,9 @@ class ExtractionProvider(ClarificationProvider):
             extraction_store_context, documents_service, model_profile, profile_digest(settings)
         )
 
-    @provide(scope=Scope.APP)
-    def heartbeat_scheduler(self) -> HeartbeatScheduler:
-        return AsyncioHeartbeatScheduler()
+    heartbeat_scheduler: CompositeDependencySource = provide(
+        AsyncioHeartbeatScheduler, provides=HeartbeatScheduler, scope=Scope.APP
+    )
 
     @provide(scope=Scope.APP)
     def extraction_workflow(
@@ -287,8 +280,4 @@ class ExtractionProvider(ClarificationProvider):
             clarification_store_context=clarification_store_context,
         )
 
-    @provide(scope=Scope.APP)
-    def extraction_worker(
-        self, workflow: ExtractionExecutionWorkflow, capacity: GenerationCapacity
-    ) -> ExtractionWorker:
-        return ExtractionWorker(workflow, capacity)
+    extraction_worker: CompositeDependencySource = provide(ExtractionWorker, scope=Scope.APP)

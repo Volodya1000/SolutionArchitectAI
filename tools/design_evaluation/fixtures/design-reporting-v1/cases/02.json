@@ -1,0 +1,41 @@
+{
+  "schema_version": "design-evaluation-input-1",
+  "case_id": "DR-02",
+  "question": "Кому поручить дневную загрузку продаж? Обоснуй выбор и покажи существенную альтернативу с её эксплуатационными последствиями.",
+  "task_id": "4debd16f-2528-5351-9ce3-cbac268412c3",
+  "chat_id": "25b02b57-c58c-5504-9ec6-9a68cc3befa6",
+  "runtime_path": "runtime/02.json",
+  "documents": [
+    {
+      "source_path": "sources/02.md.source",
+      "parsed_path": "parsed/02.json",
+      "original_name": "Сведения 02.md",
+      "mime_type": "text/markdown"
+    }
+  ],
+  "selected_requirement": {
+    "id": "25ac81bb-d247-5231-9a7a-9a1fecfc42c1",
+    "revision": 2
+  },
+  "selected_view_id": "59938720-0833-59c5-8c64-d8233b01204f",
+  "facts": [
+    {
+      "fact_id": "F-01",
+      "subject": {
+        "id": "c6a627e6-7e37-5266-930c-01de6e430f67",
+        "revision": 1
+      },
+      "source_id": "0402aca5-32ba-59fc-9f83-3870d06bb44e",
+      "statement": "Система «Контур 21» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе."
+    },
+    {
+      "fact_id": "F-02",
+      "subject": {
+        "id": "1a929d54-0535-590a-acc3-c1e7d4e768da",
+        "revision": 1
+      },
+      "source_id": "524fdb1a-dd63-5f72-8d3f-f8967c668c90",
+      "statement": "Компонент «Ясень-83» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена."
+    }
+  ]
+}
