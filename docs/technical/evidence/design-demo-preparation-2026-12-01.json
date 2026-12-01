@@ -1,0 +1,83 @@
+{
+  "schema_version": "design-demo-preparation-1",
+  "application_sha": "d94ca7c1f6eba74689b473d55db831dfe4c05309",
+  "base_sha": "0540dca07cba229d81d8f190b73305bd38421787",
+  "date_utc": "2026-12-01",
+  "isolation": {
+    "database": "saa_design_demo_final",
+    "postgres_host": "127.0.0.1",
+    "postgres_port": 55432,
+    "storage_root": "/tmp/saa-design-demo-final/files",
+    "git_root": "/tmp/saa-design-demo-final/git",
+    "shared_test_database_changed": false
+  },
+  "source": {
+    "path": "tools/design_demo_data/reporting.md",
+    "size_bytes": 2481,
+    "sha256": "e41b0e6a155c1e1d3cfae5767e8bf05ecd32c6f4a213b60e48e42d173c9c000c"
+  },
+  "profile": {
+    "model": "fake-chat",
+    "endpoint": "http://127.0.0.1:18501/v1",
+    "structured_mode": "native_json_schema",
+    "context_window": 65536,
+    "output_limit": 4096,
+    "service_tokens": 256,
+    "approximate_chars_per_token": 2.0,
+    "real_llm": false
+  },
+  "command": "python -m tools.design_demo prepare --frontend-url http://localhost:3000",
+  "first_prepare": {
+    "document_upload_status": 201,
+    "extraction_start_status": 202,
+    "completed_analysis_import_status": 200,
+    "catalogue_import_status": 200,
+    "publication_status": 200,
+    "chat_creation_status": 201,
+    "fake_model_requests": 4,
+    "chat_url": "http://localhost:3000/chats/8881752e-b9cd-4f75-93ad-6b94d4f7b4cc",
+    "task_id": "10000000-0000-4000-8000-000000000002",
+    "document_version_id": "707f9400-d1c7-4e5e-adfd-fa7a820101ae",
+    "analysis_run_id": "fd3ab0ce-75ff-4f61-bfd2-f840cf954733",
+    "analysis_cycle": 0,
+    "draft_version": 2,
+    "draft_digest": "1f86e863ef89a088c5ab3a125718b0f94505b96a939b4e9e231fe5675db4fc87",
+    "observed_head": "9239bcffd7e7046f45ce435f1fc593a3bd13f362",
+    "published_draft_version": 2,
+    "published_head": "9239bcffd7e7046f45ce435f1fc593a3bd13f362"
+  },
+  "second_prepare": {
+    "http_methods": ["GET", "GET", "GET"],
+    "http_paths": [
+      "/api/chats",
+      "/api/tasks/10000000-0000-4000-8000-000000000002/architecture-draft",
+      "/api/tasks/10000000-0000-4000-8000-000000000002/architecture"
+    ],
+    "fake_model_requests": 0,
+    "same_chat_document_analysis_version_digest_and_head": true,
+    "worker_recovery_started": false
+  },
+  "preflight": {
+    "actual_immutable_binding_and_original_sources_verified": true,
+    "draft_version": 2,
+    "aliases": 22,
+    "rendered_input_token_estimate_with_schema_and_two_correction_reserves": 40994,
+    "available_input_tokens": 61184,
+    "token_measurement": "Configured approximate counter; not model-reported usage"
+  },
+  "checks": {
+    "targeted_unit_tests_passed": 4,
+    "mypy_strict": "passed",
+    "ruff_lint_and_format": "passed",
+    "pylint": "passed",
+    "cognitive_complexity": "passed",
+    "bandit": "passed",
+    "markdownlint": "passed"
+  },
+  "limits": [
+    "This report verifies preparation, repeated reopening and real source/binding preflight.",
+    "The changed-decision repeat guarantee is covered by a focused HTTP-stub unit test.",
+    "No browser proposal, rejection, revision or acceptance flow was executed in this report.",
+    "No real LLM semantic acceptance or human architect verdict is claimed."
+  ]
+}
