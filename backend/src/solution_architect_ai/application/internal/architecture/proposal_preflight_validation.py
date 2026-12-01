@@ -1,0 +1,182 @@
+"""Deterministic, read-only prerequisites for the component responsibility slice."""
+
+from uuid import UUID, uuid5
+
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.draft_validation import (
+    validate_draft_model,
+)
+from solution_architect_ai.application.models.inbound.task_models import (
+    TaskArchitectureStatus,
+    TaskBinding,
+    TaskGitState,
+)
+from solution_architect_ai.application.models.outbound.architecture_models import (
+    DecodedModel,
+    DraftRevision,
+)
+from solution_architect_ai.domain.architecture.analysis import AnalysisSnapshot
+from solution_architect_ai.domain.architecture.common import EntityRevision
+from solution_architect_ai.domain.architecture.model import ArchitectureModel, DecisionStatus
+from solution_architect_ai.domain.architecture.requirements import Requirement
+
+
+def validate_proposal_binding(status: TaskArchitectureStatus, expected: TaskBinding) -> None:
+    binding: TaskBinding = status.binding
+    if (
+        binding.task_id != expected.task_id
+        or binding.project_id != expected.project_id
+        or binding.workspace_id != expected.workspace_id
+        or binding.repository_id != expected.repository_id
+        or binding.branch_ref != expected.branch_ref
+    ):
+        raise ArchitectureFailure("proposal_scope_mismatch", "Proposal task scope changed")
+    if (
+        binding.git_state != TaskGitState.READY
+        or binding.branch_ref is None
+        or binding.base_main_sha is None
+        or binding.head_sha is None
+        or status.observed_head is None
+    ):
+        raise ArchitectureFailure(
+            "proposal_base_unavailable", "Task base requires initialization or review"
+        )
+    if status.pending_operations:
+        raise ArchitectureFailure(
+            "proposal_base_pending", "Task has an unfinished architecture operation"
+        )
+    if binding.head_sha != status.observed_head:
+        raise ArchitectureFailure("git_head_conflict", "Task HEAD requires reconciliation")
+
+
+def validate_proposal_model(
+    revision: DraftRevision, decoded: DecodedModel, binding: TaskBinding
+) -> ArchitectureModel:
+    model: ArchitectureModel | None = decoded.model
+    if (
+        revision.task_id != binding.task_id
+        or revision.canonical_json is None
+        or not revision.validation.valid
+        or not decoded.validation.valid
+        or model is None
+    ):
+        raise ArchitectureFailure(
+            "proposal_draft_invalid", "Current draft must be structurally valid"
+        )
+    if not validate_draft_model(model, binding.workspace_id).valid:
+        raise ArchitectureFailure(
+            "proposal_draft_invalid", "Current draft must be structurally valid"
+        )
+    if model.scope is not None and model.scope.task_id != binding.task_id:
+        raise ArchitectureFailure("proposal_scope_mismatch", "Draft belongs to another task")
+    return model
+
+
+def effective_proposal_base(status: TaskArchitectureStatus, revision: DraftRevision) -> str:
+    if status.draft_version != revision.version or status.draft_base != revision.base_head:
+        raise ArchitectureFailure(
+            "draft_version_conflict", "Current draft changed during proposal preparation"
+        )
+    effective: str | None = (
+        status.published_head
+        if status.published_draft_version == revision.version
+        else revision.base_head
+    )
+    if revision.base_head is None or effective is None:
+        raise ArchitectureFailure(
+            "draft_base_conflict", "Review and accept the draft base before proposing changes"
+        )
+    if effective != status.observed_head:
+        raise ArchitectureFailure(
+            "draft_base_conflict", "Review and accept the current task HEAD as draft base"
+        )
+    return effective
+
+
+def validate_imported_analysis(
+    current: ArchitectureModel, frozen: ArchitectureModel, requirement_ref: EntityRevision | None
+) -> tuple[EntityRevision, ...]:
+    analysis: AnalysisSnapshot | None = current.analysis
+    if (
+        analysis is None
+        or analysis.completed_at is None
+        or not analysis.requirement_refs
+        or frozen.analysis != analysis
+    ):
+        raise ArchitectureFailure(
+            "proposal_analysis_invalid", "Select an unchanged imported analysis cycle"
+        )
+    refs: tuple[EntityRevision, ...] = analysis.requirement_refs
+    if requirement_ref is not None and requirement_ref not in refs:
+        raise ArchitectureFailure(
+            "proposal_requirement_conflict",
+            "Select a requirement revision from the imported analysis",
+        )
+    validate_imported_requirements(current, frozen, refs)
+    return refs
+
+
+def validate_imported_requirements(
+    current: ArchitectureModel, frozen: ArchitectureModel, refs: tuple[EntityRevision, ...]
+) -> None:
+    current_requirements: dict[UUID, Requirement] = {item.id: item for item in current.requirements}
+    frozen_requirements: dict[UUID, Requirement] = {item.id: item for item in frozen.requirements}
+    ref: EntityRevision
+    for ref in refs:
+        requirement: Requirement | None = current_requirements.get(ref.id)
+        if (
+            requirement is None
+            or requirement.revision != ref.revision
+            or requirement != frozen_requirements.get(ref.id)
+        ):
+            raise ArchitectureFailure(
+                "proposal_requirement_conflict", "Imported requirement content or evidence changed"
+            )
+
+
+def validate_linked_questions(analysis: AnalysisSnapshot, requirement_ref: EntityRevision) -> None:
+    if any(
+        question.mandatory_conflict is not None
+        and not question.mandatory_conflict_resolved
+        and requirement_ref.id in question.requirement_ids
+        for question in analysis.questions
+    ):
+        raise ArchitectureFailure(
+            "proposal_rule_conflict", "Resolve the mandatory conflict linked to this requirement"
+        )
+    if any(
+        question.status == "open" and requirement_ref.id in question.requirement_ids
+        for question in analysis.questions
+    ):
+        raise ArchitectureFailure(
+            "proposal_question_open",
+            "Resolve and import the open question linked to this requirement",
+        )
+
+
+def validate_selected_basis(
+    model: ArchitectureModel,
+    task_id: UUID,
+    requirement_ref: EntityRevision | None,
+    view_id: UUID | None,
+) -> None:
+    if view_id is not None and not any(
+        view.id == view_id and view.name.strip() for view in model.views
+    ):
+        raise ArchitectureFailure(
+            "proposal_view_unavailable", "Select an existing named logical view"
+        )
+    if requirement_ref is None or model.analysis is None:
+        return
+    validate_linked_questions(model.analysis, requirement_ref)
+    assignment_id: UUID = uuid5(task_id, f"component-responsibility/v1/{requirement_ref.id}")
+    if any(
+        decision.id == assignment_id
+        and decision.status == DecisionStatus.ACCEPTED
+        and decision.requirement_refs != (requirement_ref,)
+        for decision in model.decisions
+    ):
+        raise ArchitectureFailure(
+            "proposal_decision_conflict",
+            "The accepted responsibility assignment requires a separate review",
+        )
