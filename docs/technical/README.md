@@ -41,7 +41,7 @@ flowchart TD
 | Конфигурация | Pydantic Settings, несекретный YAML приложения, environment overrides и secret files | [Настройки](configuration.md) |
 | Поставка | `docker-compose.yml` для frontend/backend/PostgreSQL/PlantUML Server и durable Git/files; `docker-compose.vllm.yml` для локального vLLM; production — OpenShift с одним пишущим backend | [Развёртывание](deployment.md) |
 | Качество | Ruff, Mypy, Pylint, Bandit, import-linter, WPS231, pytest; ESLint, Prettier, TypeScript strict, Vitest, Playwright | [Проверки](quality-and-testing.md) |
-| Следующий результат | Просмотр одного общего объекта в двух PlantUML-видах из воспроизводимой редакции | [План](implementation-plan.md) |
+| Следующий результат | Архитектор рассматривает предложение по конкретному требованию, проверяет diff и принимает изменение в черновик | [Техническое задание PR 6](pr6-architecture-proposals.md), [промпт для Codex](pr6-codex-task.md) |
 
 ## Что взято из Archi
 
