@@ -14,7 +14,12 @@ export const proposalChoicesFixture: ProposalChoices = {
       title: 'Дневная загрузка продаж',
       text: 'Загрузить продажи за минуту в штатном режиме.',
       sources: [
-        { id: fixtureId('source'), quote: 'Загрузка завершается за минуту.', locator: 'BRD § 2' },
+        {
+          id: fixtureId('source'),
+          quote: 'Загрузка завершается за минуту.',
+          locator: 'BRD § 2',
+          view_url: null,
+        },
       ],
       blockers: [],
     },
@@ -59,4 +64,7 @@ export const proposalFixture: ProposalView = {
   evidence: [],
   coverage: [],
   model_profile: '',
+  unknown_conditions: [],
+  gap: null,
+  dependent_decision: null,
 };

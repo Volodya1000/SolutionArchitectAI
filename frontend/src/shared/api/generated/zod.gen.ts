@@ -655,6 +655,26 @@ export const zProjectedNode = z.object({
 });
 
 /**
+ * ProposalAnalysisRef
+ */
+export const zProposalAnalysisRef = z.object({
+  answer_kind: z.string().nullable(),
+  author: z.string().nullable(),
+  created_at: z.iso.datetime({ offset: true }).nullable(),
+  cycle: z.int(),
+  decision_id: z.uuid().nullable(),
+  id: z.uuid(),
+  kind: z.enum(['question', 'answer', 'risk']),
+  question_id: z.uuid().nullable(),
+  question_revision: z.int().nullable(),
+  revision: z.int(),
+  run_id: z.uuid(),
+  source_versions: z.array(zAnalysisSourceVersion).default([]),
+  status: z.string().nullable(),
+  unverified_assumption: z.boolean().default(false),
+});
+
+/**
  * ProposalDelta
  */
 export const zProposalDelta = z.object({
@@ -672,13 +692,16 @@ export const zProposalSource = z.object({
   id: z.uuid(),
   locator: z.string(),
   quote: z.string(),
+  view_url: z.string().nullable(),
 });
 
 /**
  * ProposalEvidence
  */
 export const zProposalEvidence = z.object({
+  analysis_ref: zProposalAnalysisRef.nullable(),
   claim: z.string(),
+  context_text: z.string().default(''),
   entity_id: z.uuid(),
   kind: z.string(),
   quote: z.string(),
@@ -730,10 +753,12 @@ export const zProposalView = z.object({
   chat_id: z.uuid(),
   coverage: z.array(z.string()).default([]),
   created_at: z.iso.datetime({ offset: true }),
+  dependent_decision: z.string().nullable(),
   diagnostics: z.array(z.string()).default([]),
   diff: z.array(zProposalDelta).default([]),
   evidence: z.array(zProposalEvidence).default([]),
   feedback: z.string().nullable(),
+  gap: z.string().nullable(),
   input_digest: z.string().nullable(),
   message_id: z.uuid(),
   model_profile: z.string().default(''),
@@ -748,6 +773,7 @@ export const zProposalView = z.object({
   review_digest: z.string().nullable(),
   status: z.string(),
   task_id: z.uuid(),
+  unknown_conditions: z.array(z.string()).default([]),
   view_id: z.uuid(),
 });
 

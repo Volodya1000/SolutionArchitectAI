@@ -370,6 +370,7 @@ export type {
   PrepareTaskApiProjectsProjectIdTasksPostResponse,
   PrepareTaskApiProjectsProjectIdTasksPostResponses,
   ProjectedNode,
+  ProposalAnalysisRef,
   ProposalChoices,
   ProposalCommand,
   ProposalDelta,

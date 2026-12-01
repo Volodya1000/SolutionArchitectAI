@@ -4440,6 +4440,145 @@
         "title": "ProjectedNode",
         "type": "object"
       },
+      "ProposalAnalysisRef": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Kind"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "cycle": {
+            "title": "Cycle",
+            "type": "integer"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": ["question", "answer", "risk"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
+          },
+          "question_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Revision"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "source_versions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AnalysisSourceVersion"
+            },
+            "title": "Source Versions",
+            "type": "array"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "unverified_assumption": {
+            "default": false,
+            "title": "Unverified Assumption",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "revision",
+          "run_id",
+          "cycle",
+          "question_id",
+          "question_revision",
+          "decision_id",
+          "source_versions",
+          "answer_kind",
+          "status",
+          "author",
+          "created_at",
+          "unverified_assumption"
+        ],
+        "title": "ProposalAnalysisRef",
+        "type": "object"
+      },
       "ProposalChoices": {
         "additionalProperties": false,
         "properties": {
@@ -4564,8 +4703,23 @@
       "ProposalEvidence": {
         "additionalProperties": false,
         "properties": {
+          "analysis_ref": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalAnalysisRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "claim": {
             "title": "Claim",
+            "type": "string"
+          },
+          "context_text": {
+            "default": "",
+            "title": "Context Text",
             "type": "string"
           },
           "entity_id": {
@@ -4597,7 +4751,17 @@
             "type": "array"
           }
         },
-        "required": ["claim", "ref", "kind", "entity_id", "revision", "quote", "sources"],
+        "required": [
+          "claim",
+          "ref",
+          "kind",
+          "entity_id",
+          "revision",
+          "quote",
+          "sources",
+          "analysis_ref",
+          "context_text"
+        ],
         "title": "ProposalEvidence",
         "type": "object"
       },
@@ -4667,9 +4831,20 @@
           "quote": {
             "title": "Quote",
             "type": "string"
+          },
+          "view_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "View Url"
           }
         },
-        "required": ["id", "quote", "locator"],
+        "required": ["id", "quote", "locator", "view_url"],
         "title": "ProposalSource",
         "type": "object"
       },
@@ -4785,6 +4960,17 @@
             "title": "Created At",
             "type": "string"
           },
+          "dependent_decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dependent Decision"
+          },
           "diagnostics": {
             "default": [],
             "items": {
@@ -4819,6 +5005,17 @@
               }
             ],
             "title": "Feedback"
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap"
           },
           "input_digest": {
             "anyOf": [
@@ -4922,6 +5119,14 @@
             "title": "Task Id",
             "type": "string"
           },
+          "unknown_conditions": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknown Conditions",
+            "type": "array"
+          },
           "view_id": {
             "format": "uuid",
             "title": "View Id",
@@ -4961,7 +5166,10 @@
           "actions",
           "evidence",
           "coverage",
-          "model_profile"
+          "model_profile",
+          "unknown_conditions",
+          "gap",
+          "dependent_decision"
         ],
         "title": "ProposalView",
         "type": "object"

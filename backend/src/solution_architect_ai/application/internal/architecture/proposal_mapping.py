@@ -124,23 +124,25 @@ def proposal_evidence(
     for claim, citations in claims:
         for citation in citations:
             alias: DesignAlias = aliases[citation.ref]
-            analysis_ref: ProposalAnalysisRef | None = analysis_reference(alias, context)
-            references.append(
-                ProposalEvidence(
-                    claim=claim,
-                    ref=alias.alias,
-                    kind=analysis_ref.kind if analysis_ref is not None else alias.ref.kind.value,
-                    entity_id=analysis_ref.id if analysis_ref is not None else alias.ref.id,
-                    revision=analysis_ref.revision
-                    if analysis_ref is not None
-                    else alias.ref.revision,
-                    quote=citation.quote,
-                    sources=tuple(source_view(pin) for pin in alias.pins),
-                    analysis_ref=analysis_ref,
-                    context_text=alias.text,
-                )
-            )
+            references.append(evidence_view(claim, citation, alias, context))
     return tuple(references)
+
+
+def evidence_view(
+    claim: str, citation: DesignCitation, alias: DesignAlias, context: DesignContext
+) -> ProposalEvidence:
+    analysis_ref: ProposalAnalysisRef | None = analysis_reference(alias, context)
+    return ProposalEvidence(
+        claim=claim,
+        ref=alias.alias,
+        kind=analysis_ref.kind if analysis_ref is not None else alias.ref.kind.value,
+        entity_id=analysis_ref.id if analysis_ref is not None else alias.ref.id,
+        revision=analysis_ref.revision if analysis_ref is not None else alias.ref.revision,
+        quote=citation.quote,
+        sources=tuple(source_view(pin) for pin in alias.pins),
+        analysis_ref=analysis_ref,
+        context_text=alias.text,
+    )
 
 
 def source_view(pin: SourcePin) -> ProposalSource:

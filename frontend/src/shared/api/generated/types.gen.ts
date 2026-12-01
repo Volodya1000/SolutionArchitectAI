@@ -2516,6 +2516,68 @@ export type ProjectedNode = {
 };
 
 /**
+ * ProposalAnalysisRef
+ */
+export type ProposalAnalysisRef = {
+  /**
+   * Answer Kind
+   */
+  answer_kind: string | null;
+  /**
+   * Author
+   */
+  author: string | null;
+  /**
+   * Created At
+   */
+  created_at: string | null;
+  /**
+   * Cycle
+   */
+  cycle: number;
+  /**
+   * Decision Id
+   */
+  decision_id: string | null;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Kind
+   */
+  kind: 'question' | 'answer' | 'risk';
+  /**
+   * Question Id
+   */
+  question_id: string | null;
+  /**
+   * Question Revision
+   */
+  question_revision: number | null;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Run Id
+   */
+  run_id: string;
+  /**
+   * Source Versions
+   */
+  source_versions: Array<AnalysisSourceVersion>;
+  /**
+   * Status
+   */
+  status: string | null;
+  /**
+   * Unverified Assumption
+   */
+  unverified_assumption: boolean;
+};
+
+/**
  * ProposalChoices
  */
 export type ProposalChoices = {
@@ -2585,10 +2647,15 @@ export type ProposalDigest = string;
  * ProposalEvidence
  */
 export type ProposalEvidence = {
+  analysis_ref: ProposalAnalysisRef | null;
   /**
    * Claim
    */
   claim: string;
+  /**
+   * Context Text
+   */
+  context_text: string;
   /**
    * Entity Id
    */
@@ -2665,6 +2732,10 @@ export type ProposalSource = {
    * Quote
    */
   quote: string;
+  /**
+   * View Url
+   */
+  view_url: string | null;
 };
 
 export type ProposalText = string;
@@ -2730,6 +2801,10 @@ export type ProposalView = {
    */
   created_at: string;
   /**
+   * Dependent Decision
+   */
+  dependent_decision: string | null;
+  /**
    * Diagnostics
    */
   diagnostics: Array<string>;
@@ -2745,6 +2820,10 @@ export type ProposalView = {
    * Feedback
    */
   feedback: string | null;
+  /**
+   * Gap
+   */
+  gap: string | null;
   /**
    * Input Digest
    */
@@ -2798,6 +2877,10 @@ export type ProposalView = {
    * Task Id
    */
   task_id: string;
+  /**
+   * Unknown Conditions
+   */
+  unknown_conditions: Array<string>;
   /**
    * View Id
    */
