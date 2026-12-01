@@ -22,6 +22,9 @@ from solution_architect_ai.application.internal.architecture.design_preview impo
 from solution_architect_ai.application.internal.architecture.proposal_acceptance import (
     ProposalAcceptance,
 )
+from solution_architect_ai.application.internal.architecture.proposal_generation_snapshot import (
+    generation_snapshot,
+)
 from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
     DEADLINE_EXCEEDED,
     command_digest,
@@ -299,7 +302,7 @@ class ProposalService:
             self.codec.encode(base.model),
             TypeAdapter(ProposalBasePins).dump_json(base.pins).decode(),
             context.manifest_json,
-            self.runtime.profile_json,
+            generation_snapshot(context, self.runtime.profile, self.runtime.profile_json),
             datetime.now(UTC) + timedelta(seconds=self.runtime.deadline_seconds),
         )
 
