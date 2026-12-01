@@ -1,0 +1,16 @@
+{
+  "receipt": {
+    "commit_sha": "1cfb8a15ce27040a3d1957ffedd2382dc46500f1",
+    "draft_version": 3,
+    "model_digest": "a84907a6af606fce0b895144299edb099cbeef0dbd4be539c97b91f77825de19",
+    "operation_id": "f7d38430-48fb-497c-827d-edfe24cfd29e",
+    "task_id": "10000000-0000-4000-8000-000000000002",
+    "tree_sha": "ea13a81945ac561d5ffbb184c02777d6cf55d8ac"
+  },
+  "command": {
+    "draft_version": 3,
+    "expected_head": "ffd143fd41b6ce2d7dfa75a8ada172e9e055b55d",
+    "operation_id": "f7d38430-48fb-497c-827d-edfe24cfd29e",
+    "reason": "Публикация проверенного назначения дневной загрузки продаж после приёмки черновика."
+  }
+}
