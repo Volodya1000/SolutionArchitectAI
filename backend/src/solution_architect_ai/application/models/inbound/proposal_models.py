@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import Field, StringConstraints, model_validator
+from pydantic import Field, StringConstraints, field_validator, model_validator
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
 
@@ -23,6 +23,13 @@ class StartProposal(DTO):
     confirm_evidence: Literal[True]
     parent_proposal_id: UUID | None = None
     feedback: ProposalText | None = None
+
+    @field_validator("confirm_evidence", mode="before")
+    @classmethod
+    def explicit_confirmation(cls, value: object) -> object:
+        if value is not True:
+            raise ValueError("Explicit evidence confirmation must be true")
+        return value
 
     @model_validator(mode="after")
     def revision_feedback(self) -> Self:

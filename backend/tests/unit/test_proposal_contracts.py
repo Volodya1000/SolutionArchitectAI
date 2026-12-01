@@ -30,6 +30,7 @@ def test_start_requires_explicit_evidence_and_exact_revision() -> None:
     assert command.request_text == "Выбрать исполнителя"
     for changed in (
         {"confirm_evidence": False},
+        {"confirm_evidence": 1},
         {"requirement_revision": 0},
         {"expected_digest": "abc"},
         {"request_text": " "},
