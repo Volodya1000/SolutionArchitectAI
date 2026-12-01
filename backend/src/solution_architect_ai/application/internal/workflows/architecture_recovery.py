@@ -15,16 +15,20 @@ from solution_architect_ai.application.protocols.outbound.architecture_recovery_
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )
+from solution_architect_ai.application.services.workspace_publication_service import (
+    WorkspacePublicationService,
+)
 
 
 class ArchitectureRecovery:
-    def __init__(self, factory: RecoveryFactory) -> None:
+    def __init__(self, factory: RecoveryFactory, workspace: WorkspacePublicationService) -> None:
         self.factory: RecoveryFactory = factory
+        self.workspace: WorkspacePublicationService = workspace
 
     async def recover_pending(self, repository_id: UUID | None = None) -> tuple[OperationView, ...]:
         results: list[OperationView] = []
         try:
-            pending: tuple[ArchitectureOperation, ...] = await self.factory.pending_publications()
+            pending: tuple[ArchitectureOperation, ...] = await self.workspace.pending_publications()
         except ChatError as error:
             logging.getLogger(__name__).warning(
                 "publication_recovery_pending error=%s", type(error).__name__

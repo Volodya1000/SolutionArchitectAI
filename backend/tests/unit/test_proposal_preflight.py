@@ -24,6 +24,9 @@ from solution_architect_ai.application.internal.architecture.source_pin_service 
     SourcePinService,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.internal.context.architecture_task_context import (
+    ArchitectureTaskContext,
+)
 from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     StoredParse,
@@ -38,10 +41,6 @@ from solution_architect_ai.application.protocols.outbound.architecture_protocols
     ArchitectureRepository,
     ArchitectureStore,
 )
-from solution_architect_ai.application.services.architecture_history_service import (
-    ArchitectureHistoryService,
-)
-from solution_architect_ai.application.services.architecture_service import ArchitectureService
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.architecture.analysis import AnalysisQuestion, AnalysisSnapshot
 from solution_architect_ai.domain.architecture.common import EntityRevision, Provenance
@@ -298,16 +297,19 @@ def preflight_fixture() -> PreflightFixture:
     context: ReadContext = ReadContext(store)
     documents: Mock = stub_documents(context, records)
     sources: SourcePinService = SourcePinService(documents)
-    drafts: ArchitectureService = ArchitectureService(
-        context, JsonArchitectureCodec(), ActorContext.local(BINDING.task_id), BINDING.workspace_id
-    )
     repository: Mock = Mock(spec=ArchitectureRepository)
     repository.read_head = AsyncMock(return_value=HEAD)
-    history: ArchitectureHistoryService = ArchitectureHistoryService(
-        context, BINDING, repository, drafts, sources
+    task: ArchitectureTaskContext = ArchitectureTaskContext(
+        BINDING, ActorContext.local(BINDING.task_id), context
     )
     return PreflightFixture(
-        store, repository, documents, context, ProposalPreflight(history), model, status
+        store,
+        repository,
+        documents,
+        context,
+        ProposalPreflight(task, JsonArchitectureCodec(), repository, sources),
+        model,
+        status,
     )
 
 

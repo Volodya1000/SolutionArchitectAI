@@ -4,7 +4,7 @@ from contextlib import AsyncExitStack
 from hashlib import sha256
 
 import httpx
-from dishka import Provider, Scope, from_context, provide
+from dishka import Provider, Scope, alias, from_context, provide
 from dishka.dependency_source import CompositeDependencySource
 from langchain_openai import ChatOpenAI
 from sqlalchemy import URL
@@ -25,6 +25,7 @@ from solution_architect_ai.application.internal.workflows.chat_generation import
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
 )
+from solution_architect_ai.application.protocols.outbound.capacity_protocols import CapacityGate
 from solution_architect_ai.application.protocols.outbound.chat_protocols import (
     LLM,
     ChatStore,
@@ -165,33 +166,20 @@ class AppProvider(Provider):
             discussion_context=discussion_context,
         )
 
-    @provide(scope=Scope.APP)
-    def generation_runtime(
-        self,
-        capacity: GenerationCapacity,
-        execution: TechnicalExecution,
-        retries: RetryExecutor,
-        transactions: TransactionRunner,
-    ) -> GenerationRuntime:
-        return GenerationRuntime(capacity, execution, retries, transactions)
+    chat_capacity = alias(GenerationCapacity, provides=CapacityGate)
+    generation_runtime = provide(GenerationRuntime, scope=Scope.APP)
 
     @provide(scope=Scope.APP)
     def optional_discussion_context(self) -> DiscussionContext | None:
         return None
 
-    @provide(scope=Scope.APP)
-    def chat_worker(
-        self, workflow: ChatGenerationWorkflow, capacity: GenerationCapacity
-    ) -> RunWorker:
-        return RunWorker(workflow, capacity)
+    chat_worker = provide(RunWorker, scope=Scope.APP)
 
     @provide(scope=Scope.APP)
     def capacity(self, settings: Settings) -> GenerationCapacity:
         return GenerationCapacity(settings.llm.concurrency)
 
-    @provide(scope=Scope.APP)
-    def transaction_runner(self) -> TransactionRunner:
-        return SqlTransactionRunner()
+    transaction_runner = provide(SqlTransactionRunner, provides=TransactionRunner, scope=Scope.APP)
 
     @provide(scope=Scope.APP)
     def chat_service(
@@ -216,10 +204,8 @@ class AppProvider(Provider):
     def retry_executor(self) -> RetryExecutor:
         return TenacityRetryExecutor()
 
-    @provide(scope=Scope.APP)
-    def technical_execution(self) -> TechnicalExecution:
-        return AsyncioTechnicalExecution()
+    technical_execution = provide(
+        AsyncioTechnicalExecution, provides=TechnicalExecution, scope=Scope.APP
+    )
 
-    @provide(scope=Scope.APP)
-    def response_decoder(self) -> ResponseDecoder:
-        return PydanticResponseDecoder()
+    response_decoder = provide(PydanticResponseDecoder, provides=ResponseDecoder, scope=Scope.APP)

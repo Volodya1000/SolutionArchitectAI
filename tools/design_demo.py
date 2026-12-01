@@ -37,7 +37,9 @@ from solution_architect_ai.application.models.inbound.task_models import (
     TaskBinding,
     TaskGitState,
 )
-from solution_architect_ai.di.architecture import ScopedArchitectureFactory
+from solution_architect_ai.application.services.workspace_publication_service import (
+    WorkspacePublicationService,
+)
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.runs import RunStatus
@@ -118,7 +120,7 @@ async def read_report(client: httpx.AsyncClient, chat: ChatView, *, reused: bool
 
 
 async def initialize_task(
-    client: httpx.AsyncClient, factory: ScopedArchitectureFactory | None
+    client: httpx.AsyncClient, workspace: WorkspacePublicationService | None
 ) -> None:
     binding: TaskBinding = TypeAdapter(TaskBinding).validate_json(
         (await request(client, "GET", TASK_ROOT)).content
@@ -127,12 +129,12 @@ async def initialize_task(
         return
     if binding.git_state not in (TaskGitState.UNINITIALIZED, TaskGitState.INITIALIZING):
         raise RuntimeError("The demo task requires Git reconciliation before preparation")
-    if factory is None:
+    if workspace is None:
         raise RuntimeError(
             "The external API task is not initialized. Run prepare without --api once with "
             "the same isolated application configuration to provision its repository."
         )
-    await factory.provision_project(PROJECT_ID)
+    await workspace.provision_project(PROJECT_ID)
     await request(
         client,
         "POST",
@@ -302,7 +304,7 @@ async def existing_demo(client: httpx.AsyncClient) -> DemoReport | None:
 
 async def prepare(
     client: httpx.AsyncClient,
-    factory: ScopedArchitectureFactory | None = None,
+    workspace: WorkspacePublicationService | None = None,
     *,
     time_limit: float = 180,
 ) -> DemoReport:
@@ -311,7 +313,7 @@ async def prepare(
         return existing
     draft: DraftView | None = await current_draft(client)
     ensure_demo_draft(draft)
-    await initialize_task(client, factory)
+    await initialize_task(client, workspace)
     if draft is None:
         draft = await import_analysis(client, time_limit)
     draft = await install_catalogue(client, draft)
@@ -380,10 +382,10 @@ async def run(api: str | None, frontend_url: str, time_limit: float) -> None:
                 return
             lifespan_started = True
             async with app.router.lifespan_context(app):
-                factory: ScopedArchitectureFactory = await app.state.dishka_container.get(
-                    ScopedArchitectureFactory
+                workspace: WorkspacePublicationService = await app.state.dishka_container.get(
+                    WorkspacePublicationService
                 )
-                print_report(await prepare(client, factory, time_limit=time_limit), frontend_url)
+                print_report(await prepare(client, workspace, time_limit=time_limit), frontend_url)
     finally:
         if not lifespan_started:
             await app.state.dishka_container.close()

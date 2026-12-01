@@ -1,0 +1,105 @@
+from collections.abc import Awaitable, Callable
+from uuid import UUID
+
+from solution_architect_ai.application.internal.architecture.publication_runtime import (
+    PublicationRuntime,
+)
+from solution_architect_ai.application.internal.context.actor_context import (
+    ActorContext,
+    ensure_can_write,
+)
+from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+)
+from solution_architect_ai.application.models.outbound.task_models import (
+    ProjectScope,
+    RepositoryScope,
+    TaskIntent,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureRepository,
+    ArchitectureStore,
+    RepositoryLock,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
+from solution_architect_ai.application.protocols.outbound.task_protocols import TaskStore
+from solution_architect_ai.application.services.architecture_publication_service import (
+    ArchitecturePublicationService,
+)
+from solution_architect_ai.domain.architecture.model import ArchitectureModel
+
+
+class WorkspacePublicationService:
+    def __init__(
+        self,
+        context: StoreContext[ArchitectureStore],
+        task_store: StoreContext[TaskStore],
+        actor: ActorContext,
+        workspace_id: UUID,
+        runtime: PublicationRuntime,
+        publication_for_task: Callable[[UUID], Awaitable[ArchitecturePublicationService]],
+    ) -> None:
+        self._context: StoreContext[ArchitectureStore] = context
+        self._task_store: StoreContext[TaskStore] = task_store
+        self._actor: ActorContext = actor
+        self._workspace_id: UUID = workspace_id
+        self._repository: ArchitectureRepository = runtime.repository
+        self._lock: RepositoryLock = runtime.lock
+        self._publication_for_task: Callable[[UUID], Awaitable[ArchitecturePublicationService]] = (
+            publication_for_task
+        )
+
+    async def create_task(self, project_id: UUID, command: CreateTask) -> TaskBinding:
+        binding: TaskBinding = await self._prepare_task(project_id, command)
+        publication: ArchitecturePublicationService = await self._publication_for_task(
+            binding.task_id
+        )
+        return await publication.initialize(command.operation_id, command)
+
+    async def provision_project(self, project_id: UUID) -> str:
+        project: ProjectScope = await self._project_scope(project_id)
+        scope: RepositoryScope = RepositoryScope(project.workspace_id, project.repository_id)
+        store: ArchitectureStore
+        async with self._context.open() as store:
+            ready: bool = await store.publication.repository_is_ready(scope.workspace_id)
+        head: str = (
+            await self._repository.read_head(scope, "refs/heads/main")
+            if ready
+            else await self._repository.provision(
+                scope, ArchitectureModel(scope.workspace_id, "Workspace architecture")
+            )
+        )
+        async with self._context.open() as store:
+            await store.publication.mark_repository_ready(scope.workspace_id)
+        return head
+
+    async def _prepare_task(self, project_id: UUID, command: CreateTask) -> TaskBinding:
+        scope: ProjectScope = await self._project_scope(project_id)
+        store: TaskStore
+        async with self._task_store.open() as store:
+            existing: TaskBinding | None = await store.find_creation(command, scope)
+        if existing is not None:
+            return existing
+        async with self._lock.acquire(scope.repository_id):
+            base: str = await self._repository.read_head(
+                RepositoryScope(scope.workspace_id, scope.repository_id), "refs/heads/main"
+            )
+            async with self._task_store.open() as store:
+                scope = await store.resolve_project(project_id, self._workspace_id)
+                intent: TaskIntent = await store.prepare_task(command, scope, base_main_sha=base)
+                return intent.binding
+
+    async def pending_publications(self) -> tuple[ArchitectureOperation, ...]:
+        store: ArchitectureStore
+        async with self._context.open() as store:
+            return await store.publication.pending_operations(self._workspace_id)
+
+    async def _project_scope(self, project_id: UUID) -> ProjectScope:
+        store: TaskStore
+        async with self._task_store.open() as store:
+            scope: ProjectScope = await store.resolve_project(project_id, self._workspace_id)
+        ensure_can_write(self._actor)
+        return scope

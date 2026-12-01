@@ -1,5 +1,4 @@
 from collections.abc import AsyncGenerator
-from dataclasses import replace
 from functools import partial
 from uuid import UUID
 
@@ -13,9 +12,12 @@ from solution_architect_ai.application.internal.architecture.proposal_preflight 
     ProposalPreflight,
 )
 from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
-from solution_architect_ai.application.internal.context.actor_context import (
-    ActorContext,
-    ensure_can_write,
+from solution_architect_ai.application.internal.architecture.source_pin_service import (
+    SourcePinService,
+)
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.internal.context.architecture_task_context import (
+    ArchitectureTaskContext,
 )
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
@@ -27,6 +29,10 @@ from solution_architect_ai.application.models.inbound.model_profile import (
 from solution_architect_ai.application.protocols.inbound.proposal_protocols import (
     TaskProposalFactory,
 )
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+    ArchitectureRepository,
+)
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
     TechnicalExecution,
 )
@@ -37,13 +43,11 @@ from solution_architect_ai.application.protocols.outbound.proposal_protocols imp
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
-from solution_architect_ai.application.services.architecture_history_service import (
-    ArchitectureHistoryService,
-)
 from solution_architect_ai.application.services.proposal_service import ProposalService
+from solution_architect_ai.application.services.task_service import TaskAccess
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.architecture import ScopedArchitectureFactory
+from solution_architect_ai.di.architecture import TaskContextResolver
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.infrastructure.concurrency.proposal_executor import (
     AsyncioProposalExecutor,
@@ -55,31 +59,39 @@ from solution_architect_ai.persistence.store_context import SqlAlchemyStoreConte
 class ScopedProposalFactory:
     def __init__(
         self,
-        architecture: ScopedArchitectureFactory,
+        resolver: TaskContextResolver,
         sessions: async_sessionmaker[AsyncSession],
         runtime: ProposalRuntime,
+        codec: ArchitectureCodec,
+        repository: ArchitectureRepository,
+        sources: SourcePinService,
     ) -> None:
-        self.architecture: ScopedArchitectureFactory = architecture
-        self.sessions: async_sessionmaker[AsyncSession] = sessions
-        self.runtime: ProposalRuntime = runtime
+        self._resolver: TaskContextResolver = resolver
+        self._sessions: async_sessionmaker[AsyncSession] = sessions
+        self._runtime: ProposalRuntime = runtime
+        self._codec: ArchitectureCodec = codec
+        self._repository: ArchitectureRepository = repository
+        self._sources: SourcePinService = sources
 
     async def for_task(self, task_id: UUID, *, write: bool = False) -> ProposalService:
-        await self.architecture.task_service.authorize(task_id)
-        if write:
-            ensure_can_write(self.architecture.actor)
-        history: ArchitectureHistoryService = await self.architecture.history_for_task(task_id)
+        task: ArchitectureTaskContext = await self._resolver.resolve(
+            task_id, TaskAccess.WRITE if write else TaskAccess.READ
+        )
         context: StoreContext[ProposalStore] = SqlAlchemyStoreContext(
-            self.sessions,
+            self._sessions,
             partial(
-                SqlAlchemyProposalStore,
-                actor=replace(self.architecture.actor, task_id=task_id),
-                workspace_id=history.binding.workspace_id,
+                SqlAlchemyProposalStore, actor=task.actor, workspace_id=task.binding.workspace_id
             ),
         )
-        return ProposalService(context, ProposalPreflight(history), self.runtime)
+        preflight: ProposalPreflight = ProposalPreflight(
+            task, self._codec, self._repository, self._sources
+        )
+        return ProposalService(context, preflight, task, self._codec, self._runtime)
 
 
 class ProposalProvider(Provider):
+    proposal_factory = provide(ScopedProposalFactory, provides=TaskProposalFactory, scope=Scope.APP)
+
     @provide(scope=Scope.APP)
     async def proposal_executor(
         self,
@@ -132,12 +144,3 @@ class ProposalProvider(Provider):
             profile.retry.network_retries,
             profile.retry.validation_retries,
         )
-
-    @provide(scope=Scope.APP)
-    def proposal_factory(
-        self,
-        architecture: ScopedArchitectureFactory,
-        sessions: async_sessionmaker[AsyncSession],
-        runtime: ProposalRuntime,
-    ) -> TaskProposalFactory:
-        return ScopedProposalFactory(architecture, sessions, runtime)

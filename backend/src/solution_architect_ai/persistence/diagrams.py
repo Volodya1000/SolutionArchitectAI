@@ -39,10 +39,11 @@ class DiagramRow(Base):
 
 
 class SqlAlchemyDiagramStore:
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(self, session: AsyncSession, *, task_id: UUID) -> None:
         self.session: AsyncSession = session
+        self.task_id: UUID = task_id
 
-    async def choices(self, task_id: UUID) -> tuple[DiagramChoice, ...]:
+    async def choices(self) -> tuple[DiagramChoice, ...]:
         drafts: Result[int, datetime, str] = await self.session.execute(
             select(
                 ArchitectureRevisionRow.version,
@@ -53,7 +54,7 @@ class SqlAlchemyDiagramStore:
                 ),
             )
             .where(
-                ArchitectureRevisionRow.task_id == task_id,
+                ArchitectureRevisionRow.task_id == self.task_id,
                 ArchitectureRevisionRow.canonical_json.is_not(None),
             )
             .order_by(ArchitectureRevisionRow.version.desc())
@@ -65,7 +66,7 @@ class SqlAlchemyDiagramStore:
                 ArchitectureOperationRow.planned_sha,
             )
             .where(
-                ArchitectureOperationRow.task_id == task_id,
+                ArchitectureOperationRow.task_id == self.task_id,
                 ArchitectureOperationRow.command_kind == "publish_draft",
                 ArchitectureOperationRow.stage == "completed",
                 ArchitectureOperationRow.outcome == "succeeded",
@@ -90,13 +91,11 @@ class SqlAlchemyDiagramStore:
             ]
         )
 
-    async def replay(
-        self, task_id: UUID, chat_id: UUID, command: DiagramCommand
-    ) -> DiagramView | None:
-        await Queries(self.session, task_id=task_id).chat_row(chat_id)
+    async def replay(self, chat_id: UUID, command: DiagramCommand) -> DiagramView | None:
+        await Queries(self.session, task_id=self.task_id).chat_row(chat_id)
         row: DiagramRow | None = await self.session.scalar(
             select(DiagramRow).where(
-                DiagramRow.task_id == task_id,
+                DiagramRow.task_id == self.task_id,
                 DiagramRow.chat_id == chat_id,
                 DiagramRow.operation_id == command.operation_id,
             )
@@ -117,9 +116,11 @@ class SqlAlchemyDiagramStore:
         source_identity: DiagramSourceIdentity,
         generated: GeneratedDiagram,
     ) -> DiagramView:
+        if source_identity.task_id != self.task_id:
+            raise Missing("diagram")
         result: DiagramView = _svg_diagram_view(message_id, source_identity, generated)
-        await Queries(self.session, task_id=result.task_id).chat_row(chat_id, lock=True)
-        replay: DiagramView | None = await self.replay(result.task_id, chat_id, command)
+        await Queries(self.session, task_id=self.task_id).chat_row(chat_id, lock=True)
+        replay: DiagramView | None = await self.replay(chat_id, command)
         if replay is not None:
             return replay
         last: int | None = await self.session.scalar(
@@ -139,7 +140,7 @@ class SqlAlchemyDiagramStore:
         self.session.add(
             DiagramRow(
                 message_id=result.message_id,
-                task_id=result.task_id,
+                task_id=self.task_id,
                 chat_id=chat_id,
                 operation_id=command.operation_id,
                 command_json=command.model_dump_json(),
@@ -150,26 +151,26 @@ class SqlAlchemyDiagramStore:
         await self.session.flush()
         return result
 
-    async def get(self, task_id: UUID, message_id: UUID) -> tuple[DiagramView, DiagramArtifact]:
+    async def get(self, message_id: UUID) -> tuple[DiagramView, DiagramArtifact]:
         row: DiagramRow | None = await self.session.scalar(
             select(DiagramRow).where(
-                DiagramRow.task_id == task_id,
+                DiagramRow.task_id == self.task_id,
                 DiagramRow.message_id == message_id,
             )
         )
         if row is None:
             raise Missing("diagram")
-        await Queries(self.session, task_id=task_id).chat_row(row.chat_id)
+        await Queries(self.session, task_id=self.task_id).chat_row(row.chat_id)
         return DiagramView.model_validate_json(row.result_json), DiagramArtifact(
             "svg", "image/svg+xml", row.svg.encode("utf-8")
         )
 
-    async def list_messages(self, task_id: UUID, chat_id: UUID) -> tuple[UUID, ...]:
-        await Queries(self.session, task_id=task_id).chat_row(chat_id)
+    async def list_messages(self, chat_id: UUID) -> tuple[UUID, ...]:
+        await Queries(self.session, task_id=self.task_id).chat_row(chat_id)
         return tuple(
             await self.session.scalars(
                 select(DiagramRow.message_id).where(
-                    DiagramRow.task_id == task_id,
+                    DiagramRow.task_id == self.task_id,
                     DiagramRow.chat_id == chat_id,
                 )
             )

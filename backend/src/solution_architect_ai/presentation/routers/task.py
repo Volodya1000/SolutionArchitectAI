@@ -4,10 +4,10 @@ from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter
 
 from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
-from solution_architect_ai.application.protocols.inbound.architecture_protocols import (
-    TaskArchitecturePublicationFactory,
-)
 from solution_architect_ai.application.services.task_service import TaskService
+from solution_architect_ai.application.services.workspace_publication_service import (
+    WorkspacePublicationService,
+)
 
 router: APIRouter = APIRouter(prefix="/api", tags=["Tasks"], route_class=DishkaRoute)
 
@@ -16,11 +16,10 @@ router: APIRouter = APIRouter(prefix="/api", tags=["Tasks"], route_class=DishkaR
 async def prepare_task(
     project_id: UUID,
     body: CreateTask,
-    service: FromDishka[TaskService],
-    publications: FromDishka[TaskArchitecturePublicationFactory],
+    service: FromDishka[WorkspacePublicationService],
 ) -> TaskBinding:
     """Create a server-bound task and atomically initialize its branch from main."""
-    return await service.create(project_id, body, publications)
+    return await service.create_task(project_id, body)
 
 
 @router.get("/tasks/{task_id}")

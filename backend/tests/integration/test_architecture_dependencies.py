@@ -32,7 +32,7 @@ async def test_bound_services_keep_task_identity_after_another_task_is_resolved(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async with publication_resources(tmp_path, monkeypatch) as resources:
-        second: TaskBinding = await resources.factory.task_service.prepare(
+        second: TaskBinding = await resources.workspace.create_task(
             resources.binding.project_id,
             CreateTask(operation_id=uuid4(), title="Independent bound service"),
         )
@@ -70,7 +70,7 @@ async def test_parallel_http_requests_keep_draft_contexts_isolated(
             transport=httpx.ASGITransport(app=resources.app), base_url="http://test"
         ) as client,
     ):
-        second: TaskBinding = await resources.factory.task_service.prepare(
+        second: TaskBinding = await resources.workspace.create_task(
             resources.binding.project_id,
             CreateTask(operation_id=uuid4(), title="Parallel HTTP task"),
         )
@@ -107,6 +107,24 @@ async def test_parallel_http_requests_keep_draft_contexts_isolated(
                 (task_ids[0], version + 1, f"Task alpha revision {version + 1}"),
                 (task_ids[1], version + 1, f"Task beta revision {version + 1}"),
             ]
+        assert second.head_sha is not None
+        reviews: list[httpx.Response] = list(
+            await asyncio.gather(
+                *(
+                    client.get(
+                        f"/api/tasks/{task_id}/architecture-draft/base-review",
+                        params={"head": second.head_sha},
+                    )
+                    for task_id in task_ids
+                )
+            )
+        )
+        assert [response.status_code for response in reviews] == [200, 200]
+        assert [response.json()["task_id"] for response in reviews] == [
+            str(task_id) for task_id in task_ids
+        ]
+        assert [response.json()["draft_version"] for response in reviews] == [3, 3]
+        assert reviews[0].json()["draft_digest"] != reviews[1].json()["draft_digest"]
         assert (
             await client.get(f"/api/tasks/{task_ids[0]}/architecture-draft/revisions/1")
         ).json()["model"]["name"] == "Task alpha revision 1"

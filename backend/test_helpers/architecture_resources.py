@@ -9,20 +9,32 @@ from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.test_helpers.publication_events import PublicationGate
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView, ImportDraft
 from solution_architect_ai.application.models.inbound.publication_models import (
     PublicationResult,
     PublishDraft,
 )
-from solution_architect_ai.application.models.inbound.task_models import TaskBinding
-from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
+from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.outbound.task_models import (
+    ProjectScope,
+    RepositoryScope,
+    TaskIntent,
+)
 from solution_architect_ai.application.protocols.outbound.publication_events import (
     PublicationObserver,
 )
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
+from solution_architect_ai.application.protocols.outbound.task_protocols import TaskStore
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )
 from solution_architect_ai.application.services.architecture_service import ArchitectureService
+from solution_architect_ai.application.services.workspace_publication_service import (
+    WorkspacePublicationService,
+)
 from solution_architect_ai.di.architecture import ScopedArchitectureFactory
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -40,6 +52,8 @@ class PublicationResources:
     repository: LocalArchitectureRepository
     drafts: ArchitectureService
     sessions: async_sessionmaker[AsyncSession]
+    actor: ActorContext
+    workspace: WorkspacePublicationService
 
     async def publish(self, command: PublishDraft) -> PublicationResult:
         return await self.service.publish(self.binding.task_id, command)
@@ -75,6 +89,13 @@ async def publication_resources(
         repository: LocalArchitectureRepository = await app.state.dishka_container.get(
             LocalArchitectureRepository
         )
+        sessions: async_sessionmaker[AsyncSession] = await app.state.dishka_container.get(
+            async_sessionmaker[AsyncSession]
+        )
+        actor: ActorContext = await app.state.dishka_container.get(ActorContext)
+        workspace: WorkspacePublicationService = await app.state.dishka_container.get(
+            WorkspacePublicationService
+        )
         yield PublicationResources(
             app,
             factory,
@@ -83,7 +104,9 @@ async def publication_resources(
             RepositoryScope(binding.workspace_id, binding.repository_id),
             repository,
             await factory.for_task(DEFAULT_TASK_ID),
-            factory.database_sessions,
+            sessions,
+            actor,
+            workspace,
         )
 
 
@@ -93,3 +116,16 @@ async def save_publication_draft(
     return await resources.save_model(
         ArchitectureModel(resources.scope.workspace_id, name), version
     )
+
+
+async def prepare_uninitialized_task(
+    app: FastAPI, binding: TaskBinding, command: CreateTask, *, base_main_sha: str | None = None
+) -> TaskBinding:
+    context: StoreContext[TaskStore] = await app.state.dishka_container.get(StoreContext[TaskStore])
+    store: TaskStore
+    async with context.open() as store:
+        project: ProjectScope = await store.resolve_project(
+            binding.project_id, binding.workspace_id
+        )
+        intent: TaskIntent = await store.prepare_task(command, project, base_main_sha=base_main_sha)
+        return intent.binding

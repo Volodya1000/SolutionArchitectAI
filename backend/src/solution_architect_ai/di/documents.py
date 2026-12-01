@@ -36,15 +36,6 @@ class DocumentProvider(Provider):
     def files_storage(self, settings: Settings) -> FileStorage:
         return LocalFileStorage(settings.storage.root)
 
-    @provide(scope=Scope.APP)
-    def document_parser(self) -> DocumentParser:
-        return FormatDocumentParser()
+    document_parser = provide(FormatDocumentParser, provides=DocumentParser, scope=Scope.APP)
 
-    @provide(scope=Scope.APP)
-    def document_service(
-        self,
-        document_store_context: StoreContext[DocumentStore],
-        files_storage: FileStorage,
-        document_parser: DocumentParser,
-    ) -> DocumentService:
-        return DocumentService(document_store_context, files_storage, document_parser)
+    document_service = provide(DocumentService, scope=Scope.APP)

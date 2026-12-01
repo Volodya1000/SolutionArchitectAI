@@ -146,8 +146,8 @@ async def test_reject_replays_exact_receipt_without_draft_or_git_change(
     assert first.json() == replay.json()
     assert first.json()["status"] == "rejected"
     assert first.json()["reason"] == "Keep ingestion separate from customer queries."
-    assert first.json()["decision_actor_id"] == str(proposal_api.resources.factory.actor.id)
-    assert first.json()["decision_actor_name"] == proposal_api.resources.factory.actor.name
+    assert first.json()["decision_actor_id"] == str(proposal_api.resources.actor.id)
+    assert first.json()["decision_actor_name"] == proposal_api.resources.actor.name
     assert first.json()["decided_at"] is not None
     assert first.json()["actions"] == []
     store: SqlAlchemyProposalStore
@@ -159,8 +159,8 @@ async def test_reject_replays_exact_receipt_without_draft_or_git_change(
                 update={
                     "status": "rejected",
                     "reason": command.reason,
-                    "decision_actor_id": proposal_api.resources.factory.actor.id,
-                    "decision_actor_name": proposal_api.resources.factory.actor.name,
+                    "decision_actor_id": proposal_api.resources.actor.id,
+                    "decision_actor_name": proposal_api.resources.actor.name,
                     "decided_at": saved.view.decided_at,
                 }
             ),

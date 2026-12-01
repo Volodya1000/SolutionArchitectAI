@@ -3,6 +3,10 @@ from datetime import UTC, datetime
 from hashlib import sha256
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.architecture_reads import (
+    read_authorized_revision,
+    read_draft,
+)
 from solution_architect_ai.application.internal.architecture.draft_mapping import draft_view
 from solution_architect_ai.application.internal.architecture.draft_validation import (
     validate_draft_for_save,
@@ -13,8 +17,9 @@ from solution_architect_ai.application.internal.architecture.publication_identit
 from solution_architect_ai.application.internal.architecture.publication_lookup import (
     lookup_publication,
 )
-from solution_architect_ai.application.internal.architecture.revision_access import (
-    read_authorized_revision,
+from solution_architect_ai.application.internal.context.actor_context import ensure_can_write
+from solution_architect_ai.application.internal.context.architecture_task_context import (
+    ArchitectureTaskContext,
 )
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.architecture_history_models import (
@@ -35,15 +40,11 @@ from solution_architect_ai.application.models.outbound.publication_models import
     PublicationIntent,
 )
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+    ArchitectureRepository,
     ArchitectureStore,
+    RepositoryLock,
 )
-from solution_architect_ai.application.services.architecture_history_service import (
-    ArchitectureHistoryService,
-)
-from solution_architect_ai.application.services.architecture_publication_service import (
-    ArchitecturePublicationService,
-)
-from solution_architect_ai.application.services.architecture_service import ArchitectureService
 from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
@@ -51,42 +52,35 @@ from solution_architect_ai.domain.architecture.model import ArchitectureModel
 class DraftBaseService:
     def __init__(
         self,
-        publication: ArchitecturePublicationService,
-        history: ArchitectureHistoryService,
-        drafts: ArchitectureService,
+        context: ArchitectureTaskContext,
+        codec: ArchitectureCodec,
+        repository: ArchitectureRepository,
+        lock: RepositoryLock,
     ) -> None:
-        if (
-            drafts.actor.task_id != publication.binding.task_id
-            or history.binding.task_id != publication.binding.task_id
-            or drafts.workspace_id != publication.scope.workspace_id
-            or history.scope != publication.scope
-        ):
-            raise ValueError("Base, history and draft service context must match")
-        self.publication: ArchitecturePublicationService = publication
-        self.history: ArchitectureHistoryService = history
-        self.drafts: ArchitectureService = drafts
+        self._task: ArchitectureTaskContext = context
+        self._codec: ArchitectureCodec = codec
+        self._repository: ArchitectureRepository = repository
+        self._lock: RepositoryLock = lock
 
     async def review(self, head: str) -> DraftBaseReview:
-        draft: DraftView = await self.drafts.get()
+        draft: DraftView = await read_draft(
+            self._task.store_context, self._codec, self._task.binding.task_id
+        )
         if draft.model is None:
             raise ArchitectureFailure(
                 "draft_not_restorable", "Repair draft before accepting another base"
             )
         revision: Revision = await read_authorized_revision(
-            self.history.context,
-            self.history.binding,
-            self.history.repository,
-            self.history.scope,
+            self._task,
+            self._repository,
             head,
         )
-        observed: str = await self.publication.repository.read_head(
-            self.publication.scope, self.publication.binding.branch_ref or ""
+        observed: str = await self._repository.read_head(
+            self._task.scope, self._task.binding.branch_ref or ""
         )
         if observed != head:
             raise ArchitectureFailure("git_head_conflict", "Review the current branch HEAD")
-        diff: ModelDiff = await self.publication.repository.diff_model(
-            self.publication.scope, head, draft.model
-        )
+        diff: ModelDiff = await self._repository.diff_model(self._task.scope, head, draft.model)
         review: DraftBaseReview = DraftBaseReview(
             task_id=draft.task_id,
             draft_version=draft.version,
@@ -99,22 +93,22 @@ class DraftBaseService:
         )
         envelope: str = review.model_dump_json(exclude={"reviewed_diff_digest"})
         digest: str = sha256(
-            f"base-review-v1/{self.publication.scope.workspace_id}/{self.publication.scope.repository_id}\n{envelope}".encode()
+            f"base-review-v1/{self._task.scope.workspace_id}/{self._task.scope.repository_id}\n{envelope}".encode()
         ).hexdigest()
         return review.model_copy(update={"reviewed_diff_digest": digest})
 
     async def accept(self, command: AcceptDraftBase) -> DraftView:
-        self.publication.authorize(self.publication.binding.task_id, write=True)
-        async with self.publication.lock.acquire(self.publication.scope.repository_id):
+        ensure_can_write(self._task.actor)
+        async with self._lock.acquire(self._task.scope.repository_id):
             digest: str = request_digest(
-                self.publication.actor,
-                self.publication.binding,
+                self._task.actor,
+                self._task.binding,
                 CommandKind.ACCEPT_DRAFT_BASE,
                 command.model_dump_json(),
             )
             replay: ArchitectureOperation | None = await lookup_publication(
-                self.publication.context,
-                self.publication.scope.workspace_id,
+                self._task.store_context,
+                self._task.scope.workspace_id,
                 command.operation_id,
                 digest,
             )
@@ -128,10 +122,8 @@ class DraftBaseService:
             ):
                 raise ArchitectureFailure("draft_base_conflict", "Draft or reviewed diff changed")
             head: Revision = await read_authorized_revision(
-                self.history.context,
-                self.history.binding,
-                self.history.repository,
-                self.history.scope,
+                self._task,
+                self._repository,
                 command.new_head,
             )
             return await self._append_accepted_base(command, digest, review, head)
@@ -140,10 +132,8 @@ class DraftBaseService:
         self, command: AcceptDraftBase, digest: str, review: DraftBaseReview, head: Revision
     ) -> DraftView:
         store: ArchitectureStore
-        async with self.publication.context.open() as store:
-            binding: TaskBinding = await store.publication.lock_task(
-                self.publication.scope.workspace_id
-            )
+        async with self._task.store_context.open() as store:
+            binding: TaskBinding = await store.publication.lock_task(self._task.scope.workspace_id)
             if binding.git_state != TaskGitState.READY or binding.head_sha != command.new_head:
                 raise ArchitectureFailure("git_head_conflict", "Task base needs reconciliation")
             current: DraftRevision | None = await store.current(binding.task_id, lock=True)
@@ -153,7 +143,7 @@ class DraftBaseService:
                 or current.base_head != command.old_base
             ):
                 raise ArchitectureFailure("draft_version_conflict", "Draft changed after review")
-            model: ArchitectureModel | None = self.drafts.codec.decode(
+            model: ArchitectureModel | None = self._codec.decode(
                 current.canonical_json or current.raw_json
             ).model
             if model is None:
@@ -162,7 +152,7 @@ class DraftBaseService:
                 command.operation_id,
                 CommandKind.ACCEPT_DRAFT_BASE,
                 binding,
-                self.publication.actor,
+                self._task.actor,
                 digest,
                 digest,
                 datetime.now(UTC),
@@ -173,18 +163,18 @@ class DraftBaseService:
             )
             operation: ArchitectureOperation = await store.publication.prepare_operation(intent)
             candidate: ArchitectureModel = invalidate_changes(head.model, model)
-            canonical: str = self.drafts.codec.encode(candidate)
+            canonical: str = self._codec.encode(candidate)
             revision: DraftRevision = await store.append(
                 binding.task_id,
                 current.version,
                 canonical,
                 canonical,
                 validation=await validate_draft_for_save(
-                    store, candidate, self.drafts.workspace_id
+                    store, candidate, self._task.binding.workspace_id
                 ),
                 base_head=command.new_head,
             )
-            result: DraftView = draft_view(revision, self.drafts.codec)
+            result: DraftView = draft_view(revision, self._codec)
             await store.publication.save_operation(
                 replace(
                     operation,

@@ -6,6 +6,9 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
+from solution_architect_ai.application.internal.architecture.architecture_reads import (
+    read_architecture_status,
+)
 from solution_architect_ai.application.internal.architecture.proposal_preflight_sources import (
     validate_selected_requirement_evidence,
     verify_proposal_sources,
@@ -20,13 +23,15 @@ from solution_architect_ai.application.internal.architecture.proposal_preflight_
 from solution_architect_ai.application.internal.architecture.source_pin_service import (
     SourcePinService,
 )
+from solution_architect_ai.application.internal.context.architecture_task_context import (
+    ArchitectureTaskContext,
+)
 from solution_architect_ai.application.models.inbound.task_models import TaskArchitectureStatus
 from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+    ArchitectureRepository,
     ArchitectureStore,
-)
-from solution_architect_ai.application.services.architecture_history_service import (
-    ArchitectureHistoryService,
 )
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
@@ -72,10 +77,16 @@ def validate_expected_draft(
 
 class ProposalPreflight:
     def __init__(
-        self, history: ArchitectureHistoryService, sources: SourcePinService | None = None
+        self,
+        context: ArchitectureTaskContext,
+        codec: ArchitectureCodec,
+        repository: ArchitectureRepository,
+        sources: SourcePinService,
     ) -> None:
-        self.history: ArchitectureHistoryService = history
-        self.sources: SourcePinService = sources if sources is not None else history.sources
+        self._task: ArchitectureTaskContext = context
+        self._codec: ArchitectureCodec = codec
+        self._repository: ArchitectureRepository = repository
+        self._sources: SourcePinService = sources
 
     async def load(
         self,
@@ -84,11 +95,13 @@ class ProposalPreflight:
         requirement_ref: EntityRevision | None = None,
         view_id: UUID | None = None,
     ) -> VerifiedProposalBase:
-        status: TaskArchitectureStatus = await self.history.status()
-        validate_proposal_binding(status, self.history.binding)
+        status: TaskArchitectureStatus = await read_architecture_status(
+            self._task, self._repository
+        )
+        validate_proposal_binding(status, self._task.binding)
         store: ArchitectureStore
-        async with self.history.context.open() as store:
-            revision: DraftRevision | None = await store.current(self.history.binding.task_id)
+        async with self._task.store_context.open() as store:
+            revision: DraftRevision | None = await store.current(self._task.binding.task_id)
             if revision is None:
                 raise ArchitectureFailure(
                     "proposal_draft_missing",
@@ -96,9 +109,7 @@ class ProposalPreflight:
                 )
             model: ArchitectureModel = validate_proposal_model(
                 revision,
-                self.history.architecture_service.codec.decode(
-                    revision.canonical_json or revision.raw_json
-                ),
+                self._codec.decode(revision.canonical_json or revision.raw_json),
                 status.binding,
             )
             effective: str = effective_proposal_base(status, revision)
@@ -146,7 +157,7 @@ class ProposalPreflight:
             )
         try:
             revision: DraftRevision = await store.analysis_revision(
-                self.history.binding.task_id, model.analysis.run_id, model.analysis.cycle
+                self._task.binding.task_id, model.analysis.run_id, model.analysis.cycle
             )
         except Missing:
             raise ArchitectureFailure(
@@ -154,19 +165,17 @@ class ProposalPreflight:
             ) from None
         frozen: ArchitectureModel = validate_proposal_model(
             revision,
-            self.history.architecture_service.codec.decode(
-                revision.canonical_json or revision.raw_json
-            ),
-            self.history.binding,
+            self._codec.decode(revision.canonical_json or revision.raw_json),
+            self._task.binding,
         )
         return validate_imported_analysis(model, frozen, requirement_ref)
 
     async def verify(self, model: ArchitectureModel) -> None:
         """Recheck original bytes and parse before returning protected quotations."""
-        if model.workspace_id != self.history.binding.workspace_id or (
-            model.scope is not None and model.scope.task_id != self.history.binding.task_id
+        if model.workspace_id != self._task.binding.workspace_id or (
+            model.scope is not None and model.scope.task_id != self._task.binding.task_id
         ):
             raise ArchitectureFailure(
                 "proposal_scope_mismatch", "Proposal belongs to another task scope"
             )
-        await verify_proposal_sources(model, self.history.scope, self.sources)
+        await verify_proposal_sources(model, self._task.scope, self._sources)

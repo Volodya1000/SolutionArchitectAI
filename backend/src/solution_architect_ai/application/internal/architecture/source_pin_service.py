@@ -1,5 +1,6 @@
 from pydantic import ValidationError
 
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
@@ -11,6 +12,10 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPart,
 )
 from solution_architect_ai.application.internal.validation.evidence import verify_evidence
+from solution_architect_ai.application.models.inbound.architecture_history_models import (
+    SourceContent,
+    SourcePart,
+)
 from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     StoredParse,
@@ -147,3 +152,24 @@ class SourcePinService:
         except Missing:
             return "source_parse_missing"
         return None if evidence_matches(pin, saved) else "source_evidence_mismatch"
+
+    async def read_pinned_source(
+        self, scope: RepositoryScope, pin: SourcePin, part: SourcePart
+    ) -> DocumentVersionView | StoredParse | SourceContent:
+        if not (await self.verify_source_pin(scope, pin)).verified:
+            raise ArchitectureFailure(
+                "source_pin_unverifiable", "Pinned evidence cannot be verified"
+            )
+        metadata: DocumentVersionView = await self.document_service.get_version_in_workspace(
+            pin.version_id, scope.workspace_id
+        )
+        if part == "metadata":
+            return metadata
+        if part == "parsed":
+            return await self.document_service.get_parse_in_workspace(
+                pin.version_id, scope.workspace_id
+            )
+        content: bytes = await self.document_service.read_in_workspace(
+            pin.version_id, scope.workspace_id
+        )
+        return SourceContent(metadata, content)

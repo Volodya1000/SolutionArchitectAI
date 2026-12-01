@@ -32,6 +32,9 @@ from solution_architect_ai.application.internal.context.actor_context import (
     ActorContext,
     ensure_can_write,
 )
+from solution_architect_ai.application.internal.context.architecture_task_context import (
+    ArchitectureTaskContext,
+)
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
@@ -49,6 +52,9 @@ from solution_architect_ai.application.models.outbound.architecture_models impor
     DraftRevision,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+)
 from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -64,12 +70,16 @@ class ProposalService:
         self,
         context: StoreContext[ProposalStore],
         preflight: ProposalPreflight,
+        task: ArchitectureTaskContext,
+        codec: ArchitectureCodec,
         runtime: ProposalRuntime,
     ) -> None:
         self.context: StoreContext[ProposalStore] = context
         self.preflight: ProposalPreflight = preflight
         self.runtime: ProposalRuntime = runtime
-        self.actor: ActorContext = preflight.history.architecture_service.actor
+        self.actor: ActorContext = task.actor
+        self._task: ArchitectureTaskContext = task
+        self._codec: ArchitectureCodec = codec
 
     async def choices(self, chat_id: UUID) -> ProposalChoices:
         store: ProposalStore
@@ -145,9 +155,7 @@ class ProposalService:
         )
 
     async def _verify_record(self, record: ProposalRecord) -> ArchitectureModel:
-        decoded: DecodedModel = self.preflight.history.architecture_service.codec.decode(
-            record.base_json
-        )
+        decoded: DecodedModel = self._codec.decode(record.base_json)
         if decoded.model is None:
             raise ArchitectureFailure("proposal_snapshot_corrupt", "Сохранённая база недоступна")
         await self.preflight.verify(decoded.model)
@@ -234,7 +242,7 @@ class ProposalService:
         return ProposalRecord(
             view,
             command,
-            self.preflight.history.architecture_service.codec.encode(base.model),
+            self._codec.encode(base.model),
             TypeAdapter(ProposalBasePins).dump_json(base.pins).decode(),
             context.manifest_json,
             self.runtime.profile_json,
@@ -292,7 +300,7 @@ class ProposalService:
                 context,
                 response,
                 record.view.proposal_id,
-                self.preflight.history.architecture_service.codec,
+                self._codec,
             )
         )
         view: ProposalView = preview_view(
@@ -308,9 +316,7 @@ class ProposalService:
         return replace(
             record,
             view=view,
-            candidate_json=self.preflight.history.architecture_service.codec.encode(
-                candidate.candidate
-            )
+            candidate_json=self._codec.encode(candidate.candidate)
             if candidate.candidate is not None
             else None,
             response_json=response.model_dump_json(),
@@ -331,7 +337,7 @@ class ProposalService:
             issues: tuple[
                 ValidationIssue, ...
             ] = await store.architecture.validate_registered_revisions(
-                self.preflight.history.binding.workspace_id, candidate.candidate
+                self._task.binding.workspace_id, candidate.candidate
             )
         return (
             replace(candidate, status="invalid", diagnostics=(*candidate.diagnostics, *issues))

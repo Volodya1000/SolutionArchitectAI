@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 
 import httpx
 from fastapi import FastAPI
+from pydantic import TypeAdapter
 
 from solution_architect_ai.application.models.inbound.architecture_dto import (
     ImportDraft,
@@ -15,7 +16,12 @@ from solution_architect_ai.application.models.inbound.publication_models import 
     PublicationResult,
 )
 from solution_architect_ai.application.models.inbound.task_models import TaskBinding
-from solution_architect_ai.di.architecture import ScopedArchitectureFactory
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+)
+from solution_architect_ai.application.services.workspace_publication_service import (
+    WorkspacePublicationService,
+)
 from solution_architect_ai.di.main import create_app
 from tools.diagram_demo_model import demo_id, demo_model
 
@@ -31,21 +37,29 @@ async def checked(
     return response
 
 
-async def prepare(client: httpx.AsyncClient, factory: ScopedArchitectureFactory) -> None:
+async def prepare(
+    client: httpx.AsyncClient, workspace: WorkspacePublicationService, codec: ArchitectureCodec
+) -> None:
     current: httpx.Response = await client.get(f"/api/tasks/{TASK_ID}/architecture-draft")
     if current.status_code != 404:
         raise RuntimeError(
             "Demo prepare requires an empty task; existing drafts are never replaced"
         )
-    await factory.provision_project(PROJECT_ID)
-    binding: TaskBinding = await (await factory.publication_for_task(TASK_ID)).initialize(uuid4())
+    await workspace.provision_project(PROJECT_ID)
+    initialized: httpx.Response = await checked(
+        client,
+        "POST",
+        f"/api/tasks/{TASK_ID}/architecture/initialize",
+        {"operation_id": str(uuid4())},
+    )
+    binding: TaskBinding = TypeAdapter(TaskBinding).validate_json(initialized.content)
     await checked(
         client,
         "PUT",
         f"/api/tasks/{TASK_ID}/architecture-draft",
         ImportDraft(
             expected_version=0,
-            model_json=factory.codec.encode(demo_model(binding.workspace_id, TASK_ID)),
+            model_json=codec.encode(demo_model(binding.workspace_id, TASK_ID)),
         ).model_dump(mode="json"),
     )
     published: httpx.Response = await checked(
@@ -113,10 +127,11 @@ async def run(action: str) -> None:
             transport=httpx.ASGITransport(app=app), base_url="http://demo"
         ) as client:
             if action == "prepare":
-                factory: ScopedArchitectureFactory = await app.state.dishka_container.get(
-                    ScopedArchitectureFactory
+                workspace: WorkspacePublicationService = await app.state.dishka_container.get(
+                    WorkspacePublicationService
                 )
-                await prepare(client, factory)
+                codec: ArchitectureCodec = await app.state.dishka_container.get(ArchitectureCodec)
+                await prepare(client, workspace, codec)
             else:
                 await rename(client)
     finally:

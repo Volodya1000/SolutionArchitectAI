@@ -11,7 +11,6 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
     StoreContext,
 )
 from solution_architect_ai.application.services.clarification_service import ClarificationService
-from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
@@ -38,10 +37,4 @@ class ClarificationProvider(Provider):
             database_sessions, partial(SqlAlchemyClarificationStore, actor=actor)
         )
 
-    @provide(scope=Scope.APP)
-    def clarification_service(
-        self,
-        clarification_store_context: StoreContext[ClarificationStore],
-        documents_service: DocumentService,
-    ) -> ClarificationService:
-        return ClarificationService(clarification_store_context, documents_service)
+    clarification_service = provide(ClarificationService, scope=Scope.APP)
