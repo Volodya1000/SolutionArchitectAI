@@ -3,7 +3,10 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from backend.test_helpers.proposals import proposal_record
-from solution_architect_ai.application.internal.architecture.proposal_mapping import preview_view
+from solution_architect_ai.application.internal.architecture.proposal_mapping import (
+    preview_view,
+    source_view,
+)
 from solution_architect_ai.application.internal.models.design_agent_models import (
     DesignAlternative,
     DesignCitation,
@@ -27,6 +30,8 @@ from solution_architect_ai.domain.architecture.analysis import (
 )
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectKind, SubjectRef
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
+from solution_architect_ai.domain.architecture.requirements import SourcePin
+from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
 
 
 def test_question_card_retains_gap_and_exact_answer_identity() -> None:
@@ -139,3 +144,17 @@ def test_ready_card_retains_model_declared_unknown_conditions() -> None:
         proposal_record(UUID(int=4)).view, response, DesignPreview("ready"), "{}", context
     )
     assert card.unknown_conditions == ("Владелец пока не проверен",)
+
+
+def test_source_link_uses_historical_ids_and_readable_locator() -> None:
+    pin: SourcePin = SourcePin(
+        UUID(int=1),
+        UUID(int=2),
+        UUID(int=3),
+        "a" * 64,
+        fragment_id=UUID(int=4),
+        locator=SourceLocator(LocatorKind.LINES, 7, 9, "BRD §2"),
+        quote="Обязанность",
+    )
+    assert source_view(pin).locator == "Строки 7-9 · BRD §2"
+    assert source_view(pin).view_url == f"/documents?version={UUID(int=3)}&fragment={UUID(int=4)}"

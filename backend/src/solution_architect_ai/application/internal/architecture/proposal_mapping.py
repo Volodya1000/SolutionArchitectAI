@@ -1,5 +1,6 @@
 import json
 from hashlib import sha256
+from typing import Final
 
 from solution_architect_ai.application.internal.models.design_agent_models import (
     DesignCitation,
@@ -22,6 +23,14 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
 )
 from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer, AnalysisSnapshot
 from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
+from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
+
+_LOCATOR_LABELS: Final[dict[LocatorKind, str]] = {
+    LocatorKind.LINES: "Строки",
+    LocatorKind.PAGE: "Страницы",
+    LocatorKind.PARAGRAPH: "Абзацы",
+    LocatorKind.TABLE_CELL: "Ячейка таблицы",
+}
 
 
 def requirement_view(requirement: Requirement) -> ProposalRequirement:
@@ -149,11 +158,22 @@ def source_view(pin: SourcePin) -> ProposalSource:
     return ProposalSource(
         id=pin.id,
         quote=pin.quote or "",
-        locator=str(pin.locator),
+        locator=source_locator(pin),
         view_url=f"/documents?version={pin.version_id}&fragment={pin.fragment_id}"
         if pin.fragment_id is not None
         else None,
     )
+
+
+def source_locator(pin: SourcePin) -> str:
+    locator: SourceLocator | None = pin.locator
+    if locator is None:
+        return pin.section or "Источник"
+    position: str = (
+        str(locator.start) if locator.start == locator.end else f"{locator.start}-{locator.end}"
+    )
+    section: str = f" · {locator.section}" if locator.section else ""
+    return f"{_LOCATOR_LABELS[locator.kind]} {position}{section}"
 
 
 def analysis_reference(alias: DesignAlias, context: DesignContext) -> ProposalAnalysisRef | None:

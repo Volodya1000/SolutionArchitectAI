@@ -158,6 +158,22 @@ async function checkEvidence(page: Page, proposal: Proposal, baseline: Architect
   await expect(card.getByText(rule.text, { exact: true }).first()).toBeVisible();
   const source = proposal.requirement.sources[0];
   if (!source) throw new Error('R-01 must retain its historical source quotation');
+  await checkHistoricalSource(page, proposal, source);
+  await keyboardActivate(page, card.getByText(/^Изменения модели \(/));
+  for (const delta of proposal.diff) {
+    const change = card.getByRole('region', { name: delta.path, exact: true });
+    await expect(change.getByRole('heading', { name: 'До', exact: true })).toBeVisible();
+    await expect(change.getByRole('heading', { name: 'После', exact: true })).toBeVisible();
+    await expect(change.getByText(delta.after ?? 'Отсутствует', { exact: true })).toBeVisible();
+  }
+}
+
+async function checkHistoricalSource(
+  page: Page,
+  proposal: Proposal,
+  source: Proposal['requirement']['sources'][number],
+) {
+  const card = proposalCard(page, proposal);
   const pinnedSource = `/api/tasks/${proposal.task_id}/architecture-draft/revisions/${String(proposal.base_version)}/sources/${source.id}/parsed`;
   const href = source.view_url ?? pinnedSource;
   const link = card.getByRole('link', { name: source.locator }).first();
@@ -178,13 +194,6 @@ async function checkEvidence(page: Page, proposal: Proposal, baseline: Architect
   expect(parsedResponse.ok()).toBe(true);
   const parsed = zStoredParse.parse(await parsedResponse.json());
   expect(parsed.document.fragments.some((item) => item.text.includes(source.quote))).toBe(true);
-  await keyboardActivate(page, card.getByText(/^Изменения модели \(/));
-  for (const delta of proposal.diff) {
-    const change = card.getByRole('region', { name: delta.path, exact: true });
-    await expect(change.getByRole('heading', { name: 'До', exact: true })).toBeVisible();
-    await expect(change.getByRole('heading', { name: 'После', exact: true })).toBeVisible();
-    await expect(change.getByText(delta.after ?? 'Отсутствует', { exact: true })).toBeVisible();
-  }
 }
 
 async function attachEvidence(page: Page, proposal: Proposal, name: string, info: TestInfo) {
