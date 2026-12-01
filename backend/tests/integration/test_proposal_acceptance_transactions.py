@@ -50,12 +50,12 @@ from solution_architect_ai.application.models.outbound.git_models import (
     FrozenCommit,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
-from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
 )
-from solution_architect_ai.di.architecture import TaskContextResolver
+from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore
 from solution_architect_ai.application.services.task_service import TaskAccess
+from solution_architect_ai.di.architecture import TaskContextResolver
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.persistence.architecture.models import ArchitectureRevisionRow
@@ -158,7 +158,9 @@ async def acceptance_case_fixture(
         resolver: TaskContextResolver = await resources.app.state.dishka_container.get(
             TaskContextResolver
         )
-        task: ArchitectureTaskContext = await resolver.resolve(resources.binding.task_id, TaskAccess.READ)
+        task: ArchitectureTaskContext = await resolver.resolve(
+            resources.binding.task_id, TaskAccess.READ
+        )
         publication: PublicationRuntime = await resources.app.state.dishka_container.get(
             PublicationRuntime
         )

@@ -4,7 +4,9 @@ from hashlib import sha256
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.architecture.architecture_reads import read_architecture_status
+from solution_architect_ai.application.internal.architecture.architecture_reads import (
+    read_architecture_status,
+)
 from solution_architect_ai.application.internal.architecture.design_preview import full_diff
 from solution_architect_ai.application.internal.architecture.proposal_preflight import (
     ProposalPreflight,
@@ -73,7 +75,10 @@ async def read_stale_base(
 
 
 async def verify_stale_view(
-    view: ProposalView, preflight: ProposalPreflight, task: ArchitectureTaskContext, codec: ArchitectureCodec
+    view: ProposalView,
+    preflight: ProposalPreflight,
+    task: ArchitectureTaskContext,
+    codec: ArchitectureCodec,
 ) -> ProposalView:
     """A stored comparison may cite sources introduced after the original proposal."""
     comparison: ProposalStaleBase | None = view.stale_base
