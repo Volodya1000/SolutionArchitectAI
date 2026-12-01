@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from pydantic import TypeAdapter, ValidationError
 
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
+from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalExecutor
 from solution_architect_ai.application.protocols.outbound.publication_events import (
     PublicationObserver,
 )
@@ -80,6 +81,7 @@ async def workers(
     extraction: ExtractionWorker = await container.get(ExtractionWorker)
     documents: DocumentService = await container.get(DocumentService)
     architecture: ArchitectureRecoveryWorker = await container.get(ArchitectureRecoveryWorker)
+    await container.get(ProposalExecutor)
     await worker.recover()
     await architecture.recover()
     try:

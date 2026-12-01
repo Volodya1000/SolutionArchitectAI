@@ -11,7 +11,11 @@ class AsyncioProposalExecutor:
     def submit(self, proposal_id: UUID, operation: Callable[[], Awaitable[None]]) -> None:
         if proposal_id in self.tasks:
             return
-        task: asyncio.Task[None] = asyncio.create_task(operation())
+
+        async def execute() -> None:
+            await operation()
+
+        task: asyncio.Task[None] = asyncio.create_task(execute())
         self.tasks[proposal_id] = task
         task.add_done_callback(lambda completed: self.finished(proposal_id, completed))
 

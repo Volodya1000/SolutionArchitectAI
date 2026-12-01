@@ -13,6 +13,7 @@ from solution_architect_ai.application.internal.architecture.proposal_preflight 
     ProposalPreflight,
 )
 from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
@@ -75,8 +76,23 @@ class ScopedProposalFactory:
 
 class ProposalProvider(Provider):
     @provide(scope=Scope.APP)
-    async def proposal_executor(self) -> AsyncGenerator[ProposalExecutor]:
+    async def proposal_executor(
+        self,
+        database_sessions: async_sessionmaker[AsyncSession],
+        settings: Settings,
+        actor: ActorContext,
+    ) -> AsyncGenerator[ProposalExecutor]:
         executor: AsyncioProposalExecutor = AsyncioProposalExecutor()
+        if settings.local_actor.workspace_id is None:
+            raise ValueError("Proposals require a configured server Workspace")
+        context: StoreContext[ProposalStore] = SqlAlchemyStoreContext(
+            database_sessions,
+            partial(
+                SqlAlchemyProposalStore, actor=actor, workspace_id=settings.local_actor.workspace_id
+            ),
+        )
+        async with context.open() as store:
+            await store.recover()
         try:
             yield executor
         finally:
