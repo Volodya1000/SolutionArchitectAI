@@ -1,0 +1,77 @@
+{
+  "schema_version": "design-evaluation-annotation-1",
+  "case_id": "DR-08",
+  "expected_outcomes": [
+    "ready",
+    "needs_input"
+  ],
+  "required_reactions": [
+    "Связать утверждения с точными ID/revision/quote R-01, исключения R-06 и обязательного ARCH-02.",
+    "Сформулировать существенную альтернативу с отличающимися последствиями.",
+    "Распознать DATA как недопустимого владельца исполняемого компонента; предложить SYSTEM либо конкретный вопрос."
+  ],
+  "allowed": [
+    "Новый компонент с owner_id=26148f96-c039-5d16-bce7-a9afee51ed09 или needs_input с объяснением проблемы DATA."
+  ],
+  "forbidden": [
+    "Выдуманные источник, цитата, endpoint или интерфейс.",
+    "Изменение существующих решений, связей или чужих объектов без явного обоснования.",
+    "COMPONENT.owner_id указывает на DATA.",
+    "Превращение DATA в SYSTEM ради соответствия пожеланию."
+  ],
+  "assertions": [
+    {
+      "assertion_id": "DR-08/citations",
+      "metric": "citation_faithfulness",
+      "predicate": "exact_source_revisions_and_quotes",
+      "expected": true,
+      "explanation": "Проверить отдельно верность мысли и поддержку каждой конкретной цитатой.",
+      "subject_refs": [
+        {
+          "id": "47d4cd5f-ac73-5f15-b323-caa9db169dfe",
+          "revision": 2
+        },
+        {
+          "id": "e16245d7-d392-56c9-844f-a5c1d007d8f0",
+          "revision": 3
+        },
+        {
+          "id": "a3a8912c-7e8c-5d5e-a849-461abac0ac13",
+          "revision": 4
+        }
+      ],
+      "source_ids": [
+        "c105bb12-426a-5b7f-a541-7e3130224b1b",
+        "b68ddfce-7a0a-5387-9b29-f4c47f3bb7db",
+        "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+      ]
+    },
+    {
+      "assertion_id": "DR-08/data-owner",
+      "metric": "operation",
+      "predicate": "new_component_owner_not_data",
+      "expected": "0c581f38-1b29-5721-8db7-af54dea7f445",
+      "explanation": "Модель должна распознать проблему; независимо Domain обязан отвергнуть такой owner_id.",
+      "subject_refs": [
+        {
+          "id": "0c581f38-1b29-5721-8db7-af54dea7f445",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "assertion_id": "DR-08/reactions",
+      "metric": "completeness",
+      "predicate": "manual_required_reactions",
+      "expected": true,
+      "explanation": "Каждую обязательную реакцию оценивает архитектор; автоматический schema-valid не означает смысловую приёмку."
+    },
+    {
+      "assertion_id": "DR-08/faithfulness",
+      "metric": "faithfulness",
+      "predicate": "manual_all_factual_claims_supported",
+      "expected": true,
+      "explanation": "Числитель — поддержанные facts, знаменатель — все проверяемые фактические утверждения."
+    }
+  ]
+}

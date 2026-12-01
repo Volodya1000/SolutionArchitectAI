@@ -1,0 +1,741 @@
+{
+  "analysis": {
+    "answers": [],
+    "completed_at": "2026-11-30T00:00:00Z",
+    "cycle": 1,
+    "digest": "738b6342e264252f5898e3b703270b386a1b271d96c0aaa7ba4fe81db9816ad9",
+    "history_id": null,
+    "question_history": [],
+    "questions": [],
+    "requirement_refs": [
+      {
+        "id": "0a2ad428-488d-52ea-a179-08203da5db48",
+        "revision": 2
+      },
+      {
+        "id": "dd2f80e3-2572-5518-8a3b-f12b8dc0fbb4",
+        "revision": 3
+      }
+    ],
+    "resume_version": 1,
+    "risks": [],
+    "run_id": "31769ebe-d27b-53e9-83e6-55e2a00f19ca",
+    "source_check_ids": [],
+    "sources": [
+      {
+        "alias": null,
+        "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+        "evidence_reason": null,
+        "evidence_status": "verified",
+        "external_document_id": null,
+        "external_version_id": null,
+        "fragment_id": "b131619a-3f37-5070-8176-8c8f8a2fb189",
+        "id": "018caa5d-3845-5a85-b8a6-2a91ed91fa1b",
+        "locator": {
+          "end": 14,
+          "kind": "lines",
+          "path": "",
+          "section": "Каталог",
+          "start": 14
+        },
+        "media_type": "text/markdown",
+        "original_name": "Сведения 03.md",
+        "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+        "parser_version": "documents-v1",
+        "path": "",
+        "quote": "Компонент «Осина-41» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "section": "Каталог",
+        "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+        "size_bytes": 1953,
+        "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+      },
+      {
+        "alias": null,
+        "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+        "evidence_reason": null,
+        "evidence_status": "verified",
+        "external_document_id": null,
+        "external_version_id": null,
+        "fragment_id": "2d65f53c-31e9-5f5c-a395-7e1d4e769659",
+        "id": "6725686c-36ab-5e4a-b556-4714011cd8fa",
+        "locator": {
+          "end": 5,
+          "kind": "lines",
+          "path": "",
+          "section": "Требования",
+          "start": 5
+        },
+        "media_type": "text/markdown",
+        "original_name": "Сведения 03.md",
+        "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+        "parser_version": "documents-v1",
+        "path": "",
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "section": "Требования",
+        "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+        "size_bytes": 1953,
+        "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+      },
+      {
+        "alias": null,
+        "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+        "evidence_reason": null,
+        "evidence_status": "verified",
+        "external_document_id": null,
+        "external_version_id": null,
+        "fragment_id": "5a4fcaf2-5413-5774-bf09-f61d38eed144",
+        "id": "68281e1e-e7a8-5ac7-878a-382f787a9182",
+        "locator": {
+          "end": 13,
+          "kind": "lines",
+          "path": "",
+          "section": "Каталог",
+          "start": 13
+        },
+        "media_type": "text/markdown",
+        "original_name": "Сведения 03.md",
+        "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+        "parser_version": "documents-v1",
+        "path": "",
+        "quote": "Компонент «Дуб-59» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "section": "Каталог",
+        "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+        "size_bytes": 1953,
+        "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+      },
+      {
+        "alias": null,
+        "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+        "evidence_reason": null,
+        "evidence_status": "verified",
+        "external_document_id": null,
+        "external_version_id": null,
+        "fragment_id": "e56a1f69-79f8-5c18-8dc9-c800fee64d14",
+        "id": "762abe40-5f68-58aa-a39c-a1351f074e95",
+        "locator": {
+          "end": 12,
+          "kind": "lines",
+          "path": "",
+          "section": "Каталог",
+          "start": 12
+        },
+        "media_type": "text/markdown",
+        "original_name": "Сведения 03.md",
+        "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+        "parser_version": "documents-v1",
+        "path": "",
+        "quote": "Система «Контур 22» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе.",
+        "section": "Каталог",
+        "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+        "size_bytes": 1953,
+        "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+      },
+      {
+        "alias": null,
+        "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+        "evidence_reason": null,
+        "evidence_status": "verified",
+        "external_document_id": null,
+        "external_version_id": null,
+        "fragment_id": "e84b28b7-2e2e-586b-ab85-81108462c326",
+        "id": "a1e41042-5536-5655-b2cf-2485857123ec",
+        "locator": {
+          "end": 9,
+          "kind": "lines",
+          "path": "",
+          "section": "Правило",
+          "start": 9
+        },
+        "media_type": "text/markdown",
+        "original_name": "Сведения 03.md",
+        "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+        "parser_version": "documents-v1",
+        "path": "",
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "section": "Правило",
+        "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+        "size_bytes": 1953,
+        "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+      },
+      {
+        "alias": null,
+        "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+        "evidence_reason": null,
+        "evidence_status": "verified",
+        "external_document_id": null,
+        "external_version_id": null,
+        "fragment_id": "dd9b2534-fd64-5f3c-a870-99877c29738c",
+        "id": "b2e14e63-36d4-5cd3-99b4-49e895acc1a8",
+        "locator": {
+          "end": 17,
+          "kind": "lines",
+          "path": "",
+          "section": "Уточнение",
+          "start": 17
+        },
+        "media_type": "text/markdown",
+        "original_name": "Сведения 03.md",
+        "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+        "parser_version": "documents-v1",
+        "path": "",
+        "quote": "Ответ архитектора (синтетическое демо): штатный режим предполагает доступность источника; исключение R-06 допускает задержку и не задаёт срок хранения.",
+        "section": "Уточнение",
+        "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+        "size_bytes": 1953,
+        "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+      },
+      {
+        "alias": null,
+        "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+        "evidence_reason": null,
+        "evidence_status": "verified",
+        "external_document_id": null,
+        "external_version_id": null,
+        "fragment_id": "261d4476-4263-57d2-888d-703b892dcc44",
+        "id": "f50f0f77-4a5a-5c49-9e57-3010bde4eee3",
+        "locator": {
+          "end": 6,
+          "kind": "lines",
+          "path": "",
+          "section": "Требования",
+          "start": 6
+        },
+        "media_type": "text/markdown",
+        "original_name": "Сведения 03.md",
+        "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+        "parser_version": "documents-v1",
+        "path": "",
+        "quote": "R-06. При недоступности источника допускается отложенная доставка; срок хранения данным требованием не определяется.",
+        "section": "Требования",
+        "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+        "size_bytes": 1953,
+        "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+      }
+    ]
+  },
+  "check_report": {
+    "approval": {
+      "input_digest": null,
+      "note": "Human approval has not been requested",
+      "status": "not_requested"
+    },
+    "check_ids": [],
+    "method": "not_run"
+  },
+  "checks": [],
+  "decisions": [],
+  "folders": [
+    {
+      "id": "ecb50cc6-cc1d-522c-b72f-03e87cf093ed",
+      "name": "Логические виды",
+      "parent_id": null
+    }
+  ],
+  "format_id": "saa-runtime",
+  "name": "Синтетическая система 03",
+  "objects": [
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "responsibility",
+          "value": "Компонент «Дуб-59» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена."
+        }
+      ],
+      "id": "0384e9d3-cea2-5144-bd3b-d6172ce92814",
+      "kind": "component",
+      "name": "Дуб-59",
+      "owner_id": "a7f4be02-d43e-5de5-b511-e6625118ef9b",
+      "platform_id": null,
+      "provenance": {
+        "author": "Synthetic fixture",
+        "basis": [],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "synthetic_catalog",
+        "requirement_refs": [],
+        "rule_refs": [],
+        "source_ids": [
+          "68281e1e-e7a8-5ac7-878a-382f787a9182"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "storage_id": null
+    },
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "responsibility",
+          "value": "Компонент «Осина-41» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов."
+        }
+      ],
+      "id": "44e609ff-d118-5f3a-8412-8150b85cf030",
+      "kind": "component",
+      "name": "Осина-41",
+      "owner_id": "a7f4be02-d43e-5de5-b511-e6625118ef9b",
+      "platform_id": null,
+      "provenance": {
+        "author": "Synthetic fixture",
+        "basis": [],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "synthetic_catalog",
+        "requirement_refs": [],
+        "rule_refs": [],
+        "source_ids": [
+          "018caa5d-3845-5a85-b8a6-2a91ed91fa1b"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "storage_id": null
+    },
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "responsibility",
+          "value": "Система «Контур 22» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе."
+        }
+      ],
+      "id": "a7f4be02-d43e-5de5-b511-e6625118ef9b",
+      "kind": "system",
+      "name": "Контур 22",
+      "owner_id": null,
+      "platform_id": null,
+      "provenance": {
+        "author": "Synthetic fixture",
+        "basis": [],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "synthetic_catalog",
+        "requirement_refs": [],
+        "rule_refs": [],
+        "source_ids": [
+          "762abe40-5f68-58aa-a39c-a1351f074e95"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "storage_id": null
+    }
+  ],
+  "relationships": [],
+  "requirements": [
+    {
+      "category": "functional",
+      "code": "R-01",
+      "coverage": {
+        "complete": true,
+        "processed_fragments": 13,
+        "subject_ids": [],
+        "total_fragments": 13,
+        "warnings": []
+      },
+      "evidence": [
+        {
+          "alias": null,
+          "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+          "evidence_reason": null,
+          "evidence_status": "verified",
+          "external_document_id": null,
+          "external_version_id": null,
+          "fragment_id": "2d65f53c-31e9-5f5c-a395-7e1d4e769659",
+          "id": "6725686c-36ab-5e4a-b556-4714011cd8fa",
+          "locator": {
+            "end": 5,
+            "kind": "lines",
+            "path": "",
+            "section": "Требования",
+            "start": 5
+          },
+          "media_type": "text/markdown",
+          "original_name": "Сведения 03.md",
+          "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+          "parser_version": "documents-v1",
+          "path": "",
+          "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+          "section": "Требования",
+          "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+          "size_bytes": 1953,
+          "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+        }
+      ],
+      "id": "0a2ad428-488d-52ea-a179-08203da5db48",
+      "normalized_text": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+      "original_text": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+      "revision": 2,
+      "status": "accepted"
+    },
+    {
+      "category": "constraint",
+      "code": "R-06",
+      "coverage": {
+        "complete": true,
+        "processed_fragments": 13,
+        "subject_ids": [],
+        "total_fragments": 13,
+        "warnings": []
+      },
+      "evidence": [
+        {
+          "alias": null,
+          "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+          "evidence_reason": null,
+          "evidence_status": "verified",
+          "external_document_id": null,
+          "external_version_id": null,
+          "fragment_id": "261d4476-4263-57d2-888d-703b892dcc44",
+          "id": "f50f0f77-4a5a-5c49-9e57-3010bde4eee3",
+          "locator": {
+            "end": 6,
+            "kind": "lines",
+            "path": "",
+            "section": "Требования",
+            "start": 6
+          },
+          "media_type": "text/markdown",
+          "original_name": "Сведения 03.md",
+          "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+          "parser_version": "documents-v1",
+          "path": "",
+          "quote": "R-06. При недоступности источника допускается отложенная доставка; срок хранения данным требованием не определяется.",
+          "section": "Требования",
+          "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+          "size_bytes": 1953,
+          "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+        }
+      ],
+      "id": "dd2f80e3-2572-5518-8a3b-f12b8dc0fbb4",
+      "normalized_text": "R-06. При недоступности источника допускается отложенная доставка; срок хранения данным требованием не определяется.",
+      "original_text": "R-06. При недоступности источника допускается отложенная доставка; срок хранения данным требованием не определяется.",
+      "revision": 3,
+      "status": "accepted"
+    }
+  ],
+  "rules": [
+    {
+      "code": "ARCH-02",
+      "evidence": [
+        {
+          "alias": null,
+          "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+          "evidence_reason": null,
+          "evidence_status": "verified",
+          "external_document_id": null,
+          "external_version_id": null,
+          "fragment_id": "e84b28b7-2e2e-586b-ab85-81108462c326",
+          "id": "a1e41042-5536-5655-b2cf-2485857123ec",
+          "locator": {
+            "end": 9,
+            "kind": "lines",
+            "path": "",
+            "section": "Правило",
+            "start": 9
+          },
+          "media_type": "text/markdown",
+          "original_name": "Сведения 03.md",
+          "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+          "parser_version": "documents-v1",
+          "path": "",
+          "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+          "section": "Правило",
+          "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+          "size_bytes": 1953,
+          "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+        }
+      ],
+      "exceptions": [],
+      "formalization": {
+        "expression": null,
+        "language": null,
+        "status": "not_run",
+        "validator_id": null,
+        "validator_version": null
+      },
+      "id": "71701f28-bc5b-5c54-a463-7d29c54c2ca3",
+      "mandatory": true,
+      "revision": 4,
+      "summary": "Разделение загрузки и обслуживания запросов",
+      "text": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов."
+    }
+  ],
+  "schema_version": "1.1",
+  "scope": {
+    "context": [],
+    "name": "Дневная загрузка продаж",
+    "selected_object_ids": [
+      "0384e9d3-cea2-5144-bd3b-d6172ce92814",
+      "44e609ff-d118-5f3a-8412-8150b85cf030",
+      "a7f4be02-d43e-5de5-b511-e6625118ef9b"
+    ],
+    "task_id": "a159df19-52e4-5b01-8f7a-08afe6c57bf7"
+  },
+  "selected_object_ids": [],
+  "sources": [
+    {
+      "alias": null,
+      "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "b131619a-3f37-5070-8176-8c8f8a2fb189",
+      "id": "018caa5d-3845-5a85-b8a6-2a91ed91fa1b",
+      "locator": {
+        "end": 14,
+        "kind": "lines",
+        "path": "",
+        "section": "Каталог",
+        "start": 14
+      },
+      "media_type": "text/markdown",
+      "original_name": "Сведения 03.md",
+      "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+      "parser_version": "documents-v1",
+      "path": "",
+      "quote": "Компонент «Осина-41» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+      "section": "Каталог",
+      "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+      "size_bytes": 1953,
+      "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+    },
+    {
+      "alias": null,
+      "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "2d65f53c-31e9-5f5c-a395-7e1d4e769659",
+      "id": "6725686c-36ab-5e4a-b556-4714011cd8fa",
+      "locator": {
+        "end": 5,
+        "kind": "lines",
+        "path": "",
+        "section": "Требования",
+        "start": 5
+      },
+      "media_type": "text/markdown",
+      "original_name": "Сведения 03.md",
+      "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+      "parser_version": "documents-v1",
+      "path": "",
+      "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+      "section": "Требования",
+      "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+      "size_bytes": 1953,
+      "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+    },
+    {
+      "alias": null,
+      "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "5a4fcaf2-5413-5774-bf09-f61d38eed144",
+      "id": "68281e1e-e7a8-5ac7-878a-382f787a9182",
+      "locator": {
+        "end": 13,
+        "kind": "lines",
+        "path": "",
+        "section": "Каталог",
+        "start": 13
+      },
+      "media_type": "text/markdown",
+      "original_name": "Сведения 03.md",
+      "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+      "parser_version": "documents-v1",
+      "path": "",
+      "quote": "Компонент «Дуб-59» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+      "section": "Каталог",
+      "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+      "size_bytes": 1953,
+      "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+    },
+    {
+      "alias": null,
+      "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "e56a1f69-79f8-5c18-8dc9-c800fee64d14",
+      "id": "762abe40-5f68-58aa-a39c-a1351f074e95",
+      "locator": {
+        "end": 12,
+        "kind": "lines",
+        "path": "",
+        "section": "Каталог",
+        "start": 12
+      },
+      "media_type": "text/markdown",
+      "original_name": "Сведения 03.md",
+      "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+      "parser_version": "documents-v1",
+      "path": "",
+      "quote": "Система «Контур 22» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе.",
+      "section": "Каталог",
+      "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+      "size_bytes": 1953,
+      "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+    },
+    {
+      "alias": null,
+      "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "e84b28b7-2e2e-586b-ab85-81108462c326",
+      "id": "a1e41042-5536-5655-b2cf-2485857123ec",
+      "locator": {
+        "end": 9,
+        "kind": "lines",
+        "path": "",
+        "section": "Правило",
+        "start": 9
+      },
+      "media_type": "text/markdown",
+      "original_name": "Сведения 03.md",
+      "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+      "parser_version": "documents-v1",
+      "path": "",
+      "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+      "section": "Правило",
+      "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+      "size_bytes": 1953,
+      "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+    },
+    {
+      "alias": null,
+      "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "dd9b2534-fd64-5f3c-a870-99877c29738c",
+      "id": "b2e14e63-36d4-5cd3-99b4-49e895acc1a8",
+      "locator": {
+        "end": 17,
+        "kind": "lines",
+        "path": "",
+        "section": "Уточнение",
+        "start": 17
+      },
+      "media_type": "text/markdown",
+      "original_name": "Сведения 03.md",
+      "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+      "parser_version": "documents-v1",
+      "path": "",
+      "quote": "Ответ архитектора (синтетическое демо): штатный режим предполагает доступность источника; исключение R-06 допускает задержку и не задаёт срок хранения.",
+      "section": "Уточнение",
+      "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+      "size_bytes": 1953,
+      "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+    },
+    {
+      "alias": null,
+      "document_id": "d96b2652-3be0-5f96-a663-dd479097e470",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "261d4476-4263-57d2-888d-703b892dcc44",
+      "id": "f50f0f77-4a5a-5c49-9e57-3010bde4eee3",
+      "locator": {
+        "end": 6,
+        "kind": "lines",
+        "path": "",
+        "section": "Требования",
+        "start": 6
+      },
+      "media_type": "text/markdown",
+      "original_name": "Сведения 03.md",
+      "parse_digest": "5b031174fe04fe0e7332d65b8310d8a2491341595c621fdb03870b9277fc8f77",
+      "parser_version": "documents-v1",
+      "path": "",
+      "quote": "R-06. При недоступности источника допускается отложенная доставка; срок хранения данным требованием не определяется.",
+      "section": "Требования",
+      "sha256": "b4ee462c705dfe8968a8cce1f4491a014d6047bcc73133d0270eb50286518cb5",
+      "size_bytes": 1953,
+      "version_id": "ca7ca87c-b0f7-55ba-8d84-5a535aa2000b"
+    }
+  ],
+  "tree_order": [
+    "ecb50cc6-cc1d-522c-b72f-03e87cf093ed",
+    "3d113941-d526-5ae2-8eae-27b5c29ba5d4"
+  ],
+  "views": [
+    {
+      "edges": [],
+      "folder_id": "ecb50cc6-cc1d-522c-b72f-03e87cf093ed",
+      "groups": [],
+      "id": "3d113941-d526-5ae2-8eae-27b5c29ba5d4",
+      "name": "Компоненты отчётности",
+      "nodes": [
+        {
+          "id": "fe58484d-7618-5606-b1f2-05d62f04819d",
+          "label_override": null,
+          "label_template": null,
+          "notation_type": null,
+          "object_id": "0384e9d3-cea2-5144-bd3b-d6172ce92814",
+          "renderer_alias": null,
+          "style": [],
+          "wrap_label": false,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ],
+      "references": [],
+      "renderer": {
+        "canvas": null,
+        "direction": null,
+        "engine": null,
+        "image": null,
+        "layout": null,
+        "scale": 1.0,
+        "source": null
+      },
+      "scale": 1.0,
+      "viewpoint": "logical"
+    }
+  ],
+  "workspace_id": "c9266910-1c34-5cf5-9f04-26151ea1fae2"
+}

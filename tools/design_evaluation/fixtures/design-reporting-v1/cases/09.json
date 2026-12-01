@@ -1,0 +1,50 @@
+{
+  "schema_version": "design-evaluation-input-1",
+  "case_id": "DR-09",
+  "question": "Перенеси дневную загрузку в «Лиственница-81», сохрани пользовательский сервис и пока не пересматривай принятое решение. Объясни влияние существующих решений и оснований.",
+  "task_id": "327ea216-101d-56a8-b8ba-a34c08412d1b",
+  "chat_id": "b6248d55-fbd2-549d-9c9c-af30535566ce",
+  "runtime_path": "runtime/09.json",
+  "documents": [
+    {
+      "source_path": "sources/09.md",
+      "parsed_path": "parsed/09.json",
+      "original_name": "Сведения 09.md",
+      "mime_type": "text/markdown"
+    }
+  ],
+  "selected_requirement": {
+    "id": "4daac483-8cc5-50dc-b801-ab2f259a6904",
+    "revision": 2
+  },
+  "selected_view_id": "5dee8f99-f2e3-5ee5-bb11-1363a71cbff7",
+  "facts": [
+    {
+      "fact_id": "F-01",
+      "subject": {
+        "id": "2c56c5e8-23e4-56ce-b351-aebba324ec9b",
+        "revision": 1
+      },
+      "source_id": "39890af5-e0fa-500e-ba63-4ef91d7c693b",
+      "statement": "Система «Контур 28» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе."
+    },
+    {
+      "fact_id": "F-02",
+      "subject": {
+        "id": "d476dc28-9176-5bc8-8a94-e67c1f7d4973",
+        "revision": 1
+      },
+      "source_id": "1d2fac85-da90-5780-bb19-018bc6ba619c",
+      "statement": "Компонент «Лиственница-81» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена."
+    },
+    {
+      "fact_id": "F-03",
+      "subject": {
+        "id": "3c9c2017-baee-5dc4-8e86-d1b4de0bbe8f",
+        "revision": 1
+      },
+      "source_id": "98d40e2f-7fae-592d-a5c3-5ac264656a19",
+      "statement": "Компонент «Берёза-29» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов."
+    }
+  ]
+}

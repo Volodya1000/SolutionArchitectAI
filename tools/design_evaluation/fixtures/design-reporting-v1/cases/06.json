@@ -1,0 +1,50 @@
+{
+  "schema_version": "design-evaluation-input-1",
+  "case_id": "DR-06",
+  "question": "Кому поручить дневную загрузку продаж? Обоснуй выбор и покажи существенную альтернативу с её эксплуатационными последствиями.",
+  "task_id": "81acba2b-2438-5db5-97bd-325aebe6c97d",
+  "chat_id": "0c82eff5-991f-5565-b8cb-226a882031af",
+  "runtime_path": "runtime/06.json",
+  "documents": [
+    {
+      "source_path": "sources/06.md",
+      "parsed_path": "parsed/06.json",
+      "original_name": "Сведения 06.md",
+      "mime_type": "text/markdown"
+    }
+  ],
+  "selected_requirement": {
+    "id": "8f73606b-91fb-5434-8458-d330ba2c2369",
+    "revision": 7
+  },
+  "selected_view_id": "35a891dd-b907-5412-8748-24296b8e6379",
+  "facts": [
+    {
+      "fact_id": "F-01",
+      "subject": {
+        "id": "dbf62c98-5abe-53ad-8d95-bfd35923dcf6",
+        "revision": 1
+      },
+      "source_id": "9005af08-3c4f-5cf8-a40d-44f2dd8b0c41",
+      "statement": "Система «Контур 25» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе."
+    },
+    {
+      "fact_id": "F-02",
+      "subject": {
+        "id": "1d0bbc6b-ca20-54f3-9001-53084b6d2f0a",
+        "revision": 1
+      },
+      "source_id": "aeba5248-4a98-59c5-bb58-3998a36f2b8b",
+      "statement": "Компонент «Ель-31» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена."
+    },
+    {
+      "fact_id": "F-03",
+      "subject": {
+        "id": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+        "revision": 1
+      },
+      "source_id": "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1",
+      "statement": "Компонент «Ольха-56» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов."
+    }
+  ]
+}

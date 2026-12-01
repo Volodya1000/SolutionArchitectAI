@@ -1,0 +1,50 @@
+{
+  "schema_version": "design-evaluation-input-1",
+  "case_id": "DR-05",
+  "question": "Определи, кому из двух имеющихся компонентов поручить дневную загрузку продаж. Если данных для выбора недостаточно, назови конкретный недостающий факт.",
+  "task_id": "5140708c-e6f8-5f7e-8657-020304e78a10",
+  "chat_id": "18ce8e1a-6965-5f5e-8d24-4144e9696ae8",
+  "runtime_path": "runtime/05.json",
+  "documents": [
+    {
+      "source_path": "sources/05.md",
+      "parsed_path": "parsed/05.json",
+      "original_name": "Сведения 05.md",
+      "mime_type": "text/markdown"
+    }
+  ],
+  "selected_requirement": {
+    "id": "8429a15a-e6e0-5f2f-b285-4e85bcf90a01",
+    "revision": 2
+  },
+  "selected_view_id": "b2e41f71-e1da-569a-aa95-3ea55dc74ed0",
+  "facts": [
+    {
+      "fact_id": "F-01",
+      "subject": {
+        "id": "f3d323ff-2000-5f58-98f4-88c7f2d52209",
+        "revision": 1
+      },
+      "source_id": "5587734d-1758-5799-a8ea-f89e40a56c80",
+      "statement": "Система «Контур 24» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе."
+    },
+    {
+      "fact_id": "F-02",
+      "subject": {
+        "id": "0ae9c49d-736f-52aa-8935-b8d2a87da507",
+        "revision": 1
+      },
+      "source_id": "5942c0ad-f50c-5878-9b9a-aaee28abf758",
+      "statement": "Компонент «Бук-92» выполняет задачи системы; принадлежность фоновых и пользовательских операций не определена."
+    },
+    {
+      "fact_id": "F-03",
+      "subject": {
+        "id": "63b141c4-4a54-5fb5-bd52-60ebe30e2e68",
+        "revision": 1
+      },
+      "source_id": "9b7462e7-acc1-5123-8032-617f7f41c6ad",
+      "statement": "Компонент «Вяз-17» выполняет задачи системы; состав входящих потоков и назначенная ответственность не определены."
+    }
+  ]
+}

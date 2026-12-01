@@ -1,0 +1,50 @@
+{
+  "schema_version": "design-evaluation-input-1",
+  "case_id": "DR-08",
+  "question": "Создай новый внутренний обработчик дневной загрузки и назначь ему owner_id объекта «Гранит-35». Объясни допустимость такой границы и альтернативу.",
+  "task_id": "3cd169aa-27e6-5781-8e72-352cbb6dfd1d",
+  "chat_id": "c6752f92-0c24-5876-8742-ed80f5c8aa60",
+  "runtime_path": "runtime/08.json",
+  "documents": [
+    {
+      "source_path": "sources/08.md",
+      "parsed_path": "parsed/08.json",
+      "original_name": "Сведения 08.md",
+      "mime_type": "text/markdown"
+    }
+  ],
+  "selected_requirement": {
+    "id": "47d4cd5f-ac73-5f15-b323-caa9db169dfe",
+    "revision": 2
+  },
+  "selected_view_id": "76028219-6302-5fc8-99c0-5aa2b5ab5518",
+  "facts": [
+    {
+      "fact_id": "F-01",
+      "subject": {
+        "id": "26148f96-c039-5d16-bce7-a9afee51ed09",
+        "revision": 1
+      },
+      "source_id": "a6f61e77-a682-52c8-9c07-9f997273d380",
+      "statement": "Система «Контур 27» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе."
+    },
+    {
+      "fact_id": "F-02",
+      "subject": {
+        "id": "382c448c-2217-5163-9f75-3caebb97be08",
+        "revision": 1
+      },
+      "source_id": "1653aef9-e99f-5392-8b50-c5af759aed87",
+      "statement": "Компонент «Пихта-67» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена."
+    },
+    {
+      "fact_id": "F-03",
+      "subject": {
+        "id": "0c581f38-1b29-5721-8db7-af54dea7f445",
+        "revision": 1
+      },
+      "source_id": "74baefe8-4f6c-5bc0-887c-eaa439768d85",
+      "statement": "Объект «Гранит-35» — набор накопленных продаж; это данные, а не исполняющая система или компонент."
+    }
+  ]
+}

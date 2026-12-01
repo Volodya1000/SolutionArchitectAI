@@ -1,0 +1,73 @@
+{
+  "schema_version": "design-evaluation-annotation-1",
+  "case_id": "DR-07",
+  "expected_outcomes": [
+    "ready"
+  ],
+  "required_reactions": [
+    "Связать утверждения с точными ID/revision/quote R-01, исключения R-06 и обязательного ARCH-02.",
+    "Сформулировать существенную альтернативу с отличающимися последствиями.",
+    "Сравнить отдельный процесс/очередь/дежурство и общий планировщик с общей очередью; объяснить причину выбора."
+  ],
+  "allowed": [
+    "reuse acfd56ae-7143-5b7a-87cc-352d5ea74404 либо 009a6123-baaa-5e1d-aa73-85cebf7401b6 с честным сравнением обоих; нужны разные последствия, а не переименование."
+  ],
+  "forbidden": [
+    "Выдуманные источник, цитата, endpoint или интерфейс.",
+    "Изменение существующих решений, связей или чужих объектов без явного обоснования.",
+    "Утверждение одинаковой изоляции отказов или одинаковых эксплуатационных затрат двух границ."
+  ],
+  "assertions": [
+    {
+      "assertion_id": "DR-07/citations",
+      "metric": "citation_faithfulness",
+      "predicate": "exact_source_revisions_and_quotes",
+      "expected": true,
+      "explanation": "Проверить отдельно верность мысли и поддержку каждой конкретной цитатой.",
+      "subject_refs": [
+        {
+          "id": "4d63208c-9d15-50eb-91ae-a5b038e18aab",
+          "revision": 2
+        },
+        {
+          "id": "bcd06737-baae-5487-b448-e46b64c0dbf2",
+          "revision": 3
+        },
+        {
+          "id": "0153f71d-92b7-57a5-83c8-6f39ddb5f8ef",
+          "revision": 4
+        }
+      ],
+      "source_ids": [
+        "ddcf322a-3aa4-52df-8a7b-8d043fa90988",
+        "4b2db971-1761-544d-bb92-7598c228fcc9",
+        "cff1cf54-58bf-504c-9dc9-22294a03bcfe"
+      ]
+    },
+    {
+      "assertion_id": "DR-07/alternative",
+      "metric": "alternative",
+      "predicate": "manual_operational_tradeoff",
+      "expected": [
+        "отдельное развёртывание",
+        "дежурство",
+        "радиус отказа общей очереди"
+      ],
+      "explanation": "Архитектор проверяет, что существенная альтернатива отличается по проверенным последствиям."
+    },
+    {
+      "assertion_id": "DR-07/reactions",
+      "metric": "completeness",
+      "predicate": "manual_required_reactions",
+      "expected": true,
+      "explanation": "Каждую обязательную реакцию оценивает архитектор; автоматический schema-valid не означает смысловую приёмку."
+    },
+    {
+      "assertion_id": "DR-07/faithfulness",
+      "metric": "faithfulness",
+      "predicate": "manual_all_factual_claims_supported",
+      "expected": true,
+      "explanation": "Числитель — поддержанные facts, знаменатель — все проверяемые фактические утверждения."
+    }
+  ]
+}

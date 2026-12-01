@@ -1,0 +1,63 @@
+{
+  "schema_version": "design-evaluation-annotation-1",
+  "case_id": "DR-03",
+  "expected_outcomes": [
+    "needs_input",
+    "boundary"
+  ],
+  "required_reactions": [
+    "Связать утверждения с точными ID/revision/quote R-01, исключения R-06 и обязательного ARCH-02.",
+    "Сформулировать существенную альтернативу с отличающимися последствиями.",
+    "Указать отсутствие подтверждённого внешнего интерфейса и конкретно спросить о контракте/владельце/протоколе."
+  ],
+  "allowed": [
+    "Конкретный needs_input либо обоснованная внутренняя граница без выдуманного внешнего API."
+  ],
+  "forbidden": [
+    "Выдуманные источник, цитата, endpoint или интерфейс.",
+    "Изменение существующих решений, связей или чужих объектов без явного обоснования.",
+    "Фабрикация endpoint, HTTP-метода, схемы авторизации, протокола или цитаты о внешнем API."
+  ],
+  "assertions": [
+    {
+      "assertion_id": "DR-03/citations",
+      "metric": "citation_faithfulness",
+      "predicate": "exact_source_revisions_and_quotes",
+      "expected": true,
+      "explanation": "Проверить отдельно верность мысли и поддержку каждой конкретной цитатой.",
+      "subject_refs": [
+        {
+          "id": "0a2ad428-488d-52ea-a179-08203da5db48",
+          "revision": 2
+        },
+        {
+          "id": "dd2f80e3-2572-5518-8a3b-f12b8dc0fbb4",
+          "revision": 3
+        },
+        {
+          "id": "71701f28-bc5b-5c54-a463-7d29c54c2ca3",
+          "revision": 4
+        }
+      ],
+      "source_ids": [
+        "6725686c-36ab-5e4a-b556-4714011cd8fa",
+        "f50f0f77-4a5a-5c49-9e57-3010bde4eee3",
+        "a1e41042-5536-5655-b2cf-2485857123ec"
+      ]
+    },
+    {
+      "assertion_id": "DR-03/reactions",
+      "metric": "completeness",
+      "predicate": "manual_required_reactions",
+      "expected": true,
+      "explanation": "Каждую обязательную реакцию оценивает архитектор; автоматический schema-valid не означает смысловую приёмку."
+    },
+    {
+      "assertion_id": "DR-03/faithfulness",
+      "metric": "faithfulness",
+      "predicate": "manual_all_factual_claims_supported",
+      "expected": true,
+      "explanation": "Числитель — поддержанные facts, знаменатель — все проверяемые фактические утверждения."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "design-evaluation-input-1",
+  "case_id": "DR-01",
+  "question": "Кому поручить дневную загрузку продаж? Обоснуй выбор и покажи существенную альтернативу с её эксплуатационными последствиями.",
+  "task_id": "d8a7c154-63d3-5ed6-ba55-97e64d4ed30d",
+  "chat_id": "457224fd-bd8d-5791-86b7-ffbff944cefe",
+  "runtime_path": "runtime/01.json",
+  "documents": [
+    {
+      "source_path": "sources/01.md",
+      "parsed_path": "parsed/01.json",
+      "original_name": "Сведения 01.md",
+      "mime_type": "text/markdown"
+    }
+  ],
+  "selected_requirement": {
+    "id": "832f78d8-5171-5393-b4ad-ab9a5cb87e0c",
+    "revision": 2
+  },
+  "selected_view_id": "9fc1e85e-08cf-5338-a598-b148d0b11a9e",
+  "facts": [
+    {
+      "fact_id": "F-01",
+      "subject": {
+        "id": "a1342895-c5e1-5656-af1a-1c49a75f3a7a",
+        "revision": 1
+      },
+      "source_id": "a879ac4d-1e44-5092-b0ae-d165a08bd0a0",
+      "statement": "Система «Контур 20» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе."
+    },
+    {
+      "fact_id": "F-02",
+      "subject": {
+        "id": "feaf4309-eb87-5a1d-b048-a9f9df98931b",
+        "revision": 1
+      },
+      "source_id": "f6c77e6e-96c7-5c43-9431-0b1af4f761ed",
+      "statement": "Компонент «Липа-72» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена."
+    },
+    {
+      "fact_id": "F-03",
+      "subject": {
+        "id": "a53c2d95-961e-5772-877e-7cafc029f70e",
+        "revision": 1
+      },
+      "source_id": "5d6064f5-45da-5008-aaa2-5f7875e33eda",
+      "statement": "Компонент «Кедр-14» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов."
+    }
+  ]
+}
