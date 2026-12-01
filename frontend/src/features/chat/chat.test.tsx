@@ -61,6 +61,7 @@ function acceptQuestion() {
 const server = setupServer(
   http.get(`/api/chats/${fixtureId('a')}`, () => HttpResponse.json(snapshot)),
   http.get('/api/chats/:id/discussion', () => HttpResponse.json(null)),
+  http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
@@ -328,5 +329,112 @@ it.each(['unchanged', 'edited'])(
       edit === 'edited' ? 'Новый черновик' : '',
     );
     expect(snapshot.runs).toHaveLength(1);
+  },
+);
+
+it('explains a saved diagram index failure and lets the architect retry', async () => {
+  snapshot = {
+    ...empty,
+    messages: [
+      {
+        id: fixtureId('diagram'),
+        role: 'assistant',
+        content: 'Сохранённый вид архитектуры',
+        position: 1,
+        incomplete: false,
+      },
+    ],
+  };
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/diagrams', () =>
+      HttpResponse.json({ code: 'database_unavailable' }, { status: 503 }),
+    ),
+  );
+  show();
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Не удалось открыть сохранённые схемы',
+  );
+  expect(screen.getByText('Сохранённый вид архитектуры')).toBeVisible();
+  server.use(http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])));
+  await userEvent.click(screen.getByRole('button', { name: 'Повторить загрузку схем' }));
+  await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+  expect(screen.getByText('Сохранённый вид архитектуры')).toBeVisible();
+});
+
+it.each(['Изменённая подпись', 'Проекция модели: Исторический вид · Черновик №1'])(
+  'replaces indexed diagram text %s while retaining similar ordinary text',
+  async (caption) => {
+    const diagramId = fixtureId('saved-diagram');
+    snapshot = {
+      ...empty,
+      messages: [
+        {
+          id: diagramId,
+          role: 'assistant',
+          content: caption,
+          position: 1,
+          incomplete: false,
+        },
+        {
+          id: fixtureId('ordinary'),
+          role: 'assistant',
+          content: 'Проекция модели: обычный ответ',
+          position: 2,
+          incomplete: false,
+        },
+      ],
+    };
+    server.use(
+      http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([diagramId])),
+      http.get('/api/tasks/:task/diagrams/:message', ({ params }) => {
+        expect(params['message']).toBe(diagramId);
+        return HttpResponse.json({
+          message_id: diagramId,
+          task_id: empty.chat.task_id,
+          source: { kind: 'draft', version: 1, digest: 'a'.repeat(64) },
+          revision_label: 'Черновик №1',
+          model_digest: 'a'.repeat(64),
+          svg_digest: 'b'.repeat(64),
+          projection: {
+            view_id: fixtureId('view'),
+            view_name: 'Исторический вид',
+            profile: 'light-v1',
+            puml: '@startuml\n@enduml\n',
+            nodes: [],
+            edges: [],
+          },
+        });
+      }),
+    );
+    const view = show();
+    expect(await screen.findByRole('heading', { name: 'Исторический вид' })).toBeVisible();
+    expect(screen.getAllByRole('img', { name: /Схема «/ })).toHaveLength(1);
+    expect(screen.getByText('Проекция модели: обычный ответ')).toBeVisible();
+    expect(screen.queryByText(caption)).not.toBeInTheDocument();
+    view.unmount();
+    // A fresh QueryClient models history reconstruction without retained in-memory metadata.
+    const reopened = show();
+    expect(await screen.findByRole('heading', { name: 'Исторический вид' })).toBeVisible();
+    expect(screen.queryByText(caption)).not.toBeInTheDocument();
+    server.use(
+      http.get(
+        '/api/tasks/:task/chats/:chat/diagrams',
+        () => new HttpResponse(null, { status: 503 }),
+      ),
+    );
+    await reopened.client.invalidateQueries({
+      queryKey: [...scopeKey, 'diagram-messages', empty.chat.task_id, empty.chat.id],
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Не удалось открыть сохранённые схемы',
+    );
+    expect(screen.getByRole('heading', { name: 'Исторический вид' })).toBeVisible();
+    expect(screen.queryByText(caption)).not.toBeInTheDocument();
+    expect(screen.getByText('Проекция модели: обычный ответ')).toBeVisible();
+    server.use(
+      http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([diagramId])),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Повторить загрузку схем' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   },
 );

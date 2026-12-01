@@ -14,6 +14,7 @@ from solution_architect_ai.presentation.routers.architecture_publication import 
 )
 from solution_architect_ai.presentation.routers.chat import router
 from solution_architect_ai.presentation.routers.clarification import router as clarification_router
+from solution_architect_ai.presentation.routers.diagrams import router as diagrams_router
 from solution_architect_ai.presentation.routers.discussion import router as discussion_router
 from solution_architect_ai.presentation.routers.document import router as document_router
 from solution_architect_ai.presentation.routers.extraction import router as extraction_router
@@ -40,4 +41,5 @@ def create_http_app(*, lifespan: Lifespan[FastAPI] | None = None) -> FastAPI:
     app.include_router(publication_router)
     app.include_router(architecture_analysis_router)
     app.include_router(task_router)
+    app.include_router(diagrams_router)
     return app

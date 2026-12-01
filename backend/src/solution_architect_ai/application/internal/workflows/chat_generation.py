@@ -10,7 +10,10 @@ from solution_architect_ai.application.errors.chat_errors import (
     StoredDataCorrupt,
 )
 from solution_architect_ai.application.errors.transaction_errors import TransactionRetriesExhausted
-from solution_architect_ai.application.internal.context.chat_context_builder import select_context
+from solution_architect_ai.application.internal.context.chat_context_builder import (
+    generation_messages,
+    select_context,
+)
 from solution_architect_ai.application.internal.context.discussion_citations import (
     DiscussionCitationStream,
 )
@@ -185,12 +188,11 @@ class ChatGenerationWorkflow:
             else None
         )
         prefix: list[MessageView] = discussion.messages if discussion is not None else []
+        history: list[MessageView] = generation_messages(snapshot)
         messages: list[MessageView] = await self.execution.run_sync(
             partial(
                 select_context,
-                discussion.model_history(snapshot.messages)
-                if discussion is not None
-                else snapshot.messages,
+                discussion.model_history(history) if discussion is not None else history,
                 self.generation_policy.input_budget,
                 self.chat_token_counter,
                 prefix,

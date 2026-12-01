@@ -47,15 +47,18 @@ class ArchitectureHistoryService:
         context: StoreContext[ArchitectureStore],
         binding: TaskBinding,
         repository: ArchitectureRepository,
-        drafts: ArchitectureService,
+        architecture_service: ArchitectureService,
         sources: SourcePinService,
     ) -> None:
-        if drafts.actor.task_id != binding.task_id or drafts.workspace_id != binding.workspace_id:
+        if (
+            architecture_service.actor.task_id != binding.task_id
+            or architecture_service.workspace_id != binding.workspace_id
+        ):
             raise ValueError("History and draft service context must match")
         self.context: StoreContext[ArchitectureStore] = context
         self.binding: TaskBinding = binding
         self.repository: ArchitectureRepository = repository
-        self.drafts: ArchitectureService = drafts
+        self.architecture_service: ArchitectureService = architecture_service
         self.sources: SourcePinService = sources
         self.scope: RepositoryScope = RepositoryScope(binding.workspace_id, binding.repository_id)
 
@@ -117,7 +120,7 @@ class ArchitectureHistoryService:
     async def draft_source(
         self, version: int, source_id: UUID, part: SourcePart
     ) -> DocumentVersionView | StoredParse | SourceContent:
-        draft: DraftView = await self.drafts.get(version)
+        draft: DraftView = await self.architecture_service.get(version)
         if draft.model is None:
             raise ArchitectureFailure("draft_not_restorable", "Draft source cannot be resolved")
         return await self._read_source(draft.model, source_id, part)

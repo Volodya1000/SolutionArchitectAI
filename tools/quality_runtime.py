@@ -20,6 +20,7 @@ PORT_VARIABLES: Final[tuple[str, ...]] = (
     "COMPOSE_FRONTEND_PORT",
     "COMPOSE_POSTGRES_PORT",
     "COMPOSE_FAKE_LLM_PORT",
+    "COMPOSE_PLANTUML_PORT",
 )
 
 
@@ -64,6 +65,8 @@ def compose_command(root: Path, project: str) -> list[str]:
         str(root / ".env.quality"),
         "--file",
         str(root / "docker-compose.yml"),
+        "--file",
+        str(root / "docker-compose.quality.yml"),
     ]
 
 
@@ -131,11 +134,14 @@ def service_environments(
             + "/v1",
             "SAA_GIT__ROOT": str(directory / "git"),
             "SAA_STORAGE__ROOT": str(directory / "files"),
+            "PLANTUML_TEST_URL": "http://127.0.0.1:"
+            + published_port(root, command, env, "plantuml", 8080),
         }
     )
     (directory / "git").mkdir()
     (directory / "files").mkdir()
     browser: dict[str, str] = dict(env)
+    browser["STAGE5_DISPOSABLE_RUNTIME"] = "1"
     if not integration_only:
         browser["SAA_APP_URL"] = "http://127.0.0.1:" + published_port(
             root, command, env, "frontend", 8080
@@ -229,13 +235,30 @@ def start_runtime(
 ) -> None:
     compose(root, [*command, "config", "--quiet"], env)
     build: str = "--no-build" if env.get("QUALITY_IMAGES_READY") == "1" else "--build"
-    services: list[str] = ["postgres", "fake-llm"] if integration_only else []
+    services: list[str] = ["postgres", "fake-llm", "plantuml"] if integration_only else []
     compose(
         root,
         [*command, "up", "-d", build, "--wait", "--wait-timeout", "180", *services],
         env,
     )
     ensure_test_template(root, command, env)
+    if not integration_only:
+        compose(
+            root,
+            [
+                *command,
+                "exec",
+                "-T",
+                "-w",
+                "/app",
+                "backend",
+                "python",
+                "-m",
+                "tools.diagram_demo",
+                "prepare",
+            ],
+            env,
+        )
 
 
 def stop_reused_runtime(root: Path) -> None:

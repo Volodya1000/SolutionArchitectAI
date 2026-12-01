@@ -157,12 +157,12 @@ class ScopedArchitectureFactory:
         )
 
     async def history_for_task(self, task_id: UUID) -> ArchitectureHistoryService:
-        publication: ArchitecturePublicationService = await self.publication_for_task(task_id)
+        context: ArchitectureTaskContext = await self._create_task_context(task_id, write=False)
         return ArchitectureHistoryService(
-            publication.context,
-            publication.binding,
-            publication.repository,
-            await self.for_task(task_id),
+            context.store_context,
+            context.binding,
+            self.runtime.repository,
+            self._create_architecture_service(context),
             self.source_pins,
         )
 

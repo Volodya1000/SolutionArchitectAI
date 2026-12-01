@@ -1,0 +1,6 @@
+# Host-side integration tests need a loopback endpoint. Runtime rendering stays internal.
+services:
+  plantuml:
+    networks: [default, rendering]
+    ports:
+      - "127.0.0.1:${COMPOSE_PLANTUML_PORT:-0}:8080"

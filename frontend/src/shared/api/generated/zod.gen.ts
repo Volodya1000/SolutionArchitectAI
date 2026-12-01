@@ -240,6 +240,21 @@ export const zCoverageView = z.object({
 export const zDecisionStatus = z.enum(['proposed', 'accepted', 'rejected', 'superseded']);
 
 /**
+ * DiagramViewChoice
+ */
+export const zDiagramViewChoice = z.object({
+  id: z.uuid(),
+  name: z.string(),
+});
+
+/**
+ * DiagramViews
+ */
+export const zDiagramViews = z.object({
+  views: z.array(zDiagramViewChoice),
+});
+
+/**
  * DiscussionView
  */
 export const zDiscussionView = z.object({
@@ -279,6 +294,24 @@ export const zDocumentView = z.object({
   latest_version: zDocumentVersionView.nullable(),
   name: z.string(),
   task_id: z.uuid(),
+});
+
+/**
+ * DraftDiagramSource
+ */
+export const zDraftDiagramSourceInput = z.object({
+  digest: z.string().regex(/^[0-9a-f]{64}$/),
+  kind: z.literal('draft').optional().default('draft'),
+  version: z.int().gte(1),
+});
+
+/**
+ * DraftDiagramSource
+ */
+export const zDraftDiagramSourceOutput = z.object({
+  digest: z.string().regex(/^[0-9a-f]{64}$/),
+  kind: z.literal('draft').default('draft'),
+  version: z.int().gte(1),
 });
 
 /**
@@ -359,6 +392,50 @@ export const zFileDiff = z.object({
  * Freshness
  */
 export const zFreshness = z.enum(['current', 'stale']);
+
+/**
+ * GitDiagramSource
+ */
+export const zGitDiagramSourceInput = z.object({
+  kind: z.literal('git').optional().default('git'),
+  sha: z.string().regex(/^[0-9a-f]{40}$/),
+});
+
+export const zDiagramSourceInput = z.discriminatedUnion('kind', [
+  zDraftDiagramSourceInput,
+  zGitDiagramSourceInput,
+]);
+
+/**
+ * DiagramCommand
+ */
+export const zDiagramCommand = z.object({
+  operation_id: z.uuid(),
+  profile: z.literal('light-v1').optional().default('light-v1'),
+  source: zDiagramSourceInput,
+  view_id: z.uuid(),
+});
+
+/**
+ * GitDiagramSource
+ */
+export const zGitDiagramSourceOutput = z.object({
+  kind: z.literal('git').default('git'),
+  sha: z.string().regex(/^[0-9a-f]{40}$/),
+});
+
+export const zDiagramSourceOutput = z.discriminatedUnion('kind', [
+  zDraftDiagramSourceOutput,
+  zGitDiagramSourceOutput,
+]);
+
+/**
+ * DiagramChoice
+ */
+export const zDiagramChoice = z.object({
+  label: z.string(),
+  source: zDiagramSourceOutput,
+});
 
 export const zGitSha = z.string().regex(/^[0-9a-f]{40}$/);
 
@@ -543,6 +620,18 @@ export const zObjectKind = z.enum([
 ]);
 
 /**
+ * DiagramNode
+ */
+export const zDiagramNode = z.object({
+  entity_id: z.uuid(),
+  instance_id: z.uuid(),
+  kind: zObjectKind,
+  label: z.string(),
+  marker: z.string(),
+  name: z.string(),
+});
+
+/**
  * OperationOutcome
  */
 export const zOperationOutcome = z.enum(['pending', 'succeeded', 'conflict', 'rejected']);
@@ -608,6 +697,47 @@ export const zRecoveryStatus = z.enum(['ready', 'retryable', 'reconciliation_req
  * RelationshipKind
  */
 export const zRelationshipKind = z.enum(['data_flow', 'interaction', 'association']);
+
+/**
+ * DiagramEdge
+ */
+export const zDiagramEdge = z.object({
+  entity_id: z.uuid(),
+  instance_id: z.uuid(),
+  kind: zRelationshipKind,
+  label: z.string(),
+  marker: z.string(),
+  name: z.string(),
+  source_id: z.uuid(),
+  source_node_id: z.uuid(),
+  target_id: z.uuid(),
+  target_node_id: z.uuid(),
+});
+
+/**
+ * PlantUMLProjection
+ */
+export const zPlantUmlProjection = z.object({
+  edges: z.array(zDiagramEdge),
+  nodes: z.array(zDiagramNode),
+  profile: z.literal('light-v1'),
+  puml: z.string(),
+  view_id: z.uuid(),
+  view_name: z.string(),
+});
+
+/**
+ * DiagramView
+ */
+export const zDiagramView = z.object({
+  message_id: z.uuid(),
+  model_digest: z.string(),
+  projection: zPlantUmlProjection,
+  revision_label: z.string(),
+  source: zDiagramSourceOutput,
+  svg_digest: z.string(),
+  task_id: z.uuid(),
+});
 
 /**
  * RelationshipSemantics
@@ -2497,3 +2627,76 @@ export const zRevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceI
  */
 export const zRevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponse =
   z.union([zDocumentVersionView, zStoredParse]);
+
+export const zMessagesApiTasksTaskIdChatsChatIdDiagramsGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Messages Api Tasks  Task Id  Chats  Chat Id  Diagrams Get
+ *
+ * Successful Response
+ */
+export const zMessagesApiTasksTaskIdChatsChatIdDiagramsGetResponse = z.array(z.uuid());
+
+export const zCreateApiTasksTaskIdChatsChatIdDiagramsPostBody = zDiagramCommand;
+
+export const zCreateApiTasksTaskIdChatsChatIdDiagramsPostPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateApiTasksTaskIdChatsChatIdDiagramsPostResponse = zDiagramView;
+
+export const zSourcesApiTasksTaskIdDiagramSourcesGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Sources Api Tasks  Task Id  Diagram Sources Get
+ *
+ * Successful Response
+ */
+export const zSourcesApiTasksTaskIdDiagramSourcesGetResponse = z.array(zDiagramChoice);
+
+/**
+ * Body
+ */
+export const zViewsApiTasksTaskIdDiagramViewsPostBody = z.discriminatedUnion('kind', [
+  zDraftDiagramSourceInput,
+  zGitDiagramSourceInput,
+]);
+
+export const zViewsApiTasksTaskIdDiagramViewsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zViewsApiTasksTaskIdDiagramViewsPostResponse = zDiagramViews;
+
+export const zDiagramApiTasksTaskIdDiagramsMessageIdGetPath = z.object({
+  message_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDiagramApiTasksTaskIdDiagramsMessageIdGetResponse = zDiagramView;
+
+export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetPath = z.object({
+  message_id: z.uuid(),
+  file_format: z.enum(['svg', 'puml']),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponse = z.string();

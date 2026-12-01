@@ -37,12 +37,14 @@ class ScriptedLLM:
     def __init__(self, responses: list[Response]) -> None:
         self.responses: list[Response] = responses
         self.attempts: int = 0
+        self.messages: list[list[MessageView]] = []
 
     async def status(self) -> ModelStatus:
         return ModelStatus(model="fake", available=True)
 
     @asynccontextmanager
     async def stream(self, messages: list[MessageView]) -> AsyncIterator[AsyncIterator[Chunk]]:
+        self.messages.append(messages)
         assert messages[-1].content == "question"
         response: Response = self.responses[self.attempts]
         self.attempts += 1
@@ -328,3 +330,51 @@ async def test_polling_uses_one_application_transaction_boundary() -> None:
     async with asyncio.TaskGroup() as group:
         await worker.dispatch(group)
     assert not worker.active
+
+
+@pytest.mark.parametrize("diagram_position", [2, 4])
+async def test_diagram_messages_preserve_turns_and_pending_question(diagram_position: int) -> None:
+    stores: MemoryRun = MemoryRun()
+    snapshot: ChatSnapshot = await stores.store.queries.snapshot(stores.record.chat_id)
+    question: MessageView = snapshot.messages[0]
+    previous_question: MessageView = question.model_copy(
+        update={"id": uuid4(), "content": "previous question"}
+    )
+    previous_answer: MessageView = question.model_copy(
+        update={"id": uuid4(), "role": MessageRole.ASSISTANT, "content": "previous answer"}
+    )
+    pending: MessageView = question.model_copy(
+        update={
+            "id": stores.record.assistant_message_id,
+            "role": MessageRole.ASSISTANT,
+            "content": "",
+            "incomplete": True,
+        }
+    )
+    diagram: MessageView = question.model_copy(
+        update={
+            "id": uuid4(),
+            "role": MessageRole.ASSISTANT,
+            "content": "Проекция модели: сохранённая редакция",
+        }
+    )
+    messages: list[MessageView] = [previous_question, previous_answer, question, pending]
+    messages.insert(diagram_position, diagram)
+    previous_run: RunView = stores.record.model_copy(
+        update={
+            "id": uuid4(),
+            "assistant_message_id": previous_answer.id,
+            "status": RunStatus.COMPLETED,
+            "incomplete": False,
+        }
+    )
+    stores.store.queries.snapshot.return_value = snapshot.model_copy(
+        update={"messages": messages, "runs": [previous_run, stores.record]}
+    )
+    llm: ScriptedLLM = ScriptedLLM([(Chunk("answer", "stop"),)])
+    worker: RunWorker = retry_worker(stores, llm, POLICY, LangChainTokenCounter(1))
+    await worker.execute(stores.pending())
+    assert stores.record.status == RunStatus.COMPLETED
+    assert [[message.content for message in history] for history in llm.messages] == [
+        ["previous question", "previous answer", "question"]
+    ]

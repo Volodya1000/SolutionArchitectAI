@@ -16,6 +16,7 @@ from solution_architect_ai.config.models import (
     LLMSettings,
     LocalActorSettings,
     Mode,
+    PlantUMLSettings,
     ServerSettings,
     StorageSettings,
 )
@@ -40,6 +41,7 @@ class Settings(BaseSettings):
     git: GitSettings = Field(default_factory=GitSettings)
     storage: StorageSettings = Field(default_factory=StorageSettings)
     local_actor: LocalActorSettings = Field(default_factory=LocalActorSettings)
+    plantuml: PlantUMLSettings = Field(default_factory=PlantUMLSettings)
 
     @classmethod
     def settings_customise_sources(

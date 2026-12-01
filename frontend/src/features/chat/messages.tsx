@@ -2,6 +2,7 @@ import { MessagePrimitive, useAuiState } from '@assistant-ui/react';
 import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown';
 import { Bot, UserRound } from 'lucide-react';
 import { runSchema, terminal } from '../../shared/api/client';
+import { DiagramCard } from './diagram-card';
 
 const statuses = {
   queued: 'В очереди',
@@ -38,13 +39,28 @@ export function AssistantMessage() {
       </div>
       <div className="message-body">
         <div className="message-author">SolutionArchitectAI</div>
+        <AssistantContent />
+      </div>
+    </MessagePrimitive.Root>
+  );
+}
+
+function AssistantContent() {
+  const metadata = useAuiState((s) => s.message.metadata.custom);
+  if (
+    metadata['diagram'] !== true ||
+    typeof metadata['taskId'] !== 'string' ||
+    typeof metadata['messageId'] !== 'string'
+  )
+    return (
+      <>
         <div className="markdown">
           <MessagePrimitive.Content components={{ Text: MarkdownText }} />
         </div>
         <MessageStatus />
-      </div>
-    </MessagePrimitive.Root>
-  );
+      </>
+    );
+  return <DiagramCard taskId={metadata['taskId']} messageId={metadata['messageId']} />;
 }
 
 function MessageStatus() {
