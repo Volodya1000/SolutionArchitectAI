@@ -80,6 +80,7 @@ function SavedProposal({ proposal, taskId }: { proposal: ProposalView; taskId: s
         version={proposal.base_version}
       />
       <ProposalExplanation proposal={proposal} />
+      <ProposalUncertainty proposal={proposal} />
       <ProposalClaims proposal={proposal} taskId={taskId} />
       <ProposalDiff proposal={proposal} />
       <ProposalCoverage proposal={proposal} />
@@ -154,6 +155,35 @@ function ProposalDiff({ proposal }: { proposal: ProposalView }) {
         </section>
       ))}
     </details>
+  );
+}
+
+function ProposalUncertainty({ proposal }: { proposal: ProposalView }) {
+  return (
+    <>
+      {proposal.gap && (
+        <section aria-label="Недостающие сведения">
+          <h4>Недостающие сведения</h4>
+          <p className="proposal-text">{proposal.gap}</p>
+        </section>
+      )}
+      {proposal.dependent_decision && (
+        <section aria-label="Зависимое решение">
+          <h4>Зависимое решение</h4>
+          <p className="proposal-text">{proposal.dependent_decision}</p>
+        </section>
+      )}
+      {proposal.unknown_conditions.length > 0 && (
+        <section aria-label="Неизвестные условия">
+          <h4>Неизвестные условия</h4>
+          <ul>
+            {proposal.unknown_conditions.map((condition, index) => (
+              <li key={index}>{condition}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }
 
