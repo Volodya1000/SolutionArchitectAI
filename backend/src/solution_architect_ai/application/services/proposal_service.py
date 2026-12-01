@@ -230,38 +230,8 @@ class ProposalService:
         )
         result: ProposalRecord
         try:
-            response: DesignResponse = await self.runtime.execution.run(
-                partial(self._generate_with_capacity, context, budget), deadline=budget.deadline
-            )
-            candidate: DesignPreview = preview(
-                context,
-                response,
-                record.view.proposal_id,
-                self.preflight.history.architecture_service.codec,
-            )
-            candidate = await self._validate_preview(candidate)
-            view: ProposalView = preview_view(
-                record.view, response, candidate, record.pins_json, context
-            )
-            try:
-                await self.preflight.load(
-                    view.base_version, view.base_digest, context.requirement_ref, context.view_id
-                )
-            except ArchitectureFailure as error:
-                if view.status == "ready":
-                    view = view.model_copy(
-                        update={"status": "stale", "diagnostics": (*view.diagnostics, error.code)}
-                    )
-            result = replace(
-                record,
-                view=view,
-                candidate_json=self.preflight.history.architecture_service.codec.encode(
-                    candidate.candidate
-                )
-                if candidate.candidate is not None
-                else None,
-                response_json=response.model_dump_json(),
-            )
+            result = await self._generate_result(record, context, budget)
+            budget.check()
         except StructuredGenerationFailure as error:
             result = replace(
                 record,
@@ -288,6 +258,43 @@ class ProposalService:
         store: ProposalStore
         async with self.context.open() as store:
             await store.finish(result)
+
+    async def _generate_result(
+        self, record: ProposalRecord, context: DesignContext, budget: ExecutionBudget
+    ) -> ProposalRecord:
+        response: DesignResponse = await self.runtime.execution.run(
+            partial(self._generate_with_capacity, context, budget), deadline=budget.deadline
+        )
+        candidate: DesignPreview = await self._validate_preview(
+            preview(
+                context,
+                response,
+                record.view.proposal_id,
+                self.preflight.history.architecture_service.codec,
+            )
+        )
+        view: ProposalView = preview_view(
+            record.view, response, candidate, record.pins_json, context
+        )
+        try:
+            await self.preflight.load(
+                view.base_version, view.base_digest, context.requirement_ref, context.view_id
+            )
+        except ArchitectureFailure as error:
+            if view.status == "ready":
+                view = view.model_copy(
+                    update={"status": "stale", "diagnostics": (*view.diagnostics, error.code)}
+                )
+        return replace(
+            record,
+            view=view,
+            candidate_json=self.preflight.history.architecture_service.codec.encode(
+                candidate.candidate
+            )
+            if candidate.candidate is not None
+            else None,
+            response_json=response.model_dump_json(),
+        )
 
     async def _generate_with_capacity(
         self, context: DesignContext, budget: ExecutionBudget
