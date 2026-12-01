@@ -80,6 +80,14 @@ class SqlAlchemyProposalStore:
         self.workspace_id: UUID = workspace_id
         self.architecture: ArchitectureStore = SqlAlchemyArchitectureStore(session, actor=actor)
 
+    async def lock_commands(self) -> None:
+        ensure_can_write(self.actor)
+        await self.session.scalar(
+            select(WorkspaceRepositoryRow)
+            .where(WorkspaceRepositoryRow.workspace_id == self.workspace_id)
+            .with_for_update()
+        )
+
     async def chat(self, chat_id: UUID, *, lock: bool = False) -> None:
         if lock:
             ensure_can_write(self.actor)
@@ -235,7 +243,6 @@ class SqlAlchemyProposalStore:
             select(ProposalRow)
             .where(
                 ProposalRow.workspace_id == self.workspace_id,
-                ProposalRow.task_id == self.actor.task_id,
                 ProposalRow.state == "running",
             )
             .with_for_update()

@@ -206,6 +206,8 @@ class ProposalService:
             created_at=datetime.now(UTC),
             feedback=command.feedback,
             diagnostics=context.coverage,
+            coverage=context.coverage,
+            model_profile=self.runtime.profile_json,
         )
         return ProposalRecord(
             view,
@@ -238,7 +240,9 @@ class ProposalService:
                 self.preflight.history.architecture_service.codec,
             )
             candidate = await self._validate_preview(candidate)
-            view: ProposalView = preview_view(record.view, response, candidate, record.pins_json)
+            view: ProposalView = preview_view(
+                record.view, response, candidate, record.pins_json, context
+            )
             try:
                 await self.preflight.load(
                     view.base_version, view.base_digest, context.requirement_ref, context.view_id
@@ -314,6 +318,7 @@ class ProposalService:
         ensure_can_write(self.actor)
         store: ProposalStore
         async with self.context.open() as store:
+            await store.lock_commands()
             record: ProposalRecord = await store.get(proposal_id, lock=True)
             digest: str = command_digest(
                 self.actor.id,

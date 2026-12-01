@@ -73,6 +73,16 @@ class ProposalDelta(DTO):
     after: str | None
 
 
+class ProposalEvidence(DTO):
+    claim: str
+    ref: str
+    kind: str
+    entity_id: UUID
+    revision: int
+    quote: str
+    sources: tuple[ProposalSource, ...]
+
+
 class ProposalView(DTO):
     proposal_id: UUID
     message_id: UUID
@@ -104,3 +114,6 @@ class ProposalView(DTO):
     accepted_version: int | None = None
     accepted_digest: str | None = None
     actions: tuple[str, ...] = ()
+    evidence: tuple[ProposalEvidence, ...] = ()
+    coverage: tuple[str, ...] = ()
+    model_profile: str = ""

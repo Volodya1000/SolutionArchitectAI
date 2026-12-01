@@ -2,13 +2,19 @@ import json
 from hashlib import sha256
 
 from solution_architect_ai.application.internal.models.design_agent_models import (
+    DesignCitation,
     DesignNeedsInput,
     DesignProposal,
     DesignResponse,
 )
+from solution_architect_ai.application.internal.models.design_context_models import (
+    DesignAlias,
+    DesignContext,
+)
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalDelta,
+    ProposalEvidence,
     ProposalRequirement,
     ProposalSource,
     ProposalView,
@@ -53,7 +59,11 @@ def review_digest(view: ProposalView, preview: DesignPreview, pins_json: str) ->
 
 
 def preview_view(
-    view: ProposalView, response: DesignResponse, preview: DesignPreview, pins_json: str
+    view: ProposalView,
+    response: DesignResponse,
+    preview: DesignPreview,
+    pins_json: str,
+    context: DesignContext,
 ) -> ProposalView:
     result: DesignProposal | DesignNeedsInput = response.result
     return view.model_copy(
@@ -82,5 +92,44 @@ def preview_view(
             ),
             "affected_ids": preview.affected_ids,
             "affected_views": preview.affected_view_ids,
+            "evidence": proposal_evidence(response, context),
         }
     )
+
+
+def proposal_evidence(
+    response: DesignResponse, context: DesignContext
+) -> tuple[ProposalEvidence, ...]:
+    result: DesignProposal | DesignNeedsInput = response.result
+    claims: list[tuple[str, list[DesignCitation]]] = []
+    if isinstance(result, DesignProposal):
+        claims = [
+            (result.rationale.statement, result.rationale.evidence),
+            (result.alternative.description, result.alternative.evidence),
+        ]
+        claims.extend(
+            (candidate.reason.statement, candidate.reason.evidence)
+            for candidate in result.considered_candidates
+        )
+    else:
+        claims = [(result.question, result.available_evidence)]
+    aliases: dict[str, DesignAlias] = {alias.alias: alias for alias in context.aliases}
+    references: list[ProposalEvidence] = []
+    for claim, citations in claims:
+        for citation in citations:
+            alias: DesignAlias = aliases[citation.ref]
+            references.append(
+                ProposalEvidence(
+                    claim=claim,
+                    ref=alias.alias,
+                    kind=alias.ref.kind.value,
+                    entity_id=alias.ref.id,
+                    revision=alias.ref.revision,
+                    quote=citation.quote,
+                    sources=tuple(
+                        ProposalSource(id=pin.id, quote=pin.quote or "", locator=str(pin.locator))
+                        for pin in alias.pins
+                    ),
+                )
+            )
+    return tuple(references)
