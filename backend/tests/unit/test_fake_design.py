@@ -13,6 +13,7 @@ from solution_architect_ai.application.internal.agents.architecture_design_agent
     ArchitectureDesignAgent,
 )
 from solution_architect_ai.application.internal.architecture.design_context import build_context
+from solution_architect_ai.application.internal.architecture.design_preview import preview
 from solution_architect_ai.application.internal.architecture.design_validation import (
     validate_design,
 )
@@ -23,7 +24,11 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     DesignResponse,
     ReuseComponent,
 )
-from solution_architect_ai.application.internal.models.design_context_models import DesignContext
+from solution_architect_ai.application.internal.models.design_context_models import (
+    DesignAlias,
+    DesignContext,
+)
+from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
@@ -34,22 +39,32 @@ from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
 )
-from solution_architect_ai.domain.architecture.common import EntityRevision, Provenance
+from solution_architect_ai.domain.architecture.common import EntityRevision, Provenance, SubjectKind
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
     ArchitectureObject,
     Attribute,
+    Decision,
     ObjectKind,
     TaskArchitectureScope,
     View,
     ViewFolder,
 )
-from solution_architect_ai.domain.architecture.requirements import Requirement
-from solution_architect_ai.domain.requirements import RequirementCategory
+from solution_architect_ai.domain.architecture.requirements import (
+    ArchitectureRule,
+    Requirement,
+    RuleFormalization,
+    SourcePin,
+)
+from solution_architect_ai.domain.architecture.source_identity import evidence_identity
+from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
+from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
 from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
 from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
+from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
+from tools.fake_llm.design import code_mentioned
 from tools.fake_llm.server import configured_port, structured_answer
 
 NAMESPACE: Final[UUID] = UUID("548d3d57-d0f0-4786-89be-420f467c97b9")
@@ -92,6 +107,7 @@ def context_fixture() -> DesignContext:
         requirements=(requirement,),
         folders=(folder,),
         views=(view,),
+        tree_order=(folder.id, view.id),
         scope=TaskArchitectureScope(
             identifier("task"),
             "Task",
@@ -170,6 +186,130 @@ def test_fake_keeps_extraction_route_for_non_design_requests() -> None:
 def test_fake_port_override_preserves_default_and_supports_task_local_runtime() -> None:
     assert configured_port() == 8000
     assert configured_port("9011") == 9011
+
+
+def source_pin(name: str, quote: str) -> SourcePin:
+    locator: SourceLocator = SourceLocator(LocatorKind.LINES, 1, 1)
+    document_id: UUID = identifier(f"document-{name}")
+    version_id: UUID = identifier(f"version-{name}")
+    fragment_id: UUID = identifier(f"fragment-{name}")
+    return SourcePin(
+        evidence_identity(document_id, version_id, "a" * 64, fragment_id, locator, quote),
+        document_id,
+        version_id,
+        "a" * 64,
+        fragment_id=fragment_id,
+        locator=locator,
+        quote=quote,
+        parser_version="synthetic-1",
+        parse_digest="b" * 64,
+        evidence_status=EvidenceStatus.VERIFIED,
+    )
+
+
+def test_fake_cites_bound_rules_and_explicit_related_code_without_borrowing_other_evidence() -> (
+    None
+):
+    context: DesignContext = context_fixture()
+    selected_pin: SourcePin = source_pin(
+        "selected", "Source states a timing goal and an exception."
+    )
+    related_pin: SourcePin = source_pin(
+        "related", "Upstream delays move the start of the timing goal."
+    )
+    rule_pin: SourcePin = source_pin("rule", "Do not combine loading and query execution.")
+    selected: Requirement = replace(
+        context.model.requirements[0],
+        original_text="Load sales daily. Timing exception LIMIT-70 applies.",
+        evidence=(selected_pin,),
+    )
+    related: Requirement = replace(
+        selected,
+        id=identifier("related"),
+        code="LIMIT-70",
+        revision=7,
+        original_text="Upstream delays move the start of the timing goal.",
+        normalized_text="Upstream delays move the start of the timing goal.",
+        evidence=(related_pin,),
+    )
+    collision: Requirement = replace(
+        related,
+        id=identifier("collision"),
+        code="LIMIT-7",
+        original_text="CSV files use UTF-8.",
+        normalized_text="CSV files use UTF-8.",
+        evidence=(),
+    )
+    unrelated: Requirement = replace(
+        collision,
+        id=identifier("csv"),
+        code="CSV-2",
+        original_text="Allow CSV exports.",
+        normalized_text="Allow CSV exports.",
+    )
+    rule: ArchitectureRule = ArchitectureRule(
+        identifier("rule"),
+        4,
+        "SEP-9",
+        "Ingestion must be separate from query serving.",
+        "Separate roles.",
+        True,
+        evidence=(rule_pin,),
+        formalization=RuleFormalization(
+            expression="ingestion|query", validator_id="component-responsibility-separation/v1"
+        ),
+    )
+    model: ArchitectureModel = replace(
+        context.model,
+        requirements=(selected, unrelated, collision, related),
+        rules=(rule,),
+        sources=(selected_pin, related_pin, rule_pin),
+    )
+    context = build_context(model, context.requirement_ref, context.view_id, context.request_text)
+    response: DesignResponse = fake_response(context)
+    assert isinstance(response.result, DesignProposal)
+    cited: dict[UUID, str] = {
+        binding.ref.id: citation.quote
+        for citation in response.result.rationale.evidence
+        for binding in context.aliases
+        if binding.alias == citation.ref
+    }
+    assert cited[related.id] == related.original_text
+    assert cited[rule.id] == rule.text
+    assert collision.id not in cited
+    assert unrelated.id not in cited
+    rule_binding: DesignAlias = next(
+        item
+        for item in context.aliases
+        if item.ref.kind == SubjectKind.RULE and item.ref.id == rule.id
+    )
+    assert rule_binding.pins == (rule_pin,)
+    assert rule_pin.quote != cited[rule.id]
+    assert "query" in response.result.rationale.statement
+    assert "Load sales daily." in response.result.rationale.statement
+    candidate: DesignPreview = preview(
+        context, response, identifier("proposal"), JsonArchitectureCodec()
+    )
+    assert candidate.status == "ready", candidate.diagnostics
+    assert candidate.candidate is not None
+    decision: Decision = candidate.candidate.decisions[0]
+    assert decision.rule_refs == (EntityRevision(rule.id, 4),)
+    assert set(decision.provenance.source_ids) == {selected_pin.id, related_pin.id, rule_pin.id}
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("LIMIT-70", True),
+        ("(LIMIT-70)", True),
+        ("LIMIT-700", False),
+        ("LIMIT-70-extra", False),
+        ("XLIMIT-70", False),
+        ("LIMIT-70_suffix", False),
+    ],
+)
+def test_referenced_codes_match_complete_identifiers(text: str, expected: bool) -> None:
+    assert code_mentioned(text, "LIMIT-70") is expected
 
 
 class CharacterCounter:

@@ -6,6 +6,7 @@ establish a unique choice. Names, requirement codes and fixed IDs are irrelevant
 """
 
 import json
+import re
 from dataclasses import dataclass
 
 
@@ -20,6 +21,12 @@ class CatalogFact:
 
 
 @dataclass(frozen=True)
+class CatalogBasis:
+    alias: str
+    text: str
+
+
+@dataclass(frozen=True)
 class DesignManifest:
     requirement_alias: str
     requirement_text: str
@@ -27,6 +34,7 @@ class DesignManifest:
     forbidden_roles: frozenset[str]
     components: tuple[CatalogFact, ...]
     owners: tuple[CatalogFact, ...]
+    basis: tuple[CatalogBasis, ...]
 
 
 def record(value: object) -> dict[str, object]:
@@ -155,7 +163,67 @@ def parse_manifest(payload: dict[str, object]) -> DesignManifest | None:
         forbidden_roles(model, role),
         tuple(item for item in catalog if item.kind == "component"),
         tuple(item for item in catalog if item.kind == "system"),
+        supporting_basis(model, aliases, requirement_id, text),
     )
+
+
+def code_mentioned(text: str, code: str) -> bool:
+    """Codes are whole identifiers: LIMIT-7 is neither LIMIT-70 nor LIMIT-7-extra."""
+    return (
+        bool(code.strip()) and re.search(rf"(?<![\w-]){re.escape(code)}(?![\w-])", text) is not None
+    )
+
+
+def supporting_basis(
+    model: dict[str, object],
+    aliases: tuple[dict[str, object], ...],
+    selected_id: str,
+    text: str,
+) -> tuple[CatalogBasis, ...]:
+    related: tuple[dict[str, object], ...] = tuple(
+        item
+        for item in records(model.get("requirements"))
+        if item.get("id") != selected_id
+        and isinstance(item.get("code"), str)
+        and code_mentioned(text, str(item["code"]))
+    )
+    mandatory: tuple[dict[str, object], ...] = tuple(
+        item for item in records(model.get("rules")) if item.get("mandatory") is True
+    )
+    basis: list[CatalogBasis] = []
+    kind: str
+    field: str
+    values: tuple[dict[str, object], ...]
+    for kind, field, values in (
+        ("requirement", "original_text", related),
+        ("rule", "text", mandatory),
+    ):
+        for value in values:
+            found: CatalogBasis | None = basis_fact(aliases, value, kind, field)
+            if found is not None:
+                basis.append(found)
+    return tuple(sorted(basis, key=lambda item: item.alias))
+
+
+def basis_fact(
+    aliases: tuple[dict[str, object], ...],
+    value: dict[str, object],
+    kind: str,
+    field: str,
+) -> CatalogBasis | None:
+    text: object = value.get(field)
+    alias: str = next(
+        (
+            str(item["alias"])
+            for item in aliases
+            if record(item.get("ref")).get("id") == value.get("id")
+            and record(item.get("ref")).get("revision") == value.get("revision")
+            and record(item.get("ref")).get("kind") == kind
+            and item.get("analysis_ref") is None
+        ),
+        "",
+    )
+    return CatalogBasis(alias, text) if alias and isinstance(text, str) and text.strip() else None
 
 
 def normalized(value: str) -> str:
@@ -219,7 +287,8 @@ def component_choice(manifest: DesignManifest, chosen: CatalogFact | None) -> di
 
 def proposed_result(manifest: DesignManifest, chosen: CatalogFact | None) -> dict[str, object]:
     evidence: list[dict[str, str]] = [
-        citation(manifest.requirement_alias, manifest.requirement_text)
+        citation(manifest.requirement_alias, manifest.requirement_text),
+        *(citation(item.alias, item.text) for item in manifest.basis),
     ]
     if chosen is not None:
         evidence.append(citation(chosen.alias, chosen.responsibilities[0]))
@@ -248,9 +317,7 @@ def proposed_result(manifest: DesignManifest, chosen: CatalogFact | None) -> dic
             "requirement_ref": manifest.requirement_alias,
             "choice": component_choice(manifest, chosen),
             "rationale": {
-                "statement": "Назначение использует подтверждённую обязанность существующего компонента."
-                if chosen is not None
-                else "Для отсутствующей обязанности нужен один внутренний компонент.",
+                "statement": rationale_statement(manifest, chosen),
                 "evidence": evidence,
             },
             "considered_candidates": assessments,
@@ -269,6 +336,23 @@ def proposed_result(manifest: DesignManifest, chosen: CatalogFact | None) -> dic
     }
 
 
+def rationale_statement(manifest: DesignManifest, chosen: CatalogFact | None) -> str:
+    statement: str = (
+        "Подтверждённая обязанность выбранного компонента: " + chosen.responsibilities[0][:800]
+        if chosen is not None
+        else "Для отсутствующей обязанности нужен один внутренний компонент."
+    )
+    if manifest.basis:
+        statement += " Учтены обязательные правила и явно указанные связанные основания."
+    if manifest.forbidden_roles:
+        statement += (
+            " Обязательное разделение исключает совмещение ролей: "
+            + ", ".join(sorted(manifest.forbidden_roles))
+            + "."
+        )
+    return statement
+
+
 def design_answer(body: object) -> str | None:
     payload: dict[str, object] | None = request_manifest(body)
     if payload is None:
@@ -276,6 +360,8 @@ def design_answer(body: object) -> str | None:
     manifest: DesignManifest | None = parse_manifest(payload)
     if manifest is None:
         return json.dumps(needs_input(None), ensure_ascii=False)
+    if len(manifest.basis) > 14:
+        return json.dumps(needs_input(manifest), ensure_ascii=False)
     matches: tuple[CatalogFact, ...] = tuple(
         item for item in manifest.components if suitable(item, manifest)
     )
