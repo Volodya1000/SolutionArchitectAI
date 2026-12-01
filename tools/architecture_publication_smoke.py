@@ -145,6 +145,21 @@ async def exercise_publication(
     return binding, first, second
 
 
+async def read_smoke_journal(
+    sessions: async_sessionmaker[AsyncSession], binding: TaskBinding
+) -> tuple[JsonValue, ...]:
+    session: AsyncSession
+    async with sessions() as session:
+        return tuple(
+            TypeAdapter(JsonValue).validate_json(value)
+            for value in await session.scalars(
+                select(ArchitectureOperationRow.value_json)
+                .where(ArchitectureOperationRow.task_id == binding.task_id)
+                .order_by(ArchitectureOperationRow.created_at)
+            )
+        )
+
+
 async def run_smoke(project_id: UUID, *, provision: bool) -> PublicationSmokeReport:
     app: FastAPI = create_app()
     async with (
@@ -179,16 +194,6 @@ async def run_smoke(project_id: UUID, *, provision: bool) -> PublicationSmokeRep
         fsck: str = (
             await repository.commands.run(binding.repository_id, ("fsck", "--full"))
         ).stdout.decode()
-        session: AsyncSession
-        async with sessions() as session:
-            journal: tuple[JsonValue, ...] = tuple(
-                TypeAdapter(JsonValue).validate_json(value)
-                for value in await session.scalars(
-                    select(ArchitectureOperationRow.value_json)
-                    .where(ArchitectureOperationRow.task_id == binding.task_id)
-                    .order_by(ArchitectureOperationRow.created_at)
-                )
-            )
         return PublicationSmokeReport(
             task_id=binding.task_id,
             main_sha=binding.base_main_sha or "",
@@ -198,7 +203,7 @@ async def run_smoke(project_id: UUID, *, provision: bool) -> PublicationSmokeRep
             refs=refs,
             git_log=git_log,
             fsck=fsck,
-            journal=journal,
+            journal=await read_smoke_journal(sessions, binding),
         )
 
 
