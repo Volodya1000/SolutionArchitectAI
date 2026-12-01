@@ -4960,6 +4960,41 @@
             "title": "Created At",
             "type": "string"
           },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decision_actor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Actor Id"
+          },
+          "decision_actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Actor Name"
+          },
           "dependent_decision": {
             "anyOf": [
               {
@@ -5169,7 +5204,10 @@
           "model_profile",
           "unknown_conditions",
           "gap",
-          "dependent_decision"
+          "dependent_decision",
+          "decision_actor_id",
+          "decision_actor_name",
+          "decided_at"
         ],
         "title": "ProposalView",
         "type": "object"

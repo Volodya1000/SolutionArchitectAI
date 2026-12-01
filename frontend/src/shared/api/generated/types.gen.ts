@@ -2801,6 +2801,18 @@ export type ProposalView = {
    */
   created_at: string;
   /**
+   * Decided At
+   */
+  decided_at: string | null;
+  /**
+   * Decision Actor Id
+   */
+  decision_actor_id: string | null;
+  /**
+   * Decision Actor Name
+   */
+  decision_actor_name: string | null;
+  /**
    * Dependent Decision
    */
   dependent_decision: string | null;
