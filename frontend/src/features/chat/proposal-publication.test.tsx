@@ -3,7 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { webcrypto } from 'node:crypto';
 import { zPublishDraft } from '../../shared/api/generated/zod.gen';
 import type {
   OperationView,
@@ -19,11 +20,15 @@ import { ProposalPublication } from './proposal-publication';
 const taskId = fixtureId('task');
 const oldHead = 'a'.repeat(40);
 const newHead = 'c'.repeat(40);
+const selectedCanonical = '{"id":"принятый-черновик","version":8}\n';
+// Independent UTF-8 SHA-256 values, computed with Python hashlib.
+const selectedDigest = '4021e0965ea3dad4e7652bb0e822ef7b3d84131c7227bb0ef0e1345d566eca73';
+const publishedDigest = '84e6e833361f5ccd8f0374a390bc796eb3ecd4acfa6cb82c44872e3c906679e2';
 const accepted = {
   ...proposalFixture,
   status: 'accepted',
   accepted_version: 8,
-  accepted_digest: proposalFixture.candidate_digest!,
+  accepted_digest: selectedDigest,
   actions: [],
 };
 const status: TaskArchitectureStatus = {
@@ -51,7 +56,7 @@ function receipt(operationId: string): PublicationResult {
     draft_version: 8,
     commit_sha: newHead,
     tree_sha: 'd'.repeat(40),
-    model_digest: accepted.accepted_digest,
+    model_digest: publishedDigest,
   };
 }
 function operation(operationId: string, completed = true): OperationView {
@@ -72,6 +77,9 @@ function operation(operationId: string, completed = true): OperationView {
   };
 }
 const server = setupServer(
+  http.get('/api/tasks/:task/architecture-draft/revisions/8', () =>
+    HttpResponse.json({ task_id: taskId, version: 8, canonical_json: selectedCanonical }),
+  ),
   http.get('/api/tasks/:task/architecture', () => HttpResponse.json(status)),
   http.get('/api/tasks/:task/proposals/:proposal', () =>
     HttpResponse.json({ ...proposalFixture, actions: ['accept'] }),
@@ -81,12 +89,18 @@ const server = setupServer(
     return HttpResponse.json(receipt(command.operation_id));
   }),
 );
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+beforeAll(() => {
+  vi.stubGlobal('crypto', webcrypto);
+  server.listen({ onUnhandledFrame: 'error' });
+});
 afterEach(() => {
   server.resetHandlers();
   sessionStore.clear();
 });
-afterAll(() => server.close());
+afterAll(() => {
+  server.close();
+  vi.unstubAllGlobals();
+});
 function show(content = <ProposalPublication taskId={taskId} proposal={accepted} />) {
   return render(
     <QueryClientProvider
@@ -364,21 +378,69 @@ it('explains publication permission failure while keeping the reason editable', 
   ).not.toBeInTheDocument();
 });
 
-it('requires recovery instead of claiming success for a receipt with another model digest', async () => {
-  server.use(
-    http.post('/api/tasks/:task/architecture/publications', async ({ request }) => {
-      const command = zPublishDraft.parse(await request.json());
-      return HttpResponse.json({ ...receipt(command.operation_id), model_digest: 'f'.repeat(64) });
-    }),
-    http.get('/api/tasks/:task/architecture/operations/:operation', () =>
-      HttpResponse.json({ code: 'not_found' }, { status: 404 }),
-    ),
-  );
+it.each([
+  { override: { draft_version: 9 }, message: 'Редакция квитанции не совпадает' },
+  {
+    override: { operation_id: fixtureId('wrong-publication') },
+    message: 'Квитанция относится к другой операции',
+  },
+])(
+  'requires recovery for a receipt with wrong identity: $message',
+  async ({ override, message }) => {
+    server.use(
+      http.post('/api/tasks/:task/architecture/publications', async ({ request }) => {
+        const command = zPublishDraft.parse(await request.json());
+        return HttpResponse.json({ ...receipt(command.operation_id), ...override });
+      }),
+      http.get('/api/tasks/:task/architecture/operations/:operation', () =>
+        HttpResponse.json({ code: 'not_found' }, { status: 404 }),
+      ),
+    );
+    show();
+    await publish();
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.queryByText(`Опубликован Git commit: ${newHead}`)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Проверить / повторить публикацию' })).toBeVisible();
+  },
+);
+
+it('publishes the verified accepted input when the published snapshot has its own digest', async () => {
   show();
   await publish();
-  expect(await screen.findByRole('alert')).toHaveTextContent('digest квитанции не совпадают');
+  expect(await screen.findByText(`Опубликован Git commit: ${newHead}`)).toBeVisible();
+  expect(
+    screen.getByText(/снимок дополнен результатами проверки источников и структуры/),
+  ).toBeVisible();
+  await userEvent.click(screen.getByText('Контрольные суммы редакций'));
+  expect(screen.getByText(`Digest принятого черновика: ${selectedDigest}`)).toBeVisible();
+  expect(screen.getByText(`Digest опубликованного снимка: ${publishedDigest}`)).toBeVisible();
+});
+
+it('blocks publication before POST when selected canonical bytes do not match the accepted digest', async () => {
+  let posts = 0;
+  server.use(
+    http.get('/api/tasks/:task/architecture-draft/revisions/8', () =>
+      HttpResponse.json({
+        task_id: taskId,
+        version: 8,
+        canonical_json: '{"id":"подменённый-черновик","version":8}\n',
+      }),
+    ),
+    http.post('/api/tasks/:task/architecture/publications', () => {
+      posts++;
+      return HttpResponse.json({});
+    }),
+  );
+  show();
+  await publish('Проверить точный принятый снимок');
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Digest принятого черновика не совпадает',
+  );
+  expect(posts).toBe(0);
   expect(screen.queryByText(`Опубликован Git commit: ${newHead}`)).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Проверить / повторить публикацию' })).toBeVisible();
+  expect(screen.getByRole('textbox', { name: 'Причина публикации' })).toHaveValue(
+    'Проверить точный принятый снимок',
+  );
 });
 
 it('preserves the published revision shortcut after a newer draft and head appear', async () => {

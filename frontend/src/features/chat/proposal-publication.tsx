@@ -76,6 +76,11 @@ function AcceptedPublication({
       />
       <PublicationOperationStatus state={state} />
       {publishedHead && <p role="status">Опубликован Git commit: {publishedHead}</p>}
+      <PublicationDigests
+        acceptedDigest={digest}
+        publishedDigest={receipt?.model_digest ?? null}
+        version={version}
+      />
       <PinnedDiagramAction
         taskId={taskId}
         chatId={proposal.chat_id}
@@ -100,6 +105,32 @@ function AcceptedPublication({
         />
       )}
     </section>
+  );
+}
+
+function PublicationDigests({
+  acceptedDigest,
+  publishedDigest,
+  version,
+}: {
+  acceptedDigest: string;
+  publishedDigest: string | null;
+  version: number;
+}) {
+  return (
+    <>
+      {publishedDigest && (
+        <p>
+          Опубликованный снимок дополнен результатами проверки источников и структуры. Принятый
+          черновик №{version} остаётся неизменным.
+        </p>
+      )}
+      <details className="proposal-technical">
+        <summary>Контрольные суммы редакций</summary>
+        <p>Digest принятого черновика: {acceptedDigest}</p>
+        {publishedDigest && <p>Digest опубликованного снимка: {publishedDigest}</p>}
+      </details>
+    </>
   );
 }
 

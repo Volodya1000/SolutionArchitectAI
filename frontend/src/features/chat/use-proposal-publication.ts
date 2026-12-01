@@ -11,6 +11,8 @@ import {
   terminalPublication,
   verifyPublicationHead,
   verifyPublicationResponse,
+  verifySelectedDraft,
+  PublicationPreflightError,
   type PublicationCommand,
   type PublicationResponse,
 } from '../../shared/api/publications';
@@ -30,7 +32,7 @@ export function useProposalPublication(taskId: string, proposalId: string, accep
     setPending(null);
   };
   const finish = (command: PublicationCommand, incoming: PublicationResponse) => {
-    verifyPublicationResponse(taskId, acceptedDigest, command, incoming);
+    verifyPublicationResponse(taskId, command, incoming);
     const active = readStoredCommand(`${key}:pending`, publicationCommandSchema);
     if (active && active.operation_id !== command.operation_id) return incoming;
     const previous = readStoredCommand(`${key}:outcome`, publicationResponseSchema);
@@ -51,15 +53,17 @@ export function useProposalPublication(taskId: string, proposalId: string, accep
     retry: false,
     mutationFn: async ({ command, recover }: { command: PublicationCommand; recover: boolean }) => {
       try {
+        if (!recover) await verifyPublicationHead(taskId, command);
+        await verifySelectedDraft(taskId, command.draft_version, acceptedDigest);
         if (recover) return finish(command, await recoverPublication(taskId, command));
-        await verifyPublicationHead(taskId, command);
         saveStoredCommand(`${key}:pending`, command);
         setPending(command);
         saveStoredCommand(`${key}:outcome`, null);
         setOutcome(null);
         return finish(command, await publishDraft(taskId, command));
       } catch (error) {
-        if (!publicationUnknown(error)) clearPending();
+        if (!publicationUnknown(error) && !(recover && error instanceof PublicationPreflightError))
+          clearPending();
         throw error;
       }
     },
@@ -70,6 +74,7 @@ export function useProposalPublication(taskId: string, proposalId: string, accep
     retry: false,
     queryFn: async () => {
       if (!pending) return null;
+      await verifySelectedDraft(taskId, pending.draft_version, acceptedDigest);
       return finish(pending, await publicationOperation(taskId, pending.operation_id));
     },
     refetchInterval: (query) => {

@@ -7,6 +7,7 @@ import {
   zPublishDraft,
   zTaskArchitectureStatus,
   zPublishApiTasksTaskIdArchitecturePublicationsPostResponse,
+  zDraftView,
 } from './generated/zod.gen';
 
 export const publicationCommandSchema = zPublishDraft;
@@ -26,6 +27,34 @@ export const publicationOperation = (taskId: string, operationId: string) =>
 
 export class PublicationPreflightError extends Error {}
 export class PublicationReceiptError extends Error {}
+
+const selectedDraftSchema = zDraftView.pick({ task_id: true, version: true, canonical_json: true });
+
+export async function verifySelectedDraft(
+  taskId: string,
+  version: number,
+  expectedDigest: string,
+): Promise<void> {
+  const draft = await resourceRequest(
+    `/tasks/${taskId}/architecture-draft/revisions/${String(version)}`,
+    selectedDraftSchema,
+  );
+  if (draft.task_id !== taskId || draft.version !== version || draft.canonical_json === null)
+    throw new PublicationPreflightError(
+      'Принятый черновик недоступен в указанной задаче и редакции.',
+    );
+  const hash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(draft.canonical_json),
+  );
+  const digest = Array.from(new Uint8Array(hash), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
+  if (digest !== expectedDigest)
+    throw new PublicationPreflightError(
+      'Digest принятого черновика не совпадает с сохранённым предложением. Публикация остановлена.',
+    );
+}
 
 export function publicationBlock(
   status: ArchitectureStatus,
@@ -85,25 +114,30 @@ export function terminalPublication(response: PublicationResponse): boolean {
 
 export function verifyPublicationResponse(
   taskId: string,
-  digest: string,
   command: PublicationCommand,
   response: PublicationResponse,
 ): void {
-  if (response.operation_id !== command.operation_id || response.task_id !== taskId)
-    throw new PublicationReceiptError(
-      'Квитанция относится к другой операции. Проверьте сохранённую публикацию.',
-    );
+  verifyReceiptIdentity(taskId, command, response);
   const receipt = publicationReceipt(response);
-  if (
-    receipt &&
-    (receipt.draft_version !== command.draft_version || receipt.model_digest !== digest)
-  )
-    throw new PublicationReceiptError(
-      'Редакция или digest квитанции не совпадают с принятым предложением. Проверьте сохранённую публикацию.',
-    );
+  if (receipt) verifyReceiptIdentity(taskId, command, receipt);
   if ('outcome' in response && response.outcome === 'succeeded' && !receipt)
     throw new PublicationReceiptError(
       'В операции отсутствует квитанция публикации. Проверьте сохранённую публикацию.',
+    );
+}
+
+function verifyReceiptIdentity(
+  taskId: string,
+  command: PublicationCommand,
+  receipt: Pick<PublicationResponse, 'operation_id' | 'task_id' | 'draft_version'>,
+): void {
+  if (receipt.operation_id !== command.operation_id || receipt.task_id !== taskId)
+    throw new PublicationReceiptError(
+      'Квитанция относится к другой операции. Проверьте сохранённую публикацию.',
+    );
+  if (receipt.draft_version !== command.draft_version)
+    throw new PublicationReceiptError(
+      'Редакция квитанции не совпадает с принятым предложением. Проверьте сохранённую публикацию.',
     );
 }
 
