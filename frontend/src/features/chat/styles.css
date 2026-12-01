@@ -13,6 +13,159 @@
   overflow: auto;
 }
 
+.proposal-picker {
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--border);
+  max-height: 45vh;
+  overflow: auto;
+  flex-shrink: 0;
+}
+
+.proposal-form {
+  display: grid;
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.proposal-form fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+
+.proposal-form legend {
+  font-weight: 600;
+  padding: 8px 0;
+}
+
+.proposal-form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.proposal-form textarea,
+.proposal-form select {
+  background: var(--input);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  width: 100%;
+}
+
+.proposal-form textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.proposal-form .proposal-confirm {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+}
+
+.proposal-confirm input {
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.proposal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.proposal-card h3,
+.proposal-card h4,
+.proposal-card h5 {
+  margin: 12px 0 6px;
+}
+
+.proposal-card h3 {
+  margin-top: 0;
+}
+
+.proposal-card p {
+  margin: 6px 0 12px;
+}
+
+.proposal-card ul {
+  list-style: disc;
+  padding-left: 22px;
+}
+
+.proposal-card li {
+  margin: 6px 0;
+}
+
+.proposal-text,
+.proposal-evidence blockquote {
+  white-space: pre-wrap;
+}
+
+.proposal-evidence {
+  border-left: 3px solid var(--accent);
+  padding: 1px 12px;
+  margin: 12px 0;
+}
+
+.proposal-evidence blockquote {
+  color: var(--muted);
+  margin: 8px 0;
+}
+
+.proposal-card a,
+.proposal-evidence a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.proposal-card summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.proposal-diff-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.proposal-diff pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  margin: 0;
+}
+
+.proposal-technical,
+.proposal-author {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.proposal-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 760px) {
+  .proposal-diff-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .chat-column {
   display: flex;
   flex-direction: column;

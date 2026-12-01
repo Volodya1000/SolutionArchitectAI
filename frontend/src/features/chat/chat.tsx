@@ -15,6 +15,8 @@ import { useQuery } from '@tanstack/react-query';
 import { diagramMessages } from '../../shared/api/diagrams';
 import { scopeKey } from '../../shared/api/client';
 import { DiagramPicker } from './diagram-picker';
+import { proposalMessages } from '../../shared/api/proposals';
+import { ProposalPicker } from './proposal-picker';
 
 type ChatState = ReturnType<typeof useChat>;
 
@@ -27,10 +29,20 @@ function useDiagramIndex(snapshot: Snapshot | undefined, chatId: string) {
   });
 }
 
+function useProposalIndex(snapshot: Snapshot | undefined, chatId: string) {
+  const taskId = snapshot?.chat.task_id ?? '';
+  return useQuery({
+    queryKey: [...scopeKey, 'proposal-messages', taskId, chatId],
+    queryFn: () => proposalMessages(taskId, chatId),
+    enabled: Boolean(snapshot),
+  });
+}
+
 export function Chat({ chatId }: { chatId: string }) {
   const state = useChat(chatId);
   const taskId = state.query.data?.chat.task_id ?? '';
   const diagramIndex = useDiagramIndex(state.query.data, chatId);
+  const proposalIndex = useProposalIndex(state.query.data, chatId);
   const runsByMessage = useMemo(
     () => new Map(state.query.data?.runs.map((run) => [run.assistant_message_id, run])),
     [state.query.data?.runs],
@@ -47,6 +59,7 @@ export function Chat({ chatId }: { chatId: string }) {
           incomplete: message.incomplete,
           run: runsByMessage.get(message.id),
           diagram: diagramIndex.data?.includes(message.id) ?? false,
+          proposal: proposalIndex.data?.includes(message.id) ?? false,
           taskId,
           messageId: message.id,
         },
@@ -82,7 +95,12 @@ export function Chat({ chatId }: { chatId: string }) {
     );
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <Conversation state={state} chatId={chatId} diagramIndex={diagramIndex} />
+      <Conversation
+        state={state}
+        chatId={chatId}
+        diagramIndex={diagramIndex}
+        proposalIndex={proposalIndex}
+      />
     </AssistantRuntimeProvider>
   );
 }
@@ -112,10 +130,12 @@ function Conversation({
   state,
   chatId,
   diagramIndex,
+  proposalIndex,
 }: {
   state: ChatState;
   chatId: string;
   diagramIndex: ReturnType<typeof useDiagramIndex>;
+  proposalIndex: ReturnType<typeof useProposalIndex>;
 }) {
   const data = state.query.data;
   return (
@@ -123,7 +143,9 @@ function Conversation({
       <DiscussionHeader chatId={chatId} />
       <div className="chat-column">
         <DiagramHistoryStatus query={diagramIndex} />
+        <ProposalHistoryStatus query={proposalIndex} />
         {data && <DiagramPicker key={chatId} taskId={data.chat.task_id} chatId={chatId} />}
+        {data && <ProposalPicker key={chatId} taskId={data.chat.task_id} chatId={chatId} />}
         <ThreadPrimitive.Root className="thread">
           {state.query.isError && (
             <div className="notice error-text" role="alert">
@@ -147,6 +169,26 @@ function Conversation({
       </div>
     </div>
   );
+}
+
+function ProposalHistoryStatus({ query }: { query: ReturnType<typeof useProposalIndex> }) {
+  if (query.isError)
+    return (
+      <div role="alert" className="notice">
+        Не удалось открыть сохранённые предложения.{' '}
+        <Button
+          variant="ghost"
+          onClick={() => {
+            void query.refetch();
+          }}
+        >
+          Повторить загрузку предложений
+        </Button>
+      </div>
+    );
+  if (query.fetchStatus === 'fetching')
+    return <p role="status">Загружаем сохранённые предложения…</p>;
+  return null;
 }
 
 function DiagramHistoryStatus({ query }: { query: ReturnType<typeof useDiagramIndex> }) {

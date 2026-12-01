@@ -3,6 +3,7 @@ import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown';
 import { Bot, UserRound } from 'lucide-react';
 import { runSchema, terminal } from '../../shared/api/client';
 import { DiagramCard } from './diagram-card';
+import { ProposalCard } from './proposal-card';
 
 const statuses = {
   queued: 'В очереди',
@@ -47,6 +48,12 @@ export function AssistantMessage() {
 
 function AssistantContent() {
   const metadata = useAuiState((s) => s.message.metadata.custom);
+  if (
+    metadata['proposal'] === true &&
+    typeof metadata['taskId'] === 'string' &&
+    typeof metadata['messageId'] === 'string'
+  )
+    return <ProposalCard taskId={metadata['taskId']} messageId={metadata['messageId']} />;
   if (
     metadata['diagram'] !== true ||
     typeof metadata['taskId'] !== 'string' ||

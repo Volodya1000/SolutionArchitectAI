@@ -1,0 +1,312 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState, type Dispatch, type SetStateAction } from 'react';
+import { scopeKey } from '../../shared/api/client';
+import {
+  proposalChoices,
+  proposalError,
+  startProposalSchema,
+  type ProposalChoices,
+  type ProposalView,
+} from '../../shared/api/proposals';
+import { sessionStore } from '../../shared/ui/session-storage';
+import { Button } from '../../shared/ui/button';
+import { readStoredCommand } from './pending-command';
+import { useProposalCommand } from './use-proposal-command';
+import { ProposalEvidence } from './proposal-evidence';
+
+export function ProposalPicker({ taskId, chatId }: { taskId: string; chatId: string }) {
+  const [open, setOpen] = useState(() =>
+    Boolean(readStoredCommand(`pending-proposal:${taskId}:${chatId}:new`, startProposalSchema)),
+  );
+  return (
+    <div className="proposal-picker">
+      <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Предложить изменение
+      </Button>
+      {open && <ProposalForm taskId={taskId} chatId={chatId} />}
+    </div>
+  );
+}
+
+export function ProposalForm({
+  taskId,
+  chatId,
+  parent,
+}: {
+  taskId: string;
+  chatId: string;
+  parent?: ProposalView;
+}) {
+  const key = proposalDraftKey(taskId, chatId, parent);
+  const [draft, setDraft] = useState(() => initialDraft(key, parent));
+  const command = useProposalCommand(taskId, chatId, parent?.proposal_id);
+  const choices = useQuery({
+    queryKey: [...scopeKey, 'proposal-choices', key],
+    queryFn: () => proposalChoices(taskId, chatId),
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+  const blocked = command.mutation.isPending || Boolean(command.pending);
+  return (
+    <div className="proposal-form">
+      <fieldset disabled={blocked}>
+        <legend>
+          {parent ? 'Исправление отдельным предложением' : 'Основание и запрос изменения'}
+        </legend>
+        <ProposalRequest
+          draft={draft}
+          setDraft={setDraft}
+          storageKey={key}
+          revising={Boolean(parent)}
+        />
+        {choices.data && (
+          <ProposalChoiceFields
+            choices={choices.data}
+            draft={draft}
+            setDraft={setDraft}
+            taskId={taskId}
+          />
+        )}
+        {choices.data && (
+          <ProposalSubmit
+            choices={choices.data}
+            draft={draft}
+            parent={parent}
+            command={command}
+            refreshing={choices.isFetching}
+          />
+        )}
+      </fieldset>
+      {choices.isPending && <p role="status">Загружаем основания…</p>}
+      {choices.isError && <p role="alert">{proposalError(choices.error)}</p>}
+      <Button
+        variant="ghost"
+        disabled={blocked || choices.isFetching}
+        onClick={() => {
+          setDraft({ ...draft, confirmed: null });
+          void choices.refetch();
+        }}
+      >
+        Обновить основания
+      </Button>
+      <ProposalCommandStatus command={command} />
+    </div>
+  );
+}
+
+type ProposalDraft = {
+  request: string;
+  feedback: string;
+  requirementId: string;
+  viewId: string;
+  confirmed: string | null;
+};
+type DraftFields = { draft: ProposalDraft; setDraft: Dispatch<SetStateAction<ProposalDraft>> };
+
+function proposalDraftKey(taskId: string, chatId: string, parent: ProposalView | undefined) {
+  return `proposal-draft:${taskId}:${chatId}:${parent?.proposal_id ?? 'new'}`;
+}
+
+function initialDraft(key: string, parent: ProposalView | undefined): ProposalDraft {
+  return {
+    request: sessionStore.get(key) ?? parent?.request_text ?? '',
+    feedback: sessionStore.get(`${key}:feedback`) ?? '',
+    requirementId: '',
+    viewId: '',
+    confirmed: null,
+  };
+}
+
+function ProposalRequest({
+  draft,
+  setDraft,
+  storageKey,
+  revising,
+}: DraftFields & { storageKey: string; revising: boolean }) {
+  return (
+    <>
+      <label>
+        Запрос изменения
+        <textarea
+          value={draft.request}
+          onChange={(event) => {
+            setDraft({ ...draft, request: event.target.value });
+            sessionStore.set(storageKey, event.target.value);
+          }}
+        />
+      </label>
+      {revising && (
+        <label>
+          Что исправить
+          <textarea
+            value={draft.feedback}
+            onChange={(event) => {
+              setDraft({ ...draft, feedback: event.target.value });
+              sessionStore.set(`${storageKey}:feedback`, event.target.value);
+            }}
+          />
+        </label>
+      )}
+    </>
+  );
+}
+
+function ProposalChoiceFields({
+  choices,
+  draft,
+  setDraft,
+  taskId,
+}: DraftFields & { choices: ProposalChoices; taskId: string }) {
+  const selected = choices.requirements.find((item) => item.id === draft.requirementId);
+  return (
+    <>
+      <p>База: черновик №{choices.base_version}</p>
+      <ProposalSelection
+        choices={choices}
+        requirementId={draft.requirementId}
+        viewId={draft.viewId}
+        selectRequirement={(value) => setDraft({ ...draft, requirementId: value, confirmed: null })}
+        selectView={(value) => setDraft({ ...draft, viewId: value, confirmed: null })}
+      />
+      {selected && (
+        <ProposalEvidence requirement={selected} taskId={taskId} version={choices.base_version} />
+      )}
+      <label className="proposal-confirm">
+        <input
+          type="checkbox"
+          checked={draft.confirmed === proposalEvidenceKey(choices, draft)}
+          disabled={!selected}
+          onChange={(event) =>
+            setDraft({
+              ...draft,
+              confirmed: event.target.checked ? proposalEvidenceKey(choices, draft) : null,
+            })
+          }
+        />
+        Использовать как основание для этого предложения
+      </label>
+    </>
+  );
+}
+
+function ProposalSubmit({
+  choices,
+  draft,
+  parent,
+  command,
+  refreshing,
+}: {
+  choices: ProposalChoices;
+  draft: ProposalDraft;
+  parent: ProposalView | undefined;
+  command: ReturnType<typeof useProposalCommand>;
+  refreshing: boolean;
+}) {
+  const selected = choices.requirements.find((item) => item.id === draft.requirementId);
+  const view = choices.views.find((item) => item.id === draft.viewId);
+  const validText = Boolean(draft.request.trim() && (!parent || draft.feedback.trim()));
+  const canSubmit =
+    selected && view && draft.confirmed === proposalEvidenceKey(choices, draft) && validText;
+  const submit = () => {
+    if (!selected) return;
+    command.mutation.mutate({
+      operation_id: crypto.randomUUID(),
+      request_text: draft.request.trim(),
+      expected_version: choices.base_version,
+      expected_digest: choices.base_digest,
+      requirement_id: selected.id,
+      requirement_revision: selected.revision,
+      view_id: draft.viewId,
+      confirm_evidence: true,
+      parent_proposal_id: parent?.proposal_id ?? null,
+      feedback: parent ? draft.feedback.trim() : null,
+    });
+  };
+  return (
+    <Button disabled={!canSubmit || refreshing} onClick={submit}>
+      {parent ? 'Получить исправленное предложение' : 'Получить предложение'}
+    </Button>
+  );
+}
+
+function proposalEvidenceKey(choices: ProposalChoices, draft: ProposalDraft): string {
+  const requirement = choices.requirements.find((item) => item.id === draft.requirementId);
+  return JSON.stringify([
+    choices.base_version,
+    choices.base_digest,
+    choices.base_head,
+    choices.observed_head,
+    draft.requirementId,
+    requirement?.revision,
+    draft.viewId,
+  ]);
+}
+
+function ProposalSelection({
+  choices,
+  requirementId,
+  viewId,
+  selectRequirement,
+  selectView,
+}: {
+  choices: ProposalChoices;
+  requirementId: string;
+  viewId: string;
+  selectRequirement: (id: string) => void;
+  selectView: (id: string) => void;
+}) {
+  return (
+    <>
+      <label>
+        Требование
+        <select value={requirementId} onChange={(event) => selectRequirement(event.target.value)}>
+          <option value="">Выберите требование</option>
+          {choices.requirements.map((requirement) => (
+            <option key={requirement.id} value={requirement.id}>
+              {requirement.code ? `${requirement.code} · ` : ''}
+              {requirement.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Логический вид
+        <select value={viewId} onChange={(event) => selectView(event.target.value)}>
+          <option value="">Выберите вид</option>
+          {choices.views.map((view) => (
+            <option key={view.id} value={view.id}>
+              {view.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {choices.requirements.length === 0 && (
+        <p>Нет требований принятого анализа для предложения.</p>
+      )}
+      {choices.views.length === 0 && <p>В этой редакции нет именованных логических видов.</p>}
+    </>
+  );
+}
+
+function ProposalCommandStatus({ command }: { command: ReturnType<typeof useProposalCommand> }) {
+  return (
+    <>
+      {command.mutation.isError && <p role="alert">{proposalError(command.mutation.error)}</p>}
+      {command.pending && !command.mutation.isPending && (
+        <div className="notice">
+          <p>
+            Исход отправки не подтверждён. Сохранён исходный запрос: {command.pending.request_text}
+          </p>
+          <Button
+            onClick={() => {
+              if (command.pending) command.mutation.mutate(command.pending);
+            }}
+          >
+            Проверить / повторить предложение
+          </Button>
+        </div>
+      )}
+      {command.mutation.isSuccess && <p role="status">Предложение сохранено в истории чата.</p>}
+    </>
+  );
+}

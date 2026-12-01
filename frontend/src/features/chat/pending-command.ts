@@ -4,16 +4,24 @@ import { sessionStore } from '../../shared/ui/session-storage';
 const commandSchema = z.object({ command_id: z.uuid(), content: z.string() });
 export type PendingCommand = z.infer<typeof commandSchema>;
 
-export function readPending(chatId: string): PendingCommand | null {
+export function readStoredCommand<T>(key: string, schema: z.ZodType<T>): T | null {
   try {
-    const value: unknown = JSON.parse(sessionStore.get(`pending:${chatId}`) ?? 'null');
-    return commandSchema.safeParse(value).data ?? null;
+    const value: unknown = JSON.parse(sessionStore.get(key) ?? 'null');
+    return schema.safeParse(value).data ?? null;
   } catch {
     return null;
   }
 }
 
+export function saveStoredCommand(key: string, command: object | null) {
+  if (command) sessionStore.set(key, JSON.stringify(command));
+  else sessionStore.remove(key);
+}
+
+export function readPending(chatId: string): PendingCommand | null {
+  return readStoredCommand(`pending:${chatId}`, commandSchema);
+}
+
 export function savePending(chatId: string, command: PendingCommand | null) {
-  if (command) sessionStore.set(`pending:${chatId}`, JSON.stringify(command));
-  else sessionStore.remove(`pending:${chatId}`);
+  saveStoredCommand(`pending:${chatId}`, command);
 }

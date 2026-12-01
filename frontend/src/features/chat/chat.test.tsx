@@ -8,6 +8,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { type Snapshot, scopeKey } from '../../shared/api/client';
 import { Chat } from './chat';
 import { sessionStore } from '../../shared/ui/session-storage';
+import { proposalFixture } from '../../shared/api/proposal-test-fixtures';
 
 const empty: Snapshot = {
   chat: {
@@ -62,7 +63,57 @@ const server = setupServer(
   http.get(`/api/chats/${fixtureId('a')}`, () => HttpResponse.json(snapshot)),
   http.get('/api/chats/:id/discussion', () => HttpResponse.json(null)),
   http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
+  http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),
 );
+
+it('reconstructs proposal cards by message ID while preserving similar ordinary text and composer drafts', async () => {
+  const id = proposalFixture.message_id;
+  snapshot = {
+    ...empty,
+    messages: [
+      {
+        id,
+        role: 'assistant',
+        content: 'Изменённая служебная подпись',
+        position: 1,
+        incomplete: false,
+      },
+      {
+        id: fixtureId('ordinary-proposal'),
+        role: 'assistant',
+        content: 'Предложение изменения: обычный ответ',
+        position: 2,
+        incomplete: false,
+      },
+    ],
+  };
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([id])),
+    http.get('/api/tasks/:task/proposals/:proposal', () => HttpResponse.json(proposalFixture)),
+  );
+  const first = show();
+  expect(await screen.findByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(screen.queryByText('Изменённая служебная подпись')).not.toBeInTheDocument();
+  expect(screen.getByText('Предложение изменения: обычный ответ')).toBeVisible();
+  await userEvent.type(screen.getByRole('textbox', { name: 'Сообщение' }), 'Обычный черновик');
+  first.unmount();
+  const reopened = show();
+  expect(await screen.findByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(screen.getByRole('textbox', { name: 'Сообщение' })).toHaveValue('Обычный черновик');
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/proposals', () =>
+      HttpResponse.json({ code: 'unavailable' }, { status: 503 }),
+    ),
+  );
+  await reopened.client.invalidateQueries({
+    queryKey: [...scopeKey, 'proposal-messages', empty.chat.task_id, empty.chat.id],
+  });
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Не удалось открыть сохранённые предложения',
+  );
+  expect(screen.getByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(screen.getByRole('textbox', { name: 'Сообщение' })).toHaveValue('Обычный черновик');
+});
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   vi.restoreAllMocks();
