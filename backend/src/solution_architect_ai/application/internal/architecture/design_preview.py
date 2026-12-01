@@ -64,6 +64,7 @@ from solution_architect_ai.domain.architecture.model import (
 )
 from solution_architect_ai.domain.architecture.operations import (
     apply_command,
+    architecture_identifiers,
     insert_decision,
     object_usages,
 )
@@ -111,6 +112,9 @@ def preview(
     )
     if existing is not None:
         return existing_assignment(context, existing, component, codec)
+    collision: UUID | None = allocated_collision(context, result, component, decision_id)
+    if collision is not None:
+        return identifier_conflict(collision)
     candidate: ArchitectureModel = context.model
     bindings: tuple[DesignBinding, ...] = ()
     if isinstance(result.choice, CreateInternalComponent):
@@ -123,8 +127,37 @@ def preview(
         node: ViewNode = ViewNode(
             uuid5(proposal_id, "visual/component-responsibility/v1"), component.id
         )
+        if node.id in architecture_identifiers(candidate):
+            return identifier_conflict(node.id)
         candidate = apply_command(candidate, PutView(replace(view, nodes=(*view.nodes, node))))
     return describe_candidate(context, candidate, proposal_id, codec, bindings)
+
+
+def identifier_conflict(identifier: UUID) -> DesignPreview:
+    return DesignPreview(
+        "conflict",
+        diagnostics=(
+            ValidationIssue(
+                "generated_identifier_conflict",
+                identifier,
+                "id",
+                "A preallocated identity is already present; no existing record can be replaced",
+            ),
+        ),
+    )
+
+
+def allocated_collision(
+    context: DesignContext,
+    result: DesignProposal,
+    component: ArchitectureObject,
+    decision_id: UUID,
+) -> UUID | None:
+    allocated: set[UUID] = {decision_id}
+    if isinstance(result.choice, CreateInternalComponent):
+        allocated.add(component.id)
+    occupied: set[UUID] = allocated & architecture_identifiers(context.model)
+    return min(occupied, key=str) if occupied else None
 
 
 def chosen_component(
@@ -173,7 +206,16 @@ def ai_provenance(context: DesignContext, result: DesignProposal) -> Provenance:
         "ai",
         "architecture-design",
         source_ids=tuple(sorted({pin.id for alias in aliases for pin in alias.pins}, key=str)),
-        basis=(result.rationale.statement, f"context:{context.input_digest}"),
+        basis=(
+            result.rationale.statement,
+            f"context:{context.input_digest}",
+            *(
+                f"analysis:{alias.analysis_ref.kind}:{alias.analysis_ref.id}:"
+                f"{alias.analysis_ref.revision}"
+                for alias in aliases
+                if alias.analysis_ref is not None
+            ),
+        ),
         subject_refs=tuple(
             alias.ref
             for alias in aliases
@@ -200,15 +242,9 @@ def build_decision(
     decision_id: UUID,
 ) -> Decision:
     provenance: Provenance = ai_provenance(context, result)
-    requirement_text: str = next(
-        item.normalized_text
-        for item in context.model.requirements
-        if item.id == context.requirement_ref.id
-    )
     return Decision(
         decision_id,
-        f"{component.name} [{component.id}] is responsible for: {requirement_text}\n"
-        f"{result.rationale.statement}",
+        f"{assignment_statement(context, component)}\n{result.rationale.statement}",
         f"{result.alternative.description}\n{result.alternative.consequences}\n"
         f"{result.alternative.boundaries}",
         provenance,
@@ -216,6 +252,18 @@ def build_decision(
         requirement_refs=(context.requirement_ref,),
         rule_refs=provenance.rule_refs,
         subject_refs=(SubjectRef(SubjectKind.OBJECT, component.id, component.revision),),
+    )
+
+
+def assignment_statement(context: DesignContext, component: ArchitectureObject) -> str:
+    requirement_text: str = next(
+        item.normalized_text
+        for item in context.model.requirements
+        if item.id == context.requirement_ref.id
+    )
+    return (
+        f"Component [{component.id}] is responsible for requirement "
+        f"[{context.requirement_ref.id}] revision {context.requirement_ref.revision}: {requirement_text}"
     )
 
 
@@ -230,7 +278,7 @@ def existing_assignment(
         and existing.requirement_refs == (context.requirement_ref,)
         and existing.subject_refs
         == (SubjectRef(SubjectKind.OBJECT, component.id, component.revision),)
-        and existing.proposal.strip()
+        and existing.proposal.startswith(assignment_statement(context, component) + "\n")
         and existing.alternative.strip()
     ):
         return DesignPreview(
@@ -281,9 +329,15 @@ def describe_candidate(
         "diff": [{"path": item.path, "before": item.before, "after": item.after} for item in diff],
     }
     changed: tuple[UUID, ...] = changed_ids(diff)
+    subjects: set[UUID] = {
+        ref.id
+        for decision in candidate.decisions
+        if decision.id in changed
+        for ref in decision.subject_refs
+    }
     usages: set[UUID] = {
         usage
-        for identifier in changed
+        for identifier in {*changed, *subjects}
         for model in (context.model, candidate)
         for usage in object_usages(model, identifier)
     }
@@ -303,7 +357,7 @@ def describe_candidate(
         expected_old,
         bindings,
         validation.issues,
-        tuple(sorted(set(changed) | usages, key=str)),
+        tuple(sorted(set(changed) | subjects | usages, key=str)),
         tuple(sorted(view_ids, key=str)),
     )
 
@@ -319,10 +373,7 @@ def preconditions(
 ) -> tuple[DesignPrecondition, ...]:
     # Full frozen records pin all used fields, kinds, revisions, memberships and absent inserts.
     records: dict[str, str] = model_records(model_payload(context.model))
-    paths: set[str] = {item.path for item in diff}
-    paths.update(f"objects/{item.id}.json" for item in context.model.objects)
-    paths.add(f"requirements/{context.requirement_ref.id}.json")
-    paths.update(f"rules/{item.id}.json" for item in context.model.rules)
+    paths: set[str] = records.keys() | {item.path for item in diff}
     return tuple(
         DesignPrecondition(
             path, records.get(path), digest_text(records[path]) if path in records else None

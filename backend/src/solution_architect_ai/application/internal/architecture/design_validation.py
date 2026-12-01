@@ -64,6 +64,10 @@ def validate_design(response: DesignResponse, context: DesignContext) -> None:
         validate_citations(result.available_evidence, context, "result.available_evidence")
         return
     selected: DesignAlias = resolve_alias(context, result.requirement_ref, SubjectKind.REQUIREMENT)
+    if selected.analysis_ref is not None:
+        raise EvidenceValidationFailure(
+            "result.requirement_ref", "expected_selected_requirement_record"
+        )
     if (selected.ref.id, selected.ref.revision) != (
         context.requirement_ref.id,
         context.requirement_ref.revision,

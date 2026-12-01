@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import UTC, datetime
 from hashlib import sha256
 from typing import Final
 from uuid import UUID, uuid5
@@ -26,6 +27,13 @@ from solution_architect_ai.application.internal.models.design_context_models imp
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
+)
+from solution_architect_ai.domain.architecture.analysis import (
+    AnalysisAnswer,
+    AnalysisQuestion,
+    AnalysisRisk,
+    AnalysisSnapshot,
+    AnalysisSourceVersion,
 )
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectKind, SubjectRef
 from solution_architect_ai.domain.architecture.model import (
@@ -193,6 +201,8 @@ def test_insert_decision_is_guarded_and_preserves_the_previous_snapshot() -> Non
     assert candidate.decisions == (decision,)
     with pytest.raises(ArchitectureCommandError, match="already"):
         insert_decision(candidate, replace(decision, proposal="Overwrite"))
+    with pytest.raises(ArchitectureCommandError, match="already"):
+        insert_decision(base, replace(decision, id=base.objects[0].id))
 
 
 def test_context_is_reproducible_contains_exact_pins_and_full_frozen_catalogue() -> None:
@@ -386,6 +396,24 @@ def test_assignment_identity_survives_codec_and_existing_assignment_is_not_rewri
     assert (
         preview(
             conflicting, response_fixture(conflicting), identifier("third"), JsonArchitectureCodec()
+        ).status
+        == "conflict"
+    )
+    contradictory: ArchitectureModel = replace(
+        decoded,
+        decisions=(
+            replace(
+                decoded.decisions[0], proposal="No component may be assigned this responsibility."
+            ),
+        ),
+    )
+    contradictory_context: DesignContext = context_fixture(contradictory)
+    assert (
+        preview(
+            contradictory_context,
+            response_fixture(contradictory_context),
+            identifier("contradictory"),
+            JsonArchitectureCodec(),
         ).status
         == "conflict"
     )
@@ -592,3 +620,163 @@ def test_create_cannot_duplicate_an_explicit_existing_responsibility() -> None:
     )
     assert result.status == "invalid"
     assert result.diagnostics[0].message == "documented_responsibility_already_exists"
+
+
+def test_create_allocates_stable_ids_and_preserves_existing_records() -> None:
+    base: ArchitectureModel = model_fixture()
+    base = replace(
+        base, objects=tuple(item for item in base.objects if item.id != identifier("component"))
+    )
+    context: DesignContext = context_fixture(base)
+    selected: str = alias_for(context, SubjectKind.REQUIREMENT, "req")
+    claim: DesignClaim = DesignClaim(
+        statement="No documented ingestion component exists.",
+        evidence=[DesignCitation(ref=selected, quote="Load sales daily.")],
+    )
+    response: DesignResponse = DesignResponse(
+        result=DesignProposal(
+            tag="propose",
+            requirement_ref=selected,
+            choice=CreateInternalComponent(
+                tag="create_internal_component",
+                local_key="daily-loader",
+                name="Daily loader",
+                responsibility="Load sales daily.",
+                necessity="A dedicated internal responsibility is missing.",
+                owner_ref=alias_for(context, SubjectKind.OBJECT, "owner"),
+            ),
+            rationale=claim,
+            considered_candidates=[
+                CandidateAssessment(
+                    existing_ref=alias_for(context, SubjectKind.OBJECT, "other"), reason=claim
+                )
+            ],
+            alternative=DesignAlternative(
+                description="Manual ingestion",
+                consequences="Daily operator effort.",
+                boundaries="No new component.",
+                evidence=claim.evidence,
+            ),
+            unknown_conditions=[],
+        )
+    )
+    result: DesignPreview = preview(
+        context, response, identifier("proposal"), JsonArchitectureCodec()
+    )
+    assert result.status == "ready"
+    assert result.candidate is not None
+    assert result.candidate.objects[:-1] == base.objects
+    created: ArchitectureObject = result.candidate.objects[-1]
+    assert created.id == uuid5(identifier("proposal"), "component/v1/daily-loader")
+    assert created.kind == ObjectKind.COMPONENT
+    assert created.owner_id == identifier("owner")
+    assert created.provenance.kind == "ai"
+    assert created.provenance.source_ids == (base.sources[0].id,)
+    assert result.bindings[0].id == created.id
+    assert validate_model(result.candidate).valid
+
+
+def test_preallocated_visual_id_collision_cannot_replace_an_existing_visual_record() -> None:
+    base: ArchitectureModel = model_fixture()
+    visual_id: UUID = uuid5(identifier("proposal"), "visual/component-responsibility/v1")
+    base = replace(
+        base,
+        views=(replace(base.views[0], nodes=(replace(base.views[0].nodes[0], id=visual_id),)),),
+    )
+    context: DesignContext = context_fixture(base)
+    result: DesignPreview = preview(
+        context, response_fixture(context), identifier("proposal"), JsonArchitectureCodec()
+    )
+    assert result.status == "conflict"
+    assert result.candidate is None
+    assert result.diagnostics[0].code == "generated_identifier_conflict"
+
+
+def test_expected_old_pins_view_and_usage_includes_unchanged_component_views() -> None:
+    base: ArchitectureModel = model_fixture()
+    base = replace(
+        base,
+        views=(
+            replace(
+                base.views[0],
+                nodes=(
+                    *base.views[0].nodes,
+                    ViewNode(identifier("existing-component"), identifier("component")),
+                ),
+            ),
+        ),
+    )
+    context: DesignContext = context_fixture(base)
+    result: DesignPreview = preview(
+        context, response_fixture(context), identifier("proposal"), JsonArchitectureCodec()
+    )
+    assert f"views/{identifier('view')}.json" in {item.path for item in result.expected_old}
+    assert identifier("component") in result.affected_ids
+    assert identifier("view") in result.affected_view_ids
+
+
+def test_analysis_aliases_preserve_exact_question_revision_author_time_and_risk_binding() -> None:
+    base: ArchitectureModel = model_fixture()
+    requirement_ref: EntityRevision = EntityRevision(identifier("req"), 3)
+    question: AnalysisQuestion = AnalysisQuestion(
+        identifier("question"),
+        "responsibility",
+        2,
+        "Who owns daily loading?",
+        "No operator was specified.",
+        "Select the responsible component.",
+        False,
+        (identifier("req"),),
+        (),
+        status="answered",
+    )
+    answer: AnalysisAnswer = AnalysisAnswer(
+        identifier("answer-operation"),
+        identifier("run"),
+        question.id,
+        2,
+        identifier("answer-decision"),
+        "fact",
+        "The ingestion team owns loading.",
+        "Documented operator responsibility.",
+        identifier("author"),
+        "Architect",
+        datetime(2026, 12, 1, tzinfo=UTC),
+        (identifier("req"),),
+        source_versions=(AnalysisSourceVersion(identifier("version"), "a" * 64),),
+        resolution="accepted",
+    )
+    risk: AnalysisRisk = AnalysisRisk(
+        identifier("risk"),
+        answer.decision_id,
+        "Operator availability",
+        "Document a backup operator.",
+    )
+    analysis: AnalysisSnapshot = AnalysisSnapshot(
+        identifier("run"),
+        2,
+        5,
+        "c" * 64,
+        (requirement_ref,),
+        questions=(question,),
+        answers=(answer,),
+        risks=(risk,),
+    )
+    context: DesignContext = context_fixture(replace(base, analysis=analysis))
+    question_alias = next(item for item in context.aliases if item.alias.startswith("Q"))
+    answer_alias = next(item for item in context.aliases if item.alias.startswith("A"))
+    risk_alias = next(item for item in context.aliases if item.alias.startswith("K"))
+    assert question_alias.analysis_ref is not None
+    assert question_alias.analysis_ref.id == question.id
+    assert question_alias.analysis_ref.revision == 2
+    assert answer_alias.analysis_ref is not None
+    assert answer_alias.analysis_ref.question_id == question.id
+    assert answer_alias.analysis_ref.question_revision == 2
+    assert answer_alias.analysis_ref.decision_id == answer.decision_id
+    assert answer_alias.pins == base.requirements[0].evidence
+    assert "Architect" in answer_alias.text
+    assert "2026-12-01T00:00:00+00:00" in answer_alias.text
+    assert "resolution: accepted" in answer_alias.text
+    assert risk_alias.analysis_ref is not None
+    assert risk_alias.analysis_ref.decision_id == answer.decision_id
+    assert "Operator availability" in risk_alias.text

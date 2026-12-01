@@ -9,6 +9,9 @@ from uuid import UUID
 
 from pydantic import JsonValue, TypeAdapter
 
+from solution_architect_ai.application.internal.architecture.design_analysis_context import (
+    analysis_aliases,
+)
 from solution_architect_ai.application.internal.architecture.design_serialization import (
     canonical_json,
     digest_text,
@@ -40,6 +43,7 @@ COVERAGE: Final[tuple[str, ...]] = (
     "Selected named view and all frozen view memberships; no external catalog search.",
     "Source bytes and accepted-analysis membership are verified by the calling service.",
     "Free-text mandatory rules require architect semantic review; no inferred object roles.",
+    "Legacy source metadata is not verified evidence; historical answers and assumptions retain status.",
 )
 
 
@@ -60,7 +64,10 @@ def build_context(
         raise ValueError("Selected requirement revision is not in the frozen model")
     if not any(item.id == view_id and item.name.strip() for item in model.views):
         raise ValueError("Selected named view is not in the frozen model")
-    aliases: tuple[DesignAlias, ...] = build_aliases(model)
+    aliases: tuple[DesignAlias, ...] = (
+        *build_aliases(model),
+        *analysis_aliases(model, requirement_ref),
+    )
     alias_json: JsonValue = ALIAS_ADAPTER.dump_python(aliases, mode="json")
     manifest: dict[str, JsonValue] = {
         "context_version": CONTEXT_VERSION,

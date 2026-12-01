@@ -1,9 +1,24 @@
 from dataclasses import dataclass
+from typing import Literal
 from uuid import UUID
 
+from solution_architect_ai.domain.architecture.analysis import AnalysisSourceVersion
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectRef
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
+
+
+@dataclass(frozen=True)
+class DesignAnalysisRef:
+    kind: Literal["question", "answer", "risk"]
+    id: UUID
+    revision: int
+    run_id: UUID
+    cycle: int
+    question_id: UUID | None = None
+    question_revision: int | None = None
+    decision_id: UUID | None = None
+    source_versions: tuple[AnalysisSourceVersion, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -13,6 +28,7 @@ class DesignAlias:
     text: str
     pins: tuple[SourcePin, ...] = ()
     roles: tuple[str, ...] = ()
+    analysis_ref: DesignAnalysisRef | None = None
 
 
 @dataclass(frozen=True)
