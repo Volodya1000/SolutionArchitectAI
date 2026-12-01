@@ -56,7 +56,7 @@ function SavedProposal({ proposal, taskId }: { proposal: ProposalView; taskId: s
       <p role="status">{statuses[proposal.status] ?? proposal.status}</p>
       <p>База: черновик №{proposal.base_version}</p>
       <p className="proposal-author">
-        {proposal.author_name} ·{' '}
+        Автор запроса: {proposal.author_name} ·{' '}
         <time dateTime={proposal.created_at}>
           {new Date(proposal.created_at).toLocaleString('ru-RU')}
         </time>
@@ -100,6 +100,7 @@ function SavedProposal({ proposal, taskId }: { proposal: ProposalView; taskId: s
           <p className="proposal-text">{proposal.reason}</p>
         </>
       )}
+      <ProposalDecisionAudit proposal={proposal} />
       <ProposalTechnical proposal={proposal} />
       <ProposalActions proposal={proposal} taskId={taskId} />
     </article>
@@ -222,6 +223,34 @@ function ProposalCoverage({ proposal }: { proposal: ProposalView }) {
           <li key={index}>{item}</li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+function ProposalDecisionAudit({ proposal }: { proposal: ProposalView }) {
+  if (!proposal.decision_actor_name && !proposal.decision_actor_id && !proposal.decided_at)
+    return null;
+  return (
+    <section aria-label="Решение архитектора">
+      <h4>Решение архитектора</h4>
+      <p>
+        Решение принял:{' '}
+        {proposal.decision_actor_name ?? proposal.decision_actor_id ?? 'автор не указан'}
+      </p>
+      {proposal.decided_at && (
+        <p>
+          Время решения:{' '}
+          <time aria-label="Время решения" dateTime={proposal.decided_at}>
+            {new Date(proposal.decided_at).toLocaleString('ru-RU')}
+          </time>
+        </p>
+      )}
+      {proposal.decision_actor_id && (
+        <details className="proposal-technical">
+          <summary>Идентификатор автора решения</summary>
+          <p>{proposal.decision_actor_id}</p>
+        </details>
+      )}
     </section>
   );
 }
