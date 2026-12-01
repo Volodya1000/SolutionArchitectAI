@@ -4,8 +4,10 @@ from solution_architect_ai.application.internal.agents.architecture_design_agent
     ArchitectureDesignAgent,
 )
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    RepositoryLock,
+)
 from solution_architect_ai.application.protocols.outbound.capacity_protocols import CapacityGate
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import RepositoryLock
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
     TechnicalExecution,
 )

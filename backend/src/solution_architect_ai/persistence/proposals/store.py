@@ -131,6 +131,19 @@ class SqlAlchemyProposalStore:
             )
         return ProposalReceipt.model_validate_json(row.receipt_json, extra="ignore")
 
+    async def replay_acceptance(self, operation_id: UUID, digest: str) -> ProposalView | None:
+        receipt: ProposalReceipt | None = await self.replay(operation_id, digest)
+        if receipt is None:
+            return None
+        row: ProposalCommandRow | None = await self.session.get(
+            ProposalCommandRow, (self.workspace_id, operation_id)
+        )
+        if row is None or row.action != ProposalAction.ACCEPT:
+            raise ProposalFailure(
+                ProposalErrorCode.OPERATION_CONFLICT, "Команда принятия изменилась"
+            )
+        return ProposalView.model_validate_json(row.receipt_json)
+
     async def claim(self, record: ProposalRecord, digest: str) -> tuple[ProposalReceipt, bool]:
         ensure_can_write(self.actor)
         await self.lock_commands()
@@ -239,7 +252,9 @@ class SqlAlchemyProposalStore:
                 proposal_id=view.proposal_id,
                 action=action,
                 payload_digest=digest,
-                receipt_json=proposal_receipt(view).model_dump_json(),
+                receipt_json=(
+                    view if action == ProposalAction.ACCEPT else proposal_receipt(view)
+                ).model_dump_json(),
             )
         )
         await self.session.flush()

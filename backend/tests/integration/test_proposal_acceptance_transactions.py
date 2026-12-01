@@ -42,7 +42,9 @@ from solution_architect_ai.application.internal.context.architecture_task_contex
     ArchitectureTaskContext,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalAction,
     ProposalCommand,
+    ProposalStatus,
     ProposalView,
 )
 from solution_architect_ai.application.models.outbound.git_models import (
@@ -60,7 +62,8 @@ from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.persistence.architecture.models import ArchitectureRevisionRow
 from solution_architect_ai.persistence.models import ChatRow, TaskRow
-from solution_architect_ai.persistence.proposals import ProposalCommandRow, SqlAlchemyProposalStore
+from solution_architect_ai.persistence.proposals.models import ProposalCommandRow
+from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 
@@ -152,7 +155,10 @@ async def acceptance_case_fixture(
         store: SqlAlchemyProposalStore
         async with proposal_stores(resources.sessions).open() as store:
             await store.claim(
-                replace(record, view=record.view.model_copy(update={"status": "running"})), "1" * 64
+                replace(
+                    record, view=record.view.model_copy(update={"status": ProposalStatus.RUNNING})
+                ),
+                "1" * 64,
             )
             assert await store.finish(record)
         resolver: TaskContextResolver = await resources.app.state.dishka_container.get(
@@ -237,16 +243,16 @@ async def test_receipt_failure_rolls_back_append_and_allows_same_operation_retry
 ) -> None:
     case: AcceptanceCase = acceptance_case
     command: ProposalCommand = case.command()
-    original: Callable[[SqlAlchemyProposalStore, ProposalView, UUID, str, str], Awaitable[None]] = (
-        SqlAlchemyProposalStore.decision
-    )
+    original: Callable[
+        [SqlAlchemyProposalStore, ProposalView, UUID, str, ProposalAction], Awaitable[None]
+    ] = SqlAlchemyProposalStore.decision
 
     async def crash_after_receipt(
         store: SqlAlchemyProposalStore,
         view: ProposalView,
         operation_id: UUID,
         digest: str,
-        action: str,
+        action: ProposalAction,
     ) -> None:
         await original(store, view, operation_id, digest, action)
         raise RuntimeError("receipt crash")
@@ -536,7 +542,7 @@ async def test_assembled_accept_route_returns_a_durable_exact_receipt(
 @pytest.mark.parametrize("action", ["reject", "revise"])
 async def test_accept_races_competing_decision_with_one_winner(
     acceptance_case: AcceptanceCase,
-    action: str,
+    action: ProposalAction,
 ) -> None:
     case: AcceptanceCase = acceptance_case
 
@@ -560,7 +566,7 @@ async def test_accept_races_competing_decision_with_one_winner(
                         update={
                             "proposal_id": child_id,
                             "message_id": child_id,
-                            "status": "running",
+                            "status": ProposalStatus.RUNNING,
                             "parent_proposal_id": current.view.proposal_id,
                             "feedback": "Compare the maintenance cost.",
                         }
@@ -570,7 +576,7 @@ async def test_accept_races_competing_decision_with_one_winner(
                 )
                 await store.claim(child, "2" * 64)
                 return (await store.get(current.view.proposal_id)).view
-            status: str = require_transition(current.view.status, action)
+            status: ProposalStatus = require_transition(current.view.status, action)
             view: ProposalView = current.view.model_copy(update={"status": status})
             await store.decision(view, uuid4(), "2" * 64, action)
             return view

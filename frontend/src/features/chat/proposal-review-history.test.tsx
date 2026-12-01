@@ -4,12 +4,15 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { proposalFixture } from '../../shared/api/proposal-test-fixtures';
+import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
 import { fixtureHash, fixtureId } from '../../shared/api/test-network-fixtures';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { ProposalCard } from './proposal-card';
 
 const server = setupServer(
+  http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+    HttpResponse.json(proposalProgressFixture('stale')),
+  ),
   http.get('/api/tasks/:task/architecture', () =>
     HttpResponse.json({
       binding: {

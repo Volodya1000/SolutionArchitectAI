@@ -5,7 +5,11 @@ from hashlib import sha256
 from pydantic import TypeAdapter, ValidationError
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.design_context import build_context
+from solution_architect_ai.application.internal.architecture.design_context import (
+    MANIFEST_ADAPTER,
+    DesignContextManifest,
+    build_context,
+)
 from solution_architect_ai.application.internal.architecture.design_preview import preview
 from solution_architect_ai.application.internal.architecture.proposal_mapping import preview_view
 from solution_architect_ai.application.internal.architecture.proposal_preflight import (
@@ -16,6 +20,9 @@ from solution_architect_ai.application.internal.architecture.proposal_preflight_
     effective_proposal_base,
     validate_proposal_binding,
     validate_proposal_model,
+)
+from solution_architect_ai.application.internal.architecture.proposal_revision import (
+    attach_previous_proposal,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
@@ -57,6 +64,7 @@ def validated_candidate(
     try:
         pins: ProposalBasePins = TypeAdapter(ProposalBasePins).validate_json(record.pins_json)
         response: DesignResponse = DesignResponse.model_validate_json(record.response_json or "")
+        manifest: DesignContextManifest = MANIFEST_ADAPTER.validate_json(record.context_json)
     except ValidationError:
         raise ArchitectureFailure(
             "proposal_review_conflict", "Сохранённое предложение не прошло проверку"
@@ -68,6 +76,8 @@ def validated_candidate(
         record.command.request_text,
         record.command.feedback,
     )
+    if manifest.previous_proposal is not None:
+        context = attach_previous_proposal(context, manifest.previous_proposal)
     reproduced: DesignPreview = preview(context, response, record.view.proposal_id, codec)
     saved: DecodedModel = codec.decode(record.candidate_json or "")
     if (

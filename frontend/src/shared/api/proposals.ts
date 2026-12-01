@@ -44,11 +44,13 @@ export const decideProposal = (
   taskId: string,
   proposalId: string,
   decision: PendingProposalDecision,
-) =>
-  request(`${proposalRoot(taskId)}/proposals/${proposalId}/${decision.action}`, receiptSchema, {
-    method: 'POST',
-    body: JSON.stringify(decision.command),
-  });
+) => {
+  const path = `${proposalRoot(taskId)}/proposals/${proposalId}/${decision.action}`;
+  const options = { method: 'POST', body: JSON.stringify(decision.command) };
+  return decision.action === 'accept'
+    ? request(path, proposalSchema, options)
+    : request(path, receiptSchema, options);
+};
 export const proposalSource = (taskId: string, version: number, sourceId: string) =>
   `/api/tasks/${taskId}/architecture-draft/revisions/${String(version)}/sources/${sourceId}/parsed`;
 

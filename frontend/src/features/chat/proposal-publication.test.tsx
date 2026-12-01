@@ -9,9 +9,10 @@ import { zPublishDraft } from '../../shared/api/generated/zod.gen';
 import type {
   OperationView,
   PublicationResult,
+  ProposalView,
   TaskArchitectureStatus,
 } from '../../shared/api/generated/types.gen';
-import { proposalFixture } from '../../shared/api/proposal-test-fixtures';
+import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
 import { fixtureId } from '../../shared/api/test-network-fixtures';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { ProposalCard } from './proposal-card';
@@ -24,7 +25,7 @@ const selectedCanonical = '{"id":"принятый-черновик","version":8
 // Independent UTF-8 SHA-256 values, computed with Python hashlib.
 const selectedDigest = '4021e0965ea3dad4e7652bb0e822ef7b3d84131c7227bb0ef0e1345d566eca73';
 const publishedDigest = '84e6e833361f5ccd8f0374a390bc796eb3ecd4acfa6cb82c44872e3c906679e2';
-const accepted = {
+const accepted: ProposalView = {
   ...proposalFixture,
   status: 'accepted',
   accepted_version: 8,
@@ -77,6 +78,9 @@ function operation(operationId: string, completed = true): OperationView {
   };
 }
 const server = setupServer(
+  http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+    HttpResponse.json(proposalProgressFixture()),
+  ),
   http.get('/api/tasks/:task/architecture-draft/revisions/8', () =>
     HttpResponse.json({ task_id: taskId, version: 8, canonical_json: selectedCanonical }),
   ),
@@ -122,9 +126,15 @@ async function publish(reason = 'Опубликовать назначение �
 it('accepts only the reviewed proposal and requires a separate reasoned command to publish its exact version', async () => {
   const decisions: unknown[] = [];
   const publications: unknown[] = [];
+  let saved: ProposalView = { ...proposalFixture, actions: ['accept'] };
   server.use(
+    http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+      HttpResponse.json(proposalProgressFixture(saved.status)),
+    ),
+    http.get('/api/tasks/:task/proposals/:proposal', () => HttpResponse.json(saved)),
     http.post('/api/tasks/:task/proposals/:proposal/accept', async ({ request }) => {
       decisions.push(await request.json());
+      saved = accepted;
       return HttpResponse.json(accepted);
     }),
     http.post('/api/tasks/:task/architecture/publications', async ({ request }) => {

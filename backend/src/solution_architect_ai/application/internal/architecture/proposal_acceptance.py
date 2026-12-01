@@ -36,8 +36,10 @@ from solution_architect_ai.application.internal.context.architecture_task_contex
     ArchitectureTaskContext,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalAction,
     ProposalCommand,
     ProposalStaleBase,
+    ProposalStatus,
     ProposalView,
 )
 from solution_architect_ai.application.models.inbound.task_models import TaskArchitectureStatus
@@ -96,7 +98,7 @@ class ProposalAcceptance:
         if replay is not None:
             return replay
         require_review(record, command)
-        require_transition(record.view.status, "accept")
+        require_transition(record.view.status, ProposalAction.ACCEPT)
         try:
             verified: VerifiedProposalBase = await self.preflight.load(
                 record.view.base_version,
@@ -112,7 +114,7 @@ class ProposalAcceptance:
     async def _replay(self, command: ProposalCommand, digest: str) -> ProposalView | None:
         store: ProposalStore
         async with self.context.open() as store:
-            return await store.replay(command.operation_id, digest)
+            return await store.replay_acceptance(command.operation_id, digest)
 
     async def _commit(
         self,
@@ -144,14 +146,14 @@ class ProposalAcceptance:
         verified: VerifiedProposalBase,
     ) -> ProposalView:
         await store.lock_commands()
-        replay: ProposalView | None = await store.replay(command.operation_id, digest)
+        replay: ProposalView | None = await store.replay_acceptance(command.operation_id, digest)
         if replay is not None:
             return replay
         workspace_id: UUID = self.task.scope.workspace_id
         await store.architecture.publication.lock_task(workspace_id)
         current: ProposalRecord = await store.get(record.view.proposal_id, lock=True)
         require_review(current, command)
-        require_transition(current.view.status, "accept")
+        require_transition(current.view.status, ProposalAction.ACCEPT)
         revision: DraftRevision | None = await store.architecture.current(
             self.actor.task_id, lock=True
         )
@@ -191,7 +193,7 @@ class ProposalAcceptance:
         )
         view: ProposalView = current.view.model_copy(
             update={
-                "status": "accepted",
+                "status": ProposalStatus.ACCEPTED,
                 "accepted_version": saved.version,
                 "accepted_digest": current.view.candidate_digest,
                 "reason": command.reason,
@@ -200,7 +202,7 @@ class ProposalAcceptance:
                 "decided_at": datetime.now(UTC),
             }
         )
-        await store.decision(view, command.operation_id, digest, "accept")
+        await store.decision(view, command.operation_id, digest, ProposalAction.ACCEPT)
         return view
 
     async def _validate(
@@ -231,18 +233,20 @@ class ProposalAcceptance:
         store: ProposalStore
         async with self.context.open() as store:
             await store.lock_commands()
-            replay: ProposalView | None = await store.replay(command.operation_id, digest)
+            replay: ProposalView | None = await store.replay_acceptance(
+                command.operation_id, digest
+            )
             if replay is not None:
                 return replay
             current: ProposalRecord = await store.get(record.view.proposal_id, lock=True)
             require_review(current, command)
-            require_transition(current.view.status, "accept")
+            require_transition(current.view.status, ProposalAction.ACCEPT)
             view: ProposalView = current.view.model_copy(
                 update={
-                    "status": "stale",
+                    "status": ProposalStatus.STALE,
                     "stale_base": stale_base,
                     "diagnostics": (*current.view.diagnostics, error.code),
                 }
             )
-            await store.decision(view, command.operation_id, digest, "accept")
+            await store.decision(view, command.operation_id, digest, ProposalAction.ACCEPT)
         return view

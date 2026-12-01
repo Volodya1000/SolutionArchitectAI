@@ -86,10 +86,8 @@ from solution_architect_ai.application.models.outbound.architecture_models impor
     DecodedModel,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
-from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
-    RepositoryLock,
 )
 from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
