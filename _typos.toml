@@ -14,3 +14,7 @@ RTO = "RTO"
 [default.extend-identifiers]
 # Deliberate misspelling in the configuration validation negative test.
 SAA_LLM__MODLE = "SAA_LLM__MODLE"
+
+[type.json]
+# Embedded PlantUML aliases are UUID hex, including in captured DiagramView evidence.
+extend-ignore-identifiers-re = ["^n_[0-9a-f]{32}$"]

@@ -58,6 +58,11 @@ Git-версией. Проверены SHA-256 SVG, метаданные, ман
 - Дополнительные проверки snapshot генерации сохраняют отрендеренные начальные
   сообщения, response schema и версии контракта без ключей и reasoning.
 
+CI обнаружил ложное spelling-срабатывание на `n_<32 hex>` внутри JSON-снимка
+PlantUML. Для JSON добавлено исключение только этого полного формата generated
+identifier. Отрицательная проба подтверждает, что обычное слово с той же
+опечаткой по-прежнему отклоняется; наблюдавшиеся ID и артефакты не изменены.
+
 Команды: `pytest backend/tests/unit backend/tests/adapters -q`,
 `python -m tools.quality backend-static`, адресные PostgreSQL-тесты
 `test_proposal_acceptance_transactions.py`, frontend `lint`, `typecheck`,
