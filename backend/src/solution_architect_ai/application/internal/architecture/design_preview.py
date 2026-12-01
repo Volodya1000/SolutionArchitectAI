@@ -1,0 +1,331 @@
+"""Pure conditional candidate creation. No repository, registration or write operations."""
+
+from dataclasses import replace
+from typing import Literal
+from uuid import UUID, uuid5
+
+from pydantic import JsonValue
+
+from solution_architect_ai.application.internal.architecture.design_rules import (
+    DesignRuleFailure,
+    responsibility_role,
+)
+from solution_architect_ai.application.internal.architecture.design_serialization import (
+    canonical_json,
+    digest_text,
+    model_payload,
+    model_records,
+)
+from solution_architect_ai.application.internal.architecture.design_validation import (
+    resolve_alias,
+    resolve_object,
+    validate_design,
+)
+from solution_architect_ai.application.internal.models.design_agent_models import (
+    CreateInternalComponent,
+    DesignNeedsInput,
+    DesignProposal,
+    DesignResponse,
+    ReuseComponent,
+)
+from solution_architect_ai.application.internal.models.design_context_models import (
+    DesignAlias,
+    DesignContext,
+)
+from solution_architect_ai.application.internal.models.design_preview_models import (
+    DesignBinding,
+    DesignDelta,
+    DesignPrecondition,
+    DesignPreview,
+)
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureCodec,
+)
+from solution_architect_ai.domain.architecture.commands import PutObject, PutView
+from solution_architect_ai.domain.architecture.common import (
+    EntityRevision,
+    Provenance,
+    SubjectKind,
+    SubjectRef,
+)
+from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
+from solution_architect_ai.domain.architecture.model import (
+    ArchitectureModel,
+    ArchitectureObject,
+    Attribute,
+    Decision,
+    DecisionStatus,
+    ObjectKind,
+    View,
+    ViewNode,
+)
+from solution_architect_ai.domain.architecture.operations import (
+    apply_command,
+    insert_decision,
+    object_usages,
+)
+from solution_architect_ai.domain.architecture.validation import validate_model
+
+
+def preview(
+    context: DesignContext,
+    response: DesignResponse,
+    proposal_id: UUID,
+    codec: ArchitectureCodec,
+) -> DesignPreview:
+    try:
+        validate_design(response, context)
+    except DesignRuleFailure as error:
+        return DesignPreview("invalid", diagnostics=(error.issue,))
+    except EvidenceValidationFailure as error:
+        return DesignPreview(
+            "invalid",
+            diagnostics=(
+                ValidationIssue("design_reference_invalid", None, error.field_path, error.reason),
+            ),
+        )
+    if isinstance(response.result, DesignNeedsInput):
+        return DesignPreview("needs_input")
+    if context.model.scope is None:
+        return DesignPreview(
+            "invalid",
+            diagnostics=(
+                ValidationIssue(
+                    "task_scope_required",
+                    None,
+                    "scope",
+                    "Assignment identity requires the server task scope",
+                ),
+            ),
+        )
+    result: DesignProposal = response.result
+    decision_id: UUID = uuid5(
+        context.model.scope.task_id, f"component-responsibility/v1/{context.requirement_ref.id}"
+    )
+    component: ArchitectureObject = chosen_component(context, result, proposal_id)
+    existing: Decision | None = next(
+        (item for item in context.model.decisions if item.id == decision_id), None
+    )
+    if existing is not None:
+        return existing_assignment(context, existing, component, codec)
+    candidate: ArchitectureModel = context.model
+    bindings: tuple[DesignBinding, ...] = ()
+    if isinstance(result.choice, CreateInternalComponent):
+        candidate = apply_command(candidate, PutObject(component))
+        bindings = (DesignBinding(result.choice.local_key, component.id),)
+    decision: Decision = build_decision(context, result, component, decision_id)
+    candidate = insert_decision(candidate, decision)
+    view: View = next(item for item in candidate.views if item.id == context.view_id)
+    if not any(item.object_id == component.id for item in view.nodes):
+        node: ViewNode = ViewNode(
+            uuid5(proposal_id, "visual/component-responsibility/v1"), component.id
+        )
+        candidate = apply_command(candidate, PutView(replace(view, nodes=(*view.nodes, node))))
+    return describe_candidate(context, candidate, proposal_id, codec, bindings)
+
+
+def chosen_component(
+    context: DesignContext,
+    result: DesignProposal,
+    proposal_id: UUID,
+) -> ArchitectureObject:
+    if isinstance(result.choice, ReuseComponent):
+        return resolve_object(context, result.choice.existing_ref)
+    choice: CreateInternalComponent = result.choice
+    role: str | None = responsibility_role(context)
+    attributes: tuple[Attribute, ...] = (Attribute("responsibility", choice.responsibility),)
+    if role is not None:
+        attributes = (*attributes, Attribute("role", role))
+    return ArchitectureObject(
+        uuid5(proposal_id, f"component/v1/{choice.local_key}"),
+        choice.name,
+        ObjectKind.COMPONENT,
+        ai_provenance(context, result),
+        attributes=attributes,
+        owner_id=resolve_object(context, choice.owner_ref).id,
+    )
+
+
+def ai_provenance(context: DesignContext, result: DesignProposal) -> Provenance:
+    cited: set[str] = {
+        item.ref
+        for item in (
+            *result.rationale.evidence,
+            *result.alternative.evidence,
+            *(
+                item
+                for candidate in result.considered_candidates
+                for item in candidate.reason.evidence
+            ),
+        )
+    }
+    cited.update(
+        alias.alias
+        for alias in context.aliases
+        if alias.ref.kind == SubjectKind.RULE
+        and any(rule.id == alias.ref.id and rule.mandatory for rule in context.model.rules)
+    )
+    aliases: tuple[DesignAlias, ...] = tuple(resolve_alias(context, item) for item in sorted(cited))
+    return Provenance(
+        "ai",
+        "architecture-design",
+        source_ids=tuple(sorted({pin.id for alias in aliases for pin in alias.pins}, key=str)),
+        basis=(result.rationale.statement, f"context:{context.input_digest}"),
+        subject_refs=tuple(
+            alias.ref
+            for alias in aliases
+            if alias.ref.kind in {SubjectKind.OBJECT, SubjectKind.RELATIONSHIP}
+        ),
+        requirement_refs=(context.requirement_ref,),
+        rule_refs=tuple(
+            EntityRevision(alias.ref.id, alias.ref.revision)
+            for alias in aliases
+            if alias.ref.kind == SubjectKind.RULE
+        ),
+        decision_refs=tuple(
+            EntityRevision(alias.ref.id, alias.ref.revision)
+            for alias in aliases
+            if alias.ref.kind == SubjectKind.DECISION
+        ),
+    )
+
+
+def build_decision(
+    context: DesignContext,
+    result: DesignProposal,
+    component: ArchitectureObject,
+    decision_id: UUID,
+) -> Decision:
+    provenance: Provenance = ai_provenance(context, result)
+    requirement_text: str = next(
+        item.normalized_text
+        for item in context.model.requirements
+        if item.id == context.requirement_ref.id
+    )
+    return Decision(
+        decision_id,
+        f"{component.name} [{component.id}] is responsible for: {requirement_text}\n"
+        f"{result.rationale.statement}",
+        f"{result.alternative.description}\n{result.alternative.consequences}\n"
+        f"{result.alternative.boundaries}",
+        provenance,
+        status=DecisionStatus.ACCEPTED,
+        requirement_refs=(context.requirement_ref,),
+        rule_refs=provenance.rule_refs,
+        subject_refs=(SubjectRef(SubjectKind.OBJECT, component.id, component.revision),),
+    )
+
+
+def existing_assignment(
+    context: DesignContext,
+    existing: Decision,
+    component: ArchitectureObject,
+    codec: ArchitectureCodec,
+) -> DesignPreview:
+    if (
+        existing.status == DecisionStatus.ACCEPTED
+        and existing.requirement_refs == (context.requirement_ref,)
+        and existing.subject_refs
+        == (SubjectRef(SubjectKind.OBJECT, component.id, component.revision),)
+        and existing.proposal.strip()
+        and existing.alternative.strip()
+    ):
+        return DesignPreview(
+            "already_accounted",
+            candidate=context.model,
+            candidate_digest=digest_text(codec.encode(context.model)),
+        )
+    return DesignPreview(
+        "conflict",
+        diagnostics=(
+            ValidationIssue(
+                "assignment_conflict",
+                existing.id,
+                "decisions",
+                "The assignment key is occupied by another revision, component or decision state; review is required",
+            ),
+        ),
+    )
+
+
+def full_diff(base: ArchitectureModel, candidate: ArchitectureModel) -> tuple[DesignDelta, ...]:
+    before: dict[str, str] = model_records(model_payload(base))
+    after: dict[str, str] = model_records(model_payload(candidate))
+    return tuple(
+        DesignDelta(path, before.get(path), after.get(path))
+        for path in sorted(before.keys() | after.keys())
+        if before.get(path) != after.get(path)
+    )
+
+
+def describe_candidate(
+    context: DesignContext,
+    candidate: ArchitectureModel,
+    proposal_id: UUID,
+    codec: ArchitectureCodec,
+    bindings: tuple[DesignBinding, ...],
+) -> DesignPreview:
+    validation: ValidationResult = validate_model(candidate)
+    diff: tuple[DesignDelta, ...] = full_diff(context.model, candidate)
+    candidate_digest: str = digest_text(codec.encode(candidate))
+    expected_old: tuple[DesignPrecondition, ...] = preconditions(context, diff)
+    review_payload: dict[str, JsonValue] = {
+        "version": "design-review-core-1",
+        "proposal_id": str(proposal_id),
+        "workspace_id": str(context.model.workspace_id),
+        "input_digest": context.input_digest,
+        "candidate_digest": candidate_digest,
+        "diff": [{"path": item.path, "before": item.before, "after": item.after} for item in diff],
+    }
+    changed: tuple[UUID, ...] = changed_ids(diff)
+    usages: set[UUID] = {
+        usage
+        for identifier in changed
+        for model in (context.model, candidate)
+        for usage in object_usages(model, identifier)
+    }
+    view_ids: set[UUID] = {
+        view.id
+        for model in (context.model, candidate)
+        for view in model.views
+        if view.id in {*changed, *usages}
+    }
+    status: Literal["ready", "invalid"] = "ready" if validation.valid else "invalid"
+    return DesignPreview(
+        status,
+        candidate,
+        candidate_digest,
+        digest_text(canonical_json(review_payload)),
+        diff,
+        expected_old,
+        bindings,
+        validation.issues,
+        tuple(sorted(set(changed) | usages, key=str)),
+        tuple(sorted(view_ids, key=str)),
+    )
+
+
+def changed_ids(diff: tuple[DesignDelta, ...]) -> tuple[UUID, ...]:
+    return tuple(
+        UUID(item.path.split("/")[1].removesuffix(".json")) for item in diff if "/" in item.path
+    )
+
+
+def preconditions(
+    context: DesignContext, diff: tuple[DesignDelta, ...]
+) -> tuple[DesignPrecondition, ...]:
+    # Full frozen records pin all used fields, kinds, revisions, memberships and absent inserts.
+    records: dict[str, str] = model_records(model_payload(context.model))
+    paths: set[str] = {item.path for item in diff}
+    paths.update(f"objects/{item.id}.json" for item in context.model.objects)
+    paths.add(f"requirements/{context.requirement_ref.id}.json")
+    paths.update(f"rules/{item.id}.json" for item in context.model.rules)
+    return tuple(
+        DesignPrecondition(
+            path, records.get(path), digest_text(records[path]) if path in records else None
+        )
+        for path in sorted(paths)
+    )

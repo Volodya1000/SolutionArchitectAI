@@ -17,6 +17,7 @@ from solution_architect_ai.domain.architecture.invalidation import invalidate_ch
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
     ArchitectureObject,
+    Decision,
     Relationship,
     View,
     ViewFolder,
@@ -27,6 +28,13 @@ from solution_architect_ai.domain.architecture.validation import Identified
 
 class ArchitectureCommandError(ValueError):
     pass
+
+
+def insert_decision(model: ArchitectureModel, decision: Decision) -> ArchitectureModel:
+    """Insert a new decision, never silently replace an existing assignment."""
+    if any(item.id == decision.id for item in model.decisions):
+        raise ArchitectureCommandError(f"Decision ID {decision.id} is already used")
+    return invalidate_changes(model, replace(model, decisions=(*model.decisions, decision)))
 
 
 def replace_record[RecordT: Identified](
