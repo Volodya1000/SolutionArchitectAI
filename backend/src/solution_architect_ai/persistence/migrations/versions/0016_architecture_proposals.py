@@ -40,7 +40,11 @@ def upgrade() -> None:
                OR OLD.context_json IS DISTINCT FROM NEW.context_json OR OLD.profile_json IS DISTINCT FROM NEW.profile_json
                OR OLD.deadline IS DISTINCT FROM NEW.deadline
                OR (OLD.state <> 'running' AND (OLD.candidate_json IS DISTINCT FROM NEW.candidate_json
-                   OR OLD.response_json IS DISTINCT FROM NEW.response_json)) THEN
+                   OR OLD.response_json IS DISTINCT FROM NEW.response_json
+                   OR (OLD.view_json::jsonb - ARRAY['status', 'actions', 'reason', 'accepted_version',
+                       'accepted_digest', 'diagnostics']) IS DISTINCT FROM
+                      (NEW.view_json::jsonb - ARRAY['status', 'actions', 'reason', 'accepted_version',
+                       'accepted_digest', 'diagnostics']))) THEN
                 RAISE EXCEPTION 'immutable proposal input or result';
             END IF;
             RETURN NEW;

@@ -198,7 +198,11 @@ class SqlAlchemyProposalStore:
         current: ProposalRecord = await self.get(record.view.proposal_id, lock=True)
         if current.view.status != "running":
             return False
-        row: ProposalRow = await self._update_view(record.view)
+        row: ProposalRow | None = await self.session.get(ProposalRow, record.view.proposal_id)
+        if row is None:
+            raise Missing("proposal")
+        row.view_json = record.view.model_dump_json()
+        row.state = record.view.status
         row.candidate_json = record.candidate_json
         row.response_json = record.response_json
         await self.session.flush()
