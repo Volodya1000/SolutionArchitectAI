@@ -16,6 +16,7 @@ export const proposalChoicesFixture: ProposalChoices = {
       sources: [
         { id: fixtureId('source'), quote: 'Загрузка завершается за минуту.', locator: 'BRD § 2' },
       ],
+      blockers: [],
     },
   ],
   views: [{ id: fixtureId('view'), name: 'Компоненты отчётности' }],

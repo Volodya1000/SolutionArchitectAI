@@ -51,6 +51,14 @@ class VerifiedProposalBase:
     pins: ProposalBasePins
 
 
+def require_same_proposal_base(expected: ProposalBasePins, current: ProposalBasePins) -> None:
+    if expected != current:
+        raise ArchitectureFailure(
+            "proposal_base_changed",
+            "Изменились Git HEAD или основания черновика. Требуется повторное рассмотрение.",
+        )
+
+
 def validate_expected_draft(
     revision: DraftRevision, digest: str, expected_version: int | None, expected_digest: str | None
 ) -> None:

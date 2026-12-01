@@ -2620,6 +2620,10 @@ export type ProposalEvidence = {
  */
 export type ProposalRequirement = {
   /**
+   * Blockers
+   */
+  blockers: Array<string>;
+  /**
    * Code
    */
   code: string | null;

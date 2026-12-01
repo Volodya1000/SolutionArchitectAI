@@ -5,11 +5,11 @@ from typing import Final
 from uuid import UUID, uuid4
 
 import pytest
-from backend.test_helpers.proposals import proposal_record, proposal_stores, ready_record
 from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from backend.test_helpers.proposals import proposal_record, proposal_stores, ready_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied

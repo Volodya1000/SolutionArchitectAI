@@ -691,6 +691,7 @@ export const zProposalEvidence = z.object({
  * ProposalRequirement
  */
 export const zProposalRequirement = z.object({
+  blockers: z.array(z.string()).default([]),
   code: z.string().nullable(),
   id: z.uuid(),
   revision: z.int(),

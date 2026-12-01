@@ -4604,6 +4604,14 @@
       "ProposalRequirement": {
         "additionalProperties": false,
         "properties": {
+          "blockers": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
           "code": {
             "anyOf": [
               {
@@ -4640,7 +4648,7 @@
             "type": "string"
           }
         },
-        "required": ["id", "revision", "code", "title", "text", "sources"],
+        "required": ["id", "revision", "code", "title", "text", "sources", "blockers"],
         "title": "ProposalRequirement",
         "type": "object"
       },

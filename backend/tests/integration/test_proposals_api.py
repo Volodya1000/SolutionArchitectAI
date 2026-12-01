@@ -7,11 +7,11 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
-from backend.test_helpers.proposals import WORKSPACE, proposal_record, proposal_stores, ready_record
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
+from backend.test_helpers.proposals import WORKSPACE, proposal_record, proposal_stores, ready_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.internal.documents.document_identity import parse_digest
 from solution_architect_ai.application.models.inbound.document_dto import (

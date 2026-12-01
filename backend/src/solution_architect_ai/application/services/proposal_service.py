@@ -25,6 +25,7 @@ from solution_architect_ai.application.internal.architecture.proposal_preflight 
     ProposalBasePins,
     ProposalPreflight,
     VerifiedProposalBase,
+    require_same_proposal_base,
 )
 from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
 from solution_architect_ai.application.internal.context.actor_context import (
@@ -38,6 +39,7 @@ from solution_architect_ai.application.internal.models.execution_budget import E
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalChoices,
     ProposalCommand,
+    ProposalRequirement,
     ProposalView,
     ProposalViewChoice,
     StartProposal,
@@ -81,7 +83,7 @@ class ProposalService:
             base_head=base.pins.effective_base_head,
             observed_head=base.pins.observed_head,
             requirements=tuple(
-                requirement_view(item)
+                self._requirement_choice(base.model, item)
                 for item in base.model.requirements
                 if EntityRevision(item.id, item.revision) in refs
             ),
@@ -89,6 +91,21 @@ class ProposalService:
                 ProposalViewChoice(id=item.id, name=item.name) for item in base.model.views
             ),
         )
+
+    @staticmethod
+    def _requirement_choice(
+        model: ArchitectureModel, requirement: Requirement
+    ) -> ProposalRequirement:
+        blockers: tuple[str, ...] = (
+            ()
+            if model.analysis is None
+            else tuple(
+                f"{question.text} — {question.dependent_decision}"
+                for question in model.analysis.questions
+                if question.status == "open" and requirement.id in question.requirement_ids
+            )
+        )
+        return requirement_view(requirement).model_copy(update={"blockers": blockers})
 
     async def messages(self, chat_id: UUID) -> tuple[UUID, ...]:
         store: ProposalStore
@@ -103,19 +120,24 @@ class ProposalService:
         view: ProposalView = record.view
         if view.status == "ready":
             try:
-                await self.preflight.load(
-                    view.base_version,
-                    view.base_digest,
-                    EntityRevision(
-                        record.command.requirement_id, record.command.requirement_revision
-                    ),
-                    view.view_id,
-                )
+                await self._current_base(record)
             except ArchitectureFailure as error:
                 view = view.model_copy(
                     update={"status": "stale", "diagnostics": (*view.diagnostics, error.code)}
                 )
         return self._actions(view)
+
+    async def _current_base(self, record: ProposalRecord) -> VerifiedProposalBase:
+        current: VerifiedProposalBase = await self.preflight.load(
+            record.view.base_version,
+            record.view.base_digest,
+            EntityRevision(record.command.requirement_id, record.command.requirement_revision),
+            record.view.view_id,
+        )
+        require_same_proposal_base(
+            TypeAdapter(ProposalBasePins).validate_json(record.pins_json), current.pins
+        )
+        return current
 
     def _actions(self, view: ProposalView) -> ProposalView:
         return view.model_copy(
@@ -277,9 +299,7 @@ class ProposalService:
             record.view, response, candidate, record.pins_json, context
         )
         try:
-            await self.preflight.load(
-                view.base_version, view.base_digest, context.requirement_ref, context.view_id
-            )
+            await self._current_base(record)
         except ArchitectureFailure as error:
             if view.status == "ready":
                 view = view.model_copy(

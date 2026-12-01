@@ -25,6 +25,31 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
+it('shows the linked unresolved question and prevents generation', async () => {
+  const question = 'Какой компонент отвечает за восстановление загрузки?';
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
+      HttpResponse.json({
+        ...proposalChoicesFixture,
+        requirements: proposalChoicesFixture.requirements.map((requirement) => ({
+          ...requirement,
+          blockers: [question],
+        })),
+      }),
+    ),
+  );
+  show(<ProposalPicker taskId="task" chatId="chat" />);
+  await userEvent.click(screen.getByRole('button', { name: 'Предложить изменение' }));
+  await chooseEvidence();
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Запрос изменения' }),
+    'Выбрать исполнителя',
+  );
+  await userEvent.click(screen.getByRole('checkbox'));
+  expect(screen.getByRole('alert')).toHaveTextContent(question);
+  expect(screen.getByRole('button', { name: 'Получить предложение' })).toBeDisabled();
+});
+
 function show(content: React.ReactNode) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },

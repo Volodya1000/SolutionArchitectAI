@@ -1,3 +1,4 @@
+from dataclasses import replace
 from uuid import UUID
 
 import pytest
@@ -7,6 +8,10 @@ from solution_architect_ai.application.errors.architecture_errors import Archite
 from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
     command_digest,
     require_transition,
+)
+from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+    ProposalBasePins,
+    require_same_proposal_base,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalCommand,
@@ -70,3 +75,20 @@ def test_review_and_cancel_have_disjoint_transitions() -> None:
     assert require_transition("needs_input", "revise") == "superseded"
     with pytest.raises(ArchitectureFailure):
         require_transition("ready", "cancel")
+
+
+def test_same_draft_digest_does_not_hide_changed_git_base() -> None:
+    pins: ProposalBasePins = ProposalBasePins(
+        2, "a" * 64, "b" * 40, "c" * 40, "c" * 40, "c" * 40, "b" * 40, ()
+    )
+    assert require_same_proposal_base(pins, pins) is None
+    for changed in (
+        "literal_base_head",
+        "effective_base_head",
+        "observed_head",
+        "recorded_head",
+        "base_main_sha",
+    ):
+        with pytest.raises(ArchitectureFailure) as error:
+            require_same_proposal_base(pins, replace(pins, **{changed: "d" * 40}))
+        assert error.value.code == "proposal_base_changed"

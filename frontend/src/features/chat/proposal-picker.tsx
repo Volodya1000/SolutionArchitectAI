@@ -171,6 +171,16 @@ function ProposalChoiceFields({
       {selected && (
         <ProposalEvidence requirement={selected} taskId={taskId} version={choices.base_version} />
       )}
+      {selected && selected.blockers.length > 0 && (
+        <div role="alert">
+          <p>Сначала разрешите вопросы по выбранному требованию:</p>
+          <ul>
+            {selected.blockers.map((question) => (
+              <li key={question}>{question}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <label className="proposal-confirm">
         <input
           type="checkbox"
@@ -206,7 +216,11 @@ function ProposalSubmit({
   const view = choices.views.find((item) => item.id === draft.viewId);
   const validText = Boolean(draft.request.trim() && (!parent || draft.feedback.trim()));
   const canSubmit =
-    selected && view && draft.confirmed === proposalEvidenceKey(choices, draft) && validText;
+    selected &&
+    selected.blockers.length === 0 &&
+    view &&
+    draft.confirmed === proposalEvidenceKey(choices, draft) &&
+    validText;
   const submit = () => {
     if (!selected) return;
     command.mutation.mutate({

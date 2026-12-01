@@ -58,6 +58,7 @@ class ProposalRequirement(DTO):
     title: str
     text: str
     sources: tuple[ProposalSource, ...]
+    blockers: tuple[str, ...] = ()
 
 
 class ProposalViewChoice(DTO):

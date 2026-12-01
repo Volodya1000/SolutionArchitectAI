@@ -7,7 +7,8 @@ COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY backend/src ./src
 COPY backend/alembic.ini ./
-COPY tools/__init__.py tools/diagram_demo.py tools/diagram_demo_model.py /app/tools/
+COPY tools/__init__.py tools/diagram_demo.py tools/diagram_demo_model.py tools/design_demo.py tools/design_demo_model.py /app/tools/
+COPY tools/design_demo_data /app/tools/design_demo_data
 RUN uv sync --locked --no-dev && mkdir -p /data/git /data/files && chmod -R g=u /data /app
 ENV PATH="/app/backend/.venv/bin:$PATH" SAA_CONFIG_ROOT=/app
 USER 10001:0
