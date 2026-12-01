@@ -1,0 +1,46 @@
+# Opt-in Cloud transport. Run through python -m tools.cloud_compose.
+x-cloud-build: &cloud-build
+  args:
+    HTTP_PROXY: ${CLOUD_COMPOSE_HTTP_PROXY:?Use tools.cloud_compose}
+    HTTPS_PROXY: ${CLOUD_COMPOSE_HTTPS_PROXY:?Use tools.cloud_compose}
+    http_proxy: ${CLOUD_COMPOSE_HTTP_PROXY}
+    https_proxy: ${CLOUD_COMPOSE_HTTPS_PROXY}
+    NO_PROXY: ${CLOUD_COMPOSE_NO_PROXY}
+    no_proxy: ${CLOUD_COMPOSE_NO_PROXY}
+  secrets:
+    - proxy_ca
+
+x-cloud-environment: &cloud-environment
+  HTTP_PROXY: ${CLOUD_COMPOSE_HTTP_PROXY}
+  HTTPS_PROXY: ${CLOUD_COMPOSE_HTTPS_PROXY}
+  http_proxy: ${CLOUD_COMPOSE_HTTP_PROXY}
+  https_proxy: ${CLOUD_COMPOSE_HTTPS_PROXY}
+  NO_PROXY: ${CLOUD_COMPOSE_NO_PROXY}
+  no_proxy: ${CLOUD_COMPOSE_NO_PROXY}
+  SSL_CERT_FILE: /run/cloud-ca.pem
+  REQUESTS_CA_BUNDLE: /run/cloud-ca.pem
+  SAA_LLM__TRUST_ENV: "true"
+
+services:
+  backend:
+    build: *cloud-build
+    environment: *cloud-environment
+    volumes:
+      - type: bind
+        source: ${CLOUD_COMPOSE_CA_FILE:?Use tools.cloud_compose}
+        target: /run/cloud-ca.pem
+        read_only: true
+  migrate:
+    build: *cloud-build
+    environment: *cloud-environment
+    volumes:
+      - type: bind
+        source: ${CLOUD_COMPOSE_CA_FILE}
+        target: /run/cloud-ca.pem
+        read_only: true
+  frontend:
+    build: *cloud-build
+
+secrets:
+  proxy_ca:
+    file: ${CLOUD_COMPOSE_CA_FILE}

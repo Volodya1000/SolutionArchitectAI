@@ -3,6 +3,10 @@ from pathlib import Path
 import pytest
 from dishka import AsyncContainer, make_async_container
 
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.protocols.outbound.chat_protocols import LLM
 from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
     DiscussionContext,
 )
@@ -11,6 +15,46 @@ from solution_architect_ai.di.discussions import DiscussionProvider
 from solution_architect_ai.di.documents import DocumentProvider
 from solution_architect_ai.di.extraction import ExtractionProvider
 from solution_architect_ai.di.providers import AppProvider
+from solution_architect_ai.infrastructure.llm.chat import LangChainLLM
+from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
+
+
+@pytest.mark.anyio
+async def test_llm_adapters_share_transport_and_close_it_with_container(tmp_path: Path) -> None:
+    settings: Settings = Settings(config_root=tmp_path, mode="test")
+    container: AsyncContainer = make_async_container(
+        AppProvider(), DocumentProvider(), ExtractionProvider(), context={Settings: settings}
+    )
+    async with container:
+        chat: LLM = await container.get(LLM)
+        structured: StructuredOutputGenerator = await container.get(StructuredOutputGenerator)
+        assert isinstance(chat, LangChainLLM)
+        assert isinstance(structured.structured_model, LangChainStructuredModel)
+        assert chat.model.http_client is structured.structured_model.model.http_client
+        assert chat.model.http_async_client is structured.structured_model.model.http_async_client
+        assert chat.model.http_client is not None
+        assert chat.model.http_async_client is not None
+        assert not chat.model.http_client.is_closed
+        assert not chat.model.http_async_client.is_closed
+    assert chat.model.http_client.is_closed
+    assert chat.model.http_async_client.is_closed
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("trust_env", [False, True])
+async def test_llm_transport_respects_environment_ca_opt_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, trust_env: bool
+) -> None:
+    monkeypatch.setenv("SSL_CERT_FILE", str(tmp_path / "missing-ca.pem"))
+    monkeypatch.setenv("SAA_LLM__TRUST_ENV", str(trust_env).lower())
+    settings: Settings = Settings(config_root=tmp_path, mode="test")
+    container: AsyncContainer = make_async_container(AppProvider(), context={Settings: settings})
+    async with container:
+        if trust_env:
+            with pytest.raises(FileNotFoundError):
+                await container.get(LLM)
+        else:
+            assert isinstance(await container.get(LLM), LangChainLLM)
 
 
 @pytest.mark.anyio

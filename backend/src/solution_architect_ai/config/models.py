@@ -59,6 +59,7 @@ class LLMSettings(Section):
     base_url: str = "http://fake-llm:8000/v1"
     model: str = "fake-chat"
     api_key: SecretStr | None = Field(default=None, repr=False)
+    trust_env: bool = Field(default=False, exclude=True)
     context_window: int = Field(default=4096, ge=512)
     output_limit: int = Field(default=512, ge=1)
     temperature: float = Field(default=0.2, ge=0, le=2)

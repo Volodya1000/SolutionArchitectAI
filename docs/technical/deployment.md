@@ -4,6 +4,7 @@
 
 ## Минимальная поставка
 
+
 `docker-compose.yml` поставляет frontend, backend, PostgreSQL, внутренний PlantUML Server и fake LLM; `docker-compose.vllm.yml` добавляет vLLM. PostgreSQL, Git и файлы имеют отдельные volumes. LocalFileStorage хранит неизменяемые оригиналы, PostgreSQL — метаданные версий, разбор, A-01 и checkpoints LangGraph. Git CLI включён в backend-образ; предметные Git/S3-адаптеры относятся к следующим этапам.
 
 Основной локальный запуск:
@@ -30,6 +31,65 @@ docker compose -f docker-compose.yml -f docker-compose.vllm.yml up -d
 | File storage | Immutable документы и вложения до 20 MiB | Local volume с проверкой SHA-256/размера; S3 пока не реализован |
 
 LangGraph StateGraph в PR 2 выполняет подготовку контекста, извлечение по частям, объединение, проверку и сохранение через Application. AsyncPostgresSaver сохраняет промежуточное выполнение; ожидание ответа человека добавляется в PR 3. Обычный чат работает без графа. Redis, task broker, Kubernetes и vector database не требуются. Kafka и 2FA из примера — свойства проектируемой системы, не сервисы помощника.
+
+## Codex Cloud с proxy и CA
+
+Обычный локальный запуск ниже сохраняет прямой транспорт LLM. Для облачной VM
+с предоставленными `HTTP_PROXY`/`HTTPS_PROXY`, `SSL_CERT_FILE`,
+`SAA_LLM__BASE_URL`, `SAA_LLM__MODEL` и `SAA_LLM__API_KEY` используйте
+отдельный overlay через launcher из корня репозитория:
+
+```sh
+# Явный выбор модели, проверенной в этой Cloud VM; автоматического fallback нет.
+export SAA_LLM__MODEL=gemini-3.5-flash-lite
+python -m tools.cloud_compose up -d --build --wait
+python -m tools.cloud_compose exec -T -w /app backend python -m tools.llm_smoke --live
+python -m tools.cloud_compose up -d --force-recreate --wait
+python -m tools.cloud_compose ps
+```
+
+Launcher каждый раз разрешает адрес proxy на VM и передаёт его в Compose
+через окружение процесса. Нет подготовленных файлов в `/tmp`, dotenv с ключом
+или закреплённого IP. CA берётся из `CLOUD_COMPOSE_CA_FILE`, затем `SSL_CERT_FILE`,
+иначе из системного `/etc/ssl/certs/ca-certificates.crt`; bundle должен читаться
+пользователем контейнера. Он доступен сборке через BuildKit secret, а backend
+и миграциям — через read-only mount `/run/cloud-ca.pem`. CA не копируется в слои
+образов и не коммитится. Проверка TLS остаётся включённой.
+
+Launcher рассчитан на IPv4 `http://` CONNECT proxy текущей Cloud VM, в том числе
+для HTTPS-запросов к модели. URL proxy со схемой `https://` отклоняется до
+соединения: замена имени такого proxy на IP нарушила бы проверку имени в его
+TLS-сертификате. Сам HTTPX-транспорт приложения не вводит этого ограничения.
+
+Overlay включает `SAA_LLM__TRUST_ENV=true` для обеих LLM-фабрик. Общая пара
+HTTPX-клиентов закрывается вместе с DI-контейнером. Значение по умолчанию `false`
+сохраняет работу локальных моделей и LM Studio без ambient proxy/CA. Настройка
+транспорта не изменяет сохранённые профили генерации и их digest.
+
+`NO_PROXY`/`no_proxy` сохраняют исходные исключения и включают localhost,
+`127.0.0.1`, `::1`, внутренние Compose-сервисы и `host.docker.internal`.
+Healthcheck frontend явно использует `wget -Y off`, поскольку BusyBox wget
+может игнорировать эти исключения; запрос к localhost всегда прямой.
+Launcher открывает чтение только несекретного `config/app.yaml` (644) и проход
+в `config/` (755); каталог `secrets/` не меняется. Символические ссылки для
+этих двух путей запрещены. Секреты передаются как переменные окружения,
+а не build args; доступ к Docker daemon считается доверенным.
+
+По умолчанию используются порты VM `18080` (frontend), `18000` (backend),
+`18001` (fake LLM), `15433` (PostgreSQL); существующие `COMPOSE_*_PORT` имеют
+приоритет. Публикация остаётся на `127.0.0.1`. Для изменения слушателя frontend
+используйте существующий `COMPOSE_FRONTEND_LISTEN_PORT`.
+
+`tools.llm_smoke --live` делает реальные запросы к выбранной модели без
+автоматических повторов или смены модели: минимальный HTTPX, `status()`,
+LangChain streaming и оба режима structured output. Обычные quality gates
+его не вызывают и не требуют внешнего API. Перед запуском убедитесь, что
+выбрана модель с доступной бесплатной квотой. Остановка без удаления данных:
+
+```sh
+python -m tools.cloud_compose down
+```
+
 
 ## Сеть и локальная разработка
 
