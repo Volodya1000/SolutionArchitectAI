@@ -166,20 +166,22 @@ class AppProvider(Provider):
             discussion_context=discussion_context,
         )
 
-    chat_capacity = alias(GenerationCapacity, provides=CapacityGate)
-    generation_runtime = provide(GenerationRuntime, scope=Scope.APP)
+    chat_capacity: CompositeDependencySource = alias(GenerationCapacity, provides=CapacityGate)
+    generation_runtime: CompositeDependencySource = provide(GenerationRuntime, scope=Scope.APP)
 
     @provide(scope=Scope.APP)
     def optional_discussion_context(self) -> DiscussionContext | None:
         return None
 
-    chat_worker = provide(RunWorker, scope=Scope.APP)
+    chat_worker: CompositeDependencySource = provide(RunWorker, scope=Scope.APP)
 
     @provide(scope=Scope.APP)
     def capacity(self, settings: Settings) -> GenerationCapacity:
         return GenerationCapacity(settings.llm.concurrency)
 
-    transaction_runner = provide(SqlTransactionRunner, provides=TransactionRunner, scope=Scope.APP)
+    transaction_runner: CompositeDependencySource = provide(
+        SqlTransactionRunner, provides=TransactionRunner, scope=Scope.APP
+    )
 
     @provide(scope=Scope.APP)
     def chat_service(
@@ -204,8 +206,10 @@ class AppProvider(Provider):
     def retry_executor(self) -> RetryExecutor:
         return TenacityRetryExecutor()
 
-    technical_execution = provide(
+    technical_execution: CompositeDependencySource = provide(
         AsyncioTechnicalExecution, provides=TechnicalExecution, scope=Scope.APP
     )
 
-    response_decoder = provide(PydanticResponseDecoder, provides=ResponseDecoder, scope=Scope.APP)
+    response_decoder: CompositeDependencySource = provide(
+        PydanticResponseDecoder, provides=ResponseDecoder, scope=Scope.APP
+    )

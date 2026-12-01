@@ -4,6 +4,7 @@ from uuid import UUID
 
 import httpx
 from dishka import Provider, Scope, provide
+from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.context.architecture_task_context import (
@@ -58,8 +59,12 @@ class ScopedDiagramFactory:
 
 
 class DiagramProvider(Provider):
-    diagram_factory = provide(ScopedDiagramFactory, provides=TaskDiagramFactory, scope=Scope.APP)
-    diagram_generator = provide(PlantUMLGenerator, provides=DiagramGenerator, scope=Scope.APP)
+    diagram_factory: CompositeDependencySource = provide(
+        ScopedDiagramFactory, provides=TaskDiagramFactory, scope=Scope.APP
+    )
+    diagram_generator: CompositeDependencySource = provide(
+        PlantUMLGenerator, provides=DiagramGenerator, scope=Scope.APP
+    )
 
     @provide(scope=Scope.APP)
     async def diagram_renderer(self, settings: Settings) -> AsyncGenerator[DiagramRenderer]:

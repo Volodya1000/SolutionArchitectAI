@@ -3,8 +3,8 @@
 [Архитектура backend](backend-architecture.md) · [Разрешение зависимостей](architecture-di.md)
 
 Исходный 6A — `40a00ec9a72056ce4c2f890ec955331a24037dee`.
-Итоговый коммит изменений backend — `60c015253323a16cc3bdb8e23c651afbae2d52ef`.
-Документация и адаптация команды smoke следуют отдельным коммитом.
+Основной коммит рефакторинга backend — `60c015253323a16cc3bdb8e23c651afbae2d52ef`.
+Следующие коммиты завершают документацию, команду smoke и аннотации Dishka.
 Исходный 6B — `c5015f3335c3c9a2b20bd5ebce8944abf3d6080a`.
 Проверки конечных HEAD обеих веток публикуются в описаниях
 [PR 33](https://github.com/Volodya1000/SolutionArchitectAI/pull/33) и
@@ -89,7 +89,7 @@ SQLSTATE `40P01`/`40001` и стратегия retry сохранены.
 | Начальные `resolve_task` для proposal | 2 | 1 |
 | Начальные SELECT для draft base на успешном пути | 6 | 2 |
 | Начальные SELECT для proposal на успешном пути | 4 | 2 |
-| Физические строки затронутых файлов `backend/src` | 3098 | 3073 |
+| Физические строки затронутых файлов `backend/src` | 3098 | 3103 |
 | Локальный backend coverage, строки и ветви | 92.76% | 93.28% |
 | Локальная PostgreSQL/Git интеграция | 454 passed | 454 passed |
 | GitHub Actions | [Исходный зелёный 6A](https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/46686102827) | [Итоговый 6A](https://github.com/Volodya1000/SolutionArchitectAI/pull/33/checks) |
@@ -116,7 +116,7 @@ Coverage получен локально на быстрых и интеграц
 | SQL, авторизация и изоляция | Выполнено. [Store contexts](../../backend/tests/integration/test_store_contexts.py), [retry](../../backend/tests/unit/test_transaction_runner.py), [task scope](../../backend/tests/integration/test_architecture_scope.py), [parallel base review](../../backend/tests/integration/test_architecture_dependencies.py) и [recovery](../../backend/tests/integration/test_architecture_publication_recovery.py) пройдены. |
 | HTTP/OpenAPI | Выполнено. Автономные экспорты 6A совпали побайтно. Typed Depends сохранили порядок валидации и авторизации. |
 | Этап 6A и профильные регрессии | Выполнено локально. 908 быстрых тестов, один Windows-only skip и 454 интеграционных теста с PostgreSQL, Git, PlantUML и fake LLM. Среди них [proposal API](../../backend/tests/integration/test_proposals_api.py), [proposal store](../../backend/tests/integration/test_proposals_store.py) и [диаграммы](../../backend/tests/integration/test_diagrams_api.py). |
-| Синхронизация и повторная проверка 6B | Итоговые SHA и доказательства в [PR 34](https://github.com/Volodya1000/SolutionArchitectAI/pull/34). |
+| Синхронизация и повторная проверка 6B | Сохранены все 15 коммитов. 36 адресных тестов проверили scope, приёмку и Git ref guard. Fake LLM завершила предложение после HTTP 202, версия и HEAD остались исходными. Replay принятия вернул прежнюю квитанцию с digest одной новой версии. Отдельная публикация продвинула HEAD. [PR 34](https://github.com/Volodya1000/SolutionArchitectAI/pull/34). |
 | Итоговый CI 6A и 6B | [Проверки 6A](https://github.com/Volodya1000/SolutionArchitectAI/pull/33/checks) · [Проверки 6B](https://github.com/Volodya1000/SolutionArchitectAI/pull/34/checks). |
 | Документация и история Git | Выполнено. Обновлены архитектура, DI и changelog. Синхронизация 6B использует rebase поверх 6A. |
 

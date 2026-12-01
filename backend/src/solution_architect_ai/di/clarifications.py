@@ -1,6 +1,7 @@
 from functools import partial
 
 from dishka import Provider, Scope, provide
+from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
@@ -37,4 +38,6 @@ class ClarificationProvider(Provider):
             database_sessions, partial(SqlAlchemyClarificationStore, actor=actor)
         )
 
-    clarification_service = provide(ClarificationService, scope=Scope.APP)
+    clarification_service: CompositeDependencySource = provide(
+        ClarificationService, scope=Scope.APP
+    )

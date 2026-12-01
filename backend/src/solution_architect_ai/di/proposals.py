@@ -3,6 +3,7 @@ from functools import partial
 from uuid import UUID
 
 from dishka import Provider, Scope, provide
+from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
@@ -90,7 +91,9 @@ class ScopedProposalFactory:
 
 
 class ProposalProvider(Provider):
-    proposal_factory = provide(ScopedProposalFactory, provides=TaskProposalFactory, scope=Scope.APP)
+    proposal_factory: CompositeDependencySource = provide(
+        ScopedProposalFactory, provides=TaskProposalFactory, scope=Scope.APP
+    )
 
     @provide(scope=Scope.APP)
     async def proposal_executor(

@@ -1,6 +1,7 @@
 from functools import partial
 
 from dishka import Provider, Scope, provide
+from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
@@ -34,8 +35,8 @@ class DiscussionProvider(Provider):
             database_sessions, partial(SqlAlchemyDiscussionStore, actor=actor)
         )
 
-    discussion_service = provide(DiscussionService, scope=Scope.APP)
+    discussion_service: CompositeDependencySource = provide(DiscussionService, scope=Scope.APP)
 
-    discussion_context = provide(
+    discussion_context: CompositeDependencySource = provide(
         DiscussionContextBuilder, provides=DiscussionContext, scope=Scope.APP
     )

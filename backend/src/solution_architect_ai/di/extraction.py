@@ -109,7 +109,7 @@ class ExtractionProvider(ClarificationProvider):
     )
     extraction_finalizer: CompositeDependencySource = provide(ExtractionFinalizer, scope=Scope.APP)
 
-    clarification_agent = provide(ClarificationAgent, scope=Scope.APP)
+    clarification_agent: CompositeDependencySource = provide(ClarificationAgent, scope=Scope.APP)
 
     clarification_workflow: CompositeDependencySource = provide(
         ClarificationWorkflow, scope=Scope.APP
@@ -183,7 +183,9 @@ class ExtractionProvider(ClarificationProvider):
             ),
         )
 
-    requirements_extraction_agent = provide(RequirementsExtractionAgent, scope=Scope.APP)
+    requirements_extraction_agent: CompositeDependencySource = provide(
+        RequirementsExtractionAgent, scope=Scope.APP
+    )
 
     @provide(scope=Scope.APP)
     def extraction_policy(self, settings: Settings) -> ExtractionPolicy:
@@ -254,7 +256,7 @@ class ExtractionProvider(ClarificationProvider):
             extraction_store_context, documents_service, model_profile, profile_digest(settings)
         )
 
-    heartbeat_scheduler = provide(
+    heartbeat_scheduler: CompositeDependencySource = provide(
         AsyncioHeartbeatScheduler, provides=HeartbeatScheduler, scope=Scope.APP
     )
 
@@ -278,4 +280,4 @@ class ExtractionProvider(ClarificationProvider):
             clarification_store_context=clarification_store_context,
         )
 
-    extraction_worker = provide(ExtractionWorker, scope=Scope.APP)
+    extraction_worker: CompositeDependencySource = provide(ExtractionWorker, scope=Scope.APP)

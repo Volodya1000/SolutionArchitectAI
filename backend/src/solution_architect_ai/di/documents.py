@@ -1,6 +1,7 @@
 from functools import partial
 
 from dishka import Provider, Scope, provide
+from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.protocols.outbound.document_protocols import (
@@ -36,6 +37,8 @@ class DocumentProvider(Provider):
     def files_storage(self, settings: Settings) -> FileStorage:
         return LocalFileStorage(settings.storage.root)
 
-    document_parser = provide(FormatDocumentParser, provides=DocumentParser, scope=Scope.APP)
+    document_parser: CompositeDependencySource = provide(
+        FormatDocumentParser, provides=DocumentParser, scope=Scope.APP
+    )
 
-    document_service = provide(DocumentService, scope=Scope.APP)
+    document_service: CompositeDependencySource = provide(DocumentService, scope=Scope.APP)

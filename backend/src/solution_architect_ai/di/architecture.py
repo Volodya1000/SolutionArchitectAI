@@ -4,6 +4,7 @@ from functools import partial
 from uuid import UUID
 
 from dishka import Provider, Scope, alias, provide
+from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.architecture.publication_runtime import (
@@ -170,22 +171,30 @@ class ScopedArchitectureFactory:
 
 
 class ArchitectureProvider(Provider):
-    scope = Scope.APP
-    resolver = provide(TaskContextResolver)
-    scoped_architecture_factory = provide(ScopedArchitectureFactory)
-    draft_factory = alias(ScopedArchitectureFactory, provides=TaskArchitectureFactory)
-    analysis_factory = alias(ScopedArchitectureFactory, provides=TaskArchitectureAnalysisFactory)
-    publication_factory = alias(
+    scope: Scope = Scope.APP
+    resolver: CompositeDependencySource = provide(TaskContextResolver)
+    scoped_architecture_factory: CompositeDependencySource = provide(ScopedArchitectureFactory)
+    draft_factory: CompositeDependencySource = alias(
+        ScopedArchitectureFactory, provides=TaskArchitectureFactory
+    )
+    analysis_factory: CompositeDependencySource = alias(
+        ScopedArchitectureFactory, provides=TaskArchitectureAnalysisFactory
+    )
+    publication_factory: CompositeDependencySource = alias(
         ScopedArchitectureFactory, provides=TaskArchitecturePublicationFactory
     )
-    recovery_factory = alias(ScopedArchitectureFactory, provides=RecoveryFactory)
-    architecture_recovery = provide(ArchitectureRecovery)
-    architecture_recovery_worker = provide(ArchitectureRecoveryWorker)
-    architecture_repository_port = alias(
+    recovery_factory: CompositeDependencySource = alias(
+        ScopedArchitectureFactory, provides=RecoveryFactory
+    )
+    architecture_recovery: CompositeDependencySource = provide(ArchitectureRecovery)
+    architecture_recovery_worker: CompositeDependencySource = provide(ArchitectureRecoveryWorker)
+    architecture_repository_port: CompositeDependencySource = alias(
         LocalArchitectureRepository, provides=ArchitectureRepository
     )
-    source_pin_service = provide(SourcePinService)
-    architecture_codec = provide(JsonArchitectureCodec, provides=ArchitectureCodec)
+    source_pin_service: CompositeDependencySource = provide(SourcePinService)
+    architecture_codec: CompositeDependencySource = provide(
+        JsonArchitectureCodec, provides=ArchitectureCodec
+    )
 
     def __init__(self, observer: PublicationObserver | None = None) -> None:
         super().__init__()
