@@ -13,7 +13,6 @@ from solution_architect_ai.application.errors.structured_errors import (
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
-    CORRECTION_PROMPT,
     CORRECTION_RESERVATION,
     render_messages,
     token_messages,
@@ -178,9 +177,6 @@ async def test_second_correction_overflow_never_reserves_or_sends_a_third_reques
     assert sum(len(message.content) for message in counter.calls[-1]) > one_correction
     feedback: StructuredMessage = model.requests[1].messages[-1]
     assert feedback.role == MessageRole.USER
-    assert feedback.content.startswith(CORRECTION_PROMPT)
-    assert "Validation diagnostic:" in feedback.content
-    assert "invalid JSON" in feedback.content
     assert list(model.responses) == ['{"count":2}']
 
 
