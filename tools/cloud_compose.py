@@ -140,7 +140,9 @@ def prepare_config(root: Path) -> Path:
     with tempfile.TemporaryDirectory(prefix="saa-config-") as temporary:
         app: Path = Path(temporary) / "app.yaml"
         app.write_bytes(content)
-        validate_keys(read_yaml(app), Settings)
+        data: dict[str, object] = read_yaml(app)
+        validate_keys(data, Settings)
+        Settings.model_validate({**data, "config_root": root})
     root_descriptor: int = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         with (

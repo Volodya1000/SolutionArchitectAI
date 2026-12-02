@@ -78,8 +78,9 @@ Healthcheck frontend явно использует `wget -Y off`, посколь
 может игнорировать эти исключения; запрос к localhost всегда прямой.
 Launcher сохраняет права исходного `config/` и `config/app.yaml`, в том числе
 0700/0600. Только неизменяемая приватная копия YAML проверяется существующими
-`read_yaml`/`validate_keys` backend; запрещённые секретные поля отклоняются до
-публикации. Проверенная копия атомарно записывается в ignored
+`read_yaml`/`validate_keys` и Pydantic-моделью `Settings` backend; запрещённые
+секретные поля и некорректные значения, включая credentials или query в
+`llm.base_url`, отклоняются до публикации. Проверенная копия атомарно записывается в ignored
 `.build/cloud-config/app.yaml` (0644), отдельный новый каталог получает 0755
 независимо от umask. Runtime монтирует этот каталог read-only вместо исходного.
 Другие файлы из `config/`, `secrets/`, ключи и сертификаты туда не копируются.
@@ -115,12 +116,49 @@ DI-контракты `StructuredModel`/`ResponseDecoder`. Обычные qualit
 uv run --locked --project backend python -m tools.cloud_compose down
 ```
 
+### Аварийное управление без синхронизации зависимостей
+
+Если proxy или registry недоступны, используйте уже установленный Python из
+`backend/.venv` напрямую вместо `uv run`. Из корня репозитория:
+
+```sh
+backend/.venv/bin/python -m tools.cloud_compose -p solutionarchitectai ps
+backend/.venv/bin/python -m tools.cloud_compose -p solutionarchitectai logs --tail=100
+backend/.venv/bin/python -m tools.cloud_compose -p solutionarchitectai stop
+backend/.venv/bin/python -m tools.cloud_compose -p solutionarchitectai down
+```
+
+Здесь нет синхронизации зависимостей и `--transport`: команды используют базовый
+Compose и не требуют proxy DNS, CA, API-ключа или нового config snapshot. В Windows
+путь к установленному Python — `backend/.venv/Scripts/python.exe`; Cloud launcher
+проверен на Linux. Если virtualenv отсутствует, установленный Docker CLI позволяет
+выполнить `docker compose -f docker-compose.yml -p solutionarchitectai down`
+без Python. Для другого проекта замените имя после `-p`.
+
 ### Параллельные Compose-проекты и worktrees
 
 Compose выводит имя проекта из каталога checkout. Для параллельных задач задайте
 разные `-p` или `COMPOSE_PROJECT_NAME` и разные опубликованные порты. `-p` имеет
 приоритет над переменной. Используйте одно и то же имя для up/exec/down;
 не применяйте к своему стенду имя соседнего проекта. Автораспределения портов нет.
+
+При смене project name Compose использует новые пустые volumes. Старые volumes
+сохраняются, но данные автоматически не переносятся. Для прежнего стенда задайте
+старое имя `solutionarchitectai`, чтобы повторно подключить
+`solutionarchitectai_postgres-data`, `solutionarchitectai_git-data` и
+`solutionarchitectai_file-data`:
+
+```sh
+export COMPOSE_PROJECT_NAME=solutionarchitectai
+uv run --locked --project backend python -m tools.cloud_compose --transport up -d --build --wait
+backend/.venv/bin/python -m tools.cloud_compose ps
+# Либо указывайте -p solutionarchitectai во всех командах.
+```
+
+Перед запуском проверьте имена через `docker volume ls`. Сохраните одно project
+name для up/exec/stop/down. Не выполняйте `down -v` для нужных данных; обычный
+`down` сохраняет volumes. Переход к новому имени требует отдельного переноса или
+восстановления данных из резервной копии при остановленном приложении.
 
 ```sh
 # В worktree A; fake-llm, без запросов к Gemini.

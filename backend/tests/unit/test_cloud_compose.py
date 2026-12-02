@@ -162,6 +162,35 @@ def test_invalid_yaml_never_exposes_source(tmp_path: Path, content: str) -> None
     assert not (tmp_path / ".build" / "cloud-config" / "app.yaml").exists()
 
 
+@pytest.mark.parametrize(
+    "content",
+    [
+        "llm: {base_url: 'https://user:password@example.com/v1'}",
+        "llm: {base_url: 'https://example.com/v1?token=secret'}",
+        "llm: {base_url: 'https://example.com/v1#secret'}",
+        "llm: {output_limit: 4096, context_window: 4096}",
+        "llm: {retry: {request_timeout_seconds: 200, deadline_seconds: 100}}",
+        "server: {port: 70000}",
+    ],
+)
+def test_invalid_yaml_values_preserve_previous_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: str
+) -> None:
+    app: Path = configuration(tmp_path)
+    staged: Path = prepare_config(tmp_path) / "app.yaml"
+    previous: bytes = staged.read_bytes()
+    monkeypatch.setenv("SAA_LLM__BASE_URL", "https://valid.example.com/v1")
+    monkeypatch.setenv("SAA_SERVER__PORT", "8000")
+    app.write_text(content)
+
+    with pytest.raises(ValueError, match="validation error"):
+        prepare_config(tmp_path)
+
+    assert staged.read_bytes() == previous
+    assert app.stat().st_mode & 0o777 == 0o600
+    assert app.parent.stat().st_mode & 0o777 == 0o700
+
+
 @pytest.mark.parametrize("name", ["config", "app.yaml", ".build", "cloud-config"])
 def test_preparation_rejects_symlinks_without_touching_target(tmp_path: Path, name: str) -> None:
     app: Path = configuration(tmp_path)
