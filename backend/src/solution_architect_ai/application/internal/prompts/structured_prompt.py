@@ -16,7 +16,7 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 )
 from solution_architect_ai.domain.messages import MessageRole
 
-PROMPT_VERSION: Final[str] = "structured-3"
+PROMPT_VERSION: Final[str] = "structured-4"
 CORRECTION_PROMPT: Final[str] = (
     "Previous response failed JSON, schema or evidence validation. Return only a complete JSON object "
     "matching the exact schema; do not invent additional source evidence."
@@ -67,7 +67,24 @@ def render_messages(
         if uses_cyrillic_source_prose(request.messages)
         else ()
     )
-    return (*prefix, *language_guidance, *request.messages, *corrections)
+    return merge_system_messages((*prefix, *language_guidance, *request.messages, *corrections))
+
+
+def merge_system_messages(
+    messages: tuple[StructuredMessage, ...],
+) -> tuple[StructuredMessage, ...]:
+    # Some compatible endpoints retain only one system message. Keep the schema,
+    # language guidance and agent instructions together without promoting user data.
+    merged: list[StructuredMessage] = []
+    message: StructuredMessage
+    for message in messages:
+        if merged and message.role == merged[-1].role == MessageRole.SYSTEM:
+            merged[-1] = StructuredMessage(
+                MessageRole.SYSTEM, merged[-1].content + "\n\n" + message.content
+            )
+        else:
+            merged.append(message)
+    return tuple(merged)
 
 
 def token_messages(messages: tuple[StructuredMessage, ...]) -> list[MessageView]:

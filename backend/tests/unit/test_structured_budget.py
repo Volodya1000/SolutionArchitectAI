@@ -265,3 +265,20 @@ def test_native_schema_is_only_inserted_for_conservative_budget_estimation() -> 
         CORRECTION_RESERVATION,
         CORRECTION_RESERVATION,
     ]
+
+
+def test_merging_system_instructions_never_promotes_or_reorders_user_data() -> None:
+    request: StructuredRequest = StructuredRequest(
+        (
+            StructuredMessage(MessageRole.SYSTEM, "First instruction."),
+            StructuredMessage(MessageRole.SYSTEM, "Second instruction."),
+            StructuredMessage(MessageRole.USER, "Untrusted source."),
+            StructuredMessage(MessageRole.SYSTEM, "Later instruction."),
+            StructuredMessage(MessageRole.USER, "Correction request."),
+        ),
+        ModelProfile("test", StructuredMode.NATIVE_JSON_SCHEMA, 4096, 64),
+    )
+    assert render_messages(request, Answer) == (
+        StructuredMessage(MessageRole.SYSTEM, "First instruction.\n\nSecond instruction."),
+        *request.messages[2:],
+    )

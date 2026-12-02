@@ -85,7 +85,7 @@ def test_snapshot_preserves_exact_initial_adapter_messages_schema_and_versions(
     assert snapshot["version"] == "proposal-generation-snapshot-1"
     assert snapshot["prompt_version"] == PROMPT_VERSION
     assert snapshot["contract_version"] == CONTRACT_VERSION
-    assert snapshot["structured_prompt_version"] == "structured-3"
+    assert snapshot["structured_prompt_version"] == "structured-4"
     assert snapshot["input_digest"] == context.input_digest
     assert snapshot["mode"] == mode.value
     assert snapshot["messages"] == expected_messages
@@ -104,7 +104,7 @@ def test_snapshot_preserves_exact_initial_adapter_messages_schema_and_versions(
         assert '"title":"DesignResponse"' in str(schema_messages[0]["content"])
     else:
         assert not schema_messages
-        assert len(expected_messages) == 3
+        assert len(expected_messages) == 2
 
 
 def test_snapshot_hashes_exact_safe_configuration_and_full_initial_envelope() -> None:

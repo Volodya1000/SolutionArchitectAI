@@ -1,0 +1,182 @@
+{
+  "accepted": {
+    "accepted_digest": "5c3d41cd7aa62f1942a1c0c5bb9a2a944ce78064a0ed0421390fedc61499a9e1",
+    "accepted_version": 3,
+    "actions": [],
+    "affected_ids": [
+      "301e13d5-3a5e-502b-a601-b872dfc7ce49",
+      "6043f538-2ac6-5058-a909-62cd94622165",
+      "db40b149-4a04-5d36-950d-d22228974ab7"
+    ],
+    "affected_views": [
+      "db40b149-4a04-5d36-950d-d22228974ab7"
+    ],
+    "alternative": "Разработка нового компонента-загрузчика внутри системы «Отчётность» вместо использования существующего C2.\nУвеличение операционных затрат на поддержку и сопровождение дублирующей функциональности, риск нарушения целостности системы при несоблюдении правил развёртывания.\nКомпонент должен принадлежать системе «Отчётность» и строго ограничиваться ролью sales_ingestion, не пересекаясь с user_query_serving.",
+    "author_name": "Локальный архитектор",
+    "base_digest": "fb4e9537e2d839523f31d70e6b1e48e182644555a2f28955f84422ae54d22fc8",
+    "base_head": "20341e4a6716426bde62e1aad097aab921e224a2",
+    "base_version": 2,
+    "candidate_digest": "5c3d41cd7aa62f1942a1c0c5bb9a2a944ce78064a0ed0421390fedc61499a9e1",
+    "chat_id": "e699b9f6-e52a-425b-8f65-2d635ee85bcc",
+    "coverage": [
+      "Complete frozen object, relationship, requirement, rule and decision catalog.",
+      "Selected named view and all frozen view memberships; no external catalog search.",
+      "Source bytes and accepted-analysis membership are verified by the calling service.",
+      "Free-text mandatory rules require architect semantic review; no inferred object roles.",
+      "Legacy source metadata is not verified evidence; historical answers and assumptions retain status."
+    ],
+    "created_at": "2026-12-02T03:33:55.442835Z",
+    "decided_at": "2026-12-02T03:34:13.393514Z",
+    "decision_actor_id": "10000000-0000-4000-8000-000000000003",
+    "decision_actor_name": "Локальный архитектор",
+    "dependent_decision": null,
+    "diagnostics": [],
+    "diff": [
+      {
+        "after": "{\"alternative\":\"Разработка нового компонента-загрузчика внутри системы «Отчётность» вместо использования существующего C2.\\nУвеличение операционных затрат на поддержку и сопровождение дублирующей функциональности, риск нарушения целостности системы при несоблюдении правил развёртывания.\\nКомпонент должен принадлежать системе «Отчётность» и строго ограничиваться ролью sales_ingestion, не пересекаясь с user_query_serving.\",\"approval\":{\"input_digest\":null,\"note\":\"Human approval has not been requested\",\"status\":\"not_requested\"},\"freshness\":\"stale\",\"id\":\"301e13d5-3a5e-502b-a601-b872dfc7ce49\",\"migration_note\":null,\"proposal\":\"Component [6043f538-2ac6-5058-a909-62cd94622165] is responsible for requirement [2b21a25c-aa73-4756-b31c-287afdc6590e] revision 1: | R-01 | В рабочем окне 08:00–20:00 дневные продажи должны попадать в отчётность не позднее одной минуты после появления в источнике при штатной работе; исключение задано R-06. Ответственность относится к роли sales_ingestion. |\\nКомпонент «Загрузчик продаж» (C2) является единственным подходящим решением, так как он обладает явной ответственностью за роль sales_ingestion, требуемую для выполнения R-01, и соответствует правилу ARCH-02 о разделении ролей.\",\"provenance\":{\"author\":\"architecture-design\",\"basis\":[\"Компонент «Загрузчик продаж» (C2) является единственным подходящим решением, так как он обладает явной ответственностью за роль sales_ingestion, требуемую для выполнения R-01, и соответствует правилу ARCH-02 о разделении ролей.\",\"context:6d7ed01b9bc3a6dc5fc2b36c9cdad483e3e0ddc23b0e032166a5dfed1d44ddd1\"],\"decision_refs\":[],\"fragment\":null,\"kind\":\"ai\",\"requirement_refs\":[{\"id\":\"2b21a25c-aa73-4756-b31c-287afdc6590e\",\"revision\":1}],\"rule_refs\":[{\"id\":\"2a2a63e9-1335-51e9-b542-e23a72d060b3\",\"revision\":1}],\"source_ids\":[\"16188af3-3169-5a21-9a5c-870138e7befc\",\"7d693d9d-2bc8-5cc7-90c6-7e564132ca0e\",\"d90f1437-f0cd-5bb3-bc2b-f1696217d1a9\",\"d9bae833-e92a-5bb5-84f6-fc4835bdfb5b\",\"e413297a-2762-5ea8-93d7-2012d16d54da\"],\"subject_refs\":[{\"id\":\"30ee9e08-e8af-5579-bd42-ccd6b9e478c4\",\"kind\":\"object\",\"revision\":1},{\"id\":\"6043f538-2ac6-5058-a909-62cd94622165\",\"kind\":\"object\",\"revision\":1},{\"id\":\"dda56e78-41c7-5867-ad15-839b95081372\",\"kind\":\"object\",\"revision\":1}]},\"requirement_refs\":[{\"id\":\"2b21a25c-aa73-4756-b31c-287afdc6590e\",\"revision\":1}],\"revision\":1,\"rule_refs\":[{\"id\":\"2a2a63e9-1335-51e9-b542-e23a72d060b3\",\"revision\":1}],\"status\":\"accepted\",\"subject_refs\":[{\"id\":\"6043f538-2ac6-5058-a909-62cd94622165\",\"kind\":\"object\",\"revision\":1}]}",
+        "before": null,
+        "path": "decisions/301e13d5-3a5e-502b-a601-b872dfc7ce49.json"
+      },
+      {
+        "after": "{\"edges\":[],\"folder_id\":\"c55a2a91-059a-5d82-96d0-1d2f5d3f21b0\",\"groups\":[],\"id\":\"db40b149-4a04-5d36-950d-d22228974ab7\",\"name\":\"Компоненты отчётности\",\"nodes\":[{\"id\":\"9212dbc7-dae8-5939-bc04-60d95be0efef\",\"label_override\":null,\"label_template\":null,\"notation_type\":null,\"object_id\":\"dda56e78-41c7-5867-ad15-839b95081372\",\"renderer_alias\":null,\"style\":[],\"wrap_label\":false,\"x\":100.0,\"y\":120.0},{\"id\":\"caf09127-0058-51e3-b66f-d54b38785212\",\"label_override\":null,\"label_template\":null,\"notation_type\":null,\"object_id\":\"30ee9e08-e8af-5579-bd42-ccd6b9e478c4\",\"renderer_alias\":null,\"style\":[],\"wrap_label\":false,\"x\":40.0,\"y\":40.0},{\"id\":\"2de28004-3484-5ddb-b57e-92714406844c\",\"label_override\":null,\"label_template\":null,\"notation_type\":null,\"object_id\":\"6043f538-2ac6-5058-a909-62cd94622165\",\"renderer_alias\":null,\"style\":[],\"wrap_label\":false,\"x\":0.0,\"y\":0.0}],\"references\":[],\"renderer\":{\"canvas\":null,\"direction\":null,\"engine\":null,\"image\":null,\"layout\":null,\"scale\":1.0,\"source\":null},\"scale\":1.0,\"viewpoint\":\"logical\"}",
+        "before": "{\"edges\":[],\"folder_id\":\"c55a2a91-059a-5d82-96d0-1d2f5d3f21b0\",\"groups\":[],\"id\":\"db40b149-4a04-5d36-950d-d22228974ab7\",\"name\":\"Компоненты отчётности\",\"nodes\":[{\"id\":\"9212dbc7-dae8-5939-bc04-60d95be0efef\",\"label_override\":null,\"label_template\":null,\"notation_type\":null,\"object_id\":\"dda56e78-41c7-5867-ad15-839b95081372\",\"renderer_alias\":null,\"style\":[],\"wrap_label\":false,\"x\":100.0,\"y\":120.0},{\"id\":\"caf09127-0058-51e3-b66f-d54b38785212\",\"label_override\":null,\"label_template\":null,\"notation_type\":null,\"object_id\":\"30ee9e08-e8af-5579-bd42-ccd6b9e478c4\",\"renderer_alias\":null,\"style\":[],\"wrap_label\":false,\"x\":40.0,\"y\":40.0}],\"references\":[],\"renderer\":{\"canvas\":null,\"direction\":null,\"engine\":null,\"image\":null,\"layout\":null,\"scale\":1.0,\"source\":null},\"scale\":1.0,\"viewpoint\":\"logical\"}",
+        "path": "views/db40b149-4a04-5d36-950d-d22228974ab7.json"
+      }
+    ],
+    "evidence": [
+      {
+        "analysis_ref": null,
+        "claim": "Компонент «Загрузчик продаж» (C2) является единственным подходящим решением, так как он обладает явной ответственностью за роль sales_ingestion, требуемую для выполнения R-01, и соответствует правилу ARCH-02 о разделении ролей.",
+        "context_text": "| R-01 | В рабочем окне 08:00–20:00 дневные продажи должны попадать в отчётность не позднее одной минуты после появления в источнике при штатной работе; исключение задано R-06. Ответственность относится к роли sales_ingestion. |\n| R-01 | В рабочем окне 08:00–20:00 дневные продажи должны попадать в отчётность не позднее одной минуты после появления в источнике при штатной работе; исключение задано R-06. Ответственность относится к роли sales_ingestion. |",
+        "entity_id": "2b21a25c-aa73-4756-b31c-287afdc6590e",
+        "kind": "requirement",
+        "quote": "| R-01 | В рабочем окне 08:00–20:00 дневные продажи должны попадать в отчётность не позднее одной минуты после появления в источнике при штатной работе; исключение задано R-06. Ответственность относится к роли sales_ingestion. |",
+        "ref": "R2",
+        "revision": 1,
+        "sources": [
+          {
+            "id": "e413297a-2762-5ea8-93d7-2012d16d54da",
+            "locator": "Строки 7 · Синтетическая отчётность: design-reporting-demo-v1",
+            "quote": "| R-01 | В рабочем окне 08:00–20:00 дневные продажи должны попадать в отчётность не позднее одной минуты после появления в источнике при штатной работе; исключение задано R-06. Ответственность относится к роли sales_ingestion. |",
+            "view_url": "/documents?version=2c0ac4f5-d588-434b-b6a9-5f91d970e812&fragment=04977e93-814c-5eb1-8cca-32c50f1db000"
+          }
+        ]
+      },
+      {
+        "analysis_ref": null,
+        "claim": "Компонент «Загрузчик продаж» (C2) является единственным подходящим решением, так как он обладает явной ответственностью за роль sales_ingestion, требуемую для выполнения R-01, и соответствует правилу ARCH-02 о разделении ролей.",
+        "context_text": "name: Загрузчик продаж\nkind: component\ndeployment: Независимое развёртывание и сопровождение\nresponsibility: Дневная загрузка продаж и догоняющая загрузка после сбоя\nrole: sales_ingestion\n| CAT-LOADER | В каталоге существует компонент «Загрузчик продаж», принадлежащий системе «Отчётность». Его роль sales_ingestion: выполнять дневную загрузку продаж, независимо развёртываться и догонять пропущенные записи после восстановления источника. |",
+        "entity_id": "6043f538-2ac6-5058-a909-62cd94622165",
+        "kind": "object",
+        "quote": "| CAT-LOADER | В каталоге существует компонент «Загрузчик продаж», принадлежащий системе «Отчётность». Его роль sales_ingestion: выполнять дневную загрузку продаж, независимо развёртываться и догонять пропущенные записи после восстановления источника. |",
+        "ref": "C2",
+        "revision": 1,
+        "sources": [
+          {
+            "id": "16188af3-3169-5a21-9a5c-870138e7befc",
+            "locator": "Строки 12 · Синтетическая отчётность: design-reporting-demo-v1",
+            "quote": "| CAT-LOADER | В каталоге существует компонент «Загрузчик продаж», принадлежащий системе «Отчётность». Его роль sales_ingestion: выполнять дневную загрузку продаж, независимо развёртываться и догонять пропущенные записи после восстановления источника. |",
+            "view_url": "/documents?version=2c0ac4f5-d588-434b-b6a9-5f91d970e812&fragment=dde681e0-7342-56fc-8b2c-35bc69dae7d3"
+          }
+        ]
+      },
+      {
+        "analysis_ref": null,
+        "claim": "Разработка нового компонента-загрузчика внутри системы «Отчётность» вместо использования существующего C2.",
+        "context_text": "name: Отчётность\nkind: system\n| CAT-SYSTEM | В каталоге существует внутренняя система «Отчётность», которая владеет компонентами дневной загрузки и обслуживания запросов. |",
+        "entity_id": "30ee9e08-e8af-5579-bd42-ccd6b9e478c4",
+        "kind": "object",
+        "quote": "| CAT-SYSTEM | В каталоге существует внутренняя система «Отчётность», которая владеет компонентами дневной загрузки и обслуживания запросов. |",
+        "ref": "C1",
+        "revision": 1,
+        "sources": [
+          {
+            "id": "7d693d9d-2bc8-5cc7-90c6-7e564132ca0e",
+            "locator": "Строки 10 · Синтетическая отчётность: design-reporting-demo-v1",
+            "quote": "| CAT-SYSTEM | В каталоге существует внутренняя система «Отчётность», которая владеет компонентами дневной загрузки и обслуживания запросов. |",
+            "view_url": "/documents?version=2c0ac4f5-d588-434b-b6a9-5f91d970e812&fragment=a3bbe099-2f15-594c-bca3-2561fd647603"
+          }
+        ]
+      },
+      {
+        "analysis_ref": null,
+        "claim": "Компонент «Загрузчик продаж» напрямую реализует роль sales_ingestion и поддерживает догоняющую загрузку, что необходимо для выполнения R-01 и R-06.",
+        "context_text": "name: Загрузчик продаж\nkind: component\ndeployment: Независимое развёртывание и сопровождение\nresponsibility: Дневная загрузка продаж и догоняющая загрузка после сбоя\nrole: sales_ingestion\n| CAT-LOADER | В каталоге существует компонент «Загрузчик продаж», принадлежащий системе «Отчётность». Его роль sales_ingestion: выполнять дневную загрузку продаж, независимо развёртываться и догонять пропущенные записи после восстановления источника. |",
+        "entity_id": "6043f538-2ac6-5058-a909-62cd94622165",
+        "kind": "object",
+        "quote": "Его роль sales_ingestion: выполнять дневную загрузку продаж, независимо развёртываться и догонять пропущенные записи после восстановления источника.",
+        "ref": "C2",
+        "revision": 1,
+        "sources": [
+          {
+            "id": "16188af3-3169-5a21-9a5c-870138e7befc",
+            "locator": "Строки 12 · Синтетическая отчётность: design-reporting-demo-v1",
+            "quote": "| CAT-LOADER | В каталоге существует компонент «Загрузчик продаж», принадлежащий системе «Отчётность». Его роль sales_ingestion: выполнять дневную загрузку продаж, независимо развёртываться и догонять пропущенные записи после восстановления источника. |",
+            "view_url": "/documents?version=2c0ac4f5-d588-434b-b6a9-5f91d970e812&fragment=dde681e0-7342-56fc-8b2c-35bc69dae7d3"
+          }
+        ]
+      },
+      {
+        "analysis_ref": null,
+        "claim": "«Сервис запросов» (C3) не подходит, так как его роль user_query_serving прямо противоречит требованию ARCH-02 и его ответственность исключает загрузку продаж.",
+        "context_text": "name: Сервис запросов\nkind: component\nresponsibility: Обслуживать запросы к готовым отчётам; не загружать продажи\nrole: user_query_serving\n| CAT-QUERY | В каталоге существует компонент «Сервис запросов», принадлежащий системе «Отчётность». Его роль user_query_serving: обслуживать пользовательские запросы к готовым отчётам. Он не выполняет загрузку продаж. |",
+        "entity_id": "dda56e78-41c7-5867-ad15-839b95081372",
+        "kind": "object",
+        "quote": "Его роль user_query_serving: обслуживать пользовательские запросы к готовым отчётам. Он не выполняет загрузку продаж.",
+        "ref": "C3",
+        "revision": 1,
+        "sources": [
+          {
+            "id": "d9bae833-e92a-5bb5-84f6-fc4835bdfb5b",
+            "locator": "Строки 11 · Синтетическая отчётность: design-reporting-demo-v1",
+            "quote": "| CAT-QUERY | В каталоге существует компонент «Сервис запросов», принадлежащий системе «Отчётность». Его роль user_query_serving: обслуживать пользовательские запросы к готовым отчётам. Он не выполняет загрузку продаж. |",
+            "view_url": "/documents?version=2c0ac4f5-d588-434b-b6a9-5f91d970e812&fragment=bd723f73-58de-5d02-a5b5-b3d3017986ef"
+          }
+        ]
+      }
+    ],
+    "feedback": null,
+    "gap": null,
+    "input_digest": "6d7ed01b9bc3a6dc5fc2b36c9cdad483e3e0ddc23b0e032166a5dfed1d44ddd1",
+    "message_id": "070e9ffe-f4da-4b54-8a63-a0faf6e56771",
+    "model_profile": "{\"base_url\":\"https://generativelanguage.googleapis.com/v1beta/openai/\",\"model\":\"gemini-3.1-flash-lite\",\"context_window\":65536,\"output_limit\":4096,\"temperature\":0.0,\"approximate_chars_per_token\":4.0,\"concurrency\":1,\"structured_mode\":\"json_text\",\"service_tokens\":256,\"retry\":{\"network_retries\":1,\"validation_retries\":2,\"max_total_requests\":128,\"deadline_seconds\":1800.0,\"request_timeout_seconds\":600.0,\"backoff_initial\":0.25,\"backoff_max\":2.0,\"jitter\":0.1}}",
+    "observed_head": "20341e4a6716426bde62e1aad097aab921e224a2",
+    "parent_proposal_id": null,
+    "proposal_id": "070e9ffe-f4da-4b54-8a63-a0faf6e56771",
+    "question": null,
+    "rationale": "Компонент «Загрузчик продаж» (C2) является единственным подходящим решением, так как он обладает явной ответственностью за роль sales_ingestion, требуемую для выполнения R-01, и соответствует правилу ARCH-02 о разделении ролей.",
+    "reason": null,
+    "request_text": "Кому поручить дневную загрузку продаж? Обоснуй выбор и покажи альтернативу.",
+    "requirement": {
+      "blockers": [],
+      "code": "R-01",
+      "id": "2b21a25c-aa73-4756-b31c-287afdc6590e",
+      "revision": 1,
+      "sources": [
+        {
+          "id": "e413297a-2762-5ea8-93d7-2012d16d54da",
+          "locator": "Строки 7 · Синтетическая отчётность: design-reporting-demo-v1",
+          "quote": "| R-01 | В рабочем окне 08:00–20:00 дневные продажи должны попадать в отчётность не позднее одной минуты после появления в источнике при штатной работе; исключение задано R-06. Ответственность относится к роли sales_ingestion. |",
+          "view_url": "/documents?version=2c0ac4f5-d588-434b-b6a9-5f91d970e812&fragment=04977e93-814c-5eb1-8cca-32c50f1db000"
+        }
+      ],
+      "text": "| R-01 | В рабочем окне 08:00–20:00 дневные продажи должны попадать в отчётность не позднее одной минуты после появления в источнике при штатной работе; исключение задано R-06. Ответственность относится к роли sales_ingestion. |",
+      "title": "| R-01 | В рабочем окне 08:00–20:00 дневные продажи должны попадать в отчётность не позднее одной минуты после появления в источнике при штатной работе; исключе"
+    },
+    "review_digest": "58a8f234521dce35e5e2de3ddeda2997041ae427d03b5fd56275aee3eaa7772b",
+    "stale_base": null,
+    "status": "accepted",
+    "task_id": "10000000-0000-4000-8000-000000000002",
+    "unknown_conditions": [
+      "Текущая нагрузка на инфраструктуру при использовании C2 для догоняющей загрузки.",
+      "Наличие специфических требований к интеграции с источником, не описанных в текущем каталоге."
+    ],
+    "view_id": "db40b149-4a04-5d36-950d-d22228974ab7"
+  },
+  "command": {
+    "expected_review_digest": "58a8f234521dce35e5e2de3ddeda2997041ae427d03b5fd56275aee3eaa7772b",
+    "expected_version": 2,
+    "operation_id": "fd6e45ad-51a3-49b1-ab12-0f1a7d13d7b4",
+    "reason": null
+  }
+}

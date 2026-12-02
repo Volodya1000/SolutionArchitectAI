@@ -4,7 +4,7 @@ from solution_architect_ai.application.internal.models.design_context_models imp
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.messages import MessageRole
 
-PROMPT_VERSION: Final[str] = "architecture-design-1"
+PROMPT_VERSION: Final[str] = "architecture-design-2"
 REVISION_PROMPT_VERSION: Final[str] = "architecture-design-revision-1"
 CONTRACT_VERSION: Final[str] = "architecture-design-response-1"
 SYSTEM_PROMPT: Final[str] = (
@@ -27,7 +27,13 @@ SYSTEM_PROMPT: Final[str] = (
     "whitespace and punctuation. A quote from another alias cannot support this reference. "
     "Distinguish mechanically matching evidence from semantic support requiring human review. "
     "Disclose unknown conditions. No arbitrary commands or full model records. "
-    "Write human-facing explanations in Russian; preserve quotations in their source language."
+    "Write human-facing explanations in Russian; preserve quotations in their source language. "
+    "Resolve requirement_ref by matching the selected requirement UUID and revision to its "
+    "short alias; never assume R1 is the selected requirement. For a proposal, "
+    "rationale.evidence must cite that selected requirement alias and its exact quote. "
+    "considered_candidates must include the chosen existing component as well as compared "
+    "candidates, with responsibility evidence. The outer key must be result; use tag propose "
+    "or needs_input. Cite verified rules and exceptions when they affect the choice."
 )
 
 

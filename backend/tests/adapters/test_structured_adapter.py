@@ -188,6 +188,12 @@ async def test_cyrillic_source_guidance_reaches_actual_adapter_messages(
 
     transmitted: object = received[0]["messages"]
     assert isinstance(transmitted, list)
+    system_messages: list[object] = [
+        item for item in transmitted if isinstance(item, dict) and item.get("role") == "system"
+    ]
+    assert len(system_messages) == 1
+    if mode == StructuredMode.JSON_TEXT:
+        assert '"count"' in str(system_messages[0])
     guidance: object = next(
         item
         for item in transmitted
@@ -196,6 +202,7 @@ async def test_cyrillic_source_guidance_reaches_actual_adapter_messages(
         and "source language" in str(item.get("content"))
     )
     assert isinstance(guidance, dict)
+    assert instructions in str(guidance["content"])
     assert guidance["role"] == "system"
     assert "source language" in str(guidance["content"])
     assert source not in str(guidance["content"])

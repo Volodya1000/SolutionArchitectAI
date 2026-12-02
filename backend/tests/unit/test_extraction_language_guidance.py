@@ -58,18 +58,12 @@ def test_cyrillic_source_gets_trusted_language_guidance_before_agent_and_untrust
     )
     messages: tuple[StructuredMessage, ...] = render_messages(request, schema)
 
-    guidance_index: int = next(
-        index for index, message in enumerate(messages) if "Copy evidence.quote" in message.content
-    )
-    agent_index: int = next(
-        index
-        for index, message in enumerate(messages)
-        if message.content == context.parts[0].messages[0].content
-    )
-    assert guidance_index < agent_index
-    assert messages[guidance_index].role == MessageRole.SYSTEM
-    assert source not in messages[guidance_index].content
-    assert all(message.role == MessageRole.SYSTEM for message in messages[:-1])
+    instructions: str = messages[0].content
+    agent_instructions: str = context.parts[0].messages[0].content
+    assert instructions.index("Copy evidence.quote") < instructions.index(agent_instructions)
+    assert messages[0].role == MessageRole.SYSTEM
+    assert source not in instructions
+    assert len(messages) == 2
     assert messages[-1].role == MessageRole.USER
     assert source in json.dumps(json.loads(messages[-1].content), ensure_ascii=False)
     assert context.parts[0].fragments[0].text == source

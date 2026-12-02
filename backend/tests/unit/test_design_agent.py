@@ -22,7 +22,10 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
-from solution_architect_ai.application.internal.prompts.design_prompt import PROMPT_VERSION
+from solution_architect_ai.application.internal.prompts.design_prompt import (
+    PROMPT_VERSION,
+    design_messages,
+)
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
@@ -124,6 +127,14 @@ def budget() -> ExecutionBudget:
         network_retries=0,
         correction_retries=1,
     )
+
+
+def test_design_instructions_explain_alias_selection_and_required_response_structure() -> None:
+    instructions: str = design_messages(context_fixture())[0].content
+    assert "outer key must be result" in instructions
+    assert "UUID and revision" in instructions
+    assert "rationale.evidence must cite" in instructions
+    assert "considered_candidates must include the chosen" in instructions
 
 
 @pytest.mark.anyio
