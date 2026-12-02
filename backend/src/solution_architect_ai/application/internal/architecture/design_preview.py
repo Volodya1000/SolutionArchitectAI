@@ -4,6 +4,12 @@ from uuid import UUID, uuid5
 
 from pydantic import TypeAdapter
 
+from solution_architect_ai.application.internal.architecture.design_creation_review import (
+    creation_review_issue,
+)
+from solution_architect_ai.application.internal.architecture.design_decisions import (
+    assignment_decisions,
+)
 from solution_architect_ai.application.internal.architecture.design_rules import (
     DesignRuleFailure,
     responsibility_role,
@@ -98,11 +104,11 @@ def preview(
         context.model.scope.task_id, f"component-responsibility/v1/{context.requirement_ref.id}"
     )
     component: ArchitectureObject = chosen_component(context, result, proposal_id)
-    existing: Decision | None = next(
-        (item for item in context.model.decisions if item.id == decision_id), None
+    stopped: DesignPreview | None = assignment_review(
+        context, result, component, decision_id, codec
     )
-    if existing is not None:
-        return existing_assignment(context, existing, component, codec)
+    if stopped is not None:
+        return stopped
     collision: UUID | None = allocated_collision(context, result, component, decision_id)
     if collision is not None:
         return identifier_conflict(collision)
@@ -122,6 +128,28 @@ def preview(
             return identifier_conflict(node.id)
         candidate = apply_command(candidate, PutView(replace(view, nodes=(*view.nodes, node))))
     return describe_candidate(context, candidate, proposal_id, codec, bindings)
+
+
+def assignment_review(
+    context: DesignContext,
+    result: DesignProposal,
+    component: ArchitectureObject,
+    decision_id: UUID,
+    codec: ArchitectureCodec,
+) -> DesignPreview | None:
+    related: tuple[Decision, ...] = assignment_decisions(context)
+    existing: Decision | None = next(
+        (item for item in context.model.decisions if item.id == decision_id), None
+    )
+    if existing is not None and len(related) <= 1:
+        return existing_assignment(context, existing, component, codec)
+    if related:
+        return checked_existing_assignments(context, related, component, codec)
+    if isinstance(result.choice, CreateInternalComponent):
+        issue: ValidationIssue | None = creation_review_issue(context)
+        if issue is not None:
+            return DesignPreview(DesignPreviewStatus.NEEDS_INPUT, diagnostics=(issue,))
+    return None
 
 
 def checked_proposal(
@@ -319,6 +347,36 @@ def existing_assignment(
                 "The assignment key is occupied by another revision, component or decision state; review is required",
             ),
         ),
+    )
+
+
+def checked_existing_assignments(
+    context: DesignContext,
+    decisions: tuple[Decision, ...],
+    component: ArchitectureObject,
+    codec: ArchitectureCodec,
+) -> DesignPreview:
+    same: bool = all(
+        context.requirement_ref in decision.requirement_refs
+        and decision.subject_refs
+        == (SubjectRef(SubjectKind.OBJECT, component.id, component.revision),)
+        for decision in decisions
+    )
+    diagnostics: tuple[ValidationIssue, ...] = tuple(
+        ValidationIssue(
+            "accepted_assignment_preserved" if same else "accepted_assignment_review_required",
+            decision.id,
+            "decisions",
+            f"Решение {decision.id} revision {decision.revision} уже принято. "
+            "Новое назначение не создаётся; изменение или уточнение области требует обсуждения и отдельного пересмотра.",
+        )
+        for decision in decisions
+    )
+    return DesignPreview(
+        DesignPreviewStatus.ALREADY_ACCOUNTED if same else DesignPreviewStatus.NEEDS_INPUT,
+        candidate=context.model if same else None,
+        candidate_digest=digest_text(codec.encode(context.model)) if same else None,
+        diagnostics=diagnostics,
     )
 
 

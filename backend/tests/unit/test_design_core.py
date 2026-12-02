@@ -434,6 +434,7 @@ def test_existing_visual_usage_is_not_duplicated_and_legacy_decision_is_preserve
         Provenance("manual", "architect"),
         status=DecisionStatus.ACCEPTED,
         requirement_refs=(EntityRevision(identifier("req"), 3),),
+        subject_refs=(SubjectRef(SubjectKind.REQUIREMENT, identifier("req"), 3),),
     )
     base = replace(
         base,
@@ -504,7 +505,8 @@ def test_create_with_data_owner_returns_domain_diagnostic_without_modifying_base
     )
     assert result.status == "invalid"
     assert any(
-        item.field == "owner_id" and item.code == "invalid_endpoint_type"
+        item.field == "result.choice.owner_ref"
+        and "actual=object.data expected=object.system" in item.message
         for item in result.diagnostics
     )
     assert not base.decisions
@@ -677,6 +679,28 @@ def test_create_allocates_stable_ids_and_preserves_existing_records() -> None:
     base = replace(
         base, objects=tuple(item for item in base.objects if item.id != identifier("component"))
     )
+    assert base.scope is not None
+    base = replace(
+        base,
+        rules=(
+            ArchitectureRule(
+                identifier("separation"),
+                1,
+                None,
+                "Separate roles.",
+                "Separate roles.",
+                True,
+                formalization=RuleFormalization(
+                    expression="ingestion|user_query_serving",
+                    validator_id="component-responsibility-separation/v1",
+                ),
+            ),
+        ),
+        scope=replace(
+            base.scope,
+            context=(Attribute(f"responsibility_role:{identifier('req')}", "ingestion"),),
+        ),
+    )
     context: DesignContext = context_fixture(base)
     selected: str = alias_for(context, SubjectKind.REQUIREMENT, "req")
     claim: DesignClaim = DesignClaim(
@@ -696,11 +720,7 @@ def test_create_allocates_stable_ids_and_preserves_existing_records() -> None:
                 owner_ref=alias_for(context, SubjectKind.OBJECT, "owner"),
             ),
             rationale=claim,
-            considered_candidates=[
-                CandidateAssessment(
-                    existing_ref=alias_for(context, SubjectKind.OBJECT, "other"), reason=claim
-                )
-            ],
+            considered_candidates=[],
             alternative=DesignAlternative(
                 description="Manual ingestion",
                 consequences="Daily operator effort.",

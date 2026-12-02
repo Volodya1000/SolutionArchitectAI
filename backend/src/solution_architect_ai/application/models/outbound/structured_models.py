@@ -16,6 +16,8 @@ class StructuredMessage:
 class StructuredRequest:
     messages: tuple[StructuredMessage, ...]
     profile: ModelProfile
+    correction_guidance: str | None = None
+    retain_last_response: bool = False
 
 
 @dataclass(frozen=True)

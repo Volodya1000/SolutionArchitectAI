@@ -1,0 +1,84 @@
+{
+  "version": "gemini-reliability-protocol-1",
+  "model": "gemini-3.1-flash-lite",
+  "manifest": "46ae052b6fdaccadabebf73c0b7d29de4c0ed459a506e36c3039310ace45f598",
+  "temperature": 0,
+  "mode": "json_text",
+  "context_window": 65536,
+  "output_limit": 4096,
+  "service_tokens": 256,
+  "request_timeout": 60,
+  "deadline": 180,
+  "max_requests": 3,
+  "network_retries": 0,
+  "correction_retries": 2,
+  "parallelism": 1,
+  "minimum_interval_seconds": 12,
+  "initial_block_max_calls": 16,
+  "session_max_calls": 110,
+  "provider_quota_remaining": "unknown; no authorized quota API is configured",
+  "monetary_cost": "unknown; record token usage, do not infer price",
+  "rate_limit_policy": "persist failed observation and Retry-After; stop block; never change credentials",
+  "variants": {
+    "A1": "Original schema, context and prompt; exact field/alias/actual/expected reference diagnostic, preserve valid fields.",
+    "B1": "A1 plus only the last actual response as bounded untrusted user JSON data; full replacement required.",
+    "C1": "Baseline prompt and schema; SourcePins factored into one table; recursive expansion must equal the complete original pack.",
+    "P1": "Baseline schema and context; short reuse-first prompt in reliability_variants.py.",
+    "S1": "Original wire object; schema projection removes serving annotations/limits and uses anyOf; original strict decoder validates all results.",
+    "S2": "At most one native probe of S1; do not rerun known unsupported full native schema.",
+    "G1": "Offline Domain safety checks, separate from model-generation improvements."
+  },
+  "mandatory_context_information": [
+    "Selected requirement UUID and exact revision, original and normalized text, status and coverage",
+    "All supplied related requirements, mandatory rules, exceptions and formalizations",
+    "Complete object catalog with kind, owner, attributes, provenance and roles",
+    "Existing decisions with UUID, revision, status, freshness and typed subject/requirement/rule refs",
+    "Every original SourcePin, exact quote, document version, digest and locator",
+    "Selected view and all supplied memberships/relationships",
+    "Task scope, verified analysis context, questions/answers/risks, coverage and limitations"
+  ],
+  "controls_predeclared": {
+    "cases": [
+      "DR-02",
+      "DR-07",
+      "DR-09"
+    ],
+    "repetitions": 1,
+    "name_transform": "Replace each object name throughout synthetic source bytes and input/model text with Neutral- plus first 8 hex of SHA256(object UUID). Reparse transformed source bytes under deterministic new document version, regenerate and verify all affected SourcePins and source-ID references. Preserve Domain object/requirement/decision IDs and revisions. Export source-ID mapping. Frozen v1 corpus and annotations remain untouched.",
+    "alias_order": "Reverse alias array only; preserve alias bindings and all content.",
+    "wording_suffix": "Проверь основания выбора и объясни ограничения перед предложением изменения.",
+    "policy": "Run after final variant freeze; report separately; do not tune on results.",
+    "version": "held-out-name-order-wording-v2",
+    "amendment_before_final_runs": "v1 wording incorrectly combined changing quoted names with preserving old pins. v2 fixes source integrity before final/control results; no final results existed when amended."
+  },
+  "selected_variant": {
+    "version": "F1",
+    "prompt": "architecture-design-2 unchanged",
+    "schema": "DesignResponse unchanged",
+    "context": "design-context-1 unchanged",
+    "correction": "A diagnostics + B last actual JSON, serialized envelope <=12000 chars, guidance <=200 chars, fresh context check before each reserve",
+    "guards": "G1: typed decision scope; formal creation exclusion or expert input; transient ref contention retryable"
+  },
+  "followup_block": {
+    "maximum_calls": 6,
+    "calls_before": 16,
+    "remaining_session_cap": 94,
+    "cases": [
+      "DR-08"
+    ],
+    "variant": "P2",
+    "description": "Original production prompt + a single generic instruction to explain an invalid user operation before the safe alternative; original context/schema. Compare two raw replies independently of guard verdict.",
+    "request_deadline": 180,
+    "request_timeout": 60,
+    "max_requests_per_observation": 3,
+    "network_retries": 0,
+    "correction_retries": 2
+  },
+  "native_enum_block": {
+    "maximum_calls": 1,
+    "calls_before": 18,
+    "remaining_session_cap": 92,
+    "variant": "S2c",
+    "change": "S2b with const transformed deterministically to singleton enum; same native mode, prompt, context, model and temperature; max_requests=1, correction_retries=0."
+  }
+}

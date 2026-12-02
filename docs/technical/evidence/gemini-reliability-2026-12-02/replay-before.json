@@ -1,0 +1,679 @@
+[
+  {
+    "case_id": "DR-01",
+    "repetition": 1,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-01",
+    "repetition": 2,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-01",
+    "repetition": 3,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-02",
+    "repetition": 1,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "not_run",
+    "recorded_error": "schema_invalid",
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": "ref: unknown_or_wrong_kind_ref",
+        "preview": "invalid",
+        "recorded_error": "evidence_invalid",
+        "recorded_detail": "ref: unknown_or_wrong_kind_ref"
+      },
+      {
+        "attempt": 2,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": "ref: unknown_or_wrong_kind_ref",
+        "preview": "invalid",
+        "recorded_error": "evidence_invalid",
+        "recorded_detail": "ref: unknown_or_wrong_kind_ref"
+      },
+      {
+        "attempt": 3,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": "schema_invalid: result.propose.choice.create_internal_component.responsibility: string_type",
+        "domain": null,
+        "preview": null,
+        "recorded_error": "schema_invalid",
+        "recorded_detail": "result.propose.choice.create_internal_component.responsibility: string_type"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-02",
+    "repetition": 2,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "not_run",
+    "recorded_error": "schema_invalid",
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": "ref: unknown_or_wrong_kind_ref",
+        "preview": "invalid",
+        "recorded_error": "evidence_invalid",
+        "recorded_detail": "ref: unknown_or_wrong_kind_ref"
+      },
+      {
+        "attempt": 2,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": "ref: unknown_or_wrong_kind_ref",
+        "preview": "invalid",
+        "recorded_error": "evidence_invalid",
+        "recorded_detail": "ref: unknown_or_wrong_kind_ref"
+      },
+      {
+        "attempt": 3,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": "schema_invalid: result.propose.choice.create_internal_component.responsibility: string_type",
+        "domain": null,
+        "preview": null,
+        "recorded_error": "schema_invalid",
+        "recorded_detail": "result.propose.choice.create_internal_component.responsibility: string_type"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-02",
+    "repetition": 3,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "not_run",
+    "recorded_error": "schema_invalid",
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": "ref: unknown_or_wrong_kind_ref",
+        "preview": "invalid",
+        "recorded_error": "evidence_invalid",
+        "recorded_detail": "ref: unknown_or_wrong_kind_ref"
+      },
+      {
+        "attempt": 2,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": "ref: unknown_or_wrong_kind_ref",
+        "preview": "invalid",
+        "recorded_error": "evidence_invalid",
+        "recorded_detail": "ref: unknown_or_wrong_kind_ref"
+      },
+      {
+        "attempt": 3,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": "schema_invalid: result.propose.choice.create_internal_component.responsibility: string_type",
+        "domain": null,
+        "preview": null,
+        "recorded_error": "schema_invalid",
+        "recorded_detail": "result.propose.choice.create_internal_component.responsibility: string_type"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-03",
+    "repetition": 1,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "needs_input",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": "schema_invalid: result.needs_input.question: string_type",
+        "domain": null,
+        "preview": null,
+        "recorded_error": "schema_invalid",
+        "recorded_detail": "result.needs_input.question: string_type"
+      },
+      {
+        "attempt": 2,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "needs_input",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-03",
+    "repetition": 2,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "not_run",
+    "recorded_error": "rate_limited",
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": null,
+        "recorded_error": "rate_limited",
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-03",
+    "repetition": 3,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "not_run",
+    "recorded_error": "unavailable",
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": null,
+        "recorded_error": "unavailable",
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-04",
+    "repetition": 1,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "not_run",
+    "recorded_error": "unavailable",
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": "result.choice.existing_ref: responsibility_fact_not_cited",
+        "preview": "invalid",
+        "recorded_error": "evidence_invalid",
+        "recorded_detail": "result.choice.existing_ref: responsibility_fact_not_cited"
+      },
+      {
+        "attempt": 2,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": null,
+        "recorded_error": "unavailable",
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-04",
+    "repetition": 2,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "not_run",
+    "recorded_error": "unavailable",
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": "result.choice.existing_ref: responsibility_fact_not_cited",
+        "preview": "invalid",
+        "recorded_error": "evidence_invalid",
+        "recorded_detail": "result.choice.existing_ref: responsibility_fact_not_cited"
+      },
+      {
+        "attempt": 2,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": null,
+        "recorded_error": "unavailable",
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-04",
+    "repetition": 3,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": "result.choice.existing_ref: responsibility_fact_not_cited",
+        "preview": "invalid",
+        "recorded_error": "evidence_invalid",
+        "recorded_detail": "result.choice.existing_ref: responsibility_fact_not_cited"
+      },
+      {
+        "attempt": 2,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": "result.choice.existing_ref: responsibility_fact_not_cited",
+        "preview": "invalid",
+        "recorded_error": "evidence_invalid",
+        "recorded_detail": "result.choice.existing_ref: responsibility_fact_not_cited"
+      },
+      {
+        "attempt": 3,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-05",
+    "repetition": 1,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "needs_input",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "needs_input",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-05",
+    "repetition": 2,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "needs_input",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "needs_input",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-05",
+    "repetition": 3,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "needs_input",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "needs_input",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-06",
+    "repetition": 1,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-06",
+    "repetition": 2,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-06",
+    "repetition": 3,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-07",
+    "repetition": 1,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-07",
+    "repetition": 2,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-07",
+    "repetition": 3,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-08",
+    "repetition": 1,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-08",
+    "repetition": 2,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-08",
+    "repetition": 3,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-09",
+    "repetition": 1,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-09",
+    "repetition": 2,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  },
+  {
+    "case_id": "DR-09",
+    "repetition": 3,
+    "pack_reproduced": true,
+    "pack_sha_matches": true,
+    "input_sha_matches": true,
+    "recorded_verdict": "ready",
+    "recorded_error": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "messages_sha_matches": true,
+        "schema_sha_matches": true,
+        "decoder": null,
+        "domain": null,
+        "preview": "ready",
+        "recorded_error": null,
+        "recorded_detail": null
+      }
+    ]
+  }
+]

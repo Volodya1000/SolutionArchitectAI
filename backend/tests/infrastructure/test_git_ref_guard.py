@@ -113,7 +113,16 @@ async def test_guard_denies_entry_while_an_independent_git_transaction_holds_ref
                 reference.scope, reference.branch_ref, reference.head
             ):
                 pytest.fail("A locked ref must never enter the protected SQL transaction")
-        assert caught.value.code == "git_head_conflict"
+        assert caught.value.code == "git_ref_busy"
+        assert (
+            await reference.repository.read_head(reference.scope, reference.branch_ref)
+            == reference.head
+        )
+    async with reference.repository.hold_ref(reference.scope, reference.branch_ref, reference.head):
+        assert (
+            await reference.repository.read_head(reference.scope, reference.branch_ref)
+            == reference.head
+        )
     assert (await asyncio.to_thread(reference.update)).returncode == 0
 
 

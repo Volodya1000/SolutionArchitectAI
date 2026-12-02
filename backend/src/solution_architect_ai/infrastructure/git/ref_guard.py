@@ -109,7 +109,7 @@ async def hold_git_ref(
     """Hold Git's own ref lock with a verify-only transaction; never commit it."""
     process: Process = await start_transaction(commands, repository_id)
     try:
-        await prepare_transaction(process, branch_ref, expected_sha)
+        await prepare_checked_ref(commands, repository_id, branch_ref, expected_sha, process)
         # With --no-deref Git locks the named ref, so a symbolic target must be
         # rejected while that lock prevents it being replaced by a direct ref.
         symbolic: int = (
@@ -120,3 +120,27 @@ async def hold_git_ref(
         yield
     finally:
         await release_transaction(process)
+
+
+async def prepare_checked_ref(
+    commands: GitCommands, repository_id: UUID, branch_ref: str, expected_sha: str, process: Process
+) -> None:
+    try:
+        await prepare_transaction(process, branch_ref, expected_sha)
+    except ArchitectureFailure as error:
+        if error.code == "git_head_conflict" and await unchanged_direct_ref(
+            commands, repository_id, branch_ref, expected_sha
+        ):
+            raise ArchitectureFailure(
+                "git_ref_busy", "Task ref verification is temporarily unavailable; retry acceptance"
+            ) from None
+        raise
+
+
+async def unchanged_direct_ref(
+    commands: GitCommands, repository_id: UUID, branch_ref: str, expected_sha: str
+) -> bool:
+    symbolic: int = (
+        await commands.run(repository_id, ("symbolic-ref", "--quiet", branch_ref), check=False)
+    ).returncode
+    return symbolic == 1 and await commands.ref(repository_id, branch_ref) == expected_sha

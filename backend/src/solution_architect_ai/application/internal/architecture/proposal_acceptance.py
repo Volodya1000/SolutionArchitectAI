@@ -109,6 +109,9 @@ class ProposalAcceptance:
             validated_candidate(record, verified, self.codec)
             return await self._commit(record, command, digest, verified)
         except ArchitectureFailure as error:
+            if error.code == "git_ref_busy":
+                # No changed base was observed. Keep both proposal and operation retryable.
+                raise
             return await self._stale(record, command, digest, error)
 
     async def _replay(self, command: ProposalCommand, digest: str) -> ProposalView | None:

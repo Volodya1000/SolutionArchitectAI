@@ -42,6 +42,25 @@ def schema_text(schema: type[BaseModel]) -> str:
     return json.dumps(schema.model_json_schema(), ensure_ascii=False, separators=(",", ":"))
 
 
+def correction_response_data(text: str) -> StructuredMessage:
+    """Bound the serialized envelope, including escaping, without repairing model output."""
+    low: int = 0
+    high: int = min(len(text), 12000)
+    payload: str = ""
+    while low <= high:
+        size: int = (low + high) // 2
+        candidate: str = json.dumps(
+            {"untrusted_previous_response": text[:size], "truncated": size < len(text)},
+            ensure_ascii=False,
+        )
+        if len(candidate) <= 12000:
+            payload = candidate
+            low = size + 1
+        else:
+            high = size - 1
+    return StructuredMessage(MessageRole.USER, payload)
+
+
 def render_messages(
     request: StructuredRequest,
     schema: type[BaseModel],

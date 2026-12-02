@@ -295,6 +295,24 @@ async def test_changed_only_actual_head_persists_stale_without_append(
     await case.assert_durable(1, "stale")
 
 
+async def test_transient_ref_lock_keeps_ready_and_allows_the_same_accept_retry(
+    acceptance_case: AcceptanceCase,
+) -> None:
+    case: AcceptanceCase = acceptance_case
+    command: ProposalCommand = case.command()
+    async with case.resources.repository.hold_ref(
+        case.resources.scope,
+        case.resources.binding.branch_ref or "",
+        case.record.view.observed_head,
+    ):
+        with pytest.raises(ArchitectureFailure) as caught:
+            await case.accept(command)
+        assert caught.value.code == "git_ref_busy"
+        await case.assert_durable(1, "ready")
+    assert (await case.accept(command)).accepted_version == 2
+    await case.assert_durable(2, "accepted")
+
+
 async def test_two_independent_accepts_append_once(acceptance_case: AcceptanceCase) -> None:
     case: AcceptanceCase = acceptance_case
     command: ProposalCommand = case.command()

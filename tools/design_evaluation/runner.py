@@ -231,9 +231,15 @@ def generator_for(
 
 
 async def evaluate_case(
-    case: EvaluationCase, profile: EvaluationProfile, adapter: StructuredModel, repetition: int
+    case: EvaluationCase,
+    profile: EvaluationProfile,
+    adapter: StructuredModel,
+    repetition: int,
+    context_override: DesignContext | None = None,
 ) -> RunResult:
-    context: DesignContext = case_context(case)
+    context: DesignContext = (
+        context_override if context_override is not None else case_context(case)
+    )
     observed: ObservedModel = ObservedModel(adapter, context)
     budget: ExecutionBudget = ExecutionBudget(
         profile.max_requests,

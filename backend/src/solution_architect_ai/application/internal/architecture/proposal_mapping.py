@@ -4,6 +4,9 @@ from uuid import UUID
 
 from pydantic import JsonValue, TypeAdapter
 
+from solution_architect_ai.application.internal.architecture.design_explanations import (
+    owner_constraint_explanation,
+)
 from solution_architect_ai.application.internal.architecture.design_serialization import (
     JSON_ADAPTER,
     canonical_payload,
@@ -63,16 +66,19 @@ class ProposalReviewPayload:
 REVIEW_ADAPTER: Final[TypeAdapter[ProposalReviewPayload]] = TypeAdapter(ProposalReviewPayload)
 
 
-class ProposalPreviewFields(TypedDict):
-    status: ProposalStatus
-    candidate_digest: str | None
-    review_digest: str
+class ProposalTextFields(TypedDict):
     rationale: str | None
     alternative: str | None
     question: str | None
     unknown_conditions: tuple[str, ...]
     gap: str | None
     dependent_decision: str | None
+
+
+class ProposalPreviewFields(ProposalTextFields):
+    status: ProposalStatus
+    candidate_digest: str | None
+    review_digest: str
     diff: tuple[ProposalDelta, ...]
     diagnostics: tuple[str, ...]
     affected_ids: tuple[UUID, ...]
@@ -123,24 +129,7 @@ def preview_view(
         else ProposalStatus(preview.status.value),
         "candidate_digest": preview.candidate_digest,
         "review_digest": review_digest(view, preview, pins_json),
-        "rationale": result.rationale.statement if isinstance(result, DesignProposal) else None,
-        "alternative": "\n".join(
-            (
-                result.alternative.description,
-                result.alternative.consequences,
-                result.alternative.boundaries,
-            )
-        )
-        if isinstance(result, DesignProposal)
-        else None,
-        "question": result.question if isinstance(result, DesignNeedsInput) else None,
-        "unknown_conditions": tuple(result.unknown_conditions)
-        if isinstance(result, DesignProposal)
-        else (),
-        "gap": result.gap if isinstance(result, DesignNeedsInput) else None,
-        "dependent_decision": result.dependent_decision
-        if isinstance(result, DesignNeedsInput)
-        else None,
+        **proposal_text_fields(result, preview, context),
         "diff": tuple(
             ProposalDelta(path=delta.path, before=delta.before, after=delta.after)
             for delta in preview.diff
@@ -154,6 +143,21 @@ def preview_view(
         "evidence": proposal_evidence(response, context),
     }
     return ProposalView.model_validate(view.model_dump() | changes)
+
+
+def clarification_question(
+    result: DesignProposal | DesignNeedsInput, preview: DesignPreview, context: DesignContext
+) -> str | None:
+    if isinstance(result, DesignNeedsInput):
+        return result.question
+    if preview.status != DesignPreviewStatus.NEEDS_INPUT or not preview.diagnostics:
+        return None
+    return "\n".join(
+        filter(
+            None,
+            (preview.diagnostics[0].message, owner_constraint_explanation(context, result.choice)),
+        )
+    )
 
 
 def proposal_evidence(
@@ -271,3 +275,45 @@ def requirement_choice(model: ArchitectureModel, requirement: Requirement) -> Pr
         )
     )
     return requirement_view(requirement, blockers=blockers)
+
+
+def proposal_text_fields(
+    result: DesignProposal | DesignNeedsInput, preview: DesignPreview, context: DesignContext
+) -> ProposalTextFields:
+    if isinstance(result, DesignNeedsInput):
+        return {
+            "rationale": None,
+            "alternative": None,
+            "question": result.question,
+            "gap": result.gap,
+            "dependent_decision": result.dependent_decision,
+            "unknown_conditions": (),
+        }
+    if preview.status == DesignPreviewStatus.NEEDS_INPUT:
+        return {
+            "rationale": None,
+            "alternative": None,
+            "question": clarification_question(result, preview, context),
+            "gap": preview.diagnostics[0].message if preview.diagnostics else None,
+            "dependent_decision": "Подтвердить основания и допустимую границу перед подготовкой изменения.",
+            "unknown_conditions": tuple(result.unknown_conditions),
+        }
+    return {
+        "rationale": "\n".join(
+            filter(
+                None,
+                (result.rationale.statement, owner_constraint_explanation(context, result.choice)),
+            )
+        ),
+        "alternative": "\n".join(
+            (
+                result.alternative.description,
+                result.alternative.consequences,
+                result.alternative.boundaries,
+            )
+        ),
+        "question": None,
+        "gap": None,
+        "dependent_decision": None,
+        "unknown_conditions": tuple(result.unknown_conditions),
+    }

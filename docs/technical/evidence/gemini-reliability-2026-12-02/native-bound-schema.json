@@ -1,0 +1,247 @@
+{
+  "type": "json_schema",
+  "json_schema": {
+    "name": "DesignResponse",
+    "strict": true,
+    "schema": {
+      "$defs": {
+        "CandidateAssessment": {
+          "additionalProperties": false,
+          "properties": {
+            "existing_ref": {
+              "$ref": "#/$defs/DesignRef"
+            },
+            "reason": {
+              "$ref": "#/$defs/DesignClaim"
+            }
+          },
+          "required": [
+            "existing_ref",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "ComponentChoice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReuseComponent"
+            },
+            {
+              "$ref": "#/$defs/CreateInternalComponent"
+            }
+          ]
+        },
+        "CreateInternalComponent": {
+          "additionalProperties": false,
+          "properties": {
+            "tag": {
+              "const": "create_internal_component",
+              "type": "string"
+            },
+            "local_key": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "owner_ref": {
+              "$ref": "#/$defs/DesignRef"
+            },
+            "responsibility": {
+              "$ref": "#/$defs/DesignText"
+            },
+            "necessity": {
+              "$ref": "#/$defs/DesignText"
+            }
+          },
+          "required": [
+            "tag",
+            "local_key",
+            "name",
+            "owner_ref",
+            "responsibility",
+            "necessity"
+          ],
+          "type": "object"
+        },
+        "DesignAlternative": {
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "$ref": "#/$defs/DesignText"
+            },
+            "consequences": {
+              "$ref": "#/$defs/DesignText"
+            },
+            "boundaries": {
+              "$ref": "#/$defs/DesignText"
+            },
+            "evidence": {
+              "items": {
+                "$ref": "#/$defs/DesignCitation"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "description",
+            "consequences",
+            "boundaries",
+            "evidence"
+          ],
+          "type": "object"
+        },
+        "DesignCitation": {
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "$ref": "#/$defs/DesignRef"
+            },
+            "quote": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ref",
+            "quote"
+          ],
+          "type": "object"
+        },
+        "DesignClaim": {
+          "additionalProperties": false,
+          "properties": {
+            "statement": {
+              "$ref": "#/$defs/DesignText"
+            },
+            "evidence": {
+              "items": {
+                "$ref": "#/$defs/DesignCitation"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "statement",
+            "evidence"
+          ],
+          "type": "object"
+        },
+        "DesignNeedsInput": {
+          "additionalProperties": false,
+          "properties": {
+            "tag": {
+              "const": "needs_input",
+              "type": "string"
+            },
+            "question": {
+              "$ref": "#/$defs/DesignText"
+            },
+            "gap": {
+              "$ref": "#/$defs/DesignText"
+            },
+            "dependent_decision": {
+              "$ref": "#/$defs/DesignText"
+            },
+            "available_evidence": {
+              "items": {
+                "$ref": "#/$defs/DesignCitation"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "tag",
+            "question",
+            "gap",
+            "dependent_decision",
+            "available_evidence"
+          ],
+          "type": "object"
+        },
+        "DesignProposal": {
+          "additionalProperties": false,
+          "properties": {
+            "tag": {
+              "const": "propose",
+              "type": "string"
+            },
+            "requirement_ref": {
+              "$ref": "#/$defs/DesignRef"
+            },
+            "choice": {
+              "$ref": "#/$defs/ComponentChoice"
+            },
+            "rationale": {
+              "$ref": "#/$defs/DesignClaim"
+            },
+            "considered_candidates": {
+              "items": {
+                "$ref": "#/$defs/CandidateAssessment"
+              },
+              "type": "array"
+            },
+            "alternative": {
+              "$ref": "#/$defs/DesignAlternative"
+            },
+            "unknown_conditions": {
+              "items": {
+                "$ref": "#/$defs/DesignText"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "tag",
+            "requirement_ref",
+            "choice",
+            "rationale",
+            "considered_candidates",
+            "alternative",
+            "unknown_conditions"
+          ],
+          "type": "object"
+        },
+        "DesignRef": {
+          "type": "string"
+        },
+        "DesignText": {
+          "type": "string"
+        },
+        "ReuseComponent": {
+          "additionalProperties": false,
+          "properties": {
+            "tag": {
+              "const": "reuse_component",
+              "type": "string"
+            },
+            "existing_ref": {
+              "$ref": "#/$defs/DesignRef"
+            }
+          },
+          "required": [
+            "tag",
+            "existing_ref"
+          ],
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DesignProposal"
+            },
+            {
+              "$ref": "#/$defs/DesignNeedsInput"
+            }
+          ]
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object"
+    }
+  }
+}
