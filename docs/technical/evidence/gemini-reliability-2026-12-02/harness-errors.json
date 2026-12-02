@@ -1,0 +1,27 @@
+{
+  "not_model_quality_observations": [
+    {
+      "variant": "A1-DR-02-1",
+      "stage": "transport_setup",
+      "http_socket_options": "not explicitly empty",
+      "outcome": "unavailable",
+      "counted_in_sdk_ledger": true,
+      "note": "Retained; subsequent probes match inherited main transport settings."
+    },
+    {
+      "variant": "S2",
+      "stage": "langchain_schema_conversion",
+      "outcome": "local_unsupported_missing_root_title",
+      "http_sent": false,
+      "counted_in_sdk_ledger": true
+    },
+    {
+      "variant": "S2b-preparation",
+      "stage": "evaluation_profile_validation",
+      "outcome": "invalid mode enum during harness preparation",
+      "http_sent": false,
+      "counted_in_sdk_ledger": false,
+      "note": "Corrected before the saved S2b observation. No model verdict."
+    }
+  ]
+}

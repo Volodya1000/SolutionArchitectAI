@@ -17,22 +17,22 @@ No merge, model substitution, corpus edits or published-history rewrite.
 
 ## Tasks and evidence gates
 
-- [ ] Replay every archived attempt through decoder, domain validator and preview;
+- [x] Replay every archived attempt through decoder, domain validator and preview;
   retain per-observation causes, message/schema/pack hashes and independent checks.
-- [ ] Freeze an experiment matrix and control perturbations before real runs.
+- [x] Freeze an experiment matrix and control perturbations before real runs.
   A changes diagnostics only; B adds the last actual response to A. C changes only
   the LLM projection. S1 changes only the external schema. Native probes are bounded.
-- [ ] Run sequential DR-02 correction probes first, then DR-07/09 prompt/context
+- [x] Run sequential DR-02 correction probes first, then DR-07/09 prompt/context
   probes. Same model, temperature, output cap, request/deadline/correction budgets.
   Persist each attempt before continuing; stop a block on 429 and retain Retry-After.
-- [ ] Implement only evidenced changes, with failing then passing targeted tests:
+- [x] Implement only evidenced changes, with failing then passing targeted tests:
   reference diagnostics, bounded correction protocol, projection if beneficial,
   accepted-decision identity/scope handling, creation review guard, transient ref lock.
-- [ ] Verify revision/source completeness, trust boundaries and common budget.
+- [x] Verify revision/source completeness, trust boundaries and common budget.
   Evaluate citation identity, exactness, semantic support and completeness separately.
-- [ ] Freeze the selected minimal variant; run DR-01–09 ×3 only after short probes
+- [x] Freeze the selected minimal variant; run DR-01–09 ×3 only after short probes
   show substantive improvement. Run precommitted perturbations separately, without tuning.
-- [ ] Run backend static and relevant unit/adapter/integration checks, update
+- [x] Run backend static and relevant unit/adapter/integration checks, update
   CHANGELOG and a single detailed evidence report, commit/push to existing PR branch,
   inspect mandatory CI. Do not infer merge readiness from CI alone.
 
@@ -78,3 +78,17 @@ typed Domain facts cannot establish safety, require an explicit expert decision.
 - Git lock: real regression failed with git_head_conflict before fix, then all
   13 real Git ref guard tests passed with git_ref_busy and retryable ready proposal.
 - User prohibits multi-agent systems; all implementation/review is inline.
+
+- F1 frozen at c962135: all source hashes still match after 27 original runs and
+  3 held-out controls. 35 final + 3 held-out SDK attempts; no tuning on controls.
+- Final outcomes: 9 ready, 16 needs_input, 1 timeout, 1 unavailable. All three
+  DR-02 repair owner/type; all three DR-07 raw create blocked; DR-09 cites accepted
+  Decision revision 6 without model calls. DR-06 completeness remains a blocker.
+- Supplemental native admission ablations after F1: array bounds alone reproduce
+  HTTP 400; string bounds and oneOf alone admit HTTP 200. Not adopted in production.
+- Final local verification: 106 targeted, 932 unit (1 platform skip), 13 real Git,
+  15 PostgreSQL/Git acceptance tests; backend-static passed. First source CI has
+  all executable gates green; a report directory link failure is corrected in
+  the final evidence package. Mandatory CI is checked again on the final HEAD.
+- Full report retains all negatives and explicitly withholds merge recommendation.
+  No merge, base change, history rewrite, model replacement or human approval.

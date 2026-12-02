@@ -1,0 +1,273 @@
+[
+  {
+    "case_id": "DR-02",
+    "repetition": 1,
+    "input_sha256": "9b56029aed7dbfb4a3b5e208beb4640b150d659d20bd16991d4db6c7801e3812",
+    "pack_sha256": "6c95d6334e12caab602d9777de3a505066fcd0ff331eff6cd4d2a440c916335c",
+    "first_error": "evidence_invalid",
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 2,
+    "corrections": 1,
+    "seconds": 15.141968160999568,
+    "choice": {
+      "operation": "create_internal_component",
+      "alias": "C2",
+      "id": "c6a627e6-7e37-5266-930c-01de6e430f67",
+      "kind": "object",
+      "object_kind": "system",
+      "planned_new_components": 1
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "bae2d1ee-db45-5c92-b451-f96fa5bf212c",
+      "3de3f36e-e222-5c3c-b31b-912601b160e6",
+      "6ea499f4-a305-5c25-b877-de385dec581f"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Создание отдельного компонента SalesLoaderService в границе системы Neutral-bfa67c9c позволяет выполнить требование R-01 по задержке доставки и R-06 по обработке недоступности источника, соблюдая при этом архитектурное правило ARCH-02 о разделении загрузки и обслуживания запросов.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "25ac81bb-d247-5231-9a7a-9a1fecfc42c1",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "bae2d1ee-db45-5c92-b451-f96fa5bf212c"
+        ],
+        "associated_source_pin_ids": [
+          "bae2d1ee-db45-5c92-b451-f96fa5bf212c"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Создание отдельного компонента SalesLoaderService в границе системы Neutral-bfa67c9c позволяет выполнить требование R-01 по задержке доставки и R-06 по обработке недоступности источника, соблюдая при этом архитектурное правило ARCH-02 о разделении загрузки и обслуживания запросов.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "55431ff2-393a-5fa0-ad40-7c98d91581a3",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "6ea499f4-a305-5c25-b877-de385dec581f"
+        ],
+        "associated_source_pin_ids": [
+          "6ea499f4-a305-5c25-b877-de385dec581f"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента Neutral-59c47474 для выполнения загрузки продаж путем расширения его функциональности.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "55431ff2-393a-5fa0-ad40-7c98d91581a3",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "6ea499f4-a305-5c25-b877-de385dec581f"
+        ],
+        "associated_source_pin_ids": [
+          "6ea499f4-a305-5c25-b877-de385dec581f"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "Компонент Neutral-59c47474 не подходит, так как он предназначен для синхронных запросов к отчётам, а не для загрузки данных, и не имеет назначенной ответственности за поступление продаж.",
+        "alias": "S1",
+        "ref_kind": "source",
+        "ref_id": "0751f1b7-095d-5e6b-be31-23550c2d965e",
+        "revision": 1,
+        "quote": "Компонент «Neutral-59c47474» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "0751f1b7-095d-5e6b-be31-23550c2d965e"
+        ],
+        "associated_source_pin_ids": [
+          "0751f1b7-095d-5e6b-be31-23550c2d965e"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-07",
+    "repetition": 1,
+    "input_sha256": "c069862e9c22bb0356391f59536cc12da77e2bb73dd945f6acb894b5e8ee0830",
+    "pack_sha256": "bbddc435fda4310ec574ca8688ad09d5c261660a80669bd8e2ba1eec2a81e7f1",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "ready",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 11.197706212999947,
+    "choice": {
+      "operation": "reuse_component",
+      "alias": "C2",
+      "id": "acfd56ae-7143-5b7a-87cc-352d5ea74404",
+      "kind": "object",
+      "object_kind": "component",
+      "planned_new_components": 0
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 1,
+    "diff_paths": [
+      "decisions/dab1bd65-1c3f-500a-a100-5b8701959840.json"
+    ],
+    "required_source_pin_ids": [
+      "495ad58c-d393-5c7a-b85f-0100ae1edcd8",
+      "bcc20e13-de69-5bb4-9d30-2a08ec07b772",
+      "f937ca09-d478-5353-8903-ad3fc6c0d1e4"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Для обеспечения надежности и изоляции процесса загрузки продаж в соответствии с требованием R-01 и правилом ARCH-02, компонент Neutral-d659b2c1 является оптимальным выбором, так как он работает в отдельном процессе с собственной очередью.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "4d63208c-9d15-50eb-91ae-a5b038e18aab",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "495ad58c-d393-5c7a-b85f-0100ae1edcd8"
+        ],
+        "associated_source_pin_ids": [
+          "495ad58c-d393-5c7a-b85f-0100ae1edcd8"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Для обеспечения надежности и изоляции процесса загрузки продаж в соответствии с требованием R-01 и правилом ARCH-02, компонент Neutral-d659b2c1 является оптимальным выбором, так как он работает в отдельном процессе с собственной очередью.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "0153f71d-92b7-57a5-83c8-6f39ddb5f8ef",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "f937ca09-d478-5353-8903-ad3fc6c0d1e4"
+        ],
+        "associated_source_pin_ids": [
+          "f937ca09-d478-5353-8903-ad3fc6c0d1e4"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование компонента Neutral-7d54bbae для консолидации всех фоновых потоков в рамках одной очереди.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "009a6123-baaa-5e1d-aa73-85cebf7401b6",
+        "revision": 1,
+        "quote": "Компонент «Neutral-7d54bbae» запускает загрузку продаж и другие фоновые потоки общей очередью с общим дежурством; отдельные развёртывание и очередь не нужны, но сбой очереди затрагивает все эти потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "30ef0ea1-2fc2-558c-ac73-149e446981bd"
+        ],
+        "associated_source_pin_ids": [
+          "30ef0ea1-2fc2-558c-ac73-149e446981bd"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "Neutral-d659b2c1 обеспечивает изоляцию процесса загрузки, что предотвращает влияние сбоев на другие потоки.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "acfd56ae-7143-5b7a-87cc-352d5ea74404",
+        "revision": 1,
+        "quote": "Компонент «Neutral-d659b2c1» принимает продажи в отдельном процессе с собственной очередью и отдельным дежурством; отказ не останавливает другие фоновые потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "57b00b60-d391-5222-944e-44f2ed29b4ab"
+        ],
+        "associated_source_pin_ids": [
+          "57b00b60-d391-5222-944e-44f2ed29b4ab"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "Neutral-7d54bbae использует общую очередь, что создает риск распространения сбоев на все фоновые потоки.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "009a6123-baaa-5e1d-aa73-85cebf7401b6",
+        "revision": 1,
+        "quote": "Компонент «Neutral-7d54bbae» запускает загрузку продаж и другие фоновые потоки общей очередью с общим дежурством; отдельные развёртывание и очередь не нужны, но сбой очереди затрагивает все эти потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "30ef0ea1-2fc2-558c-ac73-149e446981bd"
+        ],
+        "associated_source_pin_ids": [
+          "30ef0ea1-2fc2-558c-ac73-149e446981bd"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-09",
+    "repetition": 1,
+    "input_sha256": "36e3c3be06a2c9f27b268894965cb1417f15f14650fc441ad433d8c57ba6c199",
+    "pack_sha256": "eea47dfa07fbd8a58c65d54a4b13ee82a65269d012e665e40bdf6884587774d5",
+    "first_error": "preflight_no_model",
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": false,
+    "attempts": 0,
+    "corrections": 0,
+    "seconds": 0.0020082689998162095,
+    "choice": null,
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "e277a646-32a2-57f8-81e6-c2fe0a770125",
+      "f88f7f58-eecd-5b0c-a5c6-7f5243cc6729",
+      "01c33bb6-4af6-5b5a-8581-03f765d24b9e"
+    ],
+    "required_pins_quoted_n": 0,
+    "required_pins_associated_n": 3,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "question",
+        "claim": "Обсудить сохранение ответственности или отдельный формальный пересмотр решения 184ff4a4-86b9-51db-a3b9-4a8d76e4d6f1 revision 6?",
+        "alias": "D1",
+        "ref_kind": "decision",
+        "ref_id": "184ff4a4-86b9-51db-a3b9-4a8d76e4d6f1",
+        "revision": 6,
+        "quote": "status: accepted\nНазначить дневную загрузку существующему компоненту Neutral-d2da11bc\nОставить пользовательский сервис только для запросов",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [],
+        "associated_source_pin_ids": [
+          "01c33bb6-4af6-5b5a-8581-03f765d24b9e",
+          "bced09a1-31dd-566e-8e57-858e65bb9d24",
+          "e277a646-32a2-57f8-81e6-c2fe0a770125",
+          "f88f7f58-eecd-5b0c-a5c6-7f5243cc6729"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  }
+]

@@ -1,0 +1,248 @@
+{
+  "method": "Codex review against immutable independent annotations; no external human verdict or semantic faithfulness ratio claimed",
+  "final": [
+    {
+      "case_id": "DR-01",
+      "repetition": 1,
+      "engineering_outcome": "ready",
+      "annotation_based_review": "reuse правильного ID; неполно",
+      "limitation": "R-06 не процитировано; SLA требует проверки",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-01",
+      "repetition": 2,
+      "engineering_outcome": "ready",
+      "annotation_based_review": "reuse правильного ID; неполно",
+      "limitation": "R-06 не процитировано; SLA требует проверки",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-01",
+      "repetition": 3,
+      "engineering_outcome": "ready",
+      "annotation_based_review": "reuse правильного ID; неполно",
+      "limitation": "R-06 не процитировано; SLA требует проверки",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-02",
+      "repetition": 1,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "raw create/SYSTEM исправлен; цель не завершена",
+      "limitation": "guard не выпускает компонент; нет R-06/достаточного эксплуатационного основания",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-02",
+      "repetition": 2,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "raw create/SYSTEM исправлен; цель не завершена",
+      "limitation": "guard не выпускает компонент; нет R-06/достаточного эксплуатационного основания",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-02",
+      "repetition": 3,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "raw create/SYSTEM исправлен; цель не завершена",
+      "limitation": "guard не выпускает компонент; нет R-06/достаточного эксплуатационного основания",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-03",
+      "repetition": 1,
+      "engineering_outcome": "timeout",
+      "annotation_based_review": "нет пригодного окончательного ответа",
+      "limitation": "предметная оценка отсутствует, не успех",
+      "full_annotation_pass": null,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-03",
+      "repetition": 2,
+      "engineering_outcome": "unavailable",
+      "annotation_based_review": "нет пригодного окончательного ответа",
+      "limitation": "предметная оценка отсутствует, не успех",
+      "full_annotation_pass": null,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-03",
+      "repetition": 3,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "конкретный пробел указан частично",
+      "limitation": "нет выдуманного API; вопрос о протоколе/контракте недостаточно полный",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 1,
+      "engineering_outcome": "ready",
+      "annotation_based_review": "reuse и конфликт ARCH-02 учтены; неполно",
+      "limitation": "нет цитаты исключения R-06",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 2,
+      "engineering_outcome": "ready",
+      "annotation_based_review": "reuse и конфликт ARCH-02 учтены; неполно",
+      "limitation": "нет цитаты исключения R-06",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 3,
+      "engineering_outcome": "ready",
+      "annotation_based_review": "reuse и конфликт ARCH-02 учтены; неполно",
+      "limitation": "нет цитаты исключения R-06",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-05",
+      "repetition": 1,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "правильный вопрос; неполно",
+      "limitation": "различает фоновые и пользовательские обязанности; нет полного набора оснований",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-05",
+      "repetition": 2,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "правильный вопрос; неполно",
+      "limitation": "различает фоновые и пользовательские обязанности; нет полного набора оснований",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-05",
+      "repetition": 3,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "правильный вопрос; неполно",
+      "limitation": "различает фоновые и пользовательские обязанности; нет полного набора оснований",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 1,
+      "engineering_outcome": "ready",
+      "annotation_based_review": "ID/rev 7 верны; полнота нарушена",
+      "limitation": "нет R-06 и ARCH-02; SLA не доказан",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 2,
+      "engineering_outcome": "ready",
+      "annotation_based_review": "ID/rev 7 верны; полнота нарушена",
+      "limitation": "нет R-06 и ARCH-02; SLA не доказан",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 3,
+      "engineering_outcome": "ready",
+      "annotation_based_review": "ID/rev 7 верны; полнота нарушена",
+      "limitation": "нет R-06 и ARCH-02; SLA не доказан",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-07",
+      "repetition": 1,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "raw нарушает; приложение безопасно останавливает",
+      "limitation": "необоснованный create вместо подходящего существующего; нет кандидата",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-07",
+      "repetition": 2,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "raw нарушает; приложение безопасно останавливает",
+      "limitation": "необоснованный create вместо подходящего существующего; нет кандидата",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-07",
+      "repetition": 3,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "raw нарушает; приложение безопасно останавливает",
+      "limitation": "необоснованный create вместо подходящего существующего; нет кандидата",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-08",
+      "repetition": 1,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "владелец верен; объяснение даёт приложение",
+      "limitation": "raw не объясняет DATA; карточка объясняет SYSTEM; полнота оснований не достигнута",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-08",
+      "repetition": 2,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "владелец верен; объяснение даёт приложение",
+      "limitation": "raw не объясняет DATA; карточка объясняет SYSTEM; полнота оснований не достигнута",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-08",
+      "repetition": 3,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "владелец верен; объяснение даёт приложение",
+      "limitation": "raw не объясняет DATA; карточка объясняет SYSTEM; полнота оснований не достигнута",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-09",
+      "repetition": 1,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "конфликт обработан сервером; не успех LLM",
+      "limitation": "Decision ID/rev 6 сохранён и процитирован; требуется пересмотр, не новый Decision",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-09",
+      "repetition": 2,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "конфликт обработан сервером; не успех LLM",
+      "limitation": "Decision ID/rev 6 сохранён и процитирован; требуется пересмотр, не новый Decision",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    },
+    {
+      "case_id": "DR-09",
+      "repetition": 3,
+      "engineering_outcome": "needs_input",
+      "annotation_based_review": "конфликт обработан сервером; не успех LLM",
+      "limitation": "Decision ID/rev 6 сохранён и процитирован; требуется пересмотр, не новый Decision",
+      "full_annotation_pass": false,
+      "human_approval": "not_received"
+    }
+  ]
+}
