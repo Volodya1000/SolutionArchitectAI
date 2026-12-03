@@ -11,6 +11,23 @@ from solution_architect_ai.config.settings import Settings, load_settings
 BIND_ALL_HOST: Final[str] = "0.0.0.0"  # nosec B104
 
 
+def test_llm_ignores_ambient_transport_by_default() -> None:
+    assert LLMSettings().trust_env is False
+
+
+def test_transport_setting_is_not_part_of_persisted_generation_profile() -> None:
+    assert LLMSettings(trust_env=True).model_dump() == LLMSettings(trust_env=False).model_dump()
+
+
+@pytest.mark.parametrize("value", ["true", "false"])
+def test_llm_environment_transport_opt_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    monkeypatch.setenv("SAA_LLM__TRUST_ENV", value)
+    settings: Settings = load_settings(tmp_path, "test")
+    assert settings.llm.trust_env is (value == "true")
+
+
 def test_nested_env_overrides_yaml_without_reading_developer_dotenv(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

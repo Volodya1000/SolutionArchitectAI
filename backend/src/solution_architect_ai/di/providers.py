@@ -51,6 +51,7 @@ from solution_architect_ai.application.protocols.outbound.transaction_protocols 
 from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.config.models import DatabaseSettings, LLMSettings
 from solution_architect_ai.config.settings import Settings
+from solution_architect_ai.di.llm_transport import LLMHttpClients
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
@@ -105,29 +106,35 @@ class AppProvider(Provider):
         return SqlAlchemyStoreContext(database_sessions, SqlAlchemyStore)
 
     @provide(scope=Scope.APP)
-    async def llm(self, settings: Settings) -> AsyncGenerator[LLM]:
-        profile: LLMSettings = settings.llm
+    async def llm_http_clients(self, settings: Settings) -> AsyncGenerator[LLMHttpClients]:
         stack: AsyncExitStack
         async with AsyncExitStack() as stack:
-            sync_client: httpx.Client = stack.enter_context(httpx.Client(trust_env=False))
+            sync_client: httpx.Client = stack.enter_context(
+                httpx.Client(trust_env=settings.llm.trust_env)
+            )
             client: httpx.AsyncClient = await stack.enter_async_context(
-                httpx.AsyncClient(trust_env=False)
+                httpx.AsyncClient(trust_env=settings.llm.trust_env)
             )
-            model: ChatOpenAI = ChatOpenAI(
-                model=profile.model,
-                base_url=profile.base_url,
-                api_key=profile.api_key or "local-no-external-key",
-                temperature=profile.temperature,
-                max_completion_tokens=profile.output_limit,
-                max_retries=0,
-                timeout=profile.retry.request_timeout_seconds,
-                http_async_client=client,
-                http_client=sync_client,
-                http_socket_options=(),
-                streaming=True,
-                stream_usage=False,
-            )
-            yield LangChainLLM(model)
+            yield LLMHttpClients(sync_client, client)
+
+    @provide(scope=Scope.APP)
+    def llm(self, settings: Settings, clients: LLMHttpClients) -> LLM:
+        profile: LLMSettings = settings.llm
+        model: ChatOpenAI = ChatOpenAI(
+            model=profile.model,
+            base_url=profile.base_url,
+            api_key=profile.api_key or "local-no-external-key",
+            temperature=profile.temperature,
+            max_completion_tokens=profile.output_limit,
+            max_retries=0,
+            timeout=profile.retry.request_timeout_seconds,
+            http_async_client=clients.asynchronous,
+            http_client=clients.synchronous,
+            http_socket_options=(),
+            streaming=True,
+            stream_usage=False,
+        )
+        return LangChainLLM(model)
 
     @provide(scope=Scope.APP)
     def chat_token_counter(self, settings: Settings) -> TokenCounter:

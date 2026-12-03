@@ -67,7 +67,10 @@ class LangChainLLM:
         try:
             async with asyncio.timeout(3):
                 models: AsyncPage[Model] = await client.models.list()
-                available: bool = any(item.id == self.model.model_name for item in models.data)
+                available: bool = any(
+                    item.id.removeprefix("models/") == self.model.model_name.removeprefix("models/")
+                    for item in models.data
+                )
         except (APIError, TimeoutError):
             available = False
         return ModelStatus(model=self.model.model_name, available=available)

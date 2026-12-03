@@ -3,7 +3,6 @@ from collections.abc import AsyncGenerator
 from contextlib import AsyncExitStack
 from hashlib import sha256
 
-import httpx
 from dishka import Scope, provide
 from dishka.dependency_source import CompositeDependencySource
 from langchain_openai import ChatOpenAI
@@ -73,6 +72,7 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
 )
 from solution_architect_ai.application.protocols.outbound.structured_protocols import (
     ResponseDecoder,
+    StructuredModel,
 )
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.application.services.requirements_extraction_service import (
@@ -81,6 +81,7 @@ from solution_architect_ai.application.services.requirements_extraction_service 
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.clarifications import ClarificationProvider
+from solution_architect_ai.di.llm_transport import LLMHttpClients
 from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
@@ -122,52 +123,52 @@ class ExtractionProvider(ClarificationProvider):
         return SqlAlchemyStoreContext(database_sessions, SqlAlchemyExtractionStore)
 
     @provide(scope=Scope.APP)
-    async def structured_output_generator(
+    def structured_model(self, settings: Settings, clients: LLMHttpClients) -> StructuredModel:
+        profile: LLMSettings = settings.llm
+        model: ChatOpenAI = ChatOpenAI(
+            model=profile.model,
+            base_url=profile.base_url,
+            api_key=profile.api_key or "local-no-external-key",
+            temperature=profile.temperature,
+            max_completion_tokens=profile.output_limit,
+            max_retries=0,
+            timeout=profile.retry.request_timeout_seconds,
+            http_async_client=clients.asynchronous,
+            http_client=clients.synchronous,
+            http_socket_options=(),
+            streaming=False,
+            stream_usage=False,
+        )
+        return LangChainStructuredModel(model)
+
+    @provide(scope=Scope.APP)
+    def structured_output_generator(
         self,
         settings: Settings,
         retry_executor: RetryExecutor,
         technical_execution: TechnicalExecution,
         response_decoder: ResponseDecoder,
-    ) -> AsyncGenerator[StructuredOutputGenerator]:
+        structured_model: StructuredModel,
+    ) -> StructuredOutputGenerator:
         profile: LLMSettings = settings.llm
-        stack: AsyncExitStack
-        async with AsyncExitStack() as stack:
-            sync_client: httpx.Client = stack.enter_context(httpx.Client(trust_env=False))
-            client: httpx.AsyncClient = await stack.enter_async_context(
-                httpx.AsyncClient(trust_env=False)
-            )
-            model: ChatOpenAI = ChatOpenAI(
-                model=profile.model,
-                base_url=profile.base_url,
-                api_key=profile.api_key or "local-no-external-key",
-                temperature=profile.temperature,
-                max_completion_tokens=profile.output_limit,
-                max_retries=0,
-                timeout=profile.retry.request_timeout_seconds,
-                http_async_client=client,
-                http_client=sync_client,
-                http_socket_options=(),
-                streaming=False,
-                stream_usage=False,
-            )
-            generation_policy: GenerationPolicy = GenerationPolicy(
-                profile.concurrency,
-                profile.retry.deadline_seconds,
-                profile.retry.network_retries,
-                profile.retry.max_total_requests,
-                profile.retry.backoff_initial,
-                profile.context_window - profile.output_limit,
-                profile.retry.backoff_max,
-                profile.retry.jitter,
-            )
-            yield StructuredOutputGenerator(
-                LangChainStructuredModel(model),
-                generation_policy,
-                LangChainTokenCounter(profile.approximate_chars_per_token, chat_prompt=False),
-                retry_executor,
-                technical_execution,
-                response_decoder,
-            )
+        generation_policy: GenerationPolicy = GenerationPolicy(
+            profile.concurrency,
+            profile.retry.deadline_seconds,
+            profile.retry.network_retries,
+            profile.retry.max_total_requests,
+            profile.retry.backoff_initial,
+            profile.context_window - profile.output_limit,
+            profile.retry.backoff_max,
+            profile.retry.jitter,
+        )
+        return StructuredOutputGenerator(
+            structured_model,
+            generation_policy,
+            LangChainTokenCounter(profile.approximate_chars_per_token, chat_prompt=False),
+            retry_executor,
+            technical_execution,
+            response_decoder,
+        )
 
     @provide(scope=Scope.APP)
     def extraction_context_builder(self, settings: Settings) -> ExtractionContextBuilder:
