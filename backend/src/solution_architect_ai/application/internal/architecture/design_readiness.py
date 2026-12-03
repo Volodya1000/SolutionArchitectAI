@@ -51,10 +51,10 @@ def support_issue(
         for citation in proposal.rationale.evidence
         if binding is not None and citation.ref == binding.alias
     )
-    complete: str | None = next(
-        (text for text in texts if text in quotes or "".join(quotes) == text), None
+    complete: tuple[str, ...] = tuple(
+        text for text in texts if text in quotes or "".join(quotes) == text
     )
-    if complete is None:
+    if not complete:
         return ValidationIssue(
             "mandatory_support_missing",
             record.id,
@@ -70,7 +70,7 @@ def support_issue(
             pin.evidence_status != EvidenceStatus.VERIFIED or pin not in context.model.sources
             for pin in binding.pins
         )
-        or not any(pin.quote and complete in pin.quote for pin in binding.pins)
+        or not any(pin.quote and text in pin.quote for text in complete for pin in binding.pins)
     ):
         return ValidationIssue(
             "mandatory_support_unverified",

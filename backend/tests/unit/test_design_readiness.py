@@ -387,3 +387,26 @@ def test_verified_pin_from_another_catalogue_cannot_verify_current_support(
     checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
     assert checked.status == "needs_input"
     assert [issue.code for issue in checked.diagnostics] == ["mandatory_support_unverified"]
+
+
+def test_an_additional_original_quote_does_not_hide_verified_normalized_support(
+    supported: tuple[DesignContext, DesignResponse],
+) -> None:
+    context, response = supported
+    requirement: Requirement = replace(
+        context.model.requirements[0],
+        original_text="Load data once per day.",
+    )
+    context = build_context(
+        replace(context.model, requirements=(requirement,)),
+        context.requirement_ref,
+        context.view_id,
+        context.request_text,
+    )
+    assert isinstance(response.result, DesignProposal)
+    response.result.rationale.evidence.append(
+        DesignCitation(ref="R1", quote=requirement.original_text)
+    )
+    checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+    assert checked.status == "ready"
+    assert checked.candidate is not None
