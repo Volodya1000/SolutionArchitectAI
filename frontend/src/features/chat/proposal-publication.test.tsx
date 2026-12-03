@@ -512,3 +512,18 @@ it('waits for a terminal outcome even if an unfinished operation includes a plan
     screen.queryByRole('button', { name: 'Показать опубликованную схему' }),
   ).not.toBeInTheDocument();
 });
+
+it.each([
+  ['applicability_review_stale', 'Подтверждение применимости устарело'],
+  ['applicability_review_untrusted', 'Проверка применимости в JSON не заменяет серверное принятие'],
+])('explains why %s prevents publication', async (code, message) => {
+  server.use(
+    http.post('/api/tasks/:task/architecture/publications', () =>
+      HttpResponse.json({ code }, { status: 409 }),
+    ),
+  );
+  show();
+  await publish();
+  expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  expect(screen.queryByText(`Опубликован Git commit: ${newHead}`)).not.toBeInTheDocument();
+});

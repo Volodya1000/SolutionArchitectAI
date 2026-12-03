@@ -5,14 +5,18 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from backend.test_helpers.proposal_acceptance import acceptance_record
+from backend.test_helpers.proposal_acceptance import acceptance_record, acceptance_response
 from solution_architect_ai.application.internal.architecture.applicability_review import (
     ambiguous_obligations,
     applicability_snapshot,
     checked_review,
 )
 from solution_architect_ai.application.internal.architecture.design_context import build_context
-from solution_architect_ai.application.internal.architecture.design_preview import preview
+from solution_architect_ai.application.internal.architecture.design_preview import (
+    checked_proposal,
+    chosen_component,
+    preview,
+)
 from solution_architect_ai.application.internal.architecture.proposal_preflight import (
     VerifiedProposalBase,
 )
@@ -34,7 +38,11 @@ from solution_architect_ai.application.models.inbound.applicability_models impor
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectKind, SubjectRef
-from solution_architect_ai.domain.architecture.model import ArchitectureModel, Attribute
+from solution_architect_ai.domain.architecture.model import (
+    ArchitectureModel,
+    ArchitectureObject,
+    Attribute,
+)
 from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
 from solution_architect_ai.domain.architecture.source_identity import evidence_identity
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
@@ -318,22 +326,30 @@ def test_confirmation_is_bound_to_the_reviewed_assignment(
     response: DesignResponse
     context, response = mixed
     identifier: UUID = uuid4()
+    other_id: UUID = uuid4()
+    if change == "target":
+        assert isinstance(response.result, DesignProposal)
+        target: ArchitectureObject = chosen_component(context, response.result, identifier)
+        context = build_context(
+            replace(
+                context.model,
+                objects=(
+                    *context.model.objects,
+                    replace(target, id=other_id, name="Another supported loader"),
+                ),
+            ),
+            context.requirement_ref,
+            context.view_id,
+            context.request_text,
+        )
+        response = acceptance_response(context, target.id)
     review: ApplicabilityReview = confirmation(context, response, identifier, (excluded(),))
     changed: DesignResponse = response
     if change == "proposal":
         identifier = uuid4()
     elif change == "target":
-        assert isinstance(response.result, DesignProposal)
-        changed = DesignResponse.model_validate(
-            response.model_dump()
-            | {
-                "result": response.result.model_dump()
-                | {
-                    "rationale": response.result.rationale.model_dump()
-                    | {"statement": "A changed candidate claim."}
-                }
-            }
-        )
+        changed = acceptance_response(context, other_id)
+        assert isinstance(checked_proposal(context, changed), DesignProposal)
     elif change == "request":
         context = replace(context, request_text="Changed assignment scope")
     else:

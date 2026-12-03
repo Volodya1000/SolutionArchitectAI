@@ -147,6 +147,10 @@ export function publicationUnknown(error: unknown): boolean {
 }
 
 const errors: Readonly<Record<string, string>> = {
+  applicability_review_stale:
+    'Подтверждение применимости устарело: принятое решение или его контекст изменились. Перед публикацией нужен явный пересмотр архитектора.',
+  applicability_review_untrusted:
+    'Проверка применимости в JSON не заменяет серверное принятие. Примите проверенное предложение через его карточку перед публикацией.',
   draft_version_conflict: 'Версия черновика изменилась. Публикация другой редакции не выполняется.',
   git_head_conflict: 'Git HEAD изменился. Проверьте базу перед публикацией.',
   draft_base_conflict: 'База черновика требует проверки перед публикацией.',
