@@ -90,11 +90,31 @@ uv run --locked --project backend pytest -c backend/pyproject.toml backend/tests
 [Red на точном baseline](design-readiness-2026-12-03/red.txt),
 [red для длинного основания](design-readiness-2026-12-03/long-fact-red.txt) и
 [green](design-readiness-2026-12-03/green.txt) фиксируют регрессионные проверки.
+Дополнительное [red-воспроизведение](design-readiness-2026-12-03/representation-red.txt)
+проверяет, что дополнительная оригинальная формулировка не скрывает уже
+подтверждённую полную нормализованную цитату. Итог: 26 readiness tests проходят;
+на точном исходном коде 22 падают и четыре нормальных контроля проходят.
 
 ## Проверка и интеграция
 
-Итоговые refs, integrated tree, hashes кода и результаты проверок записываются
-в `design-readiness-2026-12-03/verification.json` после завершения проверок.
+Проверен код `138bde3672cbbb57fbfdb78e2a26b119464dd478` вместе с main
+`1d4324ba985ef5635cf33f0d1018357bbc6b6c80` (merge #35). Изолированный integrated
+tree: `f74f55b1ec58bcd4fe7919605c45b67216449724`. В simulation сохранены обе записи
+CHANGELOG и точный main Dockerfile fake-llm. Эти два конфликта не применялись
+к опубликованной истории PR. База #34 остаётся `codex/architecture-design-6a`.
+
+- backend-static прошёл, включая strict Mypy, Ruff, Pylint, Bandit и 6 import contracts.
+- backend-unit: **1062 passed, 1 Windows-only skip**.
+- real PostgreSQL/Git/HTTP: **51 passed**, два прежних Alembic deprecation warnings.
+- Локальные Markdown links и `git diff --check` прошли.
+
+[Refs, hashes и результаты](design-readiness-2026-12-03/verification.json),
+[полные журналы checks](design-readiness-2026-12-03/checks.zip) и
+[точный integrated patch/tree manifest](design-readiness-2026-12-03/integrated-code.zip)
+позволяют воспроизвести проверенный код. Patch применяется с `--index` поверх
+указанного tested code commit; `git write-tree` должен дать указанный tree.
+Последующий коммит delivery содержит только evidence/docs. Точный final HEAD
+и его обязательный CI указаны в описании PR, отдельно от результатов simulation.
 
 HTTP positive control использует собранный `create_app()`, импортированный
 analysis и настоящие source bytes, PostgreSQL и Git. Два одновременных запроса
@@ -108,6 +128,9 @@ baseline candidates, переупакованные для disposable chat/task.
 source/preflight контролируется: архивные document UUID не загружались в эту
 SQL-базу. Проверяется остановка normal acceptance route до append; проверка
 исходных архивных bytes через реальные document store UUID этим не заявляется.
+[Red HTTP](design-readiness-2026-12-03/route-red.txt) достигает `git_head_conflict`
+после успешной проверки кандидата; [green HTTP](design-readiness-2026-12-03/route-green.txt)
+для всех трёх останавливается с `proposal_review_conflict` до append.
 
 Остаются человеческая оценка смысла и SLA, typed формализация области
 ограничений/исключений, raw-выбор Gemini в DR-07 и автономность DR-02. Новый

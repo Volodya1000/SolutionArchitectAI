@@ -1,4 +1,4 @@
-FFFF.FFFFFFFF.FFFFFFF.FFF                                                [100%]
+FFFF.FFFFFFFF.FFFFFFF.FFF.                                               [100%]
 =================================== FAILURES ===================================
 _____ test_archived_final_payload_cannot_become_an_acceptance_candidate[1] _____
 
@@ -91,7 +91,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:87: AssertionError
 ___ test_incidental_selected_requirement_quote_is_not_complete_support[Load] ___
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('3f00a4a1-a061-4889-8d34-3798044e61fc'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('3042364b-81dc-459f-b9ca-6fec1f7ca1b0'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
 quote = 'Load'
 
     @pytest.mark.parametrize("quote", ["Load", "daily."])
@@ -111,7 +111,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:134: AssertionError
 __ test_incidental_selected_requirement_quote_is_not_complete_support[daily.] __
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('034b3679-7d3e-420d-aa59-98e50f567e8d'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('8162b4ae-bc22-4024-9081-cb80af8134b3'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
 quote = 'daily.'
 
     @pytest.mark.parametrize("quote", ["Load", "daily."])
@@ -131,7 +131,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:134: AssertionError
 _ test_unverified_or_missing_source_cannot_support_a_ready_proposal[unverified] _
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('0b6cf8f0-a7cb-4e91-ac2d-bd872df90c97'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('7e005e21-3554-4503-bc33-f5a521d1cc5b'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
 status = <EvidenceStatus.UNVERIFIED: 'unverified'>
 
     @pytest.mark.parametrize("status", [EvidenceStatus.UNVERIFIED, None])
@@ -160,7 +160,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:156: AssertionError
 ___ test_unverified_or_missing_source_cannot_support_a_ready_proposal[None] ____
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('c305a607-56d6-4dc8-a25c-202d70b15335'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('38fe3e13-c3e9-49f2-9ac4-1c1f560a0192'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
 status = None
 
     @pytest.mark.parametrize("status", [EvidenceStatus.UNVERIFIED, None])
@@ -189,7 +189,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:156: AssertionError
 ___ test_applicable_rule_must_have_complete_support_in_the_rationale[absent] ___
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('92ca351b-9c3e-4e5c-8f64-25125b3989a5'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('2129ff84-62dd-4a01-aef5-0ecf2343c81d'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
 location = 'absent'
 
     @pytest.mark.parametrize("location", ["absent", "alternative", "candidate", "incidental"])
@@ -216,7 +216,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:224: AssertionError
 _ test_applicable_rule_must_have_complete_support_in_the_rationale[alternative] _
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('ef2fc7fe-b752-4e95-ac77-08042e671d30'), name='Reporting', ob...'C2', quote='Load daily.'), DesignCitation(ref='L1', quote='Separate loading and queries.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('4a25b0a7-eac3-4607-97ec-8fe5851cf24d'), name='Reporting', ob...'C1', quote='Load daily.'), DesignCitation(ref='L1', quote='Separate loading and queries.')]), unknown_conditions=[])))
 location = 'alternative'
 
     @pytest.mark.parametrize("location", ["absent", "alternative", "candidate", "incidental"])
@@ -243,7 +243,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:224: AssertionError
 _ test_applicable_rule_must_have_complete_support_in_the_rationale[candidate] __
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('fda36945-84c0-4070-b6a2-2fe43a7ef84d'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('0b657b03-408a-4962-9c7b-c4f46a76ff31'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
 location = 'candidate'
 
     @pytest.mark.parametrize("location", ["absent", "alternative", "candidate", "incidental"])
@@ -270,7 +270,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:224: AssertionError
 _ test_applicable_rule_must_have_complete_support_in_the_rationale[incidental] _
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('63af529f-123b-4cf7-a729-2240d9e7dc3a'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('80951eaf-6dae-4b44-9550-a891f130cd2d'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
 location = 'incidental'
 
     @pytest.mark.parametrize("location", ["absent", "alternative", "candidate", "incidental"])
@@ -297,7 +297,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:224: AssertionError
 __________ test_old_rule_revision_alias_cannot_supply_current_support __________
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('06abfbdd-9043-46fd-905a-92e68ede70f6'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('c88eab76-aefc-4a96-8c6d-7032318c9796'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
 
     def test_old_rule_revision_alias_cannot_supply_current_support(
         supported: tuple[DesignContext, DesignResponse],
@@ -325,7 +325,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:263: AssertionError
 _____ test_typed_nonapplicable_rule_is_not_implicitly_added_to_provenance ______
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('51dbbace-20ea-4dc0-90e2-f4b88cc9c129'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('fef7347b-0317-4d36-84e7-4d5ff91357c3'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
 
     def test_typed_nonapplicable_rule_is_not_implicitly_added_to_provenance(
         supported: tuple[DesignContext, DesignResponse],
@@ -338,13 +338,13 @@ supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('51dbbace-2
 >       assert checked.candidate.decisions[0].rule_refs == ()
 E       AssertionError: assert (EntityRevisi... revision=9),) == ()
 E
-E         Left contains one more item: EntityRevision(id=UUID('dd388000-0a49-4f41-8f7f-78a4479cfea8'), revision=9)
+E         Left contains one more item: EntityRevision(id=UUID('5772914a-224c-43d9-91a1-ff704c863cff'), revision=9)
 E         Use -v to get more diff
 
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:275: AssertionError
 _ test_constraint_scope_uncertainty_is_not_hidden_by_requirement_status[accepted] _
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('e9145f95-b97d-4eed-9ea3-01ac158d9d24'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('c542ecf2-b547-4019-8892-121cfc5dfedf'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
 status = 'accepted'
 
     @pytest.mark.parametrize("status", ["accepted", "needs_review"])
@@ -376,7 +376,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:299: AssertionError
 _ test_constraint_scope_uncertainty_is_not_hidden_by_requirement_status[needs_review] _
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('2fcf1039-ce9e-422b-b2f8-990d4d4dab46'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('d918f97f-87e9-4174-9752-6687649e03b5'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
 status = 'needs_review'
 
     @pytest.mark.parametrize("status", ["accepted", "needs_review"])
@@ -483,7 +483,7 @@ E       Failed: DID NOT RAISE ArchitectureFailure
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:320: Failed
 _ test_long_fact_requires_complete_ordered_quotes_from_the_current_record[reversed] _
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('efd5c45d-a042-4782-b6cd-da5ff69522cc'), name='Reporting', ob...daries='Internal processing only.', evidence=[DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('6d967b79-f5ef-4ba5-85b9-93a8f97bcb18'), name='Reporting', ob...daries='Internal processing only.', evidence=[DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
 order = 'reversed'
 
     @pytest.mark.parametrize("order", ["complete", "reversed", "truncated"])
@@ -540,7 +540,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:370: AssertionError
 _ test_long_fact_requires_complete_ordered_quotes_from_the_current_record[truncated] _
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('0bcf9fec-753d-476b-ac13-cc71daaebf81'), name='Reporting', ob...daries='Internal processing only.', evidence=[DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('624219bc-12ea-4bc0-b14c-138477272514'), name='Reporting', ob...daries='Internal processing only.', evidence=[DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
 order = 'truncated'
 
     @pytest.mark.parametrize("order", ["complete", "reversed", "truncated"])
@@ -597,7 +597,7 @@ E         + ready
 /workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:370: AssertionError
 ____ test_verified_pin_from_another_catalogue_cannot_verify_current_support ____
 
-supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('5eaad78b-5c47-4086-a60c-3f0e2dbabf0e'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('9011460c-159c-450f-b762-92756d66e895'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
 
     def test_verified_pin_from_another_catalogue_cannot_verify_current_support(
         supported: tuple[DesignContext, DesignResponse],
@@ -643,4 +643,4 @@ FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness
 FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_long_fact_requires_complete_ordered_quotes_from_the_current_record[reversed]
 FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_long_fact_requires_complete_ordered_quotes_from_the_current_record[truncated]
 FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_verified_pin_from_another_catalogue_cannot_verify_current_support
-22 failed, 3 passed in 0.66s
+22 failed, 4 passed in 0.68s
