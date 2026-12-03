@@ -1,0 +1,48 @@
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_long_fact_requires_complete_ordered_quotes_from_the_current_record[complete] _
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('6191a99b-8640-4c9f-a10e-9c00f31a4fc5'), name='Reporting', ob...daries='Internal processing only.', evidence=[DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+order = 'complete'
+
+    @pytest.mark.parametrize("order", ["complete", "reversed", "truncated"])
+    def test_long_fact_requires_complete_ordered_quotes_from_the_current_record(
+        supported: tuple[DesignContext, DesignResponse], order: str
+    ) -> None:
+        context, response = supported
+        assert isinstance(response.result, DesignProposal)
+        text: str = "A" * 1300 + "B" * 1302
+        original: SourcePin = context.model.requirements[0].evidence[0]
+        pin: SourcePin = replace(original, id=evidence_identity(
+            original.document_id, original.version_id, original.sha256, original.fragment_id,
+            original.locator, text,
+        ), quote=text)
+        requirement: Requirement = replace(
+            context.model.requirements[0], original_text=text, normalized_text=text, evidence=(pin,),
+        )
+        context = build_context(
+            replace(context.model, requirements=(requirement,), sources=(*context.model.sources, pin)),
+            context.requirement_ref, context.view_id, context.request_text,
+        )
+        chunks: list[str] = [text[:1300], text[1300:]]
+        if order == "reversed":
+            chunks.reverse()
+        elif order == "truncated":
+            chunks[-1] = chunks[-1][:-1]
+        target: DesignCitation = response.result.rationale.evidence[1]
+        response.result.rationale.evidence[:] = [
+            *(DesignCitation(ref="R1", quote=chunk) for chunk in chunks), target,
+        ]
+        response.result.alternative.evidence[:] = [target]
+        response.result.considered_candidates[0].reason.evidence[:] = [target]
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == ("ready" if order == "complete" else "needs_input")
+E       AssertionError: assert <DesignPrevie...'needs_input'> == 'ready'
+E
+E         - ready
+E         + needs_input
+
+backend/tests/unit/test_design_readiness.py:356: AssertionError
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_design_readiness.py::test_long_fact_requires_complete_ordered_quotes_from_the_current_record[complete]
+1 failed, 2 passed, 22 deselected in 0.49s

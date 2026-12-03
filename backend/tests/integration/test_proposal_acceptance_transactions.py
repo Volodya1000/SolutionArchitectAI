@@ -11,6 +11,7 @@ from subprocess import CompletedProcess  # nosec B404
 from typing import Final
 from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
+from zipfile import ZipFile
 
 import httpx
 import pytest
@@ -25,12 +26,25 @@ from backend.test_helpers.proposal_acceptance import acceptance_record
 from backend.test_helpers.proposals import proposal_stores
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
+from solution_architect_ai.application.internal.architecture.design_context import build_context
+from solution_architect_ai.application.internal.architecture.design_preview import (
+    REVIEW_ADAPTER as CORE_REVIEW_ADAPTER,
+)
+from solution_architect_ai.application.internal.architecture.design_preview import (
+    DesignReviewPayload,
+    describe_candidate,
+)
+from solution_architect_ai.application.internal.architecture.design_serialization import (
+    canonical_payload,
+    digest_text,
+)
 from solution_architect_ai.application.internal.architecture.proposal_acceptance import (
     ProposalAcceptance,
 )
 from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
     require_transition,
 )
+from solution_architect_ai.application.internal.architecture.proposal_mapping import preview_view
 from solution_architect_ai.application.internal.architecture.proposal_preflight import (
     ProposalPreflight,
     VerifiedProposalBase,
@@ -41,12 +55,19 @@ from solution_architect_ai.application.internal.architecture.publication_runtime
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
+from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
+from solution_architect_ai.application.internal.models.design_context_models import DesignContext
+from solution_architect_ai.application.internal.models.design_preview_models import (
+    DesignDelta,
+    DesignPreview,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalCommand,
     ProposalStatus,
     ProposalView,
 )
+from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
 from solution_architect_ai.application.models.outbound.git_models import (
     CommitMetadata,
     FrozenCommit,
@@ -64,6 +85,7 @@ from solution_architect_ai.persistence.architecture.models import ArchitectureRe
 from solution_architect_ai.persistence.models import ChatRow, TaskRow
 from solution_architect_ai.persistence.proposals.models import ProposalCommandRow
 from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
+from tools.design_evaluation.replay_reviews import PINS, RECORD
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 
@@ -202,6 +224,117 @@ async def external_commit(case: AcceptanceCase) -> FrozenCommit:
     )
     await case.resources.repository.write_objects(case.resources.scope, frozen)
     return frozen
+
+
+def archived_review_for_route(
+    case: AcceptanceCase, repetition: int
+) -> tuple[ProposalRecord, VerifiedProposalBase]:
+    """Rehost a baseline review envelope; protected source access is controlled below."""
+    path: Path = Path(__file__).resolve().parents[3] / (
+        "docs/technical/evidence/design-readiness-2026-12-03/baseline-reviews.zip"
+    )
+    with ZipFile(path) as archive:
+        record: ProposalRecord = RECORD.validate_json(archive.read(f"DR-06-{repetition}.json"))
+    codec: ArchitectureCodec = case.acceptance.codec
+    base: DecodedModel = codec.decode(record.base_json)
+    candidate: DecodedModel = codec.decode(record.candidate_json or "")
+    assert base.model is not None
+    assert candidate.model is not None
+    context: DesignContext = build_context(
+        base.model,
+        EntityRevision(record.command.requirement_id, record.command.requirement_revision),
+        record.command.view_id,
+        record.command.request_text,
+    )
+    old_preview: DesignPreview = describe_candidate(
+        context,
+        candidate.model,
+        record.view.proposal_id,
+        codec,
+        (),
+    )
+    # Codec round trips sort nested visuals. Preserve the actual baseline's exact diff order.
+    diff: tuple[DesignDelta, ...] = tuple(
+        DesignDelta(delta.path, delta.before, delta.after) for delta in record.view.diff
+    )
+    old_preview = replace(
+        old_preview,
+        diff=diff,
+        review_digest=digest_text(
+            canonical_payload(
+                DesignReviewPayload(
+                    "design-review-core-1",
+                    record.view.proposal_id,
+                    context.model.workspace_id,
+                    context.input_digest,
+                    old_preview.candidate_digest or "",
+                    diff,
+                ),
+                CORE_REVIEW_ADAPTER,
+            )
+        ),
+    )
+    response: DesignResponse = DesignResponse.model_validate_json(record.response_json or "")
+    initial: ProposalView = record.view.model_copy(
+        update={
+            "task_id": case.record.view.task_id,
+            "chat_id": case.record.view.chat_id,
+        }
+    )
+    return replace(
+        record, view=preview_view(initial, response, old_preview, record.pins_json, context)
+    ), VerifiedProposalBase(base.model, PINS.validate_json(record.pins_json))
+
+
+@pytest.mark.parametrize("repetition", [1, 2, 3])
+async def test_archived_ready_review_cannot_append_through_normal_accept_route(
+    acceptance_case: AcceptanceCase,
+    monkeypatch: pytest.MonkeyPatch,
+    repetition: int,
+) -> None:
+    case: AcceptanceCase = acceptance_case
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    record, base = archived_review_for_route(case, repetition)
+    store: SqlAlchemyProposalStore
+    async with proposal_stores(case.resources.sessions).open() as store:
+        await store.claim(
+            replace(record, view=record.view.with_status(ProposalStatus.RUNNING)), "2" * 64
+        )
+        assert await store.finish(record)
+
+    async def load(_preflight: ProposalPreflight, *_arguments: object) -> VerifiedProposalBase:
+        return base
+
+    async def verify(_preflight: ProposalPreflight, _model: ArchitectureModel) -> None:
+        # The archived document UUIDs were never uploaded into this disposable database.
+        return None
+
+    monkeypatch.setattr(ProposalPreflight, "load", load)
+    monkeypatch.setattr(ProposalPreflight, "verify", verify)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=case.resources.app), base_url="http://test"
+    ) as client:
+        response: httpx.Response = await client.post(
+            f"/api/tasks/{case.record.view.task_id}/proposals/{record.view.proposal_id}/accept",
+            json=ProposalCommand(
+                operation_id=uuid4(),
+                expected_version=record.view.base_version,
+                expected_review_digest=record.view.review_digest,
+            ).model_dump(mode="json"),
+        )
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "stale"
+    assert response.json()["diagnostics"] == ["proposal_review_conflict"]
+    session: AsyncSession
+    async with case.resources.sessions() as session:
+        assert await session.scalar(select(func.count()).select_from(ArchitectureRevisionRow)) == 1
+    assert (
+        await case.resources.repository.read_head(
+            case.resources.scope, case.resources.binding.branch_ref or ""
+        )
+        == case.record.view.observed_head
+    )
 
 
 async def test_accept_commits_exact_candidate_and_replays_after_head_advances(

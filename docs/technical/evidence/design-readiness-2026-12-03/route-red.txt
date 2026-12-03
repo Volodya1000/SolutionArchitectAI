@@ -1,0 +1,256 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 744B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 271B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 210B done
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 195B done
+#6 DONE 0.0s
+
+#7 [2/4] WORKDIR /app
+#7 CACHED
+
+#8 [3/4] COPY tools/fake_llm ./tools/fake_llm
+#8 CACHED
+
+#9 [4/4] RUN chmod -R a+rX /app/tools
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 writing image sha256:563ce0a5eef37879768701464c6fa29b19fec070992800f7e246ec5f6d943abd done
+#10 naming to docker.io/library/saa-quality-6f14aa32a54bf7e4-fake-llm done
+#10 DONE 0.0s
+
+#11 resolving provenance for metadata file
+#11 DONE 0.0s
+ saa-quality-6f14aa32a54bf7e4-fake-llm  Built
+ Network saa-quality-51b0a1ac6831_rendering  Creating
+ Network saa-quality-51b0a1ac6831_rendering  Created
+ Network saa-quality-51b0a1ac6831_default  Creating
+ Network saa-quality-51b0a1ac6831_default  Created
+ Volume saa-quality-51b0a1ac6831_postgres-data  Creating
+ Volume saa-quality-51b0a1ac6831_postgres-data  Created
+ Container saa-quality-51b0a1ac6831-postgres-1  Creating
+ Container saa-quality-51b0a1ac6831-fake-llm-1  Creating
+ Container saa-quality-51b0a1ac6831-plantuml-1  Creating
+ Container saa-quality-51b0a1ac6831-fake-llm-1  Created
+ Container saa-quality-51b0a1ac6831-postgres-1  Created
+ Container saa-quality-51b0a1ac6831-plantuml-1  Created
+ Container saa-quality-51b0a1ac6831-plantuml-1  Starting
+ Container saa-quality-51b0a1ac6831-postgres-1  Starting
+ Container saa-quality-51b0a1ac6831-fake-llm-1  Starting
+ Container saa-quality-51b0a1ac6831-fake-llm-1  Started
+ Container saa-quality-51b0a1ac6831-postgres-1  Started
+ Container saa-quality-51b0a1ac6831-plantuml-1  Started
+ Container saa-quality-51b0a1ac6831-postgres-1  Waiting
+ Container saa-quality-51b0a1ac6831-fake-llm-1  Waiting
+ Container saa-quality-51b0a1ac6831-plantuml-1  Waiting
+ Container saa-quality-51b0a1ac6831-fake-llm-1  Healthy
+ Container saa-quality-51b0a1ac6831-postgres-1  Healthy
+ Container saa-quality-51b0a1ac6831-plantuml-1  Healthy
+NOTICE:  database "solution_architect_test" does not exist, skipping
+Quality: migrate dedicated test database
+Quality: Python tests
+============================= test session starts ==============================
+platform linux -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/SolutionArchitectAI/backend
+configfile: pyproject.toml
+plugins: platformdirs-4.14.8, anyio-4.16.0, socket-0.8.1, langsmith-0.16.2, xdist-3.8.0, cov-7.1.0
+collected 18 items / 15 deselected / 3 selected
+
+backend/tests/integration/test_proposal_acceptance_transactions.py FFF   [100%]
+
+=================================== FAILURES ===================================
+___ test_archived_ready_review_cannot_append_through_normal_accept_route[1] ____
+
+acceptance_case = AcceptanceCase(resources=PublicationResources(app=<solution_architect_ai.presentation.openapi.HttpApp object at 0x7f6b...lution_architect_ai.application.internal.architecture.proposal_acceptance.ProposalAcceptance object at 0x7f6bda90aa50>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6bdadd6b10>
+repetition = 1
+
+    @pytest.mark.parametrize("repetition", [1, 2, 3])
+    async def test_archived_ready_review_cannot_append_through_normal_accept_route(
+        acceptance_case: AcceptanceCase,
+        monkeypatch: pytest.MonkeyPatch,
+        repetition: int,
+    ) -> None:
+        case: AcceptanceCase = acceptance_case
+        record: ProposalRecord
+        base: VerifiedProposalBase
+        record, base = archived_review_for_route(case, repetition)
+        store: SqlAlchemyProposalStore
+        async with proposal_stores(case.resources.sessions).open() as store:
+            await store.claim(
+                replace(record, view=record.view.with_status(ProposalStatus.RUNNING)), "2" * 64
+            )
+            assert await store.finish(record)
+
+        async def load(_preflight: ProposalPreflight, *_arguments: object) -> VerifiedProposalBase:
+            return base
+
+        async def verify(_preflight: ProposalPreflight, _model: ArchitectureModel) -> None:
+            # The archived document UUIDs were never uploaded into this disposable database.
+            return None
+
+        monkeypatch.setattr(ProposalPreflight, "load", load)
+        monkeypatch.setattr(ProposalPreflight, "verify", verify)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=case.resources.app), base_url="http://test"
+        ) as client:
+            response: httpx.Response = await client.post(
+                f"/api/tasks/{case.record.view.task_id}/proposals/{record.view.proposal_id}/accept",
+                json=ProposalCommand(
+                    operation_id=uuid4(),
+                    expected_version=record.view.base_version,
+                    expected_review_digest=record.view.review_digest,
+                ).model_dump(mode="json"),
+            )
+        assert response.status_code == 200, response.text
+        assert response.json()["status"] == "stale"
+>       assert response.json()["diagnostics"] == ["proposal_review_conflict"]
+E       AssertionError: assert ['git_head_conflict'] == ['proposal_review_conflict']
+E
+E         At index 0 diff: 'git_head_conflict' != 'proposal_review_conflict'
+E         Use -v to get more diff
+
+backend/tests/integration/test_proposal_acceptance_transactions.py:328: AssertionError
+___ test_archived_ready_review_cannot_append_through_normal_accept_route[2] ____
+
+acceptance_case = AcceptanceCase(resources=PublicationResources(app=<solution_architect_ai.presentation.openapi.HttpApp object at 0x7f6b...lution_architect_ai.application.internal.architecture.proposal_acceptance.ProposalAcceptance object at 0x7f6bd9c43b10>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6bdad856e0>
+repetition = 2
+
+    @pytest.mark.parametrize("repetition", [1, 2, 3])
+    async def test_archived_ready_review_cannot_append_through_normal_accept_route(
+        acceptance_case: AcceptanceCase,
+        monkeypatch: pytest.MonkeyPatch,
+        repetition: int,
+    ) -> None:
+        case: AcceptanceCase = acceptance_case
+        record: ProposalRecord
+        base: VerifiedProposalBase
+        record, base = archived_review_for_route(case, repetition)
+        store: SqlAlchemyProposalStore
+        async with proposal_stores(case.resources.sessions).open() as store:
+            await store.claim(
+                replace(record, view=record.view.with_status(ProposalStatus.RUNNING)), "2" * 64
+            )
+            assert await store.finish(record)
+
+        async def load(_preflight: ProposalPreflight, *_arguments: object) -> VerifiedProposalBase:
+            return base
+
+        async def verify(_preflight: ProposalPreflight, _model: ArchitectureModel) -> None:
+            # The archived document UUIDs were never uploaded into this disposable database.
+            return None
+
+        monkeypatch.setattr(ProposalPreflight, "load", load)
+        monkeypatch.setattr(ProposalPreflight, "verify", verify)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=case.resources.app), base_url="http://test"
+        ) as client:
+            response: httpx.Response = await client.post(
+                f"/api/tasks/{case.record.view.task_id}/proposals/{record.view.proposal_id}/accept",
+                json=ProposalCommand(
+                    operation_id=uuid4(),
+                    expected_version=record.view.base_version,
+                    expected_review_digest=record.view.review_digest,
+                ).model_dump(mode="json"),
+            )
+        assert response.status_code == 200, response.text
+        assert response.json()["status"] == "stale"
+>       assert response.json()["diagnostics"] == ["proposal_review_conflict"]
+E       AssertionError: assert ['git_head_conflict'] == ['proposal_review_conflict']
+E
+E         At index 0 diff: 'git_head_conflict' != 'proposal_review_conflict'
+E         Use -v to get more diff
+
+backend/tests/integration/test_proposal_acceptance_transactions.py:328: AssertionError
+___ test_archived_ready_review_cannot_append_through_normal_accept_route[3] ____
+
+acceptance_case = AcceptanceCase(resources=PublicationResources(app=<solution_architect_ai.presentation.openapi.HttpApp object at 0x7f6b...lution_architect_ai.application.internal.architecture.proposal_acceptance.ProposalAcceptance object at 0x7f6bd8f255b0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6bd9026450>
+repetition = 3
+
+    @pytest.mark.parametrize("repetition", [1, 2, 3])
+    async def test_archived_ready_review_cannot_append_through_normal_accept_route(
+        acceptance_case: AcceptanceCase,
+        monkeypatch: pytest.MonkeyPatch,
+        repetition: int,
+    ) -> None:
+        case: AcceptanceCase = acceptance_case
+        record: ProposalRecord
+        base: VerifiedProposalBase
+        record, base = archived_review_for_route(case, repetition)
+        store: SqlAlchemyProposalStore
+        async with proposal_stores(case.resources.sessions).open() as store:
+            await store.claim(
+                replace(record, view=record.view.with_status(ProposalStatus.RUNNING)), "2" * 64
+            )
+            assert await store.finish(record)
+
+        async def load(_preflight: ProposalPreflight, *_arguments: object) -> VerifiedProposalBase:
+            return base
+
+        async def verify(_preflight: ProposalPreflight, _model: ArchitectureModel) -> None:
+            # The archived document UUIDs were never uploaded into this disposable database.
+            return None
+
+        monkeypatch.setattr(ProposalPreflight, "load", load)
+        monkeypatch.setattr(ProposalPreflight, "verify", verify)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=case.resources.app), base_url="http://test"
+        ) as client:
+            response: httpx.Response = await client.post(
+                f"/api/tasks/{case.record.view.task_id}/proposals/{record.view.proposal_id}/accept",
+                json=ProposalCommand(
+                    operation_id=uuid4(),
+                    expected_version=record.view.base_version,
+                    expected_review_digest=record.view.review_digest,
+                ).model_dump(mode="json"),
+            )
+        assert response.status_code == 200, response.text
+        assert response.json()["status"] == "stale"
+>       assert response.json()["diagnostics"] == ["proposal_review_conflict"]
+E       AssertionError: assert ['git_head_conflict'] == ['proposal_review_conflict']
+E
+E         At index 0 diff: 'git_head_conflict' != 'proposal_review_conflict'
+E         Use -v to get more diff
+
+backend/tests/integration/test_proposal_acceptance_transactions.py:328: AssertionError
+=========================== short test summary info ============================
+FAILED backend/tests/integration/test_proposal_acceptance_transactions.py::test_archived_ready_review_cannot_append_through_normal_accept_route[1]
+FAILED backend/tests/integration/test_proposal_acceptance_transactions.py::test_archived_ready_review_cannot_append_through_normal_accept_route[2]
+FAILED backend/tests/integration/test_proposal_acceptance_transactions.py::test_archived_ready_review_cannot_append_through_normal_accept_route[3]
+======================= 3 failed, 15 deselected in 2.37s =======================
+ Container saa-quality-51b0a1ac6831-plantuml-1  Stopping
+ Container saa-quality-51b0a1ac6831-fake-llm-1  Stopping
+ Container saa-quality-51b0a1ac6831-postgres-1  Stopping
+ Container saa-quality-51b0a1ac6831-postgres-1  Stopped
+ Container saa-quality-51b0a1ac6831-postgres-1  Removing
+ Container saa-quality-51b0a1ac6831-postgres-1  Removed
+ Container saa-quality-51b0a1ac6831-fake-llm-1  Stopped
+ Container saa-quality-51b0a1ac6831-fake-llm-1  Removing
+ Container saa-quality-51b0a1ac6831-fake-llm-1  Removed
+ Container saa-quality-51b0a1ac6831-plantuml-1  Stopped
+ Container saa-quality-51b0a1ac6831-plantuml-1  Removing
+ Container saa-quality-51b0a1ac6831-plantuml-1  Removed
+ Volume saa-quality-51b0a1ac6831_postgres-data  Removing
+ Network saa-quality-51b0a1ac6831_rendering  Removing
+ Network saa-quality-51b0a1ac6831_default  Removing
+ Volume saa-quality-51b0a1ac6831_postgres-data  Removed
+ Network saa-quality-51b0a1ac6831_default  Removed
+ Network saa-quality-51b0a1ac6831_rendering  Removed

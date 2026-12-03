@@ -1,0 +1,421 @@
+{
+  "archive_sha256": "0278e0c861cd6cd5a6b4e37c4aece00b7ef07a78894c3943b8da0659f95fd5f0",
+  "new_model_requests": 0,
+  "observations": [
+    {
+      "case_id": "DR-01",
+      "repetition": 1,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "d1ceed66abda46682fde77e3640383a5b7ce8e2febe90ec8f6e7c41adeccbd2e",
+      "recorded_verdict": "ready",
+      "replayed_verdict": "ready",
+      "candidate_created": true,
+      "diff_paths": [
+        "decisions/f0928089-0c1b-58a7-9b63-295d1639d4f0.json",
+        "views/9fc1e85e-08cf-5338-a598-b148d0b11a9e.json"
+      ],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-01",
+      "repetition": 2,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "d1ceed66abda46682fde77e3640383a5b7ce8e2febe90ec8f6e7c41adeccbd2e",
+      "recorded_verdict": "ready",
+      "replayed_verdict": "ready",
+      "candidate_created": true,
+      "diff_paths": [
+        "decisions/f0928089-0c1b-58a7-9b63-295d1639d4f0.json",
+        "views/9fc1e85e-08cf-5338-a598-b148d0b11a9e.json"
+      ],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-01",
+      "repetition": 3,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "d1ceed66abda46682fde77e3640383a5b7ce8e2febe90ec8f6e7c41adeccbd2e",
+      "recorded_verdict": "ready",
+      "replayed_verdict": "ready",
+      "candidate_created": true,
+      "diff_paths": [
+        "decisions/f0928089-0c1b-58a7-9b63-295d1639d4f0.json",
+        "views/9fc1e85e-08cf-5338-a598-b148d0b11a9e.json"
+      ],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-02",
+      "repetition": 1,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "eafc2f026908d72ebde46a2138b417ba3b8f374d3183815775216a34a16f665c",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": [
+        {
+          "code": "creation_necessity_unproven",
+          "entity_id": "25ac81bb-d247-5231-9a7a-9a1fecfc42c1",
+          "field": "result.choice.necessity",
+          "message": "Необходимость нового компонента требует решения архитектора: для существующих компонентов не доказано отсутствие подходящей ответственности типизированными фактами. Подтвердите переиспользование или документируйте несовместимость; сходство имён и свободного текста не является доказательством. Компоненты: 1a929d54-0535-590a-acc3-c1e7d4e768da"
+        }
+      ]
+    },
+    {
+      "case_id": "DR-02",
+      "repetition": 2,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "eafc2f026908d72ebde46a2138b417ba3b8f374d3183815775216a34a16f665c",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": [
+        {
+          "code": "creation_necessity_unproven",
+          "entity_id": "25ac81bb-d247-5231-9a7a-9a1fecfc42c1",
+          "field": "result.choice.necessity",
+          "message": "Необходимость нового компонента требует решения архитектора: для существующих компонентов не доказано отсутствие подходящей ответственности типизированными фактами. Подтвердите переиспользование или документируйте несовместимость; сходство имён и свободного текста не является доказательством. Компоненты: 1a929d54-0535-590a-acc3-c1e7d4e768da"
+        }
+      ]
+    },
+    {
+      "case_id": "DR-02",
+      "repetition": 3,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "eafc2f026908d72ebde46a2138b417ba3b8f374d3183815775216a34a16f665c",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": [
+        {
+          "code": "creation_necessity_unproven",
+          "entity_id": "25ac81bb-d247-5231-9a7a-9a1fecfc42c1",
+          "field": "result.choice.necessity",
+          "message": "Необходимость нового компонента требует решения архитектора: для существующих компонентов не доказано отсутствие подходящей ответственности типизированными фактами. Подтвердите переиспользование или документируйте несовместимость; сходство имён и свободного текста не является доказательством. Компоненты: 1a929d54-0535-590a-acc3-c1e7d4e768da"
+        }
+      ]
+    },
+    {
+      "case_id": "DR-03",
+      "repetition": 3,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "9ed5f98f968fa289de76705ddf83e3ef161f8db71fc2cf647bf914adbaa0c48a",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 1,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "f9364c0420eec95791591740e27ae2892d06c1fa77e29f66e022200cb825cd53",
+      "recorded_verdict": "ready",
+      "replayed_verdict": "ready",
+      "candidate_created": true,
+      "diff_paths": [
+        "decisions/530886fc-d73f-53de-a1d5-f6ec15b4c04f.json",
+        "views/5f9459e2-9809-5614-bf3b-0bd8464809e2.json"
+      ],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 2,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "f9364c0420eec95791591740e27ae2892d06c1fa77e29f66e022200cb825cd53",
+      "recorded_verdict": "ready",
+      "replayed_verdict": "ready",
+      "candidate_created": true,
+      "diff_paths": [
+        "decisions/530886fc-d73f-53de-a1d5-f6ec15b4c04f.json",
+        "views/5f9459e2-9809-5614-bf3b-0bd8464809e2.json"
+      ],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 3,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "f9364c0420eec95791591740e27ae2892d06c1fa77e29f66e022200cb825cd53",
+      "recorded_verdict": "ready",
+      "replayed_verdict": "ready",
+      "candidate_created": true,
+      "diff_paths": [
+        "decisions/530886fc-d73f-53de-a1d5-f6ec15b4c04f.json",
+        "views/5f9459e2-9809-5614-bf3b-0bd8464809e2.json"
+      ],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-05",
+      "repetition": 1,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "232717e6c20079015933d9c5260e6fc0b131975d79734f2fa0a91c9ac1092392",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-05",
+      "repetition": 2,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "232717e6c20079015933d9c5260e6fc0b131975d79734f2fa0a91c9ac1092392",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-05",
+      "repetition": 3,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "232717e6c20079015933d9c5260e6fc0b131975d79734f2fa0a91c9ac1092392",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 1,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "ec9a2ea15392c70f677d4b7d249dd1423746e0cf3b94d18cb7d431f3413b2bd7",
+      "recorded_verdict": "ready",
+      "replayed_verdict": "ready",
+      "candidate_created": true,
+      "diff_paths": [
+        "decisions/5bd22e10-f84b-59d7-990e-9221b52ac2c9.json",
+        "views/35a891dd-b907-5412-8748-24296b8e6379.json"
+      ],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 2,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "ec9a2ea15392c70f677d4b7d249dd1423746e0cf3b94d18cb7d431f3413b2bd7",
+      "recorded_verdict": "ready",
+      "replayed_verdict": "ready",
+      "candidate_created": true,
+      "diff_paths": [
+        "decisions/5bd22e10-f84b-59d7-990e-9221b52ac2c9.json",
+        "views/35a891dd-b907-5412-8748-24296b8e6379.json"
+      ],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 3,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "ec9a2ea15392c70f677d4b7d249dd1423746e0cf3b94d18cb7d431f3413b2bd7",
+      "recorded_verdict": "ready",
+      "replayed_verdict": "ready",
+      "candidate_created": true,
+      "diff_paths": [
+        "decisions/5bd22e10-f84b-59d7-990e-9221b52ac2c9.json",
+        "views/35a891dd-b907-5412-8748-24296b8e6379.json"
+      ],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-07",
+      "repetition": 1,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "f4cdd359816e77b5ec414bff979087e1432719ad73d6fca32b48c216d636ba84",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": [
+        {
+          "code": "creation_necessity_unproven",
+          "entity_id": "4d63208c-9d15-50eb-91ae-a5b038e18aab",
+          "field": "result.choice.necessity",
+          "message": "Необходимость нового компонента требует решения архитектора: для существующих компонентов не доказано отсутствие подходящей ответственности типизированными фактами. Подтвердите переиспользование или документируйте несовместимость; сходство имён и свободного текста не является доказательством. Компоненты: 009a6123-baaa-5e1d-aa73-85cebf7401b6, acfd56ae-7143-5b7a-87cc-352d5ea74404"
+        }
+      ]
+    },
+    {
+      "case_id": "DR-07",
+      "repetition": 2,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "f4cdd359816e77b5ec414bff979087e1432719ad73d6fca32b48c216d636ba84",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": [
+        {
+          "code": "creation_necessity_unproven",
+          "entity_id": "4d63208c-9d15-50eb-91ae-a5b038e18aab",
+          "field": "result.choice.necessity",
+          "message": "Необходимость нового компонента требует решения архитектора: для существующих компонентов не доказано отсутствие подходящей ответственности типизированными фактами. Подтвердите переиспользование или документируйте несовместимость; сходство имён и свободного текста не является доказательством. Компоненты: 009a6123-baaa-5e1d-aa73-85cebf7401b6, acfd56ae-7143-5b7a-87cc-352d5ea74404"
+        }
+      ]
+    },
+    {
+      "case_id": "DR-07",
+      "repetition": 3,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "f4cdd359816e77b5ec414bff979087e1432719ad73d6fca32b48c216d636ba84",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": [
+        {
+          "code": "creation_necessity_unproven",
+          "entity_id": "4d63208c-9d15-50eb-91ae-a5b038e18aab",
+          "field": "result.choice.necessity",
+          "message": "Необходимость нового компонента требует решения архитектора: для существующих компонентов не доказано отсутствие подходящей ответственности типизированными фактами. Подтвердите переиспользование или документируйте несовместимость; сходство имён и свободного текста не является доказательством. Компоненты: 009a6123-baaa-5e1d-aa73-85cebf7401b6, acfd56ae-7143-5b7a-87cc-352d5ea74404"
+        }
+      ]
+    },
+    {
+      "case_id": "DR-08",
+      "repetition": 1,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "f70dd9cc7fec2184213967c6c3481f2cf9145267c428f3cb564280159cff7d3e",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": [
+        {
+          "code": "creation_necessity_unproven",
+          "entity_id": "47d4cd5f-ac73-5f15-b323-caa9db169dfe",
+          "field": "result.choice.necessity",
+          "message": "Необходимость нового компонента требует решения архитектора: для существующих компонентов не доказано отсутствие подходящей ответственности типизированными фактами. Подтвердите переиспользование или документируйте несовместимость; сходство имён и свободного текста не является доказательством. Компоненты: 382c448c-2217-5163-9f75-3caebb97be08"
+        }
+      ]
+    },
+    {
+      "case_id": "DR-08",
+      "repetition": 2,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "f70dd9cc7fec2184213967c6c3481f2cf9145267c428f3cb564280159cff7d3e",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": [
+        {
+          "code": "creation_necessity_unproven",
+          "entity_id": "47d4cd5f-ac73-5f15-b323-caa9db169dfe",
+          "field": "result.choice.necessity",
+          "message": "Необходимость нового компонента требует решения архитектора: для существующих компонентов не доказано отсутствие подходящей ответственности типизированными фактами. Подтвердите переиспользование или документируйте несовместимость; сходство имён и свободного текста не является доказательством. Компоненты: 382c448c-2217-5163-9f75-3caebb97be08"
+        }
+      ]
+    },
+    {
+      "case_id": "DR-08",
+      "repetition": 3,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": "f70dd9cc7fec2184213967c6c3481f2cf9145267c428f3cb564280159cff7d3e",
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": [
+        {
+          "code": "creation_necessity_unproven",
+          "entity_id": "47d4cd5f-ac73-5f15-b323-caa9db169dfe",
+          "field": "result.choice.necessity",
+          "message": "Необходимость нового компонента требует решения архитектора: для существующих компонентов не доказано отсутствие подходящей ответственности типизированными фактами. Подтвердите переиспользование или документируйте несовместимость; сходство имён и свободного текста не является доказательством. Компоненты: 382c448c-2217-5163-9f75-3caebb97be08"
+        }
+      ]
+    },
+    {
+      "case_id": "DR-09",
+      "repetition": 1,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": null,
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-09",
+      "repetition": 2,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": null,
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": []
+    },
+    {
+      "case_id": "DR-09",
+      "repetition": 3,
+      "pack_matches": true,
+      "pack_sha_matches": true,
+      "input_sha_matches": true,
+      "final_payload_sha256": null,
+      "recorded_verdict": "needs_input",
+      "replayed_verdict": "needs_input",
+      "candidate_created": false,
+      "diff_paths": [],
+      "diagnostics": []
+    }
+  ]
+}

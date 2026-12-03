@@ -10,6 +10,9 @@ from solution_architect_ai.application.internal.architecture.design_creation_rev
 from solution_architect_ai.application.internal.architecture.design_decisions import (
     assignment_decisions,
 )
+from solution_architect_ai.application.internal.architecture.design_readiness import (
+    readiness_issues,
+)
 from solution_architect_ai.application.internal.architecture.design_rules import (
     DesignRuleFailure,
     responsibility_role,
@@ -109,6 +112,9 @@ def preview(
     )
     if stopped is not None:
         return stopped
+    issues: tuple[ValidationIssue, ...] = readiness_issues(context, result)
+    if issues:
+        return DesignPreview(DesignPreviewStatus.NEEDS_INPUT, diagnostics=issues)
     collision: UUID | None = allocated_collision(context, result, component, decision_id)
     if collision is not None:
         return identifier_conflict(collision)
@@ -246,12 +252,6 @@ def ai_provenance(context: DesignContext, result: DesignProposal) -> Provenance:
             ),
         )
     }
-    cited.update(
-        alias.alias
-        for alias in context.aliases
-        if alias.ref.kind == SubjectKind.RULE
-        and any(rule.id == alias.ref.id and rule.mandatory for rule in context.model.rules)
-    )
     aliases: tuple[DesignAlias, ...] = tuple(resolve_alias(context, item) for item in sorted(cited))
     return Provenance(
         "ai",

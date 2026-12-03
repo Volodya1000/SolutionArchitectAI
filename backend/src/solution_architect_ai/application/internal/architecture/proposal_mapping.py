@@ -155,7 +155,10 @@ def clarification_question(
     return "\n".join(
         filter(
             None,
-            (preview.diagnostics[0].message, owner_constraint_explanation(context, result.choice)),
+            (
+                *(issue.message for issue in preview.diagnostics),
+                owner_constraint_explanation(context, result.choice),
+            ),
         )
     )
 
@@ -294,7 +297,7 @@ def proposal_text_fields(
             "rationale": None,
             "alternative": None,
             "question": clarification_question(result, preview, context),
-            "gap": preview.diagnostics[0].message if preview.diagnostics else None,
+            "gap": "\n".join(issue.message for issue in preview.diagnostics) or None,
             "dependent_decision": "Подтвердить основания и допустимую границу перед подготовкой изменения.",
             "unknown_conditions": tuple(result.unknown_conditions),
         }

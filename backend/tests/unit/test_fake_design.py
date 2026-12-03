@@ -44,7 +44,6 @@ from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
     ArchitectureObject,
     Attribute,
-    Decision,
     ObjectKind,
     TaskArchitectureScope,
     View,
@@ -290,11 +289,11 @@ def test_fake_cites_bound_rules_and_explicit_related_code_without_borrowing_othe
     candidate: DesignPreview = preview(
         context, response, identifier("proposal"), JsonArchitectureCodec()
     )
-    assert candidate.status == "ready", candidate.diagnostics
-    assert candidate.candidate is not None
-    decision: Decision = candidate.candidate.decisions[0]
-    assert decision.rule_refs == (EntityRevision(rule.id, 4),)
-    assert set(decision.provenance.source_ids) == {selected_pin.id, related_pin.id, rule_pin.id}
+    # A fake model's code/quote selection does not verify a paraphrased source mapping.
+    assert candidate.status == "needs_input"
+    assert candidate.candidate is None
+    assert {issue.code for issue in candidate.diagnostics} == {"mandatory_support_unverified"}
+    assert {issue.entity_id for issue in candidate.diagnostics} == {selected.id, rule.id}
 
 
 @pytest.mark.parametrize(
