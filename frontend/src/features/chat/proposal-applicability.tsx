@@ -60,7 +60,11 @@ export function ProposalApplicability({
       )}
       {opened && review.isError && <p role="alert">{proposalError(review.error)}</p>}
       {opened && review.isSuccess && (
-        <ApplicabilityForm key={review.data.snapshot_digest} taskId={taskId} review={review.data} />
+        <ApplicabilityForm
+          key={`${review.data.snapshot_digest}:${review.data.review_digest}`}
+          taskId={taskId}
+          review={review.data}
+        />
       )}
     </section>
   );
@@ -132,6 +136,7 @@ function ApplicabilityForm({ review, taskId }: { review: ApplicabilityView; task
       >
         <fieldset disabled={locked || !review.can_review}>
           <legend>Полный каталог неоднозначных условий</legend>
+          <p>После обновления проверки рассмотрите условия и подтвердите весь каталог заново.</p>
           <p>
             Обязательные формальные правила проверяются отдельно и не могут быть исключены здесь.
             Новое либо изменённое основание требует новой проверки.

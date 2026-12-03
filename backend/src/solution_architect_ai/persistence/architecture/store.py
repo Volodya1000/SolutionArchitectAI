@@ -83,7 +83,7 @@ def revision_value(row: ArchitectureRevisionRow) -> DraftRevision:
 
 
 class SqlAlchemyArchitectureStore:
-    async def accepted_applicability(self) -> tuple[ProposalRecord, ...]:
+    async def accepted_proposals(self) -> tuple[ProposalRecord, ...]:
         workspace_id: UUID = await self.workspace_id(self.actor.task_id)
         await self.authorize_workspace(workspace_id)
         rows: tuple[ProposalRow, ...] = tuple(
@@ -92,7 +92,6 @@ class SqlAlchemyArchitectureStore:
                     ProposalRow.task_id == self.actor.task_id,
                     ProposalRow.workspace_id == workspace_id,
                     ProposalRow.state == "accepted",
-                    ProposalRow.applicability_json.is_not(None),
                 )
             )
         )

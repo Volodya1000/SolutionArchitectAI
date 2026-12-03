@@ -41,7 +41,13 @@ class ApplicabilityChoice(DTO):
 class ConfirmApplicability(DTO):
     operation_id: UUID
     expected_version: Annotated[int, Field(ge=1)]
-    expected_review_digest: ProposalDigest
+    expected_review_digest: Annotated[
+        ProposalDigest,
+        Field(
+            description="Opaque saved-review revision from ApplicabilityView.review_digest, not the proposal acceptance digest. "
+            "Every newly persisted review changes it, including equal decisions and needs_input without a candidate."
+        ),
+    ]
     snapshot_digest: ProposalDigest
     choices: Annotated[tuple[ApplicabilityChoice, ...], Field(max_length=512)]
     confirm_catalogue: Literal[True]
@@ -68,7 +74,13 @@ class ApplicabilityRow(DTO):
 class ApplicabilityView(DTO):
     proposal_id: UUID
     snapshot_digest: str
-    review_digest: str
+    review_digest: Annotated[
+        str,
+        Field(
+            description="Opaque revision of this complete review baseline. Bind choices and confirmation to this token; "
+            "refetching a different token requires a fresh review. Not the ProposalView acceptance digest."
+        ),
+    ]
     base_version: int
     requirement: str
     target: str

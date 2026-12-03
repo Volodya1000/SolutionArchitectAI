@@ -1,10 +1,8 @@
 import asyncio
-from collections.abc import AsyncGenerator
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from hashlib import sha256
-from pathlib import Path
 from typing import Final
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 import httpx
 import pytest
@@ -12,7 +10,17 @@ from pydantic import JsonValue
 from sqlalchemy import update
 from sqlalchemy.exc import DBAPIError
 
-from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
+from backend.test_helpers.applicability_http import (
+    ApplicabilityHttpCase,
+    accept_review,
+    applicability_api_fixture,
+    confirm_scope,
+    exclude_payroll,
+    mixed_proposal_fixture,
+    prepared_proposal_fixture,
+    saved_source,
+    submit_and_read,
+)
 from backend.test_helpers.proposals import proposal_stores
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
@@ -28,7 +36,7 @@ from solution_architect_ai.application.internal.architecture.source_pin_service 
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
-from solution_architect_ai.application.internal.documents.document_identity import parse_digest
+from solution_architect_ai.application.internal.models.applicability_models import REVIEW
 from solution_architect_ai.application.internal.models.design_agent_models import (
     DesignCitation,
     DesignClaim,
@@ -47,16 +55,12 @@ from solution_architect_ai.application.models.inbound.architecture_dto import Dr
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
 from solution_architect_ai.application.models.inbound.proposal_models import (
-    ProposalChoices,
-    ProposalCommand,
-    ProposalRequirement,
     ProposalView,
     StartProposal,
 )
 from solution_architect_ai.application.models.inbound.publication_models import PublishDraft
 from solution_architect_ai.application.models.outbound.git_models import Revision
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
-from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.application.services.task_service import TaskAccess
 from solution_architect_ai.di.architecture import TaskContextResolver
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectKind
@@ -64,207 +68,19 @@ from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import (
     ArchitectureRule,
     Requirement,
-    SourcePin,
 )
-from solution_architect_ai.domain.architecture.source_identity import evidence_identity
-from solution_architect_ai.domain.documents import ParsedDocument
-from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
-from solution_architect_ai.persistence.proposals.models import ProposalRow
+from solution_architect_ai.domain.requirements import RequirementCategory
+from solution_architect_ai.persistence.proposals.models import ProposalCommandRow, ProposalRow
 from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
-from tools.design_demo import import_analysis, install_catalogue
+
+# Explicit fixture exports let pytest discover the shared preparation without test-module imports.
+__all__: Final[tuple[str, ...]] = (
+    "applicability_api_fixture",
+    "mixed_proposal_fixture",
+    "prepared_proposal_fixture",
+)
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
-
-
-@dataclass
-class ApplicabilityHttpCase:
-    resources: PublicationResources
-    client: httpx.AsyncClient
-    chat_id: UUID
-
-    @property
-    def root(self) -> str:
-        return f"/api/tasks/{self.resources.binding.task_id}"
-
-
-@pytest.fixture(name="proposal_api")
-async def applicability_api_fixture(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> AsyncGenerator[ApplicabilityHttpCase]:
-    monkeypatch.setenv("SAA_LLM__MODEL", "fake-chat")
-    monkeypatch.setenv("SAA_LLM__CONTEXT_WINDOW", "65536")
-    monkeypatch.setenv("SAA_LLM__OUTPUT_LIMIT", "4096")
-    async with (
-        publication_resources(tmp_path, monkeypatch) as resources,
-        httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=resources.app), base_url="http://test"
-        ) as client,
-    ):
-        response: httpx.Response = await client.post(
-            "/api/chats", json={"title": "Applicability API"}
-        )
-        assert response.status_code == 201, response.text
-        yield ApplicabilityHttpCase(resources, client, UUID(response.json()["id"]))
-
-
-@pytest.fixture(name="prepared_proposal")
-async def prepared_proposal_fixture(
-    proposal_api: ApplicabilityHttpCase,
-) -> tuple[DraftView, StartProposal]:
-    draft: DraftView = await install_catalogue(
-        proposal_api.client, await import_analysis(proposal_api.client, 15)
-    )
-    response: httpx.Response = await proposal_api.client.get(
-        f"{proposal_api.root}/chats/{proposal_api.chat_id}/proposal-choices"
-    )
-    assert response.status_code == 200, response.text
-    choices: ProposalChoices = ProposalChoices.model_validate_json(response.content)
-    requirement: ProposalRequirement = next(
-        item for item in choices.requirements if item.code == "R-01"
-    )
-    return draft, StartProposal(
-        operation_id=uuid4(),
-        request_text="Assign daily sales ingestion and compare alternatives.",
-        expected_version=choices.base_version,
-        expected_digest=choices.base_digest,
-        expected_base_head=choices.base_head,
-        expected_observed_head=choices.observed_head,
-        requirement_id=requirement.id,
-        requirement_revision=requirement.revision,
-        view_id=choices.views[0].id,
-        confirm_evidence=True,
-    )
-
-
-async def saved_source(
-    case: ApplicabilityHttpCase, text: str
-) -> tuple[DocumentVersionView, SourcePin]:
-    uploaded: httpx.Response = await case.client.post(
-        "/api/documents",
-        params={"operation_id": str(uuid4()), "filename": "payroll.txt"},
-        content=text.encode(),
-        headers={"Content-Type": "text/plain"},
-    )
-    assert uploaded.status_code == 201, uploaded.text
-    version: DocumentVersionView = DocumentVersionView.model_validate_json(uploaded.content)
-    documents: DocumentService = await case.resources.app.state.dishka_container.get(
-        DocumentService
-    )
-    parsed: ParsedDocument = await documents.get_parsed_document(version.version_id)
-    pin: SourcePin = SourcePin(
-        evidence_identity(
-            version.file_id,
-            version.version_id,
-            version.sha256,
-            parsed.fragments[0].fragment_id,
-            parsed.fragments[0].locator,
-            text,
-        ),
-        version.file_id,
-        version.version_id,
-        version.sha256,
-        media_type=version.mime_type,
-        original_name=version.original_name,
-        size_bytes=version.size,
-        parser_version=parsed.parser_version,
-        parse_digest=parse_digest(parsed),
-        fragment_id=parsed.fragments[0].fragment_id,
-        locator=parsed.fragments[0].locator,
-        quote=text,
-        evidence_status=EvidenceStatus.VERIFIED,
-    )
-    return version, pin
-
-
-async def submit_and_read(
-    api: ApplicabilityHttpCase, chat_url: str, command: StartProposal
-) -> ProposalView:
-    response: httpx.Response = await api.client.post(chat_url, json=command.model_dump(mode="json"))
-    assert response.status_code == 202, response.text
-    proposal_id: str = response.json()["proposal_id"]
-    async with asyncio.timeout(10):
-        while True:
-            response = await api.client.get(f"{api.root}/proposals/{proposal_id}")
-            assert response.status_code == 200, response.text
-            result: ProposalView = ProposalView.model_validate_json(response.content)
-            if result.status != "running":
-                return result
-            await asyncio.sleep(0.02)
-
-
-@pytest.fixture(name="mixed_proposal")
-async def mixed_proposal_fixture(
-    proposal_api: ApplicabilityHttpCase,
-    prepared_proposal: tuple[DraftView, StartProposal],
-) -> tuple[ProposalView, ApplicabilityView, DocumentVersionView]:
-    draft, initial = prepared_proposal
-    assert draft.model is not None
-    version: DocumentVersionView
-    pin: SourcePin
-    version, pin = await saved_source(
-        proposal_api, "Payroll records must be retained for seven years."
-    )
-    requirement: Requirement = Requirement(
-        uuid4(),
-        1,
-        "Payroll retention",
-        RequirementCategory.CONSTRAINT,
-        pin.quote or "",
-        pin.quote or "",
-        "needs_review",
-        evidence=(pin,),
-    )
-    changed: DraftView = await proposal_api.resources.save_model(
-        replace(
-            draft.model,
-            requirements=(*draft.model.requirements, requirement),
-            sources=(*draft.model.sources, pin),
-        ),
-        draft.version,
-    )
-    assert changed.validation.valid, changed.validation.issues
-    assert changed.canonical_json is not None
-    start: StartProposal = StartProposal.model_validate(
-        initial.model_dump()
-        | {
-            "operation_id": uuid4(),
-            "expected_version": changed.version,
-            "expected_digest": sha256(changed.canonical_json.encode()).hexdigest(),
-        }
-    )
-    pending: ProposalView = await submit_and_read(
-        proposal_api, f"{proposal_api.root}/chats/{proposal_api.chat_id}/proposals", start
-    )
-    assert pending.status == "needs_input", pending.diagnostics
-    response: httpx.Response = await proposal_api.client.get(
-        f"{proposal_api.root}/proposals/{pending.proposal_id}/applicability"
-    )
-    assert response.status_code == 200, response.text
-    review: ApplicabilityView = ApplicabilityView.model_validate_json(response.content)
-    assert len(review.rows) == 1
-    assert review.rows[0].id == requirement.id
-    assert review.rows[0].choice.applicability == Applicability.UNRESOLVED
-    return pending, review, version
-
-
-def exclude_payroll(review: ApplicabilityView) -> ConfirmApplicability:
-    return ConfirmApplicability(
-        operation_id=uuid4(),
-        expected_version=review.base_version,
-        snapshot_digest=review.snapshot_digest,
-        expected_review_digest=review.review_digest,
-        confirm_catalogue=True,
-        choices=tuple(
-            ApplicabilityChoice(
-                kind=row.kind,
-                id=row.id,
-                revision=row.revision,
-                applicability=Applicability.NOT_APPLICABLE,
-                reason="Payroll retention does not apply to the sales ingestion assignment.",
-            )
-            for row in review.rows
-        ),
-    )
 
 
 async def test_explicit_scope_confirmation_accepts_once_and_publishes_separately(
@@ -366,49 +182,6 @@ async def test_scope_confirmation_cannot_silently_clear_unreviewed_material(
         assert response.status_code == 409, response.text
         assert response.json()["code"] == "proposal_review_conflict"
     assert (await proposal_api.resources.drafts.get()).version == pending.base_version
-
-
-async def confirm_scope(
-    api: ApplicabilityHttpCase, pending: ProposalView, review: ApplicabilityView
-) -> ProposalView:
-    command: ConfirmApplicability = exclude_payroll(review)
-    url: str = f"{api.root}/proposals/{pending.proposal_id}/applicability"
-    responses: tuple[httpx.Response, httpx.Response] = await asyncio.gather(
-        api.client.post(url, json=command.model_dump(mode="json")),
-        api.client.post(url, json=command.model_dump(mode="json")),
-    )
-    assert responses[0].status_code == responses[1].status_code == 200, [r.text for r in responses]
-    assert responses[0].json() == responses[1].json()
-    ready: ProposalView = ProposalView.model_validate_json(responses[0].content)
-    assert ready.status == "ready", ready.diagnostics
-    assert ready.candidate_digest
-    assert (await api.resources.drafts.get()).version == pending.base_version
-    durable: ApplicabilityView = ApplicabilityView.model_validate_json(
-        (await api.client.get(url)).content
-    )
-    assert durable.actor_name == api.resources.actor.name
-    assert durable.decided_at is not None
-    assert durable.rows[0].choice == command.choices[0]
-    return ready
-
-
-async def accept_review(api: ApplicabilityHttpCase, ready: ProposalView) -> ProposalView:
-    command: ProposalCommand = ProposalCommand(
-        operation_id=uuid4(),
-        expected_version=ready.base_version,
-        expected_review_digest=ready.review_digest,
-    )
-    url: str = f"{api.root}/proposals/{ready.proposal_id}/accept"
-    responses: tuple[httpx.Response, httpx.Response] = await asyncio.gather(
-        api.client.post(url, json=command.model_dump(mode="json")),
-        api.client.post(url, json=command.model_dump(mode="json")),
-    )
-    assert responses[0].status_code == responses[1].status_code == 200, [r.text for r in responses]
-    assert responses[0].json() == responses[1].json()
-    accepted: ProposalView = ProposalView.model_validate_json(responses[0].content)
-    assert accepted.status == "accepted", accepted.diagnostics
-    assert accepted.accepted_version == ready.base_version + 1
-    return accepted
 
 
 async def test_an_old_scope_form_cannot_overwrite_a_new_architect_decision(
@@ -795,3 +568,171 @@ async def confirm_applicable(
     if not semantic_reviewed:
         assert any("support_semantic_review_required" in issue for issue in result.diagnostics)
     return result
+
+
+def scope_command(review: ApplicabilityView, applicability: Applicability) -> ConfirmApplicability:
+    return ConfirmApplicability.model_validate(
+        exclude_payroll(review).model_dump()
+        | {
+            "choices": tuple(
+                ApplicabilityChoice.model_validate(
+                    row.choice.model_dump()
+                    | {
+                        "applicability": applicability,
+                        "reason": "Explicit scope judgment.",
+                        "semantic_reviewed": False,
+                    }
+                )
+                for row in review.rows
+            )
+        }
+    )
+
+
+async def assert_scope_unchanged(
+    api: ApplicabilityHttpCase, saved: ProposalRecord, rejected: UUID
+) -> None:
+    store: SqlAlchemyProposalStore
+    async with proposal_stores(api.resources.sessions).open() as store:
+        assert await store.get(saved.view.proposal_id) == saved
+    async with api.resources.sessions() as session:
+        assert (
+            await session.get(ProposalCommandRow, (api.resources.scope.workspace_id, rejected))
+            is None
+        )
+    assert (await api.resources.drafts.get()).version == saved.view.base_version
+    assert (
+        await api.resources.repository.read_head(
+            api.resources.scope, api.resources.binding.branch_ref or ""
+        )
+        == saved.view.observed_head
+    )
+
+
+async def test_two_architects_cannot_overwrite_a_newer_needs_input_review(
+    proposal_api: ApplicabilityHttpCase,
+    mixed_proposal: tuple[ProposalView, ApplicabilityView, DocumentVersionView],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pending, review, _ = mixed_proposal
+    actor: list[str] = ["Architect B"]
+    original_resolve = TaskContextResolver.resolve
+
+    async def resolve(
+        resolver: TaskContextResolver, task_id: UUID, access: TaskAccess
+    ) -> ArchitectureTaskContext:
+        task: ArchitectureTaskContext = await original_resolve(resolver, task_id, access)
+        return replace(
+            task, actor=replace(task.actor, id=uuid5(task.actor.id, actor[0]), name=actor[0])
+        )
+
+    monkeypatch.setattr(TaskContextResolver, "resolve", resolve)
+    url: str = f"{proposal_api.root}/proposals/{pending.proposal_id}/applicability"
+    newer: httpx.Response = await proposal_api.client.post(
+        url, json=scope_command(review, Applicability.APPLICABLE).model_dump(mode="json")
+    )
+    assert newer.status_code == 200, newer.text
+    assert newer.json()["status"] == "needs_input"
+    store: SqlAlchemyProposalStore
+    async with proposal_stores(proposal_api.resources.sessions).open() as store:
+        saved: ProposalRecord = await store.get(pending.proposal_id)
+    assert saved.applicability_json is not None
+    assert '"actor_name":"Architect B"' in saved.applicability_json
+    actor[0] = "Architect A"
+    stale: ConfirmApplicability = exclude_payroll(review)
+    response: httpx.Response = await proposal_api.client.post(
+        url, json=stale.model_dump(mode="json")
+    )
+    assert response.status_code == 409, response.text
+    assert response.json()["code"] == "proposal_review_conflict"
+    await assert_scope_unchanged(proposal_api, saved, stale.operation_id)
+
+
+@pytest.mark.parametrize("round_trip", [False, True])
+async def test_equal_decisions_and_aba_cannot_reuse_a_stale_form_or_reexecute_a_receipt(
+    proposal_api: ApplicabilityHttpCase,
+    mixed_proposal: tuple[ProposalView, ApplicabilityView, DocumentVersionView],
+    round_trip: bool,
+) -> None:
+    pending, review, _ = mixed_proposal
+    url: str = f"{proposal_api.root}/proposals/{pending.proposal_id}/applicability"
+    first: ConfirmApplicability = scope_command(review, Applicability.UNRESOLVED)
+    original: httpx.Response = await proposal_api.client.post(
+        url, json=first.model_dump(mode="json")
+    )
+    assert original.status_code == 200, original.text
+    assert original.json()["status"] == "needs_input"
+    old_form: ApplicabilityView = ApplicabilityView.model_validate_json(
+        (await proposal_api.client.get(url)).content
+    )
+    for state in (
+        (Applicability.APPLICABLE, Applicability.UNRESOLVED)
+        if round_trip
+        else (Applicability.UNRESOLVED,)
+    ):
+        current: ApplicabilityView = ApplicabilityView.model_validate_json(
+            (await proposal_api.client.get(url)).content
+        )
+        response: httpx.Response = await proposal_api.client.post(
+            url, json=scope_command(current, state).model_dump(mode="json")
+        )
+        assert response.status_code == 200, response.text
+        assert response.json()["status"] == "needs_input"
+    store: SqlAlchemyProposalStore
+    async with proposal_stores(proposal_api.resources.sessions).open() as store:
+        saved: ProposalRecord = await store.get(pending.proposal_id)
+    stale: ConfirmApplicability = exclude_payroll(old_form)
+    response = await proposal_api.client.post(url, json=stale.model_dump(mode="json"))
+    assert response.status_code == 409, response.text
+    assert response.json()["code"] == "proposal_review_conflict"
+    await assert_scope_unchanged(proposal_api, saved, stale.operation_id)
+    assert (
+        ApplicabilityView.model_validate_json(
+            (await proposal_api.client.get(url)).content
+        ).review_digest
+        != old_form.review_digest
+    )
+    response = await proposal_api.client.post(url, json=first.model_dump(mode="json"))
+    assert response.status_code == 200
+    assert response.json() == original.json()
+    async with proposal_stores(proposal_api.resources.sessions).open() as store:
+        assert await store.get(pending.proposal_id) == saved
+
+
+@pytest.mark.parametrize("equal", [False, True])
+async def test_concurrent_needs_input_reviews_compare_change_identity_under_the_lock(
+    proposal_api: ApplicabilityHttpCase,
+    mixed_proposal: tuple[ProposalView, ApplicabilityView, DocumentVersionView],
+    equal: bool,
+) -> None:
+    pending, review, _ = mixed_proposal
+    commands: tuple[ConfirmApplicability, ConfirmApplicability] = (
+        scope_command(review, Applicability.UNRESOLVED),
+        scope_command(review, Applicability.UNRESOLVED if equal else Applicability.APPLICABLE),
+    )
+    responses: list[httpx.Response] = await asyncio.gather(
+        *(
+            proposal_api.client.post(
+                f"{proposal_api.root}/proposals/{pending.proposal_id}/applicability",
+                json=command.model_dump(mode="json"),
+            )
+            for command in commands
+        )
+    )
+    assert sorted(response.status_code for response in responses) == [200, 409], [
+        r.text for r in responses
+    ]
+    winner: int = next(
+        index for index, response in enumerate(responses) if response.status_code == 200
+    )
+    assert responses[winner].json()["status"] == "needs_input"
+    assert responses[1 - winner].json()["code"] == "proposal_review_conflict"
+    store: SqlAlchemyProposalStore
+    async with proposal_stores(proposal_api.resources.sessions).open() as store:
+        saved: ProposalRecord = await store.get(pending.proposal_id)
+    assert saved.applicability_json is not None
+    assert (
+        REVIEW.validate_json(saved.applicability_json).audit.operation_id
+        == commands[winner].operation_id
+    )
+    await assert_scope_unchanged(proposal_api, saved, commands[1 - winner].operation_id)

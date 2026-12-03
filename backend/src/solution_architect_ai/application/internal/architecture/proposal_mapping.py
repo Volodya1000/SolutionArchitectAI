@@ -69,6 +69,39 @@ class ProposalReviewPayload:
 REVIEW_ADAPTER: Final[TypeAdapter[ProposalReviewPayload]] = TypeAdapter(ProposalReviewPayload)
 
 
+@dataclass(frozen=True)
+class ApplicabilityRevisionPayload:
+    version: Literal["proposal-applicability-revision/v1"]
+    proposal_id: UUID
+    review_digest: str | None
+    saved_operation_id: UUID | None
+
+
+APPLICABILITY_REVISION: Final[TypeAdapter[ApplicabilityRevisionPayload]] = TypeAdapter(
+    ApplicabilityRevisionPayload
+)
+
+
+def applicability_revision_digest(view: ProposalView, saved_operation_id: UUID | None) -> str:
+    """The journal permits each operation ID to persist only once, including no-op decisions.
+
+    Its persisted operation ID is a change identity, not a hash of the choices.
+    A repeated command replays its receipt; A→B→A uses three distinct identities.
+    Keep this token separate from the exact candidate token used by acceptance.
+    """
+    return digest_text(
+        canonical_payload(
+            ApplicabilityRevisionPayload(
+                "proposal-applicability-revision/v1",
+                view.proposal_id,
+                view.review_digest,
+                saved_operation_id,
+            ),
+            APPLICABILITY_REVISION,
+        )
+    )
+
+
 class ProposalTextFields(TypedDict):
     rationale: str | None
     alternative: str | None

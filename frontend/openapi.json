@@ -1054,6 +1054,7 @@
             "type": "string"
           },
           "review_digest": {
+            "description": "Opaque revision of this complete review baseline. Bind choices and confirmation to this token; refetching a different token requires a fresh review. Not the ProposalView acceptance digest.",
             "title": "Review Digest",
             "type": "string"
           },
@@ -2292,7 +2293,8 @@
             "type": "boolean"
           },
           "expected_review_digest": {
-            "$ref": "#/components/schemas/ProposalDigest"
+            "$ref": "#/components/schemas/ProposalDigest",
+            "description": "Opaque saved-review revision from ApplicabilityView.review_digest, not the proposal acceptance digest. Every newly persisted review changes it, including equal decisions and needs_input without a candidate."
           },
           "expected_version": {
             "minimum": 1.0,

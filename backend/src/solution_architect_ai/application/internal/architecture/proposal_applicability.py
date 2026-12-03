@@ -25,6 +25,7 @@ from solution_architect_ai.application.internal.architecture.proposal_lifecycle 
     command_digest,
 )
 from solution_architect_ai.application.internal.architecture.proposal_mapping import (
+    applicability_revision_digest,
     preview_view,
     source_view,
 )
@@ -215,7 +216,9 @@ class ProposalApplicability:
         return ApplicabilityView(
             proposal_id=proposal_id,
             snapshot_digest=applicability_snapshot(context, response, proposal_id),
-            review_digest=record.view.review_digest or "",
+            review_digest=applicability_revision_digest(
+                record.view, review.audit.operation_id if review else None
+            ),
             base_version=base.pins.version,
             requirement=record.view.requirement.title,
             target=chosen_component(context, response.result, proposal_id).name,
@@ -281,9 +284,13 @@ class ProposalApplicability:
         verified: VerifiedProposalBase,
     ) -> VerifiedProposalBase:
         require_pending(record)
+        review: ApplicabilityReview | None = saved_applicability(record)
         if (
             record.view.base_version != command.expected_version
-            or record.view.review_digest != command.expected_review_digest
+            or applicability_revision_digest(
+                record.view, review.audit.operation_id if review else None
+            )
+            != command.expected_review_digest
         ):
             raise ArchitectureFailure("proposal_review_conflict", "Версия предложения изменилась")
         revision: DraftRevision | None = await store.architecture.current(

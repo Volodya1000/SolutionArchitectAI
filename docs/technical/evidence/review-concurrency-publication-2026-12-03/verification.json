@@ -1,0 +1,45 @@
+{
+  "schema": "review-concurrency-publication-evidence/v1",
+  "reviewed_parent": "949480cf672122b22dbba99ace36ee4558373a9c",
+  "main": "1d4324ba985ef5635cf33f0d1018357bbc6b6c80",
+  "pr_base": "codex/architecture-design-6a",
+  "pr_base_sha": "37094473c11a7ccaf36c320fdd8fc22de9850224",
+  "code_sha256": {
+    "backend/src/solution_architect_ai/application/internal/architecture/applicability_publication.py": "bd77edc12f25090161685c91d6c378d4366f9346b6860ecc4a6067e51c816216",
+    "backend/src/solution_architect_ai/application/internal/architecture/independent_assignment.py": "78cd231de15dd53df397c32fc3d08b83319113cc17051b1f6a3c34d56687a820",
+    "backend/src/solution_architect_ai/application/internal/architecture/proposal_applicability.py": "d58091ab9ecdb0f45924f5b2b6a97a0430960a16b10d9b0e9672304d11675fb2",
+    "backend/src/solution_architect_ai/application/internal/architecture/proposal_mapping.py": "9d47a1c165a5eb6e478f1e4b809c9ac568324dedacff6dbe4e598dec64c5fbf4",
+    "backend/src/solution_architect_ai/application/internal/architecture/publication_assignments.py": "ba116de943e4d888a8363311407681f095294166f02e8e8c249edce8ad61bfd8",
+    "backend/src/solution_architect_ai/application/models/inbound/applicability_models.py": "43827903a9058102ba9c5341d84b5765524171545cb7a226a928562165d00d3b",
+    "backend/src/solution_architect_ai/application/protocols/outbound/architecture_protocols.py": "c6c25c9c7c2ff25bf0cd2fa8a98f26003909c0d57474390098ae94cd0981259e",
+    "backend/src/solution_architect_ai/persistence/architecture/store.py": "5680c7ef081385e75a44c5009f96ec3eb2b0f288ba92847ef1854ca5db2a2cd6",
+    "backend/test_helpers/applicability_http.py": "cd20a04792718c57b87aac5124923b30aec90de1dd7030b3772860b00b5da093",
+    "backend/tests/integration/test_applicability_publication_sequence.py": "67e866ad39584591e27b2a2894b71894198912245f57fbcd3a71ac04b414420d",
+    "backend/tests/integration/test_proposal_applicability_api.py": "4a5bb525beebb40b1539cd7d59ac94d715af2391d7812aedae5d542f728f7f8e",
+    "frontend/openapi.json": "1d8c2b4901a7c0b22727186f1d27a44fdc7c385b3bc421b853255c425349b1ac",
+    "frontend/src/features/chat/proposal-applicability.test.tsx": "9f386abd2d281398828249752172ae7be99958470a492918f8785b67484e6749",
+    "frontend/src/features/chat/proposal-applicability.tsx": "a4e37e237c4b9df0946449e09be8b1f964067a8445e2a9cf25756eba30615fc8",
+    "frontend/src/shared/api/generated/types.gen.ts": "da67418f97174f824e0cf8ccc9cbeb920de0ff5b2eb846bdf5f63efc407f33ed"
+  },
+  "checks_zip_sha256": "38125d16d1bb511e2a35733950de8759d68b47a04adec7a6b860f1f5c451a2c4",
+  "checks": {
+    "backend_static": "passed",
+    "backend_unit": {
+      "passed": 1082,
+      "windows_skip": 1
+    },
+    "http_postgres_git": 56,
+    "publication_refactor_repeat_included_in_56": 5,
+    "frontend_full": 196,
+    "frontend_targeted_included_in_full": 5,
+    "frontend_lint_format_typecheck_contracts_build": "passed",
+    "browser_followup": "not run; prior SHA evidence preserved",
+    "repository_static": "passed"
+  },
+  "live_or_paid_inference_requests": 0,
+  "archive_annotations_baseline_changed": false,
+  "independent_review": "parent to arrange",
+  "final_ci": "See exact delivery HEAD in PR #34; baseline CI is not final CI.",
+  "replay_sha256": "4030aee6e7842c4451e8ae642aef83281adf37f1ac6df782a59759f0d8a0fc37",
+  "offline_replays_without_confirmation": 25
+}

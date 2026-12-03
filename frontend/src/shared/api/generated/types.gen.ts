@@ -585,6 +585,8 @@ export type ApplicabilityView = {
   requirement: string;
   /**
    * Review Digest
+   *
+   * Opaque revision of this complete review baseline. Bind choices and confirmation to this token; refetching a different token requires a fresh review. Not the ProposalView acceptance digest.
    */
   review_digest: string;
   /**
@@ -1219,6 +1221,9 @@ export type ConfirmApplicability = {
    * Confirm Catalogue
    */
   confirm_catalogue: true;
+  /**
+   * Opaque saved-review revision from ApplicabilityView.review_digest, not the proposal acceptance digest. Every newly persisted review changes it, including equal decisions and needs_input without a candidate.
+   */
   expected_review_digest: ProposalDigest;
   /**
    * Expected Version

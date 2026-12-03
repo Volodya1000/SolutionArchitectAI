@@ -38,7 +38,7 @@ class ArchitectureCodec(Protocol):
 class ArchitectureStore(Protocol):
     publication: PublicationStore
 
-    async def accepted_applicability(self) -> tuple[ProposalRecord, ...]: ...
+    async def accepted_proposals(self) -> tuple[ProposalRecord, ...]: ...
 
     async def register_model_revisions(
         self, workspace_id: UUID, model: ArchitectureModel
