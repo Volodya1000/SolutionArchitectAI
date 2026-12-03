@@ -465,6 +465,143 @@ export type ApiValidationIssue = {
 };
 
 /**
+ * Applicability
+ */
+export type Applicability = 'applicable' | 'not_applicable' | 'unresolved';
+
+/**
+ * ApplicabilityChoice
+ */
+export type ApplicabilityChoiceInput = {
+  applicability: Applicability;
+  /**
+   * Id
+   */
+  id: string;
+  kind: ApplicabilityKind;
+  /**
+   * Reason
+   */
+  reason?: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Semantic Reviewed
+   */
+  semantic_reviewed?: boolean;
+};
+
+/**
+ * ApplicabilityChoice
+ */
+export type ApplicabilityChoiceOutput = {
+  applicability: Applicability;
+  /**
+   * Id
+   */
+  id: string;
+  kind: ApplicabilityKind;
+  /**
+   * Reason
+   */
+  reason: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Semantic Reviewed
+   */
+  semantic_reviewed: boolean;
+};
+
+export type ApplicabilityKind = 'requirement' | 'rule';
+
+/**
+ * ApplicabilityRow
+ */
+export type ApplicabilityRow = {
+  choice: ApplicabilityChoiceOutput;
+  /**
+   * Id
+   */
+  id: string;
+  kind: ApplicabilityKind;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Sources
+   */
+  sources: Array<ProposalSource>;
+  /**
+   * Support Problem
+   */
+  support_problem: string | null;
+  /**
+   * Text
+   */
+  text: string;
+  /**
+   * Title
+   */
+  title: string;
+};
+
+/**
+ * ApplicabilityView
+ */
+export type ApplicabilityView = {
+  /**
+   * Actor Name
+   */
+  actor_name: string | null;
+  /**
+   * Base Version
+   */
+  base_version: number;
+  /**
+   * Can Review
+   */
+  can_review: boolean;
+  /**
+   * Decided At
+   */
+  decided_at: string | null;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  /**
+   * Rationale
+   */
+  rationale: string;
+  /**
+   * Requirement
+   */
+  requirement: string;
+  /**
+   * Review Digest
+   */
+  review_digest: string;
+  /**
+   * Rows
+   */
+  rows: Array<ApplicabilityRow>;
+  /**
+   * Snapshot Digest
+   */
+  snapshot_digest: string;
+  /**
+   * Target
+   */
+  target: string;
+};
+
+/**
  * Approval
  */
 export type Approval = {
@@ -1068,6 +1205,30 @@ export type CompletedCycle = {
    * Requirements
    */
   requirements: Array<RequirementView>;
+};
+
+/**
+ * ConfirmApplicability
+ */
+export type ConfirmApplicability = {
+  /**
+   * Choices
+   */
+  choices: Array<ApplicabilityChoiceInput>;
+  /**
+   * Confirm Catalogue
+   */
+  confirm_catalogue: true;
+  expected_review_digest: ProposalDigest;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  snapshot_digest: ProposalDigest;
 };
 
 /**
@@ -2858,6 +3019,10 @@ export type ProposalView = {
    * Alternative
    */
   alternative: string | null;
+  /**
+   * Applicability Review Available
+   */
+  applicability_review_available: boolean;
   /**
    * Author Name
    */
@@ -9598,6 +9763,146 @@ export type AcceptApiTasksTaskIdProposalsProposalIdAcceptPostResponses = {
 
 export type AcceptApiTasksTaskIdProposalsProposalIdAcceptPostResponse =
   AcceptApiTasksTaskIdProposalsProposalIdAcceptPostResponses[keyof AcceptApiTasksTaskIdProposalsProposalIdAcceptPostResponses];
+
+export type ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetData = {
+  body?: never;
+  path: {
+    /**
+     * Proposal Id
+     */
+    proposal_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/proposals/{proposal_id}/applicability';
+};
+
+export type ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Applicability Api Tasks  Task Id  Proposals  Proposal Id  Applicability Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetError =
+  ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetErrors[keyof ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetErrors];
+
+export type ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ApplicabilityView;
+};
+
+export type ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetResponse =
+  ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetResponses[keyof ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetResponses];
+
+export type ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostData = {
+  body: ConfirmApplicability;
+  path: {
+    /**
+     * Proposal Id
+     */
+    proposal_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/proposals/{proposal_id}/applicability';
+};
+
+export type ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Confirm Applicability Api Tasks  Task Id  Proposals  Proposal Id  Applicability Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostError =
+  ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostErrors[keyof ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostErrors];
+
+export type ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProposalView;
+};
+
+export type ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostResponse =
+  ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostResponses[keyof ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostResponses];
 
 export type CancelApiTasksTaskIdProposalsProposalIdCancelPostData = {
   body: ProposalCommand;

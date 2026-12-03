@@ -4,6 +4,7 @@ import { ProposalClaims, ProposalEvidence } from './proposal-evidence';
 import { ProposalActions } from './proposal-actions';
 import { useProposalQueries } from './use-proposal-queries';
 import { ProposalPublication } from './proposal-publication';
+import { ProposalApplicability } from './proposal-applicability';
 
 const statuses: Readonly<Record<ProposalView['status'], string>> = {
   running: 'Готовим предложение…',
@@ -84,6 +85,7 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
       <ProposalExplanation proposal={proposal} />
       <ProposalUncertainty proposal={proposal} />
       <ProposalClaims proposal={proposal} taskId={taskId} />
+      <ProposalApplicability proposal={proposal} taskId={taskId} />
       <ProposalDiff proposal={proposal} />
       <ProposalStaleComparison proposal={proposal} />
       <ProposalCoverage proposal={proposal} />

@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import AsyncGenerator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 # Git adapter return type; this test does not execute arbitrary subprocess commands.
@@ -26,6 +27,11 @@ from backend.test_helpers.proposal_acceptance import acceptance_record
 from backend.test_helpers.proposals import proposal_stores
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
+from solution_architect_ai.application.internal.architecture.applicability_review import (
+    ambiguous_obligations,
+    applicability_snapshot,
+    checked_review,
+)
 from solution_architect_ai.application.internal.architecture.design_context import build_context
 from solution_architect_ai.application.internal.architecture.design_preview import (
     REVIEW_ADAPTER as CORE_REVIEW_ADAPTER,
@@ -55,11 +61,19 @@ from solution_architect_ai.application.internal.architecture.publication_runtime
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
+from solution_architect_ai.application.internal.models.applicability_models import (
+    REVIEW,
+    ApplicabilityAudit,
+)
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.design_preview_models import (
     DesignDelta,
     DesignPreview,
+)
+from solution_architect_ai.application.models.inbound.applicability_models import (
+    Applicability,
+    ApplicabilityChoice,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
@@ -287,15 +301,19 @@ def archived_review_for_route(
 
 
 @pytest.mark.parametrize("repetition", [1, 2, 3])
+@pytest.mark.parametrize("scope_reviewed", [False, True])
 async def test_archived_ready_review_cannot_append_through_normal_accept_route(
     acceptance_case: AcceptanceCase,
     monkeypatch: pytest.MonkeyPatch,
     repetition: int,
+    scope_reviewed: bool,
 ) -> None:
     case: AcceptanceCase = acceptance_case
     record: ProposalRecord
     base: VerifiedProposalBase
     record, base = archived_review_for_route(case, repetition)
+    if scope_reviewed:
+        record = with_architect_scope(record, base, case.resources.actor.id)
     store: SqlAlchemyProposalStore
     async with proposal_stores(case.resources.sessions).open() as store:
         await store.claim(
@@ -315,6 +333,12 @@ async def test_archived_ready_review_cannot_append_through_normal_accept_route(
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=case.resources.app), base_url="http://test"
     ) as client:
+        card: httpx.Response = await client.get(
+            f"/api/tasks/{case.record.view.task_id}/proposals/{record.view.proposal_id}"
+        )
+        assert card.status_code == 200, card.text
+        assert card.json()["status"] == "needs_input"
+        assert "accept" not in card.json()["actions"]
         response: httpx.Response = await client.post(
             f"/api/tasks/{case.record.view.task_id}/proposals/{record.view.proposal_id}/accept",
             json=ProposalCommand(
@@ -739,3 +763,41 @@ async def test_accept_races_competing_decision_with_one_winner(
     assert len(winners) == 1
     assert sum(isinstance(item, ArchitectureFailure) for item in results) == 1
     await case.assert_durable(2 if winners[0].status == "accepted" else 1, winners[0].status)
+
+
+def with_architect_scope(
+    record: ProposalRecord, base: VerifiedProposalBase, actor_id: UUID
+) -> ProposalRecord:
+    """Trusted scope fixture; real HTTP scope writes and source I/O have separate coverage."""
+    context: DesignContext = build_context(
+        base.model,
+        EntityRevision(record.command.requirement_id, record.command.requirement_revision),
+        record.command.view_id,
+        record.command.request_text,
+    )
+    response: DesignResponse = DesignResponse.model_validate_json(record.response_json or "")
+    return replace(
+        record,
+        applicability_json=REVIEW.dump_json(
+            checked_review(
+                context,
+                response,
+                record.view.proposal_id,
+                tuple(
+                    ApplicabilityChoice(
+                        kind=kind,
+                        id=item.id,
+                        revision=item.revision,
+                        applicability=Applicability.APPLICABLE,
+                        reason="The architect confirms the applicable archived fixture scope.",
+                        semantic_reviewed=True,
+                    )
+                    for kind, item in ambiguous_obligations(context)
+                ),
+                audit=ApplicabilityAudit(actor_id, "Architect", datetime.now(UTC), uuid4()),
+                expected_snapshot=applicability_snapshot(
+                    context, response, record.view.proposal_id
+                ),
+            )
+        ).decode(),
+    )

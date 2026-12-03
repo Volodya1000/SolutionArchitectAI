@@ -21,6 +21,9 @@ from solution_architect_ai.application.internal.architecture.proposal_preflight_
     validate_proposal_binding,
     validate_proposal_model,
 )
+from solution_architect_ai.application.internal.architecture.proposal_review_context import (
+    saved_applicability,
+)
 from solution_architect_ai.application.internal.architecture.proposal_revision import (
     attach_previous_proposal,
 )
@@ -78,7 +81,9 @@ def validated_candidate(
     )
     if manifest.previous_proposal is not None:
         context = attach_previous_proposal(context, manifest.previous_proposal)
-    reproduced: DesignPreview = preview(context, response, record.view.proposal_id, codec)
+    reproduced: DesignPreview = preview(
+        context, response, record.view.proposal_id, codec, applicability=saved_applicability(record)
+    )
     saved: DecodedModel = codec.decode(record.candidate_json or "")
     if (
         reproduced.status != "ready"

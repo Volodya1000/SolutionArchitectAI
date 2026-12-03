@@ -17,6 +17,7 @@ from solution_architect_ai.application.models.outbound.analysis_models import (
     RuleInput,
 )
 from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
+from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
 )
@@ -45,6 +46,8 @@ from solution_architect_ai.persistence.architecture.operation_store import (
 )
 from solution_architect_ai.persistence.documents.document_store import SqlAlchemyDocumentStore
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow, WorkspaceRepositoryRow
+from solution_architect_ai.persistence.proposals.mapping import proposal_record
+from solution_architect_ai.persistence.proposals.models import ProposalRow
 from solution_architect_ai.persistence.stored_data import read_stored_json_value
 
 
@@ -80,6 +83,21 @@ def revision_value(row: ArchitectureRevisionRow) -> DraftRevision:
 
 
 class SqlAlchemyArchitectureStore:
+    async def accepted_applicability(self) -> tuple[ProposalRecord, ...]:
+        workspace_id: UUID = await self.workspace_id(self.actor.task_id)
+        await self.authorize_workspace(workspace_id)
+        rows: tuple[ProposalRow, ...] = tuple(
+            await self.session.scalars(
+                select(ProposalRow).where(
+                    ProposalRow.task_id == self.actor.task_id,
+                    ProposalRow.workspace_id == workspace_id,
+                    ProposalRow.state == "accepted",
+                    ProposalRow.applicability_json.is_not(None),
+                )
+            )
+        )
+        return tuple(proposal_record(row) for row in rows)
+
     def __init__(self, session: AsyncSession, *, actor: ActorContext) -> None:
         self.session: AsyncSession = session
         self.actor: ActorContext = actor

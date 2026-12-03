@@ -24,6 +24,7 @@ class ProposalRow(Base):
     state: Mapped[str] = mapped_column(index=True)
     candidate_json: Mapped[str | None]
     response_json: Mapped[str | None]
+    applicability_json: Mapped[str | None]
 
 
 class ProposalCommandRow(Base):

@@ -4,6 +4,10 @@ from uuid import UUID, uuid5
 
 from pydantic import TypeAdapter
 
+from solution_architect_ai.application.internal.architecture.applicability_review import (
+    current_review,
+    review_check,
+)
 from solution_architect_ai.application.internal.architecture.design_creation_review import (
     creation_review_issue,
 )
@@ -27,6 +31,9 @@ from solution_architect_ai.application.internal.architecture.design_validation i
     resolve_alias,
     resolve_object,
     validate_design,
+)
+from solution_architect_ai.application.internal.models.applicability_models import (
+    ApplicabilityReview,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     CreateInternalComponent,
@@ -97,10 +104,26 @@ def preview(
     response: DesignResponse,
     proposal_id: UUID,
     codec: ArchitectureCodec,
+    *,
+    applicability: ApplicabilityReview | None = None,
 ) -> DesignPreview:
     result: DesignProposal | DesignPreview = checked_proposal(context, response)
     if isinstance(result, DesignPreview):
         return result
+    if applicability is not None and not current_review(
+        context, response, proposal_id, applicability
+    ):
+        return DesignPreview(
+            DesignPreviewStatus.NEEDS_INPUT,
+            diagnostics=(
+                ValidationIssue(
+                    "applicability_review_stale",
+                    proposal_id,
+                    "applicability",
+                    "Контекст, выбранное решение или полный каталог изменились. Нужна новая проверка применимости.",
+                ),
+            ),
+        )
     if context.model.scope is None:
         raise ValueError("A checked proposal requires a task scope")
     decision_id: UUID = uuid5(
@@ -112,9 +135,25 @@ def preview(
     )
     if stopped is not None:
         return stopped
-    issues: tuple[ValidationIssue, ...] = readiness_issues(context, result)
+    issues: tuple[ValidationIssue, ...] = readiness_issues(context, result, applicability)
     if issues:
         return DesignPreview(DesignPreviewStatus.NEEDS_INPUT, diagnostics=issues)
+    return assignment_candidate(context, result, proposal_id, codec, applicability)
+
+
+def assignment_candidate(
+    context: DesignContext,
+    result: DesignProposal,
+    proposal_id: UUID,
+    codec: ArchitectureCodec,
+    applicability: ApplicabilityReview | None,
+) -> DesignPreview:
+    if context.model.scope is None:
+        raise ValueError("A checked proposal requires a task scope")
+    decision_id: UUID = uuid5(
+        context.model.scope.task_id, f"component-responsibility/v1/{context.requirement_ref.id}"
+    )
+    component: ArchitectureObject = chosen_component(context, result, proposal_id)
     collision: UUID | None = allocated_collision(context, result, component, decision_id)
     if collision is not None:
         return identifier_conflict(collision)
@@ -124,8 +163,37 @@ def preview(
         candidate = apply_command(candidate, PutObject(component))
         bindings = (DesignBinding(result.choice.local_key, component.id),)
     decision: Decision = build_decision(context, result, component, decision_id)
+    if applicability is not None:
+        if applicability.id in architecture_identifiers(candidate):
+            return identifier_conflict(applicability.id)
+        decision = replace(
+            decision,
+            provenance=replace(
+                decision.provenance,
+                subject_refs=(
+                    *decision.provenance.subject_refs,
+                    SubjectRef(SubjectKind.CHECK, applicability.id, 1),
+                ),
+            ),
+        )
     candidate = insert_decision(candidate, decision)
-    view: View = next(item for item in candidate.views if item.id == context.view_id)
+    viewed: ArchitectureModel | DesignPreview = add_component_to_view(
+        candidate, context.view_id, component, proposal_id
+    )
+    if isinstance(viewed, DesignPreview):
+        return viewed
+    candidate = viewed
+    if applicability is not None:
+        candidate = replace(
+            candidate, checks=(*candidate.checks, review_check(context, component, applicability))
+        )
+    return describe_candidate(context, candidate, proposal_id, codec, bindings)
+
+
+def add_component_to_view(
+    candidate: ArchitectureModel, view_id: UUID, component: ArchitectureObject, proposal_id: UUID
+) -> ArchitectureModel | DesignPreview:
+    view: View = next(item for item in candidate.views if item.id == view_id)
     if not any(item.object_id == component.id for item in view.nodes):
         node: ViewNode = ViewNode(
             uuid5(proposal_id, "visual/component-responsibility/v1"), component.id
@@ -133,7 +201,7 @@ def preview(
         if node.id in architecture_identifiers(candidate):
             return identifier_conflict(node.id)
         candidate = apply_command(candidate, PutView(replace(view, nodes=(*view.nodes, node))))
-    return describe_candidate(context, candidate, proposal_id, codec, bindings)
+    return candidate
 
 
 def assignment_review(

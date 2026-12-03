@@ -20,6 +20,7 @@ def proposal_record(row: ProposalRow) -> ProposalRecord:
         row.deadline,
         row.candidate_json,
         row.response_json,
+        row.applicability_json,
     )
 
 

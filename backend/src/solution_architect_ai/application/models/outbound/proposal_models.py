@@ -26,3 +26,4 @@ class ProposalRecord:
     deadline: datetime
     candidate_json: str | None = None
     response_json: str | None = None
+    applicability_json: str | None = None

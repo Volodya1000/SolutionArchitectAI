@@ -129,6 +129,37 @@ export const zApiFailure = z.object({
 });
 
 /**
+ * Applicability
+ */
+export const zApplicability = z.enum(['applicable', 'not_applicable', 'unresolved']);
+
+export const zApplicabilityKind = z.enum(['requirement', 'rule']);
+
+/**
+ * ApplicabilityChoice
+ */
+export const zApplicabilityChoiceInput = z.object({
+  applicability: zApplicability,
+  id: z.uuid(),
+  kind: zApplicabilityKind,
+  reason: z.string().max(2000).optional().default(''),
+  revision: z.int().gte(1),
+  semantic_reviewed: z.boolean().optional().default(false),
+});
+
+/**
+ * ApplicabilityChoice
+ */
+export const zApplicabilityChoiceOutput = z.object({
+  applicability: zApplicability,
+  id: z.uuid(),
+  kind: zApplicabilityKind,
+  reason: z.string().max(2000).default(''),
+  revision: z.int().gte(1),
+  semantic_reviewed: z.boolean().default(false),
+});
+
+/**
  * ApprovalStatus
  */
 export const zApprovalStatus = z.enum([
@@ -691,6 +722,18 @@ export const zProposalDelta = z.object({
 export const zProposalDigest = z.string().regex(/^[0-9a-f]{64}$/);
 
 /**
+ * ConfirmApplicability
+ */
+export const zConfirmApplicability = z.object({
+  choices: z.array(zApplicabilityChoiceInput).max(512),
+  confirm_catalogue: z.literal(true),
+  expected_review_digest: zProposalDigest,
+  expected_version: z.int().gte(1),
+  operation_id: z.uuid(),
+  snapshot_digest: zProposalDigest,
+});
+
+/**
  * ProposalSource
  */
 export const zProposalSource = z.object({
@@ -698,6 +741,37 @@ export const zProposalSource = z.object({
   locator: z.string(),
   quote: z.string(),
   view_url: z.string().nullable(),
+});
+
+/**
+ * ApplicabilityRow
+ */
+export const zApplicabilityRow = z.object({
+  choice: zApplicabilityChoiceOutput,
+  id: z.uuid(),
+  kind: zApplicabilityKind,
+  revision: z.int(),
+  sources: z.array(zProposalSource),
+  support_problem: z.string().nullable(),
+  text: z.string(),
+  title: z.string(),
+});
+
+/**
+ * ApplicabilityView
+ */
+export const zApplicabilityView = z.object({
+  actor_name: z.string().nullable(),
+  base_version: z.int(),
+  can_review: z.boolean(),
+  decided_at: z.iso.datetime({ offset: true }).nullable(),
+  proposal_id: z.uuid(),
+  rationale: z.string(),
+  requirement: z.string(),
+  review_digest: z.string(),
+  rows: z.array(zApplicabilityRow),
+  snapshot_digest: z.string(),
+  target: z.string(),
 });
 
 /**
@@ -800,6 +874,7 @@ export const zProposalView = z.object({
   affected_ids: z.array(z.uuid()).default([]),
   affected_views: z.array(z.uuid()).default([]),
   alternative: z.string().nullable(),
+  applicability_review_available: z.boolean().default(false),
   author_name: z.string(),
   base_digest: z.string(),
   base_head: z.string(),
@@ -2976,6 +3051,33 @@ export const zAcceptApiTasksTaskIdProposalsProposalIdAcceptPostPath = z.object({
  * Successful Response
  */
 export const zAcceptApiTasksTaskIdProposalsProposalIdAcceptPostResponse = zProposalView;
+
+export const zApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetPath = z.object({
+  proposal_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetResponse =
+  zApplicabilityView;
+
+export const zConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostBody =
+  zConfirmApplicability;
+
+export const zConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostPath = z.object(
+  {
+    proposal_id: z.uuid(),
+    task_id: z.uuid(),
+  },
+);
+
+/**
+ * Successful Response
+ */
+export const zConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostResponse =
+  zProposalView;
 
 export const zCancelApiTasksTaskIdProposalsProposalIdCancelPostBody = zProposalCommand;
 

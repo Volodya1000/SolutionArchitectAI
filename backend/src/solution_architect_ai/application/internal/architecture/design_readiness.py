@@ -1,8 +1,8 @@
 """Traceability is mechanical; untyped applicability and claim meaning are not.
 
 The frozen task catalog has no requirement-dependency or constraint-scope
-relation. Constraints/nonfunctional requirements therefore need scoped
-architect review. Ordinary unrelated functional requirements are not obligations
+relation. Constraints/nonfunctional requirements therefore need explicit scoped
+architect confirmation through the server review action. Ordinary unrelated functional requirements are not obligations
 of this assignment. Only the existing role policy can establish rule applicability;
 neither codes, names, text mentions nor a citation establish it.
 """
@@ -12,10 +12,17 @@ from solution_architect_ai.application.internal.architecture.design_rules import
     forbidden_roles,
     responsibility_role,
 )
+from solution_architect_ai.application.internal.models.applicability_models import (
+    ApplicabilityReview,
+)
 from solution_architect_ai.application.internal.models.design_agent_models import DesignProposal
 from solution_architect_ai.application.internal.models.design_context_models import (
     DesignAlias,
     DesignContext,
+)
+from solution_architect_ai.application.models.inbound.applicability_models import (
+    Applicability,
+    ApplicabilityChoice,
 )
 from solution_architect_ai.domain.architecture.common import SubjectKind, SubjectRef
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
@@ -23,16 +30,15 @@ from solution_architect_ai.domain.architecture.requirements import ArchitectureR
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 
 
-def support_issue(
-    context: DesignContext,
-    proposal: DesignProposal,
-    record: Requirement | ArchitectureRule,
-) -> ValidationIssue | None:
-    kind: SubjectKind = (
-        SubjectKind.REQUIREMENT if isinstance(record, Requirement) else SubjectKind.RULE
+def support_binding(
+    context: DesignContext, record: Requirement | ArchitectureRule
+) -> DesignAlias | None:
+    reference: SubjectRef = SubjectRef(
+        SubjectKind.REQUIREMENT if isinstance(record, Requirement) else SubjectKind.RULE,
+        record.id,
+        record.revision,
     )
-    reference: SubjectRef = SubjectRef(kind, record.id, record.revision)
-    binding: DesignAlias | None = next(
+    return next(
         (
             alias
             for alias in context.aliases
@@ -40,11 +46,51 @@ def support_issue(
         ),
         None,
     )
-    texts: tuple[str, ...] = (
+
+
+def support_texts(record: Requirement | ArchitectureRule) -> tuple[str, ...]:
+    return (
         (record.original_text, record.normalized_text)
         if isinstance(record, Requirement)
         else (record.text,)
     )
+
+
+def source_issue(
+    context: DesignContext, record: Requirement | ArchitectureRule
+) -> ValidationIssue | None:
+    binding: DesignAlias | None = support_binding(context, record)
+    if (
+        binding is not None
+        and binding.pins
+        and all(
+            pin.evidence_status == EvidenceStatus.VERIFIED and pin in context.model.sources
+            for pin in binding.pins
+        )
+        and any(
+            pin.quote and text in pin.quote
+            for text in support_texts(record)
+            for pin in binding.pins
+        )
+    ):
+        return None
+    return ValidationIssue(
+        "mandatory_support_unverified",
+        record.id,
+        "result.rationale.evidence",
+        f"{record.code or record.id} ({record.id}), revision {record.revision}: "
+        "источник основания не подтверждён текущим проверенным контекстом "
+        "либо не содержит непрерывный полный текст основания. Нужна проверка архитектора.",
+    )
+
+
+def support_issue(
+    context: DesignContext,
+    proposal: DesignProposal,
+    record: Requirement | ArchitectureRule,
+) -> ValidationIssue | None:
+    binding: DesignAlias | None = support_binding(context, record)
+    texts: tuple[str, ...] = support_texts(record)
     label: str = f"{record.code or record.id} ({record.id}), revision {record.revision}"
     quotes: tuple[str, ...] = tuple(
         citation.quote
@@ -63,23 +109,7 @@ def support_issue(
             "или её точной последовательности фрагментов. "
             "Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение.",
         )
-    if (
-        binding is None
-        or not binding.pins
-        or any(
-            pin.evidence_status != EvidenceStatus.VERIFIED or pin not in context.model.sources
-            for pin in binding.pins
-        )
-        or not any(pin.quote and text in pin.quote for text in complete for pin in binding.pins)
-    ):
-        return ValidationIssue(
-            "mandatory_support_unverified",
-            record.id,
-            "result.rationale.evidence",
-            f"{label}: источник основания не подтверждён текущим проверенным контекстом "
-            "либо не содержит непрерывный полный текст основания. Нужна проверка архитектора.",
-        )
-    return None
+    return source_issue(context, record)
 
 
 def applicability_issue(
@@ -117,39 +147,87 @@ def rule_applicability(context: DesignContext, rule: ArchitectureRule) -> bool |
     return None if rule.exceptions else True
 
 
+def reviewed_issue(
+    context: DesignContext,
+    proposal: DesignProposal,
+    record: Requirement | ArchitectureRule,
+    review: ApplicabilityReview | None,
+) -> ValidationIssue | None:
+    kind: SubjectKind = (
+        SubjectKind.REQUIREMENT if isinstance(record, Requirement) else SubjectKind.RULE
+    )
+    choice: ApplicabilityChoice | None = (
+        next(
+            (
+                row
+                for row in review.choices
+                if row.kind == kind and row.id == record.id and row.revision == record.revision
+            ),
+            None,
+        )
+        if review
+        else None
+    )
+    if choice is None or choice.applicability == Applicability.UNRESOLVED:
+        return applicability_issue(context, proposal, record)
+    if choice.applicability == Applicability.NOT_APPLICABLE:
+        return source_issue(context, record)
+    missing: ValidationIssue | None = support_issue(context, proposal, record)
+    if missing is not None:
+        return missing
+    if not choice.semantic_reviewed:
+        return ValidationIssue(
+            "support_semantic_review_required",
+            record.id,
+            "applicability",
+            f"{record.code or record.id}: полная цитата подтверждает источник. "
+            "Архитектор ещё не подтвердил достаточность обоснования для применимого условия.",
+        )
+    return None
+
+
 def requirement_readiness_issue(
-    context: DesignContext, proposal: DesignProposal, requirement: Requirement
+    context: DesignContext,
+    proposal: DesignProposal,
+    requirement: Requirement,
+    review: ApplicabilityReview | None = None,
 ) -> ValidationIssue | None:
     if requirement.id == context.requirement_ref.id:
         return support_issue(context, proposal, requirement)
     if requirement.category in {RequirementCategory.CONSTRAINT, RequirementCategory.NON_FUNCTIONAL}:
-        return applicability_issue(context, proposal, requirement)
+        return reviewed_issue(context, proposal, requirement, review)
     return None
 
 
 def rule_readiness_issue(
-    context: DesignContext, proposal: DesignProposal, rule: ArchitectureRule
+    context: DesignContext,
+    proposal: DesignProposal,
+    rule: ArchitectureRule,
+    review: ApplicabilityReview | None = None,
 ) -> ValidationIssue | None:
     if not rule.mandatory:
         return None
     applicable: bool | None = rule_applicability(context, rule)
     if applicable is None:
-        return applicability_issue(context, proposal, rule)
+        return reviewed_issue(context, proposal, rule, review)
     return support_issue(context, proposal, rule) if applicable else None
 
 
 def readiness_issues(
-    context: DesignContext, proposal: DesignProposal
+    context: DesignContext,
+    proposal: DesignProposal,
+    review: ApplicabilityReview | None = None,
 ) -> tuple[ValidationIssue, ...]:
     return (
         *(
             issue
             for requirement in context.model.requirements
-            if (issue := requirement_readiness_issue(context, proposal, requirement)) is not None
+            if (issue := requirement_readiness_issue(context, proposal, requirement, review))
+            is not None
         ),
         *(
             issue
             for rule in context.model.rules
-            if (issue := rule_readiness_issue(context, proposal, rule)) is not None
+            if (issue := rule_readiness_issue(context, proposal, rule, review)) is not None
         ),
     )

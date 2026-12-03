@@ -12,11 +12,17 @@ from solution_architect_ai.application.internal.agents.architecture_design_agent
 from solution_architect_ai.application.internal.architecture.proposal_acceptance import (
     ProposalAcceptance,
 )
+from solution_architect_ai.application.internal.architecture.proposal_applicability import (
+    ProposalApplicability,
+)
 from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
     recover_proposals,
 )
 from solution_architect_ai.application.internal.architecture.proposal_preflight import (
     ProposalPreflight,
+)
+from solution_architect_ai.application.internal.architecture.proposal_review_services import (
+    ProposalReviewServices,
 )
 from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
 from solution_architect_ai.application.internal.architecture.publication_runtime import (
@@ -93,7 +99,17 @@ class ScopedProposalFactory:
         acceptance: ProposalAcceptance = ProposalAcceptance(
             context, preflight, task, self._codec, self._publication
         )
-        return ProposalService(context, preflight, self._runtime, task, self._codec, acceptance)
+        applicability: ProposalApplicability = ProposalApplicability(
+            context, preflight, task, self._codec, self._publication
+        )
+        return ProposalService(
+            context,
+            preflight,
+            self._runtime,
+            task,
+            self._codec,
+            ProposalReviewServices(acceptance, applicability),
+        )
 
 
 class ProposalProvider(Provider):

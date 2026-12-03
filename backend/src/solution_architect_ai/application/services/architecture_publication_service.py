@@ -8,6 +8,10 @@ from uuid import UUID
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import ChatError, Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
+from solution_architect_ai.application.internal.architecture.applicability_publication import (
+    verify_applicability_acceptance,
+    verify_draft_applicability,
+)
 from solution_architect_ai.application.internal.architecture.publication_candidate import (
     selected_model,
     verified_candidate,
@@ -261,6 +265,7 @@ class ArchitecturePublicationService:
                 raise ArchitectureFailure(
                     "draft_base_conflict", "Review and accept the current branch base first"
                 )
+            await verify_draft_applicability(store, current, self.codec)
             selected: str = sha256(
                 (current.canonical_json or current.raw_json).encode()
             ).hexdigest()
@@ -351,6 +356,7 @@ class ArchitecturePublicationService:
                     "draft_digest_mismatch", "Selected immutable draft changed"
                 )
             model: ArchitectureModel = selected_model(self.codec, revision, intent)
+            await verify_applicability_acceptance(store, model, self.codec)
             if await store.validate_registered_revisions(self.scope.workspace_id, model):
                 raise ArchitectureFailure(
                     "architecture_model_invalid", "Registered revisions do not match"

@@ -20,6 +20,7 @@ from solution_architect_ai.application.models.outbound.git_models import (
     PublishRefResult,
     Revision,
 )
+from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
 from solution_architect_ai.application.protocols.outbound.publication_protocols import (
     PublicationStore,
@@ -36,6 +37,8 @@ class ArchitectureCodec(Protocol):
 
 class ArchitectureStore(Protocol):
     publication: PublicationStore
+
+    async def accepted_applicability(self) -> tuple[ProposalRecord, ...]: ...
 
     async def register_model_revisions(
         self, workspace_id: UUID, model: ArchitectureModel

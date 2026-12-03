@@ -233,6 +233,7 @@ class ProposalView(DTO):
     decision_actor_id: UUID | None = None
     decision_actor_name: str | None = None
     decided_at: datetime | None = None
+    applicability_review_available: bool = False
 
     @classmethod
     def started(
@@ -277,7 +278,14 @@ class ProposalView(DTO):
         )
 
     def with_actions(self, actions: tuple[ProposalAction, ...]) -> Self:
-        return self.__class__.model_validate({**self.model_dump(), "actions": actions})
+        return self.__class__.model_validate(
+            {
+                **self.model_dump(),
+                "actions": actions,
+                "applicability_review_available": self.applicability_review_available
+                and self.status in {ProposalStatus.READY, ProposalStatus.NEEDS_INPUT},
+            }
+        )
 
     def with_decision(self, status: ProposalStatus, audit: ProposalDecisionAudit) -> Self:
         return self.__class__.model_validate(

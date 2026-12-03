@@ -4,6 +4,9 @@ from uuid import UUID
 
 from pydantic import JsonValue, TypeAdapter
 
+from solution_architect_ai.application.internal.architecture.applicability_review import (
+    ambiguous_obligations,
+)
 from solution_architect_ai.application.internal.architecture.design_explanations import (
     owner_constraint_explanation,
 )
@@ -142,7 +145,14 @@ def preview_view(
         "affected_views": preview.affected_view_ids,
         "evidence": proposal_evidence(response, context),
     }
-    return ProposalView.model_validate(view.model_dump() | changes)
+    return ProposalView.model_validate(
+        view.model_dump()
+        | changes
+        | {
+            "applicability_review_available": isinstance(result, DesignProposal)
+            and bool(ambiguous_obligations(context))
+        }
+    )
 
 
 def clarification_question(
