@@ -9,11 +9,20 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
+from solution_architect_ai.application.internal.architecture.proposal_acceptance import (
+    ProposalAcceptance,
+)
+from solution_architect_ai.application.internal.architecture.proposal_applicability import (
+    ProposalApplicability,
+)
 from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
     recover_proposals,
 )
 from solution_architect_ai.application.internal.architecture.proposal_preflight import (
     ProposalPreflight,
+)
+from solution_architect_ai.application.internal.architecture.proposal_review_services import (
+    ProposalReviewServices,
 )
 from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
 from solution_architect_ai.application.internal.architecture.publication_runtime import (
@@ -87,8 +96,19 @@ class ScopedProposalFactory:
         preflight: ProposalPreflight = ProposalPreflight(
             task, self._codec, self._publication.repository, self._publication.sources
         )
+        acceptance: ProposalAcceptance = ProposalAcceptance(
+            context, preflight, task, self._codec, self._publication
+        )
+        applicability: ProposalApplicability = ProposalApplicability(
+            context, preflight, task, self._codec, self._publication
+        )
         return ProposalService(
-            context, preflight, self._runtime, task, self._codec, self._publication.lock
+            context,
+            preflight,
+            self._runtime,
+            task,
+            self._codec,
+            ProposalReviewServices(acceptance, applicability),
         )
 
 
@@ -127,6 +147,7 @@ class ProposalProvider(Provider):
         capacity: GenerationCapacity,
         execution: TechnicalExecution,
         settings: Settings,
+        publication: PublicationRuntime,
     ) -> ProposalRuntime:
         profile: LLMSettings = settings.llm
         return ProposalRuntime(
@@ -147,4 +168,5 @@ class ProposalProvider(Provider):
             profile.retry.max_total_requests,
             profile.retry.network_retries,
             profile.retry.validation_retries,
+            publication.lock,
         )

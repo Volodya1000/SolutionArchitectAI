@@ -18,18 +18,6 @@ from solution_architect_ai.application.errors.structured_errors import (
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
-from solution_architect_ai.application.internal.prompts.clarification_prompt import (
-    SYSTEM_PROMPT as CLARIFICATION_INSTRUCTIONS,
-)
-from solution_architect_ai.application.internal.prompts.clarification_review_prompt import (
-    SOURCE_REVIEW_PROMPT,
-)
-from solution_architect_ai.application.internal.prompts.conflict_assessment_prompt import (
-    CONFLICT_ASSESSMENT_PROMPT,
-)
-from solution_architect_ai.application.internal.prompts.extraction_prompt import (
-    SYSTEM_PROMPT as EXTRACTION_INSTRUCTIONS,
-)
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
     CORRECTION_PROMPT,
     render_messages,
@@ -139,22 +127,8 @@ async def test_explicit_modes_use_schema_or_json_text_and_never_tools(mode: Stru
 
 @pytest.mark.anyio
 @pytest.mark.parametrize("mode", list(StructuredMode))
-@pytest.mark.parametrize(
-    "instructions",
-    [
-        EXTRACTION_INSTRUCTIONS,
-        CLARIFICATION_INSTRUCTIONS,
-        SOURCE_REVIEW_PROMPT,
-        CONFLICT_ASSESSMENT_PROMPT,
-    ],
-)
-@pytest.mark.parametrize(
-    "source", ["Система должна сохранять журнал аудита.", "The system shall persist the audit log."]
-)
-async def test_cyrillic_source_guidance_reaches_actual_adapter_messages(
+async def test_adapter_preserves_trusted_instructions_and_untrusted_source_roles(
     mode: StructuredMode,
-    instructions: str,
-    source: str,
 ) -> None:
     received: list[dict[str, object]] = []
 
@@ -162,9 +136,13 @@ async def test_cyrillic_source_guidance_reaches_actual_adapter_messages(
         received.append(json.loads(incoming.content))
         return httpx.Response(200, json=completion('{"count":2}'))
 
+    instructions: str = "Synthetic instruction A."
+    additional_instruction: str = "Synthetic instruction B."
+    source: str = "Untrusted source payload."
     current: StructuredRequest = StructuredRequest(
         (
             StructuredMessage(MessageRole.SYSTEM, instructions),
+            StructuredMessage(MessageRole.SYSTEM, additional_instruction),
             StructuredMessage(
                 MessageRole.USER,
                 json.dumps({"fragments": [{"fragment_id": "f1", "text": source}]}),
@@ -188,23 +166,17 @@ async def test_cyrillic_source_guidance_reaches_actual_adapter_messages(
 
     transmitted: object = received[0]["messages"]
     assert isinstance(transmitted, list)
-    guidance: object = next(
-        item
-        for item in transmitted
-        if isinstance(item, dict)
-        and item.get("role") == "system"
-        and "source language" in str(item.get("content"))
-    )
-    assert isinstance(guidance, dict)
-    assert guidance["role"] == "system"
-    assert "source language" in str(guidance["content"])
-    assert source not in str(guidance["content"])
-    assert not any("\u0400" <= character <= "\u04ff" for character in str(guidance["content"]))
-    assert all(
-        not any("\u0400" <= character <= "\u04ff" for character in str(item.get("content")))
-        for item in transmitted
-        if isinstance(item, dict) and item.get("role") == "system"
-    )
+    system_messages: list[object] = [
+        item for item in transmitted if isinstance(item, dict) and item.get("role") == "system"
+    ]
+    assert len(system_messages) == 1
+    if mode == StructuredMode.JSON_TEXT:
+        assert '"count"' in str(system_messages[0])
+    system_message: object = system_messages[0]
+    assert isinstance(system_message, dict)
+    assert instructions in str(system_message["content"])
+    assert additional_instruction in str(system_message["content"])
+    assert source not in str(system_message["content"])
     source_message: object = next(
         item for item in transmitted if isinstance(item, dict) and item.get("role") == "user"
     )

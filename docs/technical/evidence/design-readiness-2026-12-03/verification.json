@@ -1,0 +1,120 @@
+{
+  "baseline_commit": "160fe75a7490f9c42cfe3bba88838f684b8cea06",
+  "pr_base": "37094473c11a7ccaf36c320fdd8fc22de9850224",
+  "tested_code_commit": "138bde3672cbbb57fbfdb78e2a26b119464dd478",
+  "main_commit": "1d4324ba985ef5635cf33f0d1018357bbc6b6c80",
+  "main_pr35_merge_commit": "1d4324ba985ef5635cf33f0d1018357bbc6b6c80",
+  "integrated_tree": "f74f55b1ec58bcd4fe7919605c45b67216449724",
+  "simulation_conflicts": {
+    "CHANGELOG.md": "preserve entries from both parents",
+    "tools/fake_llm/Dockerfile": "retain exact main version (COPY --chmod=755)"
+  },
+  "simulation_published": false,
+  "integrated_source_sha256": {
+    "backend/src/solution_architect_ai/application/internal/architecture/design_readiness.py": "d7c0dacff6d75db9a6336f1c4906832d6534f9e9a9c34180c151cf34b496a39f",
+    "backend/src/solution_architect_ai/application/internal/architecture/design_preview.py": "a4ef44f7bcc65535a92f19ce42621a79d0aadd05e1c11cab466813f802f1fa72",
+    "backend/src/solution_architect_ai/application/internal/architecture/proposal_acceptance_validation.py": "ccba06987e33a4d745a29cb1ee17236eb701672330f549d41e4e32b58aeae77b",
+    "backend/src/solution_architect_ai/application/internal/architecture/proposal_mapping.py": "bb18c080017941f545e05a24a536466c2e20cb4a7b2485f5c6de69a9a8506177",
+    "backend/src/solution_architect_ai/di/llm_transport.py": "913a02fa7cc07922e29cec4fea3daee2dfb700a5e2c389201254fc6e5eefc971",
+    "backend/src/solution_architect_ai/infrastructure/llm/chat.py": "ef1e4bbaf8b759bf96c52ec6b6515009844e07e0e08569a25097f2a52ce76dd2",
+    "backend/src/solution_architect_ai/infrastructure/llm/structured_model.py": "8da8961a935b6096fd5d9bcc55eca390a73d69b2dc1caa462010d668d36ab381",
+    "backend/src/solution_architect_ai/di/proposals.py": "9493c73d6969c25b7e8e649b017e68ccd67cb9d2fee40dc3fa25bb606b145236",
+    "tools/fake_llm/Dockerfile": "e8e25b2c7b0272bc3e23bd811a053db65391810458623b3ab7634a89bdbaef2e"
+  },
+  "checks": {
+    "backend-static": {
+      "sha256": "16d3c3b2f8bc12c7e433fe09fa9b93d0ee7794d44884a2a8ae398a5dea2f3cbb",
+      "summary": "Quality backend-static: passed."
+    },
+    "backend-unit": {
+      "sha256": "839a102dae83cfc5f4da3768149b0456360a06bfb673e85dfa7c6a3fdad46d00",
+      "summary": "1062 passed, 1 skipped"
+    },
+    "backend-integration": {
+      "sha256": "012699f1cf26e31f1333b44f5fdc43c9a922d4decff050783f2bdacaca09fcbb",
+      "summary": "51 passed, 2 warnings"
+    }
+  },
+  "readiness_tests": {
+    "baseline": "22 failed, 4 passed",
+    "fixed": "26 passed",
+    "original_archived_payloads": "3 ready with candidates -> 3 needs_input without candidates/diff"
+  },
+  "archived_http_acceptance": {
+    "baseline": "3 reached git_head_conflict after candidate validation",
+    "fixed": "3 stopped at proposal_review_conflict before append",
+    "source_preflight_boundary": "controlled; archival source UUIDs not uploaded to test DB"
+  },
+  "positive_http_acceptance": {
+    "concurrent_requests": 2,
+    "draft_revisions_appended": 1,
+    "separate_publication": true,
+    "real_source_bytes_sql_git": true,
+    "generator": "deterministic fake, not model performance"
+  },
+  "archive_replay": {
+    "available_final_responses": 25,
+    "all_input_pack_hashes_match": true,
+    "before": {
+      "ready": 9,
+      "needs_input": 16
+    },
+    "after": {
+      "needs_input": 25
+    },
+    "DR02_DR07": "creation_necessity_unproven preserved in all repetitions",
+    "DR09": "existing Decision question preserved in all repetitions"
+  },
+  "new_model_requests": 0,
+  "protected_fixture_and_previous_evidence_changes": [],
+  "review": "Independent review identified long-fact and complete-representation false negatives; both reproduced red and fixed with positive/negative controls. Normal archived HTTP replay gap also closed.",
+  "ci": "Exact final delivery-head workflow URL/status is maintained in PR #34 body after push. This file is evidence-only relative to tested_code_commit.",
+  "log_format": "New committed text logs trim trailing whitespace; checks.zip preserves raw check logs. Historical archives unchanged.",
+  "artifacts": {
+    "after.json": {
+      "size_bytes": 36121,
+      "sha256": "4030aee6e7842c4451e8ae642aef83281adf37f1ac6df782a59759f0d8a0fc37"
+    },
+    "baseline-reviews.zip": {
+      "size_bytes": 39867,
+      "sha256": "0bb9d4e1a643320db721fe3a7bc8689c284425691677adc570f800281e1dcd2c"
+    },
+    "before.json": {
+      "size_bytes": 18928,
+      "sha256": "a288266bb23295df198e026e468c2367366ac34154203664255689e1940ca77d"
+    },
+    "checks.zip": {
+      "size_bytes": 5106,
+      "sha256": "62e07132ee3fc9734e01b7bc65bda85c6c5de8babaf6e3546767a0a05b9136d8"
+    },
+    "green.txt": {
+      "size_bytes": 99,
+      "sha256": "7c60b198769b4c5f84dfca87420545a94986e04d5421dd92aff21086ca243cdc"
+    },
+    "integrated-code.zip": {
+      "size_bytes": 77719,
+      "sha256": "78af04e12c696052ae61b95d9f6c37a97574aa938ffab7f4ce701f4a22746d08"
+    },
+    "long-fact-red.txt": {
+      "size_bytes": 2734,
+      "sha256": "03f545b01bfdef01c23adb33238576731944180c93bfbfc13b5562f15f7b1088"
+    },
+    "red.txt": {
+      "size_bytes": 35155,
+      "sha256": "5f3caf04fe77913567d8b66472d445ec2b16acbea88c0b194737d205be406e6f"
+    },
+    "representation-red.txt": {
+      "size_bytes": 1741,
+      "sha256": "a24bb2feac6589f623772bc67df322a6a04072be95e39a7a26675eec4fa14e95"
+    },
+    "route-green.txt": {
+      "size_bytes": 4157,
+      "sha256": "f089dfb0ac40666a0abe246043220332a3fe3e0a84b1766e50344725bdca5b9b"
+    },
+    "route-red.txt": {
+      "size_bytes": 12784,
+      "sha256": "3ed1840bd160d76762c1faf2ff0c9395d318f98602c42476fbf0475a540da922"
+    }
+  },
+  "patch_reconstruction_verified": true
+}

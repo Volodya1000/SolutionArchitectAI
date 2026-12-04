@@ -131,6 +131,38 @@ class SqlAlchemyProposalStore:
             )
         return ProposalReceipt.model_validate_json(row.receipt_json, extra="ignore")
 
+    async def replay_acceptance(self, operation_id: UUID, digest: str) -> ProposalView | None:
+        return await self._replay_view(operation_id, digest, ProposalAction.ACCEPT)
+
+    async def replay_applicability(self, operation_id: UUID, digest: str) -> ProposalView | None:
+        return await self._replay_view(operation_id, digest, "applicability")
+
+    async def _replay_view(
+        self, operation_id: UUID, digest: str, action: str
+    ) -> ProposalView | None:
+        receipt: ProposalReceipt | None = await self.replay(operation_id, digest)
+        if receipt is None:
+            return None
+        row: ProposalCommandRow | None = await self.session.get(
+            ProposalCommandRow, (self.workspace_id, operation_id)
+        )
+        if row is None or row.action != action:
+            raise ProposalFailure(
+                ProposalErrorCode.OPERATION_CONFLICT, "Команда принятия изменилась"
+            )
+        return ProposalView.model_validate_json(row.receipt_json)
+
+    async def save_applicability(
+        self, record: ProposalRecord, operation_id: UUID, digest: str
+    ) -> None:
+        ensure_can_write(self.actor)
+        row: ProposalRow = await self._lock_attempt(record.view.proposal_id)
+        write_view(row, record.view)
+        row.applicability_json = record.applicability_json
+        row.candidate_json = record.candidate_json
+        await self.session.flush()
+        await self._receipt(record.view, operation_id, digest, "applicability")
+
     async def claim(self, record: ProposalRecord, digest: str) -> tuple[ProposalReceipt, bool]:
         ensure_can_write(self.actor)
         await self.lock_commands()
@@ -239,7 +271,11 @@ class SqlAlchemyProposalStore:
                 proposal_id=view.proposal_id,
                 action=action,
                 payload_digest=digest,
-                receipt_json=proposal_receipt(view).model_dump_json(),
+                receipt_json=(
+                    view
+                    if action in {ProposalAction.ACCEPT, "applicability"}
+                    else proposal_receipt(view)
+                ).model_dump_json(),
             )
         )
         await self.session.flush()

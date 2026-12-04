@@ -19,6 +19,13 @@ from solution_architect_ai.application.errors.proposal_errors import (
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
 from solution_architect_ai.application.internal.architecture.design_context import build_context
 from solution_architect_ai.application.internal.architecture.design_preview import preview
+from solution_architect_ai.application.internal.architecture.proposal_applicability import (
+    current_readiness_view,
+    review_available,
+)
+from solution_architect_ai.application.internal.architecture.proposal_generation_snapshot import (
+    generation_snapshot,
+)
 from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
     DEADLINE_EXCEEDED,
     command_digest,
@@ -38,6 +45,9 @@ from solution_architect_ai.application.internal.architecture.proposal_preflight 
     VerifiedProposalBase,
     require_same_proposal_base,
 )
+from solution_architect_ai.application.internal.architecture.proposal_review_services import (
+    ProposalReviewServices,
+)
 from solution_architect_ai.application.internal.architecture.proposal_revision import (
     attach_previous_proposal,
     previous_proposal,
@@ -45,6 +55,9 @@ from solution_architect_ai.application.internal.architecture.proposal_revision i
     require_revision_parent,
 )
 from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
+from solution_architect_ai.application.internal.architecture.proposal_staleness import (
+    verify_stale_view,
+)
 from solution_architect_ai.application.internal.context.actor_context import (
     ActorContext,
     ensure_can_write,
@@ -59,6 +72,10 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
     DesignPreviewStatus,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.models.inbound.applicability_models import (
+    ApplicabilityView,
+    ConfirmApplicability,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalBasis,
@@ -77,10 +94,8 @@ from solution_architect_ai.application.models.outbound.architecture_models impor
     DecodedModel,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
-from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
-    RepositoryLock,
 )
 from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
@@ -102,15 +117,15 @@ class ProposalService:
         runtime: ProposalRuntime,
         task: ArchitectureTaskContext,
         codec: ArchitectureCodec,
-        repository_lock: RepositoryLock,
+        review: ProposalReviewServices,
     ) -> None:
         self.context: StoreContext[ProposalStore] = context
         self.preflight: ProposalPreflight = preflight
         self.runtime: ProposalRuntime = runtime
         self.actor: ActorContext = task.actor
-        self.scope: RepositoryScope = task.scope
+        self.task: ArchitectureTaskContext = task
         self.codec: ArchitectureCodec = codec
-        self.repository_lock: RepositoryLock = repository_lock
+        self._review: ProposalReviewServices = review
 
     async def choices(self, chat_id: UUID) -> ProposalChoices:
         store: ProposalStore
@@ -147,16 +162,24 @@ class ProposalService:
         store: ProposalStore
         async with self.context.open() as store:
             record: ProposalRecord = await store.get(proposal_id)
-        await self._verify_record(record)
-        view: ProposalView = record.view
+        model: ArchitectureModel = await self._verify_record(record)
+        view: ProposalView = await verify_stale_view(
+            record.view, self.preflight, self.task, self.codec
+        )
         if view.status == ProposalStatus.READY:
             try:
-                await self._current_base(record)
+                current: VerifiedProposalBase = await self._current_base(record)
+                view = current_readiness_view(record, current, self.codec)
             except ArchitectureFailure as error:
                 view = view.with_status(
                     ProposalStatus.STALE, diagnostics=(*view.diagnostics, error.code)
                 )
-        return self._actions(view)
+        return self._actions(
+            ProposalView.model_validate(
+                view.model_dump()
+                | {"applicability_review_available": review_available(record, model)}
+            )
+        )
 
     async def _current_base(self, record: ProposalRecord) -> VerifiedProposalBase:
         current: VerifiedProposalBase = await self.preflight.load(
@@ -171,7 +194,21 @@ class ProposalService:
         return current
 
     def _actions(self, view: ProposalView) -> ProposalView:
-        return view.with_actions(proposal_actions(view.status, write=self.actor.can_write))
+        return view.with_actions(
+            proposal_actions(view.status, write=self.actor.can_write, accept=True)
+        )
+
+    async def accept(self, proposal_id: UUID, command: ProposalCommand) -> ProposalView:
+        ensure_can_write(self.actor)
+        return self._actions(await self._review.acceptance.accept(proposal_id, command))
+
+    async def applicability(self, proposal_id: UUID) -> ApplicabilityView:
+        return await self._review.applicability.get(proposal_id)
+
+    async def confirm_applicability(
+        self, proposal_id: UUID, command: ConfirmApplicability
+    ) -> ProposalView:
+        return self._actions(await self._review.applicability.confirm(proposal_id, command))
 
     async def _verify_record(self, record: ProposalRecord) -> ArchitectureModel:
         decoded: DecodedModel = self.codec.decode(record.base_json)
@@ -214,7 +251,7 @@ class ProposalService:
         result: ProposalReceipt
         created: bool
         async with (
-            self.repository_lock.acquire(self.scope.repository_id),
+            self.runtime.repository_lock.acquire(self.task.scope.repository_id),
             self.context.open() as store,
         ):
             # Match publication's repository → workspace → draft lock order.
@@ -285,7 +322,7 @@ class ProposalService:
             self.codec.encode(base.model),
             TypeAdapter(ProposalBasePins).dump_json(base.pins).decode(),
             context.manifest_json,
-            self.runtime.profile_json,
+            generation_snapshot(context, self.runtime.profile, self.runtime.profile_json),
             datetime.now(UTC) + timedelta(seconds=self.runtime.deadline_seconds),
         )
 
@@ -390,7 +427,7 @@ class ProposalService:
             issues: tuple[
                 ValidationIssue, ...
             ] = await store.architecture.validate_registered_revisions(
-                self.scope.workspace_id, candidate.candidate
+                self.task.scope.workspace_id, candidate.candidate
             )
         return (
             replace(

@@ -9,7 +9,26 @@ import {
   zProposalReceipt as receiptSchema,
   zStartProposal,
   zProposalCommand,
+  zApplicabilityView,
+  zConfirmApplicability,
 } from './generated/zod.gen';
+
+export const confirmApplicabilitySchema = zConfirmApplicability;
+export type ApplicabilityView = z.infer<typeof zApplicabilityView>;
+export type ConfirmApplicability = z.infer<typeof confirmApplicabilitySchema>;
+export const readApplicability = (taskId: string, proposalId: string, signal: AbortSignal) =>
+  request(`${proposalRoot(taskId)}/proposals/${proposalId}/applicability`, zApplicabilityView, {
+    signal,
+  });
+export const confirmApplicability = (
+  taskId: string,
+  proposalId: string,
+  command: ConfirmApplicability,
+) =>
+  request(`${proposalRoot(taskId)}/proposals/${proposalId}/applicability`, proposalSchema, {
+    method: 'POST',
+    body: JSON.stringify(command),
+  });
 
 export const startProposalSchema = zStartProposal.required({
   parent_proposal_id: true,
@@ -44,11 +63,13 @@ export const decideProposal = (
   taskId: string,
   proposalId: string,
   decision: PendingProposalDecision,
-) =>
-  request(`${proposalRoot(taskId)}/proposals/${proposalId}/${decision.action}`, receiptSchema, {
-    method: 'POST',
-    body: JSON.stringify(decision.command),
-  });
+) => {
+  const path = `${proposalRoot(taskId)}/proposals/${proposalId}/${decision.action}`;
+  const options = { method: 'POST', body: JSON.stringify(decision.command) };
+  return decision.action === 'accept'
+    ? request(path, proposalSchema, options)
+    : request(path, receiptSchema, options);
+};
 export const proposalSource = (taskId: string, version: number, sourceId: string) =>
   `/api/tasks/${taskId}/architecture-draft/revisions/${String(version)}/sources/${sourceId}/parsed`;
 

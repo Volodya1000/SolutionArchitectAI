@@ -4,6 +4,9 @@ from solution_architect_ai.application.internal.agents.architecture_design_agent
     ArchitectureDesignAgent,
 )
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    RepositoryLock,
+)
 from solution_architect_ai.application.protocols.outbound.capacity_protocols import CapacityGate
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
     TechnicalExecution,
@@ -24,3 +27,4 @@ class ProposalRuntime:
     max_total_requests: int
     network_retries: int
     correction_retries: int
+    repository_lock: RepositoryLock

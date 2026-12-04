@@ -36,9 +36,38 @@ def resolve_alias(
     return value
 
 
-def resolve_object(context: DesignContext, alias: str) -> ArchitectureObject:
-    binding: DesignAlias = resolve_alias(context, alias, SubjectKind.OBJECT)
-    return next(item for item in context.model.objects if item.id == binding.ref.id)
+def resolve_object(
+    context: DesignContext,
+    alias: str,
+    *,
+    field: str = "ref",
+    object_kind: ObjectKind | None = None,
+) -> ArchitectureObject:
+    binding: DesignAlias | None = next(
+        (item for item in context.aliases if item.alias == alias), None
+    )
+    expected: str = f"object.{object_kind}" if object_kind is not None else "object"
+    if binding is None:
+        raise EvidenceValidationFailure(
+            field, f"alias={alias} actual=missing expected={expected}; unknown_ref"
+        )
+    if binding.ref.kind != SubjectKind.OBJECT:
+        raise EvidenceValidationFailure(
+            field, f"alias={alias} actual={binding.ref.kind} expected={expected}; wrong_kind_ref"
+        )
+    component: ArchitectureObject | None = next(
+        (item for item in context.model.objects if item.id == binding.ref.id), None
+    )
+    if component is None:
+        raise EvidenceValidationFailure(
+            field, f"alias={alias} actual=missing_object expected={expected}; unknown_ref"
+        )
+    if object_kind is not None and component.kind != object_kind:
+        raise EvidenceValidationFailure(
+            field,
+            f"alias={alias} actual=object.{component.kind} expected={expected}; wrong_kind_ref",
+        )
+    return component
 
 
 def validate_citations(
@@ -90,7 +119,11 @@ def validate_candidates(result: DesignProposal, context: DesignContext) -> set[s
     index: int
     candidate: CandidateAssessment
     for index, candidate in enumerate(result.considered_candidates):
-        component: ArchitectureObject = resolve_object(context, candidate.existing_ref)
+        component: ArchitectureObject = resolve_object(
+            context,
+            candidate.existing_ref,
+            field=f"result.considered_candidates.{index}.existing_ref",
+        )
         if component.kind != ObjectKind.COMPONENT or candidate.existing_ref in candidates:
             raise EvidenceValidationFailure(
                 "result.considered_candidates", "invalid_or_duplicate_candidate"
@@ -109,8 +142,10 @@ def validate_choice(result: DesignProposal, context: DesignContext, candidates: 
         validate_reuse(result, context, candidates)
         return
     choice: CreateInternalComponent = result.choice
-    # Owner kind remains a Domain invariant, so a schema-valid DATA owner yields its exact diagnostic.
-    resolve_object(context, choice.owner_ref)
+    # Mirror the Domain owner invariant before candidate construction for precise correction.
+    resolve_object(
+        context, choice.owner_ref, field="result.choice.owner_ref", object_kind=ObjectKind.SYSTEM
+    )
     if any(str(item.id) == choice.local_key for item in context.model.objects):
         raise EvidenceValidationFailure(
             "result.choice.local_key", "local_key_is_existing_identifier"
@@ -128,7 +163,9 @@ def validate_choice(result: DesignProposal, context: DesignContext, candidates: 
 def validate_reuse(result: DesignProposal, context: DesignContext, candidates: set[str]) -> None:
     if not isinstance(result.choice, ReuseComponent):
         raise EvidenceValidationFailure("result.choice", "expected_reuse_component")
-    component: ArchitectureObject = resolve_object(context, result.choice.existing_ref)
+    component: ArchitectureObject = resolve_object(
+        context, result.choice.existing_ref, field="result.choice.existing_ref"
+    )
     if component.kind != ObjectKind.COMPONENT:
         raise EvidenceValidationFailure("result.choice.existing_ref", "expected_component")
     if result.choice.existing_ref not in candidates:

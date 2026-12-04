@@ -16,7 +16,7 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 )
 from solution_architect_ai.domain.messages import MessageRole
 
-PROMPT_VERSION: Final[str] = "structured-3"
+PROMPT_VERSION: Final[str] = "structured-4"
 CORRECTION_PROMPT: Final[str] = (
     "Previous response failed JSON, schema or evidence validation. Return only a complete JSON object "
     "matching the exact schema; do not invent additional source evidence."
@@ -40,6 +40,25 @@ _CYRILLIC_GUIDANCE: Final[str] = (
 @lru_cache(maxsize=32)
 def schema_text(schema: type[BaseModel]) -> str:
     return json.dumps(schema.model_json_schema(), ensure_ascii=False, separators=(",", ":"))
+
+
+def correction_response_data(text: str) -> StructuredMessage:
+    """Bound the serialized envelope, including escaping, without repairing model output."""
+    low: int = 0
+    high: int = min(len(text), 12000)
+    payload: str = ""
+    while low <= high:
+        size: int = (low + high) // 2
+        candidate: str = json.dumps(
+            {"untrusted_previous_response": text[:size], "truncated": size < len(text)},
+            ensure_ascii=False,
+        )
+        if len(candidate) <= 12000:
+            payload = candidate
+            low = size + 1
+        else:
+            high = size - 1
+    return StructuredMessage(MessageRole.USER, payload)
 
 
 def render_messages(
@@ -67,7 +86,24 @@ def render_messages(
         if uses_cyrillic_source_prose(request.messages)
         else ()
     )
-    return (*prefix, *language_guidance, *request.messages, *corrections)
+    return merge_system_messages((*prefix, *language_guidance, *request.messages, *corrections))
+
+
+def merge_system_messages(
+    messages: tuple[StructuredMessage, ...],
+) -> tuple[StructuredMessage, ...]:
+    # Some compatible endpoints retain only one system message. Keep the schema,
+    # language guidance and agent instructions together without promoting user data.
+    merged: list[StructuredMessage] = []
+    message: StructuredMessage
+    for message in messages:
+        if merged and message.role == merged[-1].role == MessageRole.SYSTEM:
+            merged[-1] = StructuredMessage(
+                MessageRole.SYSTEM, merged[-1].content + "\n\n" + message.content
+            )
+        else:
+            merged.append(message)
+    return tuple(merged)
 
 
 def token_messages(messages: tuple[StructuredMessage, ...]) -> list[MessageView]:

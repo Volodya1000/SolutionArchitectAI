@@ -20,6 +20,7 @@ from solution_architect_ai.application.models.outbound.git_models import (
     PublishRefResult,
     Revision,
 )
+from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
 from solution_architect_ai.application.protocols.outbound.publication_protocols import (
     PublicationStore,
@@ -36,6 +37,8 @@ class ArchitectureCodec(Protocol):
 
 class ArchitectureStore(Protocol):
     publication: PublicationStore
+
+    async def accepted_proposals(self) -> tuple[ProposalRecord, ...]: ...
 
     async def register_model_revisions(
         self, workspace_id: UUID, model: ArchitectureModel
@@ -93,6 +96,9 @@ class ArchitectureRepository(Protocol):
     async def stage_commit(self, scope: RepositoryScope, frozen: FrozenCommit) -> str: ...
     async def provision(self, scope: RepositoryScope, model: ArchitectureModel) -> str: ...
     async def read_head(self, scope: RepositoryScope, branch_ref: str) -> str: ...
+    def hold_ref(
+        self, scope: RepositoryScope, branch_ref: str, expected_sha: str
+    ) -> AbstractAsyncContextManager[None]: ...
     async def read_revision(self, scope: RepositoryScope, sha: str) -> Revision: ...
     async def create_task_branch(
         self, scope: RepositoryScope, branch_ref: str, base_main_sha: str, operation_id: UUID

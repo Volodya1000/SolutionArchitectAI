@@ -434,6 +434,7 @@ def test_existing_visual_usage_is_not_duplicated_and_legacy_decision_is_preserve
         Provenance("manual", "architect"),
         status=DecisionStatus.ACCEPTED,
         requirement_refs=(EntityRevision(identifier("req"), 3),),
+        subject_refs=(SubjectRef(SubjectKind.REQUIREMENT, identifier("req"), 3),),
     )
     base = replace(
         base,
@@ -504,7 +505,8 @@ def test_create_with_data_owner_returns_domain_diagnostic_without_modifying_base
     )
     assert result.status == "invalid"
     assert any(
-        item.field == "owner_id" and item.code == "invalid_endpoint_type"
+        item.field == "result.choice.owner_ref"
+        and "actual=object.data expected=object.system" in item.message
         for item in result.diagnostics
     )
     assert not base.decisions
@@ -674,14 +676,56 @@ def test_create_cannot_duplicate_an_explicit_existing_responsibility() -> None:
 
 def test_create_allocates_stable_ids_and_preserves_existing_records() -> None:
     base: ArchitectureModel = model_fixture()
+    original_pin: SourcePin = next(item for item in base.sources if isinstance(item, SourcePin))
+    rule_pin: SourcePin = replace(
+        original_pin,
+        id=evidence_identity(
+            original_pin.document_id,
+            original_pin.version_id,
+            original_pin.sha256,
+            original_pin.fragment_id,
+            original_pin.locator,
+            "Separate roles.",
+        ),
+        quote="Separate roles.",
+    )
     base = replace(
         base, objects=tuple(item for item in base.objects if item.id != identifier("component"))
+    )
+    assert base.scope is not None
+    base = replace(
+        base,
+        sources=(*base.sources, rule_pin),
+        rules=(
+            ArchitectureRule(
+                identifier("separation"),
+                1,
+                None,
+                "Separate roles.",
+                "Separate roles.",
+                True,
+                evidence=(rule_pin,),
+                formalization=RuleFormalization(
+                    expression="ingestion|user_query_serving",
+                    validator_id="component-responsibility-separation/v1",
+                ),
+            ),
+        ),
+        scope=replace(
+            base.scope,
+            context=(Attribute(f"responsibility_role:{identifier('req')}", "ingestion"),),
+        ),
     )
     context: DesignContext = context_fixture(base)
     selected: str = alias_for(context, SubjectKind.REQUIREMENT, "req")
     claim: DesignClaim = DesignClaim(
         statement="No documented ingestion component exists.",
-        evidence=[DesignCitation(ref=selected, quote="Load sales daily.")],
+        evidence=[
+            DesignCitation(ref=selected, quote="Load sales daily."),
+            DesignCitation(
+                ref=alias_for(context, SubjectKind.RULE, "separation"), quote="Separate roles."
+            ),
+        ],
     )
     response: DesignResponse = DesignResponse(
         result=DesignProposal(
@@ -696,11 +740,7 @@ def test_create_allocates_stable_ids_and_preserves_existing_records() -> None:
                 owner_ref=alias_for(context, SubjectKind.OBJECT, "owner"),
             ),
             rationale=claim,
-            considered_candidates=[
-                CandidateAssessment(
-                    existing_ref=alias_for(context, SubjectKind.OBJECT, "other"), reason=claim
-                )
-            ],
+            considered_candidates=[],
             alternative=DesignAlternative(
                 description="Manual ingestion",
                 consequences="Daily operator effort.",
@@ -721,7 +761,7 @@ def test_create_allocates_stable_ids_and_preserves_existing_records() -> None:
     assert created.kind == ObjectKind.COMPONENT
     assert created.owner_id == identifier("owner")
     assert created.provenance.kind == "ai"
-    assert created.provenance.source_ids == (base.sources[0].id,)
+    assert created.provenance.source_ids == tuple(sorted((original_pin.id, rule_pin.id), key=str))
     assert result.bindings[0].id == created.id
     assert validate_model(result.candidate).valid
 

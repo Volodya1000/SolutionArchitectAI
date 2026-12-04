@@ -1,0 +1,330 @@
+{
+  "new_model_requests": 0,
+  "simulated_scope_not_semantic_certification": true,
+  "observations": [
+    {
+      "case_id": "DR-01",
+      "repetition": 1,
+      "final_payload_sha256": "d1ceed66abda46682fde77e3640383a5b7ce8e2febe90ec8f6e7c41adeccbd2e",
+      "response_unchanged": true,
+      "choices": [
+        {
+          "kind": "requirement",
+          "id": "69b06ca1-8893-5348-9a48-797f15635dbd",
+          "revision": 3,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        },
+        {
+          "kind": "rule",
+          "id": "c925ec7c-25b3-5934-9529-29aeaabdb3e1",
+          "revision": 4,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        }
+      ],
+      "status": "needs_input",
+      "candidate_created": false,
+      "diagnostics": [
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "69b06ca1-8893-5348-9a48-797f15635dbd",
+          "field": "result.rationale.evidence",
+          "message": "R-06 (69b06ca1-8893-5348-9a48-797f15635dbd), revision 3: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        }
+      ]
+    },
+    {
+      "case_id": "DR-01",
+      "repetition": 2,
+      "final_payload_sha256": "d1ceed66abda46682fde77e3640383a5b7ce8e2febe90ec8f6e7c41adeccbd2e",
+      "response_unchanged": true,
+      "choices": [
+        {
+          "kind": "requirement",
+          "id": "69b06ca1-8893-5348-9a48-797f15635dbd",
+          "revision": 3,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        },
+        {
+          "kind": "rule",
+          "id": "c925ec7c-25b3-5934-9529-29aeaabdb3e1",
+          "revision": 4,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        }
+      ],
+      "status": "needs_input",
+      "candidate_created": false,
+      "diagnostics": [
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "69b06ca1-8893-5348-9a48-797f15635dbd",
+          "field": "result.rationale.evidence",
+          "message": "R-06 (69b06ca1-8893-5348-9a48-797f15635dbd), revision 3: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        }
+      ]
+    },
+    {
+      "case_id": "DR-01",
+      "repetition": 3,
+      "final_payload_sha256": "d1ceed66abda46682fde77e3640383a5b7ce8e2febe90ec8f6e7c41adeccbd2e",
+      "response_unchanged": true,
+      "choices": [
+        {
+          "kind": "requirement",
+          "id": "69b06ca1-8893-5348-9a48-797f15635dbd",
+          "revision": 3,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        },
+        {
+          "kind": "rule",
+          "id": "c925ec7c-25b3-5934-9529-29aeaabdb3e1",
+          "revision": 4,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        }
+      ],
+      "status": "needs_input",
+      "candidate_created": false,
+      "diagnostics": [
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "69b06ca1-8893-5348-9a48-797f15635dbd",
+          "field": "result.rationale.evidence",
+          "message": "R-06 (69b06ca1-8893-5348-9a48-797f15635dbd), revision 3: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        }
+      ]
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 1,
+      "final_payload_sha256": "f9364c0420eec95791591740e27ae2892d06c1fa77e29f66e022200cb825cd53",
+      "response_unchanged": true,
+      "choices": [
+        {
+          "kind": "requirement",
+          "id": "9540ca1b-384b-5b0f-b91f-aae44a090934",
+          "revision": 3,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        },
+        {
+          "kind": "rule",
+          "id": "ed180337-b98d-5847-8e72-9f80726c8ee9",
+          "revision": 4,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        }
+      ],
+      "status": "needs_input",
+      "candidate_created": false,
+      "diagnostics": [
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "9540ca1b-384b-5b0f-b91f-aae44a090934",
+          "field": "result.rationale.evidence",
+          "message": "R-06 (9540ca1b-384b-5b0f-b91f-aae44a090934), revision 3: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        }
+      ]
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 2,
+      "final_payload_sha256": "f9364c0420eec95791591740e27ae2892d06c1fa77e29f66e022200cb825cd53",
+      "response_unchanged": true,
+      "choices": [
+        {
+          "kind": "requirement",
+          "id": "9540ca1b-384b-5b0f-b91f-aae44a090934",
+          "revision": 3,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        },
+        {
+          "kind": "rule",
+          "id": "ed180337-b98d-5847-8e72-9f80726c8ee9",
+          "revision": 4,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        }
+      ],
+      "status": "needs_input",
+      "candidate_created": false,
+      "diagnostics": [
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "9540ca1b-384b-5b0f-b91f-aae44a090934",
+          "field": "result.rationale.evidence",
+          "message": "R-06 (9540ca1b-384b-5b0f-b91f-aae44a090934), revision 3: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        }
+      ]
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 3,
+      "final_payload_sha256": "f9364c0420eec95791591740e27ae2892d06c1fa77e29f66e022200cb825cd53",
+      "response_unchanged": true,
+      "choices": [
+        {
+          "kind": "requirement",
+          "id": "9540ca1b-384b-5b0f-b91f-aae44a090934",
+          "revision": 3,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        },
+        {
+          "kind": "rule",
+          "id": "ed180337-b98d-5847-8e72-9f80726c8ee9",
+          "revision": 4,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        }
+      ],
+      "status": "needs_input",
+      "candidate_created": false,
+      "diagnostics": [
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "9540ca1b-384b-5b0f-b91f-aae44a090934",
+          "field": "result.rationale.evidence",
+          "message": "R-06 (9540ca1b-384b-5b0f-b91f-aae44a090934), revision 3: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        }
+      ]
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 1,
+      "final_payload_sha256": "ec9a2ea15392c70f677d4b7d249dd1423746e0cf3b94d18cb7d431f3413b2bd7",
+      "response_unchanged": true,
+      "choices": [
+        {
+          "kind": "requirement",
+          "id": "4ebf97c4-ab93-5ed9-bcfa-008e0feb2423",
+          "revision": 3,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        },
+        {
+          "kind": "rule",
+          "id": "bfd358cb-d69e-5bb9-9fd3-2b7854f80b6d",
+          "revision": 4,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        }
+      ],
+      "status": "needs_input",
+      "candidate_created": false,
+      "diagnostics": [
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "4ebf97c4-ab93-5ed9-bcfa-008e0feb2423",
+          "field": "result.rationale.evidence",
+          "message": "R-06 (4ebf97c4-ab93-5ed9-bcfa-008e0feb2423), revision 3: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        },
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "bfd358cb-d69e-5bb9-9fd3-2b7854f80b6d",
+          "field": "result.rationale.evidence",
+          "message": "ARCH-02 (bfd358cb-d69e-5bb9-9fd3-2b7854f80b6d), revision 4: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        }
+      ]
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 2,
+      "final_payload_sha256": "ec9a2ea15392c70f677d4b7d249dd1423746e0cf3b94d18cb7d431f3413b2bd7",
+      "response_unchanged": true,
+      "choices": [
+        {
+          "kind": "requirement",
+          "id": "4ebf97c4-ab93-5ed9-bcfa-008e0feb2423",
+          "revision": 3,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        },
+        {
+          "kind": "rule",
+          "id": "bfd358cb-d69e-5bb9-9fd3-2b7854f80b6d",
+          "revision": 4,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        }
+      ],
+      "status": "needs_input",
+      "candidate_created": false,
+      "diagnostics": [
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "4ebf97c4-ab93-5ed9-bcfa-008e0feb2423",
+          "field": "result.rationale.evidence",
+          "message": "R-06 (4ebf97c4-ab93-5ed9-bcfa-008e0feb2423), revision 3: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        },
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "bfd358cb-d69e-5bb9-9fd3-2b7854f80b6d",
+          "field": "result.rationale.evidence",
+          "message": "ARCH-02 (bfd358cb-d69e-5bb9-9fd3-2b7854f80b6d), revision 4: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        }
+      ]
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 3,
+      "final_payload_sha256": "ec9a2ea15392c70f677d4b7d249dd1423746e0cf3b94d18cb7d431f3413b2bd7",
+      "response_unchanged": true,
+      "choices": [
+        {
+          "kind": "requirement",
+          "id": "4ebf97c4-ab93-5ed9-bcfa-008e0feb2423",
+          "revision": 3,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        },
+        {
+          "kind": "rule",
+          "id": "bfd358cb-d69e-5bb9-9fd3-2b7854f80b6d",
+          "revision": 4,
+          "applicability": "applicable",
+          "reason": "Synthetic explicit scope fixture; no actual semantic certification.",
+          "semantic_reviewed": true
+        }
+      ],
+      "status": "needs_input",
+      "candidate_created": false,
+      "diagnostics": [
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "4ebf97c4-ab93-5ed9-bcfa-008e0feb2423",
+          "field": "result.rationale.evidence",
+          "message": "R-06 (4ebf97c4-ab93-5ed9-bcfa-008e0feb2423), revision 3: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        },
+        {
+          "code": "mandatory_support_missing",
+          "entity_id": "bfd358cb-d69e-5bb9-9fd3-2b7854f80b6d",
+          "field": "result.rationale.evidence",
+          "message": "ARCH-02 (bfd358cb-d69e-5bb9-9fd3-2b7854f80b6d), revision 4: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение."
+        }
+      ]
+    }
+  ]
+}

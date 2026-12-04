@@ -42,6 +42,7 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     StartProposal,
 )
 from solution_architect_ai.application.models.inbound.publication_models import PublishDraft
+from solution_architect_ai.application.models.outbound.git_models import Revision
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredRequest,
@@ -702,6 +703,86 @@ async def submit_and_read(
             if result.status != "running":
                 return result
             await asyncio.sleep(0.02)
+
+
+async def test_supported_candidate_accepts_atomically_then_publishes_separately(
+    proposal_api: ProposalHttpCase,
+    prepared_proposal: tuple[DraftView, StartProposal],
+) -> None:
+    start: StartProposal = prepared_proposal[1]
+    ready: ProposalView = await submit_and_read(
+        proposal_api, f"{proposal_api.root}/chats/{proposal_api.chat_id}/proposals", start
+    )
+    assert ready.status == "ready", ready.diagnostics
+    assert ready.diff
+    before: str = await proposal_api.resources.repository.read_head(
+        proposal_api.resources.scope, proposal_api.resources.binding.branch_ref or ""
+    )
+    command: ProposalCommand = ProposalCommand(
+        operation_id=uuid4(),
+        expected_version=ready.base_version,
+        expected_review_digest=ready.review_digest,
+    )
+    responses: tuple[httpx.Response, httpx.Response] = await asyncio.gather(
+        proposal_api.client.post(
+            f"{proposal_api.root}/proposals/{ready.proposal_id}/accept",
+            json=command.model_dump(mode="json"),
+        ),
+        proposal_api.client.post(
+            f"{proposal_api.root}/proposals/{ready.proposal_id}/accept",
+            json=command.model_dump(mode="json"),
+        ),
+    )
+    assert responses[0].status_code == responses[1].status_code == 200
+    assert responses[0].json() == responses[1].json()
+    accepted: ProposalView = ProposalView.model_validate_json(responses[0].content)
+    assert accepted.status == "accepted"
+    assert accepted.accepted_version == ready.base_version + 1
+    assert accepted.accepted_digest == ready.candidate_digest
+    store: SqlAlchemyProposalStore
+    async with proposal_stores(proposal_api.resources.sessions).open() as store:
+        saved: ProposalRecord = await store.get(ready.proposal_id)
+        assert saved.view == accepted
+    current: DraftView = await proposal_api.resources.drafts.get()
+    assert current.version == ready.base_version + 1
+    assert current.canonical_json == saved.candidate_json
+    assert (
+        await proposal_api.resources.repository.read_head(
+            proposal_api.resources.scope, proposal_api.resources.binding.branch_ref or ""
+        )
+        == before
+    )
+    publication: httpx.Response = await proposal_api.client.post(
+        f"{proposal_api.root}/architecture/publications",
+        json=PublishDraft(
+            operation_id=uuid4(),
+            draft_version=current.version,
+            expected_head=before,
+            reason="Publish the separately accepted supported candidate.",
+        ).model_dump(mode="json"),
+    )
+    assert publication.status_code == 200, publication.text
+    published_head: str = publication.json()["commit_sha"]
+    assert published_head != before
+    assert (
+        await proposal_api.resources.repository.read_head(
+            proposal_api.resources.scope, proposal_api.resources.binding.branch_ref or ""
+        )
+        == published_head
+    )
+    published: Revision = await proposal_api.resources.repository.read_revision(
+        proposal_api.resources.scope, published_head
+    )
+    assert current.model is not None
+    assert published.model.objects == current.model.objects
+    assert published.model.decisions == current.model.decisions
+    replay: httpx.Response = await proposal_api.client.post(
+        f"{proposal_api.root}/proposals/{ready.proposal_id}/accept",
+        json=command.model_dump(mode="json"),
+    )
+    assert replay.status_code == 200, replay.text
+    assert replay.json() == responses[0].json()
+    assert (await proposal_api.resources.drafts.get()).version == current.version
 
 
 async def test_legacy_start_and_decision_journal_replay_only_the_safe_receipt(

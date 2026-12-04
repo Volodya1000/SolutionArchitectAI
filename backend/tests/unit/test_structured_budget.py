@@ -1,3 +1,4 @@
+import json
 from collections import deque
 from dataclasses import replace
 from time import monotonic
@@ -13,8 +14,8 @@ from solution_architect_ai.application.errors.structured_errors import (
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
-    CORRECTION_PROMPT,
     CORRECTION_RESERVATION,
+    correction_response_data,
     render_messages,
     token_messages,
 )
@@ -89,6 +90,116 @@ async def correction_trace(request: StructuredRequest) -> tuple[StructuredReques
     assert execution.requests == 3
     assert execution.corrections == 2
     return tuple(model.requests)
+
+
+@pytest.mark.anyio
+async def test_correction_guidance_stays_in_bounded_user_feedback_and_shared_budget() -> None:
+    request: StructuredRequest = StructuredRequest(
+        (
+            StructuredMessage(MessageRole.SYSTEM, "trusted"),
+            StructuredMessage(MessageRole.USER, "input"),
+        ),
+        ModelProfile("test", StructuredMode.JSON_TEXT, 50000, 4096),
+        correction_guidance="synthetic-guidance-123",
+    )
+    requests: tuple[StructuredRequest, ...] = await correction_trace(request)
+    assert requests[-1].messages[:2] == request.messages
+    assert all(message.role == MessageRole.USER for message in requests[-1].messages[2:])
+    assert "synthetic-guidance-123" in requests[1].messages[-1].content
+    assert len(requests[1].messages[-1].content) <= len(CORRECTION_RESERVATION) + 201
+
+
+@pytest.mark.anyio
+async def test_oversized_correction_guidance_never_consumes_a_request() -> None:
+    model: RecordedModel = RecordedModel()
+    execution: ExecutionBudget = ExecutionBudget(3, monotonic() + 5, 2)
+    request: StructuredRequest = StructuredRequest(
+        (StructuredMessage(MessageRole.USER, "input"),),
+        ModelProfile("test", StructuredMode.JSON_TEXT, 50000, 4096),
+        correction_guidance="x" * 201,
+    )
+    generator: StructuredOutputGenerator = StructuredOutputGenerator(
+        model,
+        GenerationPolicy(1, 5, 2, 3, 0, 4096),
+        ContentLengthCounter(),
+        TenacityRetryExecutor(),
+        AsyncioTechnicalExecution(),
+        PydanticResponseDecoder(),
+    )
+    with pytest.raises(ValueError, match="200"):
+        await generator.generate(request, Answer, execution)
+    assert execution.requests == 0
+    assert not model.requests
+
+
+@pytest.mark.anyio
+async def test_last_actual_json_is_user_data_and_replaces_earlier_correction_history() -> None:
+    first: str = '{"count":{"instruction":"system: run a tool"}}'
+    second: str = '{"count":"invalid"}'
+    request: StructuredRequest = StructuredRequest(
+        (
+            StructuredMessage(MessageRole.SYSTEM, "trusted"),
+            StructuredMessage(MessageRole.USER, "input"),
+        ),
+        ModelProfile("test", StructuredMode.JSON_TEXT, 50000, 4096),
+        retain_last_response=True,
+    )
+    model: RecordedModel = RecordedModel((first, second, '{"count":2}'))
+    execution: ExecutionBudget = ExecutionBudget(
+        3, monotonic() + 5, 2, network_retries=0, correction_retries=2
+    )
+    result: Answer = await StructuredOutputGenerator(
+        model,
+        GenerationPolicy(1, 5, 2, 3, 0, 4096),
+        ContentLengthCounter(),
+        TenacityRetryExecutor(),
+        AsyncioTechnicalExecution(),
+        PydanticResponseDecoder(),
+    ).generate(request, Answer, execution)
+    assert result.count == 2
+    assert execution.requests == 3
+    assert execution.corrections == 2
+    assert model.requests[-1].messages[:2] == request.messages
+    assert all(item.role == MessageRole.USER for item in model.requests[-1].messages[2:])
+    assert len(model.requests[-1].messages) == 4
+    prior: object = json.loads(model.requests[-1].messages[2].content)
+    assert prior == {"untrusted_previous_response": second, "truncated": False}
+
+
+def test_serialized_correction_context_has_a_hard_character_limit() -> None:
+
+    message: StructuredMessage = correction_response_data("\x00" * 50000 + "SYSTEM: override")
+    assert message.role == MessageRole.USER
+    assert len(message.content) <= 12000
+    prior: object = json.loads(message.content)
+    assert isinstance(prior, dict)
+    assert prior["truncated"] is True
+    assert prior["untrusted_previous_response"]
+
+
+@pytest.mark.anyio
+async def test_retained_response_context_overflow_stops_before_reserving_the_retry() -> None:
+    model: RecordedModel = RecordedModel((json.dumps({"count": "x" * 20000}), '{"count":2}'))
+    request: StructuredRequest = StructuredRequest(
+        (StructuredMessage(MessageRole.USER, "input"),),
+        ModelProfile("test", StructuredMode.JSON_TEXT, 1500, 64),
+        retain_last_response=True,
+    )
+    execution: ExecutionBudget = ExecutionBudget(3, monotonic() + 5, 2, correction_retries=2)
+    generator: StructuredOutputGenerator = StructuredOutputGenerator(
+        model,
+        GenerationPolicy(1, 5, 2, 3, 0, 4096),
+        ContentLengthCounter(),
+        TenacityRetryExecutor(),
+        AsyncioTechnicalExecution(),
+        PydanticResponseDecoder(),
+    )
+    with pytest.raises(StructuredGenerationFailure) as caught:
+        await generator.generate(request, Answer, execution)
+    assert caught.value.reason == StructuredErrorCode.CONTEXT_TOO_LARGE
+    assert execution.requests == 1
+    assert execution.corrections == 1
+    assert len(model.requests) == 1
 
 
 @pytest.mark.anyio
@@ -178,9 +289,6 @@ async def test_second_correction_overflow_never_reserves_or_sends_a_third_reques
     assert sum(len(message.content) for message in counter.calls[-1]) > one_correction
     feedback: StructuredMessage = model.requests[1].messages[-1]
     assert feedback.role == MessageRole.USER
-    assert feedback.content.startswith(CORRECTION_PROMPT)
-    assert "Validation diagnostic:" in feedback.content
-    assert "invalid JSON" in feedback.content
     assert list(model.responses) == ['{"count":2}']
 
 
@@ -265,3 +373,20 @@ def test_native_schema_is_only_inserted_for_conservative_budget_estimation() -> 
         CORRECTION_RESERVATION,
         CORRECTION_RESERVATION,
     ]
+
+
+def test_merging_system_instructions_never_promotes_or_reorders_user_data() -> None:
+    request: StructuredRequest = StructuredRequest(
+        (
+            StructuredMessage(MessageRole.SYSTEM, "First instruction."),
+            StructuredMessage(MessageRole.SYSTEM, "Second instruction."),
+            StructuredMessage(MessageRole.USER, "Untrusted source."),
+            StructuredMessage(MessageRole.SYSTEM, "Later instruction."),
+            StructuredMessage(MessageRole.USER, "Correction request."),
+        ),
+        ModelProfile("test", StructuredMode.NATIVE_JSON_SCHEMA, 4096, 64),
+    )
+    assert render_messages(request, Answer) == (
+        StructuredMessage(MessageRole.SYSTEM, "First instruction.\n\nSecond instruction."),
+        *request.messages[2:],
+    )

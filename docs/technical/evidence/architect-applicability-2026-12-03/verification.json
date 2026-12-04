@@ -1,0 +1,76 @@
+{
+  "schema": "architect-applicability-evidence/v1",
+  "captured_at": "2026-12-03T17:52:55.601808+00:00",
+  "code_sha": "a94be248c7bb1f4c2ac3074d02ed6c21d6738073",
+  "code_tree": "d04a971c5ae1be2f1e133480016b487c56fa7696",
+  "actual_main_merge": "6b7c3fe8746ee73e018c8f43895e0c0ad79a03b8",
+  "main_sha": "1d4324ba985ef5635cf33f0d1018357bbc6b6c80",
+  "main_is_ancestor": true,
+  "intended_main_merge_tree": "d04a971c5ae1be2f1e133480016b487c56fa7696",
+  "pr_base": "codex/architecture-design-6a",
+  "pr_base_sha": "37094473c11a7ccaf36c320fdd8fc22de9850224",
+  "retarget_required": "main, pending parent coordination",
+  "independent_review": "pending parent review",
+  "previous_head_ci": {
+    "sha": "31f2210b52d391547f3056ace4f172d05ef04707",
+    "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/47165485849",
+    "not_final_delivery_ci": true,
+    "github_test_merge_sha": "36755db359f4ccc29083c8cb3fb3ca4dca61e885",
+    "github_test_merge_tree": "d16aab0e2903be94bce9dfae8ff0e4d45b998219"
+  },
+  "final_ci": "See the exact delivery HEAD and live run in PR #34; do not substitute the previous head run.",
+  "corpus_sha256": "0278e0c861cd6cd5a6b4e37c4aece00b7ef07a78894c3943b8da0659f95fd5f0",
+  "dataset_tree": "f805cbc055e54c61e3f2347a6cb65c8665596008",
+  "archives_annotations_baseline_unchanged": true,
+  "live_or_paid_inference_requests": 0,
+  "checks": {
+    "backend_static": "passed; backend source identical to 31f2210, later target test passed focused validation",
+    "backend_unit": {
+      "passed": 1082,
+      "windows_skip": 1
+    },
+    "readiness_units": 46,
+    "latest_target_units": 20,
+    "http_postgres_git": {
+      "passed": 65,
+      "later_focused_passed": 7,
+      "focused_overlap": 6,
+      "unique_cases": 66
+    },
+    "frontend_full": 192,
+    "later_frontend_focused": 21,
+    "later_frontend_new_cases": 2,
+    "api_contracts": "passed",
+    "repository_static": "passed",
+    "frontend_lint_typecheck_format_build": "passed",
+    "browser": {
+      "passed": 1,
+      "code_sha": "a94be248c7bb1f4c2ac3074d02ed6c21d6738073",
+      "real_http_postgres_git": true,
+      "generator": "local deterministic fake only",
+      "accept_and_publish_separate": true
+    }
+  },
+  "scope_replay": {
+    "without_confirmation": 25,
+    "with_simulated_applicable_confirmation": 9,
+    "not_model_performance": true
+  },
+  "limitations": [
+    "Human scope and semantic acknowledgment are expert judgments, not an automatic SLA proof.",
+    "Historical DR06 HTTP acceptance replays control the source/preflight boundary; real source access is tested independently.",
+    "Post-acceptance edits invalidate the certificate; accepted-decision revision UI remains outside this PR."
+  ],
+  "sha256": {
+    "accepted-before-publication.png": "ac9db12196822500d4d085fcfb54c5c302bace21bb188c6b5bd7a8793ed4c7b7",
+    "browser-trace.zip": "baa365d06ae1f17326cb1b38795d54473e9f432dab1cdc9a6239b5599f5da6a0",
+    "checks.zip": "e248c39ed4d286ea527a275eadf262cf0b821dca28a2c2afad16dc8211363ee7",
+    "integrated-code.zip": "30519054e49b84daf4e4e3cca4e200ebfe2c41c388c4b4763cbd2e45883a8505",
+    "published-separately.png": "7cbb61287dd94184d77c18b16bcc7236395fe1f9583a3842bfd6f681c160f001",
+    "replay-with-applicable-confirmation.json": "e394763141ea36875900f788349e1cba6dbc99299d2bf6a4d24e35c604186253",
+    "replay-without-confirmation.json": "4030aee6e7842c4451e8ae642aef83281adf37f1ac6df782a59759f0d8a0fc37",
+    "scope-confirmed-ready.png": "e11c7bae7746b2030befefecc25621518130076b042292d99aaef3677e772465",
+    "scope-unresolved.png": "bbbf9cccf41db3fb6f5a3aad696ac53e794c9e690017f8599c258c1c40fadaa4",
+    "workflow.json": "39cc633ab89ca7f4b52b33d70b3f88f3582b411c2f46e8e144dff6ee42bbdac3"
+  }
+}

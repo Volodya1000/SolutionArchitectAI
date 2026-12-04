@@ -40,10 +40,10 @@
 
 ## 6B
 
-- [ ] **Ref guard:** outbound read-only ref-transaction guard backed by Git `update-ref --stdin` start/verify/prepare; test independent writer exclusion and release.
-- [ ] **Atomic acceptance:** authorize, replay first, revalidate sources/context/expected old/candidate, acquire repository lock and SQL locks in publication order, hold ref guard through SQL commit; append valid V+1 and save receipt/lifecycle atomically. Test rollback, replay and races through fresh sessions.
-- [ ] **Accepted card:** enable exact review-digest acceptance and recover pending commands after reload; show pinned draft/diagrams and separate existing publication command with persisted operation ID/reason. Verify publication replay and historical/new manifests.
-- [ ] **Delivery:** real-adapter/browser checks where infrastructure is available, independent whole-branch review, document observed checks and open dependent 6B PR. Do not claim human/model acceptance without evidence.
+- [x] **Ref guard:** outbound read-only ref-transaction guard backed by Git `update-ref --stdin` start/verify/prepare; test independent writer exclusion and release.
+- [x] **Atomic acceptance:** authorize, replay first, revalidate sources/context/expected old/candidate, acquire repository lock and SQL locks in publication order, hold ref guard through SQL commit; append valid V+1 and save receipt/lifecycle atomically. Test rollback, replay and races through fresh sessions.
+- [x] **Accepted card:** enable exact review-digest acceptance and recover pending commands after reload; show pinned draft/diagrams and separate existing publication command with persisted operation ID/reason. Verify publication replay and historical/new manifests.
+- [x] **Delivery:** real-adapter/browser checks where infrastructure is available, independent whole-branch review, document observed checks and open dependent 6B PR. Do not claim human/model acceptance without evidence. Delivered as draft PRs #33 and #34; real-model/human acceptance remains open.
 
 ## Verification
 

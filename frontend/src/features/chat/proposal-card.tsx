@@ -3,6 +3,8 @@ import { Button } from '../../shared/ui/button';
 import { ProposalClaims, ProposalEvidence } from './proposal-evidence';
 import { ProposalActions } from './proposal-actions';
 import { useProposalQueries } from './use-proposal-queries';
+import { ProposalPublication } from './proposal-publication';
+import { ProposalApplicability } from './proposal-applicability';
 
 const statuses: Readonly<Record<ProposalView['status'], string>> = {
   running: 'Готовим предложение…',
@@ -83,7 +85,9 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
       <ProposalExplanation proposal={proposal} />
       <ProposalUncertainty proposal={proposal} />
       <ProposalClaims proposal={proposal} taskId={taskId} />
+      <ProposalApplicability proposal={proposal} taskId={taskId} />
       <ProposalDiff proposal={proposal} />
+      <ProposalStaleComparison proposal={proposal} />
       <ProposalCoverage proposal={proposal} />
       {proposal.diagnostics.length > 0 && (
         <section aria-label="Проверки и область покрытия">
@@ -103,6 +107,7 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
       )}
       <ProposalDecisionAudit proposal={proposal} />
       <ProposalTechnical proposal={proposal} />
+      <ProposalPublication proposal={proposal} taskId={taskId} />
     </>
   );
 }
@@ -138,9 +143,20 @@ function ProposalExplanation({ proposal }: { proposal: ProposalView }) {
 function ProposalDiff({ proposal }: { proposal: ProposalView }) {
   if (proposal.diff.length === 0) return null;
   return (
-    <details className="proposal-diff">
-      <summary>Изменения модели ({proposal.diff.length})</summary>
-      {proposal.diff.map((change, index) => (
+    <section aria-label="Предложенные изменения">
+      <h4>Предложенные изменения</h4>
+      <details className="proposal-diff">
+        <summary>Изменения модели ({proposal.diff.length})</summary>
+        <ProposalChanges changes={proposal.diff} />
+      </details>
+    </section>
+  );
+}
+
+function ProposalChanges({ changes }: { changes: ProposalView['diff'] }) {
+  return (
+    <>
+      {changes.map((change, index) => (
         <section key={index} aria-label={change.path}>
           <h4>{change.path}</h4>
           <div className="proposal-diff-columns">
@@ -155,7 +171,7 @@ function ProposalDiff({ proposal }: { proposal: ProposalView }) {
           </div>
         </section>
       ))}
-    </details>
+    </>
   );
 }
 
@@ -211,6 +227,49 @@ function ProposalTechnical({ proposal }: { proposal: ProposalView }) {
       {proposal.accepted_digest && <p>Digest принятого черновика: {proposal.accepted_digest}</p>}
     </details>
   );
+}
+
+const comparisonDiagnostics: Readonly<Record<string, string>> = {
+  proposal_comparison_source_unavailable:
+    'Источник текущей базы недоступен или не прошёл проверку. Сравнение недоступно.',
+  proposal_comparison_unavailable: 'Текущая база не прошла проверку. Сравнение недоступно.',
+  draft_version_conflict:
+    'Черновик изменился после подготовки предложения. Требуется повторное рассмотрение.',
+  git_head_conflict: 'Git HEAD изменился после подготовки предложения. Требуется проверка базы.',
+};
+
+function ProposalStaleComparison({ proposal }: { proposal: ProposalView }) {
+  const comparison = proposal.stale_base;
+  if (!comparison) return null;
+  return (
+    <section aria-label="Что изменилось с момента предложения">
+      <h4>Что изменилось с момента предложения</h4>
+      <p>Текущая база: черновик №{comparison.version}</p>
+      {comparison.diagnostic && (
+        <p role="alert" className="notice">
+          {comparisonDiagnostics[comparison.diagnostic] ??
+            'Сравнение с текущей базой недоступно. Требуется проверка основания.'}
+        </p>
+      )}
+      <StaleChanges comparison={comparison} />
+      <details className="proposal-technical">
+        <summary>Технические сведения текущей базы</summary>
+        <p>Digest текущей базы: {comparison.digest}</p>
+        <p>Текущий Git HEAD: {comparison.observed_head ?? 'недоступен'}</p>
+      </details>
+    </section>
+  );
+}
+
+function StaleChanges({ comparison }: { comparison: NonNullable<ProposalView['stale_base']> }) {
+  if (comparison.diff.length > 0)
+    return (
+      <details className="proposal-diff">
+        <summary>Изменения базы ({comparison.diff.length})</summary>
+        <ProposalChanges changes={comparison.diff} />
+      </details>
+    );
+  return comparison.diagnostic ? null : <p>Содержимое модели не изменилось.</p>;
 }
 
 function ProposalCoverage({ proposal }: { proposal: ProposalView }) {

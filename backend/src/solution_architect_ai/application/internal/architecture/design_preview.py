@@ -4,6 +4,19 @@ from uuid import UUID, uuid5
 
 from pydantic import TypeAdapter
 
+from solution_architect_ai.application.internal.architecture.applicability_review import (
+    current_review,
+    review_check,
+)
+from solution_architect_ai.application.internal.architecture.design_creation_review import (
+    creation_review_issue,
+)
+from solution_architect_ai.application.internal.architecture.design_decisions import (
+    assignment_decisions,
+)
+from solution_architect_ai.application.internal.architecture.design_readiness import (
+    readiness_issues,
+)
 from solution_architect_ai.application.internal.architecture.design_rules import (
     DesignRuleFailure,
     responsibility_role,
@@ -18,6 +31,9 @@ from solution_architect_ai.application.internal.architecture.design_validation i
     resolve_alias,
     resolve_object,
     validate_design,
+)
+from solution_architect_ai.application.internal.models.applicability_models import (
+    ApplicabilityReview,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     CreateInternalComponent,
@@ -88,21 +104,56 @@ def preview(
     response: DesignResponse,
     proposal_id: UUID,
     codec: ArchitectureCodec,
+    *,
+    applicability: ApplicabilityReview | None = None,
 ) -> DesignPreview:
     result: DesignProposal | DesignPreview = checked_proposal(context, response)
     if isinstance(result, DesignPreview):
         return result
+    if applicability is not None and not current_review(
+        context, response, proposal_id, applicability
+    ):
+        return DesignPreview(
+            DesignPreviewStatus.NEEDS_INPUT,
+            diagnostics=(
+                ValidationIssue(
+                    "applicability_review_stale",
+                    proposal_id,
+                    "applicability",
+                    "Контекст, выбранное решение или полный каталог изменились. Нужна новая проверка применимости.",
+                ),
+            ),
+        )
     if context.model.scope is None:
         raise ValueError("A checked proposal requires a task scope")
     decision_id: UUID = uuid5(
         context.model.scope.task_id, f"component-responsibility/v1/{context.requirement_ref.id}"
     )
     component: ArchitectureObject = chosen_component(context, result, proposal_id)
-    existing: Decision | None = next(
-        (item for item in context.model.decisions if item.id == decision_id), None
+    stopped: DesignPreview | None = assignment_review(
+        context, result, component, decision_id, codec
     )
-    if existing is not None:
-        return existing_assignment(context, existing, component, codec)
+    if stopped is not None:
+        return stopped
+    issues: tuple[ValidationIssue, ...] = readiness_issues(context, result, applicability)
+    if issues:
+        return DesignPreview(DesignPreviewStatus.NEEDS_INPUT, diagnostics=issues)
+    return assignment_candidate(context, result, proposal_id, codec, applicability)
+
+
+def assignment_candidate(
+    context: DesignContext,
+    result: DesignProposal,
+    proposal_id: UUID,
+    codec: ArchitectureCodec,
+    applicability: ApplicabilityReview | None,
+) -> DesignPreview:
+    if context.model.scope is None:
+        raise ValueError("A checked proposal requires a task scope")
+    decision_id: UUID = uuid5(
+        context.model.scope.task_id, f"component-responsibility/v1/{context.requirement_ref.id}"
+    )
+    component: ArchitectureObject = chosen_component(context, result, proposal_id)
     collision: UUID | None = allocated_collision(context, result, component, decision_id)
     if collision is not None:
         return identifier_conflict(collision)
@@ -112,8 +163,37 @@ def preview(
         candidate = apply_command(candidate, PutObject(component))
         bindings = (DesignBinding(result.choice.local_key, component.id),)
     decision: Decision = build_decision(context, result, component, decision_id)
+    if applicability is not None:
+        if applicability.id in architecture_identifiers(candidate):
+            return identifier_conflict(applicability.id)
+        decision = replace(
+            decision,
+            provenance=replace(
+                decision.provenance,
+                subject_refs=(
+                    *decision.provenance.subject_refs,
+                    SubjectRef(SubjectKind.CHECK, applicability.id, 1),
+                ),
+            ),
+        )
     candidate = insert_decision(candidate, decision)
-    view: View = next(item for item in candidate.views if item.id == context.view_id)
+    viewed: ArchitectureModel | DesignPreview = add_component_to_view(
+        candidate, context.view_id, component, proposal_id
+    )
+    if isinstance(viewed, DesignPreview):
+        return viewed
+    candidate = viewed
+    if applicability is not None:
+        candidate = replace(
+            candidate, checks=(*candidate.checks, review_check(context, component, applicability))
+        )
+    return describe_candidate(context, candidate, proposal_id, codec, bindings)
+
+
+def add_component_to_view(
+    candidate: ArchitectureModel, view_id: UUID, component: ArchitectureObject, proposal_id: UUID
+) -> ArchitectureModel | DesignPreview:
+    view: View = next(item for item in candidate.views if item.id == view_id)
     if not any(item.object_id == component.id for item in view.nodes):
         node: ViewNode = ViewNode(
             uuid5(proposal_id, "visual/component-responsibility/v1"), component.id
@@ -121,7 +201,29 @@ def preview(
         if node.id in architecture_identifiers(candidate):
             return identifier_conflict(node.id)
         candidate = apply_command(candidate, PutView(replace(view, nodes=(*view.nodes, node))))
-    return describe_candidate(context, candidate, proposal_id, codec, bindings)
+    return candidate
+
+
+def assignment_review(
+    context: DesignContext,
+    result: DesignProposal,
+    component: ArchitectureObject,
+    decision_id: UUID,
+    codec: ArchitectureCodec,
+) -> DesignPreview | None:
+    related: tuple[Decision, ...] = assignment_decisions(context)
+    existing: Decision | None = next(
+        (item for item in context.model.decisions if item.id == decision_id), None
+    )
+    if existing is not None and len(related) <= 1:
+        return existing_assignment(context, existing, component, codec)
+    if related:
+        return checked_existing_assignments(context, related, component, codec)
+    if isinstance(result.choice, CreateInternalComponent):
+        issue: ValidationIssue | None = creation_review_issue(context)
+        if issue is not None:
+            return DesignPreview(DesignPreviewStatus.NEEDS_INPUT, diagnostics=(issue,))
+    return None
 
 
 def checked_proposal(
@@ -218,12 +320,6 @@ def ai_provenance(context: DesignContext, result: DesignProposal) -> Provenance:
             ),
         )
     }
-    cited.update(
-        alias.alias
-        for alias in context.aliases
-        if alias.ref.kind == SubjectKind.RULE
-        and any(rule.id == alias.ref.id and rule.mandatory for rule in context.model.rules)
-    )
     aliases: tuple[DesignAlias, ...] = tuple(resolve_alias(context, item) for item in sorted(cited))
     return Provenance(
         "ai",
@@ -319,6 +415,36 @@ def existing_assignment(
                 "The assignment key is occupied by another revision, component or decision state; review is required",
             ),
         ),
+    )
+
+
+def checked_existing_assignments(
+    context: DesignContext,
+    decisions: tuple[Decision, ...],
+    component: ArchitectureObject,
+    codec: ArchitectureCodec,
+) -> DesignPreview:
+    same: bool = all(
+        context.requirement_ref in decision.requirement_refs
+        and decision.subject_refs
+        == (SubjectRef(SubjectKind.OBJECT, component.id, component.revision),)
+        for decision in decisions
+    )
+    diagnostics: tuple[ValidationIssue, ...] = tuple(
+        ValidationIssue(
+            "accepted_assignment_preserved" if same else "accepted_assignment_review_required",
+            decision.id,
+            "decisions",
+            f"Решение {decision.id} revision {decision.revision} уже принято. "
+            "Новое назначение не создаётся; изменение или уточнение области требует обсуждения и отдельного пересмотра.",
+        )
+        for decision in decisions
+    )
+    return DesignPreview(
+        DesignPreviewStatus.ALREADY_ACCOUNTED if same else DesignPreviewStatus.NEEDS_INPUT,
+        candidate=context.model if same else None,
+        candidate_digest=digest_text(codec.encode(context.model)) if same else None,
+        diagnostics=diagnostics,
     )
 
 

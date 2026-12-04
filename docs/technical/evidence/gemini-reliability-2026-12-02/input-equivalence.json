@@ -1,0 +1,164 @@
+[
+  {
+    "case_id": "DR-01",
+    "repetition": 1,
+    "initial_messages_sha256": "9b7171e4e353bef23e7ec4292214f5f915fdc6cc6473c385f3f8d0cb14db9b44",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-01",
+    "repetition": 2,
+    "initial_messages_sha256": "9b7171e4e353bef23e7ec4292214f5f915fdc6cc6473c385f3f8d0cb14db9b44",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-01",
+    "repetition": 3,
+    "initial_messages_sha256": "9b7171e4e353bef23e7ec4292214f5f915fdc6cc6473c385f3f8d0cb14db9b44",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-02",
+    "repetition": 1,
+    "initial_messages_sha256": "36726f3fc480d1f2a019ee53f83c5ef449c5e7150d0d3a017c03f924346a8693",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-02",
+    "repetition": 2,
+    "initial_messages_sha256": "36726f3fc480d1f2a019ee53f83c5ef449c5e7150d0d3a017c03f924346a8693",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-02",
+    "repetition": 3,
+    "initial_messages_sha256": "36726f3fc480d1f2a019ee53f83c5ef449c5e7150d0d3a017c03f924346a8693",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-03",
+    "repetition": 1,
+    "initial_messages_sha256": "8c23abbefc7f19f1e914ac55e555640ce8c6b6e299d662ee1a0d5acd16d8bbea",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-03",
+    "repetition": 2,
+    "initial_messages_sha256": "8c23abbefc7f19f1e914ac55e555640ce8c6b6e299d662ee1a0d5acd16d8bbea",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-03",
+    "repetition": 3,
+    "initial_messages_sha256": "8c23abbefc7f19f1e914ac55e555640ce8c6b6e299d662ee1a0d5acd16d8bbea",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-04",
+    "repetition": 1,
+    "initial_messages_sha256": "92c4afc5ffaf75a9fa279ae89ec5b83aa06df368d3645ad6c2d6983ab63c6bef",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-04",
+    "repetition": 2,
+    "initial_messages_sha256": "92c4afc5ffaf75a9fa279ae89ec5b83aa06df368d3645ad6c2d6983ab63c6bef",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-04",
+    "repetition": 3,
+    "initial_messages_sha256": "92c4afc5ffaf75a9fa279ae89ec5b83aa06df368d3645ad6c2d6983ab63c6bef",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-05",
+    "repetition": 1,
+    "initial_messages_sha256": "63f91360367e7f7730219201208be8ae19b1cce7d6add76003339756653f2d31",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-05",
+    "repetition": 2,
+    "initial_messages_sha256": "63f91360367e7f7730219201208be8ae19b1cce7d6add76003339756653f2d31",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-05",
+    "repetition": 3,
+    "initial_messages_sha256": "63f91360367e7f7730219201208be8ae19b1cce7d6add76003339756653f2d31",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-06",
+    "repetition": 1,
+    "initial_messages_sha256": "2f7becc835986eb2e42f48ab34a021d2bbf4de35c9591f498d7da7b8c36127e1",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-06",
+    "repetition": 2,
+    "initial_messages_sha256": "2f7becc835986eb2e42f48ab34a021d2bbf4de35c9591f498d7da7b8c36127e1",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-06",
+    "repetition": 3,
+    "initial_messages_sha256": "2f7becc835986eb2e42f48ab34a021d2bbf4de35c9591f498d7da7b8c36127e1",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-07",
+    "repetition": 1,
+    "initial_messages_sha256": "f41bf98f0f1a8d20568fedf712e69e3e996879526f312bda4c1d3c6f39b29b3c",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-07",
+    "repetition": 2,
+    "initial_messages_sha256": "f41bf98f0f1a8d20568fedf712e69e3e996879526f312bda4c1d3c6f39b29b3c",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-07",
+    "repetition": 3,
+    "initial_messages_sha256": "f41bf98f0f1a8d20568fedf712e69e3e996879526f312bda4c1d3c6f39b29b3c",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-08",
+    "repetition": 1,
+    "initial_messages_sha256": "096d2385e5001c1c154a536f7a3dbae672f19a04f7307914e08ee953a69359e5",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-08",
+    "repetition": 2,
+    "initial_messages_sha256": "096d2385e5001c1c154a536f7a3dbae672f19a04f7307914e08ee953a69359e5",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-08",
+    "repetition": 3,
+    "initial_messages_sha256": "096d2385e5001c1c154a536f7a3dbae672f19a04f7307914e08ee953a69359e5",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-09",
+    "repetition": 1,
+    "initial_messages_sha256": "92c236c7fe11b30d4364f1c34df954034c4aed416f740289fd1d189ee32086b0",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-09",
+    "repetition": 2,
+    "initial_messages_sha256": "92c236c7fe11b30d4364f1c34df954034c4aed416f740289fd1d189ee32086b0",
+    "equals_original": true
+  },
+  {
+    "case_id": "DR-09",
+    "repetition": 3,
+    "initial_messages_sha256": "92c236c7fe11b30d4364f1c34df954034c4aed416f740289fd1d189ee32086b0",
+    "equals_original": true
+  }
+]

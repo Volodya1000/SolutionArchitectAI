@@ -1,5 +1,7 @@
 import asyncio
 import re
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from hashlib import sha256
 from pathlib import Path
 from subprocess import CompletedProcess  # nosec B404 - Result typing for local Git plumbing.
@@ -39,6 +41,7 @@ from solution_architect_ai.infrastructure.git.model_files import (
     restore_model,
     unpack_document,
 )
+from solution_architect_ai.infrastructure.git.ref_guard import hold_git_ref
 from solution_architect_ai.infrastructure.git.repository_lock import LocalRepositoryLock
 
 
@@ -101,6 +104,17 @@ class LocalArchitectureRepository:
         if value is None:
             raise ArchitectureFailure("git_unavailable", "Task ref is unavailable")
         return value
+
+    @asynccontextmanager
+    async def hold_ref(
+        self, scope: RepositoryScope, branch_ref: str, expected_sha: str
+    ) -> AsyncIterator[None]:
+        """Keep a verified ref unchanged until the caller's SQL transaction finishes."""
+        require_branch(branch_ref)
+        require_sha(expected_sha)
+        await self.ensure_repository(scope)
+        async with hold_git_ref(self.commands, scope.repository_id, branch_ref, expected_sha):
+            yield
 
     def plan_commit(
         self, scope: RepositoryScope, model: ArchitectureModel, metadata: CommitMetadata

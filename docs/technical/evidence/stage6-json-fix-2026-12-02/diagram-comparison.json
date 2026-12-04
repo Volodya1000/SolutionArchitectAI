@@ -1,0 +1,127 @@
+{
+  "before": {
+    "message_id": "a3f30560-40c8-4628-9d4c-a346231133fe",
+    "model_digest": "833977c1f18ccc4f2e20c01473b076e5904367dc6398b0401abfe56f534a5942",
+    "projection": {
+      "edges": [],
+      "nodes": [
+        {
+          "entity_id": "dda56e78-41c7-5867-ad15-839b95081372",
+          "instance_id": "9212dbc7-dae8-5939-bc04-60d95be0efef",
+          "kind": "component",
+          "label": "Сервис запросов",
+          "marker": "N1",
+          "name": "Сервис запросов"
+        },
+        {
+          "entity_id": "30ee9e08-e8af-5579-bd42-ccd6b9e478c4",
+          "instance_id": "caf09127-0058-51e3-b66f-d54b38785212",
+          "kind": "system",
+          "label": "Отчётность",
+          "marker": "N2",
+          "name": "Отчётность"
+        }
+      ],
+      "profile": "light-v1",
+      "puml": "@startuml\n' task=10000000-0000-4000-8000-000000000002 view=db40b149-4a04-5d36-950d-d22228974ab7 model_digest=833977c1f18ccc4f2e20c01473b076e5904367dc6398b0401abfe56f534a5942\n' Публикация · 20341e4a6716426bde62e1aad097aab921e224a2\n' saa-projector light-v1; automatic layout\nskinparam backgroundColor #FFFFFF\nskinparam defaultFontName SansSerif\nskinparam defaultFontColor #172033\nskinparam shadowing false\nskinparam componentStyle rectangle\nskinparam ArrowColor #334155\nskinparam defaultTextAlignment center\nskinparam wrapWidth 180\ntitle Компоненты отчётности\ncomponent \"N1: Сервис запросов\" as n_9212dbc7dae85939bc0460d95be0efef\n' N1 instance=9212dbc7-dae8-5939-bc04-60d95be0efef object=dda56e78-41c7-5867-ad15-839b95081372\nrectangle \"N2: Отчётность\" as n_caf09127005851e3b66fd54b38785212\n' N2 instance=caf09127-0058-51e3-b66f-d54b38785212 object=30ee9e08-e8af-5579-bd42-ccd6b9e478c4\n@enduml\n",
+      "view_id": "db40b149-4a04-5d36-950d-d22228974ab7",
+      "view_name": "Компоненты отчётности"
+    },
+    "revision_label": "Публикация · 20341e4a6716426bde62e1aad097aab921e224a2",
+    "source": {
+      "kind": "git",
+      "sha": "20341e4a6716426bde62e1aad097aab921e224a2"
+    },
+    "svg_digest": "a3d383a617a0592b3305bf689edb4b36ea853f6486d766010476a29b5935b541",
+    "task_id": "10000000-0000-4000-8000-000000000002"
+  },
+  "draft": {
+    "message_id": "796089b2-5229-41f7-8d66-84a7276974ca",
+    "model_digest": "5c3d41cd7aa62f1942a1c0c5bb9a2a944ce78064a0ed0421390fedc61499a9e1",
+    "projection": {
+      "edges": [],
+      "nodes": [
+        {
+          "entity_id": "6043f538-2ac6-5058-a909-62cd94622165",
+          "instance_id": "2de28004-3484-5ddb-b57e-92714406844c",
+          "kind": "component",
+          "label": "Загрузчик продаж",
+          "marker": "N1",
+          "name": "Загрузчик продаж"
+        },
+        {
+          "entity_id": "dda56e78-41c7-5867-ad15-839b95081372",
+          "instance_id": "9212dbc7-dae8-5939-bc04-60d95be0efef",
+          "kind": "component",
+          "label": "Сервис запросов",
+          "marker": "N2",
+          "name": "Сервис запросов"
+        },
+        {
+          "entity_id": "30ee9e08-e8af-5579-bd42-ccd6b9e478c4",
+          "instance_id": "caf09127-0058-51e3-b66f-d54b38785212",
+          "kind": "system",
+          "label": "Отчётность",
+          "marker": "N3",
+          "name": "Отчётность"
+        }
+      ],
+      "profile": "light-v1",
+      "puml": "@startuml\n' task=10000000-0000-4000-8000-000000000002 view=db40b149-4a04-5d36-950d-d22228974ab7 model_digest=5c3d41cd7aa62f1942a1c0c5bb9a2a944ce78064a0ed0421390fedc61499a9e1\n' Черновик №3 · 5c3d41cd7aa6\n' saa-projector light-v1; automatic layout\nskinparam backgroundColor #FFFFFF\nskinparam defaultFontName SansSerif\nskinparam defaultFontColor #172033\nskinparam shadowing false\nskinparam componentStyle rectangle\nskinparam ArrowColor #334155\nskinparam defaultTextAlignment center\nskinparam wrapWidth 180\ntitle Компоненты отчётности\ncomponent \"N1: Загрузчик продаж\" as n_2de2800434845ddbb57e92714406844c\n' N1 instance=2de28004-3484-5ddb-b57e-92714406844c object=6043f538-2ac6-5058-a909-62cd94622165\ncomponent \"N2: Сервис запросов\" as n_9212dbc7dae85939bc0460d95be0efef\n' N2 instance=9212dbc7-dae8-5939-bc04-60d95be0efef object=dda56e78-41c7-5867-ad15-839b95081372\nrectangle \"N3: Отчётность\" as n_caf09127005851e3b66fd54b38785212\n' N3 instance=caf09127-0058-51e3-b66f-d54b38785212 object=30ee9e08-e8af-5579-bd42-ccd6b9e478c4\n@enduml\n",
+      "view_id": "db40b149-4a04-5d36-950d-d22228974ab7",
+      "view_name": "Компоненты отчётности"
+    },
+    "revision_label": "Черновик №3 · 5c3d41cd7aa6",
+    "source": {
+      "digest": "5c3d41cd7aa62f1942a1c0c5bb9a2a944ce78064a0ed0421390fedc61499a9e1",
+      "kind": "draft",
+      "version": 3
+    },
+    "svg_digest": "c50973a67e3261905b7deb2b4470070a8e737947e6678a8ab978eceabef54a63",
+    "task_id": "10000000-0000-4000-8000-000000000002"
+  },
+  "published": {
+    "message_id": "f7b6b305-0417-4f9e-8d46-8245405f15ae",
+    "model_digest": "08ec851b09ea63b448cce9bdbcda7fd47a859efa91eb505074c9ac4363aafee6",
+    "projection": {
+      "edges": [],
+      "nodes": [
+        {
+          "entity_id": "6043f538-2ac6-5058-a909-62cd94622165",
+          "instance_id": "2de28004-3484-5ddb-b57e-92714406844c",
+          "kind": "component",
+          "label": "Загрузчик продаж",
+          "marker": "N1",
+          "name": "Загрузчик продаж"
+        },
+        {
+          "entity_id": "dda56e78-41c7-5867-ad15-839b95081372",
+          "instance_id": "9212dbc7-dae8-5939-bc04-60d95be0efef",
+          "kind": "component",
+          "label": "Сервис запросов",
+          "marker": "N2",
+          "name": "Сервис запросов"
+        },
+        {
+          "entity_id": "30ee9e08-e8af-5579-bd42-ccd6b9e478c4",
+          "instance_id": "caf09127-0058-51e3-b66f-d54b38785212",
+          "kind": "system",
+          "label": "Отчётность",
+          "marker": "N3",
+          "name": "Отчётность"
+        }
+      ],
+      "profile": "light-v1",
+      "puml": "@startuml\n' task=10000000-0000-4000-8000-000000000002 view=db40b149-4a04-5d36-950d-d22228974ab7 model_digest=08ec851b09ea63b448cce9bdbcda7fd47a859efa91eb505074c9ac4363aafee6\n' Публикация · 748eaee1b6355ae5d9fb043e4f5c08204a1976ee\n' saa-projector light-v1; automatic layout\nskinparam backgroundColor #FFFFFF\nskinparam defaultFontName SansSerif\nskinparam defaultFontColor #172033\nskinparam shadowing false\nskinparam componentStyle rectangle\nskinparam ArrowColor #334155\nskinparam defaultTextAlignment center\nskinparam wrapWidth 180\ntitle Компоненты отчётности\ncomponent \"N1: Загрузчик продаж\" as n_2de2800434845ddbb57e92714406844c\n' N1 instance=2de28004-3484-5ddb-b57e-92714406844c object=6043f538-2ac6-5058-a909-62cd94622165\ncomponent \"N2: Сервис запросов\" as n_9212dbc7dae85939bc0460d95be0efef\n' N2 instance=9212dbc7-dae8-5939-bc04-60d95be0efef object=dda56e78-41c7-5867-ad15-839b95081372\nrectangle \"N3: Отчётность\" as n_caf09127005851e3b66fd54b38785212\n' N3 instance=caf09127-0058-51e3-b66f-d54b38785212 object=30ee9e08-e8af-5579-bd42-ccd6b9e478c4\n@enduml\n",
+      "view_id": "db40b149-4a04-5d36-950d-d22228974ab7",
+      "view_name": "Компоненты отчётности"
+    },
+    "revision_label": "Публикация · 748eaee1b6355ae5d9fb043e4f5c08204a1976ee",
+    "source": {
+      "kind": "git",
+      "sha": "748eaee1b6355ae5d9fb043e4f5c08204a1976ee"
+    },
+    "svg_digest": "809b85dddb0bc426b992327f9c0d2e23c72251c0f1b42985ae1e51e49917412d",
+    "task_id": "10000000-0000-4000-8000-000000000002"
+  }
+}

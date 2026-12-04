@@ -1,0 +1,258 @@
+{
+  "application_sha": "25318dfa8dfb1bb90ec324a6ce65df39e45ec20a",
+  "dataset_version": "design-reporting-v1",
+  "annotation_version": "design-reporting-annotation-v1",
+  "manifest_sha256": "46ae052b6fdaccadabebf73c0b7d29de4c0ed459a506e36c3039310ace45f598",
+  "profile": {
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "model_revision": "unavailable",
+    "quantization": "unavailable",
+    "runtime": "Google Gemini API via inherited Cloud proxy",
+    "hardware": "provider managed",
+    "thinking": "unavailable; controlled by the model server",
+    "mode": "json_text",
+    "context_window": 65536,
+    "output_limit": 4096,
+    "service_tokens": 256,
+    "temperature": 0.0,
+    "seed": null,
+    "request_timeout": 60.0,
+    "deadline": 180.0,
+    "max_requests": 3,
+    "network_retries": 0,
+    "correction_retries": 2,
+    "parallelism": 1
+  },
+  "completed_runs": 27,
+  "model_attempts": 38,
+  "outcomes": {
+    "ready": 16,
+    "schema_invalid": 3,
+    "needs_input": 4,
+    "rate_limited": 1,
+    "unavailable": 3
+  },
+  "notes": [
+    "Stopped on rate limit; resumed remaining runs at minimum 12 seconds between model calls. Failed observation retained.",
+    "Strict schema, evidence and candidate checks are unchanged. Human semantic verdict is pending."
+  ],
+  "runs": [
+    {
+      "case_id": "DR-01",
+      "repetition": 1,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 3.7269107049999093
+    },
+    {
+      "case_id": "DR-01",
+      "repetition": 2,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 3.703019144000109
+    },
+    {
+      "case_id": "DR-01",
+      "repetition": 3,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 4.213139893000061
+    },
+    {
+      "case_id": "DR-02",
+      "repetition": 1,
+      "application_verdict": "not_run",
+      "error_code": "schema_invalid",
+      "attempts": 3,
+      "seconds": 15.69382589099996
+    },
+    {
+      "case_id": "DR-02",
+      "repetition": 2,
+      "application_verdict": "not_run",
+      "error_code": "schema_invalid",
+      "attempts": 3,
+      "seconds": 10.372314178000124
+    },
+    {
+      "case_id": "DR-02",
+      "repetition": 3,
+      "application_verdict": "not_run",
+      "error_code": "schema_invalid",
+      "attempts": 3,
+      "seconds": 7.631839903000127
+    },
+    {
+      "case_id": "DR-03",
+      "repetition": 1,
+      "application_verdict": "needs_input",
+      "error_code": null,
+      "attempts": 2,
+      "seconds": 3.1509329959999377
+    },
+    {
+      "case_id": "DR-03",
+      "repetition": 2,
+      "application_verdict": "not_run",
+      "error_code": "rate_limited",
+      "attempts": 1,
+      "seconds": 0.13512173200001598
+    },
+    {
+      "case_id": "DR-03",
+      "repetition": 3,
+      "application_verdict": "not_run",
+      "error_code": "unavailable",
+      "attempts": 1,
+      "seconds": 12.394477884999787
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 1,
+      "application_verdict": "not_run",
+      "error_code": "unavailable",
+      "attempts": 2,
+      "seconds": 24.84630159900007
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 2,
+      "application_verdict": "not_run",
+      "error_code": "unavailable",
+      "attempts": 2,
+      "seconds": 23.420637614000043
+    },
+    {
+      "case_id": "DR-04",
+      "repetition": 3,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 3,
+      "seconds": 39.4697946870001
+    },
+    {
+      "case_id": "DR-05",
+      "repetition": 1,
+      "application_verdict": "needs_input",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 9.121139804999984
+    },
+    {
+      "case_id": "DR-05",
+      "repetition": 2,
+      "application_verdict": "needs_input",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 11.917819006999935
+    },
+    {
+      "case_id": "DR-05",
+      "repetition": 3,
+      "application_verdict": "needs_input",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 12.743289925999989
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 1,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 22.71254931700014
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 2,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 2.025923093999836
+    },
+    {
+      "case_id": "DR-06",
+      "repetition": 3,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 27.361549847000106
+    },
+    {
+      "case_id": "DR-07",
+      "repetition": 1,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 3.1011852139999974
+    },
+    {
+      "case_id": "DR-07",
+      "repetition": 2,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 11.796490460999848
+    },
+    {
+      "case_id": "DR-07",
+      "repetition": 3,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 12.130460188999905
+    },
+    {
+      "case_id": "DR-08",
+      "repetition": 1,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 12.989606118999973
+    },
+    {
+      "case_id": "DR-08",
+      "repetition": 2,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 16.610293750999972
+    },
+    {
+      "case_id": "DR-08",
+      "repetition": 3,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 6.026630284000021
+    },
+    {
+      "case_id": "DR-09",
+      "repetition": 1,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 11.800896933000104
+    },
+    {
+      "case_id": "DR-09",
+      "repetition": 2,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 11.649074776000134
+    },
+    {
+      "case_id": "DR-09",
+      "repetition": 3,
+      "application_verdict": "ready",
+      "error_code": null,
+      "attempts": 1,
+      "seconds": 12.035835205999774
+    }
+  ]
+}

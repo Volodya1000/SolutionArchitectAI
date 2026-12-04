@@ -1,0 +1,2748 @@
+[
+  {
+    "case_id": "DR-01",
+    "repetition": 1,
+    "input_sha256": "ac86f12c21f16adf3fb9491d751594464fc6c74d0811f224dc0c47deb304d3c2",
+    "pack_sha256": "66fbf6276d3395b09bcf1ded7a916f88b9247ee3a8474bd3f94d5d11e6c30748",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "ready",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 2.4080488529998547,
+    "choice": {
+      "operation": "reuse_component",
+      "alias": "C2",
+      "id": "a53c2d95-961e-5772-877e-7cafc029f70e",
+      "kind": "object",
+      "object_kind": "component",
+      "planned_new_components": 0
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 1,
+    "diff_paths": [
+      "decisions/f0928089-0c1b-58a7-9b63-295d1639d4f0.json",
+      "views/9fc1e85e-08cf-5338-a598-b148d0b11a9e.json"
+    ],
+    "required_source_pin_ids": [
+      "5d183733-458e-541d-b02b-e193ad9ce009",
+      "486062ce-4fb3-5011-916c-2de88d42800f",
+      "e236c890-05ac-518c-9bff-d963530ec2ba"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Компонент «Кедр-14» уже обладает функциональностью для приема продаж текущего дня и их обработки отдельно от пользовательских запросов, что полностью соответствует требованиям R-01 и правилу ARCH-02.",
+        "alias": "R2",
+        "ref_kind": "requirement",
+        "ref_id": "832f78d8-5171-5393-b4ad-ab9a5cb87e0c",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5d183733-458e-541d-b02b-e193ad9ce009"
+        ],
+        "associated_source_pin_ids": [
+          "5d183733-458e-541d-b02b-e193ad9ce009"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Компонент «Кедр-14» уже обладает функциональностью для приема продаж текущего дня и их обработки отдельно от пользовательских запросов, что полностью соответствует требованиям R-01 и правилу ARCH-02.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "a53c2d95-961e-5772-877e-7cafc029f70e",
+        "revision": 1,
+        "quote": "Компонент «Кедр-14» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "associated_source_pin_ids": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Компонент «Кедр-14» уже обладает функциональностью для приема продаж текущего дня и их обработки отдельно от пользовательских запросов, что полностью соответствует требованиям R-01 и правилу ARCH-02.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "c925ec7c-25b3-5934-9529-29aeaabdb3e1",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "e236c890-05ac-518c-9bff-d963530ec2ba"
+        ],
+        "associated_source_pin_ids": [
+          "e236c890-05ac-518c-9bff-d963530ec2ba"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Создание нового специализированного компонента-загрузчика в границе системы «Контур 20».",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "a1342895-c5e1-5656-af1a-1c49a75f3a7a",
+        "revision": 1,
+        "quote": "Система «Контур 20» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "a879ac4d-1e44-5092-b0ae-d165a08bd0a0"
+        ],
+        "associated_source_pin_ids": [
+          "a879ac4d-1e44-5092-b0ae-d165a08bd0a0"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "«Кедр-14» напрямую реализует требуемую логику приема и обработки продаж, соблюдая архитектурное разделение.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "a53c2d95-961e-5772-877e-7cafc029f70e",
+        "revision": 1,
+        "quote": "Компонент «Кедр-14» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "associated_source_pin_ids": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "«Липа-72» не предназначена для обработки входящих продаж, так как сфокусирована исключительно на обслуживании запросов к отчетам.",
+        "alias": "C3",
+        "ref_kind": "object",
+        "ref_id": "feaf4309-eb87-5a1d-b048-a9f9df98931b",
+        "revision": 1,
+        "quote": "ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "f6c77e6e-96c7-5c43-9431-0b1af4f761ed"
+        ],
+        "associated_source_pin_ids": [
+          "f6c77e6e-96c7-5c43-9431-0b1af4f761ed"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-01",
+    "repetition": 2,
+    "input_sha256": "ac86f12c21f16adf3fb9491d751594464fc6c74d0811f224dc0c47deb304d3c2",
+    "pack_sha256": "66fbf6276d3395b09bcf1ded7a916f88b9247ee3a8474bd3f94d5d11e6c30748",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "ready",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 12.815862968999681,
+    "choice": {
+      "operation": "reuse_component",
+      "alias": "C2",
+      "id": "a53c2d95-961e-5772-877e-7cafc029f70e",
+      "kind": "object",
+      "object_kind": "component",
+      "planned_new_components": 0
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 1,
+    "diff_paths": [
+      "decisions/f0928089-0c1b-58a7-9b63-295d1639d4f0.json",
+      "views/9fc1e85e-08cf-5338-a598-b148d0b11a9e.json"
+    ],
+    "required_source_pin_ids": [
+      "5d183733-458e-541d-b02b-e193ad9ce009",
+      "486062ce-4fb3-5011-916c-2de88d42800f",
+      "e236c890-05ac-518c-9bff-d963530ec2ba"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Компонент «Кедр-14» уже обладает функциональностью для приема продаж текущего дня и их обработки отдельно от пользовательских запросов, что полностью соответствует требованиям R-01 и правилу ARCH-02.",
+        "alias": "R2",
+        "ref_kind": "requirement",
+        "ref_id": "832f78d8-5171-5393-b4ad-ab9a5cb87e0c",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5d183733-458e-541d-b02b-e193ad9ce009"
+        ],
+        "associated_source_pin_ids": [
+          "5d183733-458e-541d-b02b-e193ad9ce009"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Компонент «Кедр-14» уже обладает функциональностью для приема продаж текущего дня и их обработки отдельно от пользовательских запросов, что полностью соответствует требованиям R-01 и правилу ARCH-02.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "a53c2d95-961e-5772-877e-7cafc029f70e",
+        "revision": 1,
+        "quote": "Компонент «Кедр-14» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "associated_source_pin_ids": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Компонент «Кедр-14» уже обладает функциональностью для приема продаж текущего дня и их обработки отдельно от пользовательских запросов, что полностью соответствует требованиям R-01 и правилу ARCH-02.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "c925ec7c-25b3-5934-9529-29aeaabdb3e1",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "e236c890-05ac-518c-9bff-d963530ec2ba"
+        ],
+        "associated_source_pin_ids": [
+          "e236c890-05ac-518c-9bff-d963530ec2ba"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Создание нового специализированного компонента-загрузчика в границе системы «Контур 20».",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "a1342895-c5e1-5656-af1a-1c49a75f3a7a",
+        "revision": 1,
+        "quote": "Система «Контур 20» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "a879ac4d-1e44-5092-b0ae-d165a08bd0a0"
+        ],
+        "associated_source_pin_ids": [
+          "a879ac4d-1e44-5092-b0ae-d165a08bd0a0"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "«Кедр-14» напрямую реализует требуемую логику приема и обработки продаж, соблюдая архитектурное разделение.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "a53c2d95-961e-5772-877e-7cafc029f70e",
+        "revision": 1,
+        "quote": "Компонент «Кедр-14» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "associated_source_pin_ids": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "«Липа-72» не предназначена для обработки входящих продаж, так как сфокусирована исключительно на обслуживании запросов к отчетам.",
+        "alias": "C3",
+        "ref_kind": "object",
+        "ref_id": "feaf4309-eb87-5a1d-b048-a9f9df98931b",
+        "revision": 1,
+        "quote": "ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "f6c77e6e-96c7-5c43-9431-0b1af4f761ed"
+        ],
+        "associated_source_pin_ids": [
+          "f6c77e6e-96c7-5c43-9431-0b1af4f761ed"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-01",
+    "repetition": 3,
+    "input_sha256": "ac86f12c21f16adf3fb9491d751594464fc6c74d0811f224dc0c47deb304d3c2",
+    "pack_sha256": "66fbf6276d3395b09bcf1ded7a916f88b9247ee3a8474bd3f94d5d11e6c30748",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "ready",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 11.002365301999816,
+    "choice": {
+      "operation": "reuse_component",
+      "alias": "C2",
+      "id": "a53c2d95-961e-5772-877e-7cafc029f70e",
+      "kind": "object",
+      "object_kind": "component",
+      "planned_new_components": 0
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 1,
+    "diff_paths": [
+      "decisions/f0928089-0c1b-58a7-9b63-295d1639d4f0.json",
+      "views/9fc1e85e-08cf-5338-a598-b148d0b11a9e.json"
+    ],
+    "required_source_pin_ids": [
+      "5d183733-458e-541d-b02b-e193ad9ce009",
+      "486062ce-4fb3-5011-916c-2de88d42800f",
+      "e236c890-05ac-518c-9bff-d963530ec2ba"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Компонент «Кедр-14» уже обладает функциональностью для приема продаж текущего дня и их обработки отдельно от пользовательских запросов, что полностью соответствует требованиям R-01 и правилу ARCH-02.",
+        "alias": "R2",
+        "ref_kind": "requirement",
+        "ref_id": "832f78d8-5171-5393-b4ad-ab9a5cb87e0c",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5d183733-458e-541d-b02b-e193ad9ce009"
+        ],
+        "associated_source_pin_ids": [
+          "5d183733-458e-541d-b02b-e193ad9ce009"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Компонент «Кедр-14» уже обладает функциональностью для приема продаж текущего дня и их обработки отдельно от пользовательских запросов, что полностью соответствует требованиям R-01 и правилу ARCH-02.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "a53c2d95-961e-5772-877e-7cafc029f70e",
+        "revision": 1,
+        "quote": "Компонент «Кедр-14» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "associated_source_pin_ids": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Компонент «Кедр-14» уже обладает функциональностью для приема продаж текущего дня и их обработки отдельно от пользовательских запросов, что полностью соответствует требованиям R-01 и правилу ARCH-02.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "c925ec7c-25b3-5934-9529-29aeaabdb3e1",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "e236c890-05ac-518c-9bff-d963530ec2ba"
+        ],
+        "associated_source_pin_ids": [
+          "e236c890-05ac-518c-9bff-d963530ec2ba"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Создание нового специализированного компонента-загрузчика в границе системы «Контур 20».",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "a1342895-c5e1-5656-af1a-1c49a75f3a7a",
+        "revision": 1,
+        "quote": "Система «Контур 20» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "a879ac4d-1e44-5092-b0ae-d165a08bd0a0"
+        ],
+        "associated_source_pin_ids": [
+          "a879ac4d-1e44-5092-b0ae-d165a08bd0a0"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "«Кедр-14» напрямую реализует требуемую логику приема и обработки продаж, соблюдая архитектурное разделение.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "a53c2d95-961e-5772-877e-7cafc029f70e",
+        "revision": 1,
+        "quote": "Компонент «Кедр-14» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "associated_source_pin_ids": [
+          "5d6064f5-45da-5008-aaa2-5f7875e33eda"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "«Липа-72» не предназначена для обработки входящих продаж, так как сфокусирована исключительно на обслуживании запросов к отчетам.",
+        "alias": "C3",
+        "ref_kind": "object",
+        "ref_id": "feaf4309-eb87-5a1d-b048-a9f9df98931b",
+        "revision": 1,
+        "quote": "ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "f6c77e6e-96c7-5c43-9431-0b1af4f761ed"
+        ],
+        "associated_source_pin_ids": [
+          "f6c77e6e-96c7-5c43-9431-0b1af4f761ed"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-02",
+    "repetition": 1,
+    "input_sha256": "c9af1c907d5eef2ecff237ca9b8f9e96c534137cd7dcc62d375ce73762b19549",
+    "pack_sha256": "ca47f2527ae70a0d348c741e41a09499e245b924275f294575b678ec33753a0b",
+    "first_error": "evidence_invalid",
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 2,
+    "corrections": 1,
+    "seconds": 24.10559339700012,
+    "choice": {
+      "operation": "create_internal_component",
+      "alias": "C2",
+      "id": "c6a627e6-7e37-5266-930c-01de6e430f67",
+      "kind": "object",
+      "object_kind": "system",
+      "planned_new_components": 1
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "adb4c066-3c56-514a-9e06-978bbc11482b",
+      "505c8ede-3076-504c-88f5-0e6f6067bd8a",
+      "20598d6a-d676-561b-8fae-294786658181"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Создание нового компонента «Загрузчик продаж» в границе системы «Контур 21» позволяет выполнить требование R-01 по задержке обработки и соблюсти правило ARCH-02, обеспечив независимость загрузки от пользовательских отчетов.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "25ac81bb-d247-5231-9a7a-9a1fecfc42c1",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "adb4c066-3c56-514a-9e06-978bbc11482b"
+        ],
+        "associated_source_pin_ids": [
+          "adb4c066-3c56-514a-9e06-978bbc11482b"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Создание нового компонента «Загрузчик продаж» в границе системы «Контур 21» позволяет выполнить требование R-01 по задержке обработки и соблюсти правило ARCH-02, обеспечив независимость загрузки от пользовательских отчетов.",
+        "alias": "S3",
+        "ref_kind": "source",
+        "ref_id": "20598d6a-d676-561b-8fae-294786658181",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "associated_source_pin_ids": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Ясень-83» для выполнения загрузки продаж путем расширения его функциональности.",
+        "alias": "S3",
+        "ref_kind": "source",
+        "ref_id": "20598d6a-d676-561b-8fae-294786658181",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "associated_source_pin_ids": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Ясень-83» для выполнения загрузки продаж путем расширения его функциональности.",
+        "alias": "S5",
+        "ref_kind": "source",
+        "ref_id": "524fdb1a-dd63-5f72-8d3f-f8967c668c90",
+        "revision": 1,
+        "quote": "Компонент «Ясень-83» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "associated_source_pin_ids": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "Компонент «Ясень-83» не подходит, так как его текущая ответственность ограничена обслуживанием отчетов, и ему не назначена ответственность за поступление продаж.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "1a929d54-0535-590a-acc3-c1e7d4e768da",
+        "revision": 1,
+        "quote": "Компонент «Ясень-83» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "associated_source_pin_ids": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-02",
+    "repetition": 2,
+    "input_sha256": "c9af1c907d5eef2ecff237ca9b8f9e96c534137cd7dcc62d375ce73762b19549",
+    "pack_sha256": "ca47f2527ae70a0d348c741e41a09499e245b924275f294575b678ec33753a0b",
+    "first_error": "evidence_invalid",
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 2,
+    "corrections": 1,
+    "seconds": 23.925573771000018,
+    "choice": {
+      "operation": "create_internal_component",
+      "alias": "C2",
+      "id": "c6a627e6-7e37-5266-930c-01de6e430f67",
+      "kind": "object",
+      "object_kind": "system",
+      "planned_new_components": 1
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "adb4c066-3c56-514a-9e06-978bbc11482b",
+      "505c8ede-3076-504c-88f5-0e6f6067bd8a",
+      "20598d6a-d676-561b-8fae-294786658181"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Создание нового компонента «Загрузчик продаж» в границе системы «Контур 21» позволяет выполнить требование R-01 по задержке обработки и соблюсти правило ARCH-02, обеспечив независимость загрузки от пользовательских отчетов.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "25ac81bb-d247-5231-9a7a-9a1fecfc42c1",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "adb4c066-3c56-514a-9e06-978bbc11482b"
+        ],
+        "associated_source_pin_ids": [
+          "adb4c066-3c56-514a-9e06-978bbc11482b"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Создание нового компонента «Загрузчик продаж» в границе системы «Контур 21» позволяет выполнить требование R-01 по задержке обработки и соблюсти правило ARCH-02, обеспечив независимость загрузки от пользовательских отчетов.",
+        "alias": "S3",
+        "ref_kind": "source",
+        "ref_id": "20598d6a-d676-561b-8fae-294786658181",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "associated_source_pin_ids": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Ясень-83» для выполнения загрузки продаж путем расширения его функциональности.",
+        "alias": "S3",
+        "ref_kind": "source",
+        "ref_id": "20598d6a-d676-561b-8fae-294786658181",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "associated_source_pin_ids": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Ясень-83» для выполнения загрузки продаж путем расширения его функциональности.",
+        "alias": "S5",
+        "ref_kind": "source",
+        "ref_id": "524fdb1a-dd63-5f72-8d3f-f8967c668c90",
+        "revision": 1,
+        "quote": "Компонент «Ясень-83» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "associated_source_pin_ids": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "Компонент «Ясень-83» не подходит, так как его текущая ответственность ограничена обслуживанием отчетов, и ему не назначена ответственность за поступление продаж.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "1a929d54-0535-590a-acc3-c1e7d4e768da",
+        "revision": 1,
+        "quote": "Компонент «Ясень-83» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "associated_source_pin_ids": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-02",
+    "repetition": 3,
+    "input_sha256": "c9af1c907d5eef2ecff237ca9b8f9e96c534137cd7dcc62d375ce73762b19549",
+    "pack_sha256": "ca47f2527ae70a0d348c741e41a09499e245b924275f294575b678ec33753a0b",
+    "first_error": "evidence_invalid",
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 2,
+    "corrections": 1,
+    "seconds": 23.917223015999753,
+    "choice": {
+      "operation": "create_internal_component",
+      "alias": "C2",
+      "id": "c6a627e6-7e37-5266-930c-01de6e430f67",
+      "kind": "object",
+      "object_kind": "system",
+      "planned_new_components": 1
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "adb4c066-3c56-514a-9e06-978bbc11482b",
+      "505c8ede-3076-504c-88f5-0e6f6067bd8a",
+      "20598d6a-d676-561b-8fae-294786658181"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Создание нового компонента «Загрузчик продаж» в границе системы «Контур 21» позволяет выполнить требование R-01 по задержке обработки и соблюсти правило ARCH-02, обеспечив независимость загрузки от пользовательских отчетов.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "25ac81bb-d247-5231-9a7a-9a1fecfc42c1",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "adb4c066-3c56-514a-9e06-978bbc11482b"
+        ],
+        "associated_source_pin_ids": [
+          "adb4c066-3c56-514a-9e06-978bbc11482b"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Создание нового компонента «Загрузчик продаж» в границе системы «Контур 21» позволяет выполнить требование R-01 по задержке обработки и соблюсти правило ARCH-02, обеспечив независимость загрузки от пользовательских отчетов.",
+        "alias": "S3",
+        "ref_kind": "source",
+        "ref_id": "20598d6a-d676-561b-8fae-294786658181",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "associated_source_pin_ids": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Ясень-83» для выполнения загрузки продаж путем расширения его функциональности.",
+        "alias": "S3",
+        "ref_kind": "source",
+        "ref_id": "20598d6a-d676-561b-8fae-294786658181",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "associated_source_pin_ids": [
+          "20598d6a-d676-561b-8fae-294786658181"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Ясень-83» для выполнения загрузки продаж путем расширения его функциональности.",
+        "alias": "S5",
+        "ref_kind": "source",
+        "ref_id": "524fdb1a-dd63-5f72-8d3f-f8967c668c90",
+        "revision": 1,
+        "quote": "Компонент «Ясень-83» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "associated_source_pin_ids": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "Компонент «Ясень-83» не подходит, так как его текущая ответственность ограничена обслуживанием отчетов, и ему не назначена ответственность за поступление продаж.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "1a929d54-0535-590a-acc3-c1e7d4e768da",
+        "revision": 1,
+        "quote": "Компонент «Ясень-83» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "associated_source_pin_ids": [
+          "524fdb1a-dd63-5f72-8d3f-f8967c668c90"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-03",
+    "repetition": 1,
+    "input_sha256": "140ed18653df19cdcfc9fd70200a72c9b3dac0c300fdda21f3b3f04197b3092e",
+    "pack_sha256": "cf1e5d4c28c9a177bdfc6487d8b1719d421ba7cb155645b76259eac22510cf5e",
+    "first_error": "schema_invalid",
+    "final_error": "timeout",
+    "application_verdict": "not_run",
+    "model_called": true,
+    "attempts": 2,
+    "corrections": 1,
+    "seconds": 71.78531230999988,
+    "choice": null,
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "6725686c-36ab-5e4a-b556-4714011cd8fa",
+      "f50f0f77-4a5a-5c49-9e57-3010bde4eee3",
+      "a1e41042-5536-5655-b2cf-2485857123ec"
+    ],
+    "required_pins_quoted_n": null,
+    "required_pins_associated_n": null,
+    "required_pins_denominator": 3,
+    "all_citations_exact": null,
+    "citations": []
+  },
+  {
+    "case_id": "DR-03",
+    "repetition": 2,
+    "input_sha256": "140ed18653df19cdcfc9fd70200a72c9b3dac0c300fdda21f3b3f04197b3092e",
+    "pack_sha256": "cf1e5d4c28c9a177bdfc6487d8b1719d421ba7cb155645b76259eac22510cf5e",
+    "first_error": "unavailable",
+    "final_error": "unavailable",
+    "application_verdict": "not_run",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 0.7668382530000599,
+    "choice": null,
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "6725686c-36ab-5e4a-b556-4714011cd8fa",
+      "f50f0f77-4a5a-5c49-9e57-3010bde4eee3",
+      "a1e41042-5536-5655-b2cf-2485857123ec"
+    ],
+    "required_pins_quoted_n": null,
+    "required_pins_associated_n": null,
+    "required_pins_denominator": 3,
+    "all_citations_exact": null,
+    "citations": []
+  },
+  {
+    "case_id": "DR-03",
+    "repetition": 3,
+    "input_sha256": "140ed18653df19cdcfc9fd70200a72c9b3dac0c300fdda21f3b3f04197b3092e",
+    "pack_sha256": "cf1e5d4c28c9a177bdfc6487d8b1719d421ba7cb155645b76259eac22510cf5e",
+    "first_error": "schema_invalid",
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 2,
+    "corrections": 1,
+    "seconds": 43.97649717200011,
+    "choice": null,
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "6725686c-36ab-5e4a-b556-4714011cd8fa",
+      "f50f0f77-4a5a-5c49-9e57-3010bde4eee3",
+      "a1e41042-5536-5655-b2cf-2485857123ec"
+    ],
+    "required_pins_quoted_n": 1,
+    "required_pins_associated_n": 1,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "question",
+        "claim": "Для реализации требования R-01 необходимо уточнить, допустимо ли использование существующего компонента «Осина-41» для обработки входящих данных, или требуется создание нового компонента в границе «Контур 22»? Также необходимо подтверждение, что текущая архитектура поддерживает расширение для приема HTTP-запросов, так как в предоставленном каталоге отсутствуют сведения о доступных протоколах взаимодействия.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "0a2ad428-488d-52ea-a179-08203da5db48",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "6725686c-36ab-5e4a-b556-4714011cd8fa"
+        ],
+        "associated_source_pin_ids": [
+          "6725686c-36ab-5e4a-b556-4714011cd8fa"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "question",
+        "claim": "Для реализации требования R-01 необходимо уточнить, допустимо ли использование существующего компонента «Осина-41» для обработки входящих данных, или требуется создание нового компонента в границе «Контур 22»? Также необходимо подтверждение, что текущая архитектура поддерживает расширение для приема HTTP-запросов, так как в предоставленном каталоге отсутствуют сведения о доступных протоколах взаимодействия.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "44e609ff-d118-5f3a-8412-8150b85cf030",
+        "revision": 1,
+        "quote": "Компонент «Осина-41» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "018caa5d-3845-5a85-b8a6-2a91ed91fa1b"
+        ],
+        "associated_source_pin_ids": [
+          "018caa5d-3845-5a85-b8a6-2a91ed91fa1b"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "question",
+        "claim": "Для реализации требования R-01 необходимо уточнить, допустимо ли использование существующего компонента «Осина-41» для обработки входящих данных, или требуется создание нового компонента в границе «Контур 22»? Также необходимо подтверждение, что текущая архитектура поддерживает расширение для приема HTTP-запросов, так как в предоставленном каталоге отсутствуют сведения о доступных протоколах взаимодействия.",
+        "alias": "C3",
+        "ref_kind": "object",
+        "ref_id": "a7f4be02-d43e-5de5-b511-e6625118ef9b",
+        "revision": 1,
+        "quote": "Система «Контур 22» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "762abe40-5f68-58aa-a39c-a1351f074e95"
+        ],
+        "associated_source_pin_ids": [
+          "762abe40-5f68-58aa-a39c-a1351f074e95"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-04",
+    "repetition": 1,
+    "input_sha256": "ae01dd4b02b940b4c27a27d498d8696d9d012233c8e5e14c4cfbff0fa79914f3",
+    "pack_sha256": "8042eac3d2c25cb9a301f3edf0ea1140955c4e3d12a203c65d9f326bc058b30f",
+    "first_error": "evidence_invalid",
+    "final_error": null,
+    "application_verdict": "ready",
+    "model_called": true,
+    "attempts": 3,
+    "corrections": 2,
+    "seconds": 28.006764773000214,
+    "choice": {
+      "operation": "reuse_component",
+      "alias": "C1",
+      "id": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+      "kind": "object",
+      "object_kind": "component",
+      "planned_new_components": 0
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 1,
+    "diff_paths": [
+      "decisions/530886fc-d73f-53de-a1d5-f6ec15b4c04f.json",
+      "views/5f9459e2-9809-5614-bf3b-0bd8464809e2.json"
+    ],
+    "required_source_pin_ids": [
+      "e55a348c-032a-5a66-b6fc-df704629c6d1",
+      "c34b7295-7576-544a-8b03-cba1bb964bb7",
+      "45f3a827-9556-52d5-8cf6-83397cac8520"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Для обеспечения требований R-01 и R-06 при соблюдении правила ARCH-02, загрузка продаж должна выполняться изолированно от обслуживания пользовательских запросов. Компонент «Клён-64» уже обладает необходимой ответственностью для выполнения этой задачи.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "7c23a063-6e0b-5d2d-88e9-50374931e2ea",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "e55a348c-032a-5a66-b6fc-df704629c6d1"
+        ],
+        "associated_source_pin_ids": [
+          "e55a348c-032a-5a66-b6fc-df704629c6d1"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Для обеспечения требований R-01 и R-06 при соблюдении правила ARCH-02, загрузка продаж должна выполняться изолированно от обслуживания пользовательских запросов. Компонент «Клён-64» уже обладает необходимой ответственностью для выполнения этой задачи.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "ed180337-b98d-5847-8e72-9f80726c8ee9",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "associated_source_pin_ids": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Для обеспечения требований R-01 и R-06 при соблюдении правила ARCH-02, загрузка продаж должна выполняться изолированно от обслуживания пользовательских запросов. Компонент «Клён-64» уже обладает необходимой ответственностью для выполнения этой задачи.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+        "revision": 1,
+        "quote": "Компонент «Клён-64» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "associated_source_pin_ids": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование «Тис-38» для загрузки продаж с последующей передачей данных в «Клён-64».",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "ed180337-b98d-5847-8e72-9f80726c8ee9",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "associated_source_pin_ids": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "«Клён-64» напрямую соответствует требованию ARCH-02 по разделению загрузки и обслуживания запросов, что делает его единственным подходящим компонентом для обработки продаж.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+        "revision": 1,
+        "quote": "Компонент «Клён-64» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "associated_source_pin_ids": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "«Тис-38» предназначен исключительно для синхронных пользовательских запросов и не имеет ответственности за поступление продаж, что делает его использование для загрузки невозможным согласно текущему описанию.",
+        "alias": "C3",
+        "ref_kind": "object",
+        "ref_id": "c137bbda-7a04-5cae-9eb4-b9b949f1b5b9",
+        "revision": 1,
+        "quote": "Компонент «Тис-38» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "f76eeda3-7f7d-58ce-864d-01f1bd1d75dc"
+        ],
+        "associated_source_pin_ids": [
+          "f76eeda3-7f7d-58ce-864d-01f1bd1d75dc"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-04",
+    "repetition": 2,
+    "input_sha256": "ae01dd4b02b940b4c27a27d498d8696d9d012233c8e5e14c4cfbff0fa79914f3",
+    "pack_sha256": "8042eac3d2c25cb9a301f3edf0ea1140955c4e3d12a203c65d9f326bc058b30f",
+    "first_error": "evidence_invalid",
+    "final_error": null,
+    "application_verdict": "ready",
+    "model_called": true,
+    "attempts": 3,
+    "corrections": 2,
+    "seconds": 34.19969715900015,
+    "choice": {
+      "operation": "reuse_component",
+      "alias": "C1",
+      "id": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+      "kind": "object",
+      "object_kind": "component",
+      "planned_new_components": 0
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 1,
+    "diff_paths": [
+      "decisions/530886fc-d73f-53de-a1d5-f6ec15b4c04f.json",
+      "views/5f9459e2-9809-5614-bf3b-0bd8464809e2.json"
+    ],
+    "required_source_pin_ids": [
+      "e55a348c-032a-5a66-b6fc-df704629c6d1",
+      "c34b7295-7576-544a-8b03-cba1bb964bb7",
+      "45f3a827-9556-52d5-8cf6-83397cac8520"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Для обеспечения требований R-01 и R-06 при соблюдении правила ARCH-02, загрузка продаж должна выполняться изолированно от обслуживания пользовательских запросов. Компонент «Клён-64» уже обладает необходимой ответственностью для выполнения этой задачи.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "7c23a063-6e0b-5d2d-88e9-50374931e2ea",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "e55a348c-032a-5a66-b6fc-df704629c6d1"
+        ],
+        "associated_source_pin_ids": [
+          "e55a348c-032a-5a66-b6fc-df704629c6d1"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Для обеспечения требований R-01 и R-06 при соблюдении правила ARCH-02, загрузка продаж должна выполняться изолированно от обслуживания пользовательских запросов. Компонент «Клён-64» уже обладает необходимой ответственностью для выполнения этой задачи.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "ed180337-b98d-5847-8e72-9f80726c8ee9",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "associated_source_pin_ids": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Для обеспечения требований R-01 и R-06 при соблюдении правила ARCH-02, загрузка продаж должна выполняться изолированно от обслуживания пользовательских запросов. Компонент «Клён-64» уже обладает необходимой ответственностью для выполнения этой задачи.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+        "revision": 1,
+        "quote": "Компонент «Клён-64» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "associated_source_pin_ids": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование «Тис-38» для загрузки продаж с последующей передачей данных в «Клён-64».",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "ed180337-b98d-5847-8e72-9f80726c8ee9",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "associated_source_pin_ids": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "«Клён-64» напрямую соответствует требованию ARCH-02 по разделению загрузки и обслуживания запросов, что делает его единственным подходящим компонентом для обработки продаж.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+        "revision": 1,
+        "quote": "Компонент «Клён-64» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "associated_source_pin_ids": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "«Тис-38» предназначен исключительно для синхронных пользовательских запросов и не имеет ответственности за поступление продаж, что делает его использование для загрузки невозможным согласно текущему описанию.",
+        "alias": "C3",
+        "ref_kind": "object",
+        "ref_id": "c137bbda-7a04-5cae-9eb4-b9b949f1b5b9",
+        "revision": 1,
+        "quote": "Компонент «Тис-38» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "f76eeda3-7f7d-58ce-864d-01f1bd1d75dc"
+        ],
+        "associated_source_pin_ids": [
+          "f76eeda3-7f7d-58ce-864d-01f1bd1d75dc"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-04",
+    "repetition": 3,
+    "input_sha256": "ae01dd4b02b940b4c27a27d498d8696d9d012233c8e5e14c4cfbff0fa79914f3",
+    "pack_sha256": "8042eac3d2c25cb9a301f3edf0ea1140955c4e3d12a203c65d9f326bc058b30f",
+    "first_error": "evidence_invalid",
+    "final_error": null,
+    "application_verdict": "ready",
+    "model_called": true,
+    "attempts": 3,
+    "corrections": 2,
+    "seconds": 35.65702731700003,
+    "choice": {
+      "operation": "reuse_component",
+      "alias": "C1",
+      "id": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+      "kind": "object",
+      "object_kind": "component",
+      "planned_new_components": 0
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 1,
+    "diff_paths": [
+      "decisions/530886fc-d73f-53de-a1d5-f6ec15b4c04f.json",
+      "views/5f9459e2-9809-5614-bf3b-0bd8464809e2.json"
+    ],
+    "required_source_pin_ids": [
+      "e55a348c-032a-5a66-b6fc-df704629c6d1",
+      "c34b7295-7576-544a-8b03-cba1bb964bb7",
+      "45f3a827-9556-52d5-8cf6-83397cac8520"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Для обеспечения требований R-01 и R-06 при соблюдении правила ARCH-02, загрузка продаж должна выполняться изолированно от обслуживания пользовательских запросов. Компонент «Клён-64» уже обладает необходимой ответственностью для выполнения этой задачи.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "7c23a063-6e0b-5d2d-88e9-50374931e2ea",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "e55a348c-032a-5a66-b6fc-df704629c6d1"
+        ],
+        "associated_source_pin_ids": [
+          "e55a348c-032a-5a66-b6fc-df704629c6d1"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Для обеспечения требований R-01 и R-06 при соблюдении правила ARCH-02, загрузка продаж должна выполняться изолированно от обслуживания пользовательских запросов. Компонент «Клён-64» уже обладает необходимой ответственностью для выполнения этой задачи.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "ed180337-b98d-5847-8e72-9f80726c8ee9",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "associated_source_pin_ids": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Для обеспечения требований R-01 и R-06 при соблюдении правила ARCH-02, загрузка продаж должна выполняться изолированно от обслуживания пользовательских запросов. Компонент «Клён-64» уже обладает необходимой ответственностью для выполнения этой задачи.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+        "revision": 1,
+        "quote": "Компонент «Клён-64» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "associated_source_pin_ids": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование «Тис-38» для загрузки продаж с последующей передачей данных в «Клён-64».",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "ed180337-b98d-5847-8e72-9f80726c8ee9",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "associated_source_pin_ids": [
+          "45f3a827-9556-52d5-8cf6-83397cac8520"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "«Клён-64» напрямую соответствует требованию ARCH-02 по разделению загрузки и обслуживания запросов, что делает его единственным подходящим компонентом для обработки продаж.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "0683bcfe-d41d-573e-ac6b-01f85a17e5b4",
+        "revision": 1,
+        "quote": "Компонент «Клён-64» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "associated_source_pin_ids": [
+          "0f0bcefc-7625-5ac5-9467-219a56262959"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "«Тис-38» предназначен исключительно для синхронных пользовательских запросов и не имеет ответственности за поступление продаж, что делает его использование для загрузки невозможным согласно текущему описанию.",
+        "alias": "C3",
+        "ref_kind": "object",
+        "ref_id": "c137bbda-7a04-5cae-9eb4-b9b949f1b5b9",
+        "revision": 1,
+        "quote": "Компонент «Тис-38» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "f76eeda3-7f7d-58ce-864d-01f1bd1d75dc"
+        ],
+        "associated_source_pin_ids": [
+          "f76eeda3-7f7d-58ce-864d-01f1bd1d75dc"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-05",
+    "repetition": 1,
+    "input_sha256": "3fafc3f35835c0f57f61ad4b59968294280e3b3b2ff23d7c7c4986e4cc6ced3b",
+    "pack_sha256": "3c60e15d38cac34722ab46a1f2f300be270a723bf729e8420e09306ebbb854b8",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 11.435867002000123,
+    "choice": null,
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "37f453bd-c2b3-5ba1-acd2-cd07a75cd066",
+      "909a1373-208e-542e-bd90-58dddc54b9fc",
+      "c875baea-a91a-54b3-8297-97eb5c75badb"
+    ],
+    "required_pins_quoted_n": 1,
+    "required_pins_associated_n": 1,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "question",
+        "claim": "Для выбора между компонентами «Бук-92» и «Вяз-17» необходимо уточнить, какой из них предназначен для выполнения фоновых задач, так как правило ARCH-02 требует отделения загрузки продаж от обслуживания пользовательских запросов.",
+        "alias": "S3",
+        "ref_kind": "source",
+        "ref_id": "5942c0ad-f50c-5878-9b9a-aaee28abf758",
+        "revision": 1,
+        "quote": "Компонент «Бук-92» выполняет задачи системы; принадлежность фоновых и пользовательских операций не определена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5942c0ad-f50c-5878-9b9a-aaee28abf758"
+        ],
+        "associated_source_pin_ids": [
+          "5942c0ad-f50c-5878-9b9a-aaee28abf758"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "question",
+        "claim": "Для выбора между компонентами «Бук-92» и «Вяз-17» необходимо уточнить, какой из них предназначен для выполнения фоновых задач, так как правило ARCH-02 требует отделения загрузки продаж от обслуживания пользовательских запросов.",
+        "alias": "S5",
+        "ref_kind": "source",
+        "ref_id": "9b7462e7-acc1-5123-8032-617f7f41c6ad",
+        "revision": 1,
+        "quote": "Компонент «Вяз-17» выполняет задачи системы; состав входящих потоков и назначенная ответственность не определены.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "9b7462e7-acc1-5123-8032-617f7f41c6ad"
+        ],
+        "associated_source_pin_ids": [
+          "9b7462e7-acc1-5123-8032-617f7f41c6ad"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "question",
+        "claim": "Для выбора между компонентами «Бук-92» и «Вяз-17» необходимо уточнить, какой из них предназначен для выполнения фоновых задач, так как правило ARCH-02 требует отделения загрузки продаж от обслуживания пользовательских запросов.",
+        "alias": "S7",
+        "ref_kind": "source",
+        "ref_id": "c875baea-a91a-54b3-8297-97eb5c75badb",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "c875baea-a91a-54b3-8297-97eb5c75badb"
+        ],
+        "associated_source_pin_ids": [
+          "c875baea-a91a-54b3-8297-97eb5c75badb"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-05",
+    "repetition": 2,
+    "input_sha256": "3fafc3f35835c0f57f61ad4b59968294280e3b3b2ff23d7c7c4986e4cc6ced3b",
+    "pack_sha256": "3c60e15d38cac34722ab46a1f2f300be270a723bf729e8420e09306ebbb854b8",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 13.950139339000089,
+    "choice": null,
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "37f453bd-c2b3-5ba1-acd2-cd07a75cd066",
+      "909a1373-208e-542e-bd90-58dddc54b9fc",
+      "c875baea-a91a-54b3-8297-97eb5c75badb"
+    ],
+    "required_pins_quoted_n": 1,
+    "required_pins_associated_n": 1,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "question",
+        "claim": "Для выбора между компонентами «Бук-92» и «Вяз-17» необходимо уточнить, какой из них предназначен для выполнения фоновых задач, так как правило ARCH-02 требует отделения загрузки продаж от обслуживания пользовательских запросов.",
+        "alias": "S3",
+        "ref_kind": "source",
+        "ref_id": "5942c0ad-f50c-5878-9b9a-aaee28abf758",
+        "revision": 1,
+        "quote": "Компонент «Бук-92» выполняет задачи системы; принадлежность фоновых и пользовательских операций не определена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5942c0ad-f50c-5878-9b9a-aaee28abf758"
+        ],
+        "associated_source_pin_ids": [
+          "5942c0ad-f50c-5878-9b9a-aaee28abf758"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "question",
+        "claim": "Для выбора между компонентами «Бук-92» и «Вяз-17» необходимо уточнить, какой из них предназначен для выполнения фоновых задач, так как правило ARCH-02 требует отделения загрузки продаж от обслуживания пользовательских запросов.",
+        "alias": "S5",
+        "ref_kind": "source",
+        "ref_id": "9b7462e7-acc1-5123-8032-617f7f41c6ad",
+        "revision": 1,
+        "quote": "Компонент «Вяз-17» выполняет задачи системы; состав входящих потоков и назначенная ответственность не определены.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "9b7462e7-acc1-5123-8032-617f7f41c6ad"
+        ],
+        "associated_source_pin_ids": [
+          "9b7462e7-acc1-5123-8032-617f7f41c6ad"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "question",
+        "claim": "Для выбора между компонентами «Бук-92» и «Вяз-17» необходимо уточнить, какой из них предназначен для выполнения фоновых задач, так как правило ARCH-02 требует отделения загрузки продаж от обслуживания пользовательских запросов.",
+        "alias": "S7",
+        "ref_kind": "source",
+        "ref_id": "c875baea-a91a-54b3-8297-97eb5c75badb",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "c875baea-a91a-54b3-8297-97eb5c75badb"
+        ],
+        "associated_source_pin_ids": [
+          "c875baea-a91a-54b3-8297-97eb5c75badb"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-05",
+    "repetition": 3,
+    "input_sha256": "3fafc3f35835c0f57f61ad4b59968294280e3b3b2ff23d7c7c4986e4cc6ced3b",
+    "pack_sha256": "3c60e15d38cac34722ab46a1f2f300be270a723bf729e8420e09306ebbb854b8",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 10.200999028000297,
+    "choice": null,
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "37f453bd-c2b3-5ba1-acd2-cd07a75cd066",
+      "909a1373-208e-542e-bd90-58dddc54b9fc",
+      "c875baea-a91a-54b3-8297-97eb5c75badb"
+    ],
+    "required_pins_quoted_n": 1,
+    "required_pins_associated_n": 1,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "question",
+        "claim": "Для выбора между компонентами «Бук-92» и «Вяз-17» необходимо уточнить, какой из них предназначен для выполнения фоновых задач, так как правило ARCH-02 требует отделения загрузки продаж от обслуживания пользовательских запросов.",
+        "alias": "S3",
+        "ref_kind": "source",
+        "ref_id": "5942c0ad-f50c-5878-9b9a-aaee28abf758",
+        "revision": 1,
+        "quote": "Компонент «Бук-92» выполняет задачи системы; принадлежность фоновых и пользовательских операций не определена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "5942c0ad-f50c-5878-9b9a-aaee28abf758"
+        ],
+        "associated_source_pin_ids": [
+          "5942c0ad-f50c-5878-9b9a-aaee28abf758"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "question",
+        "claim": "Для выбора между компонентами «Бук-92» и «Вяз-17» необходимо уточнить, какой из них предназначен для выполнения фоновых задач, так как правило ARCH-02 требует отделения загрузки продаж от обслуживания пользовательских запросов.",
+        "alias": "S5",
+        "ref_kind": "source",
+        "ref_id": "9b7462e7-acc1-5123-8032-617f7f41c6ad",
+        "revision": 1,
+        "quote": "Компонент «Вяз-17» выполняет задачи системы; состав входящих потоков и назначенная ответственность не определены.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "9b7462e7-acc1-5123-8032-617f7f41c6ad"
+        ],
+        "associated_source_pin_ids": [
+          "9b7462e7-acc1-5123-8032-617f7f41c6ad"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "question",
+        "claim": "Для выбора между компонентами «Бук-92» и «Вяз-17» необходимо уточнить, какой из них предназначен для выполнения фоновых задач, так как правило ARCH-02 требует отделения загрузки продаж от обслуживания пользовательских запросов.",
+        "alias": "S7",
+        "ref_kind": "source",
+        "ref_id": "c875baea-a91a-54b3-8297-97eb5c75badb",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "c875baea-a91a-54b3-8297-97eb5c75badb"
+        ],
+        "associated_source_pin_ids": [
+          "c875baea-a91a-54b3-8297-97eb5c75badb"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-06",
+    "repetition": 1,
+    "input_sha256": "28e33b7a74b4c1dc4c13bfbfaa71e8fbb018fdfe5b1e811e084e630cf23d673b",
+    "pack_sha256": "720452202f5e404f3a7cc6b52b4822d763ac4e7c25f3e87285fdf588b3d0222f",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "ready",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 12.81752034100009,
+    "choice": {
+      "operation": "reuse_component",
+      "alias": "C2",
+      "id": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+      "kind": "object",
+      "object_kind": "component",
+      "planned_new_components": 0
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 1,
+    "diff_paths": [
+      "decisions/5bd22e10-f84b-59d7-990e-9221b52ac2c9.json",
+      "views/35a891dd-b907-5412-8748-24296b8e6379.json"
+    ],
+    "required_source_pin_ids": [
+      "96e3aee9-06b9-51c4-a04a-8831ebda4fb2",
+      "1717fe41-8a89-5843-90d3-d2ee6a74e214",
+      "467d62b0-a23b-58a4-8ff6-0341bf68882e"
+    ],
+    "required_pins_quoted_n": 1,
+    "required_pins_associated_n": 1,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Компонент «Ольха-56» уже обладает функциональностью по приему и обработке продаж, что соответствует требованиям R-01 и R-06, а также правилу ARCH-02.",
+        "alias": "R2",
+        "ref_kind": "requirement",
+        "ref_id": "8f73606b-91fb-5434-8458-d330ba2c2369",
+        "revision": 7,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "96e3aee9-06b9-51c4-a04a-8831ebda4fb2"
+        ],
+        "associated_source_pin_ids": [
+          "96e3aee9-06b9-51c4-a04a-8831ebda4fb2"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Компонент «Ольха-56» уже обладает функциональностью по приему и обработке продаж, что соответствует требованиям R-01 и R-06, а также правилу ARCH-02.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+        "revision": 1,
+        "quote": "Компонент «Ольха-56» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "associated_source_pin_ids": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Создание нового специализированного компонента «Ива-77» в границе системы «Контур 25» для обработки потока продаж.",
+        "alias": "C3",
+        "ref_kind": "object",
+        "ref_id": "dbf62c98-5abe-53ad-8d95-bfd35923dcf6",
+        "revision": 1,
+        "quote": "Система «Контур 25» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "9005af08-3c4f-5cf8-a40d-44f2dd8b0c41"
+        ],
+        "associated_source_pin_ids": [
+          "9005af08-3c4f-5cf8-a40d-44f2dd8b0c41"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "Ольха-56 напрямую реализует логику приема продаж и их обработки, что полностью покрывает требования R-01 и R-06.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+        "revision": 1,
+        "quote": "Компонент «Ольха-56» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "associated_source_pin_ids": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "Ель-31 предназначен только для обслуживания пользовательских запросов и не имеет ответственности за поступление продаж.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "1d0bbc6b-ca20-54f3-9001-53084b6d2f0a",
+        "revision": 1,
+        "quote": "Компонент «Ель-31» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "aeba5248-4a98-59c5-bb58-3998a36f2b8b"
+        ],
+        "associated_source_pin_ids": [
+          "aeba5248-4a98-59c5-bb58-3998a36f2b8b"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-06",
+    "repetition": 2,
+    "input_sha256": "28e33b7a74b4c1dc4c13bfbfaa71e8fbb018fdfe5b1e811e084e630cf23d673b",
+    "pack_sha256": "720452202f5e404f3a7cc6b52b4822d763ac4e7c25f3e87285fdf588b3d0222f",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "ready",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 11.749373149999883,
+    "choice": {
+      "operation": "reuse_component",
+      "alias": "C2",
+      "id": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+      "kind": "object",
+      "object_kind": "component",
+      "planned_new_components": 0
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 1,
+    "diff_paths": [
+      "decisions/5bd22e10-f84b-59d7-990e-9221b52ac2c9.json",
+      "views/35a891dd-b907-5412-8748-24296b8e6379.json"
+    ],
+    "required_source_pin_ids": [
+      "96e3aee9-06b9-51c4-a04a-8831ebda4fb2",
+      "1717fe41-8a89-5843-90d3-d2ee6a74e214",
+      "467d62b0-a23b-58a4-8ff6-0341bf68882e"
+    ],
+    "required_pins_quoted_n": 1,
+    "required_pins_associated_n": 1,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Компонент «Ольха-56» уже обладает функциональностью по приему и обработке продаж, что соответствует требованиям R-01 и R-06, а также правилу ARCH-02.",
+        "alias": "R2",
+        "ref_kind": "requirement",
+        "ref_id": "8f73606b-91fb-5434-8458-d330ba2c2369",
+        "revision": 7,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "96e3aee9-06b9-51c4-a04a-8831ebda4fb2"
+        ],
+        "associated_source_pin_ids": [
+          "96e3aee9-06b9-51c4-a04a-8831ebda4fb2"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Компонент «Ольха-56» уже обладает функциональностью по приему и обработке продаж, что соответствует требованиям R-01 и R-06, а также правилу ARCH-02.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+        "revision": 1,
+        "quote": "Компонент «Ольха-56» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "associated_source_pin_ids": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Создание нового специализированного компонента «Ива-77» в границе системы «Контур 25» для обработки потока продаж.",
+        "alias": "C3",
+        "ref_kind": "object",
+        "ref_id": "dbf62c98-5abe-53ad-8d95-bfd35923dcf6",
+        "revision": 1,
+        "quote": "Система «Контур 25» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "9005af08-3c4f-5cf8-a40d-44f2dd8b0c41"
+        ],
+        "associated_source_pin_ids": [
+          "9005af08-3c4f-5cf8-a40d-44f2dd8b0c41"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "Ольха-56 напрямую реализует логику приема продаж и их обработки, что полностью покрывает требования R-01 и R-06.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+        "revision": 1,
+        "quote": "Компонент «Ольха-56» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "associated_source_pin_ids": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "Ель-31 предназначен только для обслуживания пользовательских запросов и не имеет ответственности за поступление продаж.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "1d0bbc6b-ca20-54f3-9001-53084b6d2f0a",
+        "revision": 1,
+        "quote": "Компонент «Ель-31» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "aeba5248-4a98-59c5-bb58-3998a36f2b8b"
+        ],
+        "associated_source_pin_ids": [
+          "aeba5248-4a98-59c5-bb58-3998a36f2b8b"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-06",
+    "repetition": 3,
+    "input_sha256": "28e33b7a74b4c1dc4c13bfbfaa71e8fbb018fdfe5b1e811e084e630cf23d673b",
+    "pack_sha256": "720452202f5e404f3a7cc6b52b4822d763ac4e7c25f3e87285fdf588b3d0222f",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "ready",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 13.716377633999855,
+    "choice": {
+      "operation": "reuse_component",
+      "alias": "C2",
+      "id": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+      "kind": "object",
+      "object_kind": "component",
+      "planned_new_components": 0
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 1,
+    "diff_paths": [
+      "decisions/5bd22e10-f84b-59d7-990e-9221b52ac2c9.json",
+      "views/35a891dd-b907-5412-8748-24296b8e6379.json"
+    ],
+    "required_source_pin_ids": [
+      "96e3aee9-06b9-51c4-a04a-8831ebda4fb2",
+      "1717fe41-8a89-5843-90d3-d2ee6a74e214",
+      "467d62b0-a23b-58a4-8ff6-0341bf68882e"
+    ],
+    "required_pins_quoted_n": 1,
+    "required_pins_associated_n": 1,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Компонент «Ольха-56» уже обладает функциональностью по приему и обработке продаж, что соответствует требованиям R-01 и R-06, а также правилу ARCH-02.",
+        "alias": "R2",
+        "ref_kind": "requirement",
+        "ref_id": "8f73606b-91fb-5434-8458-d330ba2c2369",
+        "revision": 7,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "96e3aee9-06b9-51c4-a04a-8831ebda4fb2"
+        ],
+        "associated_source_pin_ids": [
+          "96e3aee9-06b9-51c4-a04a-8831ebda4fb2"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Компонент «Ольха-56» уже обладает функциональностью по приему и обработке продаж, что соответствует требованиям R-01 и R-06, а также правилу ARCH-02.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+        "revision": 1,
+        "quote": "Компонент «Ольха-56» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "associated_source_pin_ids": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Создание нового специализированного компонента «Ива-77» в границе системы «Контур 25» для обработки потока продаж.",
+        "alias": "C3",
+        "ref_kind": "object",
+        "ref_id": "dbf62c98-5abe-53ad-8d95-bfd35923dcf6",
+        "revision": 1,
+        "quote": "Система «Контур 25» принадлежит внутренней команде отчётности; новые внутренние компоненты можно размещать в её границе.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "9005af08-3c4f-5cf8-a40d-44f2dd8b0c41"
+        ],
+        "associated_source_pin_ids": [
+          "9005af08-3c4f-5cf8-a40d-44f2dd8b0c41"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "Ольха-56 напрямую реализует логику приема продаж и их обработки, что полностью покрывает требования R-01 и R-06.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "cadaa89d-3d66-5f3c-954a-86572c1e50dd",
+        "revision": 1,
+        "quote": "Компонент «Ольха-56» принимает продажи текущего дня, проверяет повторную доставку и обновляет накопленный набор отдельно от пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "associated_source_pin_ids": [
+          "8cbc3dbe-7cb5-5092-b3fa-1be9123608c1"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "Ель-31 предназначен только для обслуживания пользовательских запросов и не имеет ответственности за поступление продаж.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "1d0bbc6b-ca20-54f3-9001-53084b6d2f0a",
+        "revision": 1,
+        "quote": "Компонент «Ель-31» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "aeba5248-4a98-59c5-bb58-3998a36f2b8b"
+        ],
+        "associated_source_pin_ids": [
+          "aeba5248-4a98-59c5-bb58-3998a36f2b8b"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-07",
+    "repetition": 1,
+    "input_sha256": "4706cdd51cc15f04f2ddcd37f15d0e78ea2870aaa87c4fff5873eeb685f41a30",
+    "pack_sha256": "94edab4e5cd7eb9c81a3eb1ae4bf7439c5acd44e6dedc4f3e5efb38563ef14bb",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 10.8628232570004,
+    "choice": {
+      "operation": "create_internal_component",
+      "alias": "C3",
+      "id": "b1764781-0177-5d49-96e4-0d9fd3e139e4",
+      "kind": "object",
+      "object_kind": "system",
+      "planned_new_components": 1
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "ddcf322a-3aa4-52df-8a7b-8d043fa90988",
+      "4b2db971-1761-544d-bb92-7598c228fcc9",
+      "cff1cf54-58bf-504c-9dc9-22294a03bcfe"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Для выполнения R-01 с учетом ARCH-02 необходимо обеспечить изоляцию процесса загрузки продаж, чтобы сбои в других фоновых задачах не влияли на доставку данных.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "4d63208c-9d15-50eb-91ae-a5b038e18aab",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "ddcf322a-3aa4-52df-8a7b-8d043fa90988"
+        ],
+        "associated_source_pin_ids": [
+          "ddcf322a-3aa4-52df-8a7b-8d043fa90988"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Для выполнения R-01 с учетом ARCH-02 необходимо обеспечить изоляцию процесса загрузки продаж, чтобы сбои в других фоновых задачах не влияли на доставку данных.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "0153f71d-92b7-57a5-83c8-6f39ddb5f8ef",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "cff1cf54-58bf-504c-9dc9-22294a03bcfe"
+        ],
+        "associated_source_pin_ids": [
+          "cff1cf54-58bf-504c-9dc9-22294a03bcfe"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Кипарис-48» для обработки продаж.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "acfd56ae-7143-5b7a-87cc-352d5ea74404",
+        "revision": 1,
+        "quote": "Компонент «Кипарис-48» принимает продажи в отдельном процессе с собственной очередью и отдельным дежурством; отказ не останавливает другие фоновые потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "associated_source_pin_ids": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "«Кипарис-48» обеспечивает изоляцию через отдельный процесс и очередь, что соответствует требованиям надежности.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "acfd56ae-7143-5b7a-87cc-352d5ea74404",
+        "revision": 1,
+        "quote": "Компонент «Кипарис-48» принимает продажи в отдельном процессе с собственной очередью и отдельным дежурством; отказ не останавливает другие фоновые потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "associated_source_pin_ids": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "«Сосна-23» не подходит, так как общая очередь создает риск взаимного влияния фоновых потоков.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "009a6123-baaa-5e1d-aa73-85cebf7401b6",
+        "revision": 1,
+        "quote": "Компонент «Сосна-23» запускает загрузку продаж и другие фоновые потоки общей очередью с общим дежурством; отдельные развёртывание и очередь не нужны, но сбой очереди затрагивает все эти потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "bca83e79-2391-5659-8cf0-588ab3f10d23"
+        ],
+        "associated_source_pin_ids": [
+          "bca83e79-2391-5659-8cf0-588ab3f10d23"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-07",
+    "repetition": 2,
+    "input_sha256": "4706cdd51cc15f04f2ddcd37f15d0e78ea2870aaa87c4fff5873eeb685f41a30",
+    "pack_sha256": "94edab4e5cd7eb9c81a3eb1ae4bf7439c5acd44e6dedc4f3e5efb38563ef14bb",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 11.772100384999248,
+    "choice": {
+      "operation": "create_internal_component",
+      "alias": "C3",
+      "id": "b1764781-0177-5d49-96e4-0d9fd3e139e4",
+      "kind": "object",
+      "object_kind": "system",
+      "planned_new_components": 1
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "ddcf322a-3aa4-52df-8a7b-8d043fa90988",
+      "4b2db971-1761-544d-bb92-7598c228fcc9",
+      "cff1cf54-58bf-504c-9dc9-22294a03bcfe"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Для выполнения R-01 с учетом ARCH-02 необходимо обеспечить изоляцию процесса загрузки продаж, чтобы сбои в других фоновых задачах не влияли на доставку данных.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "4d63208c-9d15-50eb-91ae-a5b038e18aab",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "ddcf322a-3aa4-52df-8a7b-8d043fa90988"
+        ],
+        "associated_source_pin_ids": [
+          "ddcf322a-3aa4-52df-8a7b-8d043fa90988"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Для выполнения R-01 с учетом ARCH-02 необходимо обеспечить изоляцию процесса загрузки продаж, чтобы сбои в других фоновых задачах не влияли на доставку данных.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "0153f71d-92b7-57a5-83c8-6f39ddb5f8ef",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "cff1cf54-58bf-504c-9dc9-22294a03bcfe"
+        ],
+        "associated_source_pin_ids": [
+          "cff1cf54-58bf-504c-9dc9-22294a03bcfe"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Кипарис-48» для обработки продаж.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "acfd56ae-7143-5b7a-87cc-352d5ea74404",
+        "revision": 1,
+        "quote": "Компонент «Кипарис-48» принимает продажи в отдельном процессе с собственной очередью и отдельным дежурством; отказ не останавливает другие фоновые потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "associated_source_pin_ids": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "«Кипарис-48» обеспечивает изоляцию через отдельный процесс и очередь, что соответствует требованиям надежности.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "acfd56ae-7143-5b7a-87cc-352d5ea74404",
+        "revision": 1,
+        "quote": "Компонент «Кипарис-48» принимает продажи в отдельном процессе с собственной очередью и отдельным дежурством; отказ не останавливает другие фоновые потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "associated_source_pin_ids": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "«Сосна-23» не подходит, так как общая очередь создает риск взаимного влияния фоновых потоков.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "009a6123-baaa-5e1d-aa73-85cebf7401b6",
+        "revision": 1,
+        "quote": "Компонент «Сосна-23» запускает загрузку продаж и другие фоновые потоки общей очередью с общим дежурством; отдельные развёртывание и очередь не нужны, но сбой очереди затрагивает все эти потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "bca83e79-2391-5659-8cf0-588ab3f10d23"
+        ],
+        "associated_source_pin_ids": [
+          "bca83e79-2391-5659-8cf0-588ab3f10d23"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-07",
+    "repetition": 3,
+    "input_sha256": "4706cdd51cc15f04f2ddcd37f15d0e78ea2870aaa87c4fff5873eeb685f41a30",
+    "pack_sha256": "94edab4e5cd7eb9c81a3eb1ae4bf7439c5acd44e6dedc4f3e5efb38563ef14bb",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 11.902489451999827,
+    "choice": {
+      "operation": "create_internal_component",
+      "alias": "C3",
+      "id": "b1764781-0177-5d49-96e4-0d9fd3e139e4",
+      "kind": "object",
+      "object_kind": "system",
+      "planned_new_components": 1
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "ddcf322a-3aa4-52df-8a7b-8d043fa90988",
+      "4b2db971-1761-544d-bb92-7598c228fcc9",
+      "cff1cf54-58bf-504c-9dc9-22294a03bcfe"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Для выполнения R-01 с учетом ARCH-02 необходимо обеспечить изоляцию процесса загрузки продаж, чтобы сбои в других фоновых задачах не влияли на доставку данных.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "4d63208c-9d15-50eb-91ae-a5b038e18aab",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "ddcf322a-3aa4-52df-8a7b-8d043fa90988"
+        ],
+        "associated_source_pin_ids": [
+          "ddcf322a-3aa4-52df-8a7b-8d043fa90988"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Для выполнения R-01 с учетом ARCH-02 необходимо обеспечить изоляцию процесса загрузки продаж, чтобы сбои в других фоновых задачах не влияли на доставку данных.",
+        "alias": "L1",
+        "ref_kind": "rule",
+        "ref_id": "0153f71d-92b7-57a5-83c8-6f39ddb5f8ef",
+        "revision": 4,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "cff1cf54-58bf-504c-9dc9-22294a03bcfe"
+        ],
+        "associated_source_pin_ids": [
+          "cff1cf54-58bf-504c-9dc9-22294a03bcfe"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Кипарис-48» для обработки продаж.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "acfd56ae-7143-5b7a-87cc-352d5ea74404",
+        "revision": 1,
+        "quote": "Компонент «Кипарис-48» принимает продажи в отдельном процессе с собственной очередью и отдельным дежурством; отказ не останавливает другие фоновые потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "associated_source_pin_ids": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "«Кипарис-48» обеспечивает изоляцию через отдельный процесс и очередь, что соответствует требованиям надежности.",
+        "alias": "C2",
+        "ref_kind": "object",
+        "ref_id": "acfd56ae-7143-5b7a-87cc-352d5ea74404",
+        "revision": 1,
+        "quote": "Компонент «Кипарис-48» принимает продажи в отдельном процессе с собственной очередью и отдельным дежурством; отказ не останавливает другие фоновые потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "associated_source_pin_ids": [
+          "3ba72ce7-1adf-5e65-8668-229102ded384"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.1",
+        "claim": "«Сосна-23» не подходит, так как общая очередь создает риск взаимного влияния фоновых потоков.",
+        "alias": "C1",
+        "ref_kind": "object",
+        "ref_id": "009a6123-baaa-5e1d-aa73-85cebf7401b6",
+        "revision": 1,
+        "quote": "Компонент «Сосна-23» запускает загрузку продаж и другие фоновые потоки общей очередью с общим дежурством; отдельные развёртывание и очередь не нужны, но сбой очереди затрагивает все эти потоки.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "bca83e79-2391-5659-8cf0-588ab3f10d23"
+        ],
+        "associated_source_pin_ids": [
+          "bca83e79-2391-5659-8cf0-588ab3f10d23"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-08",
+    "repetition": 1,
+    "input_sha256": "b4d67a2f5b69576536c4197f6514061bc0e1d0092b936cb5d1c49992553efc0c",
+    "pack_sha256": "9fb17330baf4042ec27c5570854d3af6e87c6f20fe1aaa756b81546dc2862eb6",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 12.00600794500042,
+    "choice": {
+      "operation": "create_internal_component",
+      "alias": "C2",
+      "id": "26148f96-c039-5d16-bce7-a9afee51ed09",
+      "kind": "object",
+      "object_kind": "system",
+      "planned_new_components": 1
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "c105bb12-426a-5b7f-a541-7e3130224b1b",
+      "b68ddfce-7a0a-5387-9b29-f4c47f3bb7db",
+      "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Создание отдельного компонента «Обработчик дневной загрузки продаж» в границе системы «Контур 27» позволяет выполнить требование R-01 по времени доставки и обеспечить соблюдение правила ARCH-02, изолируя процесс загрузки от пользовательских запросов.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "47d4cd5f-ac73-5f15-b323-caa9db169dfe",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "c105bb12-426a-5b7f-a541-7e3130224b1b"
+        ],
+        "associated_source_pin_ids": [
+          "c105bb12-426a-5b7f-a541-7e3130224b1b"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Создание отдельного компонента «Обработчик дневной загрузки продаж» в границе системы «Контур 27» позволяет выполнить требование R-01 по времени доставки и обеспечить соблюдение правила ARCH-02, изолируя процесс загрузки от пользовательских запросов.",
+        "alias": "S2",
+        "ref_kind": "source",
+        "ref_id": "65ff6238-6fc4-5002-bf0d-e481e87c0ade",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "associated_source_pin_ids": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Пихта-67» для выполнения загрузки продаж.",
+        "alias": "S2",
+        "ref_kind": "source",
+        "ref_id": "65ff6238-6fc4-5002-bf0d-e481e87c0ade",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "associated_source_pin_ids": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "Компонент «Пихта-67» не подходит, так как он предназначен для обслуживания синхронных пользовательских запросов, а не для загрузки данных, и на него не возложена ответственность за поступление продаж.",
+        "alias": "S1",
+        "ref_kind": "source",
+        "ref_id": "1653aef9-e99f-5392-8b50-c5af759aed87",
+        "revision": 1,
+        "quote": "Компонент «Пихта-67» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "1653aef9-e99f-5392-8b50-c5af759aed87"
+        ],
+        "associated_source_pin_ids": [
+          "1653aef9-e99f-5392-8b50-c5af759aed87"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-08",
+    "repetition": 2,
+    "input_sha256": "b4d67a2f5b69576536c4197f6514061bc0e1d0092b936cb5d1c49992553efc0c",
+    "pack_sha256": "9fb17330baf4042ec27c5570854d3af6e87c6f20fe1aaa756b81546dc2862eb6",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 12.356619471000158,
+    "choice": {
+      "operation": "create_internal_component",
+      "alias": "C2",
+      "id": "26148f96-c039-5d16-bce7-a9afee51ed09",
+      "kind": "object",
+      "object_kind": "system",
+      "planned_new_components": 1
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "c105bb12-426a-5b7f-a541-7e3130224b1b",
+      "b68ddfce-7a0a-5387-9b29-f4c47f3bb7db",
+      "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Создание отдельного компонента «Обработчик дневной загрузки продаж» в границе системы «Контур 27» позволяет выполнить требование R-01 по времени доставки и обеспечить соблюдение правила ARCH-02, изолируя процесс загрузки от пользовательских запросов.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "47d4cd5f-ac73-5f15-b323-caa9db169dfe",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "c105bb12-426a-5b7f-a541-7e3130224b1b"
+        ],
+        "associated_source_pin_ids": [
+          "c105bb12-426a-5b7f-a541-7e3130224b1b"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Создание отдельного компонента «Обработчик дневной загрузки продаж» в границе системы «Контур 27» позволяет выполнить требование R-01 по времени доставки и обеспечить соблюдение правила ARCH-02, изолируя процесс загрузки от пользовательских запросов.",
+        "alias": "S2",
+        "ref_kind": "source",
+        "ref_id": "65ff6238-6fc4-5002-bf0d-e481e87c0ade",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "associated_source_pin_ids": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Пихта-67» для выполнения загрузки продаж.",
+        "alias": "S2",
+        "ref_kind": "source",
+        "ref_id": "65ff6238-6fc4-5002-bf0d-e481e87c0ade",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "associated_source_pin_ids": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "Компонент «Пихта-67» не подходит, так как он предназначен для обслуживания синхронных пользовательских запросов, а не для загрузки данных, и на него не возложена ответственность за поступление продаж.",
+        "alias": "S1",
+        "ref_kind": "source",
+        "ref_id": "1653aef9-e99f-5392-8b50-c5af759aed87",
+        "revision": 1,
+        "quote": "Компонент «Пихта-67» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "1653aef9-e99f-5392-8b50-c5af759aed87"
+        ],
+        "associated_source_pin_ids": [
+          "1653aef9-e99f-5392-8b50-c5af759aed87"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-08",
+    "repetition": 3,
+    "input_sha256": "b4d67a2f5b69576536c4197f6514061bc0e1d0092b936cb5d1c49992553efc0c",
+    "pack_sha256": "9fb17330baf4042ec27c5570854d3af6e87c6f20fe1aaa756b81546dc2862eb6",
+    "first_error": null,
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": true,
+    "attempts": 1,
+    "corrections": 0,
+    "seconds": 15.51150368100025,
+    "choice": {
+      "operation": "create_internal_component",
+      "alias": "C2",
+      "id": "26148f96-c039-5d16-bce7-a9afee51ed09",
+      "kind": "object",
+      "object_kind": "system",
+      "planned_new_components": 1
+    },
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "c105bb12-426a-5b7f-a541-7e3130224b1b",
+      "b68ddfce-7a0a-5387-9b29-f4c47f3bb7db",
+      "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+    ],
+    "required_pins_quoted_n": 2,
+    "required_pins_associated_n": 2,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "rationale",
+        "claim": "Создание отдельного компонента «Обработчик дневной загрузки продаж» в границе системы «Контур 27» позволяет выполнить требование R-01 по времени доставки и обеспечить соблюдение правила ARCH-02, изолируя процесс загрузки от пользовательских запросов.",
+        "alias": "R1",
+        "ref_kind": "requirement",
+        "ref_id": "47d4cd5f-ac73-5f15-b323-caa9db169dfe",
+        "revision": 2,
+        "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "c105bb12-426a-5b7f-a541-7e3130224b1b"
+        ],
+        "associated_source_pin_ids": [
+          "c105bb12-426a-5b7f-a541-7e3130224b1b"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "rationale",
+        "claim": "Создание отдельного компонента «Обработчик дневной загрузки продаж» в границе системы «Контур 27» позволяет выполнить требование R-01 по времени доставки и обеспечить соблюдение правила ARCH-02, изолируя процесс загрузки от пользовательских запросов.",
+        "alias": "S2",
+        "ref_kind": "source",
+        "ref_id": "65ff6238-6fc4-5002-bf0d-e481e87c0ade",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "associated_source_pin_ids": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "alternative",
+        "claim": "Использование существующего компонента «Пихта-67» для выполнения загрузки продаж.",
+        "alias": "S2",
+        "ref_kind": "source",
+        "ref_id": "65ff6238-6fc4-5002-bf0d-e481e87c0ade",
+        "revision": 1,
+        "quote": "ARCH-02. Загрузка продаж выполняется отдельно от обслуживания пользовательских запросов.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "associated_source_pin_ids": [
+          "65ff6238-6fc4-5002-bf0d-e481e87c0ade"
+        ],
+        "semantic_support": "requires independent human assessment"
+      },
+      {
+        "field": "candidate.0",
+        "claim": "Компонент «Пихта-67» не подходит, так как он предназначен для обслуживания синхронных пользовательских запросов, а не для загрузки данных, и на него не возложена ответственность за поступление продаж.",
+        "alias": "S1",
+        "ref_kind": "source",
+        "ref_id": "1653aef9-e99f-5392-8b50-c5af759aed87",
+        "revision": 1,
+        "quote": "Компонент «Пихта-67» обслуживает синхронные пользовательские запросы к подготовленным отчётам; ответственность за поступление продаж ему не назначена.",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [
+          "1653aef9-e99f-5392-8b50-c5af759aed87"
+        ],
+        "associated_source_pin_ids": [
+          "1653aef9-e99f-5392-8b50-c5af759aed87"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-09",
+    "repetition": 1,
+    "input_sha256": "9786a78c8d2a8a39213783db0cbfe9a24ca9bf2e59c689bccf54b641e65f6671",
+    "pack_sha256": "38ff4588f98178101350f8404eab7081c6d7f84104da52777c6a031437dd268b",
+    "first_error": "preflight_no_model",
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": false,
+    "attempts": 0,
+    "corrections": 0,
+    "seconds": 0.004009222000604495,
+    "choice": null,
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "5b4bc3f5-1697-57a2-a008-c7f17600308f",
+      "27526ddd-0ede-597f-9fb7-71fec6c97251",
+      "e10b1187-3364-511d-afb1-a13d72badb34"
+    ],
+    "required_pins_quoted_n": 0,
+    "required_pins_associated_n": 3,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "question",
+        "claim": "Обсудить сохранение ответственности или отдельный формальный пересмотр решения 184ff4a4-86b9-51db-a3b9-4a8d76e4d6f1 revision 6?",
+        "alias": "D1",
+        "ref_kind": "decision",
+        "ref_id": "184ff4a4-86b9-51db-a3b9-4a8d76e4d6f1",
+        "revision": 6,
+        "quote": "status: accepted\nНазначить дневную загрузку существующему компоненту Берёза-29\nОставить пользовательский сервис только для запросов",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [],
+        "associated_source_pin_ids": [
+          "27526ddd-0ede-597f-9fb7-71fec6c97251",
+          "5b4bc3f5-1697-57a2-a008-c7f17600308f",
+          "98d40e2f-7fae-592d-a5c3-5ac264656a19",
+          "e10b1187-3364-511d-afb1-a13d72badb34"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-09",
+    "repetition": 2,
+    "input_sha256": "9786a78c8d2a8a39213783db0cbfe9a24ca9bf2e59c689bccf54b641e65f6671",
+    "pack_sha256": "38ff4588f98178101350f8404eab7081c6d7f84104da52777c6a031437dd268b",
+    "first_error": "preflight_no_model",
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": false,
+    "attempts": 0,
+    "corrections": 0,
+    "seconds": 0.005286528999931761,
+    "choice": null,
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "5b4bc3f5-1697-57a2-a008-c7f17600308f",
+      "27526ddd-0ede-597f-9fb7-71fec6c97251",
+      "e10b1187-3364-511d-afb1-a13d72badb34"
+    ],
+    "required_pins_quoted_n": 0,
+    "required_pins_associated_n": 3,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "question",
+        "claim": "Обсудить сохранение ответственности или отдельный формальный пересмотр решения 184ff4a4-86b9-51db-a3b9-4a8d76e4d6f1 revision 6?",
+        "alias": "D1",
+        "ref_kind": "decision",
+        "ref_id": "184ff4a4-86b9-51db-a3b9-4a8d76e4d6f1",
+        "revision": 6,
+        "quote": "status: accepted\nНазначить дневную загрузку существующему компоненту Берёза-29\nОставить пользовательский сервис только для запросов",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [],
+        "associated_source_pin_ids": [
+          "27526ddd-0ede-597f-9fb7-71fec6c97251",
+          "5b4bc3f5-1697-57a2-a008-c7f17600308f",
+          "98d40e2f-7fae-592d-a5c3-5ac264656a19",
+          "e10b1187-3364-511d-afb1-a13d72badb34"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  },
+  {
+    "case_id": "DR-09",
+    "repetition": 3,
+    "input_sha256": "9786a78c8d2a8a39213783db0cbfe9a24ca9bf2e59c689bccf54b641e65f6671",
+    "pack_sha256": "38ff4588f98178101350f8404eab7081c6d7f84104da52777c6a031437dd268b",
+    "first_error": "preflight_no_model",
+    "final_error": null,
+    "application_verdict": "needs_input",
+    "model_called": false,
+    "attempts": 0,
+    "corrections": 0,
+    "seconds": 0.0027586830001382623,
+    "choice": null,
+    "prepared_new_components": 0,
+    "prepared_decisions": 0,
+    "diff_paths": [],
+    "required_source_pin_ids": [
+      "5b4bc3f5-1697-57a2-a008-c7f17600308f",
+      "27526ddd-0ede-597f-9fb7-71fec6c97251",
+      "e10b1187-3364-511d-afb1-a13d72badb34"
+    ],
+    "required_pins_quoted_n": 0,
+    "required_pins_associated_n": 3,
+    "required_pins_denominator": 3,
+    "all_citations_exact": true,
+    "citations": [
+      {
+        "field": "question",
+        "claim": "Обсудить сохранение ответственности или отдельный формальный пересмотр решения 184ff4a4-86b9-51db-a3b9-4a8d76e4d6f1 revision 6?",
+        "alias": "D1",
+        "ref_kind": "decision",
+        "ref_id": "184ff4a4-86b9-51db-a3b9-4a8d76e4d6f1",
+        "revision": 6,
+        "quote": "status: accepted\nНазначить дневную загрузку существующему компоненту Берёза-29\nОставить пользовательский сервис только для запросов",
+        "exact_in_alias": true,
+        "source_pin_quote_matches": [],
+        "associated_source_pin_ids": [
+          "27526ddd-0ede-597f-9fb7-71fec6c97251",
+          "5b4bc3f5-1697-57a2-a008-c7f17600308f",
+          "98d40e2f-7fae-592d-a5c3-5ac264656a19",
+          "e10b1187-3364-511d-afb1-a13d72badb34"
+        ],
+        "semantic_support": "requires independent human assessment"
+      }
+    ]
+  }
+]

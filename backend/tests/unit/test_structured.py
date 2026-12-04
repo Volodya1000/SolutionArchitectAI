@@ -143,7 +143,6 @@ async def test_strict_schema_repair_keeps_model_and_mode_and_reports_no_source_c
     assert model.requests[1].profile == model.requests[0].profile
     feedback: str = model.requests[1].messages[-1].content
     assert "sensitive source value" not in feedback
-    assert "schema" in feedback
     assert "count" in feedback
     assert "int_type" in feedback
 

@@ -128,6 +128,14 @@ class ProposalAnalysisRef(DTO):
     unverified_assumption: bool = False
 
 
+class ProposalStaleBase(DTO):
+    version: int
+    digest: str
+    observed_head: str | None = None
+    diff: tuple[ProposalDelta, ...] = ()
+    diagnostic: str | None = None
+
+
 class ProposalEvidence(DTO):
     claim: str
     ref: str
@@ -214,6 +222,7 @@ class ProposalView(DTO):
     feedback: str | None = None
     accepted_version: int | None = None
     accepted_digest: str | None = None
+    stale_base: ProposalStaleBase | None = None
     actions: tuple[ProposalAction, ...] = ()
     evidence: tuple[ProposalEvidence, ...] = ()
     coverage: tuple[str, ...] = ()
@@ -224,6 +233,7 @@ class ProposalView(DTO):
     decision_actor_id: UUID | None = None
     decision_actor_name: str | None = None
     decided_at: datetime | None = None
+    applicability_review_available: bool = False
 
     @classmethod
     def started(
@@ -268,7 +278,14 @@ class ProposalView(DTO):
         )
 
     def with_actions(self, actions: tuple[ProposalAction, ...]) -> Self:
-        return self.__class__.model_validate({**self.model_dump(), "actions": actions})
+        return self.__class__.model_validate(
+            {
+                **self.model_dump(),
+                "actions": actions,
+                "applicability_review_available": self.applicability_review_available
+                and self.status in {ProposalStatus.READY, ProposalStatus.NEEDS_INPUT},
+            }
+        )
 
     def with_decision(self, status: ProposalStatus, audit: ProposalDecisionAudit) -> Self:
         return self.__class__.model_validate(

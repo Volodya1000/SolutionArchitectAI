@@ -1,0 +1,646 @@
+FFFF.FFFFFFFF.FFFFFFF.FFF.                                               [100%]
+=================================== FAILURES ===================================
+_____ test_archived_final_payload_cannot_become_an_acceptance_candidate[1] _____
+
+archived_case = EvaluationCase(case_id='DR-06', input=CaseInput(schema_version='design-evaluation-input-1', case_id='DR-06', question=...S: 'lines'>, start=18, end=18, section='Уточнение', path=''))), warnings=(), structure=DocumentStructure(tables=())),))
+repetition = 1
+
+    @pytest.mark.parametrize("repetition", [1, 2, 3])
+    def test_archived_final_payload_cannot_become_an_acceptance_candidate(
+        archived_case: EvaluationCase, repetition: int
+    ) -> None:
+        response: DesignResponse = archived_response(archived_run("DR-06", repetition))
+        raw: str = response.model_dump_json()
+        checked: DesignPreview = preview(
+            case_context(archived_case), response, uuid4(), JsonArchitectureCodec()
+        )
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:64: AssertionError
+_____ test_archived_final_payload_cannot_become_an_acceptance_candidate[2] _____
+
+archived_case = EvaluationCase(case_id='DR-06', input=CaseInput(schema_version='design-evaluation-input-1', case_id='DR-06', question=...S: 'lines'>, start=18, end=18, section='Уточнение', path=''))), warnings=(), structure=DocumentStructure(tables=())),))
+repetition = 2
+
+    @pytest.mark.parametrize("repetition", [1, 2, 3])
+    def test_archived_final_payload_cannot_become_an_acceptance_candidate(
+        archived_case: EvaluationCase, repetition: int
+    ) -> None:
+        response: DesignResponse = archived_response(archived_run("DR-06", repetition))
+        raw: str = response.model_dump_json()
+        checked: DesignPreview = preview(
+            case_context(archived_case), response, uuid4(), JsonArchitectureCodec()
+        )
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:64: AssertionError
+_____ test_archived_final_payload_cannot_become_an_acceptance_candidate[3] _____
+
+archived_case = EvaluationCase(case_id='DR-06', input=CaseInput(schema_version='design-evaluation-input-1', case_id='DR-06', question=...S: 'lines'>, start=18, end=18, section='Уточнение', path=''))), warnings=(), structure=DocumentStructure(tables=())),))
+repetition = 3
+
+    @pytest.mark.parametrize("repetition", [1, 2, 3])
+    def test_archived_final_payload_cannot_become_an_acceptance_candidate(
+        archived_case: EvaluationCase, repetition: int
+    ) -> None:
+        response: DesignResponse = archived_response(archived_run("DR-06", repetition))
+        raw: str = response.model_dump_json()
+        checked: DesignPreview = preview(
+            case_context(archived_case), response, uuid4(), JsonArchitectureCodec()
+        )
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:64: AssertionError
+_____ test_unknown_scope_is_not_resolved_by_sprinkling_complete_citations ______
+
+archived_case = EvaluationCase(case_id='DR-06', input=CaseInput(schema_version='design-evaluation-input-1', case_id='DR-06', question=...S: 'lines'>, start=18, end=18, section='Уточнение', path=''))), warnings=(), structure=DocumentStructure(tables=())),))
+
+    def test_unknown_scope_is_not_resolved_by_sprinkling_complete_citations(
+        archived_case: EvaluationCase,
+    ) -> None:
+        response: DesignResponse = archived_response(archived_run("DR-06", 1))
+        assert isinstance(response.result, DesignProposal)
+        # Even real quotes do not establish typed scope or prove the minute SLA.
+        response.result.rationale.evidence.extend(
+            [
+                DesignCitation(ref="R1", quote=archived_case.model.requirements[0].original_text),
+                DesignCitation(ref="L1", quote=archived_case.model.rules[0].text),
+            ]
+        )
+        checked: DesignPreview = preview(
+            case_context(archived_case), response, uuid4(), JsonArchitectureCodec()
+        )
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:87: AssertionError
+___ test_incidental_selected_requirement_quote_is_not_complete_support[Load] ___
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('3042364b-81dc-459f-b9ca-6fec1f7ca1b0'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+quote = 'Load'
+
+    @pytest.mark.parametrize("quote", ["Load", "daily."])
+    def test_incidental_selected_requirement_quote_is_not_complete_support(
+        supported: tuple[DesignContext, DesignResponse], quote: str
+    ) -> None:
+        context, response = supported
+        assert isinstance(response.result, DesignProposal)
+        response.result.rationale.evidence[0] = DesignCitation(ref="R1", quote=quote)
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:134: AssertionError
+__ test_incidental_selected_requirement_quote_is_not_complete_support[daily.] __
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('8162b4ae-bc22-4024-9081-cb80af8134b3'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+quote = 'daily.'
+
+    @pytest.mark.parametrize("quote", ["Load", "daily."])
+    def test_incidental_selected_requirement_quote_is_not_complete_support(
+        supported: tuple[DesignContext, DesignResponse], quote: str
+    ) -> None:
+        context, response = supported
+        assert isinstance(response.result, DesignProposal)
+        response.result.rationale.evidence[0] = DesignCitation(ref="R1", quote=quote)
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:134: AssertionError
+_ test_unverified_or_missing_source_cannot_support_a_ready_proposal[unverified] _
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('7e005e21-3554-4503-bc33-f5a521d1cc5b'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+status = <EvidenceStatus.UNVERIFIED: 'unverified'>
+
+    @pytest.mark.parametrize("status", [EvidenceStatus.UNVERIFIED, None])
+    def test_unverified_or_missing_source_cannot_support_a_ready_proposal(
+        supported: tuple[DesignContext, DesignResponse], status: EvidenceStatus | None
+    ) -> None:
+        context, response = supported
+        context = replace(
+            context,
+            aliases=tuple(
+                replace(alias, pins=tuple(replace(pin, evidence_status=status) for pin in alias.pins))
+                if status is not None and alias.ref.kind == SubjectKind.REQUIREMENT
+                else replace(alias, pins=())
+                if alias.ref.kind == SubjectKind.REQUIREMENT
+                else alias
+                for alias in context.aliases
+            ),
+        )
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:156: AssertionError
+___ test_unverified_or_missing_source_cannot_support_a_ready_proposal[None] ____
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('38fe3e13-c3e9-49f2-9ac4-1c1f560a0192'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+status = None
+
+    @pytest.mark.parametrize("status", [EvidenceStatus.UNVERIFIED, None])
+    def test_unverified_or_missing_source_cannot_support_a_ready_proposal(
+        supported: tuple[DesignContext, DesignResponse], status: EvidenceStatus | None
+    ) -> None:
+        context, response = supported
+        context = replace(
+            context,
+            aliases=tuple(
+                replace(alias, pins=tuple(replace(pin, evidence_status=status) for pin in alias.pins))
+                if status is not None and alias.ref.kind == SubjectKind.REQUIREMENT
+                else replace(alias, pins=())
+                if alias.ref.kind == SubjectKind.REQUIREMENT
+                else alias
+                for alias in context.aliases
+            ),
+        )
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:156: AssertionError
+___ test_applicable_rule_must_have_complete_support_in_the_rationale[absent] ___
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('2129ff84-62dd-4a01-aef5-0ecf2343c81d'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+location = 'absent'
+
+    @pytest.mark.parametrize("location", ["absent", "alternative", "candidate", "incidental"])
+    def test_applicable_rule_must_have_complete_support_in_the_rationale(
+        supported: tuple[DesignContext, DesignResponse], location: str
+    ) -> None:
+        context, response = supported
+        context = role_context(context)
+        assert isinstance(response.result, DesignProposal)
+        citation: DesignCitation = DesignCitation(ref="L1", quote=context.model.rules[0].text)
+        if location == "alternative":
+            response.result.alternative.evidence.append(citation)
+        elif location == "candidate":
+            response.result.considered_candidates[0].reason.evidence.append(citation)
+        elif location == "incidental":
+            response.result.rationale.evidence.append(DesignCitation(ref="L1", quote="loading"))
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:224: AssertionError
+_ test_applicable_rule_must_have_complete_support_in_the_rationale[alternative] _
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('4a25b0a7-eac3-4607-97ec-8fe5851cf24d'), name='Reporting', ob...'C1', quote='Load daily.'), DesignCitation(ref='L1', quote='Separate loading and queries.')]), unknown_conditions=[])))
+location = 'alternative'
+
+    @pytest.mark.parametrize("location", ["absent", "alternative", "candidate", "incidental"])
+    def test_applicable_rule_must_have_complete_support_in_the_rationale(
+        supported: tuple[DesignContext, DesignResponse], location: str
+    ) -> None:
+        context, response = supported
+        context = role_context(context)
+        assert isinstance(response.result, DesignProposal)
+        citation: DesignCitation = DesignCitation(ref="L1", quote=context.model.rules[0].text)
+        if location == "alternative":
+            response.result.alternative.evidence.append(citation)
+        elif location == "candidate":
+            response.result.considered_candidates[0].reason.evidence.append(citation)
+        elif location == "incidental":
+            response.result.rationale.evidence.append(DesignCitation(ref="L1", quote="loading"))
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:224: AssertionError
+_ test_applicable_rule_must_have_complete_support_in_the_rationale[candidate] __
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('0b657b03-408a-4962-9c7b-c4f46a76ff31'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+location = 'candidate'
+
+    @pytest.mark.parametrize("location", ["absent", "alternative", "candidate", "incidental"])
+    def test_applicable_rule_must_have_complete_support_in_the_rationale(
+        supported: tuple[DesignContext, DesignResponse], location: str
+    ) -> None:
+        context, response = supported
+        context = role_context(context)
+        assert isinstance(response.result, DesignProposal)
+        citation: DesignCitation = DesignCitation(ref="L1", quote=context.model.rules[0].text)
+        if location == "alternative":
+            response.result.alternative.evidence.append(citation)
+        elif location == "candidate":
+            response.result.considered_candidates[0].reason.evidence.append(citation)
+        elif location == "incidental":
+            response.result.rationale.evidence.append(DesignCitation(ref="L1", quote="loading"))
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:224: AssertionError
+_ test_applicable_rule_must_have_complete_support_in_the_rationale[incidental] _
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('80951eaf-6dae-4b44-9550-a891f130cd2d'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+location = 'incidental'
+
+    @pytest.mark.parametrize("location", ["absent", "alternative", "candidate", "incidental"])
+    def test_applicable_rule_must_have_complete_support_in_the_rationale(
+        supported: tuple[DesignContext, DesignResponse], location: str
+    ) -> None:
+        context, response = supported
+        context = role_context(context)
+        assert isinstance(response.result, DesignProposal)
+        citation: DesignCitation = DesignCitation(ref="L1", quote=context.model.rules[0].text)
+        if location == "alternative":
+            response.result.alternative.evidence.append(citation)
+        elif location == "candidate":
+            response.result.considered_candidates[0].reason.evidence.append(citation)
+        elif location == "incidental":
+            response.result.rationale.evidence.append(DesignCitation(ref="L1", quote="loading"))
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:224: AssertionError
+__________ test_old_rule_revision_alias_cannot_supply_current_support __________
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('c88eab76-aefc-4a96-8c6d-7032318c9796'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+
+    def test_old_rule_revision_alias_cannot_supply_current_support(
+        supported: tuple[DesignContext, DesignResponse],
+    ) -> None:
+        context, response = supported
+        context = role_context(context)
+        context = replace(
+            context,
+            aliases=tuple(
+                replace(alias, ref=replace(alias.ref, revision=8)) if alias.alias == "L1" else alias
+                for alias in context.aliases
+            ),
+        )
+        assert isinstance(response.result, DesignProposal)
+        response.result.rationale.evidence.append(
+            DesignCitation(ref="L1", quote=context.model.rules[0].text)
+        )
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:263: AssertionError
+_____ test_typed_nonapplicable_rule_is_not_implicitly_added_to_provenance ______
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('fef7347b-0317-4d36-84e7-4d5ff91357c3'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+
+    def test_typed_nonapplicable_rule_is_not_implicitly_added_to_provenance(
+        supported: tuple[DesignContext, DesignResponse],
+    ) -> None:
+        context, response = supported
+        context = role_context(context, role="unrelated")
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+        assert checked.status == "ready"
+        assert checked.candidate is not None
+>       assert checked.candidate.decisions[0].rule_refs == ()
+E       AssertionError: assert (EntityRevisi... revision=9),) == ()
+E
+E         Left contains one more item: EntityRevision(id=UUID('5772914a-224c-43d9-91a1-ff704c863cff'), revision=9)
+E         Use -v to get more diff
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:275: AssertionError
+_ test_constraint_scope_uncertainty_is_not_hidden_by_requirement_status[accepted] _
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('c542ecf2-b547-4019-8892-121cfc5dfedf'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+status = 'accepted'
+
+    @pytest.mark.parametrize("status", ["accepted", "needs_review"])
+    def test_constraint_scope_uncertainty_is_not_hidden_by_requirement_status(
+        supported: tuple[DesignContext, DesignResponse], status: str
+    ) -> None:
+        context, response = supported
+        constraint: Requirement = replace(
+            context.model.requirements[0],
+            id=uuid4(),
+            category=RequirementCategory.CONSTRAINT,
+            code="LIMIT-Z",
+            status=status,
+        )
+        context = replace(
+            context,
+            model=replace(
+                context.model,
+                requirements=(*context.model.requirements, constraint),
+            ),
+        )
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:299: AssertionError
+_ test_constraint_scope_uncertainty_is_not_hidden_by_requirement_status[needs_review] _
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('d918f97f-87e9-4174-9752-6687649e03b5'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+status = 'needs_review'
+
+    @pytest.mark.parametrize("status", ["accepted", "needs_review"])
+    def test_constraint_scope_uncertainty_is_not_hidden_by_requirement_status(
+        supported: tuple[DesignContext, DesignResponse], status: str
+    ) -> None:
+        context, response = supported
+        constraint: Requirement = replace(
+            context.model.requirements[0],
+            id=uuid4(),
+            category=RequirementCategory.CONSTRAINT,
+            code="LIMIT-Z",
+            status=status,
+        )
+        context = replace(
+            context,
+            model=replace(
+                context.model,
+                requirements=(*context.model.requirements, constraint),
+            ),
+        )
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:299: AssertionError
+__ test_previously_ready_archived_review_is_rejected_at_acceptance_replay[1] ___
+
+repetition = 1
+
+    @pytest.mark.parametrize("repetition", [1, 2, 3])
+    def test_previously_ready_archived_review_is_rejected_at_acceptance_replay(repetition: int) -> None:
+        path: Path = Path(__file__).resolve().parents[3] / (
+            "docs/technical/evidence/design-readiness-2026-12-03/baseline-reviews.zip"
+        )
+        record: ProposalRecord
+        with ZipFile(path) as archive:
+            record = RECORD.validate_json(archive.read(f"DR-06-{repetition}.json"))
+        codec: JsonArchitectureCodec = JsonArchitectureCodec()
+        decoded: DecodedModel = codec.decode(record.base_json)
+        assert decoded.model is not None
+        assert decoded.validation.valid
+        assert record.view.status == "ready"
+        base: VerifiedProposalBase = VerifiedProposalBase(
+            decoded.model, PINS.validate_json(record.pins_json)
+        )
+>       with pytest.raises(ArchitectureFailure) as stopped:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ArchitectureFailure
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:320: Failed
+__ test_previously_ready_archived_review_is_rejected_at_acceptance_replay[2] ___
+
+repetition = 2
+
+    @pytest.mark.parametrize("repetition", [1, 2, 3])
+    def test_previously_ready_archived_review_is_rejected_at_acceptance_replay(repetition: int) -> None:
+        path: Path = Path(__file__).resolve().parents[3] / (
+            "docs/technical/evidence/design-readiness-2026-12-03/baseline-reviews.zip"
+        )
+        record: ProposalRecord
+        with ZipFile(path) as archive:
+            record = RECORD.validate_json(archive.read(f"DR-06-{repetition}.json"))
+        codec: JsonArchitectureCodec = JsonArchitectureCodec()
+        decoded: DecodedModel = codec.decode(record.base_json)
+        assert decoded.model is not None
+        assert decoded.validation.valid
+        assert record.view.status == "ready"
+        base: VerifiedProposalBase = VerifiedProposalBase(
+            decoded.model, PINS.validate_json(record.pins_json)
+        )
+>       with pytest.raises(ArchitectureFailure) as stopped:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ArchitectureFailure
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:320: Failed
+__ test_previously_ready_archived_review_is_rejected_at_acceptance_replay[3] ___
+
+repetition = 3
+
+    @pytest.mark.parametrize("repetition", [1, 2, 3])
+    def test_previously_ready_archived_review_is_rejected_at_acceptance_replay(repetition: int) -> None:
+        path: Path = Path(__file__).resolve().parents[3] / (
+            "docs/technical/evidence/design-readiness-2026-12-03/baseline-reviews.zip"
+        )
+        record: ProposalRecord
+        with ZipFile(path) as archive:
+            record = RECORD.validate_json(archive.read(f"DR-06-{repetition}.json"))
+        codec: JsonArchitectureCodec = JsonArchitectureCodec()
+        decoded: DecodedModel = codec.decode(record.base_json)
+        assert decoded.model is not None
+        assert decoded.validation.valid
+        assert record.view.status == "ready"
+        base: VerifiedProposalBase = VerifiedProposalBase(
+            decoded.model, PINS.validate_json(record.pins_json)
+        )
+>       with pytest.raises(ArchitectureFailure) as stopped:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ArchitectureFailure
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:320: Failed
+_ test_long_fact_requires_complete_ordered_quotes_from_the_current_record[reversed] _
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('6d967b79-f5ef-4ba5-85b9-93a8f97bcb18'), name='Reporting', ob...daries='Internal processing only.', evidence=[DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+order = 'reversed'
+
+    @pytest.mark.parametrize("order", ["complete", "reversed", "truncated"])
+    def test_long_fact_requires_complete_ordered_quotes_from_the_current_record(
+        supported: tuple[DesignContext, DesignResponse], order: str
+    ) -> None:
+        context, response = supported
+        assert isinstance(response.result, DesignProposal)
+        text: str = "A" * 1300 + "B" * 1302
+        original: SourcePin = context.model.requirements[0].evidence[0]
+        pin: SourcePin = replace(
+            original,
+            id=evidence_identity(
+                original.document_id,
+                original.version_id,
+                original.sha256,
+                original.fragment_id,
+                original.locator,
+                text,
+            ),
+            quote=text,
+        )
+        requirement: Requirement = replace(
+            context.model.requirements[0],
+            original_text=text,
+            normalized_text=text,
+            evidence=(pin,),
+        )
+        context = build_context(
+            replace(context.model, requirements=(requirement,), sources=(*context.model.sources, pin)),
+            context.requirement_ref,
+            context.view_id,
+            context.request_text,
+        )
+        chunks: list[str] = [text[:1300], text[1300:]]
+        if order == "reversed":
+            chunks.reverse()
+        elif order == "truncated":
+            chunks[-1] = chunks[-1][:-1]
+        target: DesignCitation = response.result.rationale.evidence[1]
+        response.result.rationale.evidence[:] = [
+            *(DesignCitation(ref="R1", quote=chunk) for chunk in chunks),
+            target,
+        ]
+        response.result.alternative.evidence[:] = [target]
+        response.result.considered_candidates[0].reason.evidence[:] = [target]
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == ("ready" if order == "complete" else "needs_input")
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:370: AssertionError
+_ test_long_fact_requires_complete_ordered_quotes_from_the_current_record[truncated] _
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('624219bc-12ea-4bc0-b14c-138477272514'), name='Reporting', ob...daries='Internal processing only.', evidence=[DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+order = 'truncated'
+
+    @pytest.mark.parametrize("order", ["complete", "reversed", "truncated"])
+    def test_long_fact_requires_complete_ordered_quotes_from_the_current_record(
+        supported: tuple[DesignContext, DesignResponse], order: str
+    ) -> None:
+        context, response = supported
+        assert isinstance(response.result, DesignProposal)
+        text: str = "A" * 1300 + "B" * 1302
+        original: SourcePin = context.model.requirements[0].evidence[0]
+        pin: SourcePin = replace(
+            original,
+            id=evidence_identity(
+                original.document_id,
+                original.version_id,
+                original.sha256,
+                original.fragment_id,
+                original.locator,
+                text,
+            ),
+            quote=text,
+        )
+        requirement: Requirement = replace(
+            context.model.requirements[0],
+            original_text=text,
+            normalized_text=text,
+            evidence=(pin,),
+        )
+        context = build_context(
+            replace(context.model, requirements=(requirement,), sources=(*context.model.sources, pin)),
+            context.requirement_ref,
+            context.view_id,
+            context.request_text,
+        )
+        chunks: list[str] = [text[:1300], text[1300:]]
+        if order == "reversed":
+            chunks.reverse()
+        elif order == "truncated":
+            chunks[-1] = chunks[-1][:-1]
+        target: DesignCitation = response.result.rationale.evidence[1]
+        response.result.rationale.evidence[:] = [
+            *(DesignCitation(ref="R1", quote=chunk) for chunk in chunks),
+            target,
+        ]
+        response.result.alternative.evidence[:] = [target]
+        response.result.considered_candidates[0].reason.evidence[:] = [target]
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == ("ready" if order == "complete" else "needs_input")
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:370: AssertionError
+____ test_verified_pin_from_another_catalogue_cannot_verify_current_support ____
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('9011460c-159c-450f-b762-92756d66e895'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C2', quote='Load daily.')]), unknown_conditions=[])))
+
+    def test_verified_pin_from_another_catalogue_cannot_verify_current_support(
+        supported: tuple[DesignContext, DesignResponse],
+    ) -> None:
+        context, response = supported
+        context = replace(
+            context,
+            aliases=tuple(
+                replace(alias, pins=tuple(replace(pin, version_id=uuid4()) for pin in alias.pins))
+                if alias.ref.kind == SubjectKind.REQUIREMENT
+                else alias
+                for alias in context.aliases
+            ),
+        )
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "needs_input"
+E       AssertionError: assert <DesignPrevie...EADY: 'ready'> == 'needs_input'
+E
+E         - needs_input
+E         + ready
+
+/workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py:388: AssertionError
+=========================== short test summary info ============================
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_archived_final_payload_cannot_become_an_acceptance_candidate[1]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_archived_final_payload_cannot_become_an_acceptance_candidate[2]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_archived_final_payload_cannot_become_an_acceptance_candidate[3]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_unknown_scope_is_not_resolved_by_sprinkling_complete_citations
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_incidental_selected_requirement_quote_is_not_complete_support[Load]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_incidental_selected_requirement_quote_is_not_complete_support[daily.]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_unverified_or_missing_source_cannot_support_a_ready_proposal[unverified]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_unverified_or_missing_source_cannot_support_a_ready_proposal[None]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_applicable_rule_must_have_complete_support_in_the_rationale[absent]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_applicable_rule_must_have_complete_support_in_the_rationale[alternative]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_applicable_rule_must_have_complete_support_in_the_rationale[candidate]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_applicable_rule_must_have_complete_support_in_the_rationale[incidental]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_old_rule_revision_alias_cannot_supply_current_support
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_typed_nonapplicable_rule_is_not_implicitly_added_to_provenance
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_constraint_scope_uncertainty_is_not_hidden_by_requirement_status[accepted]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_constraint_scope_uncertainty_is_not_hidden_by_requirement_status[needs_review]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_previously_ready_archived_review_is_rejected_at_acceptance_replay[1]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_previously_ready_archived_review_is_rejected_at_acceptance_replay[2]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_previously_ready_archived_review_is_rejected_at_acceptance_replay[3]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_long_fact_requires_complete_ordered_quotes_from_the_current_record[reversed]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_long_fact_requires_complete_ordered_quotes_from_the_current_record[truncated]
+FAILED ../workspace/SolutionArchitectAI/backend/tests/unit/test_design_readiness.py::test_verified_pin_from_another_catalogue_cannot_verify_current_support
+22 failed, 4 passed in 0.68s

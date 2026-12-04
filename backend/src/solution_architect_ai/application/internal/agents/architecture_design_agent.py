@@ -1,5 +1,8 @@
 from functools import partial
 
+from solution_architect_ai.application.internal.architecture.design_decisions import (
+    decision_question,
+)
 from solution_architect_ai.application.internal.architecture.design_rules import preflight_question
 from solution_architect_ai.application.internal.architecture.design_validation import (
     validate_design,
@@ -26,11 +29,16 @@ class ArchitectureDesignAgent:
         budget: ExecutionBudget,
     ) -> DesignResponse:
         budget.check()
-        question: DesignResponse | None = preflight_question(context)
+        question: DesignResponse | None = decision_question(context) or preflight_question(context)
         if question is not None:
             return question
         return await self.structured_output_generator.generate(
-            StructuredRequest(design_messages(context), profile),
+            StructuredRequest(
+                design_messages(context),
+                profile,
+                correction_guidance="Preserve all other correct fields and their types. Return the corrected full object.",
+                retain_last_response=True,
+            ),
             DesignResponse,
             budget,
             validator=partial(validate_design, context=context),

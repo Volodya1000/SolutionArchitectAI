@@ -1,0 +1,36 @@
+[
+  {
+    "observation": "A1-DR-02-4",
+    "changed_paths": [
+      "$.result.alternative.boundaries",
+      "$.result.alternative.consequences",
+      "$.result.alternative.description",
+      "$.result.alternative.evidence",
+      "$.result.choice.necessity",
+      "$.result.choice.owner_ref",
+      "$.result.choice.responsibility",
+      "$.result.considered_candidates[0].reason.statement",
+      "$.result.rationale.evidence",
+      "$.result.rationale.statement",
+      "$.result.unknown_conditions"
+    ],
+    "strict_result": true,
+    "raw_owner": "C2"
+  },
+  {
+    "observation": "B1-DR-02-2",
+    "changed_paths": [
+      "$.result.choice.owner_ref"
+    ],
+    "strict_result": true,
+    "raw_owner": "C2"
+  },
+  {
+    "observation": "B1-DR-02-3",
+    "changed_paths": [
+      "$.result.choice.owner_ref"
+    ],
+    "strict_result": true,
+    "raw_owner": "C2"
+  }
+]

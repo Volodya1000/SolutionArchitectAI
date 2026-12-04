@@ -1,0 +1,54 @@
+{
+  "source_application_sha": "c962135f4e0d829db1b78d3de26c088bf5072cb3",
+  "python": "3.13.9",
+  "local_checks": [
+    {
+      "check": "targeted_package",
+      "result": "passed",
+      "passed": 106,
+      "skipped": 0,
+      "local_log_sha256": "8632230920dd922921310b7862f62b511f1347a83d7524c1d9f69a7ec74084c0"
+    },
+    {
+      "check": "backend_unit",
+      "result": "passed",
+      "passed": 932,
+      "skipped": 1,
+      "local_log_sha256": "ef46ee134f9b0d05589726d7952491534d49d847a56569e20963066f81eea8f3"
+    },
+    {
+      "check": "backend_static",
+      "result": "passed",
+      "passed": null,
+      "skipped": null,
+      "local_log_sha256": "ec1683185867d25f109513a043d487a859b580ecc4c0e9bb687fb3c5173b5920"
+    },
+    {
+      "check": "real_git_ref",
+      "result": "passed",
+      "passed": 13,
+      "skipped": 0,
+      "local_log_sha256": "ce350cfdd10ad5d7f12c482716e2685c8f32e7c2e964b25421e554360dc92edd"
+    },
+    {
+      "check": "postgres_git_acceptance",
+      "result": "passed",
+      "passed": 15,
+      "skipped": 0,
+      "local_log_sha256": "f81a475be694c2ecd3a3797095803aa6ecfcd1479e23e673c15c7908d010c2f5"
+    },
+    {
+      "check": "repository_static",
+      "result": "passed",
+      "passed": null,
+      "skipped": null,
+      "local_log_sha256": "83d1ebdded6ebfb30733d317a77d06baba514a80ddb1e2d47e16d42fa0b6a6d9"
+    }
+  ],
+  "source_ci_run": 46816636789,
+  "source_ci_executable_jobs": "all passed",
+  "source_ci_repository": "failed on report directory link; fixed and locally verified",
+  "final_ci": "must inspect exact evidence commit in PR checks; not inferred from source run",
+  "new_full_real_gemini_browser_e2e": false,
+  "human_semantic_approval": false
+}

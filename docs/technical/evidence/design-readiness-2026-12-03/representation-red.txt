@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_an_additional_original_quote_does_not_hide_verified_normalized_support __
+
+supported = (DesignContext(model=ArchitectureModel(workspace_id=UUID('af9023ad-d7d4-44ef-8dfe-8dbeb9a4d243'), name='Reporting', ob...esignCitation(ref='R1', quote='Load daily.'), DesignCitation(ref='C1', quote='Load daily.')]), unknown_conditions=[])))
+
+    def test_an_additional_original_quote_does_not_hide_verified_normalized_support(
+        supported: tuple[DesignContext, DesignResponse],
+    ) -> None:
+        context, response = supported
+        requirement: Requirement = replace(
+            context.model.requirements[0], original_text="Load data once per day.",
+        )
+        context = build_context(
+            replace(context.model, requirements=(requirement,)),
+            context.requirement_ref, context.view_id, context.request_text,
+        )
+        assert isinstance(response.result, DesignProposal)
+        response.result.rationale.evidence.append(DesignCitation(ref="R1", quote=requirement.original_text))
+        checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
+>       assert checked.status == "ready"
+E       AssertionError: assert <DesignPrevie...'needs_input'> == 'ready'
+E
+E         - ready
+E         + needs_input
+
+backend/tests/unit/test_design_readiness.py:406: AssertionError
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_design_readiness.py::test_an_additional_original_quote_does_not_hide_verified_normalized_support
+1 failed, 25 deselected in 0.37s

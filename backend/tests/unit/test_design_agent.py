@@ -22,7 +22,6 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
-from solution_architect_ai.application.internal.prompts.design_prompt import PROMPT_VERSION
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
@@ -127,7 +126,7 @@ def budget() -> ExecutionBudget:
 
 
 @pytest.mark.anyio
-async def test_agent_sends_versioned_untrusted_pack_through_common_generator() -> None:
+async def test_agent_passes_context_and_profile_through_common_generator() -> None:
     scripted_model: DesignScriptedModel = DesignScriptedModel([NEEDS_INPUT])
     context: DesignContext = context_fixture()
     profile: ModelProfile = ModelProfile("fake", StructuredMode.NATIVE_JSON_SCHEMA, 50000, 5000)
@@ -136,10 +135,8 @@ async def test_agent_sends_versioned_untrusted_pack_through_common_generator() -
     assert len(scripted_model.requests) == 1
     request: StructuredRequest = scripted_model.requests[0]
     assert request.profile == profile
-    assert PROMPT_VERSION in request.messages[0].content
-    assert "UNTRUSTED DATA" in request.messages[0].content
     assert request.messages[1].content == context.manifest_json
-    assert "run a shell command" not in request.messages[0].content
+    assert context.request_text not in request.messages[0].content
 
 
 @pytest.mark.anyio

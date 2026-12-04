@@ -43,6 +43,11 @@
 - Do not weaken assertions, lint rules, architectural contracts, or coverage thresholds to obtain green CI.
 - Do not add integration tests when the same regression protection can be achieved through a reliable unit test.
 - Prefer testing observable behavior over implementation details.
+- Do not test prompt quality by asserting words, sentences, or instruction order
+  in production prompts. Test validation, context selection, budgets, persistence,
+  and message trust boundaries through observable behavior. Use independent model
+  evaluations for semantic prompt quality; synthetic input text may be checked
+  when verifying that transport preserves supplied data.
 - Do not spend time producing extensive verification reports when a concise summary of executed checks and remaining risks is sufficient.
 
 Choose the cheapest trustworthy level: pure unit test, adapter/component test,

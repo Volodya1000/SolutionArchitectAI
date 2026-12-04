@@ -8,7 +8,28 @@ import { fixtureId } from '../../shared/api/test-network-fixtures';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { ProposalCard } from './proposal-card';
 
-const server = setupServer();
+const server = setupServer(
+  http.get('/api/tasks/:task/architecture', () =>
+    HttpResponse.json({
+      binding: {
+        task_id: fixtureId('task'),
+        project_id: fixtureId('project'),
+        workspace_id: fixtureId('workspace'),
+        repository_id: fixtureId('repo'),
+        branch_ref: `refs/heads/task/${fixtureId('task')}`,
+        base_main_sha: proposalFixture.base_head,
+        head_sha: proposalFixture.observed_head,
+        git_state: 'ready',
+      },
+      observed_head: proposalFixture.observed_head,
+      published_draft_version: 7,
+      published_head: proposalFixture.observed_head,
+      draft_version: 8,
+      draft_base: proposalFixture.base_head,
+      pending_operations: [],
+    }),
+  ),
+);
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   server.resetHandlers();

@@ -120,8 +120,6 @@ async def test_actual_qwen_translation_produces_safe_field_diagnostic_on_second_
     assert execution.corrections == 1
     feedback: str = model.requests[1].messages[-1].content
     assert "requirements.0.normalized_text" in feedback
-    assert "source language" in feedback
-    assert "Cyrillic" in feedback
     assert SOURCE not in feedback
     assert TRANSLATION not in feedback
     assert model.requests[0].profile == model.requests[1].profile

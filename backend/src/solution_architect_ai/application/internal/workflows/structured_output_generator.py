@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from functools import partial
 from typing import Final
 
@@ -13,6 +13,7 @@ from solution_architect_ai.application.internal.models.execution_budget import E
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
     CORRECTION_PROMPT,
+    correction_response_data,
     render_messages,
     token_messages,
 )
@@ -43,6 +44,12 @@ _CORRECTABLE: Final[frozenset[StructuredErrorCode]] = frozenset(
         StructuredErrorCode.EVIDENCE_INVALID,
     }
 )
+
+
+@dataclass
+class CorrectionContext:
+    original_request: StructuredRequest
+    last_response: str | None = None
 
 
 class StructuredOutputGenerator:
@@ -87,6 +94,8 @@ class StructuredOutputGenerator:
     ) -> T:
         budget.check()
         messages: list[StructuredMessage] = list(request.messages)
+        correction: CorrectionContext = CorrectionContext(request)
+        check_correction_guidance(request)
         generation_policy: GenerationPolicy = replace(
             self.generation_policy,
             retries=budget.network_retries + budget.correction_retries,
@@ -96,9 +105,9 @@ class StructuredOutputGenerator:
             return await self.technical_execution.run(
                 partial(
                     self.retry_executor.run,
-                    partial(self._invoke_once, request, schema, budget, validator, messages),
+                    partial(self._invoke_once, schema, budget, validator, messages, correction),
                     generation_policy.retry_settings(),
-                    partial(self.can_retry, budget, messages),
+                    partial(self.can_retry, budget, messages, correction),
                 ),
                 deadline=budget.deadline,
                 cancellation=budget.cancellation,
@@ -118,13 +127,13 @@ class StructuredOutputGenerator:
 
     async def _invoke_once[T: BaseModel](
         self,
-        request: StructuredRequest,
         schema: type[T],
         budget: ExecutionBudget,
         validator: Callable[[T], None] | None,
         messages: list[StructuredMessage],
+        correction: CorrectionContext,
     ) -> T:
-        current: StructuredRequest = replace(request, messages=tuple(messages))
+        current: StructuredRequest = replace(correction.original_request, messages=tuple(messages))
         await self.check_context(current, schema)
         await budget.reserve()
         budget.check()
@@ -137,10 +146,15 @@ class StructuredOutputGenerator:
         except TimeoutError:
             raise StructuredGenerationFailure(StructuredErrorCode.TIMEOUT, retryable=True) from None
         budget.check()
+        correction.last_response = response.text
         return validate_value(self.response_decoder.decode(response, schema), validator)
 
     async def can_retry(
-        self, budget: ExecutionBudget, messages: list[StructuredMessage], error: BaseException
+        self,
+        budget: ExecutionBudget,
+        messages: list[StructuredMessage],
+        correction: CorrectionContext,
+        error: BaseException,
     ) -> bool:
         budget.check()
         if not isinstance(error, StructuredGenerationFailure) or not error.retryable:
@@ -152,10 +166,7 @@ class StructuredOutputGenerator:
             raise StructuredGenerationFailure(StructuredErrorCode.BUDGET_EXHAUSTED) from None
         if correctable:
             budget.corrections += 1
-            feedback: str = CORRECTION_PROMPT
-            if error.diagnostic is not None:
-                feedback += " Validation diagnostic: " + error.diagnostic
-            messages.append(StructuredMessage(MessageRole.USER, feedback))
+            append_correction(messages, correction, error)
         else:
             budget.network_failures += 1
         await budget.observe()
@@ -168,3 +179,24 @@ class StructuredOutputGenerator:
             if error.reason in _CORRECTABLE
             else budget.network_retries - budget.network_failures
         )
+
+
+def check_correction_guidance(request: StructuredRequest) -> None:
+    if request.correction_guidance is not None and len(request.correction_guidance) > 200:
+        raise ValueError("Correction guidance exceeds 200 characters")
+
+
+def append_correction(
+    messages: list[StructuredMessage],
+    correction: CorrectionContext,
+    error: StructuredGenerationFailure,
+) -> None:
+    feedback: str = CORRECTION_PROMPT
+    if error.diagnostic is not None:
+        feedback += " Validation diagnostic: " + error.diagnostic
+    if correction.original_request.correction_guidance is not None:
+        feedback += " " + correction.original_request.correction_guidance
+    if correction.original_request.retain_last_response and correction.last_response is not None:
+        messages[:] = correction.original_request.messages
+        messages.append(correction_response_data(correction.last_response))
+    messages.append(StructuredMessage(MessageRole.USER, feedback))

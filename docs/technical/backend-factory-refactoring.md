@@ -146,7 +146,7 @@ Coverage получен локально на быстрых и интеграц
 
 | Замечание | Статус | Реализация | Доказательство | Ограничения |
 | --- | --- | --- | --- | --- |
-| R-01. Синхронизация | 6A подготовлен; 6B проверяется отдельно | Сначала финализируется 6A, затем существующий 6B перебазируется поверх его HEAD с разрешением контрактов | Исходные HEAD сверены через GitHub и `git ls-remote`; локальных изменений других агентов не было | Итоговые SHA, range-diff и CI указываются в описаниях существующих PR |
+| R-01. Синхронизация | Выполнена в 6B | Rebase всех содержательных изменений 6B поверх финального 6A `37094473c11a7ccaf36c320fdd8fc22de9850224`; конфликты разрешены по контрактам | `merge-base` совпадает с финальным 6A; range-diff и адресные acceptance/Git/source/lifecycle регрессии | Итоговый SHA 6B и точный CI run указаны в описании PR #34 |
 | R-02. Clean Architecture | Исправлено | Application lifecycle задаёт типизированные deadline/restart переходы и транзакцию; Infrastructure executor управляет sweep и остановкой; DI только связывает | 51 адресный PostgreSQL-тест; 911 быстрых тестов, один Windows-only skip | Финальная обязательная проверка — CI точного HEAD |
 | R-03. Смысловая приёмка | Заблокирована | Проверены существующие evaluator, девять frozen сценариев и критерии; выполнены разрешённые пробные обращения к реальной модели | Два зафиксированных HTTP 429 `RESOURCE_EXHAUSTED`, дневная free-tier квота 20 исчерпана | Нет 27 наблюдений, подтверждения structured output или заключения архитектора; смысловая приёмка открыта |
 | R-04. Нестабильный тест | Исправлено | Writer передаёт backend PID через Future; observer проверяет живой `pg_blocking_pids` конкретного writer | Старый observer с предварительным снимком статистики: timeout; исправленный: 3/3 адресных прогона прошли | Первоначальный локальный traceback не сохранился; причина воспроизведена отдельным экспериментом |
@@ -241,3 +241,94 @@ Accepted factory refactoring не изменён. Новых публичных 
 состояния задачи и SQLAlchemy-зависимостей Application нет. Отдельное read-only
 ревью диффа завершено: Critical/Important замечаний нет; внешняя приёмка архитектора остаётся
 отдельной от проверки кода. Merge не выполняется.
+
+
+### Согласование финального 6B
+
+Финальный 6A — `37094473c11a7ccaf36c320fdd8fc22de9850224`.
+[Все jobs CI 6A, включая verify, прошли](https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/46727403489).
+Исходный 6B — `69613fbd182cbc5ebf9bb031abb9864cf94c9b3b`, его старая база —
+`96952912bfd2423447ea8e85a49b29b3390070dd`. Rebase сохраняет содержательные
+изменения всех 16 исходных коммитов, включая дополнительную регрессию сборки.
+Генерация контрактов и подключение публикации объединены в один коммит:
+промежуточная конфликтующая схема в историю итоговой ветки не включена.
+`git merge-base HEAD 3709447` возвращает полный SHA финального 6A.
+Команда сравнения: `git range-diff 9695291..69613fb 3709447..HEAD`.
+Изменения patch identity ожидаемы у service/DI, typed models, сгенерированных
+контрактов и карточки; исходные Git ref guard, snapshot capture, publication
+comparison и browser acceptance сохранены содержательно.
+
+Конфликты разрешены следующим образом:
+
+- `ProposalService` сохраняет новую admission-проверку 6A, repository → workspace
+  → draft порядок блокировок, runtime retry и отдельную авторизацию источников;
+  подключает acceptance и безопасную stale-проекцию 6B. Один TaskContextResolver
+  и один task context сохранены. Общий RepositoryLock явно передаётся через
+  существующий APP ProposalRuntime; task-specific состояние туда не добавлено.
+- `ProposalStore.replay` возвращает краткую квитанцию 6A; `replay_acceptance`
+  проверяет ту же область и digest, затем читает полную неизменяемую квитанцию
+  принятия. Acceptance сохраняет ровно рассмотренный ProposalView вместе с
+  accepted version/digest/audit в той же SQL-транзакции. Нельзя заменять receipt
+  последним состоянием карточки: stale результат может впоследствии измениться.
+- `validated_candidate` воспроизводит typed previous-proposal context из
+  неизменяемого manifest. Регрессия дочернего предложения сначала падала с
+  `proposal_review_conflict`, после исправления принимает тот же кандидат.
+  Полный manifest, input/review/candidate digest и точный diff по-прежнему
+  сравниваются; исторические записи без previous context сохраняют совместимость.
+- Frontend сохраняет progress `/status`, свежий защищённый GET карточки,
+  enum статусов/действий и краткие команды 6A. Accept декодируется полной
+  generated-схемой 6B, затем актуализируется чтением сервера. Publication
+  доступна только после review; исходный и stale diff разделены.
+- OpenAPI, TypeScript и Zod перегенерированы из объединённого backend.
+  Новые поля/enum/receipt 6A не заменены старой схемой 6B. Browser-тесты
+  исходного 6B, migration 0017, исходные snapshot identity/digest и диаграммы
+  остались в итоговом дереве.
+
+Адресная интеграция 6B: 77 PostgreSQL/Git tests passed, включая реальные ref
+transactions, потерю ответа, replay после изменения HEAD, rollback receipt,
+гонки принятия с reject/revise, чужой scope, поздний результат и lifecycle 6A.
+Быстрый набор 6B: 923 passed, один Windows-only skip. Дополнительно два UI-файла
+приёмки, публикации и stale comparison: 19 tests passed. Полный Vitest: 189 passed;
+frontend lint/typecheck, generated contracts и backend-static прошли.
+Независимое read-only ревью итогового 6B не нашло Critical/Important замечаний.
+Итоговые статические,
+frontend, coverage, security и browser gates относятся к окончательному SHA,
+опубликованному в PR #34, и подтверждаются его обязательным GitHub Actions run.
+
+| Сквозное требование | Проверка в итоговом дереве |
+| --- | --- |
+| 1–4: HTTP 202, preview без записи, исторические источники, reject/cancel/revise | `test_proposal_execution.py`, `test_proposals_api.py`, `proposals.spec.ts` |
+| 5–8: точный review, одна версия, атомарные audit/receipt и потерянный ответ | `test_proposal_acceptance_transactions.py`, `test_proposal_acceptance.py`, `proposal-acceptance.spec.ts` |
+| 9–11: ref guard, принятие без Git commit, отдельная публикация | `test_git_ref_guard.py`, `test_proposal_acceptance_transactions.py`, `proposal-acceptance.spec.ts` |
+| 12–13: исторические digest/identity и pinned diagrams | `test_diagrams_api.py`, `proposal-acceptance.spec.ts` — original Git SHA / accepted draft V+digest / published SHA |
+| 14–15: actor/task/workspace/repository, typed Depends | `test_proposals_store.py`, `test_proposals_api.py`, `test_publication_dependency_resolution.py`, acceptance scope tests |
+| 16: согласованные backend/frontend контракты | offline `api:check`, strict Mypy, frontend typecheck и CI contracts |
+
+Финальные SHA и ссылки на завершённые CI runs фиксируются в описаниях PR,
+чтобы отчёт не создавал самоссылку на SHA собственного документационного коммита.
+Инженерная готовность определяется успешным `verify` каждого итогового HEAD.
+Продуктовая готовность 6A/6B остаётся заблокированной R-03: необходимы доступная
+реальная модель, все 27 наблюдений и предметное заключение архитектора.
+Оба PR остаются draft, merge не выполнялся.
+
+Дополнительная browser-проверка после согласования контрактов: оба opt-in
+сценария выполнены на отдельных disposable PostgreSQL databases и Git/FileStorage
+roots с настоящим Chromium, backend, frontend и PlantUML; fake LLM — только
+для инженерной проверки. `proposals.spec.ts`: 1 passed; `proposal-acceptance.spec.ts`:
+1 passed. Подтверждены HTTP 202, preview без изменения V/digest/HEAD,
+reject/reload/revise, потеря ответа после acceptance commit, reload/replay той же
+квитанции, ровно V3, отдельная публикация и три настоящих исторических SVG.
+Старый 6B browser test ожидал ProposalView от start; теперь декодирует
+ProposalReceipt, как требует новый 6A. Существующие проверки принятия и публикации
+не ослаблены, таймауты не увеличены.
+
+Профиль smoke: fake-chat, json_text, context 65536, output 4096,
+approximate_chars_per_token 4. Первоначальный запуск с коэффициентом 1 честно
+остановился на `context_too_large` после расширения manifest 6A; этот guard
+сохранён. Исправлена воспроизводимая команда в существующей design-demo
+документации. Это не подтверждает бюджет контекста реальной модели и не меняет
+её критерии приёмки. Первые попытки запуска disposable-стенда также выявили
+разделение browser/backend env и занятый порт; продуктовый код ради них не менялся.
+CI 6A дополнительно подтвердил 478 PostgreSQL/Git integration tests.
+Адресные acceptance-тесты на опубликованном 6B прошли: 14 passed;
+остались два прежних Alembic deprecation warnings, не относящихся к lifecycle.
