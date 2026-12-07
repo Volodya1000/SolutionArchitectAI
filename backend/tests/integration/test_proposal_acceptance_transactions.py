@@ -296,7 +296,10 @@ def archived_review_for_route(
         }
     )
     return replace(
-        record, view=preview_view(initial, response, old_preview, record.pins_json, context)
+        record,
+        view=preview_view(initial, response, old_preview, record.pins_json, context),
+        # Rehosting starts a current attempt rather than reusing the archived, expired lease.
+        deadline=case.record.deadline,
     ), VerifiedProposalBase(base.model, PINS.validate_json(record.pins_json))
 
 
