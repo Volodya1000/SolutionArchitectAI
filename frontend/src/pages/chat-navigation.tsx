@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { MessageSquare, MoreHorizontal, Pin } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { z } from 'zod';
 import { chatSchema, request, scopeKey } from '../shared/api/client';
@@ -42,6 +42,7 @@ export function ChatNavigation({
 function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
   const client = useQueryClient();
   const [title, setTitle] = useState(chat.title);
+  const actions = useRef<HTMLDetailsElement>(null);
   const save = useMutation({
     mutationFn: (update: { title: string } | { pinned: boolean }) =>
       request(`/chats/${chat.id}`, chatSchema, {
@@ -72,13 +73,13 @@ function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
           <span>{chat.title}</span>
           {chat.pinned && <span className="sr-only"> (закреплён)</span>}
         </Link>
-        <details
-          className="chat-actions"
-          onToggle={(event) => {
-            if (event.currentTarget.open) setTitle(chat.title);
-          }}
-        >
-          <summary aria-label={`Действия чата: ${chat.title}`}>
+        <details ref={actions} className="chat-actions">
+          <summary
+            aria-label={`Действия чата: ${chat.title}`}
+            onClick={() => {
+              if (!actions.current?.open) setTitle(chat.title);
+            }}
+          >
             <MoreHorizontal size={18} aria-hidden="true" />
           </summary>
           <div className="chat-action-panel">
