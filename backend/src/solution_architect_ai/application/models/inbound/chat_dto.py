@@ -21,8 +21,18 @@ class DTO(BaseModel):
     )
 
 
+type ChatTitle = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
+]
+
+
 class ChatCreate(DTO):
-    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    title: ChatTitle | None = None
+
+
+class ChatUpdate(DTO):
+    title: ChatTitle | None = None
+    pinned: bool | None = None
 
 
 class StartRun(DTO):
@@ -34,6 +44,7 @@ class ChatView(DTO):
     id: UUID
     task_id: UUID
     title: str
+    pinned: bool = False
     created_at: datetime
 
 

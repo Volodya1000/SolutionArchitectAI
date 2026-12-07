@@ -12,7 +12,7 @@ const original = {
   title: 'Сохранённый диалог',
   created_at: '2026-11-26T00:00:00Z',
 };
-const created = { ...original, id: fixtureId('new-chat'), title: 'Диалог 2' };
+const created = { ...original, id: fixtureId('new-chat'), title: 'Новый чат' };
 const server = setupServer(
   http.get('/api/preferences', () => HttpResponse.json({ theme: 'system' })),
   http.get('/api/model', () => HttpResponse.json({ model: 'fake-chat', available: true })),
@@ -81,7 +81,7 @@ it('opens a saved chat by URL and navigates to a newly created conversation', as
   completeCreation();
 
   expect(await screen.findByRole('heading', { name: 'Рабочий чат' })).toBeVisible();
-  expect(submitted).toEqual({ title: created.title });
+  expect(submitted).toEqual({});
   await waitFor(() =>
     expect(screen.getByRole('link', { name: created.title })).toHaveAttribute(
       'aria-current',

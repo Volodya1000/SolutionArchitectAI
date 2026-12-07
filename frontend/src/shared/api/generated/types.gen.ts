@@ -847,10 +847,7 @@ export type Attribute = {
  * ChatCreate
  */
 export type ChatCreate = {
-  /**
-   * Title
-   */
-  title: string;
+  title?: ChatTitle | null;
 };
 
 /**
@@ -868,6 +865,19 @@ export type ChatSnapshot = {
   runs: Array<RunView>;
 };
 
+export type ChatTitle = string;
+
+/**
+ * ChatUpdate
+ */
+export type ChatUpdate = {
+  /**
+   * Pinned
+   */
+  pinned?: boolean | null;
+  title?: ChatTitle | null;
+};
+
 /**
  * ChatView
  */
@@ -880,6 +890,10 @@ export type ChatView = {
    * Id
    */
   id: string;
+  /**
+   * Pinned
+   */
+  pinned: boolean;
   /**
    * Task Id
    */
@@ -5142,6 +5156,72 @@ export type SnapshotApiChatsChatIdGetResponses = {
 
 export type SnapshotApiChatsChatIdGetResponse =
   SnapshotApiChatsChatIdGetResponses[keyof SnapshotApiChatsChatIdGetResponses];
+
+export type UpdateChatApiChatsChatIdPatchData = {
+  body: ChatUpdate;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+  };
+  query?: never;
+  url: '/api/chats/{chat_id}';
+};
+
+export type UpdateChatApiChatsChatIdPatchErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Update Chat Api Chats  Chat Id  Patch
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+};
+
+export type UpdateChatApiChatsChatIdPatchError =
+  UpdateChatApiChatsChatIdPatchErrors[keyof UpdateChatApiChatsChatIdPatchErrors];
+
+export type UpdateChatApiChatsChatIdPatchResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChatView;
+};
+
+export type UpdateChatApiChatsChatIdPatchResponse =
+  UpdateChatApiChatsChatIdPatchResponses[keyof UpdateChatApiChatsChatIdPatchResponses];
 
 export type SubjectApiChatsChatIdDiscussionGetData = {
   body?: never;

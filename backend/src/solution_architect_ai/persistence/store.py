@@ -11,6 +11,7 @@ from solution_architect_ai.application.errors.chat_errors import (
     StoredDataCorrupt,
 )
 from solution_architect_ai.application.models.inbound.chat_dto import (
+    ChatUpdate,
     ChatView,
     Preferences,
     RunView,
@@ -40,9 +41,18 @@ class SqlAlchemyStore:
         self.session: AsyncSession = session
         self.queries: Queries = Queries(session, task_id=task_id)
 
-    async def create_chat(self, title: str) -> ChatView:
-        row: ChatRow = ChatRow(task_id=self.queries.task_id, title=title)
+    async def create_chat(self, title: str | None) -> ChatView:
+        row: ChatRow = ChatRow(task_id=self.queries.task_id, title=title or "Новый чат")
         self.session.add(row)
+        await self.session.flush()
+        return ChatView.model_validate(row)
+
+    async def update_chat(self, chat_id: UUID, command: ChatUpdate) -> ChatView:
+        row: ChatRow = await self.queries.chat_row(chat_id, lock=True)
+        if command.title is not None:
+            row.title = command.title
+        if command.pinned is not None:
+            row.pinned = command.pinned
         await self.session.flush()
         return ChatView.model_validate(row)
 

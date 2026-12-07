@@ -1,0 +1,113 @@
+import { useMutation, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
+import { MessageSquare, MoreHorizontal, Pin } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { z } from 'zod';
+import { chatSchema, request, scopeKey } from '../shared/api/client';
+import { Button } from '../shared/ui/button';
+
+type Chat = z.infer<typeof chatSchema>;
+
+export function ChatNavigation({
+  chats,
+  chatId,
+}: {
+  chats: UseQueryResult<Chat[], Error>;
+  chatId: string | undefined;
+}) {
+  return (
+    <nav aria-label="Чаты" className="chat-list">
+      {chats.data?.map((chat) => (
+        <ChatItem key={chat.id} chat={chat} selected={chat.id === chatId} />
+      ))}
+      {chats.isPending && <p role="status">Загружаем чаты…</p>}
+      {chats.isError && (
+        <p role="alert">
+          Не удалось загрузить чаты.
+          <Button
+            variant="ghost"
+            onClick={() => {
+              void chats.refetch();
+            }}
+          >
+            Повторить
+          </Button>
+        </p>
+      )}
+    </nav>
+  );
+}
+
+function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
+  const client = useQueryClient();
+  const [title, setTitle] = useState(chat.title);
+  const actions = useRef<HTMLDetailsElement>(null);
+  const save = useMutation({
+    mutationFn: (update: { title: string } | { pinned: boolean }) =>
+      request(`/chats/${chat.id}`, chatSchema, {
+        method: 'PATCH',
+        body: JSON.stringify(update),
+      }),
+    onSuccess: () => client.invalidateQueries({ queryKey: [...scopeKey, 'chats'] }),
+  });
+  return (
+    <div className="chat-item">
+      <div className="chat-item-heading">
+        <Link
+          to={`/chats/${chat.id}`}
+          aria-current={selected ? 'page' : undefined}
+          className="chat-link"
+          title={chat.title}
+        >
+          {chat.pinned ? (
+            <Pin size={16} aria-hidden="true" />
+          ) : (
+            <MessageSquare size={16} aria-hidden="true" />
+          )}
+          <span>{chat.title}</span>
+          {chat.pinned && <span className="sr-only"> (закреплён)</span>}
+        </Link>
+        <details ref={actions} className="chat-actions">
+          <summary
+            aria-label={`Действия чата: ${chat.title}`}
+            onClick={() => {
+              if (!actions.current?.open) setTitle(chat.title);
+            }}
+          >
+            <MoreHorizontal size={18} aria-hidden="true" />
+          </summary>
+          <div className="chat-action-panel">
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                save.mutate({ title: title.trim() });
+              }}
+            >
+              <label>
+                Название чата
+                <input
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  maxLength={120}
+                  required
+                />
+              </label>
+              <Button variant="outline" disabled={save.isPending || !title.trim()}>
+                Сохранить название
+              </Button>
+            </form>
+            <Button
+              variant="ghost"
+              disabled={save.isPending}
+              onClick={() => save.mutate({ pinned: !chat.pinned })}
+            >
+              {chat.pinned ? 'Открепить чат' : 'Закрепить чат'}
+            </Button>
+            {save.isError && <p role="alert">Не удалось сохранить. Повторите действие.</p>}
+            {save.isSuccess && <p role="status">Сохранено</p>}
+          </div>
+        </details>
+      </div>
+    </div>
+  );
+}

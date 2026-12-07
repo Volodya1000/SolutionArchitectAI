@@ -324,3 +324,45 @@
     padding: 8px 20px;
   }
 }
+
+.chat-item-heading {
+  position: relative;
+}
+.chat-item .chat-link {
+  padding-right: 36px;
+  min-width: 0;
+}
+.chat-item .chat-link svg {
+  flex-shrink: 0;
+}
+.chat-actions > summary {
+  position: absolute;
+  right: 0;
+  top: 4px;
+  padding: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.chat-action-panel {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.chat-action-panel form,
+.chat-action-panel label {
+  display: grid;
+  gap: 8px;
+}
+.chat-action-panel input {
+  width: 100%;
+  min-width: 0;
+  color: var(--text);
+  background: var(--input);
+  border: 1px solid var(--border);
+  padding: 6px;
+  border-radius: 5px;
+}
+.chat-action-panel p {
+  font-size: 12px;
+}

@@ -56,7 +56,7 @@ class Queries:
         rows: ScalarResult[ChatRow] = await self.session.scalars(
             select(ChatRow)
             .where(ChatRow.task_id == self.task_id)
-            .order_by(ChatRow.created_at.desc())
+            .order_by(ChatRow.pinned.desc(), ChatRow.created_at.desc(), ChatRow.id)
         )
         return [
             read_stored_model(ChatView, row, failure=StoredDataCorrupt("stored_data_corrupt"))

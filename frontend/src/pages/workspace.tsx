@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
-import { Layers3, MessageSquare, Plus, SunMoon, Files, ListChecks } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Layers3, Plus, SunMoon, Files, ListChecks } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
 import {
@@ -9,6 +9,7 @@ import {
   scopeKey,
   themeSchema,
 } from '../shared/api/client';
+import { ChatNavigation } from './chat-navigation';
 import { Button } from '../shared/ui/button';
 import { useTheme } from '../shared/ui/theme-context';
 import { WorkspaceContent, WorkspaceHeading, type WorkspaceSection } from './workspace-content';
@@ -28,7 +29,7 @@ export function Workspace() {
     mutationFn: () =>
       request('/chats', chatSchema, {
         method: 'POST',
-        body: JSON.stringify({ title: `Диалог ${(chats.data?.length ?? 0) + 1}` }),
+        body: JSON.stringify({}),
       }),
     onSuccess: async (chat) => {
       await client.invalidateQueries({ queryKey: [...scopeKey, 'chats'] });
@@ -146,43 +147,5 @@ function ModelIndicator() {
       <span />
       {label}
     </span>
-  );
-}
-
-function ChatNavigation({
-  chats,
-  chatId,
-}: {
-  chats: UseQueryResult<z.infer<typeof chatSchema>[], Error>;
-  chatId: string | undefined;
-}) {
-  return (
-    <nav aria-label="Чаты" className="chat-list">
-      {chats.data?.map((chat) => (
-        <Link
-          key={chat.id}
-          to={`/chats/${chat.id}`}
-          aria-current={chat.id === chatId ? 'page' : undefined}
-          className="chat-link"
-        >
-          <MessageSquare size={16} />
-          <span>{chat.title}</span>
-        </Link>
-      ))}
-      {chats.isPending && <p role="status">Загружаем чаты…</p>}
-      {chats.isError && (
-        <p role="alert">
-          Не удалось загрузить чаты.
-          <Button
-            variant="ghost"
-            onClick={() => {
-              void chats.refetch();
-            }}
-          >
-            Повторить
-          </Button>
-        </p>
-      )}
-    </nav>
   );
 }

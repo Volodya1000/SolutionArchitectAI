@@ -1,5 +1,7 @@
 import { MessagePrimitive, useAuiState } from '@assistant-ui/react';
 import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown';
+import type { ComponentProps } from 'react';
+import { MessageImage } from './message-image';
 import { Bot, UserRound } from 'lucide-react';
 import { runSchema, terminal } from '../../shared/api/client';
 import { DiagramCard } from './diagram-card';
@@ -23,7 +25,7 @@ export function UserMessage() {
       </div>
       <div className="message-body">
         <div className="message-author">Вы</div>
-        <MessagePrimitive.Content />
+        <MessagePrimitive.Content components={{ Image: ImagePart }} />
       </div>
     </MessagePrimitive.Root>
   );
@@ -62,7 +64,7 @@ function AssistantContent() {
     return (
       <>
         <div className="markdown">
-          <MessagePrimitive.Content components={{ Text: MarkdownText }} />
+          <MessagePrimitive.Content components={{ Text: MarkdownText, Image: ImagePart }} />
         </div>
         <MessageStatus />
       </>
@@ -85,5 +87,14 @@ function MessageStatus() {
 }
 
 function MarkdownText() {
-  return <MarkdownTextPrimitive />;
+  return <MarkdownTextPrimitive components={{ img: MarkdownImage }} />;
+}
+
+function ImagePart({ image }: { image: string }) {
+  return <MessageImage key={image} src={image} />;
+}
+
+function MarkdownImage({ src, alt }: ComponentProps<'img'>) {
+  const source = typeof src === 'string' ? src : undefined;
+  return <MessageImage key={source} src={source} alt={alt} />;
 }

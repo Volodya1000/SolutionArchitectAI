@@ -19,14 +19,30 @@ test('two independent chats retain history after reopening', async ({ page }) =>
   await send(page, 'Первый независимый чат');
   await waitForCompletedResponse(page);
   const second = await createChat(page);
-  await expect(page.getByText('Первый независимый чат', { exact: true })).toHaveCount(0);
+  await expect(
+    page
+      .getByRole('region', { name: 'История сообщений' })
+      .getByText('Первый независимый чат', { exact: true }),
+  ).toHaveCount(0);
   await send(page, 'Второй независимый чат');
   await waitForCompletedResponse(page);
   await page.goto(first);
-  await expect(page.getByText('Первый независимый чат', { exact: true })).toBeVisible();
-  await expect(page.getByText('Второй независимый чат', { exact: true })).toHaveCount(0);
+  await expect(
+    page
+      .getByRole('region', { name: 'История сообщений' })
+      .getByText('Первый независимый чат', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'История сообщений' })
+      .getByText('Второй независимый чат', { exact: true }),
+  ).toHaveCount(0);
   await page.goto(second);
-  await expect(page.getByText('Второй независимый чат', { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'История сообщений' })
+      .getByText('Второй независимый чат', { exact: true }),
+  ).toBeVisible();
 });
 
 test('server cancellation keeps an incomplete answer after reload', async ({ page }) => {
@@ -139,7 +155,11 @@ test('late events stay in their chat and a draft survives switching', async ({ p
         expect.objectContaining({ role: 'assistant', content: expect.stringMatching(/\S/) }),
       ]),
     });
-  await expect(page.getByText('[slow] Поздний ответ первого чата', { exact: true })).toHaveCount(0);
+  await expect(
+    page
+      .getByRole('region', { name: 'История сообщений' })
+      .getByText('[slow] Поздний ответ первого чата', { exact: true }),
+  ).toHaveCount(0);
   await page.goto(first);
   await cancelActiveGeneration(page);
   await page.goto(second);

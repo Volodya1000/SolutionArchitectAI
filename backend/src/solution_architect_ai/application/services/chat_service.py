@@ -3,6 +3,7 @@ from uuid import UUID
 from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatCreate,
     ChatSnapshot,
+    ChatUpdate,
     ChatView,
     ModelStatus,
     Preferences,
@@ -47,6 +48,11 @@ class ChatService:
         store: ChatStore
         async with self.chat_store_context.open() as store:
             return await store.create_chat(command.title)
+
+    async def update_chat(self, chat_id: UUID, command: ChatUpdate) -> ChatView:
+        store: ChatStore
+        async with self.chat_store_context.open() as store:
+            return await store.update_chat(chat_id, command)
 
     async def snapshot(self, chat_id: UUID) -> ChatSnapshot:
         store: ChatStore

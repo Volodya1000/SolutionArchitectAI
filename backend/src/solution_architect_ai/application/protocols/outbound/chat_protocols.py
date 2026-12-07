@@ -5,6 +5,7 @@ from uuid import UUID
 
 from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatSnapshot,
+    ChatUpdate,
     ChatView,
     MessageView,
     ModelStatus,
@@ -29,7 +30,8 @@ class ChatStore(Protocol):
     @property
     def queries(self) -> ChatQueries: ...
 
-    async def create_chat(self, title: str) -> ChatView: ...
+    async def create_chat(self, title: str | None) -> ChatView: ...
+    async def update_chat(self, chat_id: UUID, command: ChatUpdate) -> ChatView: ...
     async def start(self, chat_id: UUID, command: StartRun, model: str, digest: str) -> RunView: ...
     async def set_status(
         self, run_id: UUID, target: RunStatus, error: RunErrorCode | None = None

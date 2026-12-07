@@ -196,11 +196,21 @@ export const zAttribute = z.object({
   value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]).nullable(),
 });
 
+export const zChatTitle = z.string().min(1).max(120);
+
 /**
  * ChatCreate
  */
 export const zChatCreate = z.object({
-  title: z.string().min(1).max(120),
+  title: zChatTitle.nullish(),
+});
+
+/**
+ * ChatUpdate
+ */
+export const zChatUpdate = z.object({
+  pinned: z.boolean().nullish(),
+  title: zChatTitle.nullish(),
 });
 
 /**
@@ -209,6 +219,7 @@ export const zChatCreate = z.object({
 export const zChatView = z.object({
   created_at: z.iso.datetime({ offset: true }),
   id: z.uuid(),
+  pinned: z.boolean().default(false),
   task_id: z.uuid(),
   title: z.string(),
 });
@@ -2336,6 +2347,17 @@ export const zSnapshotApiChatsChatIdGetPath = z.object({
  * Successful Response
  */
 export const zSnapshotApiChatsChatIdGetResponse = zChatSnapshot;
+
+export const zUpdateChatApiChatsChatIdPatchBody = zChatUpdate;
+
+export const zUpdateChatApiChatsChatIdPatchPath = z.object({
+  chat_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zUpdateChatApiChatsChatIdPatchResponse = zChatView;
 
 export const zSubjectApiChatsChatIdDiscussionGetPath = z.object({
   chat_id: z.uuid(),
