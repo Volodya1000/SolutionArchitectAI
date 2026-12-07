@@ -13,6 +13,7 @@ const active: Snapshot = {
     id: fixtureId('a'),
     task_id: fixtureId('task'),
     title: 'Чат',
+    pinned: false,
     created_at: '2026-11-26T00:00:00Z',
   },
   messages: [

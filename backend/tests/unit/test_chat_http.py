@@ -43,6 +43,7 @@ CHAT_JSON: Final[dict[str, object]] = {
     "id": str(CHAT_ID),
     "task_id": str(TASK_ID),
     "title": "Диалог",
+    "pinned": False,
     "created_at": "2026-11-30T00:00:00Z",
 }
 

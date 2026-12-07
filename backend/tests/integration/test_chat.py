@@ -7,15 +7,21 @@ from uuid import UUID, uuid4
 import httpx
 import pytest
 from fastapi import FastAPI
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatSnapshot,
+    ChatUpdate,
     ChatView,
     Preferences,
     RunView,
 )
-from solution_architect_ai.di.main import create_app
+from solution_architect_ai.di.main import bootstrap, create_app
+from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.persistence.models import TaskRow
+from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
+from solution_architect_ai.persistence.store import SqlAlchemyStore
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 
@@ -45,8 +51,10 @@ async def chat_history(client: httpx.AsyncClient, chat_id: UUID) -> ChatSnapshot
     return ChatSnapshot.model_validate_json(response.content, strict=True)
 
 
-async def wait_terminal(client: httpx.AsyncClient, run_id: UUID) -> RunView:
-    async with asyncio.timeout(15):
+async def wait_terminal(
+    client: httpx.AsyncClient, run_id: UUID, *, wait_seconds: float = 15
+) -> RunView:
+    async with asyncio.timeout(wait_seconds):
         while True:
             response: httpx.Response = await client.get(f"/api/runs/{run_id}")
             assert response.status_code == 200
@@ -193,3 +201,96 @@ async def test_shutdown_and_restart_preserve_partial_history_without_replaying()
         replay: httpx.Response = await http.post(f"/api/chats/{chat}/runs", json=command)
         assert RunView.model_validate_json(replay.content, strict=True).id == run_id
         assert len((await chat_history(http, chat)).messages) == 2
+
+
+async def test_manual_title_survives_late_answer_and_replay(client: httpx.AsyncClient) -> None:
+    created: httpx.Response = await client.post("/api/chats", json={})
+    chat: UUID = ChatView.model_validate_json(created.content).id
+    command: dict[str, str] = {"command_id": str(uuid4()), "content": "# **Платежи** [slow]"}
+    response: httpx.Response = await client.post(f"/api/chats/{chat}/runs", json=command)
+    run: UUID = RunView.model_validate_json(response.content).id
+    assert (await chat_history(client, chat)).chat.title == "Платежи [slow]"
+
+    renamed: httpx.Response = await client.patch(
+        f"/api/chats/{chat}", json={"title": "  Мой план  "}
+    )
+    assert renamed.status_code == 200
+    assert renamed.json()["title"] == "Мой план"
+    await wait_terminal(client, run, wait_seconds=60)
+    await client.post(f"/api/chats/{chat}/runs", json=command)
+    assert (await chat_history(client, chat)).chat.title == "Мой план"
+
+
+async def test_manual_name_before_first_message_disables_automatic_title(
+    client: httpx.AsyncClient,
+) -> None:
+    created: httpx.Response = await client.post("/api/chats", json={})
+    chat: UUID = ChatView.model_validate_json(created.content).id
+    await client.patch(f"/api/chats/{chat}", json={"title": "Новый чат"})
+    started: httpx.Response = await client.post(
+        f"/api/chats/{chat}/runs", json={"command_id": str(uuid4()), "content": "Другой заголовок"}
+    )
+    await wait_terminal(client, RunView.model_validate_json(started.content).id)
+    assert (await chat_history(client, chat)).chat.title == "Новый чат"
+
+
+async def test_pin_and_unpin_preserve_other_chat_and_reject_invalid_updates(
+    client: httpx.AsyncClient,
+) -> None:
+    first: UUID = await new_chat(client)
+    second: UUID = await new_chat(client)
+    response: httpx.Response = await client.patch(f"/api/chats/{first}", json={"pinned": True})
+    assert response.status_code == 200
+    assert (await chat_history(client, first)).chat.pinned is True
+    assert (await chat_history(client, second)).chat.pinned is False
+    listed: list[ChatView] = [
+        ChatView.model_validate(row) for row in (await client.get("/api/chats")).json()
+    ]
+    assert [row.id for row in listed] == [first, second]
+    await client.patch(f"/api/chats/{first}", json={"pinned": False})
+    listed = [ChatView.model_validate(row) for row in (await client.get("/api/chats")).json()]
+    assert [row.id for row in listed] == [second, first]
+    assert all(not row.pinned for row in listed)
+    invalid: httpx.Response = await client.patch(f"/api/chats/{first}", json={"title": " "})
+    assert invalid.status_code == 422
+    assert invalid.json()["detail"][0]["loc"] == ["body", "title"]
+    assert (await client.patch(f"/api/chats/{uuid4()}", json={"pinned": True})).status_code == 404
+
+
+async def test_pinned_list_and_updates_are_isolated_by_task(client: httpx.AsyncClient) -> None:
+    local: UUID = await new_chat(client)
+    task_id: UUID = uuid4()
+    engine: AsyncEngine = create_async_engine(database_url(bootstrap()))
+    try:
+        session: AsyncSession
+        async with AsyncSession(engine) as session, session.begin():
+            original: TaskRow | None = await session.get(TaskRow, DEFAULT_TASK_ID)
+            assert original is not None
+            session.add(
+                TaskRow(
+                    id=task_id,
+                    project_id=original.project_id,
+                    repository_id=original.repository_id,
+                    title="Other task",
+                )
+            )
+            await session.flush()
+            store: SqlAlchemyStore = SqlAlchemyStore(session, task_id=task_id)
+            foreign: ChatView = await store.create_chat("Foreign chat")
+            await store.update_chat(foreign.id, ChatUpdate(pinned=True))
+        listed: list[ChatView] = [
+            ChatView.model_validate(row) for row in (await client.get("/api/chats")).json()
+        ]
+        assert [row.id for row in listed] == [local]
+        assert (
+            await client.patch(f"/api/chats/{foreign.id}", json={"pinned": False})
+        ).status_code == 404
+        async with AsyncSession(engine) as session:
+            foreign_list: list[ChatView] = await SqlAlchemyStore(
+                session, task_id=task_id
+            ).queries.list_chats()
+            assert [(row.id, row.title, row.pinned) for row in foreign_list] == [
+                (foreign.id, "Foreign chat", True)
+            ]
+    finally:
+        await engine.dispose()

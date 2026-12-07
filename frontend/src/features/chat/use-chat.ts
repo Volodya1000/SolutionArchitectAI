@@ -70,6 +70,7 @@ export function useChat(chatId: string) {
         savePending(chatId, null);
       }
     },
+    onSuccess: () => client.invalidateQueries({ queryKey: [...scopeKey, 'chats'] }),
     onSettled: refresh,
   });
   const cancel = useMutation({

@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatCreate,
     ChatSnapshot,
+    ChatUpdate,
     ChatView,
     ModelStatus,
     Preferences,
@@ -39,6 +40,13 @@ async def chats(service: FromDishka[ChatService]) -> list[ChatView]:
 @router.post("/chats", status_code=201, responses={503: {"model": APIError}})
 async def create_chat(body: ChatCreate, service: FromDishka[ChatService]) -> ChatView:
     return await service.create_chat(body)
+
+
+@router.patch("/chats/{chat_id}", responses={404: {"model": APIError}, 503: {"model": APIError}})
+async def update_chat(
+    chat_id: UUID, body: ChatUpdate, service: FromDishka[ChatService]
+) -> ChatView:
+    return await service.update_chat(chat_id, body)
 
 
 @router.get("/chats/{chat_id}", responses={404: {"model": APIError}, 503: {"model": APIError}})
