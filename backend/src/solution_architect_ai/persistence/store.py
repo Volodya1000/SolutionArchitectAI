@@ -17,7 +17,6 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
     RunView,
     StartRun,
 )
-from solution_architect_ai.domain.chat_titles import automatic_chat_title
 from solution_architect_ai.domain.commands import (
     StartCandidate,
     content_digest,
@@ -43,9 +42,7 @@ class SqlAlchemyStore:
         self.queries: Queries = Queries(session, task_id=task_id)
 
     async def create_chat(self, title: str | None) -> ChatView:
-        row: ChatRow = ChatRow(
-            task_id=self.queries.task_id, title=title or "Новый чат", automatic_title=title is None
-        )
+        row: ChatRow = ChatRow(task_id=self.queries.task_id, title=title or "Новый чат")
         self.session.add(row)
         await self.session.flush()
         return ChatView.model_validate(row)
@@ -54,14 +51,13 @@ class SqlAlchemyStore:
         row: ChatRow = await self.queries.chat_row(chat_id, lock=True)
         if command.title is not None:
             row.title = command.title
-            row.automatic_title = False
         if command.pinned is not None:
             row.pinned = command.pinned
         await self.session.flush()
         return ChatView.model_validate(row)
 
     async def start(self, chat_id: UUID, command: StartRun, model: str, digest: str) -> RunView:
-        chat: ChatRow = await self.queries.chat_row(chat_id, lock=True)
+        await self.queries.chat_row(chat_id, lock=True)
         payload_digest: str = content_digest(command.content)
         existing: UUID | None = await self.replay(chat_id, command.command_id, payload_digest)
         if existing is not None:
@@ -72,9 +68,6 @@ class SqlAlchemyStore:
         user_position: int
         assistant_position: int
         user_position, assistant_position = message_positions(last_position)
-        if last_position is None and chat.automatic_title:
-            chat.title = automatic_chat_title(command.content)
-            chat.automatic_title = False
         user: MessageRow = MessageRow(
             chat_id=chat_id,
             role=MessageRole.USER.value,

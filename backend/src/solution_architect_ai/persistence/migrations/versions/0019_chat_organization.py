@@ -12,11 +12,6 @@ depends_on: Final[None] = None
 
 
 def upgrade() -> None:
-    # Preserve all existing names; only new unnamed chats opt into automatic titles.
-    op.add_column(
-        "chats",
-        sa.Column("automatic_title", sa.Boolean(), nullable=False, server_default=sa.false()),
-    )
     op.add_column(
         "chats", sa.Column("pinned", sa.Boolean(), nullable=False, server_default=sa.false())
     )
@@ -24,4 +19,3 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_column("chats", "pinned")
-    op.drop_column("chats", "automatic_title")

@@ -41,7 +41,6 @@ export function WorkspaceContent({
 
 export function WorkspaceHeading({
   section,
-  title,
 }: {
   section: WorkspaceSection;
   title: string | undefined;
@@ -57,7 +56,7 @@ export function WorkspaceHeading({
         Локальный проект <span>/</span>
         {section === 'chat' ? 'Чаты' : headings[section]}
       </span>
-      <h2>{section === 'chat' && title ? title : headings[section]}</h2>
+      <h2>{headings[section]}</h2>
     </div>
   );
 }

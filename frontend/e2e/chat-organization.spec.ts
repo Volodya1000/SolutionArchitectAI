@@ -1,25 +1,23 @@
 import { expect, test } from '@playwright/test';
 import { createChat, send, waitForCompletedResponse, fetchChatState } from './chat-helpers';
 
-test('automatic title, manual rename during an answer, durable pin and unpin', async ({
-  page,
-}, testInfo) => {
+test('manual rename during an answer, durable pin and unpin', async ({ page }, testInfo) => {
   test.setTimeout(90000);
   await page.goto('/');
   const first = await createChat(page);
   await send(page, '# **Платежи** [slow]');
-  await expect(page.getByRole('heading', { name: 'Платежи [slow]', exact: true })).toBeVisible();
-  await page.getByLabel('Действия чата: Платежи [slow]', { exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Новый чат', exact: true })).toBeVisible();
+  await page.getByLabel('Действия чата: Новый чат', { exact: true }).click();
   await page.getByRole('textbox', { name: 'Название чата' }).fill('План платежей');
   await page.getByRole('button', { name: 'Сохранить название' }).click();
-  await expect(page.getByRole('heading', { name: 'План платежей', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^План платежей/ })).toBeVisible();
   await page.getByRole('button', { name: 'Закрепить чат', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Открепить чат', exact: true })).toBeVisible();
   await expect
     .poll(async () => (await fetchChatState(page, first)).runs[0]?.status, { timeout: 60000 })
     .toBe('completed');
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'План платежей', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^План платежей/ })).toBeVisible();
   const second = await createChat(page);
   const chats = page.getByRole('navigation', { name: 'Чаты' });
   await expect(chats.getByRole('link').first()).toHaveAttribute('href', new URL(first).pathname);

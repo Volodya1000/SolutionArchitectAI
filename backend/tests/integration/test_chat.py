@@ -209,7 +209,7 @@ async def test_manual_title_survives_late_answer_and_replay(client: httpx.AsyncC
     command: dict[str, str] = {"command_id": str(uuid4()), "content": "# **Платежи** [slow]"}
     response: httpx.Response = await client.post(f"/api/chats/{chat}/runs", json=command)
     run: UUID = RunView.model_validate_json(response.content).id
-    assert (await chat_history(client, chat)).chat.title == "Платежи [slow]"
+    assert (await chat_history(client, chat)).chat.title == "Новый чат"
 
     renamed: httpx.Response = await client.patch(
         f"/api/chats/{chat}", json={"title": "  Мой план  "}
@@ -221,7 +221,7 @@ async def test_manual_title_survives_late_answer_and_replay(client: httpx.AsyncC
     assert (await chat_history(client, chat)).chat.title == "Мой план"
 
 
-async def test_manual_name_before_first_message_disables_automatic_title(
+async def test_manual_name_before_first_message_is_preserved(
     client: httpx.AsyncClient,
 ) -> None:
     created: httpx.Response = await client.post("/api/chats", json={})

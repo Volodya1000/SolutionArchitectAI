@@ -64,9 +64,7 @@ test('a source panel uses the server scope and keeps another requirement assumpt
   await expect(panel.getByRole('textbox', { name: 'Ответ архитектора', exact: true })).toHaveCount(
     1,
   );
-  await expect(
-    page.getByRole('heading', { name: source.quote.slice(0, 120), exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Рабочий чат', exact: true })).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath('scoped-source-discussion.png'),
     fullPage: true,
