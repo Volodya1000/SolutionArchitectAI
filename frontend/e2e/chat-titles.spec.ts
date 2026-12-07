@@ -90,3 +90,33 @@ for (const manual of ['План интеграции', 'Новый чат']) {
     expect(await titleCalls(page.request, token)).toHaveLength(1);
   });
 }
+
+test('a title completed on Documents appears on return to the chat without reload', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/');
+  const { token, chat } = await blockedTitle(page);
+  await page.getByRole('link', { name: 'Документы', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Документы', exact: true, level: 1 }),
+  ).toBeVisible();
+  await page.request.post(`${fakeUrl}/test/title/release/${token}`);
+  await expect
+    .poll(async () => (await fetchChatState(page, chat)).chat.title_state)
+    .toBe('completed');
+  // Deliver the completed history before any new SSE event; an old cached stream must not mask the stale list.
+  await page.route('**/api/runs/*/events', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/event-stream', body: '' }),
+  );
+  await page
+    .getByRole('navigation', { name: 'Чаты' })
+    .locator(`a[href="${new URL(chat).pathname}"]`)
+    .click();
+  await expect(page).toHaveURL(chat);
+  await expect(
+    page.getByRole('heading', { name: 'Границы платёжного сервиса', exact: true }),
+  ).toBeVisible();
+  await expect(currentChat(page).getByRole('link')).toHaveText('Границы платёжного сервиса');
+  expect(await titleCalls(page.request, token)).toHaveLength(1);
+  await page.screenshot({ path: testInfo.outputPath('llm-title-after-navigation.png') });
+});

@@ -8,6 +8,7 @@ import {
   terminal,
   type Snapshot,
 } from '../../shared/api/client';
+import { mergeChatMetadata } from '../../shared/api/chat-metadata';
 import { sessionStore } from '../../shared/ui/session-storage';
 import {
   InputValidationError,
@@ -33,6 +34,25 @@ function useOnline() {
   return online;
 }
 
+function useHistoryTitle(snapshot: Snapshot | undefined) {
+  const client = useQueryClient();
+  const chatMetadata = snapshot?.chat;
+  useEffect(() => {
+    if (!chatMetadata) return;
+    client.setQueryData<Snapshot['chat'][]>([...scopeKey, 'chats'], (current) =>
+      current?.map((saved) => {
+        if (saved.id !== chatMetadata.id) return saved;
+        return mergeChatMetadata(saved, {
+          ...saved,
+          title: chatMetadata.title,
+          title_state: chatMetadata.title_state,
+          title_revision: chatMetadata.title_revision,
+        });
+      }),
+    );
+  }, [client, chatMetadata]);
+}
+
 export function useChat(chatId: string) {
   const online = useOnline();
   const client = useQueryClient();
@@ -43,6 +63,7 @@ export function useChat(chatId: string) {
     structuralSharing: (current, incoming) =>
       reconcileHistory(current as Snapshot | undefined, incoming as Snapshot),
   });
+  useHistoryTitle(query.data);
   const [failedRunId, setFailedRunId] = useState<string>();
   const pending = useRef(readPending(chatId));
   const run = query.data?.runs.find((item) => !terminal(item));

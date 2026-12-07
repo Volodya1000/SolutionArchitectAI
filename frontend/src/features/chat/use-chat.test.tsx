@@ -5,7 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { type Snapshot } from '../../shared/api/client';
+import { scopeKey, type Snapshot } from '../../shared/api/client';
 import { useChat } from './use-chat';
 
 const active: Snapshot = {
@@ -72,15 +72,16 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-function show() {
+function show(cachedChats?: Snapshot['chat'][]) {
   vi.stubGlobal('EventSource', TestEventSource);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  if (cachedChats) client.setQueryData([...scopeKey, 'chats'], cachedChats);
   const view = renderHook(() => useChat(fixtureId('a')), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     ),
   });
-  return view;
+  return { ...view, client };
 }
 
 it('opens a new stream after a closed connection with the same active run', async () => {
@@ -234,3 +235,42 @@ it('keeps newer SSE text and completion when an older HTTP refresh arrives later
   expect(result.current.query.data?.runs[0]?.sequence).toBe(2);
   expect(result.current.run).toBeUndefined();
 });
+
+it.each([false, true])(
+  'synchronizes a completed history title without opening SSE and keeps a newer manual revision (manual=%s)',
+  async (manual) => {
+    const generated = {
+      ...active.chat,
+      title: 'Payment service boundaries',
+      title_state: 'completed' as const,
+      title_revision: 2,
+    };
+    snapshot = {
+      ...active,
+      chat: generated,
+      runs: [{ ...active.runs[0]!, status: 'completed', sequence: 2, incomplete: false }],
+    };
+    const cached = {
+      ...active.chat,
+      title: 'Новый чат',
+      title_state: manual ? ('manual' as const) : ('pending' as const),
+      title_revision: manual ? 5 : 0,
+      pinned: true,
+    };
+    const { result, client } = show([cached]);
+    await waitFor(() => expect(result.current.query.data?.chat).toEqual(generated));
+    await waitFor(() =>
+      expect(client.getQueryData([...scopeKey, 'chats'])).toEqual([
+        manual
+          ? cached
+          : {
+              ...cached,
+              title: generated.title,
+              title_state: generated.title_state,
+              title_revision: 2,
+            },
+      ]),
+    );
+    expect(sources).toHaveLength(0);
+  },
+);
