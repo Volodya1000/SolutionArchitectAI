@@ -82,7 +82,6 @@ it('does not replace a manual name with a delayed event from an older revision',
     title_state: 'manual',
     title_revision: 5,
     pinned: true,
-    pinned: true,
   };
   client.setQueryData([...scopeKey, 'chats'], [manual]);
   source.receive({
