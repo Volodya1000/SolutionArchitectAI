@@ -45,7 +45,7 @@ for (const viewport of [
   test(`portrait, wide and unavailable images fit the message at ${viewport.width}px`, async ({
     page,
     context,
-  }) => {
+  }, testInfo) => {
     await page.setViewportSize(viewport);
     await context.route('**/synthetic-image-*.svg', async (route) => {
       const portrait = route.request().url().includes('portrait');
