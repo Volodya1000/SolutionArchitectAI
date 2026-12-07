@@ -1,6 +1,6 @@
 import { fixtureId } from '@/shared/api/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -117,4 +117,28 @@ it('exposes documents and requirements as independent workspace sections', () =>
 
   expect(screen.getByRole('link', { name: 'Документы' })).toHaveAttribute('href', '/documents');
   expect(screen.getByRole('link', { name: 'Требования' })).toHaveAttribute('href', '/requirements');
+});
+
+it('preserves a typed manual name when a delayed menu toggle arrives before save', async () => {
+  const manual = 'План интеграции';
+  let current = savedChat;
+  let submitted: unknown;
+  server.use(
+    http.get('/api/chats', () => HttpResponse.json([current])),
+    http.patch('/api/chats/:id', async ({ request }) => {
+      submitted = await request.json();
+      current = { ...savedChat, title: manual };
+      return HttpResponse.json(current);
+    }),
+  );
+  showWorkspace();
+  await userEvent.click(await screen.findByLabelText(`Действия чата: ${savedChat.title}`));
+  const input = screen.getByRole('textbox', { name: 'Название чата' });
+  await userEvent.clear(input);
+  await userEvent.type(input, manual);
+  fireEvent(screen.getByRole('group'), new Event('toggle'));
+  expect(input).toHaveValue(manual);
+  await userEvent.click(screen.getByRole('button', { name: 'Сохранить название' }));
+  expect(await screen.findByRole('link', { name: manual })).toBeVisible();
+  expect(submitted).toEqual({ title: manual });
 });
