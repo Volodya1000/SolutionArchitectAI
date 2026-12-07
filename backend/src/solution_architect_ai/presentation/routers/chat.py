@@ -1,5 +1,6 @@
 import asyncio
 from collections.abc import AsyncGenerator, Awaitable, Callable
+from time import monotonic
 from uuid import UUID
 
 from dishka.integrations.fastapi import DishkaRoute, FromDishka
@@ -9,6 +10,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatCreate,
     ChatSnapshot,
+    ChatTitleEvent,
     ChatUpdate,
     ChatView,
     ModelStatus,
@@ -84,7 +86,11 @@ def _format_sse_comment(comment: str) -> str:
 
 
 async def events(
-    run_id: UUID, lookup: Callable[[UUID], Awaitable[RunView]], request: Request
+    run_id: UUID,
+    lookup: Callable[[UUID], Awaitable[RunView]],
+    request: Request,
+    *,
+    chat_lookup: Callable[[UUID], Awaitable[ChatView]] | None = None,
 ) -> AsyncGenerator[str]:
     sequence: int = -1
     while not await request.is_disconnected():
@@ -96,15 +102,46 @@ async def events(
             )
             yield _format_sse_data(sequence, event.model_dump_json())
         if current.status.terminal:
+            async for title_event in completed_title_events(current, chat_lookup, request):
+                yield title_event
             return
         yield _format_sse_comment("heartbeat")
+        await asyncio.sleep(0.15)
+
+
+async def completed_title_events(
+    current: RunView, lookup: Callable[[UUID], Awaitable[ChatView]] | None, request: Request
+) -> AsyncGenerator[str]:
+    if current.status != "completed" or lookup is None:
+        return
+    async for event in title_events(current, lookup, request):
+        yield event
+
+
+async def title_events(
+    run_snapshot: RunView, lookup: Callable[[UUID], Awaitable[ChatView]], request: Request
+) -> AsyncGenerator[str]:
+    deadline: float = monotonic() + 40
+    revision: int = -1
+    while not await request.is_disconnected():
+        chat: ChatView = await lookup(run_snapshot.chat_id)
+        final: bool = chat.title_state.terminal or monotonic() >= deadline
+        if chat.title_revision > revision or final:
+            revision = chat.title_revision
+            event: ChatTitleEvent = ChatTitleEvent(
+                run_id=run_snapshot.id, payload=chat, final=final
+            )
+            yield _format_sse_data(f"title:{revision}", event.model_dump_json())
+        if final:
+            return
+        yield _format_sse_comment("title pending")
         await asyncio.sleep(0.15)
 
 
 @router.get(
     "/runs/{run_id}/events",
     response_class=EventStreamResponse,
-    response_model=RunSnapshotEvent,
+    response_model=RunSnapshotEvent | ChatTitleEvent,
     responses={404: {"model": APIError}, 503: {"model": APIError}},
 )
 async def stream(
@@ -112,7 +149,7 @@ async def stream(
 ) -> StreamingResponse:
     await service.run(run_id)
     return StreamingResponse(
-        events(run_id, service.run, request),
+        events(run_id, service.run, request, chat_lookup=service.chat),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

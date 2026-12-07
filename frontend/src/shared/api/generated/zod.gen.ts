@@ -206,6 +206,11 @@ export const zChatCreate = z.object({
 });
 
 /**
+ * ChatTitleState
+ */
+export const zChatTitleState = z.enum(['pending', 'running', 'completed', 'failed', 'manual']);
+
+/**
  * ChatUpdate
  */
 export const zChatUpdate = z.object({
@@ -222,6 +227,18 @@ export const zChatView = z.object({
   pinned: z.boolean().default(false),
   task_id: z.uuid(),
   title: z.string(),
+  title_revision: z.int().default(0),
+  title_state: zChatTitleState.default('manual'),
+});
+
+/**
+ * ChatTitleEvent
+ */
+export const zChatTitleEvent = z.object({
+  final: z.boolean(),
+  kind: z.literal('chat_title').default('chat_title'),
+  payload: zChatView,
+  run_id: z.uuid(),
 });
 
 /**

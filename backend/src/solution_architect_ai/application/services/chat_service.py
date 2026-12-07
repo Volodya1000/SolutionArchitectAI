@@ -54,6 +54,11 @@ class ChatService:
         async with self.chat_store_context.open() as store:
             return await store.update_chat(chat_id, command)
 
+    async def chat(self, chat_id: UUID) -> ChatView:
+        store: ChatStore
+        async with self.chat_store_context.open() as store:
+            return await store.queries.get_chat(chat_id)
+
     async def snapshot(self, chat_id: UUID) -> ChatSnapshot:
         store: ChatStore
         async with self.chat_store_context.open() as store:

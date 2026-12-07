@@ -63,6 +63,11 @@ class Queries:
             for row in rows
         ]
 
+    async def get_chat(self, chat_id: UUID) -> ChatView:
+        return read_stored_model(
+            ChatView, await self.chat_row(chat_id), failure=StoredDataCorrupt("stored_data_corrupt")
+        )
+
     async def chat_row(self, chat_id: UUID, *, lock: bool = False) -> ChatRow:
         """Load a persistence entity; writers lock the chat before allocating positions."""
         query: Select[ChatRow] = select(ChatRow).where(

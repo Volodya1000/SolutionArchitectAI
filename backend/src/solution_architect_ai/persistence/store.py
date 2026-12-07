@@ -17,6 +17,7 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
     RunView,
     StartRun,
 )
+from solution_architect_ai.domain.chat_titles import ChatTitleState
 from solution_architect_ai.domain.commands import (
     StartCandidate,
     content_digest,
@@ -42,7 +43,11 @@ class SqlAlchemyStore:
         self.queries: Queries = Queries(session, task_id=task_id)
 
     async def create_chat(self, title: str | None) -> ChatView:
-        row: ChatRow = ChatRow(task_id=self.queries.task_id, title=title or "Новый чат")
+        row: ChatRow = ChatRow(
+            task_id=self.queries.task_id,
+            title=title or "Новый чат",
+            title_state=ChatTitleState.PENDING if title is None else ChatTitleState.MANUAL,
+        )
         self.session.add(row)
         await self.session.flush()
         return ChatView.model_validate(row)
@@ -51,6 +56,9 @@ class SqlAlchemyStore:
         row: ChatRow = await self.queries.chat_row(chat_id, lock=True)
         if command.title is not None:
             row.title = command.title
+            row.title_state = ChatTitleState.MANUAL
+            row.title_revision += 1
+            row.title_claimed_at = None
         if command.pinned is not None:
             row.pinned = command.pinned
         await self.session.flush()

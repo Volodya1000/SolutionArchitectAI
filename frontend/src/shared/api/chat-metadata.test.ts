@@ -1,0 +1,44 @@
+import { expect, it } from 'vitest';
+import { chatSchema } from './client';
+import { applyChatMetadata, mergeChatMetadata, reconcileChats } from './chat-metadata';
+
+const initial = chatSchema.parse({
+  id: '00000000-0000-4000-8000-000000000001',
+  task_id: '00000000-0000-4000-8000-000000000002',
+  title: 'Новый чат',
+  created_at: '2026-12-07T00:00:00Z',
+  title_state: 'pending',
+});
+const manual = {
+  ...initial,
+  title: 'Новый чат',
+  title_state: 'manual' as const,
+  title_revision: 3,
+};
+const generated = {
+  ...initial,
+  title: 'Payment service boundaries',
+  title_state: 'completed' as const,
+  title_revision: 2,
+};
+
+it('keeps a newer manual name against a delayed title event and delayed list response', () => {
+  expect(mergeChatMetadata(manual, generated)).toEqual(manual);
+  expect(reconcileChats([manual], [generated])).toEqual([manual]);
+});
+
+it('accepts a newer model title and preserves unrelated chat data', () => {
+  expect(mergeChatMetadata(initial, generated)).toEqual(generated);
+  const pinned = { ...generated, pinned: true };
+  expect(mergeChatMetadata(manual, pinned)).toEqual({ ...manual, pinned: true });
+  expect(reconcileChats(undefined, [generated])).toEqual([generated]);
+});
+
+it('updates only the matching conversation and tolerates an unloaded snapshot', () => {
+  const snapshot = { chat: initial, messages: [], runs: [] };
+  expect(applyChatMetadata(snapshot, generated)?.chat).toEqual(generated);
+  expect(
+    applyChatMetadata(snapshot, { ...generated, id: '00000000-0000-4000-8000-000000000003' }),
+  ).toBe(snapshot);
+  expect(applyChatMetadata(undefined, generated)).toBeUndefined();
+});

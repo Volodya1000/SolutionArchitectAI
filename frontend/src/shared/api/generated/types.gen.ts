@@ -868,6 +868,30 @@ export type ChatSnapshot = {
 export type ChatTitle = string;
 
 /**
+ * ChatTitleEvent
+ */
+export type ChatTitleEvent = {
+  /**
+   * Final
+   */
+  final: boolean;
+  /**
+   * Kind
+   */
+  kind: 'chat_title';
+  payload: ChatView;
+  /**
+   * Run Id
+   */
+  run_id: string;
+};
+
+/**
+ * ChatTitleState
+ */
+export type ChatTitleState = 'pending' | 'running' | 'completed' | 'failed' | 'manual';
+
+/**
  * ChatUpdate
  */
 export type ChatUpdate = {
@@ -902,6 +926,11 @@ export type ChatView = {
    * Title
    */
   title: string;
+  /**
+   * Title Revision
+   */
+  title_revision: number;
+  title_state: ChatTitleState;
 };
 
 /**

@@ -1,3 +1,4 @@
+import { mergeChatMetadata } from '../../shared/api/chat-metadata';
 import { type Run, type Snapshot } from '../../shared/api/client';
 
 export function reconcileHistory(current: Snapshot | undefined, incoming: Snapshot): Snapshot {
@@ -13,6 +14,7 @@ export function reconcileHistory(current: Snapshot | undefined, incoming: Snapsh
   for (const message of incoming.messages) messages.set(message.id, message);
   return {
     ...incoming,
+    chat: mergeChatMetadata(current.chat, incoming.chat),
     runs,
     messages: [...messages.values()]
       .sort((left, right) => left.position - right.position)

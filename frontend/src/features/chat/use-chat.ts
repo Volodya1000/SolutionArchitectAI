@@ -46,7 +46,11 @@ export function useChat(chatId: string) {
   const [failedRunId, setFailedRunId] = useState<string>();
   const pending = useRef(readPending(chatId));
   const run = query.data?.runs.find((item) => !terminal(item));
-  const runId = run?.id;
+  const awaitingTitle = query.data && ['pending', 'running'].includes(query.data.chat.title_state);
+  const titleRun = awaitingTitle
+    ? query.data?.runs.find((item) => item.status === 'completed')
+    : undefined;
+  const runId = run?.id ?? titleRun?.id;
   const refresh = () => client.invalidateQueries({ queryKey: key });
   const send = useMutation({
     mutationFn: async (content: string) => {

@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Final, Literal, TypedDict
 
 from tools.fake_llm.design import design_answer
+from tools.fake_llm.titles import TITLE_CONTROLS, title_answer, title_request
 
 LISTEN_HOST: Final[str] = "0.0.0.0"  # nosec B104
 MODEL: Final[str] = "fake-chat"
@@ -354,8 +355,20 @@ def discussion_citation(fragment: object, analysis_id: object) -> str | None:
     )
 
 
+def task_answer(body: dict[str, object], prompt: str) -> str:
+    if title_request(body):
+        return json.dumps(title_answer(prompt), ensure_ascii=False)
+    return structured_answer(body)
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
+        if self.path == "/test/title/requests":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(TITLE_CONTROLS.snapshot(), ensure_ascii=False).encode())
+            return
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
@@ -366,6 +379,14 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(payload).encode())
 
     def do_POST(self) -> None:
+        if self.path.startswith("/test/title/release/"):
+            TITLE_CONTROLS.release(self.path.rsplit("/", 1)[-1])
+            self.send_response(200)
+            self.end_headers()
+            return
+        self.chat_completion_request()
+
+    def chat_completion_request(self) -> None:
         try:
             size: int = int(self.headers.get("Content-Length", "0"))
             if size < 0:
@@ -391,7 +412,12 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
 
     def structured(self, body: dict[str, object], prompt: str) -> None:
-        answer: str = structured_answer(body)
+        if title_request(body):
+            TITLE_CONTROLS.record_and_wait(body, prompt)
+            if "[title:error]" in prompt:
+                self.send_error(503)
+                return
+        answer: str = task_answer(body, prompt)
         if "[slow]" in prompt:
             time.sleep(2)
         if "[invalid-json]" in prompt:

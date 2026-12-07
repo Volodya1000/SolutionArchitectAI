@@ -90,6 +90,8 @@ export type {
   ChatsApiChatsGetResponses,
   ChatSnapshot,
   ChatTitle,
+  ChatTitleEvent,
+  ChatTitleState,
   ChatUpdate,
   ChatView,
   CheckOrigin,

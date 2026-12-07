@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
+from solution_architect_ai.domain.chat_titles import ChatTitleState
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
 
@@ -45,6 +46,8 @@ class ChatView(DTO):
     task_id: UUID
     title: str
     pinned: bool = False
+    title_state: ChatTitleState = ChatTitleState.MANUAL
+    title_revision: int = 0
     created_at: datetime
 
 
@@ -76,6 +79,13 @@ class RunSnapshotEvent(DTO):
     sequence: int
     kind: Literal["snapshot"] = "snapshot"
     payload: RunView
+
+
+class ChatTitleEvent(DTO):
+    run_id: UUID
+    kind: Literal["chat_title"] = "chat_title"
+    payload: ChatView
+    final: bool
 
 
 class ChatSnapshot(DTO):

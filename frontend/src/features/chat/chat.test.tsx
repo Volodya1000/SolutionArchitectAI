@@ -16,6 +16,8 @@ const empty: Snapshot = {
     task_id: fixtureId('task'),
     title: 'Чат',
     pinned: false,
+    title_revision: 0,
+    title_state: 'manual',
     created_at: '2026-11-26T00:00:00Z',
   },
   messages: [],

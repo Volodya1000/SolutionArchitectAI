@@ -1,0 +1,92 @@
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { z } from 'zod';
+import { createChat, fetchChatState, send, waitForCompletedResponse } from './chat-helpers';
+
+const fakeUrl = process.env['SAA_TEST_LLM_URL'];
+const callsSchema = z.array(
+  z.object({ messages: z.array(z.object({ role: z.string(), content: z.string() })) }),
+);
+
+test.beforeEach(() => {
+  test.skip(
+    !fakeUrl || new URL(fakeUrl).hostname !== '127.0.0.1',
+    'Requires the isolated fake provider',
+  );
+});
+
+async function titleCalls(request: APIRequestContext, token: string) {
+  const response = await request.get(`${fakeUrl}/test/title/requests`);
+  expect(response.ok()).toBe(true);
+  const payload: unknown = await response.json();
+  return callsSchema
+    .parse(payload)
+    .filter((call) => call.messages.some((message) => message.content.includes(token)));
+}
+
+function currentChat(page: Page) {
+  return page
+    .getByRole('navigation', { name: 'Чаты' })
+    .locator('.chat-item')
+    .filter({ has: page.locator('a[aria-current="page"]') });
+}
+
+async function blockedTitle(page: Page) {
+  const token = crypto.randomUUID();
+  const chat = await createChat(page);
+  await send(
+    page,
+    `Нужна помощь\nОбсудим ответственность платёжного сервиса. [title:hold:${token}]`,
+  );
+  await waitForCompletedResponse(page);
+  await expect.poll(async () => (await titleCalls(page.request, token)).length).toBe(1);
+  await expect(currentChat(page).getByRole('link')).toHaveText('Новый чат');
+  await expect(page.getByRole('heading', { name: 'Новый чат', exact: true })).toBeVisible();
+  return { token, chat };
+}
+
+test('a semantic model title arrives after the answer in the sidebar and header without reload', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/');
+  const { token, chat } = await blockedTitle(page);
+  await page.request.post(`${fakeUrl}/test/title/release/${token}`);
+  const title = 'Границы платёжного сервиса';
+  await expect(currentChat(page).getByRole('link')).toHaveText(title);
+  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  expect((await fetchChatState(page, chat)).chat.title_state).toBe('completed');
+  await page.screenshot({ path: testInfo.outputPath('llm-title-after-answer.png') });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  expect(await titleCalls(page.request, token)).toHaveLength(1);
+});
+
+for (const manual of ['План интеграции', 'Новый чат']) {
+  test(`manual name ${manual} wins while the model title is blocked`, async ({
+    page,
+  }, testInfo) => {
+    await page.goto('/');
+    const { token, chat } = await blockedTitle(page);
+    await currentChat(page)
+      .getByLabel(/^Действия чата:/)
+      .click();
+    await currentChat(page).getByRole('textbox', { name: 'Название чата' }).fill(manual);
+    await currentChat(page)
+      .getByRole('button', { name: 'Сохранить название', exact: true })
+      .click();
+    await expect(page.getByRole('heading', { name: manual, exact: true })).toBeVisible();
+    await page.request.post(`${fakeUrl}/test/title/release/${token}`);
+    // The next answer uses the same model capacity; its completion proves the blocked title task finished.
+    await send(page, 'Продолжим обсуждение интеграции');
+    await waitForCompletedResponse(page);
+    expect((await fetchChatState(page, chat)).chat).toMatchObject({
+      title: manual,
+      title_state: 'manual',
+    });
+    await expect(currentChat(page).getByRole('link')).toHaveText(manual);
+    await expect(page.getByRole('heading', { name: manual, exact: true })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('manual-title-wins.png') });
+    await page.reload();
+    await expect(page.getByRole('heading', { name: manual, exact: true })).toBeVisible();
+    expect(await titleCalls(page.request, token)).toHaveLength(1);
+  });
+}

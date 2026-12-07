@@ -10,6 +10,7 @@ import {
   themeSchema,
 } from '../shared/api/client';
 import { ChatNavigation } from './chat-navigation';
+import { reconcileChats } from '../shared/api/chat-metadata';
 import { Button } from '../shared/ui/button';
 import { useTheme } from '../shared/ui/theme-context';
 import { WorkspaceContent, WorkspaceHeading, type WorkspaceSection } from './workspace-content';
@@ -24,6 +25,11 @@ export function Workspace() {
   const chats = useQuery({
     queryKey: [...scopeKey, 'chats'],
     queryFn: () => request('/chats', z.array(chatSchema)),
+    structuralSharing: (current, incoming) =>
+      reconcileChats(
+        current as z.infer<typeof chatSchema>[] | undefined,
+        incoming as z.infer<typeof chatSchema>[],
+      ),
   });
   const create = useMutation({
     mutationFn: () =>
