@@ -5,8 +5,6 @@
 
 ## [Unreleased] — Не выпущено
 
-- Сверены фронтенд и бэкенд с рабочим местом из PR #40. Стратегия учитывает поставленные этапы 5–6B и описывает переход от обзора задачи к двум согласованным редакциям. [Чек-лист расхождений](docs/technical/mockup-parity.md) · [Порядок PR](docs/technical/pull-request-roadmap.md)
-
 - Генерация заголовков использует общие доменные статусы и переходы `RunStatus`.
   Ручное имя отделено от состояния LLM-операции; прежний HTTP-контракт сохранён.
 
@@ -135,6 +133,10 @@
 - Configurable import allowlists check direct Grimp module dependencies; explicit Mypy no-implicit-reexport configuration and review rules replace the custom symbol-origin analyzer. Server/workflow helpers and HTTP-only models have explicit ownership. An opt-in PostgreSQL upgrade harness verifies real historical extraction/HITL checkpoints without adding a mandatory CI service.
 
 - Backend: явная публичная граница Application и allowlist import-linter; раздельные inbound/outbound контракты, прикладные workflows и инфраструктурные retry/workers с сохранением HTTP и checkpoint-контрактов.
+
+### Документация
+
+- Сверены фронтенд и бэкенд с рабочим местом из PR #40. Стратегия учитывает поставленные этапы 5–6B и описывает переход от обзора задачи к двум согласованным редакциям. [Чек-лист расхождений](docs/technical/mockup-parity.md) · [Порядок PR](docs/technical/pull-request-roadmap.md)
 
 ### Архитектурные зависимости
 
