@@ -37,6 +37,7 @@ const paths = {
   eye: '<path d="M2 12q10-15 20 0-10 15-20 0z"/><circle cx="12" cy="12" r="3"/>',
   paperclip: '<path d="m8 13 7-7a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7l10-10m-6 13 9-9"/>',
   sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
   sliders: '<path d="M4 6h16M4 12h16M4 18h16m-12-15v6m8 0v6m-6 0v6"/>',
   person: '<circle cx="12" cy="7" r="4"/><path d="M4 21c0-9 16-9 16 0"/>',
   history: '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7m2-5v6l4 2"/>',
@@ -120,6 +121,7 @@ const screens = {
   release: ['Публикация', 'branch'],
   kit: ['Итоговые артефакты', 'box'],
   projects: ['Проекты', 'folder'],
+  providers: ['Настройки моделей', 'sliders'],
   resume: ['Продолжение проекта', 'history'],
 };
 const key = 'solutionarchitect.desktop.v1';
@@ -389,17 +391,19 @@ const projectName = 'Система формирования отчётност�
 const designSections = ['docs', 'req', 'questions', 'chat', 'proposal'];
 const architectureSections = ['model', 'checks', 'release', 'kit'];
 function inProject() {
-  return S.page !== 'projects';
+  return S.page === 'providers' ? S.taskOpen : S.page !== 'projects';
 }
 function projectPicker() {
-  const selected = S.page !== 'projects' || S.taskOpen;
-  return `<details class="project-picker"><summary><span class="picker-icon">${icon('folder')}</span><span class="picker-value"><small>Проект</small><b>${selected ? projectName : 'Выберите проект'}</b></span>${icon('down')}</summary><div class="project-options"><small>Доступные проекты</small><button class="project-option" data-act="openproject"><span><b>${projectName}</b><small>Открыть обзор проекта</small></span>${selected ? icon('check') : ''}</button>${selected ? btn('Репозиторий модели', 'repository', '', 'link', 'branch') : ''}${S.page === 'projects' ? '' : btn('Все проекты', 'go', 'projects', 'link')}</div></details>`;
+  const selected = inProject() || S.taskOpen;
+  return `<details class="project-picker"><summary><span class="picker-icon">${icon('folder')}</span><span class="picker-value"><small>Текущий проект</small><b>${selected ? projectName : 'Выберите проект'}</b></span>${icon('down')}</summary><div class="project-options"><small>Доступные проекты</small><button class="project-option" data-act="openproject"><span><b>${projectName}</b><small>Открыть обзор проекта</small></span>${selected ? icon('check') : ''}</button>${selected ? btn('Репозиторий модели', 'repository', '', 'link', 'branch') : ''}${S.page === 'projects' ? '' : btn('Все проекты', 'go', 'projects', 'link')}</div></details>`;
 }
 function navigation() {
   showDialog(
     'Меню',
-    '<nav class="phone-links" aria-label="Разделы проекта">' +
-      menuSections((id) => sectionButton(id, true)) +
+    projectPicker() +
+      '<nav class="phone-links" aria-label="Разделы проекта">' +
+      (inProject() ? menuSections((id) => sectionButton(id, true)) : '') +
+      sectionButton('providers', true) +
       '</nav>',
   );
 }
@@ -422,7 +426,7 @@ function shell(body) {
   const taskNav = task
     ? `<nav aria-label="Разделы проекта">${menuSections((id) => sectionButton(id))}</nav>`
     : '';
-  return `<aside class="side" id="project-sidebar"><div class="brand"><img src="assets/mark.svg" alt=""><span>SolutionArchitect<em>AI</em></span></div>${taskNav}</aside>
-  <div class="shell"><header class="top"><button class="iconbtn sidebar-toggle" aria-controls="project-sidebar" aria-expanded="${!S.sidebarCollapsed}" aria-label="${S.sidebarCollapsed ? 'Развернуть' : 'Свернуть'} боковое меню" title="${S.sidebarCollapsed ? 'Развернуть' : 'Свернуть'} боковое меню" data-act="sidebar">${icon('sidebar')}</button>${task ? `<div class="inline mobile-nav">${ib('Меню', 'navigation', 'grid')}</div>` : ''}<div class="project-context">${projectPicker()}</div><div class="actions"><button class="demo-button" type="button" data-act="demo" aria-haspopup="dialog">${icon('sliders')}Этапы демо</button>${ib('Выбрать тему', 'theme', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun')}</div></header>
+  return `<aside class="side" id="project-sidebar"><div class="brand"><img src="assets/mark.svg" alt=""><span>SolutionArchitect<em>AI</em></span></div><div class="side-project">${projectPicker()}</div>${taskNav}<div class="side-settings">${sectionButton('providers')}</div></aside>
+  <div class="shell"><header class="top"><button class="iconbtn sidebar-toggle" aria-controls="project-sidebar" aria-expanded="${!S.sidebarCollapsed}" aria-label="${S.sidebarCollapsed ? 'Развернуть' : 'Свернуть'} боковое меню" title="${S.sidebarCollapsed ? 'Развернуть' : 'Свернуть'} боковое меню" data-act="sidebar">${icon('sidebar')}</button><div class="inline mobile-nav">${btn('Меню', 'navigation', '', '', 'grid')}</div><div class="actions"><button class="demo-button" type="button" data-act="demo" aria-haspopup="dialog">${icon('sliders')}Этапы демо</button>${ib('Выбрать тему', 'theme', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun')}</div></header>
   <main class="workspace" id="main" tabindex="-1"><div class="inner"><div class="titleline"><h1 tabindex="-1">${screens[S.page][0]}</h1>${S.page === 'home' ? btn('Маршрут просмотра', 'guidepanel', '', '', 'route') : ''}</div>${body}</div></main></div>`;
 }

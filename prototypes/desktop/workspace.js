@@ -12,6 +12,7 @@ const pages = {
   kit,
   resume,
   projects,
+  providers: modelSettings,
 };
 function render() {
   theme();
@@ -243,7 +244,7 @@ function chatReply(text, why = false) {
     link = ['Модель и схемы', 'go', 'model'];
   }
   run('Ответ ассистента', answer, () => {
-    S.logs[n].push({ user: false, text: answer, link, topic });
+    S.logs[n].push({ user: false, model: modelConfig.model, text: answer, link, topic });
     render();
     const m = document.querySelector('.messages');
     if (m) m.scrollTop = m.scrollHeight;
@@ -422,6 +423,20 @@ const handlers = {
   newtopic: newTopicDialog,
   opentopic: (index) => openTopic(S.topics[Number(index)]),
   toggletopic: toggleTopic,
+  chatmodel: () => {
+    inspectedProvider = modelConfig.active;
+    go('providers');
+  },
+  providerform: providerForm,
+  inspectprovider: (index) => {
+    inspectedProvider = Number(index);
+    render();
+  },
+  refreshmodels: () =>
+    run('Получение списка моделей', 'Чтение подготовленного списка моделей…', () =>
+      say('Список моделей обновлён.'),
+    ),
+  selectmodel: selectModel,
   repository: repositoryView,
   repositorytree: repositoryTree,
   sidebar: () => {
@@ -451,7 +466,7 @@ const handlers = {
       'Подготовка предложения',
       'Сравнение событийной загрузки и опроса. Подготовка операций и оснований…',
       () => {
-        S.logs[0].push(notes.proposal);
+        S.logs[0].push({ ...notes.proposal, model: modelConfig.model });
         if (S.sketchGuard) S.revised = true;
         S.proposal = S.revised ? 'revised' : 'ready';
         commitAction('Подготовлено предложение П-01', 'proposal');
@@ -480,6 +495,7 @@ const handlers = {
           { user: true, text: 'Уточни порядок запуска продаж после загрузки справочника.' },
           {
             user: false,
+            model: modelConfig.model,
             text: 'В редакцию П-01 добавлено условие готовности справочника по R-02.',
             link: ['Сравнить П-01', 'go', 'proposal'],
           },
@@ -612,6 +628,7 @@ const handlers = {
         S.analyzed = true;
         S.logs[1].push({
           user: false,
+          model: modelConfig.model,
           text: 'Внешний коммит заменил HTTPS/443 на HTTP/80 в вызове справочника. Это нарушает SEC-01. Рекомендую сохранить защищённый интерфейс.',
           link: ['Сравнить с исходным вызовом', 'go', 'resume'],
         });
@@ -665,6 +682,11 @@ document.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('submit', (e) => {
+  if (e.target.id === 'provider-form') {
+    e.preventDefault();
+    storeProvider(e.target);
+    return;
+  }
   if (e.target.id === 'new-topic') {
     e.preventDefault();
     createTopic(e.target.elements.subject.value);
@@ -678,6 +700,7 @@ document.addEventListener('submit', (e) => {
   }
 });
 document.addEventListener('input', (e) => {
+  if (e.target.closest('#provider-form')) e.target.setCustomValidity('');
   if (e.target.id === 'req-search')
     document.querySelector('#req-rows').innerHTML = reqTable(e.target.value);
   if (e.target.name === 'message') draftInput[S.chat - 1] = e.target.value;
@@ -691,7 +714,11 @@ document.addEventListener('change', (e) => {
 document.addEventListener('wheel', wheelDiagram, { passive: false });
 modal.addEventListener('cancel', (e) => {
   e.preventDefault();
-  handlers.close();
+  const picker = modal.querySelector('.project-picker[open]');
+  if (picker) {
+    picker.open = false;
+    picker.querySelector('summary').focus();
+  } else handlers.close();
 });
 document.addEventListener('focusin', (e) => {
   const picker = document.querySelector('.project-picker[open]');
