@@ -952,6 +952,7 @@ dialog::backdrop {
   margin-top: 12px;
 }
 #toast {
+  overflow-wrap: anywhere;
   position: fixed;
   right: 22px;
   bottom: 20px;
@@ -1813,6 +1814,12 @@ dialog::backdrop {
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 12px 30px #17152b25;
+}
+.project-options > [data-act='newproject'] {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  margin-bottom: 8px;
 }
 .project-option {
   margin: 7px 0;

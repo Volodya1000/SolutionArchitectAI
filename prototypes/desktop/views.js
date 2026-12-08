@@ -51,7 +51,20 @@ function projects() {
   return panel(
     'Доступные проекты',
     row(projectName, 'Открыть обзор проекта', 'openproject', '', 'folder'),
+    btn('Новый проект', 'newproject', '', '', 'plus'),
   );
+}
+function newProjectForm() {
+  const picker = document.querySelector('.project-picker[open]');
+  if (picker) {
+    picker.open = false;
+    picker.querySelector('summary').focus();
+  }
+  showDialog(
+    'Новый проект',
+    `<form id="new-project" class="topic-form"><label>Название проекта<input name="projectName" required pattern=".*\\S.*" title="Введите название проекта" maxlength="100" placeholder="Например, Витрина продаж" autocomplete="off"></label><p class="desc">Это демонстрационная форма. Введённое название используется только для предпросмотра.</p><div class="actions"><button class="btn primary">Создать проект</button>${btn('Отмена', 'close')}</div></form>`,
+  );
+  modal.querySelector('[name="projectName"]').focus();
 }
 function docScreen() {
   const v = S.version;

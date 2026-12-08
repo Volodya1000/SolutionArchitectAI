@@ -384,6 +384,7 @@ const handlers = {
     closeDialog();
     toast('Следующая длительная операция завершится демонстрационной ошибкой.');
   },
+  newproject: newProjectForm,
   openproject: () => {
     S.taskOpen = true;
     go('home');
@@ -682,6 +683,13 @@ document.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('submit', (e) => {
+  if (e.target.id === 'new-project') {
+    e.preventDefault();
+    const name = e.target.elements.projectName.value.trim();
+    closeDialog();
+    toast('Деморежим · «' + name + '» · без сохранения');
+    return;
+  }
   if (e.target.id === 'provider-form') {
     e.preventDefault();
     storeProvider(e.target);

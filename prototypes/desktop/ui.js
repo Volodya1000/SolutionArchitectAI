@@ -395,7 +395,7 @@ function inProject() {
 }
 function projectPicker() {
   const selected = inProject() || S.taskOpen;
-  return `<details class="project-picker"><summary><span class="picker-icon">${icon('folder')}</span><span class="picker-value"><small>Текущий проект</small><b>${selected ? projectName : 'Выберите проект'}</b></span>${icon('down')}</summary><div class="project-options"><small>Доступные проекты</small><button class="project-option" data-act="openproject"><span><b>${projectName}</b><small>Открыть обзор проекта</small></span>${selected ? icon('check') : ''}</button>${selected ? btn('Репозиторий модели', 'repository', '', 'link', 'branch') : ''}${S.page === 'projects' ? '' : btn('Все проекты', 'go', 'projects', 'link')}</div></details>`;
+  return `<details class="project-picker"><summary><span class="picker-icon">${icon('folder')}</span><span class="picker-value"><small>Текущий проект</small><b>${selected ? projectName : 'Выберите проект'}</b></span>${icon('down')}</summary><div class="project-options"><small>Доступные проекты</small><button class="project-option" data-act="openproject"><span><b>${projectName}</b><small>Открыть обзор проекта</small></span>${selected ? icon('check') : ''}</button>${btn('Новый проект', 'newproject', '', '', 'plus')}${selected ? btn('Репозиторий модели', 'repository', '', 'link', 'branch') : ''}${S.page === 'projects' ? '' : btn('Все проекты', 'go', 'projects', 'link')}</div></details>`;
 }
 function navigation() {
   showDialog(
