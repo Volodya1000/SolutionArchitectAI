@@ -1362,3 +1362,244 @@ dialog::backdrop {
 .actions select {
   max-width: 100%;
 }
+.attention-more {
+  margin-top: 12px;
+}
+.metric:focus-visible,
+.metric:hover {
+  background: var(--wash);
+}
+.metric:hover .label,
+.metric:focus-visible .label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.artifact-code {
+  color: var(--brand);
+  background: var(--lilac);
+  border-color: var(--border);
+  min-height: 29px;
+  gap: 5px;
+}
+.artifact-code .ico {
+  width: 13px;
+  height: 13px;
+}
+.artifact-code:hover {
+  border-color: var(--brand);
+}
+.msg {
+  width: fit-content;
+  max-width: 86%;
+  border: 0;
+  align-items: end;
+  gap: 7px;
+  padding: 5px 0;
+  grid-template-columns: 25px minmax(0, 1fr);
+}
+.msg .avatar {
+  width: 25px;
+  height: 25px;
+  font-size: 10px;
+}
+.msg > div {
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px 12px 12px 3px;
+  background: var(--wash);
+}
+.msg.user {
+  margin-left: auto;
+  grid-template-columns: minmax(0, 1fr) 25px;
+}
+.msg.user .avatar {
+  grid-column: 2;
+  grid-row: 1;
+}
+.msg.user > div {
+  grid-column: 1;
+  grid-row: 1;
+  background: var(--mint);
+  border-color: color-mix(in srgb, var(--green) 24%, var(--panel));
+  border-radius: 12px 12px 3px 12px;
+}
+.msg .author {
+  display: block;
+  color: var(--brand);
+  font-weight: 700;
+}
+.msg.user .author {
+  color: var(--green);
+}
+.messages {
+  padding: 3px 4px 8px 0;
+  scrollbar-gutter: stable;
+}
+.mobile-nav {
+  display: none;
+}
+.phone-links {
+  display: grid;
+  gap: 8px;
+}
+.phone-links .btn {
+  justify-content: flex-start;
+  min-height: 44px;
+}
+@media (max-width: 680px) {
+  #app {
+    display: flex;
+    height: 100dvh;
+  }
+  .side {
+    display: none;
+  }
+  .shell {
+    width: 100%;
+  }
+  .mobile-nav {
+    display: flex;
+  }
+  .top {
+    padding: 0 10px;
+    height: 56px;
+    gap: 8px;
+  }
+  .top .actions {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .top .iconbtn {
+    min-width: 38px;
+    min-height: 38px;
+  }
+  .top .crumb {
+    flex: 1;
+    min-width: 0;
+  }
+  .top .crumb .ico,
+  .top .crumb span,
+  .top .crumb .homeword,
+  .top .crumb:has(.taskcrumb) .projectcrumb {
+    display: none;
+  }
+  .top .crumb button:last-child {
+    display: block;
+    font-size: 12px;
+    line-height: 1.2;
+    text-align: left;
+  }
+  .workspace {
+    scrollbar-gutter: auto;
+  }
+  .inner,
+  .altwrap {
+    padding: 17px 12px 35px;
+  }
+  .titleline {
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    font-size: 25px;
+  }
+  .titleline .btn {
+    font-size: 11px;
+    padding: 7px 9px;
+  }
+  .hero .herotext {
+    max-width: 100%;
+    padding: 17px 15px;
+  }
+  .hero h2,
+  .hero p {
+    max-width: 95%;
+  }
+  .hero .hero-art {
+    opacity: 0.15;
+    width: 70%;
+    right: -17%;
+  }
+  .metrics {
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .metric {
+    padding: 12px;
+    gap: 4px;
+  }
+  .metric .iconbox {
+    width: 27px;
+    height: 27px;
+  }
+  .columns,
+  .chatgrid,
+  .grid2,
+  .tiles,
+  .diff,
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card,
+  .panel {
+    padding: 14px;
+  }
+  .msg,
+  .msg.user {
+    max-width: 86%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .msg .avatar {
+    display: none;
+  }
+  .msg p {
+    font-size: 14px;
+  }
+  .tabs button {
+    padding: 9px;
+  }
+  .chips .btn,
+  .artifact-code {
+    min-height: 36px;
+  }
+  .tablebox th,
+  .tablebox td {
+    padding: 7px;
+  }
+  .tablebox table {
+    min-width: 450px;
+  }
+  .canvas {
+    max-height: 56dvh;
+  }
+  .dbody,
+  .dhead {
+    padding: 14px;
+  }
+  dialog,
+  dialog.wide {
+    width: calc(100% - 20px);
+    max-width: calc(100% - 20px);
+    max-height: 88dvh;
+  }
+  #toast {
+    max-width: calc(100% - 28px);
+    right: 14px;
+    bottom: 14px;
+  }
+  .altbar {
+    flex-wrap: wrap;
+    gap: 7px 11px;
+    padding: 9px 12px;
+  }
+  .altbar .brand {
+    padding: 0;
+  }
+  .altbar > span {
+    display: none;
+  }
+  .altbar .btn {
+    font-size: 11px;
+  }
+}

@@ -45,25 +45,14 @@ function home() {
     done = stages.filter((x) => x[3]).length;
   const [label, page] = next();
   const metric = (n, title, sym, c, page) =>
-    `<button class="metric" data-act="go" data-val="${page}"><span><strong>${n}</strong><span class="label">${title}</span></span><span class="iconbox ${c}">${icon(sym)}</span></button>`;
-  let attention = '';
-  if (S.extracted && !S.answer)
-    attention += issue(
-      'Требуется ответ',
-      'Дата за пределами окна',
-      'Уточните поведение запроса по R-04.',
-      'question',
-      '1',
-    );
-  if (S.extracted && S.assume === 'open')
-    attention += issue(
-      'Открытый вопрос',
-      'Время формирования сводки',
-      'Определите основание для проверки N-01.',
-      'question',
-      '2',
-      'blue',
-    );
+    `<button class="metric" data-act="${page === 'questions' ? 'questionlist' : 'go'}" data-val="${page === 'questions' ? 'open' : page}"><span><strong>${n}</strong><span class="label">${title}</span></span><span class="iconbox ${c}">${icon(sym)}</span></button>`;
+  const recent = taskQuestions()
+    .filter((q) => q.open)
+    .reverse()
+    .slice(0, 2);
+  let attention = recent
+    .map((q) => issue(q.action, q.title, q.description, 'question', q.id, q.color))
+    .join('');
   if (!attention)
     attention = issue(
       S.merged === S.version ? 'Согласовано' : 'Следующее действие',
@@ -73,10 +62,10 @@ function home() {
       page,
       S.merged === S.version ? 'green' : 'violet',
     );
-  return `<section class="hero"><img class="hero-art" src="assets/blueprint.svg" alt=""><div class="herotext"><div class="badges"><span class="kicker">SA-024 · СПРОЕКТИРОВАТЬ ОТЧЁТНОСТЬ</span>${pill('<i class="dot"></i> ' + (S.merged === S.version ? 'Согласована' : 'В работе'))}</div><h2>Система формирования отчётности</h2><p>Архитектура загрузки продаж, формирования сводки и передачи отчёта внешнему получателю.</p>${page === 'chat' ? btn(label, 'chat', '1') : btn(label, 'go', page)} </div></section>
- <div class="metrics">${metric(S.extracted ? 10 : 0, 'Требований в реестре', 'list', 'violet', 'req')}${metric(openQuestions(), 'Открытых вопросов', 'chat', 'orange', 'chat')}${metric(2, 'Вида архитектуры', 'split', 'blue', 'model')}${metric(7, 'Артефактов в комплекте', 'box', 'green', 'kit')}</div>
+  return `<section class="hero"><img class="hero-art" src="assets/blueprint.svg" alt=""><div class="herotext"><div class="badges"><span class="kicker">СПРОЕКТИРОВАТЬ ОТЧЁТНОСТЬ</span>${pill('<i class="dot"></i> ' + (S.merged === S.version ? 'Согласована' : 'В работе'))}</div><h2>Система формирования отчётности</h2><p>Архитектура загрузки продаж, формирования сводки и передачи отчёта внешнему получателю.</p>${page === 'chat' ? btn(label, 'chat', '1') : btn(label, 'go', page)} </div></section>
+ <div class="metrics">${metric(S.extracted ? reqs().length : 0, 'Требований в реестре', 'list', 'violet', 'req')}${metric(openQuestions(), 'Открытых вопросов', 'chat', 'orange', 'questions')}${metric(REPORT.views.length, 'Вида архитектуры', 'split', 'blue', 'model')}${metric(REPORT.artifacts.length, 'Артефактов в комплекте', 'box', 'green', 'kit')}</div>
  <div class="columns"><section class="card"><div class="headrow"><h2>Ход проектирования</h2><span class="count">${done} из 6</span></div><div class="progress">${stages.map((s, i) => `<i class="${s[3] ? 'done' : i === first ? 'current' : ''}"></i>`).join('')}</div>${stages.map(([t, d, pg, fin, sym], i) => `<button class="stage ${fin ? 'complete' : i === first ? 'active' : ''}" data-act="go" data-val="${pg}"><span class="stateicon">${icon(fin ? 'check' : sym)}</span><span><b>${t}</b><span class="desc" style="display:block">${d}</span></span><span class="right">${fin ? 'Готово' : i === first ? 'В работе' : icon('right')}</span></button>`).join('')}</section>
- <div class="stack"><section class="card"><div class="headrow"><h2>${S.merged === S.version ? 'Состояние задачи' : 'Требует внимания'}</h2>${icon('activity')}</div>${attention}</section>
+ <div class="stack"><section class="card"><div class="headrow"><h2>${S.merged === S.version ? 'Состояние задачи' : 'Требует внимания'}</h2>${icon('activity')}</div>${attention}${S.extracted ? '<div class="attention-more">' + btn('Все вопросы (' + taskQuestions().length + ')', 'questionlist', 'all', 'link') + '</div>' : ''}</section>
  <section class="card"><div class="headrow"><h2>Обсуждения задачи</h2>${icon('chat')}</div>${row('Проектирование отчётности', 'Основной чат · требования и решения', 'chat', '1', 'chat')}${row('Продолжение работы', 'Контекст задачи и пересмотр редакции', 'chat', '2', 'history', 'blue')}</section></div></div>
  ${S.guide ? `<div class="hint guide">${icon('book')}<span><strong>Маршрут просмотра.</strong> Начните с вопросов или пройдите задачу с загрузки BRD в панели демонстрации.</span><button class="plain" aria-label="Скрыть инструкцию" data-act="guide">${icon('x')}</button></div>` : ''}
  ${
@@ -206,7 +195,7 @@ function requirements() {
     );
   return panel(
     'Реестр требований',
-    `<div class="headrow"><input class="search" id="req-search" type="search" aria-label="Поиск требований" placeholder="Поиск по ID или содержанию"><span class="code">BRD v${S.version} · A-01</span></div><div id="req-rows">${reqTable('')}</div>${details('Вопросы, ответы и принятые допущения · A-01', clarifications)}<div class="actions">${btn('Перейти к уточнениям', 'chat', '1', '', 'chat')}${S.version === 2 ? btn('Сравнить версии', 'go', 'resume') : ''}</div>`,
+    `<div class="headrow"><input class="search" id="req-search" type="search" aria-label="Поиск требований" placeholder="Поиск по ID или содержанию"><span class="code">BRD v${S.version} ${artifactBadge('A-01')}</span></div><div id="req-rows">${reqTable('')}</div>${details('Вопросы, ответы и принятые допущения · A-01', clarifications)}<div class="actions">${btn('Перейти к уточнениям', 'chat', '1', '', 'chat')}${S.version === 2 ? btn('Сравнить версии', 'go', 'resume') : ''}</div>`,
   );
 }
 function reqTable(query) {
@@ -239,6 +228,62 @@ function reqTable(query) {
       )
     : '<p class="desc">Совпадений нет.</p>';
 }
+function questions() {
+  const list = taskQuestions();
+  const all = S.questionFilter === 'all';
+  const items = list.filter((q) => all || q.open).reverse();
+  const tabs =
+    '<div class="tabs">' +
+    [
+      ['open', 'Открытые', openQuestions()],
+      ['all', 'Все вопросы', list.length],
+    ]
+      .map(
+        ([id, name, count]) =>
+          `<button class="${S.questionFilter === id ? 'sel' : ''}" aria-pressed="${S.questionFilter === id}" data-act="questionlist" data-val="${id}">${name} (${count})</button>`,
+      )
+      .join('') +
+    '</div>';
+  const pending = items
+    .map((q) =>
+      issue(
+        q.open ? q.action : q.closed,
+        q.title,
+        q.code +
+          ' · ' +
+          q.requirement +
+          ' · ' +
+          (q.open
+            ? q.description
+            : q.id === '1'
+              ? REPORT.q1
+              : 'Ответственность и проверка зафиксированы в A-01 и A-07.'),
+        'question',
+        q.id,
+        q.open ? q.color : 'green',
+      ),
+    )
+    .join('');
+  return panel(
+    'Уточнения по требованиям',
+    tabs +
+      '<p class="desc tight">Открытые вопросы ждут вашего решения. В карточке указано, нужен ли ответ о поведении системы или решение по допущению.</p>' +
+      (pending ||
+        callout(
+          list.length ? 'Все вопросы разобраны' : 'Вопросов пока нет',
+          list.length
+            ? 'Ответы и принятые допущения доступны во вкладке «Все вопросы».'
+            : 'После извлечения требований здесь появятся вопросы к архитектору.',
+        )) +
+      '<div class="actions">' +
+      btn(
+        list.length ? 'Открыть обсуждение' : 'К документам',
+        list.length ? 'chat' : 'go',
+        list.length ? '1' : 'docs',
+      ) +
+      '</div>',
+  );
+}
 function question(num) {
   if (!S.extracted) {
     go('docs');
@@ -257,7 +302,7 @@ function question(num) {
   );
 }
 const message = (who, body, extra = '') =>
-  `<article class="msg ${who === 'Архитектор' ? 'user' : ''}"><span class="avatar">${who === 'Архитектор' ? 'АК' : 'AI'}</span><div><div class="author">${who}</div><p>${body}</p>${extra}</div></article>`;
+  `<article class="msg ${who === 'Архитектор' ? 'user' : ''}"><span class="avatar">${who === 'Архитектор' ? 'АК' : 'AI'}</span><div><div class="author"> ${who === 'Архитектор' ? 'Вы · Архитектор' : 'ИИ-ассистент'}</div><p>${body}</p>${extra}</div></article>`;
 function chat() {
   const two = S.chat === 2;
   const msgs = two
@@ -348,7 +393,7 @@ const viewName = (i) => (i === 0 ? 'Потоки данных' : 'Межсист
 const assetStem = (i) => (i === 0 ? 'data-flow' : 'interactions');
 function canvas(i, large = false) {
   const file = 'assets/' + assetStem(i);
-  return `<div class="headrow"><div class="badges">${tag(i === 0 ? 'A-03' : 'A-05')}${tag('ArchiMate · VIEW-01')}</div><div class="actions"><label>Масштаб <select data-scale aria-label="Масштаб схемы">${[
+  return `<div class="headrow"><div class="badges">${artifactBadge(i === 0 ? 'A-03' : 'A-05')}${tag('ArchiMate · VIEW-01')}</div><div class="actions"><label>Масштаб <select data-scale aria-label="Масштаб схемы">${[
     ['fit', 'Вписать'],
     ['1', '100%'],
     ['1.5', '150%'],
@@ -416,9 +461,10 @@ function model() {
     )
     .join('')}</div>`;
   const catalog = REPORT.objects.filter((o) => (i === 0 ? o.kind === 'data' : o.kind !== 'data'));
-  return `<div class="flow">${panel('Представления модели', `<div class="headrow"><div class="crumb">${icon('folder')}Системы / Отчётность</div>${pill(S.pub === S.version && S.pub ? 'Опубликовано · H' + S.pub : 'Рабочий черновик · ' + current(), 'blue')}</div><div class="grid2">${[0, 1].map((v) => `<button class="tile ${v === i ? 'selected' : ''}" data-act="view" data-val="${v}"><span class="iconbox ${v === 0 ? 'violet' : 'blue'}">${icon(v === 0 ? 'layers' : 'split')}</span><span><b>${viewName(v)}</b><small>${v === 0 ? 'A-02 / A-03 · данные и потоки' : 'A-04 / A-05 · системы и вызовы'}</small></span>${v === i ? '<span class="end">' + icon('check') + '</span>' : ''}</button>`).join('')}</div>`)}${panel(
+  return `<div class="flow">${panel('Представления модели', `<div class="headrow"><div class="crumb">${icon('folder')}Системы / Отчётность</div>${pill(S.pub === S.version && S.pub ? 'Опубликовано · H' + S.pub : 'Рабочий черновик · ' + current(), 'blue')}</div><div class="grid2">${[0, 1].map((v) => `<button class="tile ${v === i ? 'selected' : ''}" data-act="view" data-val="${v}"><span class="iconbox ${v === 0 ? 'violet' : 'blue'}">${icon(v === 0 ? 'layers' : 'split')}</span><span><b>${viewName(v)}</b><small>${v === 0 ? 'Каталог данных и направления потоков' : 'Каталог систем и технические вызовы'}</small></span>${v === i ? '<span class="end">' + icon('check') + '</span>' : ''}</button>`).join('')}</div>`)}${panel(
     viewName(i),
     nav +
+      (S.tab === 'diagram' ? '' : artifactBadge(i === 0 ? 'A-02' : 'A-04')) +
       (S.tab === 'diagram'
         ? canvas(i)
         : S.tab === 'matrix'
@@ -453,9 +499,7 @@ function objectView(id) {
   const refs = o.provenance.основания || [];
   showDialog(
     o.properties.название,
-    `<div class="badges">${tag('Общий объект · A-06')}${tag(current())}</div><dl>${Object.entries(
-      attrs,
-    )
+    `<div class="badges">${artifactBadge('A-06')}${tag(current())}</div><dl>${Object.entries(attrs)
       .map(
         ([k, v]) =>
           '<dt>' +
@@ -495,7 +539,7 @@ function checkScreen() {
     confirmed = S.assume === 'confirmed';
   const item = (name, status, c) =>
     `<div class="checkrow"><span>${name}</span>${pill(status, c)}</div>`;
-  return `<div class="flow">${panel('Проверка рабочей редакции', `<div class="badges">${tag('A-07')}${tag(current())}${pill(S.checked ? 'Завершена' : 'Ожидает запуска', S.checked ? 'green' : 'orange')}</div><div class="checkrow"><span><b>1. Структура модели</b><br><small>ID, типы, обязательные свойства, ссылки</small></span>${pill('Пройдено', 'green')}</div><div class="checkrow"><span><b>2. Топология и смысл</b><br><small>Обязательные правила и отдельные гипотезы ИИ</small></span>${pill(S.checked ? (S.fixed ? 'Пройдено' : 'Нарушение') : 'Не проверено', S.checked ? (S.fixed ? 'green' : 'pink') : 'orange')}</div><div class="actions">${btn(S.checked ? 'Повторить проверки' : 'Запустить проверки', 'check', '', 'primary', 'shield')}</div>`)}
+  return `<div class="flow">${panel('Проверка рабочей редакции', `<div class="badges">${artifactBadge('A-07')}${tag(current())}${pill(S.checked ? 'Завершена' : 'Ожидает запуска', S.checked ? 'green' : 'orange')}</div><div class="checkrow"><span><b>1. Структура модели</b><br><small>ID, типы, обязательные свойства, ссылки</small></span>${pill('Пройдено', 'green')}</div><div class="checkrow"><span><b>2. Топология и смысл</b><br><small>Обязательные правила и отдельные гипотезы ИИ</small></span>${pill(S.checked ? (S.fixed ? 'Пройдено' : 'Нарушение') : 'Не проверено', S.checked ? (S.fixed ? 'green' : 'pink') : 'orange')}</div><div class="actions">${btn(S.checked ? 'Повторить проверки' : 'Запустить проверки', 'check', '', 'primary', 'shield')}</div>`)}
  ${
    S.checked
      ? panel(
@@ -602,7 +646,7 @@ function kit() {
    table(
      ['ID', 'Содержимое', 'Формат', 'Действия'],
      REPORT.artifacts.map(([id, n, f]) => [
-       tag(id),
+       artifactBadge(id),
        n,
        f.split('.').pop().toUpperCase(),
        v

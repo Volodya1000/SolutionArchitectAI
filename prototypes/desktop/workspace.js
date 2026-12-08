@@ -3,6 +3,7 @@ const pages = {
   home,
   docs: docScreen,
   req: requirements,
+  questions,
   chat,
   proposal,
   model,
@@ -177,6 +178,12 @@ function original() {
 }
 const handlers = {
   go,
+  navigation,
+  questionlist: (filter) => {
+    S.questionFilter = filter;
+    go('questions');
+  },
+  artifactinfo: artifactInfo,
   demo: demoTools,
   guidepanel: guidePanel,
   document: documentView,
@@ -313,12 +320,15 @@ const handlers = {
   answer: () => {
     S.logs[0].push(notes.answer);
     S.answer = true;
-    commitAction('Ответ на Q-01 сохранён в A-01', 'chat');
+    commitAction('Ответ на Q-01 сохранён в A-01', S.page === 'questions' ? 'questions' : 'chat');
   },
   assume: () => {
     S.logs[0].push(notes.assume);
     S.assume = 'accepted';
-    commitAction('Допущение Q-02 принято. В A-07 добавлен риск.', 'chat');
+    commitAction(
+      'Допущение Q-02 принято. В A-07 добавлен риск.',
+      S.page === 'questions' ? 'questions' : 'chat',
+    );
   },
   generate: () => {
     if (!S.extracted || openQuestions() || S.draft) return;
