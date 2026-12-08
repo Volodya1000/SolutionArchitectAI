@@ -248,9 +248,9 @@ function taskQuestions() {
       id: '1',
       code: 'Q-01',
       requirement: 'R-04',
-      title: 'Дата за пределами окна',
+      title: 'Дата отчёта старше 30 дней',
       action: 'Нужен ответ архитектора',
-      description: 'Уточните, что увидит аналитик при выборе даты вне 30-дневного окна.',
+      description: 'Решите, что показать аналитику при выборе такой даты.',
       open: !S.answer,
       closed: 'Ответ сохранён',
       color: 'orange',
@@ -340,31 +340,31 @@ function demoTools() {
       )}</div><div class="line"></div><div class="actions">${btn(S.guide ? 'Скрыть инструкцию' : 'Показать инструкцию', 'guide')}${btn('Ошибка следующей операции', 'arm')}${btn('Сбросить прохождение', 'reset', '', 'danger')}</div><p class="desc tight">Сбой можно воспроизвести при загрузке, извлечении, ответе в чате или проверке.</p><a class="btn" href="alternative.html?theme=${S.theme}">${icon('grid')}Сравнить компоновки</a>`,
   );
 }
+
+const projectName = screens.project[0];
+const taskSections = ['home', 'docs', 'req', 'questions', 'chat', 'proposal'];
+const architectureSections = ['model', 'checks', 'release', 'kit'];
+function inTask() {
+  return S.page !== 'project' && S.page !== 'projects';
+}
+function projectPicker() {
+  const selected = S.page !== 'projects' || S.taskOpen;
+  return `<details class="project-picker"><summary><span class="picker-icon">${icon('folder')}</span><span class="picker-value"><small>Проект</small><b>${selected ? projectName : 'Выберите проект'}</b></span>${icon('down')}</summary><div class="project-options"><small>Доступные проекты</small><button class="project-option" data-act="go" data-val="project"><span><b>${projectName}</b><small>Открыть задачи проекта</small></span>${selected ? icon('check') : ''}</button>${S.page === 'projects' ? '' : btn('Все проекты', 'go', 'projects', 'link')}</div></details>`;
+}
 function navigation() {
-  const entries = [
-    'projects',
-    'home',
-    'docs',
-    'req',
-    'questions',
-    'chat',
-    'proposal',
-    'model',
-    'checks',
-    'release',
-    'kit',
-  ];
   showDialog(
     'Меню',
-    '<nav class="phone-links" aria-label="Разделы">' +
-      entries
-        .map((id) => btn(screens[id][0], 'go', id, id === S.page ? 'primary' : '', screens[id][1]))
-        .join('') +
-      '</nav>',
+    `<small class="context-label">Задача</small><h3 class="menu-task">${topic}</h3><nav class="phone-links" aria-label="Разделы задачи">${[...taskSections, ...architectureSections].map((id) => btn(screens[id][0], 'go', id, id === S.page ? 'primary' : '', screens[id][1])).join('')}</nav>`,
   );
 }
 function shell(body) {
+  const task = inTask();
   const nav = (id) =>
     `<button class="navitem ${S.page === id || (S.page === 'resume' && id === 'chat') ? 'on' : ''}" ${S.page === id ? 'aria-current="page"' : ''} data-act="go" data-val="${id}">${icon(screens[id][1])}${screens[id][0]}${id === 'questions' && openQuestions() ? '<small>' + openQuestions() + '</small>' : ''}</button>`;
-  return `<aside class="side"><div class="brand"><img src="assets/mark.svg" alt=""><span>SolutionArchitect<em>AI</em></span></div><button class="project" data-act="go" data-val="projects">${icon('folder')}<span><small>ПРОЕКТ</small><b>Система формирования отчётности</b></span>${icon('down')}</button><nav aria-label="Разделы задачи"><div class="navlabel">Меню</div>${['home', 'docs', 'req', 'questions', 'chat', 'proposal'].map(nav).join('')}<div class="navlabel">Архитектура</div>${['model', 'checks', 'release', 'kit'].map(nav).join('')}</nav><div class="sidefoot"><button class="navitem" data-act="demo">${icon('sliders')}Панель демонстрации</button><div class="profile"><span class="avatar">АК</span><span><b>Алексей Крылов</b><small>Архитектор решения</small></span></div></div></aside><div class="shell"><header class="top"><div class="inline mobile-nav">${ib('Меню', 'navigation', 'grid')}</div><div class="crumb">${icon('folder')}<button class="plain projects-crumb" data-act="go" data-val="projects">Проекты</button>${S.page === 'projects' ? '' : '<span>/</span><button class="plain projectcrumb" data-act="go" data-val="project">Система формирования отчётности</button>'}${['projects', 'project'].includes(S.page) ? '' : '<span>/</span><button class="plain taskcrumb" data-act="go" data-val="home">' + topic + '</button>'}</div><div class="actions"><button class="demotag" data-act="demo"><i class="dot"></i>Деморежим</button>${ib('Выбрать тему', 'theme', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun')}</div></header><main class="workspace" id="main" tabindex="-1"><div class="inner"><div class="titleline"><h1 tabindex="-1">${screens[S.page][0]}</h1>${S.page === 'home' ? btn('Маршрут просмотра', 'guidepanel', '', '', 'route') : ''}</div>${body}</div></main></div>`;
+  const taskNav = task
+    ? `<nav aria-label="Разделы задачи"><div class="navlabel">Меню задачи</div>${taskSections.map(nav).join('')}<div class="navlabel">Архитектура</div>${architectureSections.map(nav).join('')}</nav>`
+    : '';
+  return `<aside class="side"><div class="brand"><img src="assets/mark.svg" alt=""><span>SolutionArchitect<em>AI</em></span></div>${taskNav}<div class="sidefoot"><button class="navitem" data-act="demo">${icon('sliders')}Панель демонстрации</button><div class="profile"><span class="avatar">АК</span><span><b>Алексей Крылов</b><small>Архитектор решения</small></span></div></div></aside>
+  <div class="shell"><header class="top">${task ? `<div class="inline mobile-nav">${ib('Меню', 'navigation', 'grid')}</div>` : ''}<div class="project-context">${projectPicker()}${task ? `<button class="task-context" data-act="go" data-val="home"><small>Задача</small>${topic}</button>` : ''}</div><div class="actions"><button class="demotag" data-act="demo" aria-label="Деморежим"><i class="dot"></i><span>Демо<span class="demo-suffix">режим</span></span></button>${ib('Выбрать тему', 'theme', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun')}</div></header>
+  <main class="workspace" id="main" tabindex="-1"><div class="inner"><div class="titleline"><h1 tabindex="-1">${screens[S.page][0]}</h1>${S.page === 'home' ? btn('Маршрут просмотра', 'guidepanel', '', '', 'route') : ''}</div>${body}</div></main></div>`;
 }

@@ -160,7 +160,7 @@ function chatReply(text, why = false) {
   draftInput[n] = '';
   render();
   let answer =
-    'В этом прототипе доступны подготовленные обсуждения по границе окна, расписанию загрузки, проверкам и изменению предложения. Перейдите к карточке, чтобы принять решение.';
+    'В этом прототипе доступны подготовленные обсуждения по выбору даты отчёта, расписанию загрузки, проверкам и изменению предложения. Перейдите к карточке, чтобы принять решение.';
   let link = ['Открыть предложение', 'go', 'proposal'];
   if (requirement) {
     answer =
@@ -383,18 +383,12 @@ const handlers = {
   answer: () => {
     S.logs[0].push(notes.answer);
     S.answer = true;
-    commitAction(
-      'Ответ на Q-01 сохранён в реестре уточнений',
-      S.page === 'questions' ? 'questions' : 'chat',
-    );
+    commitAction('Ответ на Q-01 сохранён в реестре уточнений', S.page);
   },
   assume: () => {
     S.logs[0].push(notes.assume);
     S.assume = 'accepted';
-    commitAction(
-      'Допущение Q-02 принято. Риск добавлен в журнал решений.',
-      S.page === 'questions' ? 'questions' : 'chat',
-    );
+    commitAction('Допущение Q-02 принято. Риск добавлен в журнал решений.', S.page);
   },
   generate: () => {
     if (!S.extracted || openQuestions() || S.draft) return;
@@ -602,6 +596,8 @@ const handlers = {
   },
 };
 document.addEventListener('click', (e) => {
+  const picker = document.querySelector('.project-picker[open]');
+  if (picker && !picker.contains(e.target)) picker.open = false;
   const el = e.target.closest('[data-act]');
   if (el && !el.disabled) {
     handlers[el.dataset.act]?.(el.dataset.val || '');
@@ -637,9 +633,20 @@ modal.addEventListener('cancel', (e) => {
   e.preventDefault();
   handlers.close();
 });
+document.addEventListener('focusin', (e) => {
+  const picker = document.querySelector('.project-picker[open]');
+  if (picker && !picker.contains(e.target)) picker.open = false;
+});
 document.addEventListener('keydown', (e) => {
+  const picker = document.querySelector('.project-picker[open]');
+  if (e.key === 'Escape' && picker && !modal.open) {
+    picker.open = false;
+    picker.querySelector('summary').focus();
+    return;
+  }
   if (
     e.key === '/' &&
+    inTask() &&
     !modal.open &&
     !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)
   ) {

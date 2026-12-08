@@ -26,8 +26,8 @@ function home() {
       page,
       S.merged === S.version ? 'green' : 'violet',
     );
-  return `<section class="hero"><img class="hero-art" src="assets/blueprint.svg" alt=""><div class="herotext"><div class="badges"><span class="kicker">СПРОЕКТИРОВАТЬ ОТЧЁТНОСТЬ</span>${pill('<i class="dot"></i> ' + (S.merged === S.version ? 'Согласована' : 'В работе'))}</div><h2>Система формирования отчётности</h2><p>Архитектура загрузки продаж, формирования сводки и передачи отчёта внешнему получателю.</p>${btn(actionLabel, action, value)} </div></section>
- <div class="now-step"><span class="iconbox violet">${icon('route')}</span><div><strong>${actionTitle}</strong><p>${actionSummary}</p></div></div><div class="metrics">${metric(S.extracted ? reqs().length : 0, 'Требований в реестре', 'list', 'violet', 'req')}${metric(openQuestions(), 'Открытых вопросов', 'chat', 'orange', 'questions')}${metric(REPORT.views.length, 'Вида архитектуры', 'split', 'blue', 'model')}${metric(REPORT.artifacts.length, 'Артефактов в комплекте', 'box', 'green', 'kit')}</div>
+  return `<section class="hero"><img class="hero-art" src="assets/blueprint.svg" alt=""><div class="herotext"><div class="badges"><span class="kicker">СПРОЕКТИРОВАТЬ ОТЧЁТНОСТЬ</span>${pill('<i class="dot"></i> ' + (S.merged === S.version ? 'Согласована' : 'В работе'))}</div><h2>Система формирования отчётности</h2><p>Архитектура загрузки продаж, формирования сводки и передачи отчёта внешнему получателю.</p></div></section>
+ <section class="now-step" aria-labelledby="step-title"><span class="iconbox violet">${icon(action === 'question' ? 'chat' : 'route')}</span><div class="step-copy"><small class="step-role">${action === 'question' ? 'Вопрос к архитектору' : 'Ваш следующий шаг'}</small><h2 id="step-title">${actionTitle}</h2><p>${actionSummary}</p></div>${btn(actionLabel, action, value, 'primary')}</section><div class="metrics">${metric(S.extracted ? reqs().length : 0, 'Требований в реестре', 'list', 'violet', 'req')}${metric(openQuestions(), 'Открытых вопросов', 'chat', 'orange', 'questions')}${metric(REPORT.views.length, 'Вида архитектуры', 'split', 'blue', 'model')}${metric(REPORT.artifacts.length, 'Артефактов в комплекте', 'box', 'green', 'kit')}</div>
  <div class="columns"><section class="card"><div class="headrow"><h2>Ход проектирования</h2><span class="count">${done} из ${stages.length}</span></div><div class="progress">${stages.map((s, i) => `<i class="${s[3] ? 'done' : i === first ? 'current' : ''}"></i>`).join('')}</div>${stages.map(([t, d, pg, fin, sym], i) => `<button class="stage ${fin ? 'complete' : i === first ? 'active' : ''}" data-act="go" data-val="${pg}"><span class="stateicon">${icon(fin ? 'check' : sym)}</span><span><b>${t}</b><span class="desc" style="display:block">${d}</span></span><span class="right">${fin ? 'Готово' : i === first ? 'В работе' : icon('right')}</span></button>`).join('')}</section>
  <div class="stack"><section class="card"><div class="headrow"><h2>${S.merged === S.version ? 'Состояние задачи' : 'Требует внимания'}</h2>${icon('activity')}</div>${attention}${S.extracted ? '<div class="attention-more">' + btn('Все вопросы (' + taskQuestions().length + ')', 'questionlist', 'all', 'link') + '</div>' : ''}</section>
  <section class="card"><div class="headrow"><h2>Обсуждения задачи</h2>${icon('chat')}</div>${row('Проектирование отчётности', 'Основной чат · требования и решения', 'chat', '1', 'chat')}${row('Продолжение работы', 'Контекст задачи и пересмотр редакции', 'chat', '2', 'history', 'blue')}</section></div></div>
@@ -247,9 +247,9 @@ function question(num) {
   const first = num === '1',
     done = first ? S.answer : S.assume !== 'open',
     id = first ? 'R-04' : 'N-01';
-  const title = first ? 'Как обрабатывать дату вне окна?' : 'Подтверждено ли время ответа?';
+  const title = first ? reportDateQuestion : 'Подтверждено ли время ответа?';
   const body = first
-    ? 'В рабочей копии BRD задано окно 30 дней. Какой ответ должен получить аналитик, если выбрал более раннюю дату? От ответа зависит поведение сервиса формирования отчётности.'
+    ? 'В отчёте доступны продажи за последние 30 дней. Уточните для требования R-04, как сервис должен ответить на запрос за более ранний день.'
     : 'BRD задаёт предел 5 секунд. Результат измерения при 10 одновременных аналитиках ещё не приложен. Можно спроектировать решение с допущением о производительности платформы.';
   showDialog(
     (first ? 'Q-01' : 'Q-02') + ' · ' + title,
@@ -366,7 +366,7 @@ function chat() {
       ),
     );
   else {
-    if (!S.answer) actions.push(btn('Уточнить границу окна', 'question', '1'));
+    if (!S.answer) actions.push(btn('Ответить на вопрос о дате отчёта', 'question', '1'));
     if (S.assume === 'open') actions.push(btn('Рассмотреть допущение', 'question', '2'));
     if (S.answer || S.assume !== 'open')
       actions.push(btn('Подготовить дополнение к BRD', 'editnote'));
