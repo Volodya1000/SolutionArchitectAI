@@ -3,6 +3,7 @@ from datetime import datetime
 from typing import Final
 from uuid import UUID
 
+from pydantic import TypeAdapter
 from sqlalchemy import Nullable, Result, Row, ScalarResult, Select, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,18 +14,52 @@ from solution_architect_ai.application.errors.chat_errors import (
 )
 from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatSnapshot,
+    ChatTitleState,
     ChatView,
     MessageView,
     Preferences,
     RunView,
 )
 from solution_architect_ai.application.models.outbound.chat_models import PendingRun
-from solution_architect_ai.domain.runs import ACTIVE_STATUSES
+from solution_architect_ai.domain.runs import ACTIVE_STATUSES, RunStatus
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, PreferenceRow, RunRow
 from solution_architect_ai.persistence.schema import migration_heads
-from solution_architect_ai.persistence.stored_data import read_stored_model
+from solution_architect_ai.persistence.stored_data import read_stored_model, read_stored_value
 
 DEFAULT_TASK_ID: Final[UUID] = UUID("10000000-0000-4000-8000-000000000002")
+
+_TITLE_WIRE_STATES: Final[dict[RunStatus | None, ChatTitleState]] = {
+    None: "manual",
+    RunStatus.QUEUED: "pending",
+    RunStatus.RUNNING: "running",
+    RunStatus.COMPLETED: "completed",
+    RunStatus.FAILED: "failed",
+}
+
+
+def chat_view(row: ChatRow) -> ChatView:
+    status: RunStatus | None = read_stored_value(
+        TypeAdapter(RunStatus | None),
+        row.title_generation_status,
+        strict=False,
+        failure=StoredDataCorrupt("stored_data_corrupt"),
+    )
+    state: ChatTitleState | None = _TITLE_WIRE_STATES.get(status)
+    if state is None:
+        raise StoredDataCorrupt("stored_data_corrupt")
+    return read_stored_model(
+        ChatView,
+        {
+            "id": row.id,
+            "task_id": row.task_id,
+            "title": row.title,
+            "pinned": row.pinned,
+            "title_state": state,
+            "title_revision": row.title_revision,
+            "created_at": row.created_at,
+        },
+        failure=StoredDataCorrupt("stored_data_corrupt"),
+    )
 
 
 def run_view(row: RunRow, message: MessageRow) -> RunView:
@@ -58,10 +93,10 @@ class Queries:
             .where(ChatRow.task_id == self.task_id)
             .order_by(ChatRow.pinned.desc(), ChatRow.created_at.desc(), ChatRow.id)
         )
-        return [
-            read_stored_model(ChatView, row, failure=StoredDataCorrupt("stored_data_corrupt"))
-            for row in rows
-        ]
+        return [chat_view(row) for row in rows]
+
+    async def get_chat(self, chat_id: UUID) -> ChatView:
+        return chat_view(await self.chat_row(chat_id))
 
     async def chat_row(self, chat_id: UUID, *, lock: bool = False) -> ChatRow:
         """Load a persistence entity; writers lock the chat before allocating positions."""
@@ -97,9 +132,7 @@ class Queries:
         )
         pairs: Sequence[Row[MessageRow, RunRow | None]] = result.all()
         return ChatSnapshot(
-            chat=read_stored_model(
-                ChatView, chat, failure=StoredDataCorrupt("stored_data_corrupt")
-            ),
+            chat=chat_view(chat),
             messages=[
                 read_stored_model(
                     MessageView, message, failure=StoredDataCorrupt("stored_data_corrupt")

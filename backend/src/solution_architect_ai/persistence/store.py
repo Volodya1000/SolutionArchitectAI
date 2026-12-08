@@ -32,7 +32,7 @@ from solution_architect_ai.domain.runs import (
     resolve_transition,
 )
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, PreferenceRow, RunRow
-from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID, Queries, run_view
+from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID, Queries, chat_view, run_view
 from solution_architect_ai.persistence.stored_data import read_stored_value
 
 
@@ -42,19 +42,26 @@ class SqlAlchemyStore:
         self.queries: Queries = Queries(session, task_id=task_id)
 
     async def create_chat(self, title: str | None) -> ChatView:
-        row: ChatRow = ChatRow(task_id=self.queries.task_id, title=title or "Новый чат")
+        row: ChatRow = ChatRow(
+            task_id=self.queries.task_id,
+            title=title or "Новый чат",
+            title_generation_status=RunStatus.QUEUED if title is None else None,
+        )
         self.session.add(row)
         await self.session.flush()
-        return ChatView.model_validate(row)
+        return chat_view(row)
 
     async def update_chat(self, chat_id: UUID, command: ChatUpdate) -> ChatView:
         row: ChatRow = await self.queries.chat_row(chat_id, lock=True)
         if command.title is not None:
             row.title = command.title
+            row.title_generation_status = None
+            row.title_revision += 1
+            row.title_claimed_at = None
         if command.pinned is not None:
             row.pinned = command.pinned
         await self.session.flush()
-        return ChatView.model_validate(row)
+        return chat_view(row)
 
     async def start(self, chat_id: UUID, command: StartRun, model: str, digest: str) -> RunView:
         await self.queries.chat_row(chat_id, lock=True)

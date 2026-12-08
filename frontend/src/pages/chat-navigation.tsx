@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { z } from 'zod';
 import { chatSchema, request, scopeKey } from '../shared/api/client';
+import { mergeChatMetadata } from '../shared/api/chat-metadata';
 import { Button } from '../shared/ui/button';
 
 type Chat = z.infer<typeof chatSchema>;
@@ -48,7 +49,12 @@ function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
         method: 'PATCH',
         body: JSON.stringify(update),
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: [...scopeKey, 'chats'] }),
+    onSuccess: async (chat) => {
+      client.setQueryData<Chat[]>([...scopeKey, 'chats'], (current) =>
+        current?.map((saved) => (saved.id === chat.id ? mergeChatMetadata(saved, chat) : saved)),
+      );
+      await client.invalidateQueries({ queryKey: [...scopeKey, 'chats'] });
+    },
   });
   return (
     <div className="chat-item">

@@ -366,3 +366,13 @@
 .chat-action-panel p {
   font-size: 12px;
 }
+
+.topbar > div {
+  min-width: 0;
+}
+.topbar h2 {
+  overflow-wrap: anywhere;
+}
+.local-badge {
+  flex-shrink: 0;
+}

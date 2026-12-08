@@ -80,7 +80,7 @@ it('opens a saved chat by URL and navigates to a newly created conversation', as
   expect(screen.getByRole('button', { name: 'Новый чат' })).toBeDisabled();
   completeCreation();
 
-  expect(await screen.findByRole('heading', { name: 'Рабочий чат' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: created.title })).toBeVisible();
   expect(submitted).toEqual({});
   await waitFor(() =>
     expect(screen.getByRole('link', { name: created.title })).toHaveAttribute(

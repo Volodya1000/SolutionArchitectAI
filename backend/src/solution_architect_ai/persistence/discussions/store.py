@@ -22,6 +22,7 @@ from solution_architect_ai.persistence.discussions.models import (
 from solution_architect_ai.persistence.documents.document_models import DocumentVersionRow
 from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.models import ChatRow, TaskRow
+from solution_architect_ai.persistence.queries import chat_view
 from solution_architect_ai.persistence.stored_data import read_stored_json
 
 
@@ -100,7 +101,7 @@ class SqlAlchemyDiscussionStore:
         )
         self.session.add(chat)
         await self.session.flush()
-        result: ChatView = ChatView.model_validate(chat)
+        result: ChatView = chat_view(chat)
         self.session.add(DiscussionRow(chat_id=chat.id, binding_json=binding.model_dump_json()))
         self.session.add(
             DiscussionOperationRow(

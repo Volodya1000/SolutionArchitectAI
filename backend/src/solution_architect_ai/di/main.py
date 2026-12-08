@@ -19,6 +19,7 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.config.models import Mode
 from solution_architect_ai.config.settings import Settings, load_settings
 from solution_architect_ai.di.architecture import ArchitectureProvider
+from solution_architect_ai.di.chat_titles import ChatTitleProvider
 from solution_architect_ai.di.diagrams import DiagramProvider
 from solution_architect_ai.di.discussions import DiscussionProvider
 from solution_architect_ai.di.documents import DocumentProvider
@@ -28,6 +29,7 @@ from solution_architect_ai.di.providers import AppProvider
 from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
     ArchitectureRecoveryWorker,
 )
+from solution_architect_ai.infrastructure.workers.chat_title_worker import ChatTitleWorker
 from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.presentation.api import create_http_app
@@ -50,6 +52,7 @@ def create_app(*, publication_observer: PublicationObserver | None = None) -> Fa
         AppProvider(),
         DocumentProvider(),
         ExtractionProvider(),
+        ChatTitleProvider(),
         DiscussionProvider(),
         ArchitectureProvider(publication_observer),
         DiagramProvider(),
@@ -79,6 +82,7 @@ async def workers(
 ) -> AsyncGenerator[None]:
     worker: RunWorker = await container.get(RunWorker)
     extraction: ExtractionWorker = await container.get(ExtractionWorker)
+    titles: ChatTitleWorker = await container.get(ChatTitleWorker)
     documents: DocumentService = await container.get(DocumentService)
     architecture: ArchitectureRecoveryWorker = await container.get(ArchitectureRecoveryWorker)
     await container.get(ProposalExecutor)
@@ -91,13 +95,15 @@ async def workers(
     group: asyncio.TaskGroup
     async with asyncio.TaskGroup() as group:
         chat_task: asyncio.Task[None] = group.create_task(worker.serve())
+        title_task: asyncio.Task[None] = group.create_task(titles.serve())
         extraction_task: asyncio.Task[None] = group.create_task(extraction.serve())
         architecture_task: asyncio.Task[None] = group.create_task(architecture.serve())
         if required_tasks is not None:
-            required_tasks.extend((chat_task, extraction_task, architecture_task))
+            required_tasks.extend((chat_task, extraction_task, architecture_task, title_task))
         try:
             yield
         finally:
             worker.stopping.set()
+            titles.stopping.set()
             extraction.stopping.set()
             architecture.stopping.set()

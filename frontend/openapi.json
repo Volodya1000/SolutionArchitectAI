@@ -1655,6 +1655,37 @@
         "minLength": 1,
         "type": "string"
       },
+      "ChatTitleEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "final": {
+            "title": "Final",
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "chat_title",
+            "default": "chat_title",
+            "title": "Kind",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ChatView"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": ["run_id", "kind", "payload", "final"],
+        "title": "ChatTitleEvent",
+        "type": "object"
+      },
+      "ChatTitleState": {
+        "enum": ["pending", "running", "completed", "failed", "manual"],
+        "title": "ChatTitleState",
+        "type": "string"
+      },
       "ChatUpdate": {
         "additionalProperties": false,
         "properties": {
@@ -1709,9 +1740,26 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "title_revision": {
+            "default": 0,
+            "title": "Title Revision",
+            "type": "integer"
+          },
+          "title_state": {
+            "$ref": "#/components/schemas/ChatTitleState",
+            "default": "manual"
           }
         },
-        "required": ["id", "task_id", "title", "pinned", "created_at"],
+        "required": [
+          "id",
+          "task_id",
+          "title",
+          "pinned",
+          "title_state",
+          "title_revision",
+          "created_at"
+        ],
         "title": "ChatView",
         "type": "object"
       },

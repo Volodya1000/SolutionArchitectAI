@@ -1,5 +1,15 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { envelopeSchema, scopeKey, terminal, type Snapshot } from '../../shared/api/client';
+import {
+  envelopeSchema,
+  scopeKey,
+  terminal,
+  type Snapshot,
+  type Run,
+} from '../../shared/api/client';
+import { zChatTitleEvent } from '../../shared/api/generated/zod.gen';
+import { applyChatMetadata, mergeChatMetadata } from '../../shared/api/chat-metadata';
+import type { chatSchema } from '../../shared/api/client';
+import type { z } from 'zod';
 import { mergeSnapshot } from './stream';
 
 export function subscribeToRun(
@@ -12,10 +22,13 @@ export function subscribeToRun(
   let events: EventSource;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
+  let answerFinished = false;
+  let titleWait: ReturnType<typeof setTimeout> | undefined;
 
   function recover() {
     if (disposed) return;
     events.close();
+    if (answerFinished) return;
     connectionError(true);
     void client.invalidateQueries({ queryKey: key }, { cancelRefetch: false });
     clearTimeout(retry);
@@ -31,6 +44,10 @@ export function subscribeToRun(
       recover();
       return;
     }
+    if (!receiveTitle(raw)) receiveRun(raw);
+  }
+
+  function receiveRun(raw: unknown) {
     const parsed = envelopeSchema.safeParse(raw);
     if (
       !parsed.success ||
@@ -46,7 +63,43 @@ export function subscribeToRun(
     client.setQueryData<Snapshot>(key, (current) =>
       mergeSnapshot(current, parsed.data.payload, chatId),
     );
-    if (terminal(parsed.data.payload)) events.close();
+    if (terminal(parsed.data.payload)) finishAnswer(parsed.data.payload);
+  }
+
+  function receiveTitle(raw: unknown): boolean {
+    const chatEvent = zChatTitleEvent.safeParse(raw);
+    if (!chatEvent.success) return false;
+    const incoming = chatEvent.data.payload;
+    if (chatEvent.data.run_id !== runId || incoming.id !== chatId) return true;
+    const known = client
+      .getQueryData<z.infer<typeof chatSchema>[]>([...scopeKey, 'chats'])
+      ?.find((saved) => saved.id === chatId);
+    const latest = mergeChatMetadata(known, incoming);
+    const chat = known
+      ? {
+          ...known,
+          title: latest.title,
+          title_state: latest.title_state,
+          title_revision: latest.title_revision,
+        }
+      : latest;
+    client.setQueryData<z.infer<typeof chatSchema>[]>([...scopeKey, 'chats'], (current) =>
+      current?.map((saved) => (saved.id === chat.id ? mergeChatMetadata(saved, chat) : saved)),
+    );
+    client.setQueryData<Snapshot>(key, (current) => applyChatMetadata(current, chat));
+    if (chatEvent.data.final) {
+      events.close();
+      clearTimeout(titleWait);
+    }
+    return true;
+  }
+
+  function finishAnswer(run: Run) {
+    answerFinished = true;
+    const chat = client.getQueryData<Snapshot>(key)?.chat;
+    if (run.status !== 'completed' || !chat || !['pending', 'running'].includes(chat.title_state))
+      events.close();
+    else titleWait ??= setTimeout(() => events.close(), 45000);
   }
 
   function connect() {
@@ -60,6 +113,7 @@ export function subscribeToRun(
   return () => {
     disposed = true;
     clearTimeout(retry);
+    clearTimeout(titleWait);
     events.close();
   };
 }

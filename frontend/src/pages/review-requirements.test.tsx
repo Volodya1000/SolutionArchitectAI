@@ -309,10 +309,9 @@ it.each([false, true])(
   },
 );
 
-it('keeps the conversation heading concise when the subject title is long', () => {
+it('shows the selected chat title in the conversation heading', () => {
   render(<WorkspaceHeading section="chat" title="Полный длинный предмет обсуждения требования" />);
-  expect(screen.getByRole('heading', { name: 'Рабочий чат' })).toBeVisible();
   expect(
-    screen.queryByText('Полный длинный предмет обсуждения требования'),
-  ).not.toBeInTheDocument();
+    screen.getByRole('heading', { name: 'Полный длинный предмет обсуждения требования' }),
+  ).toBeVisible();
 });
