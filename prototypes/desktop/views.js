@@ -255,13 +255,13 @@ function contextKey() {
 }
 function sketchFigure(sketch) {
   const { view, revision } = sketch;
-  return `<figure class="sketch"><figcaption><b>${viewName(view)}</b><small>Эскиз загрузки · вариант ${revision}</small></figcaption><img src="assets/sketch-${assetStem(view)}-${revision}.svg" alt="${viewName(view)}. ${view === 0 ? 'Данные справочника идут из системы учёта к загрузчику.' : 'Загрузчик вызывает систему учёта.'} ${revision === 2 ? 'Указано условие готовности справочника.' : ''}"><div class="actions">${btn('Рассмотреть схему', 'showsketch', view + '|' + revision, 'link')}${revision === 1 && S.chat === 1 && !S.draft ? btn('Уточнить порядок загрузки', 'sketch', view + '|2', 'link') : ''}</div></figure>`;
+  return `<figure class="sketch"><figcaption><b>${viewName(view)}</b><small>Эскиз загрузки · вариант ${revision}</small></figcaption><img src="assets/sketch-${assetStem(view)}-${revision}.svg" alt="${viewName(view)}. ${view === 0 ? 'Данные справочника идут из системы учёта к загрузчику.' : 'Загрузчик вызывает систему учёта.'} ${revision === 2 ? 'Указано условие готовности справочника.' : ''}"><div class="actions">${btn('Рассмотреть схему', 'showsketch', view + '|' + revision, 'link')}${revision === 2 ? btn('Сравнить эскизы', 'imagecompare', 'sketch|' + view, 'link', 'split') : ''}${revision === 1 && S.chat === 1 && !S.draft ? btn('Уточнить порядок загрузки', 'sketch', view + '|2', 'link') : ''}</div></figure>`;
 }
 function showSketch(value) {
   const [view, revision] = value.split('|').map(Number);
   showDialog(
     viewName(view) + ' · эскиз',
-    `<div class="sketch-wide"><img src="assets/sketch-${assetStem(view)}-${revision}.svg" alt="${viewName(view)}"></div><p>${view === 0 ? 'Стрелки показывают движение справочника и продаж.' : 'Стрелки идут от инициатора запроса к вызываемой системе.'}</p><div class="actions">${down('Скачать эскиз', 'assets/sketch-' + assetStem(view) + '-' + revision + '.svg')}${btn('Полная схема примера', 'artifact', view === 0 ? 'A-03' : 'A-05')}</div>`,
+    `<div class="sketch-wide"><img src="assets/sketch-${assetStem(view)}-${revision}.svg" alt="${viewName(view)}"></div><p>${view === 0 ? 'Стрелки показывают движение справочника и продаж.' : 'Стрелки идут от инициатора запроса к вызываемой системе.'}</p><div class="actions">${revision === 2 ? btn('Сравнить эскизы', 'imagecompare', 'sketch|' + view, '', 'split') : ''}${down('Скачать эскиз', 'assets/sketch-' + assetStem(view) + '-' + revision + '.svg')}${btn('Полная схема примера', 'artifact', view === 0 ? 'A-03' : 'A-05')}</div>`,
     true,
   );
 }
@@ -313,7 +313,7 @@ function chat() {
               ' по BRD v' +
               selected[0] +
               '. Что нужно уточнить для проектирования?'
-          : 'Обсуждаем объект «' + esc(context.label) + '».',
+          : 'Обсуждаем тему «' + esc(context.label) + '».',
       )
     : message(
         'Ассистент',
@@ -336,6 +336,8 @@ function chat() {
         btn('Открыть связанный вопрос', 'question', requirement.id === 'R-04' ? '1' : '2'),
       );
     if (requirement) actions.push(btn('Уточнить смысл требования', 'askreq'));
+    if (context.closed) actions.length = 0;
+    actions.push(btn(context.closed ? 'Возобновить тему' : 'Завершить тему', 'toggletopic'));
     actions.push(btn('К обсуждению проекта', 'chat', S.chat, 'link'));
   } else if (two) {
     if (S.draft) actions.push(btn('Почему выбрали расписание?', 'askwhy'));
@@ -381,7 +383,7 @@ function chat() {
       );
   }
   const msgs = S.logs[S.chat - 1]
-    .filter((m) => !key || m.topic === key)
+    .filter((m) => (m.topic || '') === key)
     .map((m) =>
       message(
         m.user ? 'Архитектор' : 'Ассистент',
@@ -395,9 +397,14 @@ function chat() {
     )
     .join('');
   const focus = key
-    ? `<section class="thread-focus"><small>Предмет обсуждения</small><h3>${esc(requirement ? requirement.id + ' · ' + requirement.title : context.label)}</h3>${requirement ? '<p>' + esc(requirement.text) + '</p>' : ''}${ref ? btn('Открыть основание', ...ref, 'link') : ''}</section>`
+    ? `<section class="thread-focus"><small>${context.closed ? 'Завершённая тема' : 'Предмет обсуждения'}</small><h3>${esc(requirement ? requirement.id + ' · ' + requirement.title : context.label)}</h3>${requirement ? '<p>' + esc(requirement.text) + '</p>' : ''}${ref ? btn('Открыть основание', ...ref, 'link') : ''}</section>`
     : '';
-  return `<div class="tabs"><button data-act="chat" data-val="1" class="${two ? '' : 'sel'}">Проектирование отчётности</button><button data-act="chat" data-val="2" class="${two ? 'sel' : ''}">Продолжение работы</button></div><div class="chatgrid"><div class="stack">${panel(two ? 'Продолжение работы' : 'Проектирование отчётности', `<p class="desc">${purpose}</p>${focus}<div class="messages" aria-label="Сообщения">${intro}${msgs}</div><div class="chips tight">${actions.join('')}</div><form class="composer" id="compose"><textarea name="message" aria-label="Сообщение архитектора" placeholder="${key ? 'Напишите об этом объекте…' : 'Попросите ассистента или уточните решение…'}" maxlength="1800">${esc(draftInput[S.chat - 1])}</textarea><div class="headrow"><small>Демонстрация · подготовленные ответы</small><button class="btn primary">Отправить</button></div></form>`)}</div><div class="stack">${panel('Контекст проекта', `<dl><dt>Проект</dt><dd>${projectName}</dd><dt>Рабочая модель</dt><dd>${current()}</dd><dt>Опубликовано</dt><dd>${headLabel()}</dd><dt>Источник</dt><dd>${S.doc ? 'BRD v' + S.version : 'Ожидает загрузки'}</dd></dl>${S.extracted ? btn('Вопросы проекта · ' + openQuestions() + ' открыто', 'go', 'questions', 'link') : ''}${S.draft ? row('Загрузка справочника', 'Принятое решение и исходное обсуждение', 'decision', '', 'history') : ''}`)}</div></div>`;
+  const historyTools =
+    '<div class="actions">' +
+    btn('Новая тема', 'newtopic', '', '', 'chat') +
+    btn('История обсуждений', 'history', '', '', 'history') +
+    '</div>';
+  return `<div class="discussion-tools"><div class="tabs"><button data-act="chat" data-val="1" class="${two ? '' : 'sel'}">Проектирование отчётности</button><button data-act="chat" data-val="2" class="${two ? 'sel' : ''}">Продолжение работы</button></div>${historyTools}</div><div class="chatgrid"><div class="stack">${panel(two ? 'Продолжение работы' : 'Проектирование отчётности', `<p class="desc">${purpose}</p>${focus}<div class="messages" aria-label="Сообщения">${intro}${msgs}</div><div class="chips tight">${actions.join('')}</div>${context?.closed ? '' : `<form class="composer" id="compose"><textarea name="message" aria-label="Сообщение архитектора" placeholder="${key ? 'Напишите об этом объекте…' : 'Попросите ассистента или уточните решение…'}" maxlength="1800">${esc(draftInput[S.chat - 1])}</textarea><div class="headrow"><span class="attachment-hint"><button type="button" class="iconbtn" aria-label="Прикрепить файл или изображение" aria-describedby="attachment-note" disabled>${icon('paperclip')}</button><small id="attachment-note">Вложения недоступны · ответы подготовлены</small></span><button class="btn primary">Отправить</button></div></form>`}`)}</div><div class="stack">${panel('Контекст проекта', `<dl><dt>Проект</dt><dd>${projectName}</dd><dt>Рабочая модель</dt><dd>${current()}</dd><dt>Опубликовано</dt><dd>${headLabel()}</dd><dt>Источник</dt><dd>${S.doc ? 'BRD v' + S.version : 'Ожидает загрузки'}</dd></dl>${S.extracted ? btn('Вопросы проекта · ' + openQuestions() + ' открыто', 'go', 'questions', 'link') : ''}${S.draft ? row('Загрузка справочника', 'Принятое решение и исходное обсуждение', 'decision', '', 'history') : ''}`)}</div></div>`;
 }
 function proposal() {
   if (!S.extracted || openQuestions())
@@ -440,10 +447,19 @@ function proposal() {
       `${tag('П-01 · исходная модель')}${diff('В корпоративном каталоге определён интерфейс системы учёта подразделений.', 'Операция добавления связи «Запрос справочника» ссылается на отсутствующий интерфейс.')}${callout('Нарушение · отсутствующая ссылка', 'Место ошибки — запрос_справочника.interface_id. Кандидат сохранён для исправления. Для применения исправьте ссылку на интерфейс в каталоге.', 'error')}<div class="actions">${gated('Принять в черновик', 'accept', false, 'Восстановите ссылку на интерфейс из каталога.')}${btn('Исправить ссылку в кандидате', 'repairref', '', 'primary')}${sourceLink('Корпоративный контекст', 1)}</div>`,
     );
 
+  const sketches = [0, 1]
+    .filter((view) =>
+      S.logs[0].some((entry) => entry.sketch?.view === view && entry.sketch.revision === 2),
+    )
+    .map((view) =>
+      btn('Сравнить эскизы · ' + viewName(view), 'imagecompare', 'sketch|' + view, '', 'split'),
+    )
+    .join('');
   return `<div class="flow">${panel('Загрузка продаж и справочника', `<div class="badges">${tag('П-01' + (S.revised ? ' · редакция 2' : ' · редакция 1'))}${pill(accepted ? 'Принято в черновик' : rejected ? 'Отклонено' : 'Предложение ИИ', accepted ? 'green' : rejected ? 'pink' : 'violet')}${tag('Исходная модель · BRD v1')}</div><p class="tight">Получать события продаж через корпоративный Kafka. Полный справочник запрашивать из системы учёта подразделений по расписанию.</p>${details('Основание и существенная альтернатива', `<p>${REPORT.decisions[1].basis}. Система продаж публикует каждую завершённую продажу. Справочник доступен к 05:45 по HTTPS.</p><p>Альтернатива — опрашивать продажи по HTTP. В каталоге такой интерфейс отсутствует, а интервал опроса может нарушить минутную задержку.</p>`)}<div class="chips">${sourceLink('R-01', 1)}${sourceLink('R-02', 1)}${sourceLink('ARCH-01', 1)}${sourceLink('Корпоративный контекст', 1)}</div>`)}
  ${panel(
    'Сравнение с текущей редакцией',
    `<p class="desc">Исходная модель содержит корпоративные активы. Проект добавляет два сервиса, потоки и технические вызовы. В фокусе рассмотрения — решение D2.</p>${diff('Нет потока в загрузчик. Режим чтения справочника не задан.', 'Kafka → Сервис загрузки данных. Полный справочник ежедневно в 06:00 UTC по HTTPS/443.' + (S.revised ? ' Обработку продаж начать после готовности справочника.' : ''))}
+ ${sketches ? '<div class="actions">' + sketches + '</div>' : ''}
  ${details('Операции, представления и проверка кандидата', `<dl><dt>Добавить</dt><dd>Сервис загрузки данных, Сервис формирования отчётности и рабочую БД</dd><dt>Связи</dt><dd>Получение продаж, получение справочника и запрос справочника</dd><dt>Виды</dt><dd>Потоки данных и межсистемные взаимодействия</dd><dt>Проверка Domain</dt><dd>Пройдена. ID уникальны, концы связей доступны, обязательные свойства заданы.</dd></dl>`)}
  ${details('Все решения предложения · 6', choices)}
  ${callout('Альтернатива', 'Периодический опрос продаж по HTTP требует нового интерфейса источника. Корпоративный Kafka уже хранит события для повторного получения.')}
@@ -754,20 +770,64 @@ function resume() {
  ${S.pub ? panel('Внешний коммит модели', `<div class="badges">${tag('H1 → EXT-1')}${pill('Внешний снимок', 'blue')}</div><p class="desc tight">Архитектор изменил вызов справочника во внешнем редакторе и передал правку в ветку проектирования. В демо используется сохранённый пример коммита. Анализ только показывает последствия для действующей редакции.</p>${S.analyzed ? `${diff('H1 · HTTPS / 443', 'EXT-1 · HTTP / 80')}<p>Инициатор — Сервис загрузки данных. Конечная система — Система учёта подразделений. Незащищённый вызов нарушает ${sourceLink('SEC-01', S.version)} и расходится с корпоративным каталогом.</p>${down('Различие снимков', 'downloads/external-change.json')}` : `<div class="actions">${btn('Сравнить внешний снимок', 'analyze', '', 'primary')}</div>`}`) : ''}
  ${v2 && S.analyzed ? panel('Пересмотр затронутой части', `${S.repair === 'none' ? '<p class="desc">Сохранить защищённый интерфейс, обновить расписание и основание экспорта.</p>' : diff('решение D2, редакция 1 · 06:00. Выгрузка по R-05. Внешний вариант предлагает HTTP/80.', 'решение D2, редакция 2 · 06:05–06:15. Оставить HTTPS/443. Указать UTF-8 для сводного отчёта по R-08.')}<div class="actions">${S.repair === 'none' || S.repair === 'rejected' ? btn(S.repair === 'rejected' ? 'Подготовить повторно' : 'Подготовить исправление', 'repair', '', 'primary') : S.repair === 'ready' ? btn('Принять исправление в черновик №3', 'accept2', '', 'primary') + btn('Отклонить исправление', 'reject2', '', 'danger') : !S.review2 ? btn('Проверить изменённую часть', 'review2', '', 'primary') : btn('Публикация и согласование', 'go', 'release', 'primary')}${accepted ? btn('Открыть модель', 'go', 'model') : ''}</div>${S.repair === 'rejected' ? '<p class="desc">Предложение отклонено. Снимок H1 и черновик №2 сохранены.</p>' : ''}${S.review2 ? '<p class="desc tight">Проверены R-02, R-08 и SEC-01. Итоговое решение по редакции принимается отдельно.</p>' : ''}`) : ''}</div>`;
 }
+const repositoryUrl = 'https://gitlab.example/architecture/model';
+function repositoryView() {
+  const picker = document.querySelector('.project-picker');
+  if (picker) picker.open = false;
+  showDialog(
+    'Репозиторий модели',
+    `<dl><dt>Платформа</dt><dd>GitLab · демонстрационное подключение</dd><dt>Адрес репозитория</dt><dd>${btn(repositoryUrl, 'repositorytree', 'work', 'link repository-url', 'branch')}</dd><dt>Основная ветка</dt><dd><code>main</code> · согласованная архитектура</dd><dt>Рабочая ветка</dt><dd><code>task/SA-024</code> · проектирование отчётности</dd></dl><p class="desc">Адрес открывает локальное представление репозитория. Содержимое рабочей ветки обновляется при публикации черновика, основной — после слияния.</p>`,
+  );
+}
+function repositoryTree(branch) {
+  const main = branch === 'main';
+  const revision = main ? S.merged : S.pub;
+  const early = !main && !revision && S.early;
+  const files = revision
+    ? `<h3>Файлы редакции ${revision}</h3><div class="repo-files">${[
+        ['model.json', 'downloads/H' + revision + '/model.json'],
+        ['data-flow.svg', 'assets/data-flow.svg'],
+        ['interactions.svg', 'assets/interactions.svg'],
+        ['data-flow.puml', 'assets/data-flow.puml'],
+        ['interactions.puml', 'assets/interactions.puml'],
+        ['BRD-v' + revision + '.md', 'downloads/BRD-v' + revision + '.md'],
+      ]
+        .map(([label, path]) => down(label, path))
+        .join(
+          '',
+        )}</div><div class="actions">${btn('Сведения о редакции', 'snapshot', revision)}</div>`
+    : `<p>${early ? 'В рабочей ветке опубликован черновик №1 с открытым замечанием R-02.' : main ? 'Исходная корпоративная модель. Первый согласованный результат появится здесь после слияния.' : 'Ветка создана от исходной модели. После публикации здесь появятся файлы редакции.'}</p>`;
+  showDialog(
+    'GitLab · architecture/model',
+    `<p class="desc">Демонстрационный репозиторий модели</p><div class="tabs" role="group" aria-label="Ветка репозитория">${[
+      ['work', 'task/SA-024'],
+      ['main', 'main'],
+    ]
+      .map(
+        ([value, label]) =>
+          `<button data-act="repositorytree" data-val="${value}" aria-pressed="${value === branch}" class="${value === branch ? 'sel' : ''}">${label}</button>`,
+      )
+      .join('')}</div>${files}`,
+    false,
+    !modal.querySelector('[aria-label="Ветка репозитория"]'),
+  );
+}
 function release() {
   if (!S.draft)
-    return empty(
-      'Для публикации нужен принятый черновик',
-      'Предложение приобретает собственную рабочую редакцию после явного решения архитектора.',
-      'proposal',
-      'К предложению',
+    return (
+      empty(
+        'Для публикации нужен принятый черновик',
+        'Предложение приобретает собственную рабочую редакцию после явного решения архитектора.',
+        'proposal',
+        'К предложению',
+      ) + btn('Репозиторий модели', 'repository', '', '', 'branch')
     );
   const v = S.version,
     ready = v === 1 ? S.fixed : S.repair === 'accepted',
     published = S.pub === v,
     signed = S.approved === v,
     merged = S.merged === v;
-  return `<div class="flow">${panel('Редакции проекта', `<dl><dt>Ветка</dt><dd class="code">task/SA-024</dd><dt>Рабочий черновик</dt><dd>${current()}</dd><dt>Опубликовано</dt><dd>${headLabel()}</dd><dt>Согласовано</dt><dd>${S.approved ? 'H' + S.approved + (S.approved < v ? ' · историческое согласование' : '') : 'Ожидает решения архитектора'}</dd></dl>${S.pub ? btn('Посмотреть снимок редакции ' + S.pub, 'snapshot', S.pub) : ''}${S.pub || S.early ? details('Файлы ветки проектирования', '<p>Подготовленные представления одной модели. Публикация и внешние коммиты имитируются.</p><div class="actions">' + down('Потоки · SVG', 'assets/data-flow.svg') + down('Потоки · PlantUML', 'assets/data-flow.puml') + down('Взаимодействия · SVG', 'assets/interactions.svg') + down('Взаимодействия · PlantUML', 'assets/interactions.puml') + '</div>') : ''}`)}
+  return `<div class="flow">${panel('Редакции проекта', `<dl><dt>Репозиторий модели</dt><dd>${btn(repositoryUrl, 'repositorytree', 'work', 'link repository-url', 'branch')}</dd><dt>Ветка</dt><dd class="code">task/SA-024</dd><dt>Рабочий черновик</dt><dd>${current()}</dd><dt>Опубликовано</dt><dd>${headLabel()}</dd><dt>Согласовано</dt><dd>${S.approved ? 'H' + S.approved + (S.approved < v ? ' · историческое согласование' : '') : 'Ожидает решения архитектора'}</dd></dl>${S.pub ? btn('Посмотреть снимок редакции ' + S.pub, 'snapshot', S.pub) : ''}${S.pub || S.early ? details('Файлы ветки проектирования', '<p>Подготовленные представления одной модели. Публикация и внешние коммиты имитируются.</p><div class="actions">' + down('Потоки · SVG', 'assets/data-flow.svg') + down('Потоки · PlantUML', 'assets/data-flow.puml') + down('Взаимодействия · SVG', 'assets/interactions.svg') + down('Взаимодействия · PlantUML', 'assets/interactions.puml') + '</div>') : ''}`)}
  ${panel('Публикация рабочей редакции', published ? callout('Опубликовано H' + v, 'Редакция доступна в истории ветки проектирования.', 'ok') : `<p class="desc">Выберите принятую редакцию. Публикация меняет демонстрационный HEAD ветки проектирования.</p><div class="actions"><label>Черновик <select id="draft-pick">${v === 1 ? (S.fixed ? '<option value="2">Черновик №2 · исправленный</option>' : '') + '<option value="1">Черновик №1 · первоначальный</option>' : ready ? '<option value="3">Черновик №3 · пересмотренный</option>' : '<option>Ожидается исправление</option>'}</select></label>${gated('Опубликовать редакцию', 'publish', v === 1 || ready, 'Сначала примите исправление в сценарии продолжения.')}</div><p class="desc tight">Ожидаемый HEAD · ${headLabel()}. Публикация черновика №1 разрешена с замечанием R-02.</p>`)}
  ${panel('Итоговое согласование', `<p class="desc">Архитектор подтверждает конкретный опубликованный снимок по завершённым проверкам. Слияние выполняется отдельным действием.</p><div class="actions">${signed ? pill('Согласовано · H' + v, 'green') : gated(v === 2 ? 'Повторно согласовать H2' : 'Согласовать H1', 'approve', canApprove(), !published ? 'Опубликуйте исправленную редакцию.' : v === 2 ? 'Проверьте изменённую часть.' : 'Закройте замечание, подтвердите покрытие R-04 и проверьте N-01.')}${merged ? pill('Слияние выполнено', 'green') : gated('Имитировать слияние', 'merge', signed, 'Слияние доступно после итогового согласования.')}</div><div class="actions">${btn('Результаты проверок', 'go', 'checks')}${merged ? btn('Открыть итоговые артефакты', 'go', 'kit', 'primary', 'box') : ''}</div>`)}
  </div>`;

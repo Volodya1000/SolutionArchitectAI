@@ -16,7 +16,9 @@ const pages = {
 function render() {
   theme();
   document.title = screens[S.page][0] + ' · SolutionArchitectAI';
-  document.querySelector('#app').innerHTML = shell(pages[S.page]());
+  const app = document.querySelector('#app');
+  app.classList.toggle('sidebar-hidden', S.sidebarCollapsed);
+  app.innerHTML = shell(pages[S.page]());
   save();
 }
 let op = null,
@@ -35,8 +37,8 @@ function commitAction(event, page) {
   toast(event);
 }
 function newState(n, page) {
-  const { theme, guide, demoIntroSeen } = S;
-  S = Object.assign(checkpoint(n), { theme, guide, demoIntroSeen, page });
+  const { theme, guide, demoIntroSeen, sidebarCollapsed } = S;
+  S = Object.assign(checkpoint(n), { theme, guide, demoIntroSeen, sidebarCollapsed, page });
   failNext = false;
   draftInput = ['', ''];
   go(page);
@@ -108,7 +110,7 @@ function guidePanel() {
 }
 
 function artifact(value, remember = true) {
-  const [id, requested] = value.split('|');
+  const [id, requested, mode] = value.split('|');
   const entry = REPORT.artifacts.find((a) => a[0] === id);
   if (!entry) return;
   const [, name, file] = entry;
@@ -120,9 +122,10 @@ function artifact(value, remember = true) {
     : model
       ? 'Скачать модель в JSON'
       : 'Скачать таблицу в HTML';
+  const comparing = S.merged === 2 && mode === 'diff' && !diagram && !model;
   const revision =
     S.merged === 2
-      ? `<label>Согласованная редакция <select data-artifact-version="${id}" aria-label="Редакция артефакта"><option value="1" ${v === 1 ? 'selected' : ''}>1 · BRD v1</option><option value="2" ${v === 2 ? 'selected' : ''}>2 · BRD v2</option></select></label>`
+      ? `<label>Согласованная редакция <select data-artifact-version="${id}" ${comparing ? 'disabled title="В сравнении показаны обе редакции"' : ''} aria-label="Редакция артефакта"><option value="1" ${v === 1 ? 'selected' : ''}>1 · BRD v1</option><option value="2" ${v === 2 ? 'selected' : ''}>2 · BRD v2</option></select></label>`
       : S.merged
         ? pill('Согласованная редакция ' + v, 'green')
         : pill('Предпросмотр', 'neutral');
@@ -149,7 +152,19 @@ function artifact(value, remember = true) {
         REPORT.objects.map((o) => [esc(o.properties.название || o.alias), esc(kinds[o.kind])]),
       );
   } else {
-    content = `<p class="desc">HTML — веб-страница с таблицами. Скачанный файл открывается в браузере без интернета.</p><iframe class="artifact-frame" src="${artifactPath(file, v)}" title="${esc(name)} · редакция ${v}"></iframe>`;
+    content = `<p class="desc">HTML — веб-страница с таблицами. Скачанный файл открывается в браузере без интернета.</p><iframe class="artifact-frame" src="${comparing ? artifactPath(file, 2) + '#compare' : artifactPath(file, v)}" title="${esc(name)} · ${comparing ? 'сравнение редакций' : 'редакция ' + v}"></iframe>`;
+  }
+  let compareButton = '';
+  if (S.merged === 2 && !model) {
+    compareButton = diagram
+      ? btn(
+          'Сравнить изображения',
+          'imagecompare',
+          'signed|' + (file === 'data-flow.svg' ? 0 : 1),
+          '',
+          'split',
+        )
+      : `<button class="btn" aria-pressed="${comparing}" data-act="tablecompare" data-val="${id}|${v}${comparing ? '' : '|diff'}">${icon('split')}Подсветить изменения</button>`;
   }
   const revisionNote =
     diagram && S.merged === 2
@@ -157,7 +172,7 @@ function artifact(value, remember = true) {
       : '';
   showDialog(
     name,
-    `<div class="artifact-toolbar">${revision}${btn('Источник · BRD v' + v, 'document', v, 'link', 'doc')}${down(label, artifactPath(file, v))}</div>${revisionNote}${content}`,
+    `<div class="artifact-toolbar">${revision}${compareButton}${btn('Источник · BRD v' + v, 'document', v, 'link', 'doc')}${down(comparing ? label + ' · редакция ' + v : label, artifactPath(file, v))}</div>${revisionNote}${comparing && id === 'A-04' ? '<p class="desc">Обе таблицы совпадают. Изменения расписания и кодировки можно увидеть в другом артефакте. ' + btn('Сравнить каталог данных', 'artifact', 'A-02|2|diff', 'link') + '</p>' : ''}${content}`,
     true,
     remember,
   );
@@ -296,6 +311,11 @@ const handlers = {
     );
   },
   artifact,
+  imagecompare: compareImages,
+  tablecompare: (value) => {
+    artifact(value, false);
+    modal.querySelector('[data-act="tablecompare"]').focus();
+  },
   reqdiff: compareRequirement,
   diagramcode: diagramCode,
   copydiagram: copyDiagram,
@@ -394,18 +414,25 @@ const handlers = {
     S.context = null;
     go('chat');
   },
-  discuss: (v) => {
-    const [kind, a, b] = v.split('|');
-    S.context =
-      kind === 'source'
-        ? { label: b + ' · BRD v' + a, link: ['source', a + '|' + b] }
-        : kind === 'object'
-          ? { label: obj(a).properties.название, link: ['object', a] }
-          : { label: viewName(Number(a)), link: ['view', a] };
-    draftInput[S.version === 2 ? 1 : 0] = '';
-    S.context.key = v;
-    S.chat = S.version === 2 ? 2 : 1;
-    go('chat');
+  discuss: (key) => {
+    const topic = linkedTopic(key, S.version === 2 ? 2 : 1);
+    if (topic) openTopic(saveTopic(topic));
+  },
+  history: discussionHistory,
+  newtopic: newTopicDialog,
+  opentopic: (index) => openTopic(S.topics[Number(index)]),
+  toggletopic: toggleTopic,
+  repository: repositoryView,
+  repositorytree: repositoryTree,
+  sidebar: () => {
+    S.sidebarCollapsed = !S.sidebarCollapsed;
+    document.querySelector('#app').classList.toggle('sidebar-hidden', S.sidebarCollapsed);
+    const toggle = document.querySelector('[data-act="sidebar"]');
+    const label = (S.sidebarCollapsed ? 'Развернуть' : 'Свернуть') + ' боковое меню';
+    toggle.setAttribute('aria-expanded', String(!S.sidebarCollapsed));
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+    save();
   },
   askwhy: () => chatReply('Почему выбрали расписание загрузки справочника?', true),
   answer: () => {
@@ -638,6 +665,11 @@ document.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('submit', (e) => {
+  if (e.target.id === 'new-topic') {
+    e.preventDefault();
+    createTopic(e.target.elements.subject.value);
+    return;
+  }
   if (e.target.id === 'compose') {
     e.preventDefault();
     const txt = e.target.elements.message.value.trim();
@@ -686,6 +718,7 @@ document.addEventListener('keydown', (e) => {
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => {
   if (S.theme === 'system') render();
 });
+restoreTopics();
 render();
 if (!S.demoIntroSeen && S.guide) {
   demoIntro();

@@ -139,10 +139,63 @@
           display: none;
         }
       }
+
+      .only-diff {
+        display: none;
+      }
+      body:has(#compare:target) .only-diff {
+        display: revert;
+      }
+      ins.diff-new {
+        color: inherit;
+        text-decoration: none;
+      }
+      body:has(#compare:target) .diff-old,
+      body:has(#compare:target) .diff-new {
+        padding: 0.08em 0.25em;
+        border-radius: 3px;
+      }
+      body:has(#compare:target) .diff-old {
+        color: #852f3c;
+        background: #ffe4e7;
+        text-decoration: line-through;
+      }
+      body:has(#compare:target) .diff-new {
+        color: #15583c;
+        background: #d6f1df;
+        text-decoration: underline;
+      }
+      body:has(#compare:target) .changed-cell {
+        box-shadow: inset 3px 0 #7962b7;
+      }
+      #compare,
+      .diff-note {
+        padding: 0.65rem 0.8rem;
+        border: 1px solid currentColor;
+        border-radius: 6px;
+        line-height: 1.55;
+      }
+      .diff-note button {
+        margin-left: 0.5rem;
+        cursor: pointer;
+      }
+      @media (prefers-color-scheme: dark) {
+        body:has(#compare:target) .diff-old {
+          background: #582f39;
+          color: #ffd2d9;
+        }
+        body:has(#compare:target) .diff-new {
+          background: #204739;
+          color: #c0f5d6;
+        }
+      }
     </style>
   </head>
   <body>
     <h1>Каталог данных и потоки</h1>
+    <p class="only-diff" id="compare">
+      <b>Сравнение редакций 1 и 2.</b> Удалённое зачёркнуто, добавленное подчёркнуто.
+    </p>
     <p class="meta">Источник · BRD v2</p>
     <div class="tabs" aria-label="Таблицы">
       <button data-panel="table-1" aria-controls="table-1" aria-pressed="true">Наборы данных</button
@@ -151,6 +204,10 @@
       </button>
     </div>
     <section data-content id="table-1" aria-label="Наборы данных">
+      <p class="only-diff diff-note">
+        Сводный отчёт · добавлено свойство кодировки CSV.
+        <button type="button" data-find-change>Перейти к изменению</button>
+      </p>
       <div class="tablebox">
         <table>
           <thead>
@@ -217,7 +274,10 @@
                     продаж&#x27;, &#x27;Сумма&#x27;]
                   </li>
                   <li><b>Хранение</b> — Не сохраняется</li>
-                  <li><b>Кодировка csv</b> — UTF-8</li>
+                  <li class="changed-cell">
+                    <span class="only-diff">Добавлено · </span
+                    ><ins class="diff-new"><b>Кодировка csv</b> — UTF-8</ins>
+                  </li>
                 </ul>
               </td>
             </tr>
@@ -293,6 +353,10 @@
       </div>
     </section>
     <section data-content id="table-2" aria-label="Потоки данных" hidden>
+      <p class="only-diff diff-note">
+        Получение справочника · изменилось время запуска.
+        <button type="button" data-find-change>Перейти к изменению</button>
+      </p>
       <div class="tablebox">
         <table>
           <thead>
@@ -362,7 +426,10 @@
               <td>Система учёта подразделений</td>
               <td>Сервис загрузки данных</td>
               <td>Справочник подразделений</td>
-              <td>При запуске и ежедневно в 06:05 UTC, готовность до 06:15</td>
+              <td class="changed-cell">
+                При запуске и ежедневно в <del class="only-diff diff-old">06:00</del>
+                <ins class="diff-new">06:05</ins> UTC, готовность до 06:15
+              </td>
             </tr>
             <tr>
               <td>Система продаж</td>
@@ -416,6 +483,14 @@
           box.querySelector('h2').textContent = ref.textContent;
           box.querySelector('p').textContent = ref.title;
           box.showModal();
+        }
+      });
+    </script>
+    <script>
+      document.addEventListener('click', (event) => {
+        if (event.target.closest('[data-find-change]')) {
+          const group = event.target.closest('section') || document.body;
+          group.querySelector('.changed-cell')?.scrollIntoView({ block: 'center' });
         }
       });
     </script>
