@@ -1,5 +1,6 @@
 'use strict';
 const paths = {
+  code: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-15-2 20"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   folder: '<path d="M3 7V5h6l2 2h10v12H3z"/>',
   doc: '<path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6"/>',
@@ -83,7 +84,7 @@ function artifactInfo(id) {
       '</p><p class="desc tight">Формат в итоговом комплекте · ' +
       file.split('.').pop().toUpperCase() +
       '</p>' +
-      btn(S.merged ? 'Посмотреть результат' : 'Посмотреть образец', 'artifact', id),
+      btn('Открыть артефакт', 'artifact', id),
   );
 }
 const down = (s, path) => `<a class="btn" download href="${path}">${icon('download')}${esc(s)}</a>`;
@@ -109,7 +110,7 @@ const screens = {
   home: ['Обзор проектирования', 'grid'],
   docs: ['Документы', 'doc'],
   req: ['Требования', 'list'],
-  questions: ['Вопросы задачи', 'help'],
+  questions: ['Вопросы', 'help'],
   chat: ['Обсуждения', 'chat'],
   proposal: ['Предложения', 'layers'],
   model: ['Модель и схемы', 'split'],
@@ -117,8 +118,7 @@ const screens = {
   release: ['Публикация', 'branch'],
   kit: ['Итоговые артефакты', 'box'],
   projects: ['Проекты', 'folder'],
-  project: ['Система формирования отчётности', 'folder'],
-  resume: ['Продолжение задачи', 'history'],
+  resume: ['Продолжение проекта', 'history'],
 };
 const key = 'solutionarchitect.desktop.v1';
 function fresh() {
@@ -197,7 +197,7 @@ function checkpoint(n) {
     x.draft = 1;
     x.revised = true;
     x.checked = true;
-    x.events.push('Принят черновик Ч1');
+    x.events.push('Принят черновик №1');
     x.logs[0].push(notes.accepted);
   }
   if (n >= 5) {
@@ -205,7 +205,7 @@ function checkpoint(n) {
     x.fixed = true;
     x.manual = true;
     x.assume = 'confirmed';
-    x.events.push('Проверки Ч2 завершены');
+    x.events.push('Проверки черновика №2 завершены');
   }
   if (n >= 6) x.pub = 1;
   if (n >= 7) {
@@ -213,6 +213,19 @@ function checkpoint(n) {
     x.merged = 1;
     x.chat = 2;
     x.events.push('Согласована и объединена редакция H1');
+  }
+  if (n === 9) {
+    Object.assign(x, {
+      version: 2,
+      analyzed: true,
+      repair: 'accepted',
+      draft: 3,
+      review2: true,
+      pub: 2,
+      approved: 2,
+      merged: 2,
+    });
+    x.events.push('BRD v2 зарегистрирован', 'Согласована и объединена редакция H2');
   }
   return x;
 }
@@ -223,7 +236,19 @@ try {
   S = checkpoint(2);
 }
 if (typeof S.context !== 'object') S.context = null;
+if (S.page === 'project') {
+  S.page = 'home';
+  S.taskOpen = true;
+}
 if (!screens[S.page]) S.page = 'home';
+// Older demo sessions use compact revision labels in generated messages and history.
+function revisionText(text) {
+  return text
+    .replace(/Ч([1-3])(?!\d)/g, 'черновик №$1')
+    .replace(/черновик черновик/gi, 'черновик')
+    .replace(/D2@([12])/g, 'D2 (редакция $1)')
+    .replace(/R-02@1/g, 'R-02 из BRD v1');
+}
 function save() {
   try {
     localStorage.setItem(key, JSON.stringify(S));
@@ -273,9 +298,9 @@ const current = () =>
   S.version === 2 && S.repair !== 'accepted'
     ? 'Редакция 1'
     : S.draft
-      ? 'Черновик ' + S.draft
+      ? 'Черновик №' + S.draft
       : 'Исходная модель';
-const topic = 'Спроектировать отчётность';
+
 function go(page) {
   S.page = page;
   closeDialog();
@@ -325,7 +350,7 @@ function next() {
 function demoTools() {
   showDialog(
     'Демонстрационный режим',
-    `<p class="desc">Быстрый переход загружает подготовленное состояние задачи. Тема и настройка инструкции сохраняются.</p><div class="grid2">${[
+    `<p class="desc">Быстрый переход загружает подготовленное состояние проекта. Тема и настройка инструкции сохраняются.</p><div class="grid2">${[
       ['С открытия проекта', 0],
       ['Извлечённые требования', 2],
       ['Предложение на рассмотрении', 3],
@@ -333,6 +358,7 @@ function demoTools() {
       ['Блокирующее замечание', 4],
       ['Публикация черновика', 5],
       ['Возвращение после перерыва', 7],
+      ['Две согласованные редакции', 9],
     ]
       .map(([t, n]) => btn(t, 'jump', n))
       .join(
@@ -341,30 +367,44 @@ function demoTools() {
   );
 }
 
-const projectName = screens.project[0];
-const taskSections = ['home', 'docs', 'req', 'questions', 'chat', 'proposal'];
+const projectName = 'Система формирования отчётности';
+const designSections = ['docs', 'req', 'questions', 'chat', 'proposal'];
 const architectureSections = ['model', 'checks', 'release', 'kit'];
-function inTask() {
-  return S.page !== 'project' && S.page !== 'projects';
+function inProject() {
+  return S.page !== 'projects';
 }
 function projectPicker() {
   const selected = S.page !== 'projects' || S.taskOpen;
-  return `<details class="project-picker"><summary><span class="picker-icon">${icon('folder')}</span><span class="picker-value"><small>Проект</small><b>${selected ? projectName : 'Выберите проект'}</b></span>${icon('down')}</summary><div class="project-options"><small>Доступные проекты</small><button class="project-option" data-act="go" data-val="project"><span><b>${projectName}</b><small>Открыть задачи проекта</small></span>${selected ? icon('check') : ''}</button>${S.page === 'projects' ? '' : btn('Все проекты', 'go', 'projects', 'link')}</div></details>`;
+  return `<details class="project-picker"><summary><span class="picker-icon">${icon('folder')}</span><span class="picker-value"><small>Проект</small><b>${selected ? projectName : 'Выберите проект'}</b></span>${icon('down')}</summary><div class="project-options"><small>Доступные проекты</small><button class="project-option" data-act="openproject"><span><b>${projectName}</b><small>Открыть обзор проекта</small></span>${selected ? icon('check') : ''}</button>${S.page === 'projects' ? '' : btn('Все проекты', 'go', 'projects', 'link')}</div></details>`;
 }
 function navigation() {
   showDialog(
     'Меню',
-    `<small class="context-label">Задача</small><h3 class="menu-task">${topic}</h3><nav class="phone-links" aria-label="Разделы задачи">${[...taskSections, ...architectureSections].map((id) => btn(screens[id][0], 'go', id, id === S.page ? 'primary' : '', screens[id][1])).join('')}</nav>`,
+    '<nav class="phone-links" aria-label="Разделы проекта">' +
+      menuSections((id) => sectionButton(id, true)) +
+      '</nav>',
+  );
+}
+function sectionButton(id, mobile = false) {
+  const active = S.page === id || (S.page === 'resume' && id === 'chat');
+  const count = id === 'questions' ? openQuestions() : 0;
+  return `<button class="${mobile ? 'btn' : 'navitem'} ${active ? (mobile ? 'primary' : 'on') : ''}" ${active ? 'aria-current="page"' : ''} data-act="go" data-val="${id}">${icon(screens[id][1])}${screens[id][0]}${count ? '<small class="question-count" aria-label="Открытых вопросов: ' + count + '">' + count + '</small>' : ''}</button>`;
+}
+function menuSections(link) {
+  return (
+    link('home') +
+    '<div class="navlabel">Требования и решения</div>' +
+    designSections.map(link).join('') +
+    '<div class="navlabel">Архитектура</div>' +
+    architectureSections.map(link).join('')
   );
 }
 function shell(body) {
-  const task = inTask();
-  const nav = (id) =>
-    `<button class="navitem ${S.page === id || (S.page === 'resume' && id === 'chat') ? 'on' : ''}" ${S.page === id ? 'aria-current="page"' : ''} data-act="go" data-val="${id}">${icon(screens[id][1])}${screens[id][0]}${id === 'questions' && openQuestions() ? '<small>' + openQuestions() + '</small>' : ''}</button>`;
+  const task = inProject();
   const taskNav = task
-    ? `<nav aria-label="Разделы задачи"><div class="navlabel">Меню задачи</div>${taskSections.map(nav).join('')}<div class="navlabel">Архитектура</div>${architectureSections.map(nav).join('')}</nav>`
+    ? `<nav aria-label="Разделы проекта">${menuSections((id) => sectionButton(id))}</nav>`
     : '';
-  return `<aside class="side"><div class="brand"><img src="assets/mark.svg" alt=""><span>SolutionArchitect<em>AI</em></span></div>${taskNav}<div class="sidefoot"><button class="navitem" data-act="demo">${icon('sliders')}Панель демонстрации</button><div class="profile"><span class="avatar">АК</span><span><b>Алексей Крылов</b><small>Архитектор решения</small></span></div></div></aside>
-  <div class="shell"><header class="top">${task ? `<div class="inline mobile-nav">${ib('Меню', 'navigation', 'grid')}</div>` : ''}<div class="project-context">${projectPicker()}${task ? `<button class="task-context" data-act="go" data-val="home"><small>Задача</small>${topic}</button>` : ''}</div><div class="actions"><button class="demotag" data-act="demo" aria-label="Деморежим"><i class="dot"></i><span>Демо<span class="demo-suffix">режим</span></span></button>${ib('Выбрать тему', 'theme', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun')}</div></header>
+  return `<aside class="side"><div class="brand"><img src="assets/mark.svg" alt=""><span>SolutionArchitect<em>AI</em></span></div>${taskNav}</aside>
+  <div class="shell"><header class="top">${task ? `<div class="inline mobile-nav">${ib('Меню', 'navigation', 'grid')}</div>` : ''}<div class="project-context">${projectPicker()}</div><div class="actions"><button class="demotag" data-act="demo" aria-label="Деморежим"><i class="dot"></i><span>Демо<span class="demo-suffix">режим</span></span></button>${ib('Выбрать тему', 'theme', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun')}</div></header>
   <main class="workspace" id="main" tabindex="-1"><div class="inner"><div class="titleline"><h1 tabindex="-1">${screens[S.page][0]}</h1>${S.page === 'home' ? btn('Маршрут просмотра', 'guidepanel', '', '', 'route') : ''}</div>${body}</div></main></div>`;
 }

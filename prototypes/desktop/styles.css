@@ -213,17 +213,6 @@ p + p {
   border-radius: 4px;
   font: 11px/19px monospace;
 }
-.sidefoot {
-  margin-top: auto;
-  padding: 18px 12px 12px;
-}
-.profile {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  border-top: 1px solid #383847;
-  padding: 16px 4px 3px;
-}
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -235,15 +224,6 @@ p + p {
   font-size: 11px;
   font-weight: 700;
   flex: none;
-}
-.profile b {
-  display: block;
-  font-size: 13px;
-  color: #f0eefa;
-}
-.profile small {
-  color: #aaa9be;
-  font-size: 11px;
 }
 .shell {
   min-width: 0;
@@ -1539,9 +1519,6 @@ dialog::backdrop {
 .now-step .btn {
   flex-shrink: 0;
 }
-.menu-task {
-  margin: 3px 0 15px;
-}
 .now-step p,
 .thread-focus small,
 .sketch small,
@@ -1800,7 +1777,6 @@ dialog::backdrop {
   line-height: 1.2;
 }
 .picker-value small,
-.task-context small,
 .project-options small {
   display: block;
   font-weight: 500;
@@ -1848,21 +1824,7 @@ dialog::backdrop {
   color: var(--brand);
   flex: none;
 }
-.task-context {
-  background: transparent;
-  color: var(--ink);
-  border: 0;
-  border-left: 1px solid var(--border);
-  padding: 0 0 0 16px;
-  text-align: left;
-  font-size: 14px;
-  line-height: 1.25;
-}
-.task-context:hover {
-  color: var(--brand);
-}
 @media (max-width: 680px) {
-  .task-context,
   .picker-icon {
     display: none;
   }
@@ -1888,5 +1850,81 @@ dialog::backdrop {
   }
   .project-options {
     width: min(285px, calc(100vw - 76px));
+  }
+}
+
+.phone-links .navlabel {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.phone-links .question-count {
+  margin-left: auto;
+  background: var(--lilac);
+  color: var(--brand);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.diagram-tools,
+.artifact-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  margin: 8px 0 12px;
+}
+.diagram-tools small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.puml-source {
+  display: block;
+  width: 100%;
+  height: min(55vh, 32rem);
+  resize: vertical;
+  white-space: pre;
+  overflow: auto;
+  font:
+    14px/1.5 Consolas,
+    monospace;
+  color: var(--ink);
+  background: var(--wash);
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.word-diff {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.quote-version {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.quote-version h3 {
+  margin: 6px 0;
+}
+.quote-version p {
+  line-height: 1.6;
+}
+.word-diff del,
+.word-diff ins {
+  border-radius: 3px;
+  padding: 1px 3px;
+  font-weight: 650;
+}
+.word-diff del {
+  background: var(--rose);
+  color: var(--red);
+}
+.word-diff ins {
+  background: var(--mint);
+  color: var(--green);
+}
+@media (max-width: 680px) {
+  .word-diff {
+    grid-template-columns: 1fr;
   }
 }

@@ -11,8 +11,7 @@ const pages = {
   release,
   kit,
   resume,
-  projects: () => projects(false),
-  project: () => projects(true),
+  projects,
 };
 function render() {
   theme();
@@ -104,43 +103,66 @@ function uploadVersion(v, filename) {
 function guidePanel() {
   showDialog(
     'Маршрут просмотра',
-    `<p class="desc">На обзорном экране уже загружен BRD и извлечены требования. Полный маршрут начинается с открытия проекта.</p><ol class="walk"><li><b>Открыть задачу</b><p>Выберите проект системы отчётности и задачу «Спроектировать отчётность».</p></li><li><b>Разобрать BRD</b><p>Загрузите пример, откройте фрагмент и извлеките требования.</p></li><li><b>Ответить и сравнить</b><p>Уточните R-04, примите допущение по N-01. Сохраните дополнение к BRD. Попросите ассистента показать потоки и взаимодействия. Уточните порядок загрузки, затем подготовьте предложение и сравните изменения.</p></li><li><b>Проверить и согласовать</b><p>Посмотрите оба вида модели, исправьте замечание R-02, подтвердите покрытие и замер. Выберите исправленный черновик, опубликуйте его, согласуйте результат и выполните слияние.</p></li><li><b>Вернуться после перерыва</b><p>Откройте второй чат, сравните версии BRD и внешний снимок, пересогласуйте H2.</p></li></ol><div class="actions">${btn('Начать с открытия проекта', 'jump', '0', 'primary')}${btn(S.guide ? 'Скрыть подсказку на обзоре' : 'Включить подсказку', 'guide')}${btn('Быстрые переходы', 'demo')}</div>`,
+    `<p class="desc">На обзорном экране уже загружен BRD и извлечены требования. Полный маршрут начинается с открытия проекта.</p><ol class="walk"><li><b>Открыть проект</b><p>Выберите систему формирования отчётности. Откроется обзор проектирования.</p></li><li><b>Разобрать BRD</b><p>Загрузите пример, откройте фрагмент и извлеките требования.</p></li><li><b>Ответить и сравнить</b><p>Уточните R-04, примите допущение по N-01. Сохраните дополнение к BRD. Попросите ассистента показать потоки и взаимодействия. Уточните порядок загрузки, затем подготовьте предложение и сравните изменения.</p></li><li><b>Проверить и согласовать</b><p>Посмотрите оба вида модели, исправьте замечание R-02, подтвердите покрытие и замер. Выберите исправленный черновик, опубликуйте его, согласуйте результат и выполните слияние.</p></li><li><b>Вернуться после перерыва</b><p>Откройте второй чат, сравните версии BRD и внешний снимок, пересогласуйте H2.</p></li></ol><div class="actions">${btn('Начать с открытия проекта', 'jump', '0', 'primary')}${btn(S.guide ? 'Скрыть подсказку на обзоре' : 'Включить подсказку', 'guide')}${btn('Быстрые переходы', 'demo')}</div>`,
   );
 }
-function artifact(id) {
+
+function artifact(value, remember = true) {
+  const [id, requested] = value.split('|');
   const entry = REPORT.artifacts.find((a) => a[0] === id);
   if (!entry) return;
-  const [, name, file] = entry,
-    v = S.merged || 1;
+  const [, name, file] = entry;
+  const v = requested === '1' ? 1 : S.merged || 1;
+  const diagram = file.endsWith('.svg'),
+    model = file.endsWith('.json');
+  const label = diagram
+    ? 'Скачать диаграмму в SVG'
+    : model
+      ? 'Скачать модель в JSON'
+      : 'Скачать таблицу в HTML';
+  const revision =
+    S.merged === 2
+      ? `<label>Согласованная редакция <select data-artifact-version="${id}" aria-label="Редакция артефакта"><option value="1" ${v === 1 ? 'selected' : ''}>1 · BRD v1</option><option value="2" ${v === 2 ? 'selected' : ''}>2 · BRD v2</option></select></label>`
+      : S.merged
+        ? pill('Согласованная редакция ' + v, 'green')
+        : pill('Предпросмотр', 'neutral');
   let content;
-  if (file.endsWith('.svg'))
-    content = `<label>Масштаб схемы <select data-artifact-scale><option value="fit">Вписать</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select></label><div class="canvas" tabindex="0" aria-label="Область просмотра схемы"><img alt="${name}" src="assets/${file}" style="width:100%"></div>${down('PlantUML', 'assets/' + file.replace('.svg', '.puml'))}`;
-  else if (file.endsWith('.json')) {
+  if (diagram) {
+    const i = file === 'data-flow.svg' ? 0 : 1;
     content =
-      '<p>Модель объединяет ' +
+      diagramViewer(i, 'fit') +
+      '<div class="actions">' +
+      down('Скачать PlantUML', 'assets/' + assetStem(i) + '.puml') +
+      '</div>';
+  } else if (model) {
+    const kinds = {
+      architecture_object: 'Архитектурный объект',
+      interface: 'Интерфейс',
+      data: 'Набор данных',
+    };
+    content =
+      '<p>В модели ' +
       REPORT.objects.length +
-      ' объектов. Каждая строка показывает один объект с его именем и типом. Полный граф со связями и источниками доступен в JSON.</p>' +
+      ' объектов. В JSON также сохранены связи и ссылки на источники.</p>' +
       table(
         ['Объект', 'Тип'],
-        REPORT.objects.map((o) => [
-          esc(o.properties.название || o.alias),
-          esc(
-            {
-              architecture_object: 'Архитектурный объект',
-              interface: 'Интерфейс',
-              data: 'Набор данных',
-            }[o.kind],
-          ),
-        ]),
+        REPORT.objects.map((o) => [esc(o.properties.название || o.alias), esc(kinds[o.kind])]),
       );
-  } else
-    content = `<iframe class="artifact-frame" src="${artifactPath(file, v)}" title="${esc(name)} · H${v}"></iframe>`;
+  } else {
+    content = `<p class="desc">HTML — веб-страница с таблицами. Скачанный файл открывается в браузере без интернета.</p><iframe class="artifact-frame" src="${artifactPath(file, v)}" title="${esc(name)} · редакция ${v}"></iframe>`;
+  }
+  const revisionNote =
+    diagram && S.merged === 2
+      ? '<p class="desc">В обеих редакциях схема одинакова. Новые условия расписания и экспорта отражены в свойствах модели.</p>'
+      : '';
   showDialog(
     name,
-    `<div class="headrow">${tag(S.merged ? 'Согласованная редакция ' + v : 'Образец результата · BRD v1')}${down(S.merged ? 'Скачать файл' : 'Скачать образец', artifactPath(file, v))}</div>${content}`,
+    `<div class="artifact-toolbar">${revision}${btn('Источник · BRD v' + v, 'document', v, 'link', 'doc')}${down(label, artifactPath(file, v))}</div>${revisionNote}${content}`,
     true,
+    remember,
   );
 }
+
 function chatReply(text, why = false) {
   const n = S.chat - 1;
   const topic = contextKey();
@@ -182,12 +204,12 @@ function chatReply(text, why = false) {
     link = ['Подготовить дополнение', 'editnote'];
   } else if (why || /расписан|справочник|Kafka/i.test(text)) {
     answer = S.draft
-      ? 'В D2@1 архитектор выбрал Kafka для продаж и расписание 06:00 UTC для справочника. Каталог обещает полную версию к 05:45. Основание сохранено в первом чате, сообщение M1.'
+      ? 'В первой редакции решения D2 архитектор выбрал Kafka для продаж и расписание 06:00 UTC для справочника. Каталог обещает полную версию к 05:45. Основание сохранено в первом чате, сообщение M1.'
       : 'Каталог предоставляет справочник к 05:45. R-02 требует запуска в 06:00 UTC. Действующего решения D2 пока нет.';
     if (S.version === 2)
       answer +=
         S.repair === 'accepted'
-          ? ' В Ч3 принят новый старт 06:05 по BRD v2.'
+          ? ' В черновике №3 принят новый старт 06:05 по BRD v2.'
           : ' BRD v2 задаёт 06:05. Прежнее согласование D2 нуждается в пересмотре.';
     link = S.draft
       ? ['D2 · решение и основание', 'decision']
@@ -215,7 +237,7 @@ function chatReply(text, why = false) {
 function fixReview() {
   showDialog(
     'Исправление замечания R-02',
-    `<div class="badges">${tag('База Ч1 · ' + headLabel())}${pill('Domain · пройдено', 'green')}</div>${diff('Получение справочника · ежедневно в 06:00 UTC. Срок готовности отсутствует.', 'Добавить крайний срок 06:15 UTC и условие запуска продаж после готовности справочника.')}<p>Меняются свойства потока и загрузчика. Оба вида ссылаются на тот же объект.</p>${sourceLink('R-02', 1)}<div class="actions">${btn('Принять исправление в Ч2', 'fix', '', 'primary')}${btn('Отклонить', 'close')}</div>`,
+    `<div class="badges">${tag('База — черновик №1 · ' + headLabel())}${pill('Domain · пройдено', 'green')}</div>${diff('Получение справочника · ежедневно в 06:00 UTC. Срок готовности отсутствует.', 'Добавить крайний срок 06:15 UTC и условие запуска продаж после готовности справочника.')}<p>Меняются свойства потока и загрузчика. Оба вида ссылаются на тот же объект.</p>${sourceLink('R-02', 1)}<div class="actions">${btn('Принять исправление в черновик №2', 'fix', '', 'primary')}${btn('Отклонить', 'close')}</div>`,
   );
 }
 function original() {
@@ -224,7 +246,7 @@ function original() {
   go('chat');
   showDialog(
     'Чат 01 · Исходное обсуждение M1',
-    `${tag('BRD v1 · D2@1 · Ч1')}${message('Ассистент', REPORT.decisions[1].proposal + '. Система учёта предоставляет полный справочник к 05:45.')}${message('Архитектор', 'Принимаю D2. Продажи идут через Kafka, полный справочник — по расписанию в 06:00 UTC. Каталог предоставляет справочник к 05:45.')}${sourceLink('R-02', 1)}<div class="actions">${btn('Вернуться во второй чат', 'chat', '2')}${btn('Продолжение задачи', 'go', 'resume')}</div>`,
+    `${tag('BRD v1 · решение D2, редакция 1 · Черновик №1')}${message('Ассистент', REPORT.decisions[1].proposal + '. Система учёта предоставляет полный справочник к 05:45.')}${message('Архитектор', 'Принимаю D2. Продажи идут через Kafka, полный справочник — по расписанию в 06:00 UTC. Каталог предоставляет справочник к 05:45.')}${sourceLink('R-02', 1)}<div class="actions">${btn('Вернуться во второй чат', 'chat', '2')}${btn('Продолжение проекта', 'go', 'resume')}</div>`,
   );
 }
 const handlers = {
@@ -260,19 +282,22 @@ const handlers = {
     }
     showDialog(
       'П-01 · Историческое предложение',
-      tag('Исходная модель → Ч1 · BRD v1') +
+      tag('Исходная модель → Черновик №1 · BRD v1') +
         diff(
           'В исходной модели заданы только корпоративные активы.',
           'Сервис загрузки данных читает продажи из Kafka и справочник по HTTPS/443 в 06:00 UTC.',
         ) +
         sourceLink('R-02', 1) +
         '<div class="actions">' +
-        btn('Решение D2@1', 'decision', '1') +
+        btn('Решение D2 · редакция 1', 'decision', '1') +
         btn('Сообщение M1', 'original') +
         '</div>',
     );
   },
   artifact,
+  reqdiff: compareRequirement,
+  diagramcode: diagramCode,
+  copydiagram: copyDiagram,
   snapshot: (v) => snapshot(Number(v)),
   close: () => {
     if (op?.status === 'running') {
@@ -321,7 +346,9 @@ const handlers = {
     }
     newState(
       n,
-      { 0: 'projects', 2: 'home', 3: 'proposal', 4: 'checks', 5: 'release', 7: 'resume' }[n],
+      { 0: 'projects', 2: 'home', 3: 'proposal', 4: 'checks', 5: 'release', 7: 'resume', 9: 'kit' }[
+        n
+      ],
     );
   },
   reset: () =>
@@ -335,7 +362,7 @@ const handlers = {
     closeDialog();
     toast('Следующая длительная операция завершится демонстрационной ошибкой.');
   },
-  opentask: () => {
+  openproject: () => {
     S.taskOpen = true;
     go('home');
   },
@@ -453,7 +480,10 @@ const handlers = {
     S.logs[0].push(notes.accepted);
     S.proposal = 'accepted';
     S.draft = 1;
-    commitAction('Изменение принято в Ч1. Опубликованная база — исходная модель.', 'proposal');
+    commitAction(
+      'Изменение принято в черновик №1. Опубликованная база — исходная модель.',
+      'proposal',
+    );
   },
   view: (v) => {
     S.view = Number(v);
@@ -480,7 +510,7 @@ const handlers = {
     S.fixed = true;
     S.draft = 2;
     S.checked = false;
-    commitAction('Исправление принято в Ч2. Запустите повторную проверку.', 'checks');
+    commitAction('Исправление принято в черновик №2. Запустите повторную проверку.', 'checks');
   },
   manualreview: () =>
     showDialog(
@@ -508,19 +538,22 @@ const handlers = {
     const n = Number(document.querySelector('#draft-pick').value);
     if (!n || n > S.draft) return;
     if (n === 1 && S.early) {
-      toast('Ч1 уже опубликован. HEAD публикация черновика 1.');
+      toast('Черновик №1 уже опубликован в ветке проектирования.');
       return;
     }
     showDialog(
-      'Опубликовать Ч' + n + '?',
-      `<dl><dt>Выбранная редакция</dt><dd>Ч${n}</dd><dt>База ветки</dt><dd>${headLabel()}</dd><dt>Результат</dt><dd>Запись ${n === 1 ? 'публикация черновика 1' : 'H' + (n - 1)} в ветке task/SA-024</dd></dl><div class="actions">${btn('Подтвердить публикацию', 'post', n, 'primary')}${btn('Отмена', 'close')}</div>`,
+      'Опубликовать черновик №' + n + '?',
+      `<dl><dt>Выбранная редакция</dt><dd>Черновик №${n}</dd><dt>База ветки</dt><dd>${headLabel()}</dd><dt>Результат</dt><dd>Запись ${n === 1 ? 'публикация черновика 1' : 'H' + (n - 1)} в ветке task/SA-024</dd></dl><div class="actions">${btn('Подтвердить публикацию', 'post', n, 'primary')}${btn('Отмена', 'close')}</div>`,
     );
   },
   post: (v) => {
     const n = Number(v);
     if (n === 1) S.early = true;
     else S.pub = n - 1;
-    commitAction('Опубликована выбранная редакция Ч' + n + ' · ' + headLabel(), 'release');
+    commitAction(
+      'Опубликована рабочая редакция из черновика №' + n + ' · ' + headLabel(),
+      'release',
+    );
   },
   approve: () => {
     if (!canApprove()) return;
@@ -574,7 +607,7 @@ const handlers = {
     if (S.repair !== 'ready') return;
     S.repair = 'accepted';
     S.draft = 3;
-    commitAction('Исправление принято в Ч3. HEAD остаётся H1.', 'resume');
+    commitAction('Исправление принято в черновик №3. HEAD остаётся H1.', 'resume');
   },
   review2: () =>
     showDialog(
@@ -583,7 +616,7 @@ const handlers = {
     ),
   run2: () =>
     run(
-      'Проверка Ч3',
+      'Проверка черновика №3',
       'Сверка расписания, кодировки UTF-8 и интерфейса. Независимые решения сохранены…',
       () => {
         S.review2 = true;
@@ -617,18 +650,12 @@ document.addEventListener('input', (e) => {
   if (e.target.name === 'message') draftInput[S.chat - 1] = e.target.value;
 });
 document.addEventListener('change', (e) => {
-  if (e.target.hasAttribute('data-artifact-scale')) {
-    const img = modal.querySelector('.canvas img');
-    img.style.width =
-      e.target.value === 'fit' ? '100%' : img.naturalWidth * Number(e.target.value) + 'px';
-  }
-  if (e.target.hasAttribute('data-scale')) {
-    S.zoom = e.target.value;
-    const inDialog = modal.open;
-    render();
-    if (inDialog) showDialog(viewName(S.view), canvas(S.view, true), true, false);
-  }
+  if (e.target.matches('[data-zoom]'))
+    setDiagramZoom(e.target.closest('.diagram-viewer'), e.target.value);
+  if (e.target.matches('[data-artifact-version]'))
+    artifact(e.target.dataset.artifactVersion + '|' + e.target.value, false);
 });
+document.addEventListener('wheel', wheelDiagram, { passive: false });
 modal.addEventListener('cancel', (e) => {
   e.preventDefault();
   handlers.close();
@@ -646,7 +673,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (
     e.key === '/' &&
-    inTask() &&
+    inProject() &&
     !modal.open &&
     !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)
   ) {
