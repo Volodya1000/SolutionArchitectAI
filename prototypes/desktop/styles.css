@@ -1251,7 +1251,7 @@ dialog::backdrop {
     font-size: 12px;
   }
   .top .crumb > span:first-of-type,
-  .crumb .homeword {
+  .crumb .projects-crumb {
     display: none;
   }
   .board {
@@ -1479,7 +1479,7 @@ dialog::backdrop {
   }
   .top .crumb .ico,
   .top .crumb span,
-  .top .crumb .homeword,
+  .top .crumb .projects-crumb,
   .top .crumb:has(.taskcrumb) .projectcrumb {
     display: none;
   }
