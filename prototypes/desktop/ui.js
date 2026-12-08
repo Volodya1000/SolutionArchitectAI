@@ -149,6 +149,7 @@ function fresh() {
     events: [],
     theme: 'system',
     guide: true,
+    demoIntroSeen: false,
     questionFilter: 'open',
     reqKind: 'functional',
     supplements: {},
@@ -347,10 +348,23 @@ function next() {
     return [S.pub === S.version ? 'Перейти к согласованию' : 'Опубликовать редакцию', 'release'];
   return ['Открыть итоговые артефакты', 'kit'];
 }
-function demoTools() {
+function demoIntro() {
+  closeDialog();
+  document.querySelector('.top [data-act="demo"]').focus({ preventScroll: true });
   showDialog(
-    'Демонстрационный режим',
-    `<p class="desc">Быстрый переход загружает подготовленное состояние проекта. Тема и настройка инструкции сохраняются.</p><div class="grid2">${[
+    'Как смотреть прототип',
+    `<div class="demo-intro"><p>Вы можете открыть один и тот же проект на разных этапах проектирования. С выбором этапа меняются содержимое вкладок и доступные действия архитектора.</p>
+    <ul><li><b>Предложение на рассмотрении.</b> Сравните варианты и примите или отклоните предложение ИИ.</li><li><b>Две согласованные редакции.</b> Откройте готовые диаграммы и сравните результаты по двум версиям BRD.</li></ul>
+    <p>Чтобы сменить этап во время просмотра, нажмите <strong>«Этапы демо»</strong> вверху справа.</p>
+    <div class="actions">${btn('Выбрать этап', 'demo', '', 'primary', 'sliders')}${btn('Продолжить просмотр', 'close')}</div></div>`,
+  );
+  modal.querySelector('[data-act="demo"]').focus();
+}
+function demoTools() {
+  closeDialog();
+  showDialog(
+    'Этапы демо',
+    `<p class="desc">Выберите этап, чтобы открыть проект в соответствующем состоянии. Выбор заменит текущий прогресс в этом браузере.</p><div class="grid2">${[
       ['С открытия проекта', 0],
       ['Извлечённые требования', 2],
       ['Предложение на рассмотрении', 3],
@@ -363,7 +377,7 @@ function demoTools() {
       .map(([t, n]) => btn(t, 'jump', n))
       .join(
         '',
-      )}</div><div class="line"></div><div class="actions">${btn(S.guide ? 'Скрыть инструкцию' : 'Показать инструкцию', 'guide')}${btn('Ошибка следующей операции', 'arm')}${btn('Сбросить прохождение', 'reset', '', 'danger')}</div><p class="desc tight">Сбой можно воспроизвести при загрузке, извлечении, ответе в чате или проверке.</p><a class="btn" href="alternative.html?theme=${S.theme}">${icon('grid')}Сравнить компоновки</a>`,
+      )}</div><div class="line"></div><div class="actions">${btn('Как смотреть прототип', 'intro')}${btn(S.guide ? 'Скрыть инструкцию' : 'Показать инструкцию', 'guide')}${btn('Ошибка следующей операции', 'arm')}${btn('Сбросить прохождение', 'reset', '', 'danger')}</div><p class="desc tight">Сбой можно воспроизвести при загрузке, извлечении, ответе в чате или проверке.</p><a class="btn" href="alternative.html?theme=${S.theme}">${icon('grid')}Сравнить компоновки</a>`,
   );
 }
 
@@ -405,6 +419,6 @@ function shell(body) {
     ? `<nav aria-label="Разделы проекта">${menuSections((id) => sectionButton(id))}</nav>`
     : '';
   return `<aside class="side"><div class="brand"><img src="assets/mark.svg" alt=""><span>SolutionArchitect<em>AI</em></span></div>${taskNav}</aside>
-  <div class="shell"><header class="top">${task ? `<div class="inline mobile-nav">${ib('Меню', 'navigation', 'grid')}</div>` : ''}<div class="project-context">${projectPicker()}</div><div class="actions"><button class="demotag" data-act="demo" aria-label="Деморежим"><i class="dot"></i><span>Демо<span class="demo-suffix">режим</span></span></button>${ib('Выбрать тему', 'theme', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun')}</div></header>
+  <div class="shell"><header class="top">${task ? `<div class="inline mobile-nav">${ib('Меню', 'navigation', 'grid')}</div>` : ''}<div class="project-context">${projectPicker()}</div><div class="actions"><button class="demo-button" type="button" data-act="demo" aria-haspopup="dialog">${icon('sliders')}Этапы демо</button>${ib('Выбрать тему', 'theme', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun')}</div></header>
   <main class="workspace" id="main" tabindex="-1"><div class="inner"><div class="titleline"><h1 tabindex="-1">${screens[S.page][0]}</h1>${S.page === 'home' ? btn('Маршрут просмотра', 'guidepanel', '', '', 'route') : ''}</div>${body}</div></main></div>`;
 }

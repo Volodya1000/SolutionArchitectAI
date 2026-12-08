@@ -272,17 +272,40 @@ p + p {
   border-color: var(--brand);
   color: var(--brand);
 }
-.demotag {
-  background: var(--wash);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
+.demo-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  padding: 5px 10px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--brand);
+  background: var(--lilac);
+  color: var(--brand2);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.demo-button:hover {
+  background: var(--panel);
+}
+.demo-intro {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.demo-intro ul {
+  padding: 12px 16px 12px 34px;
+  border-radius: 8px;
+  background: var(--wash);
+  margin: 14px 0;
+}
+.demo-intro li + li {
+  margin-top: 8px;
+}
+.demo-intro .btn {
+  min-height: 44px;
+  font-size: 14px;
 }
 .dot {
   display: inline-block;
@@ -1833,8 +1856,9 @@ dialog::backdrop {
     height: auto;
     padding-block: 5px;
   }
-  .demo-suffix {
-    display: none;
+  .demo-button {
+    min-height: 44px;
+    padding-inline: 8px;
   }
   .project-picker {
     width: 100%;

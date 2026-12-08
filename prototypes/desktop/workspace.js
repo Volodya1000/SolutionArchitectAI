@@ -35,8 +35,8 @@ function commitAction(event, page) {
   toast(event);
 }
 function newState(n, page) {
-  const { theme, guide } = S;
-  S = Object.assign(checkpoint(n), { theme, guide, page });
+  const { theme, guide, demoIntroSeen } = S;
+  S = Object.assign(checkpoint(n), { theme, guide, demoIntroSeen, page });
   failNext = false;
   draftInput = ['', ''];
   go(page);
@@ -268,6 +268,7 @@ const handlers = {
   readnote: readNote,
   artifactinfo: artifactInfo,
   demo: demoTools,
+  intro: demoIntro,
   guidepanel: guidePanel,
   document: documentView,
   source,
@@ -686,3 +687,8 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => {
   if (S.theme === 'system') render();
 });
 render();
+if (!S.demoIntroSeen && S.guide) {
+  demoIntro();
+  S.demoIntroSeen = true;
+  save();
+}
