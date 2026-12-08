@@ -2,7 +2,7 @@
 
 Реализованные границы backend: [публичный Application, workflows и адаптеры](backend-architecture.md).
 
-Этапы 1–4B реализованы в `main`, включая уточнение требований, версионные черновики Domain и Git-публикацию. В предполагаемом рабочем процессе архитектор получает обоснованный diff на основе требований и прошлых решений, принимает или отклоняет изменения и видит схему соответствующей редакции. BRD и порядок следующих поставок представлены для согласования. [Обоснование](architecture-workflow-decision.md) · [Roadmap и приёмка](pull-request-roadmap.md)
+В `main` поставлены этапы 1–6B, включая версионные черновики, Git-публикацию, схему существующего вида в чате и предложение о назначении ответственности компоненту. Следующая поставка выводит текущую задачу и вопрос к архитектору на обзор. [Сравнение с эталоном #40](mockup-parity.md) · [Стратегия PR и приёмка](pull-request-roadmap.md)
 
 Историческая оценка LLM-стека от 12 ноября 2026 года опиралась на [ChatOpenAI](https://docs.langchain.com/oss/python/integrations/chat/openai), [LangGraph](https://docs.langchain.com/oss/python/langgraph/graph-api) и [PostgreSQL checkpointer](https://github.com/langchain-ai/langgraph/tree/main/libs/checkpoint-postgres). Установленные версии определяют [backend lock](../../backend/uv.lock) и [frontend lock](../../frontend/pnpm-lock.yaml).
 
@@ -41,7 +41,7 @@ flowchart TD
 | Конфигурация | Pydantic Settings, несекретный YAML приложения, environment overrides и secret files | [Настройки](configuration.md) |
 | Поставка | `docker-compose.yml` для frontend/backend/PostgreSQL/PlantUML Server и durable Git/files; `docker-compose.vllm.yml` для локального vLLM; production — OpenShift с одним пишущим backend | [Развёртывание](deployment.md) |
 | Качество | Ruff, Mypy, Pylint, Bandit, import-linter, WPS231, pytest; ESLint, Prettier, TypeScript strict, Vitest, Playwright | [Проверки](quality-and-testing.md) |
-| Следующий результат | Архитектор рассматривает предложение по конкретному требованию, проверяет diff и принимает изменение в черновик | [Техническое задание PR 6](pr6-architecture-proposals.md), [промпт для Codex](pr6-codex-task.md) |
+| Следующий результат | Архитектор открывает обзор задачи, отвечает на вопрос и видит следующий шаг | [Чек-лист D01–D03](mockup-parity.md#вход-обзор-и-область-задачи), [стратегия PR](pull-request-roadmap.md) |
 
 ## Что взято из Archi
 
