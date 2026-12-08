@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 from collections.abc import AsyncGenerator
+from datetime import UTC, datetime, timedelta
 from typing import Final
 from uuid import UUID, uuid4
 
@@ -53,7 +54,7 @@ async def wait_for_title(client: httpx.AsyncClient, chat: UUID) -> ChatView:
     async with asyncio.timeout(15):
         while True:
             view: ChatView = (await snapshot(client, chat)).chat
-            if view.title_state.terminal:
+            if view.title_state not in {"pending", "running"}:
                 return view
             await asyncio.sleep(0.03)
 
@@ -168,7 +169,10 @@ async def test_parallel_dispatchers_claim_one_durable_title_attempt() -> None:
         session: AsyncSession
         async with AsyncSession(engine) as session, session.begin():
             chat: ChatRow = ChatRow(
-                id=chat_id, task_id=DEFAULT_TASK_ID, title="Новый чат", title_state="pending"
+                id=chat_id,
+                task_id=DEFAULT_TASK_ID,
+                title="Новый чат",
+                title_generation_status=RunStatus.QUEUED,
             )
             user: MessageRow = MessageRow(
                 chat_id=chat_id, role="user", content="Payments boundary", position=1
@@ -201,5 +205,38 @@ async def test_parallel_dispatchers_claim_one_durable_title_attempt() -> None:
         assert [item for item in claimed if item is not None] == [
             TitleConversation(chat_id, "Payments boundary", "Separate settlement")
         ]
+    finally:
+        await engine.dispose()
+
+
+async def test_expired_title_attempt_rejects_reclaim_and_late_result() -> None:
+    engine: AsyncEngine = create_async_engine(database_url(bootstrap()))
+    chat_id: UUID = uuid4()
+    try:
+        session: AsyncSession
+        async with AsyncSession(engine) as session, session.begin():
+            session.add(
+                ChatRow(
+                    id=chat_id,
+                    task_id=DEFAULT_TASK_ID,
+                    title="Новый чат",
+                    title_generation_status=RunStatus.RUNNING,
+                    title_claimed_at=datetime.now(UTC) - timedelta(seconds=31),
+                    title_revision=4,
+                )
+            )
+
+        async with AsyncSession(engine) as session, session.begin():
+            assert await SqlAlchemyChatTitleStore(session).claim_title() is None
+        async with AsyncSession(engine) as session, session.begin():
+            await SqlAlchemyChatTitleStore(session).finish_title(chat_id, "Late model result")
+
+        async with AsyncSession(engine) as session:
+            row: ChatRow | None = await session.get(ChatRow, chat_id)
+            assert row is not None
+            assert row.title_generation_status == RunStatus.FAILED
+            assert row.title == "Новый чат"
+            assert row.title_claimed_at is None
+            assert row.title_revision == 5
     finally:
         await engine.dispose()

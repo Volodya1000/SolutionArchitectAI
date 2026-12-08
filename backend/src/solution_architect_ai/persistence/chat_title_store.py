@@ -6,9 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from solution_architect_ai.application.models.outbound.chat_title_models import TitleConversation
-from solution_architect_ai.domain.chat_titles import ChatTitleState
 from solution_architect_ai.domain.messages import MessageRole
-from solution_architect_ai.domain.runs import ACTIVE_STATUSES, RunStatus
+from solution_architect_ai.domain.runs import ACTIVE_STATUSES, RunStatus, transition
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, RunRow
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 
@@ -25,11 +24,11 @@ class SqlAlchemyChatTitleStore:
             update(ChatRow)
             .where(
                 ChatRow.task_id == self.task_id,
-                ChatRow.title_state == ChatTitleState.RUNNING,
+                ChatRow.title_generation_status == RunStatus.RUNNING,
                 ChatRow.title_claimed_at < claimed_at - timedelta(seconds=30),
             )
             .values(
-                title_state=ChatTitleState.FAILED,
+                title_generation_status=transition(RunStatus.RUNNING, RunStatus.FAILED),
                 title_claimed_at=None,
                 title_revision=ChatRow.title_revision + 1,
             )
@@ -49,7 +48,7 @@ class SqlAlchemyChatTitleStore:
             select(ChatRow)
             .where(
                 ChatRow.task_id == self.task_id,
-                ChatRow.title_state == ChatTitleState.PENDING,
+                ChatRow.title_generation_status == RunStatus.QUEUED,
                 select(RunRow.id)
                 .where(RunRow.chat_id == ChatRow.id, RunRow.status == RunStatus.COMPLETED)
                 .exists(),
@@ -78,7 +77,7 @@ class SqlAlchemyChatTitleStore:
         text: Row[str, str] | None = pair.one_or_none()
         if text is None:
             return None
-        row.title_state = ChatTitleState.RUNNING
+        row.title_generation_status = transition(RunStatus.QUEUED, RunStatus.RUNNING)
         row.title_revision += 1
         row.title_claimed_at = claimed_at
         return TitleConversation(row.id, text[0], text[1])
@@ -89,7 +88,7 @@ class SqlAlchemyChatTitleStore:
             .where(
                 ChatRow.id == chat_id,
                 ChatRow.task_id == self.task_id,
-                ChatRow.title_state == ChatTitleState.RUNNING,
+                ChatRow.title_generation_status == RunStatus.RUNNING,
             )
             .with_for_update()
         )
@@ -97,6 +96,8 @@ class SqlAlchemyChatTitleStore:
             return
         if title is not None:
             row.title = title
-        row.title_state = ChatTitleState.COMPLETED if title is not None else ChatTitleState.FAILED
+        row.title_generation_status = transition(
+            RunStatus.RUNNING, RunStatus.COMPLETED if title is not None else RunStatus.FAILED
+        )
         row.title_revision += 1
         row.title_claimed_at = None

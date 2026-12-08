@@ -2,13 +2,17 @@ from datetime import datetime
 from typing import Annotated, ClassVar, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from solution_architect_ai.domain.chat_titles import ChatTitleState
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
 
 type Theme = Literal["light", "dark", "system"]
+
+# Preserve the HTTP vocabulary independently of the domain run lifecycle.
+type ChatTitleState = Annotated[
+    Literal["pending", "running", "completed", "failed", "manual"], Field(title="ChatTitleState")
+]
 
 
 type Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=16000)]
@@ -46,7 +50,7 @@ class ChatView(DTO):
     task_id: UUID
     title: str
     pinned: bool = False
-    title_state: ChatTitleState = ChatTitleState.MANUAL
+    title_state: ChatTitleState = "manual"
     title_revision: int = 0
     created_at: datetime
 

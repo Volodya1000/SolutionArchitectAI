@@ -61,7 +61,7 @@ class ChatRow(Base):
     task_id: Mapped[UUID] = mapped_column(ForeignKey("tasks.id"))
     title: Mapped[str] = mapped_column(String(120))
     pinned: Mapped[bool] = mapped_column(default=False)
-    title_state: Mapped[str] = mapped_column(default="manual")
+    title_generation_status: Mapped[str | None]
     title_revision: Mapped[int] = mapped_column(default=0)
     title_claimed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

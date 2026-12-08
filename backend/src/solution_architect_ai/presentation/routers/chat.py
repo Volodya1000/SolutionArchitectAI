@@ -125,7 +125,7 @@ async def title_events(
     revision: int = -1
     while not await request.is_disconnected():
         chat: ChatView = await lookup(run_snapshot.chat_id)
-        final: bool = chat.title_state.terminal or monotonic() >= deadline
+        final: bool = chat.title_state not in {"pending", "running"} or monotonic() >= deadline
         if chat.title_revision > revision or final:
             revision = chat.title_revision
             event: ChatTitleEvent = ChatTitleEvent(
