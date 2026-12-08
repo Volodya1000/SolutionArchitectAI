@@ -72,19 +72,18 @@ const artifactDescriptions = {
     'Здесь собраны основания решений, альтернативы, риски допущений и результаты автоматических и ручных проверок.',
 };
 function artifactBadge(id) {
-  const [, name] = REPORT.artifacts.find((a) => a[0] === id);
-  return `<button type="button" class="tag artifact-code" data-act="artifactinfo" data-val="${id}" title="${esc(name)}" aria-label="${id} · ${esc(name)}. Справка">${id} ${icon('help')}</button>`;
+  return btn('О виде артефакта', 'artifactinfo', id, 'link', 'help');
 }
 function artifactInfo(id) {
   const [, name, file] = REPORT.artifacts.find((a) => a[0] === id);
   showDialog(
-    id + ' · ' + name,
+    name,
     '<p>' +
       artifactDescriptions[id] +
       '</p><p class="desc tight">Формат в итоговом комплекте · ' +
       file.split('.').pop().toUpperCase() +
       '</p>' +
-      (S.merged ? btn('Открыть артефакт H' + S.merged, 'artifact', id) : ''),
+      btn(S.merged ? 'Посмотреть результат' : 'Посмотреть образец', 'artifact', id),
   );
 }
 const down = (s, path) => `<a class="btn" download href="${path}">${icon('download')}${esc(s)}</a>`;
@@ -107,7 +106,7 @@ const obj = (id) => REPORT.objects.find((o) => o.id === id || o.alias === id);
 const objectLink = (id) => btn(obj(id).properties.название, 'object', obj(id).id, 'link');
 const sourceLink = (id, v) => btn(id + ' · BRD v' + v, 'source', v + '|' + id, 'link', 'doc');
 const screens = {
-  home: ['Обзор задачи', 'grid'],
+  home: ['Обзор проектирования', 'grid'],
   docs: ['Документы', 'doc'],
   req: ['Требования', 'list'],
   questions: ['Вопросы задачи', 'help'],
@@ -116,7 +115,7 @@ const screens = {
   model: ['Модель и схемы', 'split'],
   checks: ['Проверки', 'shield'],
   release: ['Публикация', 'branch'],
-  kit: ['Итоговый комплект', 'box'],
+  kit: ['Итоговые артефакты', 'box'],
   projects: ['Проекты', 'folder'],
   project: ['Система формирования отчётности', 'folder'],
   resume: ['Продолжение задачи', 'history'],
@@ -151,10 +150,13 @@ function fresh() {
     theme: 'system',
     guide: true,
     questionFilter: 'open',
+    reqKind: 'functional',
+    supplements: {},
+    sketchGuard: false,
     view: 0,
     tab: 'diagram',
     zoom: '1',
-    context: '',
+    context: null,
     taskOpen: false,
   };
 }
@@ -162,7 +164,7 @@ const notes = {
   answer: { user: true, text: REPORT.q1, link: ['R-04 · источник', 'source', '1|R-04'] },
   assume: {
     user: true,
-    text: 'Принимаю допущение N-01 до контрольного прогона. Ответственный — архитектор. Связать с риском A-07.',
+    text: 'Принимаю допущение N-01 до контрольного прогона. Ответственный — архитектор. Зафиксировать риск задержки.',
     link: ['N-01 · источник', 'source', '1|N-01'],
   },
   proposal: {
@@ -220,6 +222,7 @@ try {
 } catch {
   S = checkpoint(2);
 }
+if (typeof S.context !== 'object') S.context = null;
 if (!screens[S.page]) S.page = 'home';
 function save() {
   try {
@@ -267,7 +270,11 @@ function taskQuestions() {
 }
 const openQuestions = () => taskQuestions().filter((q) => q.open).length;
 const current = () =>
-  S.version === 2 && S.repair !== 'accepted' ? 'H1' : S.draft ? 'Ч' + S.draft : 'H0';
+  S.version === 2 && S.repair !== 'accepted'
+    ? 'Редакция 1'
+    : S.draft
+      ? 'Черновик ' + S.draft
+      : 'Исходная модель';
 const topic = 'Спроектировать отчётность';
 function go(page) {
   S.page = page;
@@ -299,7 +306,7 @@ function closeDialog() {
 function next() {
   if (!S.doc) return ['Загрузить BRD', 'docs'];
   if (!S.extracted) return ['Извлечь требования', 'docs'];
-  if (openQuestions()) return ['Ответить на вопросы', 'chat'];
+  if (openQuestions()) return ['Ответить на вопросы', 'questions'];
   if (S.version === 2 && S.merged !== 2) return ['Продолжить пересмотр', 'resume'];
   if (S.invalid) return ['Исправить ссылку в предложении', 'proposal'];
   if (!S.draft)
@@ -313,7 +320,7 @@ function next() {
     return ['Разобрать проверки', 'checks'];
   if (S.merged !== S.version)
     return [S.pub === S.version ? 'Перейти к согласованию' : 'Опубликовать редакцию', 'release'];
-  return ['Открыть комплект', 'kit'];
+  return ['Открыть итоговые артефакты', 'kit'];
 }
 function demoTools() {
   showDialog(
@@ -348,7 +355,7 @@ function navigation() {
     'kit',
   ];
   showDialog(
-    'Разделы рабочего места',
+    'Меню',
     '<nav class="phone-links" aria-label="Разделы">' +
       entries
         .map((id) => btn(screens[id][0], 'go', id, id === S.page ? 'primary' : '', screens[id][1]))
@@ -359,5 +366,5 @@ function navigation() {
 function shell(body) {
   const nav = (id) =>
     `<button class="navitem ${S.page === id || (S.page === 'resume' && id === 'chat') ? 'on' : ''}" ${S.page === id ? 'aria-current="page"' : ''} data-act="go" data-val="${id}">${icon(screens[id][1])}${screens[id][0]}${id === 'questions' && openQuestions() ? '<small>' + openQuestions() + '</small>' : ''}</button>`;
-  return `<aside class="side"><div class="brand"><img src="assets/mark.svg" alt=""><span>SolutionArchitect<em>AI</em></span></div><button class="project" data-act="go" data-val="projects">${icon('folder')}<span><small>ПРОЕКТ</small><b>Система формирования отчётности</b></span>${icon('down')}</button><nav aria-label="Разделы задачи"><div class="navlabel">Рабочее место</div>${['home', 'docs', 'req', 'questions', 'chat', 'proposal'].map(nav).join('')}<div class="navlabel">Архитектура</div>${['model', 'checks', 'release', 'kit'].map(nav).join('')}</nav><div class="sidefoot"><button class="navitem" data-act="demo">${icon('sliders')}Панель демонстрации</button><div class="profile"><span class="avatar">АК</span><span><b>Алексей Крылов</b><small>Архитектор решения</small></span></div></div></aside><div class="shell"><header class="top"><div class="inline mobile-nav">${ib('Разделы рабочего места', 'navigation', 'grid')}</div><div class="crumb">${icon('folder')}<button class="plain homeword" data-act="go" data-val="projects">Проекты</button>${S.page === 'projects' ? '' : '<span>/</span><button class="plain projectcrumb" data-act="go" data-val="project">Система формирования отчётности</button>'}${['projects', 'project'].includes(S.page) ? '' : '<span>/</span><button class="plain taskcrumb" data-act="go" data-val="home">' + topic + '</button>'}</div><div class="actions"><button class="demotag" data-act="demo"><i class="dot"></i>Деморежим</button>${ib('Выбрать тему', 'theme', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun')}</div></header><main class="workspace" id="main" tabindex="-1"><div class="inner"><div class="titleline"><h1 tabindex="-1">${screens[S.page][0]}</h1>${S.page === 'home' ? btn('Маршрут просмотра', 'guidepanel', '', '', 'route') : ''}</div>${body}</div></main></div>`;
+  return `<aside class="side"><div class="brand"><img src="assets/mark.svg" alt=""><span>SolutionArchitect<em>AI</em></span></div><button class="project" data-act="go" data-val="projects">${icon('folder')}<span><small>ПРОЕКТ</small><b>Система формирования отчётности</b></span>${icon('down')}</button><nav aria-label="Разделы задачи"><div class="navlabel">Меню</div>${['home', 'docs', 'req', 'questions', 'chat', 'proposal'].map(nav).join('')}<div class="navlabel">Архитектура</div>${['model', 'checks', 'release', 'kit'].map(nav).join('')}</nav><div class="sidefoot"><button class="navitem" data-act="demo">${icon('sliders')}Панель демонстрации</button><div class="profile"><span class="avatar">АК</span><span><b>Алексей Крылов</b><small>Архитектор решения</small></span></div></div></aside><div class="shell"><header class="top"><div class="inline mobile-nav">${ib('Меню', 'navigation', 'grid')}</div><div class="crumb">${icon('folder')}<button class="plain homeword" data-act="go" data-val="projects">Проекты</button>${S.page === 'projects' ? '' : '<span>/</span><button class="plain projectcrumb" data-act="go" data-val="project">Система формирования отчётности</button>'}${['projects', 'project'].includes(S.page) ? '' : '<span>/</span><button class="plain taskcrumb" data-act="go" data-val="home">' + topic + '</button>'}</div><div class="actions"><button class="demotag" data-act="demo"><i class="dot"></i>Деморежим</button>${ib('Выбрать тему', 'theme', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun')}</div></header><main class="workspace" id="main" tabindex="-1"><div class="inner"><div class="titleline"><h1 tabindex="-1">${screens[S.page][0]}</h1>${S.page === 'home' ? btn('Маршрут просмотра', 'guidepanel', '', '', 'route') : ''}</div>${body}</div></main></div>`;
 }

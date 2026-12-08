@@ -95,6 +95,7 @@ function uploadVersion(v, filename) {
         S.version = 2;
         S.name2 = filename;
         S.chat = 2;
+        S.context = null;
         commitAction('BRD v2 зарегистрирован. Согласование D2 требует пересмотра.', 'resume');
       }
     },
@@ -103,34 +104,83 @@ function uploadVersion(v, filename) {
 function guidePanel() {
   showDialog(
     'Маршрут просмотра',
-    `<p class="desc">На обзорном экране уже загружен BRD и извлечены требования. Полный маршрут начинается с открытия проекта.</p><ol class="walk"><li><b>Открыть задачу</b><p>Выберите проект системы отчётности и задачу «Спроектировать отчётность».</p></li><li><b>Разобрать BRD</b><p>Загрузите пример, откройте фрагмент и извлеките требования.</p></li><li><b>Ответить и сравнить</b><p>Уточните R-04, примите допущение по N-01. Обсудите П-01, запросите изменение и рассмотрите diff.</p></li><li><b>Проверить и согласовать</b><p>Посмотрите оба вида модели, исправьте замечание R-02, подтвердите покрытие и замер. Опубликуйте Ч2, согласуйте H1 и выполните слияние.</p></li><li><b>Вернуться после перерыва</b><p>Откройте второй чат, сравните версии BRD и внешний снимок, пересогласуйте H2.</p></li></ol><div class="actions">${btn('Начать с открытия проекта', 'jump', '0', 'primary')}${btn(S.guide ? 'Скрыть подсказку на обзоре' : 'Включить подсказку', 'guide')}${btn('Быстрые переходы', 'demo')}</div>`,
+    `<p class="desc">На обзорном экране уже загружен BRD и извлечены требования. Полный маршрут начинается с открытия проекта.</p><ol class="walk"><li><b>Открыть задачу</b><p>Выберите проект системы отчётности и задачу «Спроектировать отчётность».</p></li><li><b>Разобрать BRD</b><p>Загрузите пример, откройте фрагмент и извлеките требования.</p></li><li><b>Ответить и сравнить</b><p>Уточните R-04, примите допущение по N-01. Сохраните дополнение к BRD. Попросите ассистента показать потоки и взаимодействия. Уточните порядок загрузки, затем подготовьте предложение и сравните изменения.</p></li><li><b>Проверить и согласовать</b><p>Посмотрите оба вида модели, исправьте замечание R-02, подтвердите покрытие и замер. Выберите исправленный черновик, опубликуйте его, согласуйте результат и выполните слияние.</p></li><li><b>Вернуться после перерыва</b><p>Откройте второй чат, сравните версии BRD и внешний снимок, пересогласуйте H2.</p></li></ol><div class="actions">${btn('Начать с открытия проекта', 'jump', '0', 'primary')}${btn(S.guide ? 'Скрыть подсказку на обзоре' : 'Включить подсказку', 'guide')}${btn('Быстрые переходы', 'demo')}</div>`,
   );
 }
 function artifact(id) {
   const entry = REPORT.artifacts.find((a) => a[0] === id);
-  if (!S.merged || !entry) return;
+  if (!entry) return;
   const [, name, file] = entry,
-    v = S.merged;
+    v = S.merged || 1;
   let content;
   if (file.endsWith('.svg'))
-    content = `<div class="canvas"><img alt="${name}" src="assets/${file}" style="width:100%"></div>${down('PlantUML', 'assets/' + file.replace('.svg', '.puml'))}`;
-  else
+    content = `<label>Масштаб схемы <select data-artifact-scale><option value="fit">Вписать</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select></label><div class="canvas" tabindex="0" aria-label="Область просмотра схемы"><img alt="${name}" src="assets/${file}" style="width:100%"></div>${down('PlantUML', 'assets/' + file.replace('.svg', '.puml'))}`;
+  else if (file.endsWith('.json')) {
+    content =
+      '<p>Модель объединяет ' +
+      REPORT.objects.length +
+      ' объектов. Каждая строка показывает один объект с его именем и типом. Полный граф со связями и источниками доступен в JSON.</p>' +
+      table(
+        ['Объект', 'Тип'],
+        REPORT.objects.map((o) => [
+          esc(o.properties.название || o.alias),
+          esc(
+            {
+              architecture_object: 'Архитектурный объект',
+              interface: 'Интерфейс',
+              data: 'Набор данных',
+            }[o.kind],
+          ),
+        ]),
+      );
+  } else
     content = `<iframe class="artifact-frame" src="${artifactPath(file, v)}" title="${esc(name)} · H${v}"></iframe>`;
   showDialog(
-    id + ' · ' + name,
-    `<div class="headrow">${tag('Согласовано · H' + v)}${down('Скачать файл', artifactPath(file, v))}</div>${content}`,
+    name,
+    `<div class="headrow">${tag(S.merged ? 'Согласованная редакция ' + v : 'Образец результата · BRD v1')}${down(S.merged ? 'Скачать файл' : 'Скачать образец', artifactPath(file, v))}</div>${content}`,
     true,
   );
 }
 function chatReply(text, why = false) {
   const n = S.chat - 1;
-  S.logs[n].push({ user: true, text });
+  const topic = contextKey();
+  const selected = S.context?.link?.[0] === 'source' ? S.context.link[1].split('|') : null;
+  const requirement = selected && reqs(Number(selected[0])).find((r) => r.id === selected[1]);
+  if (!topic && !n && S.extracted && /эскиз|схем|диаграмм|перерисуй/i.test(text)) {
+    const last = S.logs[0].filter((m) => m.sketch).at(-1)?.sketch;
+    const view = /взаимодейств|вызов|интеграц/i.test(text)
+      ? 1
+      : /поток|данны/i.test(text)
+        ? 0
+        : last?.view || 0;
+    const rev = /уточни|поменяй|готовност|перерисуй|измени/i.test(text) ? 2 : 1;
+    return requestSketch(view + '|' + rev, text);
+  }
+  S.logs[n].push({ user: true, text, topic });
   draftInput[n] = '';
   render();
   let answer =
     'В этом прототипе доступны подготовленные обсуждения по границе окна, расписанию загрузки, проверкам и изменению предложения. Перейдите к карточке, чтобы принять решение.';
   let link = ['Открыть предложение', 'go', 'proposal'];
-  if (why || /расписан|справочник|Kafka/i.test(text)) {
+  if (requirement) {
+    answer =
+      requirement.id === 'R-04'
+        ? S.answer
+          ? REPORT.q1
+          : 'Нужно решить, какой ответ показать аналитику при выборе даты вне 30-дневного окна.'
+        : requirement.id === 'N-01'
+          ? REPORT.risk
+          : 'Для «' +
+            requirement.title +
+            '» используем формулировку из BRD v' +
+            selected[0] +
+            '. Уточнение архитектора можно закрепить в дополнении к этой версии.';
+    link = ['Открыть цитату из BRD', 'source', selected.join('|')];
+  } else if (!n && /дополни|уточнение к BRD/i.test(text) && S.doc) {
+    answer =
+      'Откройте текст, составленный из сохранённых ответов. Его можно отредактировать и сохранить как дополнение к BRD.';
+    link = ['Подготовить дополнение', 'editnote'];
+  } else if (why || /расписан|справочник|Kafka/i.test(text)) {
     answer = S.draft
       ? 'В D2@1 архитектор выбрал Kafka для продаж и расписание 06:00 UTC для справочника. Каталог обещает полную версию к 05:45. Основание сохранено в первом чате, сообщение M1.'
       : 'Каталог предоставляет справочник к 05:45. R-02 требует запуска в 06:00 UTC. Действующего решения D2 пока нет.';
@@ -156,7 +206,7 @@ function chatReply(text, why = false) {
     link = ['Модель и схемы', 'go', 'model'];
   }
   run('Ответ ассистента', answer, () => {
-    S.logs[n].push({ user: false, text: answer, link });
+    S.logs[n].push({ user: false, text: answer, link, topic });
     render();
     const m = document.querySelector('.messages');
     if (m) m.scrollTop = m.scrollHeight;
@@ -170,6 +220,7 @@ function fixReview() {
 }
 function original() {
   S.chat = 1;
+  S.context = null;
   go('chat');
   showDialog(
     'Чат 01 · Исходное обсуждение M1',
@@ -183,6 +234,16 @@ const handlers = {
     S.questionFilter = filter;
     go('questions');
   },
+  reqkind: (v) => {
+    S.reqKind = v;
+    render();
+  },
+  sketch: requestSketch,
+  showsketch: showSketch,
+  askreq: () => chatReply('Какие условия нужно учесть для этого требования?'),
+  editnote: editNote,
+  savenote: saveNote,
+  readnote: readNote,
   artifactinfo: artifactInfo,
   demo: demoTools,
   guidepanel: guidePanel,
@@ -199,9 +260,9 @@ const handlers = {
     }
     showDialog(
       'П-01 · Историческое предложение',
-      tag('H0 → Ч1 · BRD v1') +
+      tag('Исходная модель → Ч1 · BRD v1') +
         diff(
-          'В H0 заданы только корпоративные активы.',
+          'В исходной модели заданы только корпоративные активы.',
           'Сервис загрузки данных читает продажи из Kafka и справочник по HTTPS/443 в 06:00 UTC.',
         ) +
         sourceLink('R-02', 1) +
@@ -231,7 +292,7 @@ const handlers = {
   },
   theme: () =>
     showDialog(
-      'Оформление рабочего места',
+      'Оформление',
       `<p class="desc">Выбор темы сохраняется для следующих сеансов.</p><div class="actions">${[
         ['system', 'Системная'],
         ['light', 'Светлая'],
@@ -301,7 +362,8 @@ const handlers = {
   },
   chat: (v) => {
     S.chat = Number(v);
-    S.context = '';
+    draftInput[S.chat - 1] = '';
+    S.context = null;
     go('chat');
   },
   discuss: (v) => {
@@ -312,21 +374,25 @@ const handlers = {
         : kind === 'object'
           ? { label: obj(a).properties.название, link: ['object', a] }
           : { label: viewName(Number(a)), link: ['view', a] };
+    draftInput[S.version === 2 ? 1 : 0] = '';
+    S.context.key = v;
     S.chat = S.version === 2 ? 2 : 1;
     go('chat');
-    document.querySelector('textarea')?.focus();
   },
   askwhy: () => chatReply('Почему выбрали расписание загрузки справочника?', true),
   answer: () => {
     S.logs[0].push(notes.answer);
     S.answer = true;
-    commitAction('Ответ на Q-01 сохранён в A-01', S.page === 'questions' ? 'questions' : 'chat');
+    commitAction(
+      'Ответ на Q-01 сохранён в реестре уточнений',
+      S.page === 'questions' ? 'questions' : 'chat',
+    );
   },
   assume: () => {
     S.logs[0].push(notes.assume);
     S.assume = 'accepted';
     commitAction(
-      'Допущение Q-02 принято. В A-07 добавлен риск.',
+      'Допущение Q-02 принято. Риск добавлен в журнал решений.',
       S.page === 'questions' ? 'questions' : 'chat',
     );
   },
@@ -337,6 +403,7 @@ const handlers = {
       'Сравнение событийной загрузки и опроса. Подготовка операций и оснований…',
       () => {
         S.logs[0].push(notes.proposal);
+        if (S.sketchGuard) S.revised = true;
         S.proposal = S.revised ? 'revised' : 'ready';
         commitAction('Подготовлено предложение П-01', 'proposal');
       },
@@ -354,19 +421,23 @@ const handlers = {
     commitAction('Ссылка восстановлена из корпоративного каталога. Кандидат проверен.', 'proposal');
   },
   revision: () =>
-    run('Обновление предложения', 'Добавляю условие запуска и обновляю сравнение с H0…', () => {
-      S.revised = true;
-      S.proposal = 'revised';
-      S.logs[0].push(
-        { user: true, text: 'Уточни порядок запуска продаж после загрузки справочника.' },
-        {
-          user: false,
-          text: 'В редакцию П-01 добавлено условие готовности справочника по R-02.',
-          link: ['Сравнить П-01', 'go', 'proposal'],
-        },
-      );
-      commitAction('П-01 обновлено. База H0 сохранена.', 'proposal');
-    }),
+    run(
+      'Обновление предложения',
+      'Добавляю условие запуска и обновляю сравнение с исходной моделью…',
+      () => {
+        S.revised = true;
+        S.proposal = 'revised';
+        S.logs[0].push(
+          { user: true, text: 'Уточни порядок запуска продаж после загрузки справочника.' },
+          {
+            user: false,
+            text: 'В редакцию П-01 добавлено условие готовности справочника по R-02.',
+            link: ['Сравнить П-01', 'go', 'proposal'],
+          },
+        );
+        commitAction('П-01 обновлено. Исходная модель сохранена.', 'proposal');
+      },
+    ),
   reject: () =>
     showDialog(
       'Отклонить предложение П-01',
@@ -381,14 +452,14 @@ const handlers = {
     S.rejection = why;
     S.proposal = 'rejected';
     S.logs[0].push({ user: true, text: 'Отклоняю П-01. ' + why });
-    commitAction('П-01 отклонено. Модель и HEAD остаются H0.', 'proposal');
+    commitAction('П-01 отклонено. Исходная модель сохранена.', 'proposal');
   },
   accept: () => {
     if (S.invalid || S.draft || !['ready', 'revised'].includes(S.proposal)) return;
     S.logs[0].push(notes.accepted);
     S.proposal = 'accepted';
     S.draft = 1;
-    commitAction('Изменение принято в Ч1. Опубликованная база — H0.', 'proposal');
+    commitAction('Изменение принято в Ч1. Опубликованная база — исходная модель.', 'proposal');
   },
   view: (v) => {
     S.view = Number(v);
@@ -433,22 +504,22 @@ const handlers = {
   measure: () =>
     showDialog(
       'N-01 · Протокол контрольного прогона',
-      `<p>Подготовленный пример замера: 5 000 продаж за день, 20 подразделений, 10 одновременных аналитиков. Максимальное время формирования сводки и CSV — 4,2 с при целевом пределе 5 с.</p>${sourceLink('N-01', 1)}<p class="desc tight">Подтверждение обновит допущение в A-01 и связанный риск в A-07.</p><div class="actions">${btn('Подтвердить замер и закрыть риск', 'measured', '', 'primary')}</div>`,
+      `<p>Подготовленный пример замера: 5 000 продаж за день, 20 подразделений, 10 одновременных аналитиков. Максимальное время формирования сводки и CSV — 4,2 с при целевом пределе 5 с.</p>${sourceLink('N-01', 1)}<p class="desc tight">Подтверждение обновит допущение в реестре уточнений и связанный риск в журнале решений.</p><div class="actions">${btn('Подтвердить замер и закрыть риск', 'measured', '', 'primary')}</div>`,
     ),
   measured: () => {
     S.assume = 'confirmed';
-    commitAction('N-01 подтверждено. Риск A-07 закрыт.', 'checks');
+    commitAction('N-01 подтверждено. Риск задержки закрыт.', 'checks');
   },
   publish: () => {
     const n = Number(document.querySelector('#draft-pick').value);
     if (!n || n > S.draft) return;
     if (n === 1 && S.early) {
-      toast('Ч1 уже опубликован. HEAD H0a.');
+      toast('Ч1 уже опубликован. HEAD публикация черновика 1.');
       return;
     }
     showDialog(
       'Опубликовать Ч' + n + '?',
-      `<dl><dt>Выбранная редакция</dt><dd>Ч${n}</dd><dt>База ветки</dt><dd>${headLabel()}</dd><dt>Результат</dt><dd>Запись ${n === 1 ? 'H0a' : 'H' + (n - 1)} в ветке task/SA-024</dd></dl><div class="actions">${btn('Подтвердить публикацию', 'post', n, 'primary')}${btn('Отмена', 'close')}</div>`,
+      `<dl><dt>Выбранная редакция</dt><dd>Ч${n}</dd><dt>База ветки</dt><dd>${headLabel()}</dd><dt>Результат</dt><dd>Запись ${n === 1 ? 'публикация черновика 1' : 'H' + (n - 1)} в ветке task/SA-024</dd></dl><div class="actions">${btn('Подтвердить публикацию', 'post', n, 'primary')}${btn('Отмена', 'close')}</div>`,
     );
   },
   post: (v) => {
@@ -475,6 +546,7 @@ const handlers = {
   },
   continue: () => {
     S.chat = 2;
+    S.context = null;
     go('resume');
   },
   analyze: () =>
@@ -483,6 +555,11 @@ const handlers = {
       'Сравниваю вызов справочника в H1 и EXT-1 с SEC-01 и каталогом…',
       () => {
         S.analyzed = true;
+        S.logs[1].push({
+          user: false,
+          text: 'Внешний коммит заменил HTTPS/443 на HTTP/80 в вызове справочника. Это нарушает SEC-01. Рекомендую сохранить защищённый интерфейс.',
+          link: ['Сравнить с исходным вызовом', 'go', 'resume'],
+        });
         commitAction('Внешнее изменение разобрано без записи в модель', 'resume');
       },
     ),
@@ -544,6 +621,11 @@ document.addEventListener('input', (e) => {
   if (e.target.name === 'message') draftInput[S.chat - 1] = e.target.value;
 });
 document.addEventListener('change', (e) => {
+  if (e.target.hasAttribute('data-artifact-scale')) {
+    const img = modal.querySelector('.canvas img');
+    img.style.width =
+      e.target.value === 'fit' ? '100%' : img.naturalWidth * Number(e.target.value) + 'px';
+  }
   if (e.target.hasAttribute('data-scale')) {
     S.zoom = e.target.value;
     const inDialog = modal.open;

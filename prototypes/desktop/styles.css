@@ -1603,3 +1603,203 @@ dialog::backdrop {
     font-size: 11px;
   }
 }
+.now-step {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+.now-step strong {
+  font-size: 15px;
+}
+.now-step p,
+.thread-focus small,
+.sketch small,
+.artifact-entry small {
+  display: block;
+  color: var(--muted);
+  margin: 3px 0 0;
+}
+.now-step p {
+  font-size: 13px;
+}
+.thread-focus {
+  padding: 14px 16px;
+  margin: 14px 0;
+  background: var(--wash);
+  border-left: 3px solid var(--brand);
+  border-radius: 8px;
+}
+.thread-focus p {
+  line-height: 1.55;
+}
+.thread-focus h3 {
+  margin: 4px 0;
+}
+.sketch {
+  margin: 10px 0 2px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+.sketch img,
+.sketch-wide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px 0;
+}
+.sketch-wide {
+  overflow: auto;
+}
+.sketch-wide img {
+  min-width: 470px;
+  max-width: 850px;
+}
+.user-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.source-table td,
+.source-table th {
+  border: 1px solid var(--border);
+  white-space: normal;
+}
+.source-table .tablebox {
+  margin: 8px 0;
+}
+.source-table table {
+  min-width: 0;
+}
+.source-table td {
+  vertical-align: top;
+}
+.artifact-entry {
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 13px 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+}
+.artifact-entry:hover,
+.artifact-entry:focus-visible {
+  background: var(--wash);
+}
+.artifact-entry small,
+.filetype,
+.sketch small {
+  font-size: 12px;
+}
+.artifact-entry b {
+  font-weight: 600;
+}
+.filetype {
+  color: var(--muted);
+}
+.req-tabs {
+  margin: 2px 0 16px;
+}
+.req-tabs span {
+  opacity: 0.8;
+}
+.register td:nth-child(2) {
+  min-width: 210px;
+  line-height: 1.5;
+}
+.register .desc {
+  white-space: normal;
+  overflow: visible;
+  display: block;
+  text-overflow: clip;
+  line-height: 1.5;
+}
+.register .link {
+  white-space: normal;
+}
+.sketch .actions .btn {
+  white-space: normal;
+}
+.msg:has(.sketch) {
+  width: 100%;
+  max-width: 100%;
+}
+@media (max-width: 680px) {
+  .req-tabs {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .req-tabs button {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .register table,
+  .register tbody,
+  .register tr,
+  .register td {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    white-space: normal;
+  }
+  .register thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .register td {
+    border: 0;
+    padding: 4px 0;
+  }
+  .register td:nth-child(2) {
+    min-width: 0;
+  }
+  .register tr {
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+  }
+  .register .tablebox {
+    border: 0;
+  }
+  .register td:last-child {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .now-step {
+    align-items: start;
+  }
+  .artifact-entry {
+    gap: 8px;
+  }
+  .source-table .tablebox {
+    max-width: 100%;
+  }
+  .source-table th,
+  .source-table td {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .sketch .actions {
+    gap: 3px;
+  }
+  .sketch {
+    padding: 6px;
+  }
+  .sketch-wide img {
+    min-width: 450px;
+  }
+}
