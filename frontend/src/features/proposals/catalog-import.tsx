@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   catalogSchema,
   type ArchitectureCatalog,
@@ -16,12 +16,14 @@ export function CatalogImport({
   command: ReturnType<typeof useEntryCommand>;
 }) {
   const [preparing, setPreparing] = useState(false);
+  const latestUpload = useRef(0);
   const [catalog, setCatalog] = useState<ArchitectureCatalog | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [name, setName] = useState('Компоненты системы');
   const [error, setError] = useState<string | null>(null);
   const analysis = draft.model?.analysis;
   const upload = async (file: File | undefined) => {
+    const sequence = ++latestUpload.current;
     setCatalog(null);
     setSelected([]);
     setError(null);
@@ -31,12 +33,15 @@ export function CatalogImport({
       return;
     }
     try {
-      const value = catalogSchema.parse(JSON.parse(await file.text()));
+      const text = await file.text();
+      if (sequence !== latestUpload.current) return;
+      const value = catalogSchema.parse(JSON.parse(text));
       if (new Set(value.objects.map((item) => item.id)).size !== value.objects.length)
         throw new Error('duplicate');
       setCatalog(value);
       setSelected(value.objects.map((item) => item.id));
     } catch {
+      if (sequence !== latestUpload.current) return;
       setError(
         'Не удалось прочитать каталог. Нужен JSON с непустым массивом objects, уникальными UUID, name и kind.',
       );

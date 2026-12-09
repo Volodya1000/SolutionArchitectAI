@@ -1,14 +1,14 @@
 {
-  "implementation_revision": "d1d8867",
+  "implementation_revision": "e05d76e",
   "input_kind": "Agent-authored synthetic payments BRD embedded in the executable regression test",
   "input_sha256": "5f16c6e296af39c5bd2f9e71cd5bc50c627fa5fdb9f7848b452011d9b401ee91",
   "analysis_import_version": 1,
   "catalog_import_version": 2,
   "catalog_receipt_count": 1,
   "baseline_version": 2,
-  "baseline_digest": "090a8b4f6216bcc1933a319c63237ba57efd2c174e51d70137d5896cf435eb43",
+  "baseline_digest": "1104088185a1a5f34f3b9e6efc97f1fd2f4481b2a219d70599ce2044d4641495",
   "accepted_version": 3,
-  "accepted_digest": "83d08e24cfb61e8c904613c9a39d4f45acb703e7673a8c0c74b24e6027e41dc4",
+  "accepted_digest": "9466590b0482b25026ff80f428e8c577b54a3b6aba51ddb8d9b813a63e88eb62",
   "revision_count": 3,
   "child_acceptance_receipt_count": 1,
   "checks": {
@@ -23,7 +23,9 @@
     "source_and_origin_chat_task_scoped": true,
     "closed_topic_guard": true,
     "fresh_database_session_verified": true,
-    "prior_receipts_preserved_after_backend_restart": true
+    "prior_receipts_preserved_after_backend_restart": true,
+    "latest_selected_catalogue_preserved_after_delayed_first_read": true,
+    "existing_index_title_in_first_viewport": true
   },
   "layout": [
     {
@@ -71,11 +73,26 @@
   ],
   "executed": {
     "backend_targeted": 20,
-    "frontend_targeted": 51,
+    "frontend_targeted": 54,
     "playwright_passed": 1,
-    "playwright_seconds": 25.1,
+    "playwright_seconds": 52.5,
     "typescript": "passed",
     "production_build": "passed",
-    "mutation_probe": "unknown view guard disabled: 1 test failed; restored: 12 passed"
-  }
+    "mutation_probe": "unknown view guard disabled: 1 test failed; restored: 12 passed",
+    "catalogue_read_race_probe": "delayed first read overwrote second selection before fix: 1 test failed; after sequence guard: 7 feature tests passed"
+  },
+  "index_layout": [
+    {
+      "width": 1440,
+      "height": 900,
+      "first_title_y": 245.9375,
+      "first_title_bottom": 261.9375
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "first_title_y": 309.734375,
+      "first_title_bottom": 366.328125
+    }
+  ]
 }
