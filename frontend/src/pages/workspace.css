@@ -162,11 +162,11 @@
   white-space: nowrap;
   max-width: 45vw;
 }
-.workspace-heading:not(:has(h2)) .breadcrumb {
+.workspace-heading:not(:has(h1)) .breadcrumb {
   font-size: 13px;
   font-weight: 600;
 }
-.topbar h2 {
+.topbar h1 {
   font-size: 13px;
   font-weight: 600;
   margin: 0;
@@ -517,11 +517,11 @@
   .workspace-heading {
     overflow: hidden;
   }
-  .workspace-heading:not(:has(h2)) .breadcrumb {
+  .workspace-heading:not(:has(h1)) .breadcrumb {
     font-size: 11px;
     max-width: none;
   }
-  .workspace-heading:has(h2) .breadcrumb {
+  .workspace-heading:has(h1) .breadcrumb {
     display: none;
   }
   .theme-control > svg {

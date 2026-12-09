@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { chatSchema, snapshotSchema } from '../src/shared/api/client';
 import { parsedSchema, versionSchema } from '../src/shared/api/documents';
 import { discussionSchema } from '../src/shared/api/discussions';
@@ -112,6 +113,7 @@ for (const scenario of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     const finish = page.getByRole('button', { name: 'Завершить тему', exact: true });
     await finish.focus();
     await page.keyboard.press('Enter');
