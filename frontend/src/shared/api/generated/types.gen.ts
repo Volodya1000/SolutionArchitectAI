@@ -4364,6 +4364,10 @@ export type SelectedOverviewAnalysis = {
    */
   open_questions_count: number;
   /**
+   * Open Risks Count
+   */
+  open_risks_count: number;
+  /**
    * Questions Count
    */
   questions_count: number;

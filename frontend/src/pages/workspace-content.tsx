@@ -7,7 +7,7 @@ import { Requirements } from '../features/requirements';
 import { type ChatListQuery } from './chat-navigation';
 import { DiscussionsPage } from './discussions-page';
 
-export type WorkspaceSection = 'overview' | 'chat' | 'documents' | 'requirements';
+export type WorkspaceSection = 'overview' | 'chat' | 'documents' | 'requirements' | 'questions';
 
 export function WorkspaceContent({
   section,
@@ -27,6 +27,7 @@ export function WorkspaceContent({
   if (section === 'overview') return <TaskOverview />;
   if (section === 'documents') return <Documents />;
   if (section === 'requirements') return <Requirements />;
+  if (section === 'questions') return <Requirements questionsPage />;
   if (chatId)
     return (
       <>

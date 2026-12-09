@@ -200,6 +200,7 @@ function workspaceSection(path: string): WorkspaceSection {
   path = path.replace(/^\/tasks\/[^/]+/, '') || '/';
   if (path === '/documents') return 'documents';
   if (path === '/requirements') return 'requirements';
+  if (path === '/questions') return 'questions';
   if (path === '/') return 'overview';
   return 'chat';
 }

@@ -78,7 +78,9 @@ export function ClarificationQuestions({
         Цикл {view.cycle + 1}
         {view.resume_pending ? ' · Продолжение поставлено в очередь' : ''}
       </p>
-      {questions.length === 0 && <p className="notice">Открытых вопросов нет.</p>}
+      {questions.length === 0 && (
+        <p className="notice">{emptyQuestionsMessage(view.questions.length, filter)}</p>
+      )}
       <ConflictDiagnostics view={view} />
       {questions.map((question) => (
         <section
@@ -142,4 +144,9 @@ export function ClarificationQuestions({
 function matchesQuestionFilter(question: Question, filter: QuestionFilter): boolean {
   if (filter === 'open') return question.status === 'open';
   return filter !== 'blocking' || questionBlocksCompletion(question);
+}
+
+function emptyQuestionsMessage(total: number, filter: QuestionFilter): string {
+  if (total === 0) return 'Вопросов пока нет.';
+  return filter === 'blocking' ? 'Блокирующих вопросов нет.' : 'Открытых вопросов нет.';
 }
