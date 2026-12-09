@@ -69,20 +69,16 @@ it.each([
   expect(screen.getByRole('link', { name: other })).not.toHaveAttribute('aria-current');
 });
 
-it('marks only the selected overview location and restores the overview page on return', async () => {
+it('marks the artifact location and restores the overview page on return', async () => {
   const run = fixtureId('selected-analysis');
   showNavigation(`/?run=${run}`, 'overview');
   const overview = screen.getByRole('link', { name: 'Обзор проектирования' });
-  const architecture = screen.getByRole('link', { name: 'Состояние модели' });
+  const architecture = screen.getByRole('link', { name: 'Модель и схемы' });
   const artifacts = screen.getByRole('link', { name: 'Итоговые артефакты' });
   expect(overview).toHaveAttribute('aria-current', 'page');
 
-  await userEvent.click(architecture);
-
-  expect(architecture).toHaveAttribute('aria-current', 'location');
-  expect(overview).not.toHaveAttribute('aria-current');
-  expect(artifacts).not.toHaveAttribute('aria-current');
-  expect(architecture).toHaveAttribute('href', `/?run=${run}#overview-architecture`);
+  expect(architecture).toHaveAttribute('href', `/model?run=${run}`);
+  expect(architecture).not.toHaveAttribute('aria-current');
 
   await userEvent.click(artifacts);
 
@@ -164,4 +160,20 @@ it('leaves an uncached default analysis to the requirements screen', () => {
     '/questions?tab=clarifications&questions=open',
   );
   expect(screen.getByText('Локальный проект')).toBeVisible();
+});
+
+it('marks the model workspace as a separate page with the same analysis context', () => {
+  const run = fixtureId('model-analysis');
+  showNavigation(`/model?run=${run}`, 'model');
+  expect(screen.getByRole('link', { name: 'Модель и схемы' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(screen.getByRole('link', { name: 'Модель и схемы' })).toHaveAttribute(
+    'href',
+    `/model?run=${run}`,
+  );
+  expect(screen.getByRole('link', { name: 'Обзор проектирования' })).not.toHaveAttribute(
+    'aria-current',
+  );
 });
