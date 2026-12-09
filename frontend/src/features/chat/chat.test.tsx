@@ -178,6 +178,13 @@ it('reconstructs proposal cards by message ID while preserving similar ordinary 
   );
   const first = show();
   expect(await screen.findByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  const history = screen.getByRole('region', { name: 'История сообщений' });
+  expect(
+    within(history).getByRole('heading', { name: 'История сообщений', level: 2 }),
+  ).toBeInTheDocument();
+  expect(
+    within(history).getByRole('heading', { name: 'Предложение изменения', level: 3 }),
+  ).toBeVisible();
   expect(screen.queryByText('Изменённая служебная подпись')).not.toBeInTheDocument();
   expect(screen.getByText('Предложение изменения: обычный ответ')).toBeVisible();
   await userEvent.type(screen.getByRole('textbox', { name: 'Сообщение' }), 'Обычный черновик');

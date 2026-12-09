@@ -170,6 +170,7 @@ function Conversation({
             aria-label="История сообщений"
             tabIndex={0}
           >
+            <h2 className="sr-only">История сообщений</h2>
             {data?.messages.length === 0 && <Welcome />}
             <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
           </ThreadPrimitive.Viewport>
