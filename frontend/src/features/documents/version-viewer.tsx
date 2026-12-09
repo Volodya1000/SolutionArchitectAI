@@ -44,6 +44,7 @@ export function VersionViewer({
           Скачать оригинал
         </a>
       </div>
+      <p className="version-meta">Версия {versionId}</p>
       {version.data && (
         <p className="version-meta">
           {version.data.original_name} · {version.data.mime_type}

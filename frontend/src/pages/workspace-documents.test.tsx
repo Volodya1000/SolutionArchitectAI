@@ -53,6 +53,8 @@ const server = setupServer(
   http.get('/api/preferences', () => HttpResponse.json({ theme: 'system' })),
   http.get('/api/documents', () => HttpResponse.json([{ ...document, latest_version: version }])),
   http.get('/api/documents/:id/versions', () => HttpResponse.json([version])),
+  http.get('/api/document-versions/:id/addendum-sources', () => HttpResponse.json([])),
+  http.get('/api/document-versions/:id/addendums', () => HttpResponse.json([])),
   http.get('/api/document-versions/:id', () => HttpResponse.json(version)),
   http.get('/api/document-versions/:id/parsed', () => HttpResponse.json(parsed)),
   ...mockExtractions([]),
@@ -392,6 +394,10 @@ it('reports corrupt and unavailable source versions instead of showing a replace
   expect(await screen.findByRole('alert')).toHaveTextContent('Контрольная сумма');
   expect(screen.queryByText('Система должна сохранять отчёты.')).not.toBeInTheDocument();
   expect(screen.getByText(`Версия ${fixtureId('v1')}`)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Скачать оригинал' })).toHaveAttribute(
+    'href',
+    `/api/document-versions/${fixtureId('v1')}/content`,
+  );
 });
 
 it('renders document and version load errors with retry controls', async () => {
@@ -438,6 +444,10 @@ it('reports an unavailable fragment and keeps the exact requested version', asyn
     ),
   ).toBeVisible();
   expect(screen.getByText(`Версия ${fixtureId('v1')}`)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Скачать оригинал' })).toHaveAttribute(
+    'href',
+    `/api/document-versions/${fixtureId('v1')}/content`,
+  );
 });
 
 it('retries the same extraction operation after a lost response', async () => {
