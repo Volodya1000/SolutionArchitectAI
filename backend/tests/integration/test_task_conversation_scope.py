@@ -174,6 +174,34 @@ async def test_task_analysis_answer_discussion_and_foreign_ids_are_isolated(
     ).content == BRD.read_bytes()
     assert (await analysis_client.get(f"{root_b}/overview")).json()["selected_analysis"] is None
 
+    await assert_matching_scope(analysis_client, root_b, state, command)
+
+
+async def assert_matching_scope(
+    client: httpx.AsyncClient, root: str, state: ClarificationView, command: dict[str, object]
+) -> None:
+    foreign: httpx.Response = await client.get(
+        f"{root}/extractions/matching",
+        params={"version_ids": str(state.questions[0].sources[0].version_id), "analysis_scope": ""},
+    )
+    assert foreign.status_code == 404, foreign.text
+    _, local = await upload_version(client, root)
+    history: httpx.Response = await client.get(
+        f"{root}/extractions/matching",
+        params={
+            "version_ids": str(local.version_id),
+            "analysis_scope": "",
+            "answer_history_id": str(state.history_id),
+        },
+    )
+    assert history.status_code == 404, history.text
+    replay: httpx.Response = await client.post(
+        f"{root}/extractions",
+        json={**command, "version_ids": [str(local.version_id)]},
+    )
+    assert replay.status_code == 409, replay.text
+    assert (await client.get(f"{root}/extractions")).json() == []
+
 
 async def test_scoped_chat_worker_sse_command_scope_and_legacy_compatibility(
     analysis_client: httpx.AsyncClient,
