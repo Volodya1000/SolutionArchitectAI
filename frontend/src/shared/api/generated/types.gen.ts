@@ -2612,6 +2612,280 @@ export type OperationView = {
 };
 
 /**
+ * OverviewAction
+ */
+export type OverviewAction = {
+  /**
+   * Href
+   */
+  href: string;
+  kind: OverviewActionKind;
+  question: OverviewQuestion | null;
+  /**
+   * Question Id
+   */
+  question_id: string | null;
+};
+
+/**
+ * OverviewActionKind
+ */
+export type OverviewActionKind =
+  | 'upload_documents'
+  | 'view_documents'
+  | 'start_analysis'
+  | 'answer_question'
+  | 'view_analysis'
+  | 'view_architecture';
+
+/**
+ * OverviewAnalyses
+ */
+export type OverviewAnalyses = {
+  /**
+   * Has More
+   */
+  has_more: boolean;
+  /**
+   * Items
+   */
+  items: Array<OverviewAnalysis>;
+};
+
+/**
+ * OverviewAnalysis
+ */
+export type OverviewAnalysis = {
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Cycle
+   */
+  cycle: number;
+  /**
+   * Href
+   */
+  href: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Model
+   */
+  model: string;
+  status: RunStatus;
+};
+
+/**
+ * OverviewAnalysisArtifact
+ */
+export type OverviewAnalysisArtifact = {
+  /**
+   * Artifact
+   */
+  artifact: 'A-01' | 'A-06' | 'A-07';
+  /**
+   * Href
+   */
+  href: string;
+};
+
+/**
+ * OverviewArchitecture
+ */
+export type OverviewArchitecture = {
+  /**
+   * Analysis Id
+   */
+  analysis_id: string | null;
+  /**
+   * Available Artifacts
+   */
+  available_artifacts: Array<OverviewAnalysisArtifact>;
+  /**
+   * Cycle
+   */
+  cycle: number | null;
+  /**
+   * Draft Version
+   */
+  draft_version: number;
+  /**
+   * Expected Artifacts Count
+   */
+  expected_artifacts_count: 7;
+  /**
+   * Has More Views
+   */
+  has_more_views: boolean;
+  /**
+   * Last Valid Version
+   */
+  last_valid_version: number | null;
+  /**
+   * Ready Artifacts Count
+   */
+  ready_artifacts_count: 0;
+  /**
+   * Selected Analysis Matches
+   */
+  selected_analysis_matches: boolean;
+  /**
+   * Valid
+   */
+  valid: boolean;
+  /**
+   * Views
+   */
+  views: Array<OverviewArchitectureView>;
+  /**
+   * Views Count
+   */
+  views_count: number;
+};
+
+/**
+ * OverviewArchitectureView
+ */
+export type OverviewArchitectureView = {
+  /**
+   * Href
+   */
+  href: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Kind
+   */
+  kind: string;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * OverviewIdentity
+ */
+export type OverviewIdentity = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Title
+   */
+  title: string;
+};
+
+/**
+ * OverviewLinks
+ */
+export type OverviewLinks = {
+  /**
+   * Analysis
+   */
+  analysis: string | null;
+  /**
+   * Architecture
+   */
+  architecture: string;
+  /**
+   * Documents
+   */
+  documents: string;
+  /**
+   * Questions
+   */
+  questions: string;
+};
+
+/**
+ * OverviewMetric
+ */
+export type OverviewMetric = {
+  /**
+   * Count
+   */
+  count: number;
+  /**
+   * Expected Count
+   */
+  expected_count: number | null;
+  /**
+   * Href
+   */
+  href: string;
+  kind: OverviewMetricKind;
+};
+
+/**
+ * OverviewMetricKind
+ */
+export type OverviewMetricKind = 'requirements' | 'questions' | 'views' | 'artifacts';
+
+/**
+ * OverviewQuestion
+ */
+export type OverviewQuestion = {
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Blocking
+   */
+  blocking: boolean;
+  /**
+   * Dependent Decision
+   */
+  dependent_decision: string;
+  /**
+   * Href
+   */
+  href: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Requirement Ids
+   */
+  requirement_ids: Array<string>;
+  /**
+   * Requirements
+   */
+  requirements: Array<OverviewRequirement>;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
+ * OverviewRequirement
+ */
+export type OverviewRequirement = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
  * ParsedDocument
  */
 export type ParsedDocument = {
@@ -3988,6 +4262,65 @@ export type RunView = {
 };
 
 /**
+ * SelectedOverviewAnalysis
+ */
+export type SelectedOverviewAnalysis = {
+  /**
+   * Analysis Scope
+   */
+  analysis_scope: string;
+  /**
+   * Blocking Questions Count
+   */
+  blocking_questions_count: number;
+  /**
+   * Coverage Complete
+   */
+  coverage_complete: boolean;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Cycle
+   */
+  cycle: number;
+  /**
+   * Href
+   */
+  href: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Model
+   */
+  model: string;
+  /**
+   * Open Questions Count
+   */
+  open_questions_count: number;
+  /**
+   * Questions Count
+   */
+  questions_count: number;
+  /**
+   * Requirements Count
+   */
+  requirements_count: number;
+  /**
+   * Resume Pending
+   */
+  resume_pending: boolean;
+  /**
+   * Resume Version
+   */
+  resume_version: number;
+  status: RunStatus;
+};
+
+/**
  * SetRelationshipTargetCommand
  */
 export type SetRelationshipTargetCommand = {
@@ -4463,6 +4796,31 @@ export type TaskBranchRef = string;
  * TaskGitState
  */
 export type TaskGitState = 'uninitialized' | 'initializing' | 'ready' | 'reconciliation_required';
+
+/**
+ * TaskOverview
+ */
+export type TaskOverview = {
+  analyses: OverviewAnalyses;
+  architecture: OverviewArchitecture | null;
+  /**
+   * Documents Count
+   */
+  documents_count: number;
+  links: OverviewLinks;
+  /**
+   * Metrics
+   */
+  metrics: Array<OverviewMetric>;
+  next_action: OverviewAction;
+  project: OverviewIdentity;
+  /**
+   * Questions
+   */
+  questions: Array<OverviewQuestion>;
+  selected_analysis: SelectedOverviewAnalysis | null;
+  task: OverviewIdentity;
+};
 
 export type Text = string;
 
@@ -9737,6 +10095,77 @@ export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses =
 
 export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponse =
   DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses[keyof DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses];
+
+export type GetOverviewApiTasksTaskIdOverviewGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: {
+    /**
+     * Run Id
+     */
+    run_id?: string | null;
+  };
+  url: '/api/tasks/{task_id}/overview';
+};
+
+export type GetOverviewApiTasksTaskIdOverviewGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Overview Api Tasks  Task Id  Overview Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type GetOverviewApiTasksTaskIdOverviewGetError =
+  GetOverviewApiTasksTaskIdOverviewGetErrors[keyof GetOverviewApiTasksTaskIdOverviewGetErrors];
+
+export type GetOverviewApiTasksTaskIdOverviewGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: TaskOverview;
+};
+
+export type GetOverviewApiTasksTaskIdOverviewGetResponse =
+  GetOverviewApiTasksTaskIdOverviewGetResponses[keyof GetOverviewApiTasksTaskIdOverviewGetResponses];
 
 export type GetApiTasksTaskIdProposalsProposalIdGetData = {
   body?: never;

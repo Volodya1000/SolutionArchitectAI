@@ -4640,6 +4640,414 @@
         "title": "OperationView",
         "type": "object"
       },
+      "OverviewAction": {
+        "additionalProperties": false,
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/OverviewActionKind"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverviewQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
+          }
+        },
+        "required": ["kind", "href", "question_id", "question"],
+        "title": "OverviewAction",
+        "type": "object"
+      },
+      "OverviewActionKind": {
+        "enum": [
+          "upload_documents",
+          "view_documents",
+          "start_analysis",
+          "answer_question",
+          "view_analysis",
+          "view_architecture"
+        ],
+        "title": "OverviewActionKind",
+        "type": "string"
+      },
+      "OverviewAnalyses": {
+        "additionalProperties": false,
+        "properties": {
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewAnalysis"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": ["items", "has_more"],
+        "title": "OverviewAnalyses",
+        "type": "object"
+      },
+      "OverviewAnalysis": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "cycle": {
+            "title": "Cycle",
+            "type": "integer"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          }
+        },
+        "required": ["id", "status", "created_at", "cycle", "model", "href"],
+        "title": "OverviewAnalysis",
+        "type": "object"
+      },
+      "OverviewAnalysisArtifact": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact": {
+            "enum": ["A-01", "A-06", "A-07"],
+            "title": "Artifact",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          }
+        },
+        "required": ["artifact", "href"],
+        "title": "OverviewAnalysisArtifact",
+        "type": "object"
+      },
+      "OverviewArchitecture": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis Id"
+          },
+          "available_artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewAnalysisArtifact"
+            },
+            "title": "Available Artifacts",
+            "type": "array"
+          },
+          "cycle": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycle"
+          },
+          "draft_version": {
+            "title": "Draft Version",
+            "type": "integer"
+          },
+          "expected_artifacts_count": {
+            "const": 7,
+            "default": 7,
+            "title": "Expected Artifacts Count",
+            "type": "integer"
+          },
+          "has_more_views": {
+            "title": "Has More Views",
+            "type": "boolean"
+          },
+          "last_valid_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Valid Version"
+          },
+          "ready_artifacts_count": {
+            "const": 0,
+            "default": 0,
+            "title": "Ready Artifacts Count",
+            "type": "integer"
+          },
+          "selected_analysis_matches": {
+            "title": "Selected Analysis Matches",
+            "type": "boolean"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewArchitectureView"
+            },
+            "title": "Views",
+            "type": "array"
+          },
+          "views_count": {
+            "title": "Views Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "draft_version",
+          "last_valid_version",
+          "valid",
+          "analysis_id",
+          "cycle",
+          "selected_analysis_matches",
+          "views_count",
+          "views",
+          "has_more_views",
+          "ready_artifacts_count",
+          "expected_artifacts_count",
+          "available_artifacts"
+        ],
+        "title": "OverviewArchitecture",
+        "type": "object"
+      },
+      "OverviewArchitectureView": {
+        "additionalProperties": false,
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": ["id", "name", "kind", "href"],
+        "title": "OverviewArchitectureView",
+        "type": "object"
+      },
+      "OverviewIdentity": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": ["id", "title"],
+        "title": "OverviewIdentity",
+        "type": "object"
+      },
+      "OverviewLinks": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis"
+          },
+          "architecture": {
+            "title": "Architecture",
+            "type": "string"
+          },
+          "documents": {
+            "default": "/documents",
+            "title": "Documents",
+            "type": "string"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "string"
+          }
+        },
+        "required": ["questions", "analysis", "architecture", "documents"],
+        "title": "OverviewLinks",
+        "type": "object"
+      },
+      "OverviewMetric": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "minimum": 0.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "expected_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Count"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/OverviewMetricKind"
+          }
+        },
+        "required": ["kind", "count", "expected_count", "href"],
+        "title": "OverviewMetric",
+        "type": "object"
+      },
+      "OverviewMetricKind": {
+        "enum": ["requirements", "questions", "views", "artifacts"],
+        "title": "OverviewMetricKind",
+        "type": "string"
+      },
+      "OverviewQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "blocking": {
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "dependent_decision": {
+            "title": "Dependent Decision",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "requirement_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Requirement Ids",
+            "type": "array"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewRequirement"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "text",
+          "basis",
+          "dependent_decision",
+          "blocking",
+          "requirement_ids",
+          "requirements",
+          "href"
+        ],
+        "title": "OverviewQuestion",
+        "type": "object"
+      },
+      "OverviewRequirement": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": ["id", "text"],
+        "title": "OverviewRequirement",
+        "type": "object"
+      },
       "ParsedDocument": {
         "properties": {
           "file_id": {
@@ -7032,6 +7440,87 @@
         "title": "RunView",
         "type": "object"
       },
+      "SelectedOverviewAnalysis": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis_scope": {
+            "default": "",
+            "title": "Analysis Scope",
+            "type": "string"
+          },
+          "blocking_questions_count": {
+            "title": "Blocking Questions Count",
+            "type": "integer"
+          },
+          "coverage_complete": {
+            "title": "Coverage Complete",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "cycle": {
+            "title": "Cycle",
+            "type": "integer"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "open_questions_count": {
+            "title": "Open Questions Count",
+            "type": "integer"
+          },
+          "questions_count": {
+            "title": "Questions Count",
+            "type": "integer"
+          },
+          "requirements_count": {
+            "title": "Requirements Count",
+            "type": "integer"
+          },
+          "resume_pending": {
+            "title": "Resume Pending",
+            "type": "boolean"
+          },
+          "resume_version": {
+            "title": "Resume Version",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "created_at",
+          "cycle",
+          "model",
+          "href",
+          "resume_version",
+          "resume_pending",
+          "coverage_complete",
+          "analysis_scope",
+          "requirements_count",
+          "open_questions_count",
+          "questions_count",
+          "blocking_questions_count"
+        ],
+        "title": "SelectedOverviewAnalysis",
+        "type": "object"
+      },
       "SetRelationshipTargetCommand": {
         "additionalProperties": false,
         "properties": {
@@ -7893,6 +8382,79 @@
         "enum": ["uninitialized", "initializing", "ready", "reconciliation_required"],
         "title": "TaskGitState",
         "type": "string"
+      },
+      "TaskOverview": {
+        "additionalProperties": false,
+        "properties": {
+          "analyses": {
+            "$ref": "#/components/schemas/OverviewAnalyses"
+          },
+          "architecture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverviewArchitecture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "documents_count": {
+            "title": "Documents Count",
+            "type": "integer"
+          },
+          "links": {
+            "$ref": "#/components/schemas/OverviewLinks"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewMetric"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "next_action": {
+            "$ref": "#/components/schemas/OverviewAction"
+          },
+          "project": {
+            "$ref": "#/components/schemas/OverviewIdentity"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewQuestion"
+            },
+            "maxItems": 2,
+            "title": "Questions",
+            "type": "array"
+          },
+          "selected_analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SelectedOverviewAnalysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "task": {
+            "$ref": "#/components/schemas/OverviewIdentity"
+          }
+        },
+        "required": [
+          "documents_count",
+          "project",
+          "task",
+          "analyses",
+          "selected_analysis",
+          "architecture",
+          "metrics",
+          "questions",
+          "next_action",
+          "links"
+        ],
+        "title": "TaskOverview",
+        "type": "object"
       },
       "Text": {
         "maxLength": 16000,
@@ -18465,6 +19027,153 @@
         },
         "summary": "Download",
         "tags": ["Model diagrams"]
+      }
+    },
+    "/api/tasks/{task_id}/overview": {
+      "get": {
+        "description": "Read one consistent task projection without starting any background work.",
+        "operationId": "get_overview_api_tasks__task_id__overview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Get Overview Api Tasks  Task Id  Overview Get"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Overview",
+        "tags": ["Tasks"]
       }
     },
     "/api/tasks/{task_id}/proposals/{proposal_id}": {

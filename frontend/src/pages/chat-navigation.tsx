@@ -8,12 +8,13 @@ import { mergeChatMetadata } from '../shared/api/chat-metadata';
 import { Button } from '../shared/ui/button';
 
 type Chat = z.infer<typeof chatSchema>;
+export type ChatListQuery = UseQueryResult<Chat[], Error>;
 
 export function ChatNavigation({
   chats,
   chatId,
 }: {
-  chats: UseQueryResult<Chat[], Error>;
+  chats: ChatListQuery;
   chatId: string | undefined;
 }) {
   return (

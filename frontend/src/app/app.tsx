@@ -13,6 +13,7 @@ export function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Workspace />} />
+            <Route path="/chats" element={<Workspace />} />
             <Route path="/chats/:chatId" element={<Workspace />} />
             <Route path="/documents" element={<Workspace />} />
             <Route path="/requirements" element={<Workspace />} />

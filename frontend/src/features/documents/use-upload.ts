@@ -16,7 +16,11 @@ export function useUpload(fileId: string | null) {
   const client = useQueryClient();
   const [saved, setSaved] = useState(() => uploadDescription.read(fileId));
   const [selected, setSelected] = useState<SelectedUpload | null>(null);
-  const refresh = () => client.invalidateQueries({ queryKey: [...scopeKey, 'documents'] });
+  const refresh = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: [...scopeKey, 'documents'] }),
+      client.invalidateQueries({ queryKey: [...scopeKey, 'overview'] }),
+    ]);
   const recovery = useQuery({
     queryKey: [...scopeKey, 'upload-operation', saved?.operationId],
     enabled: saved !== null,

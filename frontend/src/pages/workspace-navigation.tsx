@@ -1,0 +1,193 @@
+import {
+  Files,
+  Boxes,
+  Package,
+  FolderClosed,
+  LayoutGrid,
+  Layers3,
+  ListChecks,
+  MessageSquare,
+  CircleHelp,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router';
+import { resultLocation } from '../features/requirements';
+import type { WorkspaceSection } from './workspace-content';
+
+type NavigationProps = {
+  section: WorkspaceSection;
+  projectName: string;
+  runId?: string | undefined;
+  onNavigate?: (() => void) | undefined;
+};
+
+export function WorkspaceNavigation({ section, projectName, runId, onNavigate }: NavigationProps) {
+  const query = runId ? `?run=${encodeURIComponent(runId)}` : '';
+  return (
+    <>
+      <Link className="brand" to={`/${query}`} onClick={onNavigate}>
+        <span className="brand-icon">
+          <Layers3 size={23} aria-hidden="true" />
+        </span>
+        <span>
+          SolutionArchitect<em>AI</em>
+        </span>
+      </Link>
+      <div className="project-name">
+        <FolderClosed size={18} aria-hidden="true" />
+        <div>
+          <small>Текущий проект</small>
+          <strong>{projectName}</strong>
+        </div>
+      </div>
+      <WorkspaceLinks section={section} query={query} onNavigate={onNavigate} />
+      <div className="sidebar-footer">
+        <span className="project-avatar">SA</span>
+        <span>Рабочее место архитектора</span>
+      </div>
+    </>
+  );
+}
+
+function WorkspaceLinks({
+  section,
+  query,
+  onNavigate,
+}: {
+  section: WorkspaceSection;
+  query: string;
+  onNavigate: (() => void) | undefined;
+}) {
+  const [search] = useSearchParams();
+  const { hash } = useLocation();
+  const questions = resultLocation(search, hash).tab === 'clarifications';
+  const questionQuery = new URLSearchParams(query);
+  questionQuery.set('tab', 'clarifications');
+  questionQuery.set('questions', 'open');
+  return (
+    <nav aria-label="Рабочее пространство" className="workspace-navigation">
+      <NavigationLink
+        to={`/${query}`}
+        icon={LayoutGrid}
+        active={section === 'overview' && !hash}
+        onNavigate={onNavigate}
+      >
+        Обзор проектирования
+      </NavigationLink>
+      <p className="navigation-label">Требования и решения</p>
+      <NavigationLink
+        to={`/documents${query}`}
+        icon={Files}
+        active={section === 'documents'}
+        onNavigate={onNavigate}
+      >
+        Документы
+      </NavigationLink>
+      <NavigationLink
+        to={`/requirements${query}`}
+        icon={ListChecks}
+        active={section === 'requirements' && !questions}
+        onNavigate={onNavigate}
+      >
+        Требования
+      </NavigationLink>
+      <NavigationLink
+        to={`/requirements?${questionQuery.toString()}`}
+        icon={CircleHelp}
+        active={section === 'requirements' && questions}
+        onNavigate={onNavigate}
+      >
+        Вопросы
+      </NavigationLink>
+      <NavigationLink
+        to={`/chats${query}`}
+        icon={MessageSquare}
+        active={section === 'chat'}
+        onNavigate={onNavigate}
+      >
+        Обсуждения
+      </NavigationLink>
+      <p className="navigation-label">Архитектура</p>
+      <NavigationLink
+        to={`/${query}#overview-architecture`}
+        icon={Boxes}
+        active={section === 'overview' && hash === '#overview-architecture'}
+        current="location"
+        onNavigate={onNavigate}
+      >
+        Состояние модели
+      </NavigationLink>
+      <NavigationLink
+        to={`/${query}#overview-artifacts`}
+        icon={Package}
+        active={section === 'overview' && hash === '#overview-artifacts'}
+        current="location"
+        onNavigate={onNavigate}
+      >
+        Итоговые артефакты
+      </NavigationLink>
+    </nav>
+  );
+}
+
+function NavigationLink({
+  to,
+  icon: Icon,
+  active,
+  current = 'page',
+  onNavigate,
+  children,
+}: {
+  to: string;
+  icon: LucideIcon;
+  active: boolean;
+  current?: 'page' | 'location';
+  onNavigate: (() => void) | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      className="workspace-link"
+      to={to}
+      aria-current={active ? current : undefined}
+      onClick={onNavigate}
+    >
+      <Icon size={17} aria-hidden="true" />
+      {children}
+    </Link>
+  );
+}
+
+export function MobileNavigation({
+  close,
+  ...navigation
+}: NavigationProps & { close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      id="workspace-menu"
+      className="mobile-menu"
+      aria-labelledby="mobile-menu-title"
+      onClose={close}
+    >
+      <div className="mobile-menu-heading">
+        <h2 id="mobile-menu-title">Меню</h2>
+        <button
+          className="shell-icon-button"
+          type="button"
+          aria-label="Закрыть меню"
+          onClick={() => dialog.current?.close()}
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+      <WorkspaceNavigation {...navigation} onNavigate={() => dialog.current?.close()} />
+    </dialog>
+  );
+}

@@ -5,21 +5,21 @@
 }
 
 .error-text {
-  color: #ae3636;
+  color: var(--red);
 }
 
 .evidence-warning {
-  color: #9a5b0a;
+  color: var(--amber);
 }
 
 .dark .evidence-warning {
-  color: #ebbe76;
+  color: var(--amber);
 }
 
 .evidence-ok {
-  color: var(--accent);
+  color: var(--green);
 }
 
 .dark .error-text {
-  color: #ffaaa7;
+  color: var(--red);
 }

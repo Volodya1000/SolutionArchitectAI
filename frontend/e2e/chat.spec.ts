@@ -105,13 +105,13 @@ test('all themes persist and chat remains accessible', async ({ page }) => {
     await expect(sendButton).toBeDisabled();
     await expect(sendButton).toHaveCSS(
       'background-color',
-      theme === 'dark' ? 'rgb(51, 64, 77)' : 'rgb(220, 227, 232)',
+      theme === 'dark' ? 'rgb(59, 60, 76)' : 'rgb(223, 225, 235)',
     );
     await input(page).fill('   ');
     await expect(sendButton).toBeDisabled();
     await input(page).fill('Вопрос');
     await expect(sendButton).toBeEnabled();
-    await expect(sendButton).toHaveCSS('background-color', 'rgb(35, 111, 101)');
+    await expect(sendButton).toHaveCSS('background-color', 'rgb(104, 80, 205)');
     await input(page).clear();
     await expect(sendButton).toBeDisabled();
     const result = await new AxeBuilder({ page }).analyze();

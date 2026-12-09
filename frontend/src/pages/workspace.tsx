@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Layers3, Plus, SunMoon, Files, ListChecks } from 'lucide-react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { Menu, PanelLeftClose, PanelLeftOpen, SunMoon } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
 import {
   chatSchema,
@@ -9,11 +10,12 @@ import {
   scopeKey,
   themeSchema,
 } from '../shared/api/client';
-import { ChatNavigation } from './chat-navigation';
 import { reconcileChats } from '../shared/api/chat-metadata';
-import { Button } from '../shared/ui/button';
 import { useTheme } from '../shared/ui/theme-context';
 import { WorkspaceContent, WorkspaceHeading, type WorkspaceSection } from './workspace-content';
+import { MobileNavigation, WorkspaceNavigation } from './workspace-navigation';
+import { useMobileNavigation } from './workspace-navigation-state';
+import { useWorkspaceContext } from './workspace-overview-cache';
 
 export function Workspace() {
   const { chatId } = useParams();
@@ -21,9 +23,17 @@ export function Workspace() {
   const section = workspaceSection(location.pathname);
   const navigate = useNavigate();
   const client = useQueryClient();
-  const theme = useTheme();
+  const mobile = useMobileNavigation();
+  const [collapsed, setCollapsed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { projectName, runId } = useWorkspaceContext();
   const chats = useQuery({
     queryKey: [...scopeKey, 'chats'],
+    enabled: section === 'chat',
+    refetchInterval: (query) =>
+      !chatId && query.state.data?.some((chat) => ['pending', 'running'].includes(chat.title_state))
+        ? 1000
+        : false,
     queryFn: () => request('/chats', z.array(chatSchema)),
     structuralSharing: (current, incoming) =>
       reconcileChats(
@@ -32,98 +42,82 @@ export function Workspace() {
       ),
   });
   const create = useMutation({
-    mutationFn: () =>
-      request('/chats', chatSchema, {
-        method: 'POST',
-        body: JSON.stringify({}),
-      }),
+    mutationFn: () => request('/chats', chatSchema, { method: 'POST', body: JSON.stringify({}) }),
     onSuccess: async (chat) => {
       await client.invalidateQueries({ queryKey: [...scopeKey, 'chats'] });
       await navigate(`/chats/${chat.id}`);
     },
   });
+  useEffect(() => {
+    if (section === 'chat' && !chatId) {
+      void client.refetchQueries({ queryKey: [...scopeKey, 'chats'] }, { cancelRefetch: false });
+    }
+  }, [client, section, chatId]);
   const selected = chats.data?.find((chat) => chat.id === chatId);
   return (
-    <div className="workspace">
+    <div className={`workspace${collapsed ? ' sidebar-collapsed' : ''}`}>
       <a className="skip-link" href="#conversation">
         К основному содержимому
       </a>
-      <aside className="sidebar">
-        <Link className="brand" to="/">
-          <div className="brand-icon">
-            <Layers3 size={21} />
-          </div>
-          <div>
-            SolutionArchitect<span>AI WORKSPACE</span>
-          </div>
-        </Link>
-        <div className="scope-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-        <div className="project-name">
-          <span className="project-avatar">SA</span>
-          <div>
-            Локальный проект<small>Обсуждение архитектуры</small>
-          </div>
-        </div>
-        <nav aria-label="Рабочее пространство" className="workspace-navigation">
-          <Link
-            className="chat-link"
-            to="/documents"
-            aria-current={section === 'documents' ? 'page' : undefined}
-          >
-            <Files size={16} />
-            Документы
-          </Link>
-          <Link
-            className="chat-link"
-            to="/requirements"
-            aria-current={section === 'requirements' ? 'page' : undefined}
-          >
-            <ListChecks size={16} />
-            Требования
-          </Link>
-        </nav>
-        <Button className="new-chat" onClick={() => create.mutate()} disabled={create.isPending}>
-          <Plus size={17} />
-          Новый чат
-        </Button>
-        <div className="section-label">
-          ДИАЛОГИ <span>{chats.data?.length ?? 0}</span>
-        </div>
-        <ChatNavigation chats={chats} chatId={chatId} />
-        {create.isError && (
-          <p role="alert" className="notice error-text">
-            {create.error.message}
-          </p>
-        )}
-        <div className="sidebar-footer">
-          <SunMoon size={17} />
-          <label htmlFor="theme">Тема</label>
-          <select
-            id="theme"
-            value={theme.theme}
-            onChange={(event) => theme.setTheme(themeSchema.parse(event.target.value))}
-          >
-            <option value="light">Светлая</option>
-            <option value="dark">Тёмная</option>
-            <option value="system">Системная</option>
-          </select>
-        </div>
-        {theme.savingFailed && (
-          <p className="notice" role="status">
-            Выбор сохранён на устройстве. Серверная настройка недоступна.
-          </p>
-        )}
-      </aside>
-      <main id="conversation">
+      {!mobile && (
+        <aside id="workspace-sidebar" className="sidebar" hidden={collapsed}>
+          <WorkspaceNavigation section={section} projectName={projectName} runId={runId} />
+        </aside>
+      )}
+      {mobile && menuOpen && (
+        <MobileNavigation
+          section={section}
+          projectName={projectName}
+          runId={runId}
+          close={() => setMenuOpen(false)}
+        />
+      )}
+      <main id="conversation" tabIndex={-1}>
         <header className="topbar">
-          <WorkspaceHeading section={section} title={selected?.title} />
-          <ModelIndicator />
+          {mobile ? (
+            <button
+              type="button"
+              className="shell-menu-button"
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              aria-controls="workspace-menu"
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu size={18} aria-hidden="true" />
+              Меню
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="shell-icon-button"
+              aria-controls="workspace-sidebar"
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? 'Развернуть боковое меню' : 'Свернуть боковое меню'}
+              onClick={() => setCollapsed(!collapsed)}
+            >
+              {collapsed ? (
+                <PanelLeftOpen size={18} aria-hidden="true" />
+              ) : (
+                <PanelLeftClose size={18} aria-hidden="true" />
+              )}
+            </button>
+          )}
+          <div className="workspace-heading">
+            <span className="breadcrumb">{projectName}</span>
+            <WorkspaceHeading section={section} title={selected?.title} />
+          </div>
+          <div className="topbar-actions">
+            <ModelIndicator />
+            <ThemeSelect />
+          </div>
         </header>
         <WorkspaceContent
           section={section}
           chatId={chatId}
+          chats={chats}
           pending={create.isPending}
           create={() => create.mutate()}
+          error={create.error}
         />
       </main>
     </div>
@@ -133,7 +127,34 @@ export function Workspace() {
 function workspaceSection(path: string): WorkspaceSection {
   if (path === '/documents') return 'documents';
   if (path === '/requirements') return 'requirements';
+  if (path === '/') return 'overview';
   return 'chat';
+}
+
+function ThemeSelect() {
+  const theme = useTheme();
+  return (
+    <div className="theme-control">
+      <SunMoon size={17} aria-hidden="true" />
+      <label className="sr-only" htmlFor="theme">
+        Тема
+      </label>
+      <select
+        id="theme"
+        value={theme.theme}
+        onChange={(event) => theme.setTheme(themeSchema.parse(event.target.value))}
+      >
+        <option value="light">Светлая</option>
+        <option value="dark">Тёмная</option>
+        <option value="system">Системная</option>
+      </select>
+      {theme.savingFailed && (
+        <p className="theme-notice notice" role="status">
+          Выбор сохранён на устройстве. Серверная настройка недоступна.
+        </p>
+      )}
+    </div>
+  );
 }
 
 function ModelIndicator() {

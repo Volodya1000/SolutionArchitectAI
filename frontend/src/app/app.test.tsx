@@ -3,8 +3,10 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { App } from './app';
+
+vi.mock('../features/overview', () => ({ TaskOverview: () => <h1>Обзор проектирования</h1> }));
 
 const original = {
   id: fixtureId('saved-chat'),
@@ -67,14 +69,14 @@ it('opens a saved chat by URL and navigates to a newly created conversation', as
   render(<App />);
 
   expect(await screen.findByText('Согласуем границы сервиса')).toBeVisible();
-  expect(screen.getByRole('link', { name: original.title })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  expect(screen.getByRole('heading', { name: original.title })).toBeVisible();
+  expect(screen.queryByRole('navigation', { name: 'Чаты' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('link', { name: /SolutionArchitect/ }));
-  expect(screen.getByRole('heading', { name: 'Место для продуманных решений' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Обзор проектирования', level: 1 })).toBeVisible();
+  await userEvent.click(screen.getByRole('link', { name: 'Обсуждения' }));
+  expect(await screen.findByRole('link', { name: original.title })).toBeVisible();
 
-  const start = screen.getByRole('button', { name: 'Начать обсуждение' });
+  const start = screen.getByRole('button', { name: 'Новый чат' });
   await userEvent.click(start);
   await waitFor(() => expect(start).toBeDisabled());
   expect(screen.getByRole('button', { name: 'Новый чат' })).toBeDisabled();
@@ -82,16 +84,13 @@ it('opens a saved chat by URL and navigates to a newly created conversation', as
 
   expect(await screen.findByRole('heading', { name: created.title })).toBeVisible();
   expect(submitted).toEqual({});
-  await waitFor(() =>
-    expect(screen.getByRole('link', { name: created.title })).toHaveAttribute(
-      'aria-current',
-      'page',
-    ),
-  );
+  expect(screen.queryByRole('navigation', { name: 'Чаты' })).not.toBeInTheDocument();
   expect(window.location.pathname).toBe(`/chats/${fixtureId('new-chat')}`);
   expect(await screen.findByRole('textbox', { name: 'Сообщение' })).toBeVisible();
   expect(screen.queryByText('Согласуем границы сервиса')).not.toBeInTheDocument();
 
+  await userEvent.click(screen.getByRole('link', { name: 'Все обсуждения' }));
+  expect(await screen.findByRole('link', { name: created.title })).toBeVisible();
   await userEvent.click(screen.getByRole('link', { name: original.title }));
   expect(await screen.findByText('Согласуем границы сервиса')).toBeVisible();
   expect(window.location.pathname).toBe(`/chats/${fixtureId('saved-chat')}`);

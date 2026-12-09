@@ -28,6 +28,12 @@ export function Requirements() {
         </p>
         <Link
           className="text-link"
+          to={selectedId ? `/?run=${encodeURIComponent(selectedId)}` : '/'}
+        >
+          Вернуться к обзору проектирования
+        </Link>
+        <Link
+          className="text-link"
           to={selectedId ? `/documents?run=${encodeURIComponent(selectedId)}` : '/documents'}
         >
           Выбрать документы для нового анализа

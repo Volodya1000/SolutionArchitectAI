@@ -701,6 +701,120 @@ export const zOperationOutcome = z.enum(['pending', 'succeeded', 'conflict', 're
 export const zOperationStage = z.enum(['prepared', 'git_prepared', 'git_published', 'completed']);
 
 /**
+ * OverviewActionKind
+ */
+export const zOverviewActionKind = z.enum([
+  'upload_documents',
+  'view_documents',
+  'start_analysis',
+  'answer_question',
+  'view_analysis',
+  'view_architecture',
+]);
+
+/**
+ * OverviewAnalysisArtifact
+ */
+export const zOverviewAnalysisArtifact = z.object({
+  artifact: z.enum(['A-01', 'A-06', 'A-07']),
+  href: z.string(),
+});
+
+/**
+ * OverviewArchitectureView
+ */
+export const zOverviewArchitectureView = z.object({
+  href: z.string(),
+  id: z.uuid(),
+  kind: z.string(),
+  name: z.string(),
+});
+
+/**
+ * OverviewArchitecture
+ */
+export const zOverviewArchitecture = z.object({
+  analysis_id: z.uuid().nullable(),
+  available_artifacts: z.array(zOverviewAnalysisArtifact),
+  cycle: z.int().nullable(),
+  draft_version: z.int(),
+  expected_artifacts_count: z.literal(7).default(7),
+  has_more_views: z.boolean(),
+  last_valid_version: z.int().nullable(),
+  ready_artifacts_count: z.literal(0).default(0),
+  selected_analysis_matches: z.boolean(),
+  valid: z.boolean(),
+  views: z.array(zOverviewArchitectureView),
+  views_count: z.int(),
+});
+
+/**
+ * OverviewIdentity
+ */
+export const zOverviewIdentity = z.object({
+  id: z.uuid(),
+  title: z.string(),
+});
+
+/**
+ * OverviewLinks
+ */
+export const zOverviewLinks = z.object({
+  analysis: z.string().nullable(),
+  architecture: z.string(),
+  documents: z.string().default('/documents'),
+  questions: z.string(),
+});
+
+/**
+ * OverviewMetricKind
+ */
+export const zOverviewMetricKind = z.enum(['requirements', 'questions', 'views', 'artifacts']);
+
+/**
+ * OverviewMetric
+ */
+export const zOverviewMetric = z.object({
+  count: z.int().gte(0),
+  expected_count: z.int().nullable(),
+  href: z.string(),
+  kind: zOverviewMetricKind,
+});
+
+/**
+ * OverviewRequirement
+ */
+export const zOverviewRequirement = z.object({
+  id: z.uuid(),
+  text: z.string(),
+});
+
+/**
+ * OverviewQuestion
+ */
+export const zOverviewQuestion = z.object({
+  basis: z.string(),
+  blocking: z.boolean(),
+  dependent_decision: z.string(),
+  href: z.string(),
+  id: z.uuid(),
+  requirement_ids: z.array(z.uuid()),
+  requirements: z.array(zOverviewRequirement),
+  revision: z.int(),
+  text: z.string(),
+});
+
+/**
+ * OverviewAction
+ */
+export const zOverviewAction = z.object({
+  href: z.string(),
+  kind: zOverviewActionKind,
+  question: zOverviewQuestion.nullable(),
+  question_id: z.uuid().nullable(),
+});
+
+/**
  * ProjectedNode
  */
 export const zProjectedNode = z.object({
@@ -1266,6 +1380,26 @@ export const zExtractionMatches = z.object({
 });
 
 /**
+ * OverviewAnalysis
+ */
+export const zOverviewAnalysis = z.object({
+  created_at: z.iso.datetime({ offset: true }),
+  cycle: z.int(),
+  href: z.string(),
+  id: z.uuid(),
+  model: z.string(),
+  status: zRunStatus,
+});
+
+/**
+ * OverviewAnalyses
+ */
+export const zOverviewAnalyses = z.object({
+  has_more: z.boolean(),
+  items: z.array(zOverviewAnalysis),
+});
+
+/**
  * RunView
  */
 export const zRunView = z.object({
@@ -1299,6 +1433,26 @@ export const zRunSnapshotEvent = z.object({
   payload: zRunView,
   run_id: z.uuid(),
   sequence: z.int(),
+});
+
+/**
+ * SelectedOverviewAnalysis
+ */
+export const zSelectedOverviewAnalysis = z.object({
+  analysis_scope: z.string().default(''),
+  blocking_questions_count: z.int(),
+  coverage_complete: z.boolean(),
+  created_at: z.iso.datetime({ offset: true }),
+  cycle: z.int(),
+  href: z.string(),
+  id: z.uuid(),
+  model: z.string(),
+  open_questions_count: z.int(),
+  questions_count: z.int(),
+  requirements_count: z.int(),
+  resume_pending: z.boolean(),
+  resume_version: z.int(),
+  status: zRunStatus,
 });
 
 /**
@@ -1839,6 +1993,22 @@ export const zTaskArchitectureStatus = z.object({
   pending_operations: z.array(z.uuid()),
   published_draft_version: z.int().nullable(),
   published_head: z.string().nullable(),
+});
+
+/**
+ * TaskOverview
+ */
+export const zTaskOverview = z.object({
+  analyses: zOverviewAnalyses,
+  architecture: zOverviewArchitecture.nullable(),
+  documents_count: z.int(),
+  links: zOverviewLinks,
+  metrics: z.array(zOverviewMetric),
+  next_action: zOverviewAction,
+  project: zOverviewIdentity,
+  questions: z.array(zOverviewQuestion).max(2),
+  selected_analysis: zSelectedOverviewAnalysis.nullable(),
+  task: zOverviewIdentity,
 });
 
 export const zText = z.string().min(1).max(16000);
@@ -3068,6 +3238,19 @@ export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetPath = z.
  * Successful Response
  */
 export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponse = z.string();
+
+export const zGetOverviewApiTasksTaskIdOverviewGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zGetOverviewApiTasksTaskIdOverviewGetQuery = z.object({
+  run_id: z.uuid().nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetOverviewApiTasksTaskIdOverviewGetResponse = zTaskOverview;
 
 export const zGetApiTasksTaskIdProposalsProposalIdGetPath = z.object({
   proposal_id: z.uuid(),
