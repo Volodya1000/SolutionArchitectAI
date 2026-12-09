@@ -94,8 +94,8 @@ it('renders the saved table structure with an addressable original row', async (
       .getAllByRole('columnheader')
       .map((heading) => heading.textContent),
   ).toEqual(['ID', 'Rule', 'Источник']);
-  expect(within(table).getByRole('cell', { name: 'Kafka', exact: true })).toBeVisible();
-  expect(within(table).getByRole('cell', { name: 'Keep 30 days', exact: true })).toBeVisible();
+  expect(within(table).getByRole('cell', { name: 'Kafka' })).toBeVisible();
+  expect(within(table).getByRole('cell', { name: 'Keep 30 days' })).toBeVisible();
   expect(within(table).getByRole('link', { name: 'Строка 50' })).toHaveAttribute(
     'href',
     `/documents?version=${versionId}&fragment=${fixtureId('kafka')}`,

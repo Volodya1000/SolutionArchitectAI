@@ -35,6 +35,11 @@ export function AddendumEvidence({
                   {source.locator ? locatorText(source.locator) : 'Источник BRD'}
                 </TaskLink>
                 <blockquote>{source.quote}</blockquote>
+                {source.status === 'unverified' && (
+                  <p className="notice evidence-warning">
+                    Цитата требует проверки по оригиналу. {source.reason}
+                  </p>
+                )}
               </div>
             ))}
         </li>

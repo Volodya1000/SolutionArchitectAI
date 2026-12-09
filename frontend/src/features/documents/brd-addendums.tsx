@@ -17,7 +17,7 @@ export function BrdAddendums({ versionId }: { versionId: string }) {
     queryFn: () => listAddendums(versionId),
   });
   return (
-    <section className="brd-addendums" aria-label="Дополнения архитектора">
+    <section id="brd-addendums" className="brd-addendums" aria-label="Дополнения архитектора">
       <h2>Дополнения архитектора</h2>
       <p className="notice">Ответы и принятые допущения, связанные с этой версией BRD.</p>
       {saved.isPending && <p role="status">Загружаем дополнения…</p>}
