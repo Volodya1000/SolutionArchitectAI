@@ -3,7 +3,7 @@ import { PinnedSource } from './discussion-subject';
 import { useSearchParams } from 'react-router';
 import { TaskLink as Link } from '../../shared/ui/task-link';
 
-const questionStatuses = { open: 'Открыт', assumed: 'Принято допущение', answered: 'Дан ответ' };
+const questionStatuses = { open: 'Открыт', assumed: 'Допущение', answered: 'Дан ответ' };
 
 export function QuestionDetails({
   question,

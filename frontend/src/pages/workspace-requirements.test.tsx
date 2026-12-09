@@ -388,6 +388,7 @@ it('shows effective requirements while another question still blocks the waiting
 });
 
 it('searches full formulations with keyboard focus and keeps FR/NFR and empty results usable', async () => {
+  const user = userEvent.setup();
   const nfr = {
     ...run.requirements[0],
     id: fixtureId('nfr'),
@@ -398,19 +399,20 @@ it('searches full formulations with keyboard focus and keeps FR/NFR and empty re
   server.use(...mockExtractions([{ ...run, requirements: [...run.requirements, nfr] }]));
   show();
   await screen.findByText(nfr.normalized_text);
-  await userEvent.keyboard('/');
+  await user.keyboard('/');
   const search = screen.getByRole('searchbox', { name: 'Поиск требований' });
   expect(search).toHaveFocus();
-  await userEvent.type(search, 'полном объёме');
+  await user.paste('полном объёме');
   expect(screen.getByText(nfr.normalized_text)).toBeVisible();
   expect(screen.queryByText('Система сохраняет отчёты.')).not.toBeInTheDocument();
-  await userEvent.clear(search);
-  await userEvent.click(screen.getByRole('button', { name: 'Нефункциональные 1' }));
+  await user.clear(search);
+  await user.click(screen.getByRole('button', { name: 'Нефункциональные 1' }));
   expect(screen.getByText(nfr.normalized_text)).toBeVisible();
   expect(screen.queryByText('Система сохраняет отчёты.')).not.toBeInTheDocument();
-  await userEvent.type(search, 'несуществующее');
+  await user.click(search);
+  await user.paste('несуществующее');
   expect(screen.getByText('В выбранной категории пока нет кандидатов требований.')).toBeVisible();
-  await userEvent.clear(search);
+  await user.clear(search);
   expect(screen.getByRole('button', { name: 'Обсудить' })).toBeVisible();
   expect(screen.getByRole('link', { name: /Источник ·/ })).toHaveAttribute(
     'href',

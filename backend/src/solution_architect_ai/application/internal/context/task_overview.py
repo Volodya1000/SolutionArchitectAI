@@ -178,9 +178,7 @@ def task_overview(snapshot: StoredTaskOverview, *, can_write: bool) -> TaskOverv
     run_query: str = f"?run={analysis.id}" if analysis is not None else ""
     links: OverviewLinks = OverviewLinks(
         questions=(
-            f"/questions{run_query}&questions=open"
-            if run_query
-            else "/questions?questions=open"
+            f"/questions{run_query}&questions=open" if run_query else "/questions?questions=open"
         ),
         analysis=analysis_link(analysis) if analysis is not None else None,
         architecture=f"/{run_query}#overview-architecture",
