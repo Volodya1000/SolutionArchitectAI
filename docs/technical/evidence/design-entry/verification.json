@@ -1,0 +1,81 @@
+{
+  "implementation_revision": "d1d8867",
+  "input_kind": "Agent-authored synthetic payments BRD embedded in the executable regression test",
+  "input_sha256": "5f16c6e296af39c5bd2f9e71cd5bc50c627fa5fdb9f7848b452011d9b401ee91",
+  "analysis_import_version": 1,
+  "catalog_import_version": 2,
+  "catalog_receipt_count": 1,
+  "baseline_version": 2,
+  "baseline_digest": "090a8b4f6216bcc1933a319c63237ba57efd2c174e51d70137d5896cf435eb43",
+  "accepted_version": 3,
+  "accepted_digest": "83d08e24cfb61e8c904613c9a39d4f45acb703e7673a8c0c74b24e6027e41dc4",
+  "revision_count": 3,
+  "child_acceptance_receipt_count": 1,
+  "checks": {
+    "accepted_analysis_preserved": true,
+    "source_pins_preserved": true,
+    "git_head_preserved": true,
+    "reject_preserved_draft": true,
+    "reject_replay_equal": true,
+    "accept_replay_equal": true,
+    "child_parent_link_retained": true,
+    "stale_write_blocked": true,
+    "source_and_origin_chat_task_scoped": true,
+    "closed_topic_guard": true,
+    "fresh_database_session_verified": true,
+    "prior_receipts_preserved_after_backend_restart": true
+  },
+  "layout": [
+    {
+      "theme": "light",
+      "width": 1180,
+      "scrollWidth": 1180,
+      "viewport": 1440,
+      "documentWidth": 1440
+    },
+    {
+      "theme": "dark",
+      "width": 1180,
+      "scrollWidth": 1180,
+      "viewport": 1440,
+      "documentWidth": 1440
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "documentWidth": 390
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "documentWidth": 390
+    },
+    {
+      "theme": "light",
+      "width": 360,
+      "scrollWidth": 360,
+      "viewport": 360,
+      "documentWidth": 360
+    },
+    {
+      "theme": "dark",
+      "width": 360,
+      "scrollWidth": 360,
+      "viewport": 360,
+      "documentWidth": 360
+    }
+  ],
+  "executed": {
+    "backend_targeted": 20,
+    "frontend_targeted": 51,
+    "playwright_passed": 1,
+    "playwright_seconds": 25.1,
+    "typescript": "passed",
+    "production_build": "passed",
+    "mutation_probe": "unknown view guard disabled: 1 test failed; restored: 12 passed"
+  }
+}
