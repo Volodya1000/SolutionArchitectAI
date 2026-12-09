@@ -14,5 +14,11 @@
   "head_before": "b6b54d7f12f668cbc6cf21e58bcaafdb39fafeb7",
   "head_after": "b6b54d7f12f668cbc6cf21e58bcaafdb39fafeb7",
   "history": "Обзор → модель → Back → обзор → Forward → тот же snapshot",
-  "cross_task_model_read_status": 404
+  "cross_task_model_read_status": 404,
+  "final_read_side_product": "8f1b4ab4e19f28effc2c9ce17ba8f5da9311df99",
+  "final_step06_base": "4be9b3124bea1094cc0f4b0d9b2e9be8bc740668",
+  "final_two_view_e2e_seconds": 34.2,
+  "source_delta_after_own_brd": [
+    "frontend/src/features/clarifications/clarifications.tsx (final dependency fix, model reader unchanged)"
+  ]
 }
