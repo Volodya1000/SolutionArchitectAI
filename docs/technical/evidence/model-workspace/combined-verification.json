@@ -20,5 +20,30 @@
   "final_two_view_e2e_seconds": 34.2,
   "source_delta_after_own_brd": [
     "frontend/src/features/clarifications/clarifications.tsx (final dependency fix, model reader unchanged)"
+  ],
+  "latest_combined_product": "046eca971b398ca86942d626f88516381c1bda02",
+  "latest_step06_base": "ec102b49bc3abb60c9faa4ead93f0484403fbe34",
+  "latest_combined_e2e_seconds": 31.8,
+  "latest_combined_task_id": "0de57e25-b123-4794-9e5b-0053698c623b",
+  "latest_combined_model": {
+    "version": 3,
+    "digest": "18ddfbfbb6cb0ee0d702d914c1df6c9b7f2d2ab12f20f4de256668ba8d421370",
+    "viewId": "f43ba34f-30b0-56bd-ae23-c1d1a3ab0e4a",
+    "objectId": "11180fd5-e5e1-4c4f-9095-d19bc183cdb3",
+    "deniedTaskId": "904a618a-4117-48b2-a7ce-a0e2984b6044"
+  },
+  "index_first_viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "first_title_y": 245.9375,
+      "first_title_bottom": 261.9375
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "first_title_y": 309.734375,
+      "first_title_bottom": 366.328125
+    }
   ]
 }
