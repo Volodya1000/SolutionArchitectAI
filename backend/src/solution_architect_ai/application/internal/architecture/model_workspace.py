@@ -44,5 +44,5 @@ def view_references(model: ArchitectureModel, view_id: UUID) -> tuple[ModelViewR
         )
         for view in model.views
         for reference in view.references
-        if view.id == view_id or reference.target_view_id == view_id
+        if view_id in (view.id, reference.target_view_id)
     )

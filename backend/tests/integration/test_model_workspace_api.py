@@ -22,6 +22,7 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramChoice,
     DiagramSource,
     DiagramView,
+    DraftDiagramSource,
     GitDiagramSource,
     ModelView,
 )
@@ -251,15 +252,17 @@ async def test_model_read_rejects_bad_pins_and_does_not_write_on_render_failure(
         )
         assert response.status_code == 503
         assert response.json()["code"] == "diagram_renderer_unavailable"
-        pin: dict[str, str | int]
+        pin: DiagramSource
         status: int
         code: str
-        for pin, status, code in (
-            ({"kind": "draft", "version": 1, "digest": "0" * 64}, 409, "diagram_digest_mismatch"),
-            ({"kind": "git", "sha": "f" * 40}, 404, "not_found"),
-        ):
+        bad_pins: tuple[tuple[DiagramSource, int, str], ...] = (
+            (DraftDiagramSource(version=1, digest="0" * 64), 409, "diagram_digest_mismatch"),
+            (GitDiagramSource(sha="f" * 40), 404, "not_found"),
+        )
+        for pin, status, code in bad_pins:
             response = await client.post(
-                root + "/model-view", json={"source": pin, "view_id": str(DATA_VIEW)}
+                root + "/model-view",
+                json={"source": pin.model_dump(mode="json"), "view_id": str(DATA_VIEW)},
             )
             assert response.status_code == status, response.text
             assert response.json()["code"] == code

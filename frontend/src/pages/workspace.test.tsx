@@ -169,9 +169,9 @@ it('keeps the selected analysis in real overview section links', () => {
     'href',
     `/?run=${run}`,
   );
-  expect(screen.getByRole('link', { name: 'Состояние модели' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Модель и схемы' })).toHaveAttribute(
     'href',
-    `/?run=${run}#overview-architecture`,
+    `/model?run=${run}`,
   );
   expect(screen.getByRole('link', { name: 'Итоговые артефакты' })).toHaveAttribute(
     'href',

@@ -132,7 +132,6 @@ function WorkspaceLinks({
         to={`/model${query}`}
         icon={Boxes}
         active={section === 'model'}
-        current="location"
         onNavigate={onNavigate}
       >
         Модель и схемы
