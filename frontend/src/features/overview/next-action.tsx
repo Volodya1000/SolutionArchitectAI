@@ -1,5 +1,5 @@
 import { MessageCircle, Route } from 'lucide-react';
-import { Link } from 'react-router';
+import { TaskLink as Link } from '../../shared/ui/task-link';
 import type { TaskOverviewData } from '../../shared/api/overview';
 import { Button } from '../../shared/ui/button';
 

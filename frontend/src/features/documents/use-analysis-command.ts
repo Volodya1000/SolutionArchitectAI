@@ -1,16 +1,18 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import { ApiError } from '../../shared/api/api-error';
 import {
-  readExtractionOperation,
-  startExtraction,
   type Extraction,
   type ExtractionCommand,
+  useExtractionApi,
 } from '../../shared/api/extractions';
-import { extractionCommand } from './saved-work';
+import { useSavedWork } from './saved-work';
 
 export function useAnalysisCommand(onSuccess: (run: Extraction) => Promise<void>) {
+  const { extractionCommand } = useSavedWork();
+  const { key: scopeKey } = useTaskScope();
+  const { readExtractionOperation, startExtraction } = useExtractionApi();
   const [pending, setPending] = useState(extractionCommand.read);
   const [recoveredRun, setRecoveredRun] = useState<Extraction | null>(null);
   const recovery = useQuery({

@@ -1,15 +1,14 @@
+import { useTaskSelection } from './task-selection';
+import { readTaskBinding } from '../shared/api/tasks';
+import { defaultTaskId } from '../shared/api/task-address';
+import { useTaskNavigate } from '../shared/api/task-context';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Menu, PanelLeftClose, PanelLeftOpen, SunMoon } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useLocation, useParams } from 'react-router';
 import { z } from 'zod';
-import {
-  chatSchema,
-  modelStatusSchema,
-  request,
-  scopeKey,
-  themeSchema,
-} from '../shared/api/client';
+import { chatSchema, modelStatusSchema, request, themeSchema } from '../shared/api/client';
+import { useTaskScope } from '../shared/api/task-context';
 import { reconcileChats } from '../shared/api/chat-metadata';
 import { useTheme } from '../shared/ui/theme-context';
 import { WorkspaceContent, WorkspaceHeading, type WorkspaceSection } from './workspace-content';
@@ -17,19 +16,38 @@ import { MobileNavigation, WorkspaceNavigation } from './workspace-navigation';
 import { useMobileNavigation } from './workspace-navigation-state';
 import { useWorkspaceContext } from './workspace-overview-cache';
 
-export function Workspace() {
+function useWorkspaceData() {
+  const scope = useTaskScope();
+  const { key: scopeKey, request } = scope;
   const { chatId } = useParams();
   const location = useLocation();
   const section = workspaceSection(location.pathname);
-  const navigate = useNavigate();
+  const navigate = useTaskNavigate();
   const client = useQueryClient();
-  const mobile = useMobileNavigation();
-  const [collapsed, setCollapsed] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { projectName, runId } = useWorkspaceContext();
+  const selection = useTaskSelection();
+  const context = useWorkspaceContext();
+  const projectName = selection.project?.title ?? context.projectName;
+  const runId = context.runId;
+  const binding = useQuery({
+    queryKey: [...scopeKey, 'binding'],
+    queryFn: () => readTaskBinding(scope.taskId),
+    enabled: scope.explicit,
+    retry: false,
+  });
+  useEffect(() => {
+    if (
+      !scope.explicit &&
+      location.pathname === '/' &&
+      selection.ready &&
+      selection.allTasks.length === 1 &&
+      selection.allTasks[0]?.binding.task_id !== defaultTaskId
+    ) {
+      void navigate(`/tasks/${selection.allTasks[0]?.binding.task_id}`, { replace: true });
+    }
+  }, [scope.explicit, location.pathname, selection.ready, selection.allTasks, navigate]);
   const chats = useQuery({
     queryKey: [...scopeKey, 'chats'],
-    enabled: section === 'chat',
+    enabled: section === 'chat' && (!scope.explicit || binding.isSuccess),
     refetchInterval: (query) =>
       !chatId && query.state.data?.some((chat) => ['pending', 'running'].includes(chat.title_state))
         ? 1000
@@ -52,8 +70,45 @@ export function Workspace() {
     if (section === 'chat' && !chatId) {
       void client.refetchQueries({ queryKey: [...scopeKey, 'chats'] }, { cancelRefetch: false });
     }
-  }, [client, section, chatId]);
+  }, [client, section, chatId, scopeKey]);
   const selected = chats.data?.find((chat) => chat.id === chatId);
+  return {
+    scope,
+    section,
+    chatId,
+    selection,
+    projectName,
+    runId,
+    binding,
+    chats,
+    create,
+    selected,
+    choose: needsSelection(
+      scope.explicit,
+      location.pathname,
+      selection.ready,
+      selection.current !== undefined,
+    ),
+  };
+}
+
+export function Workspace() {
+  const {
+    scope,
+    section,
+    chatId,
+    selection,
+    projectName,
+    runId,
+    binding,
+    chats,
+    create,
+    selected,
+    choose,
+  } = useWorkspaceData();
+  const mobile = useMobileNavigation();
+  const [collapsed, setCollapsed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className={`workspace${collapsed ? ' sidebar-collapsed' : ''}`}>
       <a className="skip-link" href="#conversation">
@@ -61,11 +116,17 @@ export function Workspace() {
       </a>
       {!mobile && (
         <aside id="workspace-sidebar" className="sidebar" hidden={collapsed}>
-          <WorkspaceNavigation section={section} projectName={projectName} runId={runId} />
+          <WorkspaceNavigation
+            section={section}
+            projectName={projectName}
+            runId={runId}
+            selection={selection}
+          />
         </aside>
       )}
       {mobile && menuOpen && (
         <MobileNavigation
+          selection={selection}
           section={section}
           projectName={projectName}
           runId={runId}
@@ -111,20 +172,28 @@ export function Workspace() {
             <ThemeSelect />
           </div>
         </header>
-        <WorkspaceContent
-          section={section}
-          chatId={chatId}
-          chats={chats}
-          pending={create.isPending}
-          create={() => create.mutate()}
-          error={create.error}
-        />
+        <WorkspaceGate
+          choose={choose}
+          explicit={scope.explicit}
+          status={binding.status}
+          empty={selection.ready && selection.allTasks.length === 0}
+        >
+          <WorkspaceContent
+            section={section}
+            chatId={chatId}
+            chats={chats}
+            pending={create.isPending}
+            create={() => create.mutate()}
+            error={create.error}
+          />
+        </WorkspaceGate>
       </main>
     </div>
   );
 }
 
 function workspaceSection(path: string): WorkspaceSection {
+  path = path.replace(/^\/tasks\/[^/]+/, '') || '/';
   if (path === '/documents') return 'documents';
   if (path === '/requirements') return 'requirements';
   if (path === '/') return 'overview';
@@ -158,6 +227,7 @@ function ThemeSelect() {
 }
 
 function ModelIndicator() {
+  const { key: scopeKey } = useTaskScope();
   const status = useQuery({
     queryKey: [...scopeKey, 'model'],
     queryFn: () => request('/model', modelStatusSchema),
@@ -175,4 +245,51 @@ function ModelIndicator() {
       {label}
     </span>
   );
+}
+
+function WorkspaceGate({
+  choose,
+  explicit,
+  status,
+  empty,
+  children,
+}: {
+  choose: boolean;
+  explicit: boolean;
+  status: 'pending' | 'error' | 'success';
+  empty: boolean;
+  children: ReactNode;
+}) {
+  if (explicit && status === 'pending')
+    return (
+      <p role="status" className="workspace-content">
+        Загружаем задачу…
+      </p>
+    );
+  if (explicit && status === 'error')
+    return (
+      <section className="workspace-content">
+        <h1>Задача недоступна</h1>
+        <p>Выберите доступную задачу в меню проекта.</p>
+      </section>
+    );
+  if (empty)
+    return (
+      <section className="workspace-content">
+        <h1>Нет доступных задач</h1>
+        <p>Выберите проект в меню и создайте задачу, если у вас есть право записи.</p>
+      </section>
+    );
+  if (choose)
+    return (
+      <section className="workspace-content">
+        <h1>Выберите проект и задачу</h1>
+        <p>Откройте меню проекта, чтобы начать работу с доступной задачей.</p>
+      </section>
+    );
+  return children;
+}
+
+function needsSelection(explicit: boolean, path: string, ready: boolean, known: boolean) {
+  return !explicit && path === '/' && ready && !known;
 }

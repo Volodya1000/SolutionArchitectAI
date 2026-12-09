@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router';
-import { Workspace } from '../pages/workspace';
+import { WorkspaceRoute } from '../pages/workspace-route';
 import { ThemeProvider } from '../shared/ui/theme-provider';
 
 const queryClient = new QueryClient({
@@ -12,11 +12,16 @@ export function App() {
       <ThemeProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Workspace />} />
-            <Route path="/chats" element={<Workspace />} />
-            <Route path="/chats/:chatId" element={<Workspace />} />
-            <Route path="/documents" element={<Workspace />} />
-            <Route path="/requirements" element={<Workspace />} />
+            <Route path="/" element={<WorkspaceRoute />} />
+            <Route path="/chats" element={<WorkspaceRoute />} />
+            <Route path="/chats/:chatId" element={<WorkspaceRoute />} />
+            <Route path="/documents" element={<WorkspaceRoute />} />
+            <Route path="/requirements" element={<WorkspaceRoute />} />
+            <Route path="/tasks/:taskId" element={<WorkspaceRoute />} />
+            <Route path="/tasks/:taskId/chats" element={<WorkspaceRoute />} />
+            <Route path="/tasks/:taskId/chats/:chatId" element={<WorkspaceRoute />} />
+            <Route path="/tasks/:taskId/documents" element={<WorkspaceRoute />} />
+            <Route path="/tasks/:taskId/requirements" element={<WorkspaceRoute />} />
           </Routes>
         </BrowserRouter>
       </ThemeProvider>

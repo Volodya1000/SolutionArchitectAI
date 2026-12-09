@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { ApiError } from '../../shared/api/api-error';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import { savedValue } from './saved-command';
 
 export function usePersistedCommand<C extends { operation_id: string }, R>(options: {
@@ -13,7 +13,8 @@ export function usePersistedCommand<C extends { operation_id: string }, R>(optio
   onSuccess: (result: R) => Promise<void>;
   onConflict?: () => Promise<void>;
 }) {
-  const store = savedValue(options.key, options.schema);
+  const { key: scopeKey } = useTaskScope();
+  const store = savedValue(options.key, options.schema, scopeKey);
   const [pending, setPending] = useState(() => store.read());
   const recoveredOperation = useRef<string | null>(null);
   const recovery = useQuery({

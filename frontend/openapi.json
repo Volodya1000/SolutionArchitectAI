@@ -5167,6 +5167,11 @@
       },
       "ProjectSummary": {
         "properties": {
+          "can_create_tasks": {
+            "default": false,
+            "title": "Can Create Tasks",
+            "type": "boolean"
+          },
           "project_id": {
             "format": "uuid",
             "title": "Project Id",

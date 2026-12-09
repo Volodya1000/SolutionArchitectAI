@@ -4,7 +4,10 @@ import {
   zExtractionHistory,
   zExtractionSummary,
   zExtractionView,
+  zProjectSummary,
+  zTaskSummary,
 } from '../src/shared/api/generated/zod.gen';
+import { defaultTaskId } from '../src/shared/api/task-address';
 import {
   clarificationModelProfileFixture,
   fixtureHash,
@@ -103,7 +106,28 @@ const clarifications = zClarificationView.parse({
 test('a narrow results workspace keeps warning and tabs fixed while the table scrolls to source evidence', async ({
   page,
 }, testInfo) => {
+  const project = zProjectSummary.parse({
+    project_id: fixtureId('layout-project'),
+    workspace_id: fixtureId('layout-workspace'),
+    title: 'Проверка мобильного реестра',
+    can_create_tasks: false,
+  });
+  const task = zTaskSummary.parse({
+    title: 'Проверка исходных требований',
+    binding: {
+      task_id: defaultTaskId,
+      project_id: project.project_id,
+      workspace_id: project.workspace_id,
+      repository_id: fixtureId('layout-repository'),
+      branch_ref: `refs/heads/task/${defaultTaskId}`,
+      base_main_sha: null,
+      head_sha: null,
+      git_state: 'ready',
+    },
+  });
   const responses: Readonly<Record<string, unknown>> = {
+    '/api/projects': [project],
+    [`/api/projects/${project.project_id}/tasks`]: [task],
     '/api/chats': [],
     '/api/model': { model: 'layout-readonly', available: true },
     '/api/preferences': { theme: 'light' },

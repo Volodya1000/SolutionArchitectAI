@@ -818,6 +818,7 @@ export const zOverviewAction = z.object({
  * ProjectSummary
  */
 export const zProjectSummary = z.object({
+  can_create_tasks: z.boolean().optional().default(false),
   project_id: z.uuid(),
   title: z.string(),
   workspace_id: z.uuid(),

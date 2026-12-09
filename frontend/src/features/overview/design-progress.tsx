@@ -10,7 +10,7 @@ import {
   Stamp,
   type LucideIcon,
 } from 'lucide-react';
-import { Link } from 'react-router';
+import { TaskLink as Link } from '../../shared/ui/task-link';
 import type { TaskOverviewData } from '../../shared/api/overview';
 
 type Stage = {

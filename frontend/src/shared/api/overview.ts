@@ -7,7 +7,10 @@ export const taskOverviewSchema = zTaskOverview;
 export type TaskOverviewData = z.infer<typeof taskOverviewSchema>;
 export const overviewKey = [...scopeKey, 'overview'] as const;
 
-export function readTaskOverview(runId?: string): Promise<TaskOverviewData> {
+export function readTaskOverview(
+  runId?: string,
+  taskId: string = scopeKey[3],
+): Promise<TaskOverviewData> {
   const query = runId ? `?run_id=${encodeURIComponent(runId)}` : '';
-  return resourceRequest(`/tasks/${scopeKey[3]}/overview${query}`, taskOverviewSchema);
+  return resourceRequest(`/tasks/${taskId}/overview${query}`, taskOverviewSchema);
 }

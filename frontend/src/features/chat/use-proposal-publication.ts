@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import {
   publicationCommandSchema,
   publicationOperation,
@@ -19,6 +19,7 @@ import {
 import { readStoredCommand, saveStoredCommand } from './pending-command';
 
 export function useProposalPublication(taskId: string, proposalId: string, acceptedDigest: string) {
+  const { key: scopeKey } = useTaskScope();
   const key = `proposal-publication:${taskId}:${proposalId}`;
   const client = useQueryClient();
   const [pending, setPending] = useState(() =>

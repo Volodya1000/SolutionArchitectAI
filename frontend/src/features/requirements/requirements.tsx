@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
-import { scopeKey } from '../../shared/api/client';
+import { useSearchParams } from 'react-router';
+import { TaskLink as Link } from '../../shared/ui/task-link';
+import { useTaskScope } from '../../shared/api/task-context';
 import {
   extractionActive,
-  readExtraction,
   type Extraction,
   type ExtractionSummary,
+  useExtractionApi,
 } from '../../shared/api/extractions';
 import { useExtractionHistory, useExtractionStatus } from '../../shared/api/use-extraction-history';
 import { QueryError } from '../../shared/ui/query-error';
@@ -112,6 +113,8 @@ function ExtractionHistory({
 }
 
 function RunPanel({ id, initial }: { id: string; initial: ExtractionSummary | undefined }) {
+  const { key: scopeKey } = useTaskScope();
+  const { readExtraction } = useExtractionApi();
   const status = useExtractionStatus(id, initial);
   const run = useQuery({
     queryKey: [...scopeKey, 'extraction', id],

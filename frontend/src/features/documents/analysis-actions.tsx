@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { TaskLink as Link } from '../../shared/ui/task-link';
 import { extractionActive, type ExtractionSummary } from '../../shared/api/extractions';
 import { Button } from '../../shared/ui/button';
 import { PipelineChanges } from '../../shared/ui/pipeline-changes';

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import {
   createDiagram,
   diagramError,
@@ -56,6 +56,7 @@ export function PinnedDiagramAction({
 }
 
 function DiagramForm({ taskId, chatId }: { taskId: string; chatId: string }) {
+  const { key: scopeKey } = useTaskScope();
   const [sourceKey, setSourceKey] = useState('');
   const sources = useQuery({
     queryKey: [...scopeKey, 'diagram-sources', taskId],
@@ -115,6 +116,7 @@ function ViewForm({
   source: Parameters<typeof diagramViews>[1];
   initialViewId?: string;
 }) {
+  const { key: scopeKey } = useTaskScope();
   const client = useQueryClient();
   const [viewId, setViewId] = useState(initialViewId);
   const operation = useRef(crypto.randomUUID());

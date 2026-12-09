@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
-import { scopeKey } from '../../shared/api/client';
-import { locatorText, parsedVersion } from '../../shared/api/documents';
+import { TaskLink as Link } from '../../shared/ui/task-link';
+import { useTaskScope } from '../../shared/api/task-context';
+import { locatorText, useDocumentApi } from '../../shared/api/documents';
 import { type Requirement, type SourceRef } from '../../shared/api/extractions';
 import { QueryError } from '../../shared/ui/query-error';
 
@@ -45,6 +45,8 @@ export function SourceSubject({
   fragmentId: string;
   runId: string | null;
 }) {
+  const { key: scopeKey } = useTaskScope();
+  const { parsedVersion } = useDocumentApi();
   const query = useQuery({
     queryKey: [...scopeKey, 'parsed', versionId],
     queryFn: () => parsedVersion(versionId),

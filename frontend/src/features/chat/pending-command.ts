@@ -1,3 +1,4 @@
+import { defaultTaskId, taskScopeKey } from '../../shared/api/task-address';
 import { z } from 'zod';
 import { sessionStore } from '../../shared/ui/session-storage';
 
@@ -18,10 +19,20 @@ export function saveStoredCommand(key: string, command: object | null) {
   else sessionStore.remove(key);
 }
 
-export function readPending(chatId: string): PendingCommand | null {
-  return readStoredCommand(`pending:${chatId}`, commandSchema);
+export function readPending(chatId: string, taskId = defaultTaskId): PendingCommand | null {
+  return readStoredCommand(scopedKey(taskId, `pending:${chatId}`), commandSchema);
 }
 
-export function savePending(chatId: string, command: PendingCommand | null) {
-  saveStoredCommand(`pending:${chatId}`, command);
+export function savePending(
+  chatId: string,
+  command: PendingCommand | null,
+  taskId = defaultTaskId,
+) {
+  saveStoredCommand(scopedKey(taskId, `pending:${chatId}`), command);
 }
+
+function scopedKey(taskId: string, key: string) {
+  return taskId === defaultTaskId ? key : `${taskScopeKey(taskId).join(':')}:${key}`;
+}
+export const chatDraftKey = (taskId: string, chatId: string) =>
+  scopedKey(taskId, `draft:${chatId}`);

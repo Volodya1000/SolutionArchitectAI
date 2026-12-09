@@ -2,8 +2,12 @@ import { z } from 'zod';
 import { scopeKey } from '../../shared/api/client';
 import { sessionStore } from '../../shared/ui/session-storage';
 
-export function savedValue<T>(key: string, schema: z.ZodType<T>) {
-  const storageKey = `${scopeKey.join(':')}:clarifications:${key}`;
+export function savedValue<T>(
+  key: string,
+  schema: z.ZodType<T>,
+  keyScope: readonly unknown[] = scopeKey,
+) {
+  const storageKey = `${keyScope.join(':')}:clarifications:${key}`;
   return {
     read(): T | null {
       try {

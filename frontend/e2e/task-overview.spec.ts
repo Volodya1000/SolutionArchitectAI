@@ -107,6 +107,15 @@ async function checkMobileMenuKeyboard(page: Page): Promise<void> {
   ).toHaveAttribute('aria-current', 'page');
   await expect(dialog.getByRole('button', { name: 'Закрыть меню', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
+  const picker = dialog.getByRole('button', { name: /^Выбрать проект и задачу:/ });
+  await expect(picker).toBeFocused();
+  await page.keyboard.press('Enter');
+  const projectDialog = dialog.getByRole('dialog', { name: 'Проект и задача', exact: true });
+  await expect(projectDialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(projectDialog).toHaveCount(0);
+  await expect(picker).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(
     dialog.getByRole('link', { name: 'Обзор проектирования', exact: true }),
   ).toBeFocused();

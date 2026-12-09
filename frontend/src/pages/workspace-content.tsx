@@ -1,5 +1,5 @@
 import { ArrowLeft, MessageSquare, Plus } from 'lucide-react';
-import { Link } from 'react-router';
+import { TaskLink as Link } from '../shared/ui/task-link';
 import { Chat } from '../features/chat';
 import { Documents } from '../features/documents';
 import { TaskOverview } from '../features/overview';

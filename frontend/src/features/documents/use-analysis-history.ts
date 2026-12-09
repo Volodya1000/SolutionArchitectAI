@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { scopeKey } from '../../shared/api/client';
-import { extractionActive, matchingExtractions } from '../../shared/api/extractions';
+import { useTaskScope } from '../../shared/api/task-context';
+import { extractionActive, useExtractionApi } from '../../shared/api/extractions';
+import type { matchingExtractions } from '../../shared/api/extractions';
 
 export function useAnalysisHistory(
   selected: ReadonlySet<string>,
@@ -8,6 +9,8 @@ export function useAnalysisHistory(
   newHistory = false,
   historyId: string | null = null,
 ) {
+  const { key: scopeKey } = useTaskScope();
+  const { matchingExtractions } = useExtractionApi();
   const history = useQuery({
     queryKey: [
       ...scopeKey,

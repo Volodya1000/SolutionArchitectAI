@@ -1,10 +1,10 @@
-import { useNavigate } from 'react-router';
+import { useTaskNavigate } from '../../shared/api/task-context';
+
 import { MessageSquare } from 'lucide-react';
 import {
   discussionCommandSchema,
-  recoverDiscussion,
-  startDiscussion,
   type DiscussionSubject,
+  useDiscussionApi,
 } from '../../shared/api/discussions';
 import { useInvalidateClarifications } from '../../shared/api/use-clarifications';
 import { Button } from '../../shared/ui/button';
@@ -15,7 +15,8 @@ export function DiscussButton({ subject }: { subject: DiscussionSubject }) {
 }
 
 function DiscussionCommandButton({ subject }: { subject: DiscussionSubject }) {
-  const navigate = useNavigate();
+  const { recoverDiscussion, startDiscussion } = useDiscussionApi();
+  const navigate = useTaskNavigate();
   const invalidate = useInvalidateClarifications();
   const state = usePersistedCommand({
     key: `discussion:${JSON.stringify(subject)}`,

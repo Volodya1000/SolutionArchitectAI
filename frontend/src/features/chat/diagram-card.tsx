@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import {
   diagramError,
   diagramFile,
@@ -11,6 +11,7 @@ import {
 import { Button } from '../../shared/ui/button';
 
 export function DiagramCard({ taskId, messageId }: { taskId: string; messageId: string }) {
+  const { key: scopeKey } = useTaskScope();
   const diagram = useQuery({
     queryKey: [...scopeKey, 'diagram', taskId, messageId],
     queryFn: () => readDiagram(taskId, messageId),

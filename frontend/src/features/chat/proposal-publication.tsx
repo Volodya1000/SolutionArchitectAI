@@ -1,7 +1,7 @@
 import type { ProposalView } from '../../shared/api/proposals';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import {
   architectureStatus,
   publicationBlock,
@@ -47,6 +47,7 @@ function AcceptedPublication({
   version: number;
   digest: string;
 }) {
+  const { key: scopeKey } = useTaskScope();
   const state = useProposalPublication(taskId, proposal.proposal_id, digest);
   const status = useQuery({
     queryKey: [...scopeKey, 'architecture-status', taskId],

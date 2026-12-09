@@ -1,18 +1,30 @@
 import { useEffect } from 'react';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { scopeKey } from './client';
+import { useTaskScope } from './task-context';
 
-const channelName = `solutionarchitectai:clarifications:${scopeKey.join(':')}`;
+const channelName = (key: readonly unknown[]) =>
+  `solutionarchitectai:clarifications:${key.join(':')}`;
 const sender = crypto.randomUUID();
-const subscriptions = new WeakMap<QueryClient, { channel: BroadcastChannel; users: number }>();
+const subscriptions = new WeakMap<
+  QueryClient,
+  Map<string, { channel: BroadcastChannel; users: number }>
+>();
 
 export function useClarificationSync() {
+  const { key: scopeKey } = useTaskScope();
   const client = useQueryClient();
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return;
-    let subscription = subscriptions.get(client);
+    let channels = subscriptions.get(client);
+    if (!channels) {
+      channels = new Map();
+      subscriptions.set(client, channels);
+    }
+    const name = channelName(scopeKey);
+    let subscription = channels.get(name);
     if (!subscription) {
-      const channel = new BroadcastChannel(channelName);
+      const channel = new BroadcastChannel(name);
       channel.onmessage = (event: MessageEvent<unknown>) => {
         const message = event.data;
         if (
@@ -24,22 +36,22 @@ export function useClarificationSync() {
           void client.invalidateQueries({ queryKey: scopeKey });
       };
       subscription = { channel, users: 0 };
-      subscriptions.set(client, subscription);
+      channels.set(name, subscription);
     }
     subscription.users++;
     return () => {
       subscription.users--;
       if (subscription.users === 0) {
         subscription.channel.close();
-        subscriptions.delete(client);
+        channels.delete(name);
       }
     };
-  }, [client]);
+  }, [client, scopeKey]);
 }
 
-export function announceClarificationChange() {
+export function announceClarificationChange(key: readonly unknown[] = scopeKey) {
   if (typeof BroadcastChannel === 'undefined') return;
-  const channel = new BroadcastChannel(channelName);
+  const channel = new BroadcastChannel(channelName(key));
   channel.postMessage({ sender });
   channel.close();
 }

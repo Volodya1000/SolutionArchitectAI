@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { TaskLink as Link } from '../../shared/ui/task-link';
 import type { Decision, Question } from '../../shared/api/clarifications';
 
 export function RequirementClarifications({

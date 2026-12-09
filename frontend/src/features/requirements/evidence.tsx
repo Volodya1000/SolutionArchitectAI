@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { TaskLink as Link } from '../../shared/ui/task-link';
 import { locatorText } from '../../shared/api/documents';
 import type { SourceRef } from '../../shared/api/extractions';
 

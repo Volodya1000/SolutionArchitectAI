@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import {
   proposalChoices,
   proposalError,
@@ -37,6 +37,7 @@ export function ProposalForm({
   chatId: string;
   parent?: ProposalView;
 }) {
+  const { key: scopeKey } = useTaskScope();
   const key = proposalDraftKey(taskId, chatId, parent);
   const [draft, setDraft] = useState(() => initialDraft(key, parent));
   const command = useProposalCommand(taskId, chatId, parent?.proposal_id);
