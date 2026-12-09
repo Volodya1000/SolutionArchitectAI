@@ -62,7 +62,6 @@ export function TaskPicker({
         ref={trigger}
         type="button"
         className="project-name project-picker-trigger"
-        aria-label="Выбрать проект и задачу"
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => {
@@ -70,6 +69,7 @@ export function TaskPicker({
           setOpen(!open);
         }}
       >
+        <span className="sr-only">Выбрать проект и задачу: </span>
         <FolderClosed size={18} aria-hidden="true" />
         <PickerHeading selection={selection} />
         <ChevronDown size={15} aria-hidden="true" />

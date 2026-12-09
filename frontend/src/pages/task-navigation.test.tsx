@@ -155,7 +155,7 @@ function show(path = `/tasks/${a}`) {
 }
 async function openPicker() {
   await screen.findByRole('heading', { name: taskA.title });
-  await userEvent.click(screen.getByRole('button', { name: 'Выбрать проект и задачу' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Выбрать проект и задачу:/ }));
   return screen.getByRole('dialog', { name: 'Проект и задача' });
 }
 
@@ -180,7 +180,8 @@ it('selects a real project and task, opens its overview, and restores the prior 
 it('opens and closes the picker by keyboard and restores focus to its trigger', async () => {
   show();
   await screen.findByRole('heading', { name: taskA.title });
-  const trigger = screen.getByRole('button', { name: 'Выбрать проект и задачу' });
+  const trigger = screen.getByRole('button', { name: /^Выбрать проект и задачу:/ });
+  expect(trigger).toHaveAccessibleName(/Текущий проект.*Отчётность.*Анализ отчётности/);
   trigger.focus();
   await userEvent.keyboard('{Enter}');
   const picker = screen.getByRole('dialog', { name: 'Проект и задача' });
@@ -198,7 +199,7 @@ it('keeps document analysis drafts with their original task after switching and 
     screen.getByRole('textbox', { name: 'На что обратить внимание (необязательно)' }),
     'Срок хранения в A',
   );
-  await userEvent.click(screen.getByRole('button', { name: 'Выбрать проект и задачу' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Выбрать проект и задачу:/ }));
   await userEvent.click(screen.getByRole('button', { name: 'Каталог Выбрать задачу проекта' }));
   await userEvent.click(screen.getByRole('button', { name: taskB.title }));
   await screen.findByRole('heading', { name: taskB.title });
@@ -234,7 +235,7 @@ it('shows unavailable tasks without loading their documents and lets the user ch
   show(`/tasks/${fixtureId('unavailable-task')}/documents`);
   expect(await screen.findByRole('heading', { name: 'Задача недоступна' })).toBeVisible();
   expect(screen.queryByRole('heading', { name: 'Документы' })).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Выбрать проект и задачу' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Выбрать проект и задачу:/ }));
   await userEvent.click(await screen.findByRole('button', { name: taskA.title }));
   expect(await screen.findByRole('heading', { name: taskA.title })).toBeVisible();
 });
@@ -244,7 +245,7 @@ it('shows the absence of allowed projects and tasks without a create action', as
   tasks = [];
   show('/');
   expect(await screen.findByRole('heading', { name: 'Нет доступных задач' })).toBeVisible();
-  await userEvent.click(screen.getByRole('button', { name: 'Выбрать проект и задачу' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Выбрать проект и задачу:/ }));
   expect(screen.getByText('Доступных проектов пока нет.')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Новая задача' })).not.toBeInTheDocument();
 });
@@ -314,6 +315,6 @@ it('keeps the current location when a creation receipt arrives after the popup w
   });
   await waitFor(() => expect(sessionStore.get(`create-task:${p}`)).toBeNull());
   expect(screen.getByLabelText('Адрес')).toHaveTextContent(`/tasks/${a}`);
-  await userEvent.click(screen.getByRole('button', { name: 'Выбрать проект и задачу' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Выбрать проект и задачу:/ }));
   expect(await screen.findByRole('button', { name: created.title })).toBeVisible();
 });
