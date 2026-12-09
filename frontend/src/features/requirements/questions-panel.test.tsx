@@ -9,7 +9,35 @@ import { QuestionsPanel } from './questions-panel';
 
 it('opens an answered question by its address under the open filter and preserves its outstanding risk', async () => {
   const questionId = fixtureId('answered-question');
-  const view = clarificationSchema.parse({
+  const view = questionView();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter
+        initialEntries={[`/questions?run=${view.run_id}&questions=open&question=${questionId}`]}
+      >
+        <QuestionsPanel view={view} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  expect(screen.getByRole('region', { name: 'Какой срок?' })).toHaveFocus();
+  expect(screen.getByText('Допущение')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Открытые 0' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(screen.getByRole('button', { name: 'Все вопросы 1' })).toBeVisible();
+  expect(screen.queryByRole('textbox', { name: 'Ответ архитектора' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Открытые риски 1' }));
+  expect(screen.getByText('Срок может быть нарушен')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Допущение A-01' })).toHaveAttribute(
+    'href',
+    `/questions?run=${view.run_id}&questions=all#decision-${fixtureId('decision')}`,
+  );
+});
+
+function questionView() {
+  const questionId = fixtureId('answered-question');
+  return clarificationSchema.parse({
     run_id: fixtureId('selected-run'),
     history_id: fixtureId('history'),
     initialized: true,
@@ -50,27 +78,26 @@ it('opens an answered question by its address under the open filter and preserve
       },
     ],
   });
+}
+
+it('distinguishes an empty blocker filter from an open nonblocking question', () => {
+  const view = questionView();
+  const question = view.questions[0];
+  if (!question) throw new Error('Expected a question fixture');
+  view.questions = [{ ...question, status: 'open', blocking: false }];
+  view.risks = [];
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter
-        initialEntries={[`/questions?run=${view.run_id}&questions=open&question=${questionId}`]}
-      >
+      <MemoryRouter initialEntries={[`/questions?run=${view.run_id}&questions=blocking`]}>
         <QuestionsPanel view={view} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  expect(screen.getByRole('region', { name: 'Какой срок?' })).toHaveFocus();
-  expect(screen.getByText('Допущение')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Открытые 0' })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: 'Открытые 1' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Блокирующие 0' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  expect(screen.getByRole('button', { name: 'Все вопросы 1' })).toBeVisible();
-  expect(screen.queryByRole('textbox', { name: 'Ответ архитектора' })).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Открытые риски 1' }));
-  expect(screen.getByText('Срок может быть нарушен')).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Допущение A-01' })).toHaveAttribute(
-    'href',
-    `/questions?run=${view.run_id}&questions=all#decision-${fixtureId('decision')}`,
-  );
+  expect(screen.getByText('Блокирующих вопросов нет.')).toBeVisible();
+  expect(screen.queryByText('Открытых вопросов нет.')).not.toBeInTheDocument();
 });
