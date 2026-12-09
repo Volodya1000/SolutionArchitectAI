@@ -60,13 +60,13 @@ export function ModelWorkspace() {
 }
 
 function SourcePicker({ state }: { state: ReturnType<typeof useModelWorkspace> }) {
-  const { sources, pin, source, select } = state;
+  const { sources, pin, requested, source, select } = state;
   const choices = sources.data ?? [];
   const pinned = pin && !choices.some((choice) => JSON.stringify(choice.source) === pin);
   return (
     <>
       <QueryNotice query={sources} pending="Загружаем редакции…" />
-      <EmptySourceState ready={sources.isSuccess} count={choices.length} pin={pin} />
+      <EmptySourceState ready={sources.isSuccess} count={choices.length} requested={requested} />
       {choices.length > 0 && (
         <label className="model-revision">
           Редакция
@@ -85,11 +85,29 @@ function SourcePicker({ state }: { state: ReturnType<typeof useModelWorkspace> }
           </select>
         </label>
       )}
-      {pin && !source && (
-        <p role="alert">Некорректная ссылка на редакцию. Выберите доступный снимок.</p>
-      )}
+      <PinnedSourceError
+        ready={sources.isSuccess}
+        requested={requested}
+        found={source !== undefined}
+      />
     </>
   );
+}
+
+function PinnedSourceError({
+  ready,
+  requested,
+  found,
+}: {
+  ready: boolean;
+  requested: boolean;
+  found: boolean;
+}) {
+  return ready && requested && !found ? (
+    <p role="alert">
+      Некорректная ссылка на редакцию или снимок недоступен. Выберите доступный снимок.
+    </p>
+  ) : null;
 }
 
 function QueryNotice({
@@ -120,13 +138,13 @@ function QueryNotice({
 function EmptySourceState({
   ready,
   count,
-  pin,
+  requested,
 }: {
   ready: boolean;
   count: number;
-  pin: string | null;
+  requested: boolean;
 }) {
-  return ready && count === 0 && !pin ? <EmptyModel /> : null;
+  return ready && count === 0 && !requested ? <EmptyModel /> : null;
 }
 
 function EmptyModel() {
