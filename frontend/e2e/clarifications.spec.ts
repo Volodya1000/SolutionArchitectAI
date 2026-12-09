@@ -324,7 +324,13 @@ for (const outcome of ['cancelled', 'failed'] as const) {
     await card.getByRole('button', { name: 'Сохранить ответ', exact: true }).click();
     await expect.poll(async () => (await readClarifications(page, run)).decisions.length).toBe(1);
     if (outcome === 'failed') removeSelectedTestSource(storageKey);
-    else await page.getByRole('button', { name: 'Отменить извлечение', exact: true }).click();
+    else {
+      await openAnalysisDetails(page, 'Ожидает ответа архитектора');
+      await expect(
+        page.getByRole('button', { name: 'Отменить извлечение', exact: true }),
+      ).toBeEnabled();
+      await page.getByRole('button', { name: 'Отменить извлечение', exact: true }).click();
+    }
     await page.request.post(`/api/runs/${heldRun.id}/cancel`);
     await expect
       .poll(async () => (await runStatus(page, run)).status, { timeout: 30000 })
