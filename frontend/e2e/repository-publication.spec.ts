@@ -216,13 +216,29 @@ test('own BRD accept opens task publication and recovers the original Git write 
     name: 'Публикации и история задачи',
     exact: true,
   });
-  await expect(publicationLink).toHaveAttribute('href', `/tasks/${task.task_id}/repository`);
+  await expect(publicationLink).toHaveAttribute(
+    'href',
+    `/tasks/${task.task_id}/repository#publication`,
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
   await publicationLink.focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(new RegExp(`/tasks/${task.task_id}/repository$`));
+  await expect(page).toHaveURL(new RegExp(`/tasks/${task.task_id}/repository#publication$`));
   await expect(
     page.getByRole('textbox', { name: 'Кандидат на публикацию', exact: true }),
   ).toHaveValue(`Черновик №${accepted.accepted_version} · текущая редакция`);
+  const publicationPanel = page.getByRole('region', {
+    name: 'Публикация рабочей редакции',
+    exact: true,
+  });
+  await expect(publicationPanel).toBeFocused();
+  const panelBounds = await publicationPanel.boundingBox();
+  if (!panelBounds) throw new Error('Publication deep link must reveal its form');
+  expect(panelBounds.y).toBeGreaterThanOrEqual(0);
+  expect(panelBounds.y).toBeLessThan(200);
+  await expect(
+    page.getByRole('button', { name: 'Опубликовать редакцию', exact: true }),
+  ).toBeInViewport({ ratio: 1 });
   if (accepted.accepted_version === null)
     throw new Error('Accept must preserve an immutable draft version');
   const publication = await publishWithLostResponse(page, root, accepted.accepted_version);
@@ -267,6 +283,13 @@ test('own BRD accept opens task publication and recovers the original Git write 
         accepted_version: accepted.accepted_version,
         accepted_digest: accepted.accepted_digest,
         before,
+        publication_entry: {
+          url: `/tasks/${task.task_id}/repository#publication`,
+          viewport_width: 390,
+          panel_y: panelBounds.y,
+          action_fully_in_viewport: true,
+          panel_focused: true,
+        },
         publication,
         after,
       },

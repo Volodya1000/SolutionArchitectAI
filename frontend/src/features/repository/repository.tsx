@@ -25,6 +25,11 @@ export function Repository() {
         <div>
           <h1 id="repository-title">Публикация и репозиторий</h1>
           <p>Рабочие редакции, история публикаций и неизменяемые снимки модели.</p>
+          {history.data && (
+            <TaskLink className="repository-jump" to="/repository#publication">
+              К публикации
+            </TaskLink>
+          )}
         </div>
         <Button
           variant="ghost"

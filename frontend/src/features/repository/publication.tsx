@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { Upload } from 'lucide-react';
 import { useTaskScope } from '../../shared/api/task-context';
 import type { RepositoryHistory } from '../../shared/api/repository';
@@ -68,8 +69,21 @@ function useRepositoryPublication(history: RepositoryHistory) {
 }
 export function RepositoryPublication({ history }: { history: RepositoryHistory }) {
   const controller = useRepositoryPublication(history);
+  const panel = useRef<HTMLElement>(null);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== '#publication') return;
+    panel.current?.scrollIntoView?.({ block: 'start' });
+    panel.current?.focus({ preventScroll: true });
+  }, [hash]);
   return (
-    <section className="repository-panel" aria-labelledby="repository-publish-title">
+    <section
+      id="publication"
+      ref={panel}
+      tabIndex={-1}
+      className="repository-panel"
+      aria-labelledby="repository-publish-title"
+    >
       <h2 id="repository-publish-title">
         <Upload size={18} aria-hidden="true" />
         Публикация рабочей редакции

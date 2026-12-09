@@ -332,3 +332,13 @@
     align-items: flex-start;
   }
 }
+
+.repository-jump {
+  display: inline-block;
+  margin-top: 2px;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
