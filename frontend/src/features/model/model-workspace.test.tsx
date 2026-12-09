@@ -1,0 +1,230 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { configure, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { MemoryRouter } from 'react-router';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { ModelWorkspace } from './model-workspace';
+import { TaskContext, createTaskScope } from '../../shared/api/task-context';
+import type { ModelView } from '../../shared/api/diagrams';
+
+const task = '10000000-0000-4000-8000-000000000002';
+const loader = '755c8bdc-9f7f-56e2-8336-c56286d476a6';
+const dataView = 'a52a3729-c766-5cdb-b6fe-b550dca6b807';
+const callView = 'd111fe51-36c5-53b9-8ad1-06adbe3566ce';
+const dataNode = '0f6f8d58-9983-529a-9d10-c40dc273588c';
+const callNode = '77e36d54-ee08-5653-84a3-6764bda14b6d';
+const source = { kind: 'draft' as const, version: 1, digest: 'a'.repeat(64) };
+const svg =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400"><text x="20" y="40">Сервис загрузки данных</text></svg>';
+
+function view(id: string): ModelView {
+  return {
+    source,
+    revision_label: 'Черновик №1',
+    model_digest: source.digest,
+    svg,
+    svg_digest: 'b'.repeat(64),
+    projection: {
+      view_id: id,
+      view_name: id === dataView ? 'Потоки данных' : 'Взаимодействия',
+      profile: 'light-v1',
+      puml: '@startuml\ncomponent "Сервис загрузки данных"\n@enduml',
+      nodes: [
+        {
+          marker: 'N1',
+          instance_id: id === dataView ? dataNode : callNode,
+          entity_id: loader,
+          kind: 'component',
+          name: 'Сервис загрузки данных',
+          label: 'Сервис загрузки данных',
+        },
+      ],
+      edges: [],
+    },
+    objects: [
+      {
+        object: {
+          id: loader,
+          name: 'Сервис загрузки данных',
+          kind: 'component',
+          alias: 'загрузчик',
+          revision: 1,
+          owner_id: null,
+          platform_id: null,
+          storage_id: null,
+          attributes: [
+            { name: 'назначение', value: 'Загружает продажи после готовности справочника' },
+          ],
+          provenance: { kind: 'manual', author: 'Архитектор', basis: ['R-02'] },
+          quality: { status: 'needs_review', basis: 'Проверки не выполнены' },
+          approval: { status: 'not_requested', note: 'Не запрошено' },
+        },
+        usages: [
+          {
+            view_id: dataView,
+            view_name: 'Потоки данных',
+            instance_id: dataNode,
+            label: 'Сервис загрузки данных',
+          },
+          {
+            view_id: callView,
+            view_name: 'Взаимодействия',
+            instance_id: callNode,
+            label: 'Сервис загрузки данных',
+          },
+        ],
+      },
+    ],
+    references:
+      id === dataView
+        ? [
+            {
+              reference_id: callNode,
+              view_id: callView,
+              view_name: 'Взаимодействия',
+              direction: 'include',
+            },
+          ]
+        : [],
+  };
+}
+
+const server = setupServer(
+  http.get('/api/tasks/:task/diagram-sources', () =>
+    HttpResponse.json([{ source, label: 'Черновик №1' }]),
+  ),
+  http.post('/api/tasks/:task/diagram-views', () =>
+    HttpResponse.json({
+      views: [
+        { id: dataView, name: 'Потоки данных' },
+        { id: callView, name: 'Взаимодействия' },
+      ],
+    }),
+  ),
+  http.post('/api/tasks/:task/model-view', async ({ request }) => {
+    const body = (await request.json()) as { view_id: string; source: unknown };
+    expect(body.source).toEqual(source);
+    return HttpResponse.json(view(body.view_id));
+  }),
+);
+
+beforeAll(() => {
+  configure({ asyncUtilTimeout: 10000 });
+  server.listen({ onUnhandledFrame: 'error' });
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value: function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    },
+  });
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true,
+    value: function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+      fireEvent(this, new Event('close'));
+    },
+  });
+});
+afterEach(() => server.resetHandlers());
+afterAll(() => {
+  server.close();
+  configure({ asyncUtilTimeout: 1000 });
+  vi.restoreAllMocks();
+});
+
+function mount(path = '/model') {
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <TaskContext value={createTaskScope(task)}>
+        <MemoryRouter initialEntries={[path]}>
+          <ModelWorkspace />
+        </MemoryRouter>
+      </TaskContext>
+    </QueryClientProvider>,
+  );
+}
+
+it('shows shared object properties and navigates occurrences and Include in the same pinned revision', async () => {
+  mount();
+  await screen.findByRole('heading', { name: 'Потоки данных' });
+  await userEvent.click(screen.getByRole('button', { name: 'Сервис загрузки данных' }));
+  const dialog = screen.getByRole('dialog', { name: 'Сервис загрузки данных' });
+  expect(within(dialog).getByText(loader)).toBeVisible();
+  expect(within(dialog).getByText('Загружает продажи после готовности справочника')).toBeVisible();
+  expect(within(dialog).getByText(dataNode)).toBeVisible();
+  expect(within(dialog).getByText(callNode)).toBeVisible();
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Взаимодействия' }));
+  await screen.findByRole('heading', { name: 'Взаимодействия' });
+  expect(screen.getByRole('dialog', { name: 'Сервис загрузки данных' })).toHaveTextContent(loader);
+  await userEvent.click(screen.getByRole('button', { name: 'Закрыть свойства' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Потоки данных' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Include → Взаимодействия' }));
+  await screen.findByRole('heading', { name: 'Взаимодействия' });
+}, 20000);
+
+it('supports keyboard and modifier wheel zoom, reset, source copy and snapshot downloads', async () => {
+  const user = userEvent.setup();
+  mount();
+  await screen.findByRole('heading', { name: 'Потоки данных' });
+  const canvas = screen.getByRole('region', { name: 'Прокрутка увеличенной схемы' });
+  canvas.focus();
+  await user.keyboard('+');
+  expect(screen.getByRole('status', { name: 'Текущий масштаб' })).toHaveTextContent('125%');
+  fireEvent.wheel(canvas, { deltaY: -100, ctrlKey: true });
+  expect(screen.getByRole('status', { name: 'Текущий масштаб' })).toHaveTextContent('150%');
+  fireEvent.wheel(canvas, { deltaY: 100, metaKey: true });
+  expect(screen.getByRole('status', { name: 'Текущий масштаб' })).toHaveTextContent('125%');
+  fireEvent.wheel(canvas, { deltaY: 100 });
+  expect(screen.getByRole('status', { name: 'Текущий масштаб' })).toHaveTextContent('125%');
+  await user.keyboard('0');
+  expect(screen.getByRole('status', { name: 'Текущий масштаб' })).toHaveTextContent('100%');
+  await user.click(screen.getByText('Исходник PlantUML', { exact: true }));
+  await user.click(screen.getByRole('button', { name: 'Копировать PlantUML' }));
+  expect(await navigator.clipboard.readText()).toBe(view(dataView).projection.puml);
+  expect(screen.getByRole('link', { name: 'Скачать SVG' })).toHaveAttribute(
+    'href',
+    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+  );
+  expect(screen.getByRole('link', { name: 'Скачать .puml' })).toHaveAttribute(
+    'href',
+    `data:text/plain;charset=utf-8,${encodeURIComponent(view(dataView).projection.puml)}`,
+  );
+}, 20000);
+
+it('explains empty and invalid pinned snapshots without substituting the current model', async () => {
+  mount('/model?snapshot=invalid');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Некорректная ссылка');
+  expect(screen.queryByRole('img')).not.toBeInTheDocument();
+});
+
+it('shows the first-model entry path when no snapshots exist', async () => {
+  server.use(http.get('/api/tasks/:task/diagram-sources', () => HttpResponse.json([])));
+  mount();
+  expect(await screen.findByRole('heading', { name: 'Модель пока не подготовлена' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Открыть предложения' })).toHaveAttribute(
+    'href',
+    `/tasks/${task}/proposals`,
+  );
+});
+
+it('shows renderer failure and retries the same pin', async () => {
+  let calls = 0;
+  server.use(
+    http.post('/api/tasks/:task/model-view', () => {
+      calls += 1;
+      return HttpResponse.json(
+        { code: 'diagram_renderer_unavailable', message: 'PlantUML' },
+        { status: 503 },
+      );
+    }),
+  );
+  mount();
+  expect(await screen.findByRole('alert')).toHaveTextContent('PlantUML недоступен');
+  await userEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+  expect(calls).toBe(2);
+  expect(screen.queryByRole('img')).not.toBeInTheDocument();
+});

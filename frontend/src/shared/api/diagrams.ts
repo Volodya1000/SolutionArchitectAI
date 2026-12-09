@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { request } from './client';
-import { zDiagramChoice, zDiagramView, zDiagramViews } from './generated/zod.gen';
+import { zDiagramChoice, zDiagramView, zDiagramViews, zModelView } from './generated/zod.gen';
 import type { DiagramCommand, DiagramSourceOutput, DiagramView } from './generated/types.gen';
 import { ApiError } from './api-error';
 
 export type DiagramSource = DiagramSourceOutput;
 export type { DiagramView };
+export type ModelView = z.infer<typeof zModelView>;
 export const diagramRoot = (taskId: string) => `/tasks/${taskId}`;
 export const diagramSources = (taskId: string) =>
   request(`${diagramRoot(taskId)}/diagram-sources`, z.array(zDiagramChoice));
@@ -13,6 +14,11 @@ export const diagramViews = (taskId: string, source: DiagramSource) =>
   request(`${diagramRoot(taskId)}/diagram-views`, zDiagramViews, {
     method: 'POST',
     body: JSON.stringify(source),
+  });
+export const readModelView = (taskId: string, source: DiagramSource, viewId: string) =>
+  request(`${diagramRoot(taskId)}/model-view`, zModelView, {
+    method: 'POST',
+    body: JSON.stringify({ source, view_id: viewId }),
   });
 export const createDiagram = (taskId: string, chatId: string, command: DiagramCommand) =>
   request(`${diagramRoot(taskId)}/chats/${chatId}/diagrams`, zDiagramView, {

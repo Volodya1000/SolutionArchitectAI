@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
-import { Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { useState } from 'react';
+import { DiagramViewer } from '../../shared/ui/diagram-viewer';
 import { useTaskScope } from '../../shared/api/task-context';
 import {
   diagramError,
@@ -36,11 +36,6 @@ export function DiagramCard({ taskId, messageId }: { taskId: string; messageId: 
 }
 
 function SavedDiagram({ diagram }: { diagram: DiagramView }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
-  const zoomCanvas = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(100);
-  const [imageError, setImageError] = useState(false);
   const projection = diagram.projection;
   const src = diagramFile(diagram.task_id, diagram.message_id, 'svg');
   const revision =
@@ -53,31 +48,14 @@ function SavedDiagram({ diagram }: { diagram: DiagramView }) {
         <h3>{projection.view_name}</h3>
         <p className="diagram-revision">{revision}</p>
       </figcaption>
-      <div className="diagram-canvas">
-        <img
-          src={src}
-          alt={`Схема «${projection.view_name}». Объекты и отношения перечислены ниже.`}
-          onError={() => setImageError(true)}
-        />
-      </div>
-      {imageError && (
-        <p role="alert">Изображение этой редакции недоступно. Текущая модель не подставляется.</p>
-      )}
-      <div className="diagram-actions">
-        <Button variant="outline" onClick={() => dialog.current?.showModal()}>
-          <Maximize2 size={16} aria-hidden="true" /> Развернуть схему
-        </Button>
-        <a
-          className="button button-outline"
-          href={diagramFile(diagram.task_id, diagram.message_id, 'puml')}
-          download
-        >
-          Скачать .puml
-        </a>
-        <a className="button button-outline" href={src} download>
-          Скачать SVG
-        </a>
-      </div>
+      <DiagramViewer
+        compact
+        title={projection.view_name}
+        src={src}
+        puml={projection.puml}
+        svgHref={src}
+        pumlHref={diagramFile(diagram.task_id, diagram.message_id, 'puml')}
+      />
       <details>
         <summary>Технические сведения</summary>
         <p>
@@ -95,79 +73,6 @@ function SavedDiagram({ diagram }: { diagram: DiagramView }) {
         </p>
       </details>
       <Manifest diagram={diagram} />
-      <dialog
-        ref={dialog}
-        className="diagram-dialog"
-        aria-label={`Увеличенная схема: ${projection.view_name}`}
-        onKeyDown={(event) => {
-          if (event.key !== 'Tab') return;
-          if (event.shiftKey && event.target === closeButton.current) {
-            event.preventDefault();
-            zoomCanvas.current?.focus();
-          }
-          if (!event.shiftKey && event.target === zoomCanvas.current) {
-            event.preventDefault();
-            closeButton.current?.focus();
-          }
-        }}
-      >
-        <div className="diagram-actions">
-          <Button ref={closeButton} variant="outline" onClick={() => dialog.current?.close()}>
-            Закрыть схему
-          </Button>
-          <Button
-            variant="outline"
-            aria-label="Уменьшить масштаб"
-            disabled={zoom <= 50}
-            onClick={() => setZoom((value) => Math.max(50, value - 25))}
-          >
-            <ZoomOut size={18} aria-hidden="true" />
-          </Button>
-          <output aria-live="polite" aria-label="Текущий масштаб">
-            {zoom}%
-          </output>
-          <Button
-            variant="outline"
-            aria-label="Увеличить масштаб"
-            disabled={zoom >= 300}
-            onClick={() => setZoom((value) => Math.min(300, value + 25))}
-          >
-            <ZoomIn size={18} aria-hidden="true" />
-          </Button>
-          <Button variant="outline" onClick={() => setZoom(100)}>
-            <RotateCcw size={16} aria-hidden="true" /> Сбросить масштаб
-          </Button>
-          <label>
-            Масштаб
-            <input
-              aria-label="Масштаб схемы"
-              type="range"
-              min="50"
-              max="300"
-              step="25"
-              value={zoom}
-              onChange={(event) => setZoom(Number(event.target.value))}
-            />
-          </label>
-        </div>
-        <h3>{projection.view_name}</h3>
-        <p className="diagram-revision">{revision}</p>
-        <div
-          ref={zoomCanvas}
-          className="diagram-zoom-canvas"
-          role="region"
-          aria-label="Прокрутка увеличенной схемы"
-          // Keyboard users need a focus target to scroll the enlarged SVG (WCAG 2.1.1).
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-          tabIndex={0}
-        >
-          <img
-            src={src}
-            alt={projection.view_name}
-            style={{ width: `${zoom}%`, maxWidth: 'none' }}
-          />
-        </div>
-      </dialog>
     </figure>
   );
 }
