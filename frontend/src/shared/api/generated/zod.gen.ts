@@ -815,6 +815,15 @@ export const zOverviewAction = z.object({
 });
 
 /**
+ * ProjectSummary
+ */
+export const zProjectSummary = z.object({
+  project_id: z.uuid(),
+  title: z.string(),
+  workspace_id: z.uuid(),
+});
+
+/**
  * ProjectedNode
  */
 export const zProjectedNode = z.object({
@@ -2011,6 +2020,14 @@ export const zTaskOverview = z.object({
   task: zOverviewIdentity,
 });
 
+/**
+ * TaskSummary
+ */
+export const zTaskSummary = z.object({
+  binding: zTaskBinding,
+  title: z.string(),
+});
+
 export const zText = z.string().min(1).max(16000);
 
 /**
@@ -2853,6 +2870,24 @@ export const zSavePreferencesApiPreferencesPutBody = zPreferencesInput;
  */
 export const zSavePreferencesApiPreferencesPutResponse = zPreferencesOutput;
 
+/**
+ * Response Projects Api Projects Get
+ *
+ * Successful Response
+ */
+export const zProjectsApiProjectsGetResponse = z.array(zProjectSummary);
+
+export const zTasksApiProjectsProjectIdTasksGetPath = z.object({
+  project_id: z.uuid(),
+});
+
+/**
+ * Response Tasks Api Projects  Project Id  Tasks Get
+ *
+ * Successful Response
+ */
+export const zTasksApiProjectsProjectIdTasksGetResponse = z.array(zTaskSummary);
+
 export const zPrepareTaskApiProjectsProjectIdTasksPostBody = zCreateTask;
 
 export const zPrepareTaskApiProjectsProjectIdTasksPostPath = z.object({
@@ -3132,6 +3167,62 @@ export const zRevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceI
 export const zRevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponse =
   z.union([zDocumentVersionView, zStoredParse]);
 
+export const zResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostBody = zResolveAssumption;
+
+export const zResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostPath = z.object({
+  assumption_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostResponse = zDecisionResult;
+
+export const zChatsApiTasksTaskIdChatsGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Chats Api Tasks  Task Id  Chats Get
+ *
+ * Successful Response
+ */
+export const zChatsApiTasksTaskIdChatsGetResponse = z.array(zChatView);
+
+export const zCreateChatApiTasksTaskIdChatsPostBody = zChatCreate;
+
+export const zCreateChatApiTasksTaskIdChatsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateChatApiTasksTaskIdChatsPostResponse = zChatView;
+
+export const zSnapshotApiTasksTaskIdChatsChatIdGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zSnapshotApiTasksTaskIdChatsChatIdGetResponse = zChatSnapshot;
+
+export const zUpdateChatApiTasksTaskIdChatsChatIdPatchBody = zChatUpdate;
+
+export const zUpdateChatApiTasksTaskIdChatsChatIdPatchPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zUpdateChatApiTasksTaskIdChatsChatIdPatchResponse = zChatView;
+
 export const zMessagesApiTasksTaskIdChatsChatIdDiagramsGetPath = z.object({
   chat_id: z.uuid(),
   task_id: z.uuid(),
@@ -3155,6 +3246,31 @@ export const zCreateApiTasksTaskIdChatsChatIdDiagramsPostPath = z.object({
  * Successful Response
  */
 export const zCreateApiTasksTaskIdChatsChatIdDiagramsPostResponse = zDiagramView;
+
+export const zSubjectApiTasksTaskIdChatsChatIdDiscussionGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Subject Api Tasks  Task Id  Chats  Chat Id  Discussion Get
+ *
+ * Successful Response
+ */
+export const zSubjectApiTasksTaskIdChatsChatIdDiscussionGetResponse = zDiscussionView.nullable();
+
+export const zClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Clarifications Api Tasks  Task Id  Chats  Chat Id  Discussion Clarifications Get
+ *
+ * Successful Response
+ */
+export const zClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetResponse =
+  zClarificationView.nullable();
 
 export const zChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetPath = z.object({
   chat_id: z.uuid(),
@@ -3189,6 +3305,33 @@ export const zStartApiTasksTaskIdChatsChatIdProposalsPostPath = z.object({
  * Successful Response
  */
 export const zStartApiTasksTaskIdChatsChatIdProposalsPostResponse = zProposalReceipt;
+
+export const zStartApiTasksTaskIdChatsChatIdRunsPostBody = zStartRun;
+
+export const zStartApiTasksTaskIdChatsChatIdRunsPostPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zStartApiTasksTaskIdChatsChatIdRunsPostResponse = zRunView;
+
+export const zOperationApiTasksTaskIdClarificationOperationsOperationIdGetPath = z.object({
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Operation Api Tasks  Task Id  Clarification Operations  Operation Id  Get
+ *
+ * Successful Response
+ */
+export const zOperationApiTasksTaskIdClarificationOperationsOperationIdGetResponse = z.union([
+  zDecisionResult,
+  zCommandResult,
+]);
 
 export const zSourcesApiTasksTaskIdDiagramSourcesGetPath = z.object({
   task_id: z.uuid(),
@@ -3238,6 +3381,296 @@ export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetPath = z.
  * Successful Response
  */
 export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponse = z.string();
+
+export const zOperationApiTasksTaskIdDiscussionOperationsOperationIdGetPath = z.object({
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zOperationApiTasksTaskIdDiscussionOperationsOperationIdGetResponse = zChatView;
+
+export const zCreateApiTasksTaskIdDiscussionsPostBody = zCreateDiscussion;
+
+export const zCreateApiTasksTaskIdDiscussionsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateApiTasksTaskIdDiscussionsPostResponse = zChatView;
+
+export const zRecoverApiTasksTaskIdDocumentUploadsRecoverPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Recover Api Tasks  Task Id  Document Uploads Recover Post
+ *
+ * Successful Response
+ */
+export const zRecoverApiTasksTaskIdDocumentUploadsRecoverPostResponse =
+  z.array(zUploadOperationView);
+
+export const zGetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetPath = z.object({
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetResponse =
+  zUploadOperationView;
+
+export const zGetVersionApiTasksTaskIdDocumentVersionsVersionIdGetPath = z.object({
+  version_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetVersionApiTasksTaskIdDocumentVersionsVersionIdGetResponse = zDocumentVersionView;
+
+export const zContentApiTasksTaskIdDocumentVersionsVersionIdContentGetPath = z.object({
+  version_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zContentApiTasksTaskIdDocumentVersionsVersionIdContentGetResponse = z.string();
+
+export const zGetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetPath = z.object({
+  version_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetResponse =
+  zParsedDocument;
+
+export const zDocumentsApiTasksTaskIdDocumentsGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Documents Api Tasks  Task Id  Documents Get
+ *
+ * Successful Response
+ */
+export const zDocumentsApiTasksTaskIdDocumentsGetResponse = z.array(zDocumentView);
+
+export const zUploadApiTasksTaskIdDocumentsPostBody = z.string();
+
+export const zUploadApiTasksTaskIdDocumentsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zUploadApiTasksTaskIdDocumentsPostQuery = z.object({
+  operation_id: z.uuid(),
+  filename: z.string().min(1).max(255),
+});
+
+/**
+ * Successful Response
+ */
+export const zUploadApiTasksTaskIdDocumentsPostResponse = zDocumentVersionView;
+
+export const zListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetPath = z.object({
+  file_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response List Versions Api Tasks  Task Id  Documents  File Id  Versions Get
+ *
+ * Successful Response
+ */
+export const zListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetResponse =
+  z.array(zDocumentVersionView);
+
+export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostBody = z.string();
+
+export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostPath = z.object({
+  file_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostQuery = z.object({
+  operation_id: z.uuid(),
+  filename: z.string().min(1).max(255),
+});
+
+/**
+ * Successful Response
+ */
+export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponse = zDocumentVersionView;
+
+export const zGetOperationApiTasksTaskIdExtractionOperationsOperationIdGetPath = z.object({
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetOperationApiTasksTaskIdExtractionOperationsOperationIdGetResponse =
+  zExtractionView;
+
+export const zListExtractionsApiTasksTaskIdExtractionsGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response List Extractions Api Tasks  Task Id  Extractions Get
+ *
+ * Successful Response
+ */
+export const zListExtractionsApiTasksTaskIdExtractionsGetResponse = z.array(zExtractionView);
+
+export const zStartApiTasksTaskIdExtractionsPostBody = zExtractionStart;
+
+export const zStartApiTasksTaskIdExtractionsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zStartApiTasksTaskIdExtractionsPostResponse = zExtractionView;
+
+export const zHistoryApiTasksTaskIdExtractionsHistoryGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zHistoryApiTasksTaskIdExtractionsHistoryGetQuery = z.object({
+  limit: z.int().gte(1).lte(100).optional().default(50),
+  offset: z.int().gte(0).optional().default(0),
+});
+
+/**
+ * Successful Response
+ */
+export const zHistoryApiTasksTaskIdExtractionsHistoryGetResponse = zExtractionHistory;
+
+export const zMatchingApiTasksTaskIdExtractionsMatchingGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zMatchingApiTasksTaskIdExtractionsMatchingGetQuery = z.object({
+  version_ids: z.array(z.uuid()).min(1).max(20),
+  analysis_scope: z.string().max(1000),
+  answer_history_mode: z.enum(['reuse', 'new']).optional().default('reuse'),
+  answer_history_id: z.uuid().nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zMatchingApiTasksTaskIdExtractionsMatchingGetResponse = zExtractionMatches;
+
+export const zGetApiTasksTaskIdExtractionsRunIdGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetApiTasksTaskIdExtractionsRunIdGetResponse = zExtractionView;
+
+export const zCancelApiTasksTaskIdExtractionsRunIdCancelPostPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCancelApiTasksTaskIdExtractionsRunIdCancelPostResponse = zExtractionView;
+
+export const zClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetResponse =
+  zClarificationView;
+
+export const zAnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostBody =
+  zAnswerClarification;
+
+export const zAnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostPath = z.object({
+  run_id: z.uuid(),
+  question_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zAnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponse =
+  zDecisionResult;
+
+export const zResumeApiTasksTaskIdExtractionsRunIdResumePostBody = zResumeRun;
+
+export const zResumeApiTasksTaskIdExtractionsRunIdResumePostPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zResumeApiTasksTaskIdExtractionsRunIdResumePostResponse = zCommandResult;
+
+export const zGetStatusApiTasksTaskIdExtractionsRunIdStatusGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetStatusApiTasksTaskIdExtractionsRunIdStatusGetResponse = zExtractionSummary;
+
+export const zListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetPath = z.object({
+  message_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response List Attachments Api Tasks  Task Id  Messages  Message Id  Document Versions Get
+ *
+ * Successful Response
+ */
+export const zListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetResponse =
+  z.array(zDocumentVersionView);
+
+export const zAttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostBody =
+  zAttachDocument;
+
+export const zAttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostPath = z.object({
+  message_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zAttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponse =
+  zDocumentVersionView;
 
 export const zGetOverviewApiTasksTaskIdOverviewGetPath = z.object({
   task_id: z.uuid(),
@@ -3334,3 +3767,33 @@ export const zProgressApiTasksTaskIdProposalsProposalIdStatusGetPath = z.object(
  * Successful Response
  */
 export const zProgressApiTasksTaskIdProposalsProposalIdStatusGetResponse = zProposalProgress;
+
+export const zRunApiTasksTaskIdRunsRunIdGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRunApiTasksTaskIdRunsRunIdGetResponse = zRunView;
+
+export const zCancelApiTasksTaskIdRunsRunIdCancelPostPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCancelApiTasksTaskIdRunsRunIdCancelPostResponse = zRunView;
+
+export const zStreamApiTasksTaskIdRunsRunIdEventsGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zStreamApiTasksTaskIdRunsRunIdEventsGetResponse = z.string();

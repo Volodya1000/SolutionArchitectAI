@@ -49,6 +49,7 @@ from solution_architect_ai.persistence.clarifications.clarification_execution im
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,
 )
+from solution_architect_ai.persistence.documents.document_models import DocumentVersionRow
 from solution_architect_ai.persistence.extractions.extraction_models import (
     ExtractionPartRow,
     ExtractionRow,
@@ -65,6 +66,8 @@ from solution_architect_ai.persistence.extractions.extraction_summary_queries im
     extraction_summary_query,
     get_matching_extractions,
 )
+from solution_architect_ai.persistence.models import TaskRow
+from solution_architect_ai.persistence.operation_scope import guard_operation_scope
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.persistence.stored_data import (
     read_stored_json,
@@ -135,6 +138,15 @@ class SqlAlchemyExtractionStore:
             if existing.payload_digest != digest:
                 raise Conflict("operation_payload_changed")
             return extraction_view(existing)
+        await guard_operation_scope(
+            self.session,
+            "extraction",
+            command.operation_id,
+            select(ExtractionRow.operation_id).where(
+                ExtractionRow.operation_id == command.operation_id,
+                ExtractionRow.task_id != self.task_id,
+            ),
+        )
         await self._validate_answer_history(command)
         created: datetime = datetime.now(UTC)
         view: ExtractionView = ExtractionView(
@@ -239,6 +251,35 @@ class SqlAlchemyExtractionStore:
         profile: StoredModelProfile,
         history: AnswerHistorySelection | None = None,
     ) -> StoredExtractionMatches:
+        # Historical projections remain readable if their own original metadata is missing.
+        # An existing source in another task is an explicit scope violation.
+        foreign_version: UUID | None = await self.session.scalar(
+            select(DocumentVersionRow.version_id)
+            .where(
+                DocumentVersionRow.version_id.in_(version_ids),
+                DocumentVersionRow.task_id != self.task_id,
+            )
+            .limit(1)
+        )
+        if foreign_version is not None:
+            raise Missing("document_version")
+        if history is not None and history.history_id is not None:
+            foreign_history: Select[UUID] = (
+                select(ClarificationRunRow.run_id)
+                .join(ExtractionRow)
+                .where(
+                    ClarificationRunRow.history_id == history.history_id,
+                    ExtractionRow.task_id != self.task_id,
+                )
+            )
+            foreign_task: Select[UUID] = select(TaskRow.id).where(
+                TaskRow.id == history.history_id,
+                TaskRow.id != self.task_id,
+            )
+            if await self.session.scalar(
+                select(or_(foreign_history.exists(), foreign_task.exists()))
+            ):
+                raise Missing("answer_history")
         return await get_matching_extractions(
             self.session, self.task_id, version_ids, analysis_scope, profile, history
         )

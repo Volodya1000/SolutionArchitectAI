@@ -32,6 +32,7 @@ from solution_architect_ai.domain.runs import (
     resolve_transition,
 )
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, PreferenceRow, RunRow
+from solution_architect_ai.persistence.operation_scope import guard_operation_scope
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID, Queries, chat_view, run_view
 from solution_architect_ai.persistence.stored_data import read_stored_value
 
@@ -69,6 +70,16 @@ class SqlAlchemyStore:
         existing: UUID | None = await self.replay(chat_id, command.command_id, payload_digest)
         if existing is not None:
             return await self.queries.get_run(existing)
+        await guard_operation_scope(
+            self.session,
+            "chat-run",
+            command.command_id,
+            select(RunRow.command_id)
+            .join(ChatRow)
+            .where(
+                RunRow.command_id == command.command_id, ChatRow.task_id != self.queries.task_id
+            ),
+        )
         last_position: int | None = await self.session.scalar(
             select(func.max(MessageRow.position)).where(MessageRow.chat_id == chat_id)
         )

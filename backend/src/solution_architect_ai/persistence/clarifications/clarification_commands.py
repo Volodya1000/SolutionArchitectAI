@@ -46,6 +46,7 @@ from solution_architect_ai.persistence.clarifications.clarification_queries impo
     ClarificationQueries,
 )
 from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
+from solution_architect_ai.persistence.operation_scope import guard_operation_scope
 from solution_architect_ai.persistence.stored_data import read_stored_json
 
 
@@ -105,6 +106,15 @@ class ClarificationCommands:
             if row.digest != digest:
                 raise Conflict("operation_payload_changed")
             return row.result_json
+        await guard_operation_scope(
+            self.clarification_queries.session,
+            "clarification",
+            operation_id,
+            select(ClarificationOperationRow.operation_id).where(
+                ClarificationOperationRow.operation_id == operation_id,
+                ClarificationOperationRow.task_id != self.clarification_queries.actor.task_id,
+            ),
+        )
         return None
 
     @staticmethod

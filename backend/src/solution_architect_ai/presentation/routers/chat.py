@@ -1,10 +1,11 @@
 import asyncio
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from time import monotonic
+from typing import Annotated
 from uuid import UUID
 
-from dishka.integrations.fastapi import DishkaRoute, FromDishka
-from fastapi import APIRouter, Request
+from dishka.integrations.fastapi import DishkaRoute
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from solution_architect_ai.application.models.inbound.chat_dto import (
@@ -21,59 +22,67 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
 )
 from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.presentation.api_models import APIError, HealthStatus
+from solution_architect_ai.presentation.dependencies.conversations import chat_service, task_scope
 
-router: APIRouter = APIRouter(prefix="/api", route_class=DishkaRoute)
+routes: APIRouter = APIRouter(route_class=DishkaRoute)
+global_router: APIRouter = APIRouter(route_class=DishkaRoute)
 
 
 class EventStreamResponse(StreamingResponse):
     media_type: str = "text/event-stream"
 
 
-@router.get("/model")
-async def model_status(service: FromDishka[ChatService]) -> ModelStatus:
+@global_router.get("/model")
+async def model_status(service: Annotated[ChatService, Depends(chat_service)]) -> ModelStatus:
     return await service.model_status()
 
 
-@router.get("/chats", responses={503: {"model": APIError}})
-async def chats(service: FromDishka[ChatService]) -> list[ChatView]:
+@routes.get("/chats", responses={503: {"model": APIError}})
+async def chats(service: Annotated[ChatService, Depends(chat_service)]) -> list[ChatView]:
     return await service.list_chats()
 
 
-@router.post("/chats", status_code=201, responses={503: {"model": APIError}})
-async def create_chat(body: ChatCreate, service: FromDishka[ChatService]) -> ChatView:
+@routes.post("/chats", status_code=201, responses={503: {"model": APIError}})
+async def create_chat(
+    body: ChatCreate, service: Annotated[ChatService, Depends(chat_service)]
+) -> ChatView:
     return await service.create_chat(body)
 
 
-@router.patch("/chats/{chat_id}", responses={404: {"model": APIError}, 503: {"model": APIError}})
+@routes.patch("/chats/{chat_id}", responses={404: {"model": APIError}, 503: {"model": APIError}})
 async def update_chat(
-    chat_id: UUID, body: ChatUpdate, service: FromDishka[ChatService]
+    chat_id: UUID, body: ChatUpdate, service: Annotated[ChatService, Depends(chat_service)]
 ) -> ChatView:
     return await service.update_chat(chat_id, body)
 
 
-@router.get("/chats/{chat_id}", responses={404: {"model": APIError}, 503: {"model": APIError}})
-async def snapshot(chat_id: UUID, service: FromDishka[ChatService]) -> ChatSnapshot:
+@routes.get("/chats/{chat_id}", responses={404: {"model": APIError}, 503: {"model": APIError}})
+async def snapshot(
+    chat_id: UUID, service: Annotated[ChatService, Depends(chat_service)]
+) -> ChatSnapshot:
     return await service.snapshot(chat_id)
 
 
-@router.post(
+@routes.post(
     "/chats/{chat_id}/runs",
     status_code=202,
     responses={404: {"model": APIError}, 409: {"model": APIError}, 503: {"model": APIError}},
 )
-async def start(chat_id: UUID, body: StartRun, service: FromDishka[ChatService]) -> RunView:
+async def start(
+    chat_id: UUID, body: StartRun, service: Annotated[ChatService, Depends(chat_service)]
+) -> RunView:
     return await service.start(chat_id, body)
 
 
-@router.get("/runs/{run_id}", responses={404: {"model": APIError}, 503: {"model": APIError}})
-async def run(run_id: UUID, service: FromDishka[ChatService]) -> RunView:
+@routes.get("/runs/{run_id}", responses={404: {"model": APIError}, 503: {"model": APIError}})
+async def run(run_id: UUID, service: Annotated[ChatService, Depends(chat_service)]) -> RunView:
     return await service.run(run_id)
 
 
-@router.post(
+@routes.post(
     "/runs/{run_id}/cancel", responses={404: {"model": APIError}, 503: {"model": APIError}}
 )
-async def cancel(run_id: UUID, service: FromDishka[ChatService]) -> RunView:
+async def cancel(run_id: UUID, service: Annotated[ChatService, Depends(chat_service)]) -> RunView:
     return await service.cancel(run_id)
 
 
@@ -138,14 +147,14 @@ async def title_events(
         await asyncio.sleep(0.15)
 
 
-@router.get(
+@routes.get(
     "/runs/{run_id}/events",
     response_class=EventStreamResponse,
     response_model=RunSnapshotEvent | ChatTitleEvent,
     responses={404: {"model": APIError}, 503: {"model": APIError}},
 )
 async def stream(
-    run_id: UUID, request: Request, service: FromDishka[ChatService]
+    run_id: UUID, request: Request, service: Annotated[ChatService, Depends(chat_service)]
 ) -> StreamingResponse:
     await service.run(run_id)
     return StreamingResponse(
@@ -155,18 +164,24 @@ async def stream(
     )
 
 
-@router.get("/preferences", responses={404: {"model": APIError}, 503: {"model": APIError}})
-async def preferences(service: FromDishka[ChatService]) -> Preferences:
+@global_router.get("/preferences", responses={404: {"model": APIError}, 503: {"model": APIError}})
+async def preferences(service: Annotated[ChatService, Depends(chat_service)]) -> Preferences:
     return await service.preferences()
 
 
-@router.put("/preferences", responses={404: {"model": APIError}, 503: {"model": APIError}})
-async def save_preferences(body: Preferences, service: FromDishka[ChatService]) -> Preferences:
+@global_router.put("/preferences", responses={404: {"model": APIError}, 503: {"model": APIError}})
+async def save_preferences(
+    body: Preferences, service: Annotated[ChatService, Depends(chat_service)]
+) -> Preferences:
     return await service.save_preferences(body)
 
 
-@router.get("/health/ready", response_model=HealthStatus, responses={503: {"model": APIError}})
-async def ready(service: FromDishka[ChatService], request: Request) -> HealthStatus | JSONResponse:
+@global_router.get(
+    "/health/ready", response_model=HealthStatus, responses={503: {"model": APIError}}
+)
+async def ready(
+    service: Annotated[ChatService, Depends(chat_service)], request: Request
+) -> HealthStatus | JSONResponse:
     tasks: list[asyncio.Task[None]] = getattr(request.app.state, "worker_tasks", [])
     if any(task.done() for task in tasks):
         return JSONResponse(status_code=503, content={"code": "required_worker_unavailable"})
@@ -174,6 +189,15 @@ async def ready(service: FromDishka[ChatService], request: Request) -> HealthSta
     return HealthStatus(status="ready")
 
 
-@router.get("/health/live")
+@global_router.get("/health/live")
 async def live() -> HealthStatus:
     return HealthStatus(status="alive")
+
+
+router: APIRouter = APIRouter(prefix="/api", route_class=DishkaRoute)
+router.include_router(global_router)
+router.include_router(routes)
+scoped_router: APIRouter = APIRouter(
+    prefix="/api/tasks/{task_id}", dependencies=[Depends(task_scope)], route_class=DishkaRoute
+)
+scoped_router.include_router(routes)

@@ -2,7 +2,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import select
+from sqlalchemy import ScalarResult, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
@@ -13,8 +13,10 @@ from solution_architect_ai.application.internal.architecture.publication_identit
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.task_models import (
     CreateTask,
+    ProjectSummary,
     TaskBinding,
     TaskGitState,
+    TaskSummary,
 )
 from solution_architect_ai.application.models.outbound.publication_models import (
     CommandKind,
@@ -46,6 +48,30 @@ class SqlAlchemyTaskStore:
     def __init__(self, session: AsyncSession, *, actor: ActorContext) -> None:
         self.session: AsyncSession = session
         self.actor: ActorContext = actor
+
+    async def list_projects(self, allowed_workspace_id: UUID) -> list[ProjectSummary]:
+        rows: ScalarResult[ProjectRow] = await self.session.scalars(
+            select(ProjectRow)
+            .join(
+                WorkspaceRepositoryRow,
+                WorkspaceRepositoryRow.workspace_id == ProjectRow.workspace_id,
+            )
+            .where(ProjectRow.workspace_id == allowed_workspace_id)
+            .order_by(ProjectRow.title, ProjectRow.id)
+        )
+        return [ProjectSummary(row.id, row.workspace_id, row.title) for row in rows]
+
+    async def list_tasks(self, project_id: UUID, allowed_workspace_id: UUID) -> list[TaskSummary]:
+        scope: ProjectScope = await self.resolve_project(project_id, allowed_workspace_id)
+        rows: ScalarResult[TaskRow] = await self.session.scalars(
+            select(TaskRow)
+            .where(
+                TaskRow.project_id == project_id,
+                TaskRow.repository_id == scope.repository_id,
+            )
+            .order_by(TaskRow.title, TaskRow.id)
+        )
+        return [TaskSummary(task_binding(row, scope), row.title) for row in rows]
 
     async def resolve_project(self, project_id: UUID, allowed_workspace_id: UUID) -> ProjectScope:
         repository_id: UUID | None = await self.session.scalar(

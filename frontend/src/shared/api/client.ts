@@ -1,3 +1,4 @@
+import { defaultTaskId, taskScopeKey } from './task-address';
 import { z } from 'zod';
 import {
   zTheme,
@@ -10,12 +11,7 @@ import {
 import { InputValidationError, MESSAGE_LIMIT_HINT } from './validation';
 import { ApiError } from './api-error';
 
-export const scopeKey = [
-  'workspace',
-  'local',
-  'task',
-  '10000000-0000-4000-8000-000000000002',
-] as const;
+export const scopeKey = taskScopeKey(defaultTaskId);
 export {
   zTheme as themeSchema,
   zPreferencesOutput as preferencesSchema,
