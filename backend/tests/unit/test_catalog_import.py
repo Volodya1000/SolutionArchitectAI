@@ -86,20 +86,19 @@ def test_catalog_preserves_accepted_basis_and_selects_first_view_by_object_id() 
 def test_catalog_rejects_wrong_basis_or_invalid_membership(defect: str) -> None:
     command: ImportCatalog = catalog_command()
     model: ArchitectureModel = accepted_model()
-    payload: dict[str, object] = command.model_dump()
-    if defect == "run":
-        payload["expected_analysis_id"] = UUID(int=99)
-    elif defect == "cycle":
-        payload["expected_cycle"] = 1
-    elif defect == "duplicate_catalog":
-        payload["catalog"] = ArchitectureCatalog(
-            objects=(command.catalog.objects[0], command.catalog.objects[0])
-        )
-    elif defect == "duplicate_view":
-        payload["object_ids"] = (SYSTEM, SYSTEM)
-    elif defect == "unknown_view":
-        payload["object_ids"] = (UUID(int=99),)
-    else:
+    defects: dict[str, dict[str, object]] = {
+        "run": {"expected_analysis_id": UUID(int=99)},
+        "cycle": {"expected_cycle": 1},
+        "duplicate_catalog": {
+            "catalog": ArchitectureCatalog(
+                objects=(command.catalog.objects[0], command.catalog.objects[0])
+            )
+        },
+        "duplicate_view": {"object_ids": (SYSTEM, SYSTEM)},
+        "unknown_view": {"object_ids": (UUID(int=99),)},
+    }
+    payload: dict[str, object] = command.model_dump() | defects.get(defect, {})
+    if defect == "nonempty":
         model = replace(
             model, objects=catalog_candidate(model, command, author="A", task_id=TASK).objects
         )

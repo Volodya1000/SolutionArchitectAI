@@ -107,28 +107,11 @@ class ArchitectureService:
             )
             if replay is not None:
                 return draft_view(replay, self.codec)
-            if current is None:
-                raise Missing("architecture_draft")
-            if (
-                current.version != command.expected_version
-                or current.canonical_json is None
-                or sha256(current.canonical_json.encode()).hexdigest() != command.expected_digest
-            ):
-                raise ArchitectureFailure("draft_version_conflict", "Reopen the current draft")
-            decoded: DecodedModel = self.codec.decode(current.canonical_json)
-            if decoded.model is None or not current.validation.valid:
-                raise ArchitectureFailure("catalog_invalid", "The accepted model must be valid")
-            accepted: DraftRevision = await store.analysis_revision(
-                self.actor.task_id, command.expected_analysis_id, command.expected_cycle
-            )
-            accepted_model: ArchitectureModel | None = self.codec.decode(
-                accepted.canonical_json or accepted.raw_json
-            ).model
-            if accepted_model is None or accepted_model.analysis != decoded.model.analysis:
-                raise ArchitectureFailure("analysis_version_conflict", "Use the imported analysis")
+            model: ArchitectureModel = self._catalog_base(current, command)
             candidate: ArchitectureModel = catalog_candidate(
-                decoded.model, command, author=self.actor.name, task_id=self.actor.task_id
+                model, command, author=self.actor.name, task_id=self.actor.task_id
             )
+            await self._require_catalog_analysis(store, model, command)
             validation: ValidationResult = await validate_draft_for_save(
                 store, candidate, self.workspace_id
             )
@@ -148,6 +131,34 @@ class ArchitectureService:
                 self.workspace_id, command.operation_id, payload_digest, revision.version
             )
             return draft_view(revision, self.codec)
+
+    def _catalog_base(
+        self, current: DraftRevision | None, command: ImportCatalog
+    ) -> ArchitectureModel:
+        if current is None:
+            raise Missing("architecture_draft")
+        if (
+            current.version != command.expected_version
+            or current.canonical_json is None
+            or sha256(current.canonical_json.encode()).hexdigest() != command.expected_digest
+        ):
+            raise ArchitectureFailure("draft_version_conflict", "Reopen the current draft")
+        decoded: DecodedModel = self.codec.decode(current.canonical_json)
+        if decoded.model is None or not current.validation.valid:
+            raise ArchitectureFailure("catalog_invalid", "The accepted model must be valid")
+        return decoded.model
+
+    async def _require_catalog_analysis(
+        self, store: ArchitectureStore, model: ArchitectureModel, command: ImportCatalog
+    ) -> None:
+        accepted: DraftRevision = await store.analysis_revision(
+            self.actor.task_id, command.expected_analysis_id, command.expected_cycle
+        )
+        accepted_model: ArchitectureModel | None = self.codec.decode(
+            accepted.canonical_json or accepted.raw_json
+        ).model
+        if accepted_model is None or accepted_model.analysis != model.analysis:
+            raise ArchitectureFailure("analysis_version_conflict", "Use the imported analysis")
 
     async def edit(self, command: EditDraft) -> DraftView:
         task_id: UUID = self.actor.task_id

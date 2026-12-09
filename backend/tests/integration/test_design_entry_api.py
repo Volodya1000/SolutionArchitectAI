@@ -126,5 +126,12 @@ async def test_invalid_catalog_or_stale_basis_does_not_create_revision(
     else:
         payload["object_ids"] = [str(uuid4())]
     response: httpx.Response = await analysis_client.post(f"{ROOT}/import-catalog", json=payload)
-    assert response.status_code in {404, 409}, response.text
+    assert response.status_code == 409, response.text
+    expected_code: str = {
+        "digest": "draft_version_conflict",
+        "cycle": "analysis_version_conflict",
+        "missing_owner": "catalog_invalid",
+        "unknown_view": "catalog_invalid",
+    }[defect]
+    assert response.json()["code"] == expected_code
     assert (await analysis_client.get(ROOT)).json() == basis.model_dump(mode="json")
