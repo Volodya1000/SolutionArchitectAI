@@ -18,6 +18,7 @@ from solution_architect_ai.application.models.inbound.task_models import (
     TaskBinding,
     TaskGitState,
 )
+from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
 from solution_architect_ai.application.models.outbound.git_models import FrozenCommit
 from solution_architect_ai.application.models.outbound.publication_models import (
     ArchitectureOperation,
@@ -31,6 +32,7 @@ from solution_architect_ai.persistence.architecture.models import (
     SourceReservationRow,
 )
 from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
+from solution_architect_ai.persistence.architecture.revision_queries import read_draft_revisions
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow, WorkspaceRepositoryRow
 from solution_architect_ai.persistence.stored_data import read_stored_json_value
 
@@ -63,6 +65,12 @@ class SqlAlchemyPublicationStore:
     def __init__(self, session: AsyncSession, actor: ActorContext) -> None:
         self.session: AsyncSession = session
         self.actor: ActorContext = actor
+
+    async def draft_revisions(self, task_id: UUID) -> tuple[DraftRevision, ...]:
+        task: TaskRow | None = await self.session.get(TaskRow, task_id)
+        if task_id != self.actor.task_id or task is None:
+            raise Missing("task")
+        return await read_draft_revisions(self.session, task_id)
 
     async def task_operations(self, task_id: UUID) -> tuple[ArchitectureOperation, ...]:
         if task_id != self.actor.task_id:

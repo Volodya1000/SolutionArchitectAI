@@ -75,7 +75,9 @@ class ArchitectureHistoryService:
         status: TaskArchitectureStatus = await self.status()
         store: ArchitectureStore
         async with self._task.store_context.open() as store:
-            drafts: tuple[DraftRevision, ...] = await store.revisions(self._task.binding.task_id)
+            drafts: tuple[DraftRevision, ...] = await store.publication.draft_revisions(
+                self._task.binding.task_id
+            )
             operations: tuple[ArchitectureOperation, ...] = await store.publication.task_operations(
                 self._task.binding.task_id
             )

@@ -1,0 +1,33 @@
+{
+  "scenario": "own BRD → import analysis → own catalog → accept → task repository → explicit 4B publish → lost response → reload → retry original operation",
+  "tested_application_head": "9522844",
+  "integrated_step06_at_test": "9eff47d",
+  "task_id": "61ebe32e-56e8-4dd2-b35b-12ee18527269",
+  "versions": {
+    "analysis": 1,
+    "catalog": 2,
+    "accepted": 3,
+    "published": 3
+  },
+  "accepted_digest": "a1a015ca2e20e41add26a02349dc1814873c46964499f7ef0f4aaa752b83f115",
+  "operation_id": "8d23917e-d5d2-4b7f-9394-72821c67db15",
+  "expected_head": "826edab34170d8898ff3f0cbec2085646d5f44e7",
+  "published_sha": "6b6723494e06200c406ae53af5d5b6de9ad701ee",
+  "main_before": "826edab34170d8898ff3f0cbec2085646d5f44e7",
+  "main_after": "826edab34170d8898ff3f0cbec2085646d5f44e7",
+  "journal_publication_count": 1,
+  "observable_outcomes": [
+    "accepted version remains immutable after publish",
+    "response lost after successful real Git/PostgreSQL write",
+    "same operation recovered after browser reload",
+    "replay of exact original command returns equal receipt and SHA",
+    "historical draft and published allowlisted model file open read-only"
+  ],
+  "fake_llm_profile": {
+    "model": "fake-chat",
+    "context_window": 65536,
+    "output_limit": 16384,
+    "approximate_chars_per_token": 1
+  },
+  "screenshots_and_trace": false
+}

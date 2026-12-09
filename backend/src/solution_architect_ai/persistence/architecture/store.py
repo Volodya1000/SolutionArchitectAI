@@ -7,7 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.errors.chat_errors import Missing, StoredDataCorrupt
+from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
@@ -45,11 +45,11 @@ from solution_architect_ai.persistence.architecture.operation_models import Arch
 from solution_architect_ai.persistence.architecture.operation_store import (
     SqlAlchemyPublicationStore,
 )
+from solution_architect_ai.persistence.architecture.revision_queries import revision_value
 from solution_architect_ai.persistence.documents.document_store import SqlAlchemyDocumentStore
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow, WorkspaceRepositoryRow
 from solution_architect_ai.persistence.proposals.mapping import proposal_record
 from solution_architect_ai.persistence.proposals.models import ProposalRow
-from solution_architect_ai.persistence.stored_data import read_stored_json_value
 
 
 def analysis_payload_digest(actor: ActorContext, command: ImportAnalysis) -> str:
@@ -64,37 +64,7 @@ def next_draft_base(task: TaskRow | None, current: DraftRevision | None) -> str 
     return task.head_sha if task is not None and task.git_state == "ready" else None
 
 
-def revision_value(row: ArchitectureRevisionRow) -> DraftRevision:
-    return DraftRevision(
-        row.task_id,
-        row.version,
-        row.last_valid_version,
-        row.raw_bytes.decode("utf-8"),
-        row.canonical_json,
-        read_stored_json_value(
-            TypeAdapter(ValidationResult),
-            row.validation_json,
-            failure=StoredDataCorrupt("stored_architecture_validation_corrupt"),
-        ),
-        row.author_id,
-        row.author_name,
-        row.created_at,
-        row.base_head,
-    )
-
-
 class SqlAlchemyArchitectureStore:
-    async def revisions(self, task_id: UUID) -> tuple[DraftRevision, ...]:
-        await self.authorize(task_id)
-        rows: tuple[ArchitectureRevisionRow, ...] = tuple(
-            await self.session.scalars(
-                select(ArchitectureRevisionRow)
-                .where(ArchitectureRevisionRow.task_id == task_id)
-                .order_by(ArchitectureRevisionRow.version.desc())
-            )
-        )
-        return tuple(revision_value(row) for row in rows)
-
     async def find_catalog_import(
         self, workspace_id: UUID, operation_id: UUID, digest: str
     ) -> DraftRevision | None:
