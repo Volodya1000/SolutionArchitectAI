@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { questionBlocksCompletion, type ClarificationView } from '../../shared/api/clarifications';
 import { TaskLink as Link } from '../../shared/ui/task-link';
+import { AddendumLinks } from '../documents';
 import { ClarificationQuestions, ClarificationRisks, type QuestionFilter } from '../clarifications';
 
 export function QuestionsPanel({ view }: { view: ClarificationView }) {
@@ -82,6 +83,7 @@ export function QuestionsPanel({ view }: { view: ClarificationView }) {
           </Link>
         </p>
       )}
+      <AddendumLinks view={view} />
     </section>
   );
 }

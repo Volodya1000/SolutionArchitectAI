@@ -6,6 +6,13 @@ from dishka.integrations.fastapi import DishkaRoute
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import Response
 
+from solution_architect_ai.application.models.inbound.brd_addendum_models import (
+    AddendumBasis,
+    BrdAddendumView,
+    PrepareBrdAddendum,
+    PreparedBrdAddendum,
+    SaveBrdAddendum,
+)
 from solution_architect_ai.application.models.inbound.document_dto import (
     AttachDocument,
     DocumentVersionView,
@@ -13,9 +20,11 @@ from solution_architect_ai.application.models.inbound.document_dto import (
     UploadDocument,
     UploadOperationView,
 )
+from solution_architect_ai.application.services.brd_addendum_service import BrdAddendumService
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.presentation.dependencies.conversations import (
+    addendum_service,
     document_service,
     task_scope,
 )
@@ -160,6 +169,38 @@ async def list_attachments(
     message_id: UUID, service: Annotated[DocumentService, Depends(document_service)]
 ) -> list[DocumentVersionView]:
     return await service.list_attachments(message_id)
+
+
+@routes.get("/document-versions/{version_id}/addendum-sources")
+async def addendum_sources(
+    version_id: UUID, service: Annotated[BrdAddendumService, Depends(addendum_service)]
+) -> list[AddendumBasis]:
+    return await service.candidates(version_id)
+
+
+@routes.post("/document-versions/{version_id}/addendum-prepare")
+async def prepare_addendum(
+    version_id: UUID,
+    body: PrepareBrdAddendum,
+    service: Annotated[BrdAddendumService, Depends(addendum_service)],
+) -> PreparedBrdAddendum:
+    return await service.prepare(version_id, body)
+
+
+@routes.post("/document-versions/{version_id}/addendums", status_code=201)
+async def save_addendum(
+    version_id: UUID,
+    body: SaveBrdAddendum,
+    service: Annotated[BrdAddendumService, Depends(addendum_service)],
+) -> BrdAddendumView:
+    return await service.save(version_id, body)
+
+
+@routes.get("/document-versions/{version_id}/addendums")
+async def list_addendums(
+    version_id: UUID, service: Annotated[BrdAddendumService, Depends(addendum_service)]
+) -> list[BrdAddendumView]:
+    return await service.list_addendums(version_id)
 
 
 router: APIRouter = APIRouter(prefix="/api", route_class=DishkaRoute)
