@@ -95,9 +95,9 @@ async def test_two_chats_persist_independent_history_and_replay_start(
     assert conflict.status_code == 409
 
 
-async def test_finish_history_reopen_and_resume_preserve_messages_model_and_source(
+async def create_source_discussion(
     client: httpx.AsyncClient,
-) -> None:
+) -> tuple[ChatView, DiscussionView]:
     uploaded: httpx.Response = await client.post(
         f"/api/documents?operation_id={uuid4()}&filename=BRD.md",
         content=b"# BRD\n\nR-02 Load the reference data daily.\n",
@@ -126,6 +126,15 @@ async def test_finish_history_reopen_and_resume_preserve_messages_model_and_sour
     source: DiscussionView = DiscussionView.model_validate_json(
         (await client.get(f"/api/chats/{chat.id}/discussion")).content
     )
+    return chat, source
+
+
+async def test_finish_history_reopen_and_resume_preserve_messages_model_and_source(
+    client: httpx.AsyncClient,
+) -> None:
+    chat: ChatView
+    source: DiscussionView
+    chat, source = await create_source_discussion(client)
     prompt: dict[str, str] = {"command_id": str(uuid4()), "content": "How should R-02 be loaded?"}
     run: RunView = RunView.model_validate_json(
         (await client.post(f"/api/chats/{chat.id}/runs", json=prompt)).content
@@ -153,10 +162,11 @@ async def test_finish_history_reopen_and_resume_preserve_messages_model_and_sour
     assert closed.messages == before.messages
     assert closed.runs == before.runs
     assert closed.runs[0].model == "fake-chat"
-    listed: list[ChatView] = [
-        ChatView.model_validate(item) for item in (await client.get("/api/chats")).json()
-    ]
-    assert [item for item in listed if item.id == chat.id] == [closed.chat]
+    assert [
+        ChatView.model_validate(item)
+        for item in (await client.get("/api/chats")).json()
+        if item["id"] == str(chat.id)
+    ] == [closed.chat]
     assert (await client.get(f"/api/chats/{chat.id}/discussion")).json() == source.model_dump(
         mode="json"
     )

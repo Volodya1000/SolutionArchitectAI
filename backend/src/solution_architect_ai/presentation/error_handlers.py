@@ -50,14 +50,12 @@ async def chat_error(_request: Request, error: Exception) -> JSONResponse:
         return JSONResponse(status_code=500, content={"code": "stored_data_corrupt"})
     if isinstance(error, PermissionDenied):
         return JSONResponse(status_code=403, content={"code": "permission_denied"})
-    if isinstance(error, ClarificationConflict):
+    if isinstance(error, (ClarificationConflict, DiscussionStateConflict)):
         return JSONResponse(status_code=409, content={"code": error.code})
     if isinstance(error, Missing):
         return JSONResponse(
             status_code=HTTPStatus.NOT_FOUND, content=APIError(code="not_found").model_dump()
         )
-    if isinstance(error, DiscussionStateConflict):
-        return JSONResponse(status_code=409, content={"code": error.code})
     if isinstance(error, Conflict):
         return JSONResponse(
             status_code=HTTPStatus.CONFLICT, content=APIError(code="conflict").model_dump()

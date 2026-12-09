@@ -80,7 +80,11 @@ function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
           <span>{chat.title}</span>
           {chat.pinned && <span className="sr-only"> (закреплён)</span>}
         </Link>
-        <details ref={actions} className="chat-actions">
+        <details
+          ref={actions}
+          className="chat-actions"
+          aria-label={`Настройки чата: ${chat.title}`}
+        >
           <summary
             aria-label={`Действия чата: ${chat.title}`}
             onClick={() => {

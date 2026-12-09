@@ -24,9 +24,7 @@ def upgrade() -> None:
         sa.Column("chat_id", sa.Uuid(), sa.ForeignKey("chats.id"), nullable=False),
         sa.Column("command_json", sa.String(), nullable=False),
         sa.Column("result_json", sa.String(), nullable=False),
-    )
-    op.create_index(
-        "ix_discussion_state_operations_chat_id", "discussion_state_operations", ["chat_id"]
+        sa.Index("ix_discussion_state_operations_chat_id", "chat_id"),
     )
 
 

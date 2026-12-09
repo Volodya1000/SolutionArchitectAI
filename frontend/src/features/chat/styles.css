@@ -178,18 +178,6 @@
   }
 }
 
-@media (max-width: 1100px) {
-  .discussion-workspace {
-    overflow-y: auto;
-  }
-  .chat-column {
-    flex: 1 0 auto;
-  }
-  .thread-viewport {
-    min-height: 200px;
-  }
-}
-
 .chat-column {
   display: flex;
   flex-direction: column;
@@ -608,6 +596,18 @@
 .message-image a {
   font-size: 12px;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .discussion-workspace {
+    overflow-y: auto;
+  }
+  .chat-column {
+    flex: 1 0 auto;
+  }
+  .thread-viewport {
+    min-height: 200px;
+  }
 }
 
 @media (max-width: 520px) {
