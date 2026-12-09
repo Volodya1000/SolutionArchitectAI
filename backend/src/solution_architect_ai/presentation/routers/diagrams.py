@@ -7,9 +7,11 @@ from fastapi import APIRouter, Depends, Response
 from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramChoice,
     DiagramCommand,
+    DiagramSelection,
     DiagramSource,
     DiagramView,
     DiagramViews,
+    ModelView,
 )
 from solution_architect_ai.application.protocols.inbound.diagram_protocols import TaskDiagramFactory
 from solution_architect_ai.application.services.diagram_service import DiagramService
@@ -36,6 +38,12 @@ async def sources(service: ReadDiagram) -> tuple[DiagramChoice, ...]:
 @router.post("/diagram-views")
 async def views(body: DiagramSource, service: ReadDiagram) -> DiagramViews:
     return await service.views(body)
+
+
+@router.post("/model-view")
+async def model_view(body: DiagramSelection, service: ReadDiagram) -> ModelView:
+    """Render an authorized immutable snapshot without saving a chat artifact."""
+    return await service.read_view(body)
 
 
 @router.get("/chats/{chat_id}/diagrams")
