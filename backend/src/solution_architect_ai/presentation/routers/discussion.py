@@ -1,7 +1,8 @@
+from typing import Annotated
 from uuid import UUID
 
-from dishka.integrations.fastapi import DishkaRoute, FromDishka
-from fastapi import APIRouter
+from dishka.integrations.fastapi import DishkaRoute
+from fastapi import APIRouter, Depends
 
 from solution_architect_ai.application.models.inbound.chat_dto import ChatView
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
@@ -10,27 +11,45 @@ from solution_architect_ai.application.models.inbound.discussion_models import (
     DiscussionView,
 )
 from solution_architect_ai.application.services.discussion_service import DiscussionService
+from solution_architect_ai.presentation.dependencies.conversations import (
+    discussion_service,
+    task_scope,
+)
 
-router: APIRouter = APIRouter(prefix="/api", route_class=DishkaRoute)
+routes: APIRouter = APIRouter(route_class=DishkaRoute)
 
 
-@router.post("/discussions", status_code=201)
-async def create(body: CreateDiscussion, service: FromDishka[DiscussionService]) -> ChatView:
+@routes.post("/discussions", status_code=201)
+async def create(
+    body: CreateDiscussion, service: Annotated[DiscussionService, Depends(discussion_service)]
+) -> ChatView:
     return await service.create(body)
 
 
-@router.get("/chats/{chat_id}/discussion")
-async def subject(chat_id: UUID, service: FromDishka[DiscussionService]) -> DiscussionView | None:
+@routes.get("/chats/{chat_id}/discussion")
+async def subject(
+    chat_id: UUID, service: Annotated[DiscussionService, Depends(discussion_service)]
+) -> DiscussionView | None:
     return await service.get(chat_id)
 
 
-@router.get("/chats/{chat_id}/discussion/clarifications")
+@routes.get("/chats/{chat_id}/discussion/clarifications")
 async def clarifications(
-    chat_id: UUID, service: FromDishka[DiscussionService]
+    chat_id: UUID, service: Annotated[DiscussionService, Depends(discussion_service)]
 ) -> ClarificationView | None:
     return await service.get_clarifications(chat_id)
 
 
-@router.get("/discussion-operations/{operation_id}")
-async def operation(operation_id: UUID, service: FromDishka[DiscussionService]) -> ChatView:
+@routes.get("/discussion-operations/{operation_id}")
+async def operation(
+    operation_id: UUID, service: Annotated[DiscussionService, Depends(discussion_service)]
+) -> ChatView:
     return await service.operation(operation_id)
+
+
+router: APIRouter = APIRouter(prefix="/api", route_class=DishkaRoute)
+router.include_router(routes)
+scoped_router: APIRouter = APIRouter(
+    prefix="/api/tasks/{task_id}", dependencies=[Depends(task_scope)], route_class=DishkaRoute
+)
+scoped_router.include_router(routes)

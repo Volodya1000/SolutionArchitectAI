@@ -3,7 +3,12 @@ from uuid import UUID
 from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter
 
-from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.inbound.task_models import (
+    CreateTask,
+    ProjectSummary,
+    TaskBinding,
+    TaskSummary,
+)
 from solution_architect_ai.application.services.task_service import TaskService
 from solution_architect_ai.application.services.workspace_publication_service import (
     WorkspacePublicationService,
@@ -25,3 +30,13 @@ async def prepare_task(
 @router.get("/tasks/{task_id}")
 async def get_task(task_id: UUID, service: FromDishka[TaskService]) -> TaskBinding:
     return await service.authorize(task_id)
+
+
+@router.get("/projects")
+async def projects(service: FromDishka[TaskService]) -> list[ProjectSummary]:
+    return await service.list_projects()
+
+
+@router.get("/projects/{project_id}/tasks")
+async def tasks(project_id: UUID, service: FromDishka[TaskService]) -> list[TaskSummary]:
+    return await service.list_tasks(project_id)

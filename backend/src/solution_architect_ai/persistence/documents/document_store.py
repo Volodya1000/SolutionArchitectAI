@@ -31,6 +31,7 @@ from solution_architect_ai.persistence.documents.document_models import (
     ParsedDocumentRow,
 )
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, ProjectRow, TaskRow
+from solution_architect_ai.persistence.operation_scope import guard_operation_scope
 from solution_architect_ai.persistence.stored_data import (
     read_stored_json,
     read_stored_json_value,
@@ -233,6 +234,15 @@ class SqlAlchemyDocumentStore:
             if existing.payload_digest != payload_digest:
                 raise Conflict("upload_payload_mismatch")
             return upload_view(existing)
+        await guard_operation_scope(
+            self.session,
+            "document-upload",
+            command.operation_id,
+            select(DocumentUploadRow.operation_id).where(
+                DocumentUploadRow.operation_id == command.operation_id,
+                DocumentUploadRow.task_id != self.task_id,
+            ),
+        )
         file_id: UUID = command.file_id or uuid4()
         if command.file_id is None:
             self.session.add(

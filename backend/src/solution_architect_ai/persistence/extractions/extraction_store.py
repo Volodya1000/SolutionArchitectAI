@@ -65,6 +65,7 @@ from solution_architect_ai.persistence.extractions.extraction_summary_queries im
     extraction_summary_query,
     get_matching_extractions,
 )
+from solution_architect_ai.persistence.operation_scope import guard_operation_scope
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.persistence.stored_data import (
     read_stored_json,
@@ -135,6 +136,15 @@ class SqlAlchemyExtractionStore:
             if existing.payload_digest != digest:
                 raise Conflict("operation_payload_changed")
             return extraction_view(existing)
+        await guard_operation_scope(
+            self.session,
+            "extraction",
+            command.operation_id,
+            select(ExtractionRow.operation_id).where(
+                ExtractionRow.operation_id == command.operation_id,
+                ExtractionRow.task_id != self.task_id,
+            ),
+        )
         await self._validate_answer_history(command)
         created: datetime = datetime.now(UTC)
         view: ExtractionView = ExtractionView(

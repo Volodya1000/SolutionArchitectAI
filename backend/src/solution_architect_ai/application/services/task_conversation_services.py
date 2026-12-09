@@ -1,0 +1,24 @@
+from dataclasses import dataclass
+from typing import Protocol
+from uuid import UUID
+
+from solution_architect_ai.application.services.chat_service import ChatService
+from solution_architect_ai.application.services.clarification_service import ClarificationService
+from solution_architect_ai.application.services.discussion_service import DiscussionService
+from solution_architect_ai.application.services.document_service import DocumentService
+from solution_architect_ai.application.services.requirements_extraction_service import (
+    RequirementsExtractionService,
+)
+
+
+@dataclass(frozen=True)
+class TaskConversationServices:
+    chat: ChatService
+    documents: DocumentService
+    extractions: RequirementsExtractionService
+    clarifications: ClarificationService
+    discussions: DiscussionService
+
+
+class TaskConversationFactory(Protocol):
+    async def for_task(self, task_id: UUID, *, write: bool = False) -> TaskConversationServices: ...

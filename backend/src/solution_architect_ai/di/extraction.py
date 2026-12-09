@@ -211,12 +211,9 @@ class ExtractionProvider(ClarificationProvider):
     extraction_steps: CompositeDependencySource = provide(ExtractionSteps, scope=Scope.APP)
 
     @provide(scope=Scope.APP)
-    async def extraction_graph(
-        self,
-        extraction_steps: ExtractionSteps,
-        settings: Settings,
-        clarification_workflow: ClarificationWorkflow,
-    ) -> AsyncGenerator[ExtractionGraph]:
+    async def extraction_checkpointer(
+        self, settings: Settings
+    ) -> AsyncGenerator[AsyncPostgresSaver]:
         dsn: str = (
             database_url(settings)
             .set(drivername="postgresql")
@@ -241,7 +238,16 @@ class ExtractionProvider(ClarificationProvider):
                 )
             )
             saver: AsyncPostgresSaver = AsyncPostgresSaver(pool, serde=serde)
-            yield LangGraphExtraction(extraction_steps, saver, clarification_workflow)
+            yield saver
+
+    @provide(scope=Scope.APP)
+    def extraction_graph(
+        self,
+        extraction_steps: ExtractionSteps,
+        checkpointer: AsyncPostgresSaver,
+        clarification_workflow: ClarificationWorkflow,
+    ) -> ExtractionGraph:
+        return LangGraphExtraction(extraction_steps, checkpointer, clarification_workflow)
 
     @provide(scope=Scope.APP)
     def extraction_service(

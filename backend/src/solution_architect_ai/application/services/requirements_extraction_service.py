@@ -82,6 +82,9 @@ class RequirementsExtractionService:
         analysis_scope: str,
         history: AnswerHistorySelection | None = None,
     ) -> ExtractionMatches:
+        version_id: UUID
+        for version_id in version_ids:
+            await self.documents_service.get_version(version_id)
         store: ExtractionStore
         async with self.extraction_store_context.open() as store:
             matches: StoredExtractionMatches = await store.get_matching(

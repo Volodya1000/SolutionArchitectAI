@@ -22,6 +22,7 @@ from solution_architect_ai.persistence.discussions.models import (
 from solution_architect_ai.persistence.documents.document_models import DocumentVersionRow
 from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.models import ChatRow, TaskRow
+from solution_architect_ai.persistence.operation_scope import guard_operation_scope
 from solution_architect_ai.persistence.queries import chat_view
 from solution_architect_ai.persistence.stored_data import read_stored_json
 
@@ -96,6 +97,15 @@ class SqlAlchemyDiscussionStore:
         replay: ChatView | None = await self.replay(command)
         if replay is not None:
             return replay
+        await guard_operation_scope(
+            self.session,
+            "discussion",
+            command.operation_id,
+            select(DiscussionOperationRow.operation_id).where(
+                DiscussionOperationRow.operation_id == command.operation_id,
+                DiscussionOperationRow.task_id != self.actor.task_id,
+            ),
+        )
         chat: ChatRow = ChatRow(
             id=binding.view.chat_id, task_id=self.actor.task_id, title=binding.view.title[:120]
         )
