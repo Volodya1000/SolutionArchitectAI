@@ -331,6 +331,24 @@ async function layoutEvidence(page: Page) {
   return results;
 }
 
+async function indexFirstViewport(page: Page, taskId: string) {
+  await page.goto(`/tasks/${taskId}/proposals`);
+  const first = page.getByRole('region', { name: 'История предложений' }).getByRole('link').first();
+  await expect(first).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Основание проектирования' })).toHaveCount(0);
+  const result = [];
+  for (const width of [1440, 390]) {
+    const height = width === 390 ? 844 : 900;
+    await page.setViewportSize({ width, height });
+    const box = await first.boundingBox();
+    if (!box) throw new Error('Existing proposal title must be visible');
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+    result.push({ width, height, first_title_y: box.y, first_title_bottom: box.y + box.height });
+  }
+  return result;
+}
+
 async function verifyAcceptedModel(
   page: Page,
   task: Task,
@@ -387,24 +405,6 @@ async function verifyAcceptedModel(
   };
 }
 
-async function indexFirstViewport(page: Page, taskId: string) {
-  await page.goto(`/tasks/${taskId}/proposals`);
-  const first = page.getByRole('region', { name: 'История предложений' }).getByRole('link').first();
-  await expect(first).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Основание проектирования' })).toHaveCount(0);
-  const result = [];
-  for (const width of [1440, 390]) {
-    const height = width === 390 ? 844 : 900;
-    await page.setViewportSize({ width, height });
-    const box = await first.boundingBox();
-    if (!box) throw new Error('Existing proposal title must be visible');
-    expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.y + box.height).toBeLessThanOrEqual(height);
-    result.push({ width, height, first_title_y: box.y, first_title_bottom: box.y + box.height });
-  }
-  return result;
-}
-
 test('own uploaded BRD reaches a first diff, rejection and child acceptance without demo preparation', async ({
   page,
 }, info) => {
@@ -452,8 +452,8 @@ test('own uploaded BRD reaches a first diff, rejection and child acceptance with
   await verifySourceAndChat(page, task, child.proposal);
   const discussion = await verifyClosedDiscussion(page, root, task, child.proposal);
   const layout = await layoutEvidence(page);
-  const model = await verifyAcceptedModel(page, task, after, ids.view);
   const indexLayout = await indexFirstViewport(page, task.task_id);
+  const model = await verifyAcceptedModel(page, task, after, ids.view);
   const evidencePath = info.outputPath('design-entry.json');
   await writeFile(
     evidencePath,
@@ -473,8 +473,8 @@ test('own uploaded BRD reaches a first diff, rejection and child acceptance with
         after,
         discussion,
         layout,
-        model,
         indexLayout,
+        model,
       },
       null,
       2,
