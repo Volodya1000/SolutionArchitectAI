@@ -20,6 +20,7 @@ export function App() {
             <Route path="/tasks/:taskId/proposals" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/proposals/:proposalId" element={<WorkspaceRoute />} />
             <Route path="/documents" element={<WorkspaceRoute />} />
+            <Route path="/model" element={<WorkspaceRoute />} />
             <Route path="/requirements" element={<WorkspaceRoute />} />
             <Route path="/repository" element={<WorkspaceRoute />} />
 
@@ -28,6 +29,7 @@ export function App() {
             <Route path="/tasks/:taskId/chats" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/chats/:chatId" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/documents" element={<WorkspaceRoute />} />
+            <Route path="/tasks/:taskId/model" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/requirements" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/repository" element={<WorkspaceRoute />} />
 

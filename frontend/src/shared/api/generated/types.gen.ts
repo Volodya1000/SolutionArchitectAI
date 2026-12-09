@@ -1718,6 +1718,21 @@ export type DiagramNode = {
   name: string;
 };
 
+/**
+ * DiagramSelection
+ */
+export type DiagramSelection = {
+  /**
+   * Profile
+   */
+  profile?: 'light-v1';
+  source: DiagramSourceInput;
+  /**
+   * View Id
+   */
+  view_id: string;
+};
+
 export type DiagramSourceInput =
   | ({
       kind: 'draft';
@@ -2683,6 +2698,28 @@ export type ModelDiff = {
 };
 
 /**
+ * ModelObjectUsage
+ */
+export type ModelObjectUsage = {
+  /**
+   * Instance Id
+   */
+  instance_id: string;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * View Id
+   */
+  view_id: string;
+  /**
+   * View Name
+   */
+  view_name: string;
+};
+
+/**
  * ModelProfile
  */
 export type ModelProfile = {
@@ -2717,6 +2754,71 @@ export type ModelStatus = {
    * Model
    */
   model: string;
+};
+
+/**
+ * ModelView
+ */
+export type ModelView = {
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Objects
+   */
+  objects: Array<ModelViewObject>;
+  projection: PlantUmlProjection;
+  /**
+   * References
+   */
+  references: Array<ModelViewReference>;
+  /**
+   * Revision Label
+   */
+  revision_label: string;
+  source: DiagramSourceOutput;
+  /**
+   * Svg
+   */
+  svg: string;
+  /**
+   * Svg Digest
+   */
+  svg_digest: string;
+};
+
+/**
+ * ModelViewObject
+ */
+export type ModelViewObject = {
+  object: ArchitectureObjectOutput;
+  /**
+   * Usages
+   */
+  usages: Array<ModelObjectUsage>;
+};
+
+/**
+ * ModelViewReference
+ */
+export type ModelViewReference = {
+  /**
+   * Direction
+   */
+  direction: 'include' | 'included_by';
+  /**
+   * Reference Id
+   */
+  reference_id: string;
+  /**
+   * View Id
+   */
+  view_id: string;
+  /**
+   * View Name
+   */
+  view_name: string;
 };
 
 /**
@@ -13857,6 +13959,72 @@ export type AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostRes
 
 export type AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponse =
   AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponses[keyof AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponses];
+
+export type ModelViewApiTasksTaskIdModelViewPostData = {
+  body: DiagramSelection;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/model-view';
+};
+
+export type ModelViewApiTasksTaskIdModelViewPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Model View Api Tasks  Task Id  Model View Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ModelViewApiTasksTaskIdModelViewPostError =
+  ModelViewApiTasksTaskIdModelViewPostErrors[keyof ModelViewApiTasksTaskIdModelViewPostErrors];
+
+export type ModelViewApiTasksTaskIdModelViewPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ModelView;
+};
+
+export type ModelViewApiTasksTaskIdModelViewPostResponse =
+  ModelViewApiTasksTaskIdModelViewPostResponses[keyof ModelViewApiTasksTaskIdModelViewPostResponses];
 
 export type GetOverviewApiTasksTaskIdOverviewGetData = {
   body?: never;

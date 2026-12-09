@@ -7,6 +7,10 @@ from solution_architect_ai.application.internal.architecture.architecture_reads 
     read_authorized_revision,
     read_draft,
 )
+from solution_architect_ai.application.internal.architecture.model_workspace import (
+    view_objects,
+    view_references,
+)
 from solution_architect_ai.application.internal.context.actor_context import ensure_can_write
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
@@ -15,12 +19,15 @@ from solution_architect_ai.application.models.inbound.architecture_dto import Dr
 from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramChoice,
     DiagramCommand,
+    DiagramSelection,
     DiagramSource,
     DiagramView,
     DiagramViewChoice,
     DiagramViews,
     DraftDiagramSource,
     GitDiagramSource,
+    ModelView,
+    PlantUMLProjection,
 )
 from solution_architect_ai.application.models.outbound.diagram_models import (
     DiagramArtifact,
@@ -146,6 +153,31 @@ class DiagramService:
         )
         async with self.diagram_store_context.open() as store:
             return await store.save(chat_id, command, uuid4(), source_identity, generated)
+
+    async def read_view(self, selection: DiagramSelection) -> ModelView:
+        model: ArchitectureModel
+        digest: str
+        label: str
+        model, digest, label = await self._snapshot(selection.source)
+        identity: DiagramSourceIdentity = DiagramSourceIdentity(
+            self.task_id, selection.source, label, digest
+        )
+        generated: GeneratedDiagram = await self.diagram_generator.generate(
+            model, selection.view_id, identity, selection.profile
+        )
+        return ModelView(
+            source=selection.source,
+            revision_label=label,
+            model_digest=digest,
+            projection=PlantUMLProjection(
+                **generated.manifest.model_dump(),
+                puml=generated.source_document.data.decode("utf-8"),
+            ),
+            svg=generated.preview.data.decode("utf-8"),
+            svg_digest=generated.preview.digest,
+            objects=view_objects(model, selection.view_id),
+            references=view_references(model, selection.view_id),
+        )
 
     async def messages(self, chat_id: UUID) -> tuple[UUID, ...]:
         store: DiagramStore

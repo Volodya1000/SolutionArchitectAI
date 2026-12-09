@@ -5,12 +5,20 @@ import { Proposals } from '../features/proposals';
 import { Documents } from '../features/documents';
 import { TaskOverview } from '../features/overview';
 import { Repository } from '../features/repository';
+import { ModelWorkspace } from '../features/model';
 import { Requirements } from '../features/requirements';
 import { type ChatListQuery } from './chat-navigation';
 import { DiscussionsPage } from './discussions-page';
 
 export type WorkspaceSection =
-  'overview' | 'chat' | 'documents' | 'requirements' | 'repository' | 'questions' | 'proposals';
+  | 'overview'
+  | 'chat'
+  | 'documents'
+  | 'requirements'
+  | 'repository'
+  | 'questions'
+  | 'proposals'
+  | 'model';
 
 export function WorkspaceContent({
   section,
@@ -32,6 +40,7 @@ export function WorkspaceContent({
   if (section === 'proposals') return <Proposals />;
   if (section === 'overview') return <TaskOverview />;
   if (section === 'documents') return <Documents />;
+  if (section === 'model') return <ModelWorkspace />;
   if (section === 'requirements') return <Requirements />;
   if (section === 'questions') return <Requirements questionsPage />;
   if (chatId)

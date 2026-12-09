@@ -1,0 +1,96 @@
+import { kindName, formatValue } from './model-format';
+import type { ModelView } from '../../shared/api/diagrams';
+import { Button } from '../../shared/ui/button';
+
+type ModelTableProps = { view: ModelView; openObject: (id: string) => void };
+
+export function ModelCatalog({
+  view,
+  openObject,
+  compact = false,
+}: ModelTableProps & { compact?: boolean }) {
+  return (
+    <section className="model-catalog" aria-label="Объекты выбранного вида">
+      <h3>Объекты вида ({view.objects.length})</h3>
+      {view.objects.length === 0 && <p>В этом виде пока нет объектов.</p>}
+      <ul>
+        {view.objects.map(({ object, usages }) => (
+          <li key={object.id}>
+            <Button variant="ghost" onClick={() => openObject(object.id)}>
+              {object.name}
+            </Button>
+            <span>
+              {kindName(object.kind)} · Использований: {usages.length}
+            </span>
+            {!compact && (
+              <p>
+                {object.attributes
+                  .map((attribute) => `${attribute.name}: ${formatValue(attribute.value)}`)
+                  .join(' · ') || 'Дополнительные свойства не заданы'}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function ModelRelations({ view, openObject }: ModelTableProps) {
+  const name = (id: string) =>
+    view.objects.find((entry) => entry.object.id === id)?.object.name ?? id;
+  return (
+    <section aria-label="Матрица связей">
+      {view.projection.edges.length === 0 ? (
+        <p>В этом виде пока нет отношений.</p>
+      ) : (
+        <div className="model-table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Отношение</th>
+                <th>Тип</th>
+                <th>Откуда</th>
+                <th>Куда</th>
+              </tr>
+            </thead>
+            <tbody>
+              {view.projection.edges.map((edge) => (
+                <tr key={edge.instance_id}>
+                  <td>
+                    {edge.name}
+                    <details>
+                      <summary>Идентификаторы</summary>
+                      <p>Отношение: {edge.entity_id}</p>
+                      <p>Вхождение: {edge.instance_id}</p>
+                      <p>
+                        Узлы: {edge.source_node_id} → {edge.target_node_id}
+                      </p>
+                    </details>
+                  </td>
+                  <td>
+                    {edge.kind === 'data_flow'
+                      ? 'Передача данных'
+                      : edge.kind === 'interaction'
+                        ? 'Инициатор → получатель'
+                        : 'Связь объектов'}
+                  </td>
+                  <td>
+                    <Button variant="ghost" onClick={() => openObject(edge.source_id)}>
+                      {name(edge.source_id)}
+                    </Button>
+                  </td>
+                  <td>
+                    <Button variant="ghost" onClick={() => openObject(edge.target_id)}>
+                      {name(edge.target_id)}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -12,6 +12,7 @@ import {
   zProposalView,
   zProposalCommand,
   zStartProposal,
+  zModelView,
 } from '../src/shared/api/generated/zod.gen';
 import { z } from 'zod';
 
@@ -328,6 +329,62 @@ async function layoutEvidence(page: Page) {
   return results;
 }
 
+async function verifyAcceptedModel(
+  page: Page,
+  task: Task,
+  expected: Awaited<ReturnType<typeof architectureState>>,
+  viewId: string,
+) {
+  const root = `/api/tasks/${task.task_id}`;
+  await page.goto(`/tasks/${task.task_id}`);
+  const link = page.getByRole('link', { name: viewName, exact: true });
+  await expect(link).toBeVisible();
+  const href = new URL((await link.getAttribute('href')) ?? '', page.url());
+  expect(href.pathname).toBe(`/tasks/${task.task_id}/model`);
+  expect(href.searchParams.get('draft')).toBe(String(expected.version));
+  expect(href.searchParams.get('view')).toBe(viewId);
+  const rendered = page.waitForResponse((response) =>
+    response.url().endsWith(`${root}/model-view`),
+  );
+  await link.focus();
+  await page.keyboard.press('Enter');
+  const response = await rendered;
+  expect(response.status()).toBe(200);
+  const model = zModelView.parse(await response.json());
+  expect(model.source).toEqual({
+    kind: 'draft',
+    version: expected.version,
+    digest: expected.digest,
+  });
+  expect(model.projection.view_id).toBe(viewId);
+  await expect(page.getByRole('heading', { name: viewName, exact: true })).toBeVisible();
+  const snapshotUrl = page.url();
+  expect(new URL(snapshotUrl).searchParams.get('snapshot')).toBe(JSON.stringify(model.source));
+  await page.goBack();
+  await expect(page.getByRole('link', { name: viewName, exact: true })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole('heading', { name: viewName, exact: true })).toBeVisible();
+  expect(page.url()).toBe(snapshotUrl);
+  const object = model.objects[0]?.object;
+  if (!object) throw new Error('Accepted model object missing');
+  await page.getByRole('button', { name: object.name, exact: true }).click();
+  await expect(page.getByRole('dialog').getByText(object.id, { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Закрыть свойства' }).click();
+  const other = await cleanTask(page);
+  const denied = await page.request.post(`/api/tasks/${other.task_id}/model-view`, {
+    data: { source: model.source, view_id: viewId },
+  });
+  expect(denied.status()).toBe(404);
+  expect(await architectureState(page, root)).toEqual(expected);
+  return {
+    version: expected.version,
+    digest: expected.digest,
+    viewId,
+    objectId: object.id,
+    deniedTaskId: other.task_id,
+  };
+}
+
 test('own uploaded BRD reaches a first diff, rejection and child acceptance without demo preparation', async ({
   page,
 }, info) => {
@@ -375,6 +432,7 @@ test('own uploaded BRD reaches a first diff, rejection and child acceptance with
   await verifySourceAndChat(page, task, child.proposal);
   const discussion = await verifyClosedDiscussion(page, root, task, child.proposal);
   const layout = await layoutEvidence(page);
+  const model = await verifyAcceptedModel(page, task, after, ids.view);
   const evidencePath = info.outputPath('design-entry.json');
   await writeFile(
     evidencePath,
@@ -394,6 +452,7 @@ test('own uploaded BRD reaches a first diff, rejection and child acceptance with
         after,
         discussion,
         layout,
+        model,
       },
       null,
       2,

@@ -1,0 +1,24 @@
+{
+  "scenario": "Собственный BRD → принятие Ч3 → закреплённая модель из обзора",
+  "source_product": "a06e5db34ea0b24852a77ff83c037591aec594b1",
+  "step06_base": "9eff47d52a43cf68f5fa270d5a66ed0a2bf89788",
+  "duration_seconds": 39.8,
+  "task_id": "27dce934-8a3a-491d-af0a-91e7f2f44e8a",
+  "model": {
+    "version": 3,
+    "digest": "28b9939b514eb9104891494cf4fbb7288225c377570ece726e2e74b40c7f39f5",
+    "viewId": "a7cec0e8-164c-5432-bfa2-a53e8a7123a4",
+    "objectId": "6a5a45ac-ca98-405f-9346-ea2ef362f669",
+    "deniedTaskId": "462b7e14-bcd0-4f18-b615-00d6ccdb0553"
+  },
+  "head_before": "b6b54d7f12f668cbc6cf21e58bcaafdb39fafeb7",
+  "head_after": "b6b54d7f12f668cbc6cf21e58bcaafdb39fafeb7",
+  "history": "Обзор → модель → Back → обзор → Forward → тот же snapshot",
+  "cross_task_model_read_status": 404,
+  "final_read_side_product": "8f1b4ab4e19f28effc2c9ce17ba8f5da9311df99",
+  "final_step06_base": "4be9b3124bea1094cc0f4b0d9b2e9be8bc740668",
+  "final_two_view_e2e_seconds": 34.2,
+  "source_delta_after_own_brd": [
+    "frontend/src/features/clarifications/clarifications.tsx (final dependency fix, model reader unchanged)"
+  ]
+}
