@@ -194,6 +194,7 @@ export function Workspace() {
 
 function workspaceSection(path: string): WorkspaceSection {
   path = path.replace(/^\/tasks\/[^/]+/, '') || '/';
+  if (path === '/repository') return 'repository';
   if (path === '/documents') return 'documents';
   if (path === '/requirements') return 'requirements';
   if (path === '/') return 'overview';

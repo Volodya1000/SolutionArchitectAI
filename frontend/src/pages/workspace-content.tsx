@@ -3,11 +3,12 @@ import { TaskLink as Link } from '../shared/ui/task-link';
 import { Chat } from '../features/chat';
 import { Documents } from '../features/documents';
 import { TaskOverview } from '../features/overview';
+import { Repository } from '../features/repository';
 import { Requirements } from '../features/requirements';
 import { Button } from '../shared/ui/button';
 import { ChatNavigation, type ChatListQuery } from './chat-navigation';
 
-export type WorkspaceSection = 'overview' | 'chat' | 'documents' | 'requirements';
+export type WorkspaceSection = 'overview' | 'chat' | 'documents' | 'requirements' | 'repository';
 
 export function WorkspaceContent({
   section,
@@ -24,6 +25,7 @@ export function WorkspaceContent({
   create: () => void;
   error: Error | null;
 }) {
+  if (section === 'repository') return <Repository />;
   if (section === 'overview') return <TaskOverview />;
   if (section === 'documents') return <Documents />;
   if (section === 'requirements') return <Requirements />;

@@ -1,6 +1,7 @@
 import { TaskPicker } from './task-picker';
 import type { TaskSelection } from './task-selection';
 import {
+  GitBranch,
   Files,
   Boxes,
   Package,
@@ -127,6 +128,14 @@ function WorkspaceLinks({
         onNavigate={onNavigate}
       >
         Состояние модели
+      </NavigationLink>
+      <NavigationLink
+        to={`/repository${query}`}
+        icon={GitBranch}
+        active={section === 'repository'}
+        onNavigate={onNavigate}
+      >
+        Публикация и репозиторий
       </NavigationLink>
       <NavigationLink
         to={`/${query}#overview-artifacts`}

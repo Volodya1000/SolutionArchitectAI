@@ -1897,6 +1897,36 @@ export type DraftFailure = {
 };
 
 /**
+ * DraftHistoryEntry
+ */
+export type DraftHistoryEntry = {
+  /**
+   * Author Name
+   */
+  author_name: string;
+  /**
+   * Base Head
+   */
+  base_head: string | null;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Model Digest
+   */
+  model_digest: string | null;
+  /**
+   * Valid
+   */
+  valid: boolean;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
  * DraftView
  */
 export type DraftView = {
@@ -3553,6 +3583,29 @@ export type Provenance = {
 };
 
 /**
+ * PublicationHistoryEntry
+ */
+export type PublicationHistoryEntry = {
+  /**
+   * Author Name
+   */
+  author_name: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Observed Head
+   */
+  observed_head: string | null;
+  operation: OperationView;
+  /**
+   * Reason
+   */
+  reason: string;
+};
+
+/**
  * PublicationResult
  */
 export type PublicationResult = {
@@ -3903,6 +3956,22 @@ export type RendererProfileOutput = {
 };
 
 /**
+ * RepositoryHistory
+ */
+export type RepositoryHistory = {
+  /**
+   * Drafts
+   */
+  drafts: Array<DraftHistoryEntry>;
+  observed_main_head: GitSha | null;
+  /**
+   * Publications
+   */
+  publications: Array<PublicationHistoryEntry>;
+  status: TaskArchitectureStatus;
+};
+
+/**
  * Requirement
  */
 export type Requirement = {
@@ -4094,6 +4163,31 @@ export type RevisionEnvelope = {
    * Task Id
    */
   task_id: string;
+};
+
+/**
+ * RevisionFile
+ */
+export type RevisionFile = {
+  /**
+   * Content
+   */
+  content: string;
+  /**
+   * Path
+   */
+  path: string;
+};
+
+/**
+ * RevisionFiles
+ */
+export type RevisionFiles = {
+  /**
+   * Files
+   */
+  files: Array<RevisionFile>;
+  revision: GitRevisionEnvelope;
 };
 
 /**
@@ -9191,6 +9285,72 @@ export type DiffApiTasksTaskIdArchitectureDiffGetResponses = {
 export type DiffApiTasksTaskIdArchitectureDiffGetResponse =
   DiffApiTasksTaskIdArchitectureDiffGetResponses[keyof DiffApiTasksTaskIdArchitectureDiffGetResponses];
 
+export type HistoryApiTasksTaskIdArchitectureHistoryGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture/history';
+};
+
+export type HistoryApiTasksTaskIdArchitectureHistoryGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 History Api Tasks  Task Id  Architecture History Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type HistoryApiTasksTaskIdArchitectureHistoryGetError =
+  HistoryApiTasksTaskIdArchitectureHistoryGetErrors[keyof HistoryApiTasksTaskIdArchitectureHistoryGetErrors];
+
+export type HistoryApiTasksTaskIdArchitectureHistoryGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: RepositoryHistory;
+};
+
+export type HistoryApiTasksTaskIdArchitectureHistoryGetResponse =
+  HistoryApiTasksTaskIdArchitectureHistoryGetResponses[keyof HistoryApiTasksTaskIdArchitectureHistoryGetResponses];
+
 export type InitializeApiTasksTaskIdArchitectureInitializePostData = {
   body: InitializeArchitecture;
   path: {
@@ -9538,6 +9698,76 @@ export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGe
 
 export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponse =
   GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponses[keyof GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponses];
+
+export type RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Sha
+     */
+    sha: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture/revisions/{sha}/files';
+};
+
+export type RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Revision Files Api Tasks  Task Id  Architecture Revisions  Sha  Files Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetError =
+  RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetErrors[keyof RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetErrors];
+
+export type RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: RevisionFiles;
+};
+
+export type RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetResponse =
+  RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetResponses[keyof RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetResponses];
 
 export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetData = {
   body?: never;

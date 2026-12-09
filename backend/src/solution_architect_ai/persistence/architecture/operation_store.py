@@ -64,6 +64,21 @@ class SqlAlchemyPublicationStore:
         self.session: AsyncSession = session
         self.actor: ActorContext = actor
 
+    async def task_operations(self, task_id: UUID) -> tuple[ArchitectureOperation, ...]:
+        if task_id != self.actor.task_id:
+            raise Missing("task")
+        rows: tuple[ArchitectureOperationRow, ...] = tuple(
+            await self.session.scalars(
+                select(ArchitectureOperationRow)
+                .where(ArchitectureOperationRow.task_id == task_id)
+                .order_by(
+                    ArchitectureOperationRow.created_at.desc(),
+                    ArchitectureOperationRow.operation_id,
+                )
+            )
+        )
+        return tuple(operation_value(row) for row in rows)
+
     async def repository_is_ready(self, workspace_id: UUID) -> bool:
         repository: WorkspaceRepositoryRow | None = await self.session.get(
             WorkspaceRepositoryRow, workspace_id

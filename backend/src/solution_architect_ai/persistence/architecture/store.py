@@ -83,6 +83,17 @@ def revision_value(row: ArchitectureRevisionRow) -> DraftRevision:
 
 
 class SqlAlchemyArchitectureStore:
+    async def revisions(self, task_id: UUID) -> tuple[DraftRevision, ...]:
+        await self.authorize(task_id)
+        rows: tuple[ArchitectureRevisionRow, ...] = tuple(
+            await self.session.scalars(
+                select(ArchitectureRevisionRow)
+                .where(ArchitectureRevisionRow.task_id == task_id)
+                .order_by(ArchitectureRevisionRow.version.desc())
+            )
+        )
+        return tuple(revision_value(row) for row in rows)
+
     async def accepted_proposals(self) -> tuple[ProposalRecord, ...]:
         workspace_id: UUID = await self.workspace_id(self.actor.task_id)
         await self.authorize_workspace(workspace_id)

@@ -1,11 +1,16 @@
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
 from solution_architect_ai.application.models.inbound.architecture_dto import ArchitectureDTO
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.git_models import ModelDiff
-from solution_architect_ai.application.models.inbound.task_models import GitSha
+from solution_architect_ai.application.models.inbound.publication_models import OperationView
+from solution_architect_ai.application.models.inbound.task_models import (
+    GitSha,
+    TaskArchitectureStatus,
+)
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
 type ArtifactKind = Literal["A-01", "A-06", "A-07"]
@@ -57,3 +62,37 @@ class AcceptDraftBase(ArchitectureDTO):
 class SourceContent:
     metadata: DocumentVersionView
     content: bytes
+
+
+class DraftHistoryEntry(ArchitectureDTO):
+    version: int
+    base_head: str | None
+    model_digest: str | None
+    valid: bool
+    author_name: str
+    created_at: datetime
+
+
+class PublicationHistoryEntry(ArchitectureDTO):
+    observed_head: str | None
+    reason: str
+    author_name: str
+    created_at: datetime
+    operation: OperationView
+
+
+class RepositoryHistory(ArchitectureDTO):
+    status: TaskArchitectureStatus
+    observed_main_head: GitSha | None
+    drafts: tuple[DraftHistoryEntry, ...]
+    publications: tuple[PublicationHistoryEntry, ...]
+
+
+class RevisionFile(ArchitectureDTO):
+    path: str
+    content: str
+
+
+class RevisionFiles(ArchitectureDTO):
+    revision: GitRevisionEnvelope
+    files: tuple[RevisionFile, ...]
