@@ -316,7 +316,7 @@ async function layoutEvidence(page: Page) {
     expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width + 1);
     expect(metrics.documentWidth).toBeLessThanOrEqual(width);
     await expect(page.getByRole('heading', { name: 'Предложения', exact: true })).toBeVisible();
-    results.push({ width, theme, ...metrics });
+    results.push({ theme, ...metrics });
   }
   await page.getByRole('button', { name: 'Меню', exact: true }).click();
   const menu = page.getByRole('dialog', { name: 'Меню', exact: true });
