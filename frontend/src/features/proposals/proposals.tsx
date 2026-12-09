@@ -86,14 +86,27 @@ function ProposalOrigin({
   proposalId: string;
 }) {
   const item = items?.find((entry) => entry.proposal_id === proposalId);
-  return item ? (
-    <p>
-      <TaskLink to={`/chats/${item.chat_id}#proposal-${item.proposal_id}`}>
-        Исходное обсуждение
-      </TaskLink>{' '}
-      · Черновик №{item.base_version}
-    </p>
-  ) : null;
+  const revisions = items?.filter((entry) => entry.parent_proposal_id === proposalId) ?? [];
+  return (
+    <>
+      {item && (
+        <p>
+          <TaskLink to={`/chats/${item.chat_id}#proposal-${item.proposal_id}`}>
+            Исходное обсуждение
+          </TaskLink>{' '}
+          · Черновик №{item.base_version}
+        </p>
+      )}
+      {revisions.map((revision) => (
+        <p key={revision.proposal_id}>
+          <TaskLink to={`/proposals/${revision.proposal_id}`}>
+            Открыть исправленное предложение
+          </TaskLink>{' '}
+          · {revision.request_text}
+        </p>
+      ))}
+    </>
+  );
 }
 
 function ProposalList({ items }: { items: ProposalIndexItem[] }) {

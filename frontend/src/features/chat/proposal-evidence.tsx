@@ -10,6 +10,7 @@ export function ProposalEvidence({
   taskId: string;
   version: number;
 }) {
+  const scope = useTaskScope();
   return (
     <section className="proposal-evidence" aria-label="Основание предложения">
       <h4>
@@ -22,7 +23,7 @@ export function ProposalEvidence({
         <div key={source.id}>
           <blockquote>{source.quote}</blockquote>
           <a
-            href={source.view_url ?? proposalSource(taskId, version, source.id)}
+            href={scope.href(source.view_url ?? proposalSource(taskId, version, source.id))}
             target="_blank"
             rel="noreferrer"
           >
@@ -45,6 +46,7 @@ const evidenceKinds: Readonly<Record<string, string>> = {
 };
 
 export function ProposalClaims({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
+  const scope = useTaskScope();
   if (proposal.evidence.length === 0) return null;
   return (
     <section aria-label="Основания утверждений" className="proposal-claims">
@@ -68,7 +70,9 @@ export function ProposalClaims({ proposal, taskId }: { proposal: ProposalView; t
             <div key={sourceIndex}>
               <blockquote>{source.quote}</blockquote>
               <a
-                href={source.view_url ?? proposalSource(taskId, proposal.base_version, source.id)}
+                href={scope.href(
+                  source.view_url ?? proposalSource(taskId, proposal.base_version, source.id),
+                )}
                 target="_blank"
                 rel="noreferrer"
               >

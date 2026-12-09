@@ -126,7 +126,21 @@ it('explains the clean entry and keeps the upload link in the selected task', as
   expect(screen.queryByRole('button', { name: 'Получить предложение' })).not.toBeInTheDocument();
 });
 it('opens the same saved card through its immutable task URL and links the originating discussion', async () => {
-  server.use(http.get('/api/tasks/:task/proposals', () => HttpResponse.json([proposalFixture])));
+  server.use(
+    http.get('/api/tasks/:task/proposals', () => HttpResponse.json([proposalFixture])),
+    http.get('/api/tasks/:task/proposals/:proposal', () =>
+      HttpResponse.json({
+        ...proposalFixture,
+        requirement: {
+          ...proposalFixture.requirement,
+          sources: proposalFixture.requirement.sources.map((source) => ({
+            ...source,
+            view_url: `/documents?version=${fixtureId('own-version')}`,
+          })),
+        },
+      }),
+    ),
+  );
   show();
   const list = await screen.findByRole('list');
   const link = within(list).getByRole('link', { name: proposalFixture.request_text });
@@ -185,4 +199,25 @@ it('validates an uploaded catalogue and sends only the chosen named objects with
     object_ids: [systemId],
     catalog,
   });
+});
+
+it('retains a child revision link when its parent has been superseded', async () => {
+  const childId = fixtureId('child-revision');
+  server.use(
+    http.get('/api/tasks/:task/proposals', () =>
+      HttpResponse.json([
+        { ...proposalFixture, status: 'superseded' },
+        {
+          ...proposalFixture,
+          proposal_id: childId,
+          parent_proposal_id: proposalFixture.proposal_id,
+          request_text: 'Уточнить альтернативу',
+        },
+      ]),
+    ),
+  );
+  show(`/tasks/${taskId}/proposals/${proposalFixture.proposal_id}`);
+  expect(
+    await screen.findByRole('link', { name: 'Открыть исправленное предложение' }),
+  ).toHaveAttribute('href', `/tasks/${taskId}/proposals/${childId}`);
 });

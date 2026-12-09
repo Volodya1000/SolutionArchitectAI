@@ -1,3 +1,4 @@
+import asyncio
 from hashlib import sha256
 from typing import Final
 from uuid import UUID, uuid4
@@ -64,8 +65,14 @@ async def test_catalog_api_saves_first_view_and_replays_original_receipt_after_l
 ) -> None:
     basis: DraftView = await imported_basis(analysis_client)
     payload: dict[str, object] = catalog_payload(basis)
-    response: httpx.Response = await analysis_client.post(f"{ROOT}/import-catalog", json=payload)
+    responses: list[httpx.Response] = await asyncio.gather(
+        analysis_client.post(f"{ROOT}/import-catalog", json=payload),
+        analysis_client.post(f"{ROOT}/import-catalog", json=payload),
+    )
+    response: httpx.Response = responses[0]
     assert response.status_code == 200, response.text
+    assert responses[1].status_code == 200, responses[1].text
+    assert responses[1].json() == response.json()
     catalog: DraftView = DraftView.model_validate_json(response.content)
     assert catalog.version == basis.version + 1
     assert catalog.model is not None
