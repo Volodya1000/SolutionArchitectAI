@@ -7,6 +7,7 @@ from fastapi import Depends, Query
 
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
 from solution_architect_ai.application.models.inbound.architecture_dto import EditDraft, ImportDraft
+from solution_architect_ai.application.models.inbound.catalog_models import ImportCatalog
 from solution_architect_ai.application.protocols.inbound.architecture_protocols import (
     TaskArchitectureAnalysisFactory,
     TaskArchitectureFactory,
@@ -55,6 +56,14 @@ async def read_architecture_service(
 async def write_draft_import(
     task_id: UUID, body: ImportDraft, factory: FromDishka[TaskArchitectureFactory]
 ) -> AuthorizedCommand[ArchitectureService, ImportDraft]:
+    service: ArchitectureService = await factory.for_task(task_id, write=True)
+    return AuthorizedCommand(service, body)
+
+
+@inject
+async def write_catalog_import(
+    task_id: UUID, body: ImportCatalog, factory: FromDishka[TaskArchitectureFactory]
+) -> AuthorizedCommand[ArchitectureService, ImportCatalog]:
     service: ArchitectureService = await factory.for_task(task_id, write=True)
     return AuthorizedCommand(service, body)
 
@@ -109,6 +118,9 @@ async def read_analysis_artifact(
 ReadArchitecture = Annotated[ArchitectureService, Depends(read_architecture_service)]
 WriteDraftImport = Annotated[
     AuthorizedCommand[ArchitectureService, ImportDraft], Depends(write_draft_import)
+]
+WriteCatalogImport = Annotated[
+    AuthorizedCommand[ArchitectureService, ImportCatalog], Depends(write_catalog_import)
 ]
 WriteDraftEdit = Annotated[
     AuthorizedCommand[ArchitectureService, EditDraft], Depends(write_draft_edit)

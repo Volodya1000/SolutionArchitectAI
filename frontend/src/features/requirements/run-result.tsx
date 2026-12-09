@@ -6,6 +6,7 @@ import { useClarifications } from '../../shared/api/use-clarifications';
 import { Button } from '../../shared/ui/button';
 import { QueryError } from '../../shared/ui/query-error';
 import { ClarificationQuestions, ClarificationRisks, type QuestionFilter } from '../clarifications';
+import { DesignEntry } from './design-entry';
 import { ExtractionResult } from './extraction-result';
 import { ResultTabs, type ResultTab } from './result-tabs';
 import { resultLocation } from './result-location';
@@ -51,6 +52,7 @@ export function RunResult({
   if (questionsPage) return <QuestionResult query={query} />;
   return (
     <div className="run-result">
+      <DesignEntry run={run} view={view} />
       <div className="register-result-context">
         <ResultTabs
           selected={tab}

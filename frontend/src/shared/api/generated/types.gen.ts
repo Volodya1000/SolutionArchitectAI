@@ -646,6 +646,16 @@ export type Approval = {
 export type ApprovalStatus = 'not_requested' | 'pending' | 'stale' | 'approved' | 'rejected';
 
 /**
+ * ArchitectureCatalog
+ */
+export type ArchitectureCatalog = {
+  /**
+   * Objects
+   */
+  objects: Array<CatalogObject>;
+};
+
+/**
  * ArchitectureModel
  */
 export type ArchitectureModel = {
@@ -921,6 +931,38 @@ export type BrdAddendumView = {
    * Text
    */
   text: string;
+};
+
+export type CatalogDigest = string;
+
+export type CatalogName = string;
+
+/**
+ * CatalogObject
+ */
+export type CatalogObject = {
+  /**
+   * Attributes
+   */
+  attributes?: Array<Attribute>;
+  /**
+   * Id
+   */
+  id: string;
+  kind: ObjectKind;
+  name: CatalogName;
+  /**
+   * Owner Id
+   */
+  owner_id?: string | null;
+  /**
+   * Platform Id
+   */
+  platform_id?: string | null;
+  /**
+   * Storage Id
+   */
+  storage_id?: string | null;
 };
 
 /**
@@ -2453,6 +2495,35 @@ export type ImportAnalysis = {
 };
 
 /**
+ * ImportCatalog
+ */
+export type ImportCatalog = {
+  catalog: ArchitectureCatalog;
+  /**
+   * Expected Analysis Id
+   */
+  expected_analysis_id: string;
+  /**
+   * Expected Cycle
+   */
+  expected_cycle: number;
+  expected_digest: CatalogDigest;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Object Ids
+   */
+  object_ids: Array<string>;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  view_name: CatalogName;
+};
+
+/**
  * ImportDraft
  */
 export type ImportDraft = {
@@ -3335,6 +3406,46 @@ export type ProposalEvidence = {
    * Sources
    */
   sources: Array<ProposalSource>;
+};
+
+/**
+ * ProposalIndexItem
+ */
+export type ProposalIndexItem = {
+  /**
+   * Base Digest
+   */
+  base_digest: string;
+  /**
+   * Base Version
+   */
+  base_version: number;
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Parent Proposal Id
+   */
+  parent_proposal_id: string | null;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  /**
+   * Request Text
+   */
+  request_text: string;
+  requirement: ProposalRequirement;
+  status: ProposalStatus;
+  /**
+   * Task Id
+   */
+  task_id: string;
 };
 
 /**
@@ -9248,6 +9359,72 @@ export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostRespo
 export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponse =
   ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponses[keyof ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponses];
 
+export type ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostData = {
+  body: ImportCatalog;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-draft/import-catalog';
+};
+
+export type ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: DraftFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Import Catalog Api Tasks  Task Id  Architecture Draft Import Catalog Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostError =
+  ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostErrors[keyof ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostErrors];
+
+export type ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DraftView;
+};
+
+export type ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostResponse =
+  ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostResponses[keyof ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostResponses];
+
 export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetData = {
   body?: never;
   path: {
@@ -13521,6 +13698,74 @@ export type GetOverviewApiTasksTaskIdOverviewGetResponses = {
 
 export type GetOverviewApiTasksTaskIdOverviewGetResponse =
   GetOverviewApiTasksTaskIdOverviewGetResponses[keyof GetOverviewApiTasksTaskIdOverviewGetResponses];
+
+export type IndexApiTasksTaskIdProposalsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/proposals';
+};
+
+export type IndexApiTasksTaskIdProposalsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Index Api Tasks  Task Id  Proposals Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type IndexApiTasksTaskIdProposalsGetError =
+  IndexApiTasksTaskIdProposalsGetErrors[keyof IndexApiTasksTaskIdProposalsGetErrors];
+
+export type IndexApiTasksTaskIdProposalsGetResponses = {
+  /**
+   * Response Index Api Tasks  Task Id  Proposals Get
+   *
+   * Successful Response
+   */
+  200: Array<ProposalIndexItem>;
+};
+
+export type IndexApiTasksTaskIdProposalsGetResponse =
+  IndexApiTasksTaskIdProposalsGetResponses[keyof IndexApiTasksTaskIdProposalsGetResponses];
 
 export type GetApiTasksTaskIdProposalsProposalIdGetData = {
   body?: never;

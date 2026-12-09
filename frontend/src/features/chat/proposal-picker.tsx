@@ -90,7 +90,7 @@ export function ProposalForm({
       >
         Обновить основания
       </Button>
-      <ProposalCommandStatus command={command} />
+      <ProposalCommandStatus command={command} taskId={taskId} />
     </div>
   );
 }
@@ -305,7 +305,13 @@ function ProposalSelection({
   );
 }
 
-function ProposalCommandStatus({ command }: { command: ReturnType<typeof useProposalCommand> }) {
+function ProposalCommandStatus({
+  command,
+  taskId,
+}: {
+  command: ReturnType<typeof useProposalCommand>;
+  taskId: string;
+}) {
   return (
     <>
       {command.mutation.isError && <p role="alert">{proposalError(command.mutation.error)}</p>}
@@ -323,7 +329,14 @@ function ProposalCommandStatus({ command }: { command: ReturnType<typeof useProp
           </Button>
         </div>
       )}
-      {command.mutation.isSuccess && <p role="status">Предложение сохранено в истории чата.</p>}
+      {command.mutation.isSuccess && (
+        <p role="status">
+          Предложение сохранено в истории чата.{' '}
+          <a href={`/tasks/${taskId}/proposals/${command.mutation.data.proposal_id}`}>
+            Открыть предложение
+          </a>
+        </p>
+      )}
     </>
   );
 }

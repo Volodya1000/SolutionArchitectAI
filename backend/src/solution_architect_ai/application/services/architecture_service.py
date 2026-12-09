@@ -1,8 +1,13 @@
+from hashlib import sha256
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.internal.architecture.architecture_reads import read_draft
+from solution_architect_ai.application.internal.architecture.catalog_import import (
+    catalog_candidate,
+    catalog_payload_digest,
+)
 from solution_architect_ai.application.internal.architecture.draft_mapping import draft_view
 from solution_architect_ai.application.internal.architecture.draft_validation import (
     validate_draft_for_save,
@@ -18,6 +23,7 @@ from solution_architect_ai.application.models.inbound.architecture_dto import (
     ImportDraft,
     ViewProjection,
 )
+from solution_architect_ai.application.models.inbound.catalog_models import ImportCatalog
 from solution_architect_ai.application.models.outbound.architecture_models import (
     DecodedModel,
     DraftRevision,
@@ -87,6 +93,72 @@ class ArchitectureService:
                 validation=validation,
             )
             return draft_view(revision, self.codec)
+
+    async def import_catalog(self, command: ImportCatalog) -> DraftView:
+        ensure_can_write(self.actor)
+        payload_digest: str = catalog_payload_digest(self.actor.id, command)
+        store: ArchitectureStore
+        async with self.store_context.open() as store:
+            # Serialize against draft writes before testing the receipt so concurrent
+            # retries return the same immutable revision.
+            current: DraftRevision | None = await store.current(self.actor.task_id, lock=True)
+            replay: DraftRevision | None = await store.find_catalog_import(
+                self.workspace_id, command.operation_id, payload_digest
+            )
+            if replay is not None:
+                return draft_view(replay, self.codec)
+            model: ArchitectureModel = self._catalog_base(current, command)
+            candidate: ArchitectureModel = catalog_candidate(
+                model, command, author=self.actor.name, task_id=self.actor.task_id
+            )
+            await self._require_catalog_analysis(store, model, command)
+            validation: ValidationResult = await validate_draft_for_save(
+                store, candidate, self.workspace_id
+            )
+            if not validation.valid:
+                raise ArchitectureFailure(
+                    "catalog_invalid", "Catalogue failed structural validation"
+                )
+            canonical: str = self.codec.encode(candidate)
+            revision: DraftRevision = await store.append(
+                self.actor.task_id,
+                command.expected_version,
+                canonical,
+                canonical,
+                validation=validation,
+            )
+            await store.save_catalog_import(
+                self.workspace_id, command.operation_id, payload_digest, revision.version
+            )
+            return draft_view(revision, self.codec)
+
+    def _catalog_base(
+        self, current: DraftRevision | None, command: ImportCatalog
+    ) -> ArchitectureModel:
+        if current is None:
+            raise Missing("architecture_draft")
+        if (
+            current.version != command.expected_version
+            or current.canonical_json is None
+            or sha256(current.canonical_json.encode()).hexdigest() != command.expected_digest
+        ):
+            raise ArchitectureFailure("draft_version_conflict", "Reopen the current draft")
+        decoded: DecodedModel = self.codec.decode(current.canonical_json)
+        if decoded.model is None or not current.validation.valid:
+            raise ArchitectureFailure("catalog_invalid", "The accepted model must be valid")
+        return decoded.model
+
+    async def _require_catalog_analysis(
+        self, store: ArchitectureStore, model: ArchitectureModel, command: ImportCatalog
+    ) -> None:
+        accepted: DraftRevision = await store.analysis_revision(
+            self.actor.task_id, command.expected_analysis_id, command.expected_cycle
+        )
+        accepted_model: ArchitectureModel | None = self.codec.decode(
+            accepted.canonical_json or accepted.raw_json
+        ).model
+        if accepted_model is None or accepted_model.analysis != model.analysis:
+            raise ArchitectureFailure("analysis_version_conflict", "Use the imported analysis")
 
     async def edit(self, command: EditDraft) -> DraftView:
         task_id: UUID = self.actor.task_id

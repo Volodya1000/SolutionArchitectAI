@@ -140,6 +140,7 @@ async def test_task_and_chat_isolation_hides_attempts_in_shared_workspace(
     async with proposal_stores(
         analysis_sessions, ActorContext.local(neighbor_task)
     ).open() as store:
+        assert await store.index() == ()
         assert await store.messages(neighbor_chat) == ()
         with pytest.raises(Missing, match="proposal"):
             await store.get(record.view.proposal_id)

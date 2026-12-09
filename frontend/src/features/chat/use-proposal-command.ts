@@ -20,6 +20,8 @@ function useProposalRefresh(taskId: string) {
   const client = useQueryClient();
   return async ({ proposal_id, chat_id, parent_proposal_id }: ProposalReceipt) => {
     await Promise.all([
+      client.invalidateQueries({ queryKey: [...scopeKey, 'proposal-index'] }),
+      client.invalidateQueries({ queryKey: [...scopeKey, 'architecture-entry'] }),
       client.invalidateQueries({ queryKey: [...scopeKey, 'chat', chat_id] }),
       client.invalidateQueries({ queryKey: [...scopeKey, 'proposal-messages', taskId, chat_id] }),
       client.invalidateQueries({ queryKey: proposalProgressKey(taskId, proposal_id, scopeKey) }),
