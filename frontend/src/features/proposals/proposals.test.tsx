@@ -1,6 +1,6 @@
 import { webcrypto } from 'node:crypto';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -220,4 +220,58 @@ it('retains a child revision link when its parent has been superseded', async ()
   expect(
     await screen.findByRole('link', { name: 'Открыть исправленное предложение' }),
   ).toHaveAttribute('href', `/tasks/${taskId}/proposals/${childId}`);
+});
+
+it('keeps the latest selected catalogue when an earlier file finishes reading late', async () => {
+  server.use(http.get('/api/tasks/:task/architecture-draft', () => HttpResponse.json(basis)));
+  show();
+  const upload = await screen.findByLabelText('Файл каталога JSON');
+  const first = JSON.stringify({
+    objects: [{ id: fixtureId('slow-catalogue'), name: 'Поздний первый каталог', kind: 'system' }],
+  });
+  const second = JSON.stringify({
+    objects: [
+      { id: fixtureId('current-catalogue'), name: 'Выбранный второй каталог', kind: 'system' },
+    ],
+  });
+  let finishFirstRead: (value: string) => void = () => {
+    throw new Error('First read has not started');
+  };
+  const firstRead = new Promise<string>((resolve) => {
+    finishFirstRead = resolve;
+  });
+  const firstFile = new File([first], 'slow.json', { type: 'application/json' });
+  Object.defineProperty(firstFile, 'text', { value: () => firstRead });
+  await userEvent.upload(upload, firstFile);
+  await userEvent.upload(upload, new File([second], 'current.json', { type: 'application/json' }));
+  const catalog = within(
+    screen.getByRole('region', { name: 'Корпоративный каталог и первый вид' }),
+  );
+  expect(await catalog.findByText('Выбранный второй каталог')).toBeVisible();
+  await act(async () => {
+    finishFirstRead(first);
+    await firstRead;
+  });
+  expect(catalog.getByText('Выбранный второй каталог')).toBeVisible();
+  expect(catalog.queryByText('Поздний первый каталог')).not.toBeInTheDocument();
+});
+
+it('opens the existing proposal list first and reveals preparation only on request', async () => {
+  server.use(http.get('/api/tasks/:task/proposals', () => HttpResponse.json([proposalFixture])));
+  show();
+  expect(await screen.findByRole('link', { name: proposalFixture.request_text })).toBeVisible();
+  expect(
+    screen.queryByRole('heading', { name: 'Основание проектирования' }),
+  ).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Подготовить новое предложение' }));
+  expect(await screen.findByRole('heading', { name: 'Основание проектирования' })).toBeVisible();
+});
+
+it('keeps preparation immediately available for an explicit completed-analysis entry', async () => {
+  server.use(http.get('/api/tasks/:task/proposals', () => HttpResponse.json([proposalFixture])));
+  show(`/tasks/${taskId}/proposals?run=${runId}`);
+  expect(await screen.findByRole('heading', { name: 'Основание проектирования' })).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Подготовить новое предложение' }),
+  ).not.toBeInTheDocument();
 });

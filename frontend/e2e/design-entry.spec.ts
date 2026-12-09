@@ -253,7 +253,9 @@ async function verifySourceAndChat(page: Page, task: Task, child: Proposal) {
   await source.focus();
   await page.keyboard.press('Enter');
   const opened = await popup;
-  await expect(opened.locator('.selected-fragment').first()).toContainText(brd);
+  const fragment = opened.getByRole('article', { name: 'Строка 1', exact: true });
+  await expect(fragment).toContainText(brd, { timeout: 30_000 });
+  await expect(fragment).toBeFocused();
   await opened.close();
   await card.getByRole('link', { name: 'Исходное обсуждение', exact: true }).click();
   const chatCard = page.locator(`#proposal-${child.proposal_id}`);
@@ -328,6 +330,24 @@ async function layoutEvidence(page: Page) {
   return results;
 }
 
+async function indexFirstViewport(page: Page, taskId: string) {
+  await page.goto(`/tasks/${taskId}/proposals`);
+  const first = page.getByRole('region', { name: 'История предложений' }).getByRole('link').first();
+  await expect(first).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Основание проектирования' })).toHaveCount(0);
+  const result = [];
+  for (const width of [1440, 390]) {
+    const height = width === 390 ? 844 : 900;
+    await page.setViewportSize({ width, height });
+    const box = await first.boundingBox();
+    if (!box) throw new Error('Existing proposal title must be visible');
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+    result.push({ width, height, first_title_y: box.y, first_title_bottom: box.y + box.height });
+  }
+  return result;
+}
+
 test('own uploaded BRD reaches a first diff, rejection and child acceptance without demo preparation', async ({
   page,
 }, info) => {
@@ -375,6 +395,7 @@ test('own uploaded BRD reaches a first diff, rejection and child acceptance with
   await verifySourceAndChat(page, task, child.proposal);
   const discussion = await verifyClosedDiscussion(page, root, task, child.proposal);
   const layout = await layoutEvidence(page);
+  const indexLayout = await indexFirstViewport(page, task.task_id);
   const evidencePath = info.outputPath('design-entry.json');
   await writeFile(
     evidencePath,
@@ -394,6 +415,7 @@ test('own uploaded BRD reaches a first diff, rejection and child acceptance with
         after,
         discussion,
         layout,
+        indexLayout,
       },
       null,
       2,
