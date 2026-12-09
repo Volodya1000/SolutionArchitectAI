@@ -7,6 +7,7 @@ import {
   readModelView,
   type DiagramSource,
 } from '../../shared/api/diagrams';
+import type { DiagramChoice } from '../../shared/api/generated/types.gen';
 import { useTaskScope } from '../../shared/api/task-context';
 import { zDiagramSourceOutput } from '../../shared/api/generated/zod.gen';
 
@@ -20,6 +21,19 @@ function decodeSource(value: string | null): DiagramSource | undefined {
   }
 }
 
+function selectedSource(
+  pin: string | null,
+  draft: string | null,
+  choices: DiagramChoice[],
+): DiagramSource | undefined {
+  if (pin !== null) return decodeSource(pin);
+  if (draft !== null)
+    return choices.find(
+      (choice) => choice.source.kind === 'draft' && String(choice.source.version) === draft,
+    )?.source;
+  return choices[0]?.source;
+}
+
 export function useModelWorkspace() {
   const scope = useTaskScope();
   const [search, setSearch] = useSearchParams();
@@ -29,7 +43,9 @@ export function useModelWorkspace() {
     retry: false,
   });
   const pin = search.get('snapshot');
-  const source = decodeSource(pin) ?? (pin ? undefined : sources.data?.[0]?.source);
+  const draft = search.get('draft');
+  const requested = pin !== null || draft !== null;
+  const source = selectedSource(pin, draft, sources.data ?? []);
   const views = useQuery({
     queryKey: [...scope.key, 'diagram-views', source],
     queryFn: () => diagramViews(scope.taskId, source!),
@@ -45,6 +61,7 @@ export function useModelWorkspace() {
   });
   const select = (values: Record<string, string | undefined>) => {
     const next = new URLSearchParams(search);
+    next.delete('draft');
     if (source) next.set('snapshot', JSON.stringify(source));
     Object.entries(values).forEach(([key, value]) => {
       if (value === undefined) next.delete(key);
@@ -53,11 +70,12 @@ export function useModelWorkspace() {
     setSearch(next);
   };
   useEffect(() => {
-    if (pin || !source) return;
+    if (pin !== null || !source) return;
     const next = new URLSearchParams(search);
+    next.delete('draft');
     next.set('snapshot', JSON.stringify(source));
     setSearch(next, { replace: true });
   }, [pin, source, search, setSearch]);
   const changeView = (id: string, object?: string) => select({ view: id, object });
-  return { sources, views, view, source, pin, viewId, search, select, changeView };
+  return { sources, views, view, source, pin, requested, viewId, search, select, changeView };
 }

@@ -204,9 +204,33 @@ it('supports keyboard and modifier wheel zoom, reset, source copy and snapshot d
   );
 }, 20000);
 
-it('explains empty and invalid pinned snapshots without substituting the current model', async () => {
-  mount('/model?snapshot=invalid');
-  expect(await screen.findByRole('alert')).toHaveTextContent('Некорректная ссылка');
+it.each(['invalid', ''])(
+  'explains invalid pin %j without substituting the current model',
+  async (pin) => {
+    mount(`/model?snapshot=${pin}`);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Некорректная ссылка');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  },
+);
+
+it('resolves the overview draft number to its immutable digest instead of the latest snapshot', async () => {
+  server.use(
+    http.get('/api/tasks/:task/diagram-sources', () =>
+      HttpResponse.json([
+        { source: { kind: 'draft', version: 2, digest: 'c'.repeat(64) }, label: 'Черновик №2' },
+        { source, label: 'Черновик №1' },
+      ]),
+    ),
+  );
+  mount(`/model?draft=1&view=${callView}`);
+  await screen.findByRole('heading', { name: 'Взаимодействия' });
+  expect(screen.getByRole('combobox', { name: 'Редакция' })).toHaveDisplayValue('Черновик №1');
+  expect(screen.getByText('Рабочий черновик · №1')).toBeVisible();
+});
+
+it('refuses an unavailable overview revision instead of opening the latest model', async () => {
+  mount('/model?draft=99');
+  expect(await screen.findByRole('alert')).toHaveTextContent('снимок недоступен');
   expect(screen.queryByRole('img')).not.toBeInTheDocument();
 });
 

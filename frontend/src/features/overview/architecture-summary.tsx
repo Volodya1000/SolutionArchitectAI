@@ -1,5 +1,6 @@
 import { Network } from 'lucide-react';
 import type { TaskOverviewData } from '../../shared/api/overview';
+import { TaskLink } from '../../shared/ui/task-link';
 
 const expectedArtifacts = [
   ['A-01', 'Реестр требований и уточнений'],
@@ -48,9 +49,9 @@ export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }
             <ul className="overview-view-list">
               {architecture.views.map((view) => (
                 <li key={view.id}>
-                  <a className="text-link" href={view.href}>
+                  <TaskLink className="text-link" to={view.href}>
                     {view.name}
-                  </a>
+                  </TaskLink>
                   <span className="overview-description">{view.kind}</span>
                 </li>
               ))}

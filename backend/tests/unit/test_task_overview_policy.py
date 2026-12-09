@@ -12,6 +12,7 @@ from solution_architect_ai.application.models.inbound.overview_models import (
 from solution_architect_ai.application.models.outbound.overview_models import (
     StoredOverviewArchitecture,
     StoredOverviewQuestion,
+    StoredOverviewView,
     StoredSelectedOverviewAnalysis,
     StoredTaskOverview,
 )
@@ -92,9 +93,9 @@ def test_available_intermediate_artifacts_are_not_finished_exports() -> None:
         analysis_id=UUID(int=3),
         cycle=2,
         resume_version=4,
-        views_count=0,
+        views_count=1,
         artifacts_available=True,
-        views=[],
+        views=[StoredOverviewView(id=UUID(int=6), name="Взаимодействия", kind="interaction")],
     )
     view: TaskOverview = task_overview(snapshot, can_write=True)
     assert view.architecture is not None
@@ -106,6 +107,13 @@ def test_available_intermediate_artifacts_are_not_finished_exports() -> None:
     ]
     assert view.metrics[3].count == 0
     assert view.next_action.kind == OverviewActionKind.VIEW_ARCHITECTURE
+    assert view.next_action.href == f"/model?draft=9&run={UUID(int=3)}"
+    assert view.links.architecture == view.next_action.href
+    assert view.metrics[2].href == view.next_action.href
+    assert view.metrics[2].count == 1
+    assert [item.href for item in view.architecture.views] == [
+        f"/model?draft=9&run={UUID(int=3)}&view={UUID(int=6)}"
+    ]
     assert snapshot.selected_analysis is not None
     snapshot.selected_analysis.resume_version = 5
     changed: TaskOverview = task_overview(snapshot, can_write=True)

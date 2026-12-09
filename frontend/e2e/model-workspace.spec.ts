@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { zDiagramChoice, zDiagramViews, zModelView } from '../src/shared/api/generated/zod.gen';
 
 const root = '/api/tasks/10000000-0000-4000-8000-000000000002';
+const taskRoot = root.replace(/^\/api/, '');
 
 test('model workspace keeps snapshot identity, readable local canvas and keyboard navigation across viewports', async ({
   page,
@@ -43,7 +44,7 @@ test('model workspace keeps snapshot identity, readable local canvas and keyboar
       writes.push(request.url());
   });
   const query = new URLSearchParams({ snapshot: JSON.stringify(source), view: firstView.id });
-  await page.goto('/model?' + query.toString());
+  await page.goto(taskRoot + '/model?' + query.toString());
   await expect(page.getByRole('heading', { name: firstView.name, exact: true })).toBeVisible();
   await checkLayouts(page);
   const canvas = page.getByRole('region', { name: 'Прокрутка увеличенной схемы' });
@@ -89,9 +90,18 @@ test('model workspace keeps snapshot identity, readable local canvas and keyboar
   await expect(page.getByRole('heading', { name: target.view_name, exact: true })).toBeVisible();
   await expect(page.getByRole('dialog').getByText(shared.object.id, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Закрыть свойства' }).click();
+  await page.getByRole('button', { name: firstView.name, exact: true }).click();
+  await expect(page.getByRole('heading', { name: firstView.name, exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: target.view_name, exact: true })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole('heading', { name: firstView.name, exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: target.view_name, exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: target.view_name, exact: true })).toBeVisible();
   expect(new URL(page.url()).searchParams.get('snapshot')).toBe(JSON.stringify(source));
+  expect(new URL(page.url()).pathname).toBe(taskRoot + '/model');
   expect(writes).toEqual([]);
   expect(await (await page.request.get(root + '/architecture')).json()).toEqual(before);
   expect(await (await page.request.get(root + '/architecture-draft')).json()).toEqual(beforeDraft);
