@@ -105,6 +105,19 @@ class ProposalChoices(DTO):
     views: tuple[ProposalViewChoice, ...]
 
 
+class ProposalIndexItem(DTO):
+    proposal_id: UUID
+    task_id: UUID
+    chat_id: UUID
+    parent_proposal_id: UUID | None
+    request_text: str
+    status: ProposalStatus
+    base_version: int
+    base_digest: str
+    requirement: ProposalRequirement
+    created_at: datetime
+
+
 class ProposalDelta(DTO):
     path: str
     before: str | None

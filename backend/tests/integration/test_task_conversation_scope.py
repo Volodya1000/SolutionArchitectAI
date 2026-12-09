@@ -164,6 +164,16 @@ async def test_task_analysis_answer_discussion_and_foreign_ids_are_isolated(
     assert (await analysis_client.post(f"{root_b}/discussions", json=discussion)).status_code == 404
     assert (
         await analysis_client.post(
+            f"{root_b}/chats/{chat.id}/state",
+            json={
+                "operation_id": str(uuid4()),
+                "state": "closed",
+                "expected_revision": 0,
+            },
+        )
+    ).status_code == 404
+    assert (
+        await analysis_client.post(
             f"{root_b}/documents",
             params=params,
             content=BRD.read_bytes(),
@@ -262,6 +272,16 @@ async def test_readonly_actor_can_read_scope_but_cannot_create_chat_or_upload(
         root: str = f"/api/tasks/{DEFAULT_TASK_ID}"
         assert (await client.get(f"{root}/documents")).json() == []
         assert (await client.post(f"{root}/chats", json={"title": "Denied"})).status_code == 403
+        assert (
+            await client.post(
+                f"{root}/chats/{uuid4()}/state",
+                json={
+                    "operation_id": str(uuid4()),
+                    "state": "closed",
+                    "expected_revision": 0,
+                },
+            )
+        ).status_code == 403
         assert (
             await client.post(
                 f"{root}/documents",

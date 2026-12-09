@@ -60,7 +60,11 @@ function useWorkspaceData() {
       ),
   });
   const create = useMutation({
-    mutationFn: () => request('/chats', chatSchema, { method: 'POST', body: JSON.stringify({}) }),
+    mutationFn: (title?: string) =>
+      request('/chats', chatSchema, {
+        method: 'POST',
+        body: JSON.stringify(title ? { title } : {}),
+      }),
     onSuccess: async (chat) => {
       await client.invalidateQueries({ queryKey: [...scopeKey, 'chats'] });
       await navigate(`/chats/${chat.id}`);
@@ -183,7 +187,7 @@ export function Workspace() {
             chatId={chatId}
             chats={chats}
             pending={create.isPending}
-            create={() => create.mutate()}
+            create={(title) => create.mutate(title)}
             error={create.error}
           />
         </WorkspaceGate>
@@ -195,8 +199,11 @@ export function Workspace() {
 function workspaceSection(path: string): WorkspaceSection {
   path = path.replace(/^\/tasks\/[^/]+/, '') || '/';
   if (path === '/repository') return 'repository';
+
+  if (path === '/proposals' || path.startsWith('/proposals/')) return 'proposals';
   if (path === '/documents') return 'documents';
   if (path === '/requirements') return 'requirements';
+  if (path === '/questions') return 'questions';
   if (path === '/') return 'overview';
   return 'chat';
 }

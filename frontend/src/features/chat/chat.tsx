@@ -17,6 +17,7 @@ import { useTaskScope } from '../../shared/api/task-context';
 import { DiagramPicker } from './diagram-picker';
 import { proposalMessages } from '../../shared/api/proposals';
 import { ProposalPicker } from './proposal-picker';
+import { DiscussionLifecycle } from './discussion-lifecycle';
 
 type ChatState = ReturnType<typeof useChat>;
 
@@ -114,7 +115,7 @@ function Welcome() {
         <Sparkles size={26} />
       </div>
       <span className="eyebrow">ОТ ТРЕБОВАНИЙ К РЕШЕНИЯМ</span>
-      <h1>Обсудим вашу архитектуру</h1>
+      <h2>Обсудим вашу архитектуру</h2>
       <p>
         Опишите задачу, исследуйте варианты и уточните границы системы. История этого диалога
         сохранится.
@@ -140,18 +141,15 @@ function Conversation({
   proposalIndex: ReturnType<typeof useProposalIndex>;
 }) {
   const data = state.query.data;
+  const closed = data?.chat.state === 'closed';
   return (
     <div className="discussion-workspace">
       <DiscussionHeader chatId={chatId} />
       <div className="chat-column">
+        {data && <DiscussionLifecycle chat={data.chat} running={Boolean(state.run)} />}
         <DiagramHistoryStatus query={diagramIndex} />
         <ProposalHistoryStatus query={proposalIndex} />
-        {data && (
-          <DiagramPicker key={`diagram:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
-        )}
-        {data && (
-          <ProposalPicker key={`proposal:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
-        )}
+        <ChatTools data={data} chatId={chatId} />
         <ThreadPrimitive.Root className="thread">
           {state.query.isError && (
             <div className="notice error-text" role="alert">
@@ -172,13 +170,24 @@ function Conversation({
             aria-label="История сообщений"
             tabIndex={0}
           >
+            <h2 className="sr-only">История сообщений</h2>
             {data?.messages.length === 0 && <Welcome />}
             <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
           </ThreadPrimitive.Viewport>
-          <Composer state={state} chatId={chatId} />
+          {!closed && <Composer state={state} chatId={chatId} />}
         </ThreadPrimitive.Root>
       </div>
     </div>
+  );
+}
+
+function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: string }) {
+  if (!data || data.chat.state === 'closed') return null;
+  return (
+    <>
+      <DiagramPicker key={`diagram:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
+      <ProposalPicker key={`proposal:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
+    </>
   );
 }
 

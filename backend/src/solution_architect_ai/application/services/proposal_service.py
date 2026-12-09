@@ -83,6 +83,7 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalCommand,
     ProposalDecisionAudit,
     ProposalIdentity,
+    ProposalIndexItem,
     ProposalProgress,
     ProposalReceipt,
     ProposalStatus,
@@ -147,6 +148,11 @@ class ProposalService:
                 ProposalViewChoice(id=item.id, name=item.name) for item in base.model.views
             ),
         )
+
+    async def index(self) -> tuple[ProposalIndexItem, ...]:
+        store: ProposalStore
+        async with self.context.open() as store:
+            return await store.index()
 
     async def messages(self, chat_id: UUID) -> tuple[UUID, ...]:
         store: ProposalStore

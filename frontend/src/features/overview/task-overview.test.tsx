@@ -59,6 +59,7 @@ function overviewFixture(id = runId): TaskOverviewData {
       resume_pending: false,
       analysis_scope: 'Хранение отчётов и сроки удаления',
       blocking_questions_count: 1,
+      open_risks_count: 0,
       coverage_complete: true,
       requirements_count: 8,
       open_questions_count: 1,
@@ -141,7 +142,7 @@ it('shows the actual task, a concrete requirement, and four links to its saved d
   ).toHaveAttribute('href', `/?run=${runId}#overview-artifacts`);
   expect(screen.getByRole('link', { name: 'Все вопросы (4)' })).toHaveAttribute(
     'href',
-    `/requirements?run=${runId}&tab=clarifications`,
+    `/questions?run=${runId}&questions=all`,
   );
 });
 
@@ -472,4 +473,16 @@ it('polls a waiting analysis while automatic continuation is pending', async () 
   );
   await waitFor(() => expect(reads).toBe(2), { timeout: 3000 });
   expect(await screen.findByRole('heading', { name: 'Проверьте выбранный анализ' })).toBeVisible();
+});
+
+it('keeps the outstanding assumption risk actionable after all questions are answered', async () => {
+  const overview = overviewFixture();
+  if (!overview.selected_analysis) throw new Error('Expected selected analysis');
+  overview.selected_analysis.open_risks_count = 1;
+  overview.selected_analysis.open_questions_count = 0;
+  overview.questions = [];
+  server.use(http.get('/api/tasks/:task/overview', () => HttpResponse.json(overview)));
+  show();
+  const risk = await screen.findByRole('link', { name: /Открытых рисков допущений: 1/ });
+  expect(risk).toHaveAttribute('href', `/questions?run=${runId}&tab=risks`);
 });

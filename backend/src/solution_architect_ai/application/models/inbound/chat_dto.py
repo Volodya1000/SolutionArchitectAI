@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from solution_architect_ai.domain.discussions import DiscussionState
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
 
@@ -40,6 +41,18 @@ class ChatUpdate(DTO):
     pinned: bool | None = None
 
 
+class ChangeDiscussionState(DTO):
+    operation_id: UUID
+    state: DiscussionState
+    expected_revision: int = Field(ge=0)
+
+
+class DiscussionStateView(DTO):
+    chat_id: UUID
+    state: DiscussionState
+    state_revision: int = Field(ge=0)
+
+
 class StartRun(DTO):
     command_id: UUID
     content: Text
@@ -52,6 +65,8 @@ class ChatView(DTO):
     pinned: bool = False
     title_state: ChatTitleState = "manual"
     title_revision: int = 0
+    state: DiscussionState = DiscussionState.OPEN
+    state_revision: int = Field(default=0, ge=0)
     created_at: datetime
 
 

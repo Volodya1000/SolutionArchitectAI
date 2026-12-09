@@ -14,15 +14,19 @@ export type ChatListQuery = UseQueryResult<Chat[], Error>;
 export function ChatNavigation({
   chats,
   chatId,
+  state = 'open',
 }: {
   chats: ChatListQuery;
   chatId: string | undefined;
+  state?: Chat['state'];
 }) {
   return (
     <nav aria-label="Чаты" className="chat-list">
-      {chats.data?.map((chat) => (
-        <ChatItem key={chat.id} chat={chat} selected={chat.id === chatId} />
-      ))}
+      {chats.data
+        ?.filter((chat) => chat.state === state)
+        .map((chat) => (
+          <ChatItem key={chat.id} chat={chat} selected={chat.id === chatId} />
+        ))}
       {chats.isPending && <p role="status">Загружаем чаты…</p>}
       {chats.isError && (
         <p role="alert">
@@ -76,7 +80,11 @@ function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
           <span>{chat.title}</span>
           {chat.pinned && <span className="sr-only"> (закреплён)</span>}
         </Link>
-        <details ref={actions} className="chat-actions">
+        <details
+          ref={actions}
+          className="chat-actions"
+          aria-label={`Настройки чата: ${chat.title}`}
+        >
           <summary
             aria-label={`Действия чата: ${chat.title}`}
             onClick={() => {
@@ -117,6 +125,10 @@ function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
           </div>
         </details>
       </div>
+      <p className="chat-item-meta">
+        {chat.state === 'closed' ? 'Завершена' : 'Открыта'} · Создана{' '}
+        {new Date(chat.created_at).toLocaleDateString('ru-RU')}
+      </p>
     </div>
   );
 }

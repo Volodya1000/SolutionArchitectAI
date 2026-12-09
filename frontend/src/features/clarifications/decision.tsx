@@ -62,7 +62,7 @@ export function HumanDecision({
         <>
           <Link
             className="text-link"
-            to={`${tabbed ? `/requirements?run=${encodeURIComponent(displayRunId ?? decision.run_id)}&tab=risks` : ''}#risk-${decision.risk_id ?? ''}`}
+            to={`${tabbed ? `/questions?run=${encodeURIComponent(displayRunId ?? decision.run_id)}&tab=risks` : ''}#risk-${decision.risk_id ?? ''}`}
           >
             Риск A-07
           </Link>

@@ -162,11 +162,11 @@
   white-space: nowrap;
   max-width: 45vw;
 }
-.workspace-heading:not(:has(h2)) .breadcrumb {
+.workspace-heading:not(:has(h1)) .breadcrumb {
   font-size: 13px;
   font-weight: 600;
 }
-.topbar h2 {
+.topbar h1 {
   font-size: 13px;
   font-weight: 600;
   margin: 0;
@@ -307,6 +307,53 @@
   border: 1px solid var(--border);
   border-radius: 9px;
   box-shadow: var(--shadow);
+}
+.chat-item-meta {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+  padding: 0 16px 14px 44px;
+}
+.discussion-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.discussion-create-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.new-topic-form {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  max-width: 680px;
+}
+.new-topic-form h2,
+.new-topic-form p {
+  margin: 0;
+}
+.new-topic-form input {
+  width: 100%;
+  min-width: 0;
+  background: var(--input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  color: var(--text);
+}
+.discussion-filters [aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.conversation-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  flex-shrink: 0;
 }
 .chat-item:hover {
   border-color: var(--accent);
@@ -470,11 +517,11 @@
   .workspace-heading {
     overflow: hidden;
   }
-  .workspace-heading:not(:has(h2)) .breadcrumb {
+  .workspace-heading:not(:has(h1)) .breadcrumb {
     font-size: 11px;
     max-width: none;
   }
-  .workspace-heading:has(h2) .breadcrumb {
+  .workspace-heading:has(h1) .breadcrumb {
     display: none;
   }
   .theme-control > svg {

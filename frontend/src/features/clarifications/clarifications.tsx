@@ -78,7 +78,15 @@ export function ClarificationQuestions({
         Цикл {view.cycle + 1}
         {view.resume_pending ? ' · Продолжение поставлено в очередь' : ''}
       </p>
-      {questions.length === 0 && <p className="notice">Открытых вопросов нет.</p>}
+      {questions.length === 0 && (
+        <p className="notice">
+          {view.questions.length === 0
+            ? 'Вопросов пока нет.'
+            : filter === 'all'
+              ? 'Вопросов пока нет.'
+              : 'Открытых вопросов нет.'}
+        </p>
+      )}
       <ConflictDiagnostics view={view} />
       {questions.map((question) => (
         <section

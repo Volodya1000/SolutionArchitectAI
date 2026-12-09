@@ -96,7 +96,7 @@ it.each(['waiting_input', 'completed', 'failed', 'cancelled'] as const)(
       }),
     );
     const view = show();
-    await screen.findByText('Открытых вопросов нет.');
+    await screen.findByText('Вопросов пока нет.');
     expect(reads).toBe(1);
     persisted = ready;
     view.status(status);
@@ -195,7 +195,7 @@ it('still refreshes a settled view when another tab announces a clarification ch
     }),
   );
   const view = show();
-  await screen.findByText('Открытых вопросов нет.');
+  await screen.findByText('Вопросов пока нет.');
   view.status('completed');
   await waitFor(() => expect(reads).toBe(2));
   persisted = ready;

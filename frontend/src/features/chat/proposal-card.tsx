@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { proposalError, type ProposalView } from '../../shared/api/proposals';
 import { Button } from '../../shared/ui/button';
 import { ProposalClaims, ProposalEvidence } from './proposal-evidence';
@@ -23,6 +24,13 @@ const statuses: Readonly<Record<ProposalView['status'], string>> = {
 
 export function ProposalCard({ taskId, messageId }: { taskId: string; messageId: string }) {
   const { progress, review, refresh } = useProposalQueries(taskId, messageId);
+  const article = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.location.hash === `#proposal-${messageId}` && article.current) {
+      article.current.scrollIntoView?.({ block: 'center' });
+      article.current.focus();
+    }
+  }, [messageId, progress.isSuccess]);
   const proposal = review.isSuccess ? review.data : undefined;
   if (progress.isPending) return <p role="status">Открываем сохранённое предложение…</p>;
   return (
@@ -30,11 +38,24 @@ export function ProposalCard({ taskId, messageId }: { taskId: string; messageId:
       {progress.isError && <div role="alert">{proposalError(progress.error)}</div>}
       {progress.isSuccess && (
         <article
+          ref={article}
+          tabIndex={-1}
           className="proposal-card"
           aria-label="Предложение изменения модели"
           id={`proposal-${progress.data.proposal_id}`}
         >
           <h3>Предложение изменения</h3>
+          <p>
+            <a href={`/tasks/${taskId}/proposals/${progress.data.proposal_id}`}>
+              Постоянная ссылка на предложение
+            </a>{' '}
+            ·{' '}
+            <a
+              href={`/tasks/${taskId}/chats/${progress.data.chat_id}#proposal-${progress.data.proposal_id}`}
+            >
+              Исходное обсуждение
+            </a>
+          </p>
           <p role="status">{statuses[proposal?.status ?? progress.data.status]}</p>
           <p>База: черновик №{progress.data.base_version}</p>
           {review.isError && <div role="alert">{proposalError(review.error)}</div>}
@@ -68,7 +89,10 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
       <p className="proposal-text">{proposal.request_text}</p>
       {proposal.parent_proposal_id && (
         <p>
-          Исправляет <a href={`#proposal-${proposal.parent_proposal_id}`}>предыдущее предложение</a>
+          Исправляет{' '}
+          <a href={`/tasks/${taskId}/proposals/${proposal.parent_proposal_id}`}>
+            предыдущее предложение
+          </a>
         </p>
       )}
       {proposal.feedback && (

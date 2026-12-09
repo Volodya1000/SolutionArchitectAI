@@ -74,6 +74,8 @@ export const proposalSource = (taskId: string, version: number, sourceId: string
   `/api/tasks/${taskId}/architecture-draft/revisions/${String(version)}/sources/${sourceId}/parsed`;
 
 const errors: Readonly<Record<string, string>> = {
+  discussion_closed:
+    'Обсуждение завершено. Откройте исходную тему и возобновите её перед новым предложением.',
   proposal_base_changed:
     'База предложения изменилась. Обновите основания и повторно проверьте редакцию.',
   draft_version_conflict:

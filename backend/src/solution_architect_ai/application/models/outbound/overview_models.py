@@ -25,6 +25,7 @@ class StoredSelectedOverviewAnalysis(StoredOverviewAnalysis):
     open_questions_count: int
     questions_count: int
     blocking_questions_count: int
+    open_risks_count: int = 0
     resume_pending: bool
     invalid_questions_count: int = 0
 

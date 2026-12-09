@@ -35,6 +35,8 @@ def test_title_generation_status_preserves_the_http_contract(
         pinned=True,
         title_generation_status=status,
         title_revision=7,
+        state="open",
+        state_revision=0,
         created_at=CREATED_AT,
     )
 

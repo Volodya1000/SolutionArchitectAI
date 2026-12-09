@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   Layers3,
   ListChecks,
+  GitPullRequest,
   MessageSquare,
   CircleHelp,
   X,
@@ -104,9 +105,9 @@ function WorkspaceLinks({
         Требования
       </NavigationLink>
       <NavigationLink
-        to={`/requirements?${questionQuery.toString()}`}
+        to={`/questions?${questionQuery.toString()}`}
         icon={CircleHelp}
-        active={section === 'requirements' && questions}
+        active={section === 'questions' || (section === 'requirements' && questions)}
         onNavigate={onNavigate}
       >
         Вопросы
@@ -120,6 +121,14 @@ function WorkspaceLinks({
         Обсуждения
       </NavigationLink>
       <p className="navigation-label">Архитектура</p>
+      <NavigationLink
+        to={`/proposals${query}`}
+        icon={GitPullRequest}
+        active={section === 'proposals'}
+        onNavigate={onNavigate}
+      >
+        Предложения
+      </NavigationLink>
       <NavigationLink
         to={`/${query}#overview-architecture`}
         icon={Boxes}

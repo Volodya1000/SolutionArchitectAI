@@ -39,7 +39,7 @@ it('opens questions and requirements in the same analysis and updates the curren
   expect(questions).not.toHaveAttribute('aria-current');
   expect(questions).toHaveAttribute(
     'href',
-    `/requirements?run=${run}&tab=clarifications&questions=open`,
+    `/questions?run=${run}&tab=clarifications&questions=open`,
   );
 
   await userEvent.click(questions);
@@ -106,7 +106,7 @@ it('uses the already loaded analysis for questions when the overview URL has no 
   showNavigation('/', 'overview', client);
   expect(screen.getByRole('link', { name: 'Вопросы' })).toHaveAttribute(
     'href',
-    `/requirements?run=${run}&tab=clarifications&questions=open`,
+    `/questions?run=${run}&tab=clarifications&questions=open`,
   );
 });
 
@@ -131,7 +131,7 @@ it('uses the exact explicit or default cache regardless of query insertion order
   const questions = screen.getByRole('link', { name: 'Вопросы' });
   expect(questions).toHaveAttribute(
     'href',
-    `/requirements?run=${analysisA}&tab=clarifications&questions=open`,
+    `/questions?run=${analysisA}&tab=clarifications&questions=open`,
   );
   expect(screen.getByText('Проект A')).toBeVisible();
 
@@ -139,7 +139,7 @@ it('uses the exact explicit or default cache regardless of query insertion order
 
   expect(questions).toHaveAttribute(
     'href',
-    `/requirements?run=${analysisB}&tab=clarifications&questions=open`,
+    `/questions?run=${analysisB}&tab=clarifications&questions=open`,
   );
   expect(screen.getByText('Проект B')).toBeVisible();
 
@@ -147,7 +147,7 @@ it('uses the exact explicit or default cache regardless of query insertion order
 
   expect(questions).toHaveAttribute(
     'href',
-    `/requirements?run=${analysisC}&tab=clarifications&questions=open`,
+    `/questions?run=${analysisC}&tab=clarifications&questions=open`,
   );
   expect(screen.getByText('Последний проект')).toBeVisible();
 });
@@ -161,7 +161,7 @@ it('leaves an uncached default analysis to the requirements screen', () => {
   showNavigation('/', 'overview', client);
   expect(screen.getByRole('link', { name: 'Вопросы' })).toHaveAttribute(
     'href',
-    '/requirements?tab=clarifications&questions=open',
+    '/questions?tab=clarifications&questions=open',
   );
   expect(screen.getByText('Локальный проект')).toBeVisible();
 });

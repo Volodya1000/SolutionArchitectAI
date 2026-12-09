@@ -80,6 +80,21 @@ class AnalysisImportRow(Base):
     draft_version: Mapped[int]
 
 
+class CatalogImportRow(Base):
+    __tablename__: str = "architecture_catalog_imports"
+    __table_args__: tuple[ForeignKeyConstraint, ...] = (
+        ForeignKeyConstraint(
+            ["task_id", "draft_version"],
+            ["architecture_draft_revisions.task_id", "architecture_draft_revisions.version"],
+        ),
+    )
+    workspace_id: Mapped[UUID] = mapped_column(ForeignKey("workspaces.id"), primary_key=True)
+    operation_id: Mapped[UUID] = mapped_column(primary_key=True)
+    task_id: Mapped[UUID]
+    payload_digest: Mapped[str]
+    draft_version: Mapped[int]
+
+
 class AnalysisRequirementMappingRow(Base):
     __tablename__: str = "architecture_analysis_requirement_mapping"
     __table_args__: tuple[ForeignKeyConstraint, ...] = (

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { TaskLink as Link } from '../../shared/ui/task-link';
@@ -15,30 +16,14 @@ import { RunStatus } from './run-status';
 import { RunResult } from './run-result';
 import { ReviewCoverage } from './review-coverage';
 
-export function Requirements() {
+export function Requirements({ questionsPage = false }: { questionsPage?: boolean }) {
   const [search, setSearch] = useSearchParams();
   const { history, runs } = useExtractionHistory();
   const selectedId = search.get('run') ?? runs[0]?.id;
   return (
     <div className="workspace-content">
-      <div className="page-intro">
-        <h1>Требования</h1>
-        <p>
-          Результаты анализа — кандидаты для проверки. Цитаты сверены с исходным текстом; это не
-          подтверждает правильность формулировок и категорий.
-        </p>
-        <Link
-          className="text-link"
-          to={selectedId ? `/?run=${encodeURIComponent(selectedId)}` : '/'}
-        >
-          Вернуться к обзору проектирования
-        </Link>
-        <Link
-          className="text-link"
-          to={selectedId ? `/documents?run=${encodeURIComponent(selectedId)}` : '/documents'}
-        >
-          Выбрать документы для нового анализа
-        </Link>
+      <div className="page-intro register-intro">
+        <h1>{questionsPage ? 'Вопросы' : 'Требования'}</h1>
       </div>
       {history.isPending && <p role="status">Загружаем историю извлечений…</p>}
       {history.isError && (
@@ -72,8 +57,10 @@ export function Requirements() {
           key={selectedId}
           id={selectedId}
           initial={runs.find((run) => run.id === selectedId)}
+          questionsPage={questionsPage}
         />
       )}
+      <RegisterIntro questionsPage={questionsPage} selectedId={selectedId} />
     </div>
   );
 }
@@ -92,27 +79,43 @@ function ExtractionHistory({
       <p className="notice">Извлечений пока нет. Загрузите документы и запустите анализ.</p>
     );
   return (
-    <label className="field-label">
-      История извлечений
-      <select
-        aria-label="История извлечений"
-        value={selectedId}
-        onChange={(event) => select(event.target.value)}
-      >
-        {selectedId && !runs.some((run) => run.id === selectedId) && (
-          <option value={selectedId}>Выбранный анализ · {selectedId.slice(0, 8)}</option>
-        )}
-        {runs.map((run) => (
-          <option key={run.id} value={run.id}>
-            {new Date(run.created_at).toLocaleString('ru-RU')} · {run.model}
-          </option>
-        ))}
-      </select>
-    </label>
+    <details className="analysis-picker">
+      <summary>
+        Сменить анализ{' '}
+        <span className="analysis-selected">
+          · {runs.find((run) => run.id === selectedId)?.model ?? selectedId?.slice(0, 8)}
+        </span>
+      </summary>
+      <label className="field-label">
+        История извлечений
+        <select
+          aria-label="История извлечений"
+          value={selectedId}
+          onChange={(event) => select(event.target.value)}
+        >
+          {selectedId && !runs.some((run) => run.id === selectedId) && (
+            <option value={selectedId}>Выбранный анализ · {selectedId.slice(0, 8)}</option>
+          )}
+          {runs.map((run) => (
+            <option key={run.id} value={run.id}>
+              {new Date(run.created_at).toLocaleString('ru-RU')} · {run.model}
+            </option>
+          ))}
+        </select>
+      </label>
+    </details>
   );
 }
 
-function RunPanel({ id, initial }: { id: string; initial: ExtractionSummary | undefined }) {
+function RunPanel({
+  id,
+  initial,
+  questionsPage,
+}: {
+  id: string;
+  initial: ExtractionSummary | undefined;
+  questionsPage: boolean;
+}) {
   const { key: scopeKey } = useTaskScope();
   const { readExtraction } = useExtractionApi();
   const status = useExtractionStatus(id, initial);
@@ -133,7 +136,7 @@ function RunPanel({ id, initial }: { id: string; initial: ExtractionSummary | un
           }}
         />
       )}
-      {status.data && <RunStatus run={status.data} coverage={run.data?.coverage} />}
+      <AnalysisStatus status={status.data} run={run.data} />
       {status.data && <ReviewCoverage run={status.data} />}
       {run.isFetching && <p role="status">Загружаем результат…</p>}
       {run.isError && (
@@ -144,11 +147,82 @@ function RunPanel({ id, initial }: { id: string; initial: ExtractionSummary | un
           }}
         />
       )}
-      {run.data && <RunResult run={withCurrentStatus(run.data, status.data)} />}
+      {run.data && (
+        <RunResult run={withCurrentStatus(run.data, status.data)} questionsPage={questionsPage} />
+      )}
+      <CompletedAnalysis status={status.data} run={run.data} />
     </>
   );
 }
 
 function withCurrentStatus(run: Extraction, status: ExtractionSummary | undefined): Extraction {
   return { ...run, status: status?.status ?? run.status };
+}
+
+function RegisterIntro({
+  questionsPage,
+  selectedId,
+}: {
+  questionsPage: boolean;
+  selectedId: string | undefined;
+}) {
+  const query = selectedId ? `?run=${encodeURIComponent(selectedId)}` : '';
+  return (
+    <div className="page-intro register-intro">
+      <Link className="text-link" to={`/${query}`}>
+        Вернуться к обзору проектирования
+      </Link>
+      <details>
+        <summary>Об анализе требований</summary>
+        <p>
+          {questionsPage
+            ? 'Уточнения по требованиям: ответы архитектора, допущения и риски выбранного анализа.'
+            : 'Результаты анализа — кандидаты для проверки. Цитаты сверены с исходным текстом; это не подтверждает правильность формулировок и категорий.'}
+        </p>
+        <Link className="text-link" to={`/documents${query}`}>
+          Выбрать документы для нового анализа
+        </Link>
+      </details>
+    </div>
+  );
+}
+
+function AnalysisStatus({
+  status,
+  run,
+}: {
+  status: ExtractionSummary | undefined;
+  run: Extraction | undefined;
+}) {
+  if (!status || status.status === 'completed' || status.status === 'waiting_input')
+    return <CoverageWarning run={run} />;
+  return <RunStatus run={status} coverage={run?.coverage} />;
+}
+function CoverageWarning({ run }: { run: Extraction | undefined }) {
+  if (!run || run.coverage.complete) return null;
+  return (
+    <p role="alert" className="notice evidence-warning">
+      Неполное покрытие: {run.coverage.processed_fragments} из {run.coverage.total_fragments}{' '}
+      фрагментов. Результат может содержать пропуски.
+    </p>
+  );
+}
+function CompletedAnalysis({
+  status,
+  run,
+}: {
+  status: ExtractionSummary | undefined;
+  run: Extraction | undefined;
+}) {
+  const [open, setOpen] = useState(false);
+  if (!status || !['completed', 'waiting_input'].includes(status.status)) return null;
+  return (
+    <details className="analysis-details" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>
+        {status.status === 'completed' ? 'Извлечение завершено' : 'Ожидает ответа архитектора'} ·
+        сведения об анализе
+      </summary>
+      {open && <RunStatus run={status} coverage={run?.coverage} />}
+    </details>
+  );
 }

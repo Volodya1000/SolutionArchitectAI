@@ -184,6 +184,41 @@ async def test_overview_selects_old_runs_and_blocker_outside_two_question_previe
     assert refreshed.next_action.question_id != blocker_id
     assert refreshed.selected_analysis.resume_version == 1
 
+    assert refreshed.selected_analysis.open_risks_count == 0
+    await assert_assumption_preserves_risk(
+        analysis_client, latest_id, view.questions[0].id, extraction.id
+    )
+
+
+async def assert_assumption_preserves_risk(
+    analysis_client: httpx.AsyncClient, latest_id: UUID, risk_question: UUID, old_run: UUID
+) -> None:
+    assumed: httpx.Response = await analysis_client.post(
+        f"/api/extractions/{latest_id}/questions/{risk_question}/answers",
+        json={
+            "operation_id": str(uuid4()),
+            "expected_question_revision": 1,
+            "source_versions": [],
+            "kind": "assumption",
+            "text": "Use a provisional deadline",
+            "basis": "Waiting for measurement",
+            "assumption": {
+                "responsible": "Architect",
+                "verification_condition": "Measure before release",
+                "consequences": "Deadline may be missed",
+                "mitigation": "Load test",
+            },
+        },
+    )
+    assert assumed.status_code == 200, assumed.text
+    with_risk: TaskOverview = await read_overview(analysis_client, latest_id)
+    assert with_risk.selected_analysis is not None
+    assert with_risk.selected_analysis.open_questions_count == 1
+    assert with_risk.selected_analysis.open_risks_count == 1
+    historical: TaskOverview = await read_overview(analysis_client, old_run)
+    assert historical.selected_analysis is not None
+    assert historical.selected_analysis.open_risks_count == 0
+
 
 async def test_imported_analysis_exposes_intermediate_projections_without_ready_export(
     analysis_client: httpx.AsyncClient,

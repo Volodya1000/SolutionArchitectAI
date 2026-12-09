@@ -6,6 +6,7 @@ import { type ClarificationView } from '../../shared/api/clarifications';
 import { QueryError } from '../../shared/ui/query-error';
 import { ClarificationContent } from './clarifications';
 import { RequirementSubject, SourceSubject } from './discussion-subject';
+import { DiscussionVersion } from './discussion-version';
 
 export function DiscussionHeader({ chatId }: { chatId: string }) {
   const { key: scopeKey } = useTaskScope();
@@ -31,6 +32,16 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
       <header className="surface-card discussion-subject">
         <strong>{subject.title}</strong>
         <p className="notice">Закреплено версий: {subject.version_ids.length}</p>
+        <div className="discussion-version-links">
+          {subject.version_ids.map((id) => (
+            <DiscussionVersion
+              key={id}
+              versionId={id}
+              fragmentId={id === subject.version_id ? subject.fragment_id : null}
+              runId={subject.analysis_id}
+            />
+          ))}
+        </div>
         <details>
           <summary>Технические сведения обсуждения</summary>
           <dl className="metadata-grid version-meta">

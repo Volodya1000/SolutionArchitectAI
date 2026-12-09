@@ -14,6 +14,9 @@ from solution_architect_ai.application.internal.policies.extraction_policy impor
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
 )
+from solution_architect_ai.application.protocols.outbound.brd_addendum_protocols import (
+    BrdAddendumStore,
+)
 from solution_architect_ai.application.protocols.outbound.chat_protocols import ChatStore
 from solution_architect_ai.application.protocols.outbound.chat_title_protocols import ChatTitleStore
 from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
@@ -29,6 +32,7 @@ from solution_architect_ai.application.protocols.outbound.extraction_protocols i
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
+from solution_architect_ai.application.services.brd_addendum_service import BrdAddendumService
 from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
@@ -62,6 +66,9 @@ from solution_architect_ai.persistence.clarifications.clarification_store import
     SqlAlchemyClarificationStore,
 )
 from solution_architect_ai.persistence.discussions.store import SqlAlchemyDiscussionStore
+from solution_architect_ai.persistence.documents.brd_addendum_store import (
+    SqlAlchemyBrdAddendumStore,
+)
 from solution_architect_ai.persistence.documents.document_store import SqlAlchemyDocumentStore
 from solution_architect_ai.persistence.extractions.extraction_store import SqlAlchemyExtractionStore
 from solution_architect_ai.persistence.store import SqlAlchemyStore
@@ -127,6 +134,12 @@ class BoundTaskProvider(Provider):
         )
 
     @provide(override=True)
+    def addendum_store(self) -> StoreContext[BrdAddendumStore]:
+        return SqlAlchemyStoreContext(
+            self.shared.sessions, partial(SqlAlchemyBrdAddendumStore, task_id=self.actor.task_id)
+        )
+
+    @provide(override=True)
     def extraction_store(self) -> StoreContext[ExtractionStore]:
         return SqlAlchemyStoreContext(
             self.shared.sessions, partial(SqlAlchemyExtractionStore, task_id=self.actor.task_id)
@@ -185,6 +198,7 @@ class ScopedConversationFactory:
             await container.get(RequirementsExtractionService),
             await container.get(ClarificationService),
             await container.get(DiscussionService),
+            await container.get(BrdAddendumService),
         )
 
     async def workers_for_task(self, task_id: UUID) -> TaskWorkers:

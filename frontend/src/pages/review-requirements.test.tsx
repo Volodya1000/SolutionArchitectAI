@@ -153,6 +153,7 @@ function show() {
       <MemoryRouter initialEntries={[`/requirements?run=${fixtureId('selected-run')}`]}>
         <Routes>
           <Route path="/requirements" element={<Requirements />} />
+          <Route path="/questions" element={<Requirements questionsPage />} />
           <Route path="/documents" element={<Documents />} />
         </Routes>
       </MemoryRouter>
@@ -160,7 +161,7 @@ function show() {
   );
 }
 
-it('shows counted tabs and a waiting notice before the list that opens only blockers', async () => {
+it('keeps the register before the waiting notice and opens only blockers', async () => {
   show();
   const table = await screen.findByRole('table', { name: 'Кандидаты требований' });
   expect(screen.getByRole('tab', { name: 'Требования 1' })).toHaveAttribute(
@@ -173,7 +174,7 @@ it('shows counted tabs and a waiting notice before the list that opens only bloc
   );
   expect(screen.getByRole('tab', { name: 'Риски 1' })).toBeVisible();
   const notice = screen.getByRole('region', { name: 'Анализ ожидает решения' });
-  expect(notice.compareDocumentPosition(table) & 4).toBe(4);
+  expect(table.compareDocumentPosition(notice) & 4).toBe(4);
   await userEvent.click(
     within(notice).getByRole('button', { name: 'Открыть блокирующие вопросы' }),
   );
@@ -193,6 +194,7 @@ it('supports keyboard tab navigation without losing the selected analysis', asyn
   await userEvent.keyboard('{ArrowRight}');
   expect(screen.getByRole('tab', { name: 'Уточнения 2' })).toHaveFocus();
   expect(screen.getByRole('tab', { name: 'Уточнения 2' })).toHaveAttribute('aria-selected', 'true');
+  await userEvent.click(screen.getByText('Об анализе требований'));
   expect(
     screen.getByRole('link', { name: 'Выбрать документы для нового анализа' }),
   ).toHaveAttribute('href', `/documents?run=${fixtureId('selected-run')}`);
@@ -288,6 +290,7 @@ it.each([false, true])(
   async (newHistory) => {
     show();
     await screen.findByText('Хранить отчёты');
+    await userEvent.click(screen.getByText('Об анализе требований'));
     await userEvent.click(
       screen.getByRole('link', { name: 'Выбрать документы для нового анализа' }),
     );

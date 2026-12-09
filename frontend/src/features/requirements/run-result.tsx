@@ -6,11 +6,19 @@ import { useClarifications } from '../../shared/api/use-clarifications';
 import { Button } from '../../shared/ui/button';
 import { QueryError } from '../../shared/ui/query-error';
 import { ClarificationQuestions, ClarificationRisks, type QuestionFilter } from '../clarifications';
+import { DesignEntry } from './design-entry';
 import { ExtractionResult } from './extraction-result';
 import { ResultTabs, type ResultTab } from './result-tabs';
 import { resultLocation } from './result-location';
+import { QuestionsPanel } from './questions-panel';
 
-export function RunResult({ run }: { run: Extraction }) {
+export function RunResult({
+  run,
+  questionsPage = false,
+}: {
+  run: Extraction;
+  questionsPage?: boolean;
+}) {
   const query = useClarifications(run.id, true, run.status);
   const [search, setSearch] = useSearchParams();
   const location = useLocation();
@@ -41,19 +49,18 @@ export function RunResult({ run }: { run: Extraction }) {
     }
     focusedTarget.current = target;
   }, [tab, filter, firstBlocker, targetId, view]);
+  if (questionsPage) return <QuestionResult query={query} />;
   return (
     <div className="run-result">
-      <WaitingNotice
-        count={blockers.length}
-        open={() => {
-          select('clarifications', true);
-        }}
-      />
-      <ResultTabs
-        selected={tab}
-        select={(next) => select(next)}
-        counts={tabCounts(view, requirements)}
-      />
+      <DesignEntry run={run} view={view} />
+      <div className="register-result-context">
+        <ResultTabs
+          selected={tab}
+          select={(next) => select(next)}
+          counts={tabCounts(view, requirements)}
+        />
+        {view && <span className="notice">Цикл {view.cycle + 1}</span>}
+      </div>
       {query.isError && (
         <QueryError
           error={query.error}
@@ -82,7 +89,13 @@ export function RunResult({ run }: { run: Extraction }) {
             />
           )}
         </section>
-      ))}
+      ))}{' '}
+      <WaitingNotice
+        count={blockers.length}
+        open={() => {
+          select('clarifications', true);
+        }}
+      />
     </div>
   );
 }
@@ -177,5 +190,22 @@ function QuestionPanel({
       )}
       <ClarificationQuestions view={view} filter={filter} selectedQuestionId={questionId} tabbed />
     </>
+  );
+}
+
+function QuestionResult({ query }: { query: ReturnType<typeof useClarifications> }) {
+  return (
+    <div className="run-result">
+      {query.isPending && <p role="status">Загружаем уточнения…</p>}
+      {query.isError && (
+        <QueryError
+          error={query.error}
+          retry={() => {
+            void query.refetch();
+          }}
+        />
+      )}
+      {query.data && <QuestionsPanel view={query.data} />}
+    </div>
   );
 }

@@ -37,6 +37,7 @@ from solution_architect_ai.persistence.architecture.models import (
     AnalysisRequirementMappingRow,
     ArchitectureDraftRow,
     ArchitectureRevisionRow,
+    CatalogImportRow,
     SourcePublicationPinRow,
     SourceReservationRow,
 )
@@ -93,6 +94,34 @@ class SqlAlchemyArchitectureStore:
             )
         )
         return tuple(revision_value(row) for row in rows)
+
+    async def find_catalog_import(
+        self, workspace_id: UUID, operation_id: UUID, digest: str
+    ) -> DraftRevision | None:
+        await self.authorize_workspace(workspace_id, write=True)
+        row: CatalogImportRow | None = await self.session.get(
+            CatalogImportRow, (workspace_id, operation_id)
+        )
+        if row is None:
+            return None
+        if row.task_id != self.actor.task_id or row.payload_digest != digest:
+            raise ArchitectureFailure("operation_conflict", "Catalogue command changed")
+        return await self.revision(self.actor.task_id, row.draft_version)
+
+    async def save_catalog_import(
+        self, workspace_id: UUID, operation_id: UUID, digest: str, version: int
+    ) -> None:
+        await self.authorize_workspace(workspace_id, write=True)
+        self.session.add(
+            CatalogImportRow(
+                workspace_id=workspace_id,
+                operation_id=operation_id,
+                task_id=self.actor.task_id,
+                payload_digest=digest,
+                draft_version=version,
+            )
+        )
+        await self.session.flush()
 
     async def accepted_proposals(self) -> tuple[ProposalRecord, ...]:
         workspace_id: UUID = await self.workspace_id(self.actor.task_id)

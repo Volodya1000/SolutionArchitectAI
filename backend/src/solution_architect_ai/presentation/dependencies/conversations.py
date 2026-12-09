@@ -5,6 +5,7 @@ from dishka.integrations.fastapi import FromDishka, inject
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 
+from solution_architect_ai.application.services.brd_addendum_service import BrdAddendumService
 from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
@@ -80,3 +81,10 @@ async def discussion_service(
 async def task_scope(task_id: UUID) -> None:
     """Declare and validate the explicit task path parameter in OpenAPI."""
     del task_id
+
+
+@inject
+async def addendum_service(
+    request: Request, legacy: FromDishka[BrdAddendumService]
+) -> BrdAddendumService:
+    return (await _services(request)).addendums if "task_id" in request.path_params else legacy

@@ -105,3 +105,214 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.requirement-register {
+  padding: 1rem;
+  min-width: 0;
+}
+.requirement-register h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+}
+.register-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+.register-kinds button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 0.75rem;
+  min-height: 44px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+.register-kinds button[aria-pressed='true'] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+.register-search {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+.register-search input {
+  width: 100%;
+}
+.register-scroll {
+  max-height: 65vh;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.register-scroll th {
+  position: sticky;
+  top: 0;
+  background: var(--sidebar);
+  z-index: 1;
+}
+.requirements-table {
+  min-width: 0;
+  table-layout: fixed;
+}
+.requirements-table th:first-child {
+  width: 13%;
+}
+.requirements-table th:nth-child(2) {
+  width: 45%;
+}
+.requirements-table th:nth-child(3) {
+  width: 16%;
+}
+.requirements-table td {
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.requirement-id {
+  display: block;
+  width: fit-content;
+  font-size: 0.7rem;
+  padding: 0.15rem 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+.register-status {
+  display: inline-block;
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.4rem;
+  background: var(--sidebar);
+  color: var(--accent);
+  font-size: 0.72rem;
+}
+.requirements-table tr[aria-selected='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@media (max-width: 680px) {
+  .register-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+  .requirements-table,
+  .requirements-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .requirements-table thead {
+    display: none;
+  }
+  .requirements-table tr {
+    display: block;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .requirements-table td {
+    display: block;
+    width: 100%;
+    padding: 0.35rem 0;
+    border: 0;
+  }
+  .requirements-table .category-label {
+    display: inline;
+  }
+  .requirements-table .requirement-id {
+    display: inline-block;
+    margin-right: 0.5rem;
+  }
+  .requirements-table .discussion-action .discuss-button {
+    min-height: 44px;
+  }
+  .requirements-table .evidence-list a {
+    display: inline-block;
+    padding-block: 0.45rem;
+  }
+}
+
+.register-intro {
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.register-intro summary,
+.analysis-details summary {
+  color: var(--muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.register-intro > .text-link {
+  font-size: 0.8rem;
+}
+.requirement-register .section-heading {
+  align-items: center;
+  gap: 0.65rem;
+}
+.register-search input {
+  min-height: 40px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+.analysis-picker {
+  margin: 0 0 0.75rem;
+}
+.analysis-picker summary {
+  font-size: 0.8rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+.analysis-picker .field-label {
+  margin-top: 0.6rem;
+}
+.register-result-context {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.register-result-context .result-tabs {
+  flex: 1;
+}
+.analysis-selected {
+  color: var(--muted);
+}
+@media (max-width: 680px) {
+  .register-kinds {
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .register-kinds button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 0.6rem 0.4rem;
+  }
+  .register-result-context {
+    gap: 0.25rem;
+  }
+  .register-result-context .result-tabs [role='tab'] {
+    font-size: 12px;
+    padding: 0.65rem 0.6rem;
+  }
+  .register-result-context > .notice {
+    font-size: 10px;
+    margin: 0;
+  }
+  .requirements-table td:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+  .requirements-table td:last-child .discussion-action {
+    margin-top: 0;
+  }
+}
