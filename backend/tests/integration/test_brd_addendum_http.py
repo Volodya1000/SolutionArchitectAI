@@ -141,6 +141,8 @@ async def test_assumption_revision_and_foreign_task_boundaries(
     analysis_client: httpx.AsyncClient,
     analysis_sessions: async_sessionmaker[AsyncSession],
 ) -> None:
+    version: DocumentVersionView
+    decision: DecisionResult
     version, decision = await accepted_assumption(analysis_client)
     path: str = f"/api/document-versions/{version.version_id}"
     pins: list[dict[str, object]] = [{"decision_id": str(decision.decision_id), "revision": 1}]
@@ -152,6 +154,7 @@ async def test_assumption_revision_and_foreign_task_boundaries(
     assert len((await analysis_client.get(f"{path}/addendum-sources")).json()) == 1
     foreign_id: UUID = await another_task(analysis_sessions)
     foreign: str = f"/api/tasks/{foreign_id}/document-versions/{version.version_id}"
+    suffix: str
     for suffix in ["addendum-sources", "addendums"]:
         assert (await analysis_client.get(f"{foreign}/{suffix}")).status_code == 404
     assert (await analysis_client.post(f"{foreign}/addendums", json=command)).status_code == 404
@@ -246,6 +249,8 @@ async def test_addendum_uses_answer_run_sources_when_question_revision_is_reused
     analysis_client: httpx.AsyncClient,
     analysis_sessions: async_sessionmaker[AsyncSession],
 ) -> None:
+    version: DocumentVersionView
+    path: str
     version, path = await answer_source(analysis_client)
     initial: list[AddendumBasis] = TypeAdapter(list[AddendumBasis]).validate_json(
         (await analysis_client.get(f"{path}/addendum-sources")).content
