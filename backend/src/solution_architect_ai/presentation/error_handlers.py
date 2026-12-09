@@ -8,6 +8,7 @@ from solution_architect_ai.application.errors.architecture_errors import Archite
 from solution_architect_ai.application.errors.chat_errors import (
     ChatError,
     Conflict,
+    DiscussionStateConflict,
     Missing,
     StoredDataCorrupt,
 )
@@ -55,6 +56,8 @@ async def chat_error(_request: Request, error: Exception) -> JSONResponse:
         return JSONResponse(
             status_code=HTTPStatus.NOT_FOUND, content=APIError(code="not_found").model_dump()
         )
+    if isinstance(error, DiscussionStateConflict):
+        return JSONResponse(status_code=409, content={"code": error.code})
     if isinstance(error, Conflict):
         return JSONResponse(
             status_code=HTTPStatus.CONFLICT, content=APIError(code="conflict").model_dump()

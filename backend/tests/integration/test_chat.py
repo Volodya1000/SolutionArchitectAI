@@ -7,17 +7,22 @@ from uuid import UUID, uuid4
 import httpx
 import pytest
 from fastapi import FastAPI
+from pydantic import TypeAdapter
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatSnapshot,
     ChatUpdate,
     ChatView,
+    DiscussionStateView,
     Preferences,
     RunView,
 )
+from solution_architect_ai.application.models.inbound.discussion_models import DiscussionView
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.di.main import bootstrap, create_app
 from solution_architect_ai.di.providers import database_url
+from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.models import TaskRow
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
@@ -90,6 +95,142 @@ async def test_two_chats_persist_independent_history_and_replay_start(
     assert conflict.status_code == 409
 
 
+async def test_finish_history_reopen_and_resume_preserve_messages_model_and_source(
+    client: httpx.AsyncClient,
+) -> None:
+    uploaded: httpx.Response = await client.post(
+        f"/api/documents?operation_id={uuid4()}&filename=BRD.md",
+        content=b"# BRD\n\nR-02 Load the reference data daily.\n",
+        headers={"Content-Type": "text/markdown"},
+    )
+    assert uploaded.status_code == 201
+    version: DocumentVersionView = DocumentVersionView.model_validate_json(uploaded.content)
+    parsed: ParsedDocument = TypeAdapter(ParsedDocument).validate_json(
+        (await client.get(f"/api/document-versions/{version.version_id}/parsed")).content
+    )
+    created: httpx.Response = await client.post(
+        "/api/discussions",
+        json={
+            "operation_id": str(uuid4()),
+            "subject": {
+                "kind": "source",
+                "version_id": str(version.version_id),
+                "fragment_id": str(parsed.fragments[-1].fragment_id),
+            },
+        },
+    )
+    assert created.status_code == 201
+    chat: ChatView = ChatView.model_validate_json(created.content)
+    assert (chat.state, chat.state_revision) == ("open", 0)
+    await client.patch(f"/api/chats/{chat.id}", json={"title": "R-02@BRD v1", "pinned": True})
+    source: DiscussionView = DiscussionView.model_validate_json(
+        (await client.get(f"/api/chats/{chat.id}/discussion")).content
+    )
+    prompt: dict[str, str] = {"command_id": str(uuid4()), "content": "How should R-02 be loaded?"}
+    run: RunView = RunView.model_validate_json(
+        (await client.post(f"/api/chats/{chat.id}/runs", json=prompt)).content
+    )
+    await wait_terminal(client, run.id)
+    before: ChatSnapshot = await chat_history(client, chat.id)
+    close: dict[str, str | int] = {
+        "operation_id": str(uuid4()),
+        "state": "closed",
+        "expected_revision": 0,
+    }
+    response: httpx.Response = await client.post(f"/api/chats/{chat.id}/state", json=close)
+    assert response.status_code == 200
+    assert DiscussionStateView.model_validate_json(response.content).state_revision == 1
+    assert (
+        await client.post(f"/api/chats/{chat.id}/state", json=close)
+    ).content == response.content
+    closed: ChatSnapshot = await chat_history(client, chat.id)
+    assert (closed.chat.id, closed.chat.state, closed.chat.title, closed.chat.pinned) == (
+        chat.id,
+        "closed",
+        "R-02@BRD v1",
+        True,
+    )
+    assert closed.messages == before.messages
+    assert closed.runs == before.runs
+    assert closed.runs[0].model == "fake-chat"
+    listed: list[ChatView] = [
+        ChatView.model_validate(item) for item in (await client.get("/api/chats")).json()
+    ]
+    assert [item for item in listed if item.id == chat.id] == [closed.chat]
+    assert (await client.get(f"/api/chats/{chat.id}/discussion")).json() == source.model_dump(
+        mode="json"
+    )
+    blocked: httpx.Response = await client.post(
+        f"/api/chats/{chat.id}/runs",
+        json={"command_id": str(uuid4()), "content": "Blocked"},
+    )
+    assert (blocked.status_code, blocked.json()["code"]) == (409, "discussion_closed")
+    # Replaying an accepted send after closure still returns the existing run.
+    assert (
+        RunView.model_validate_json(
+            (await client.post(f"/api/chats/{chat.id}/runs", json=prompt)).content
+        ).id
+        == run.id
+    )
+    resumed: httpx.Response = await client.post(
+        f"/api/chats/{chat.id}/state",
+        json={
+            "operation_id": str(uuid4()),
+            "state": "open",
+            "expected_revision": 1,
+        },
+    )
+    assert resumed.status_code == 200
+    assert DiscussionStateView.model_validate_json(resumed.content).state_revision == 2
+    stale: httpx.Response = await client.post(
+        f"/api/chats/{chat.id}/state", json={**close, "operation_id": str(uuid4())}
+    )
+    assert (stale.status_code, stale.json()["code"]) == (409, "discussion_revision_changed")
+    # A delayed retry cannot close the resumed topic again.
+    assert (
+        await client.post(f"/api/chats/{chat.id}/state", json=close)
+    ).content == response.content
+    reopened: ChatSnapshot = await chat_history(client, chat.id)
+    assert (reopened.chat.state, reopened.chat.state_revision) == ("open", 2)
+    assert reopened.messages == before.messages
+    continued: httpx.Response = await client.post(
+        f"/api/chats/{chat.id}/runs",
+        json={"command_id": str(uuid4()), "content": "Continue R-02"},
+    )
+    assert continued.status_code == 202
+    await wait_terminal(client, RunView.model_validate_json(continued.content).id)
+    after: ChatSnapshot = await chat_history(client, chat.id)
+    assert after.messages[:2] == before.messages
+    assert len(after.messages) == 4
+    assert (await client.get(f"/api/chats/{chat.id}/discussion")).json() == source.model_dump(
+        mode="json"
+    )
+
+
+async def test_state_command_rejects_changed_payload_cross_chat_and_parallel_stale_writes(
+    client: httpx.AsyncClient,
+) -> None:
+    chat: UUID = await new_chat(client)
+    other: UUID = await new_chat(client)
+    command: dict[str, str | int] = {
+        "operation_id": str(uuid4()),
+        "state": "closed",
+        "expected_revision": 0,
+    }
+    assert (await client.post(f"/api/chats/{chat}/state", json=command)).status_code == 200
+    changed: httpx.Response = await client.post(
+        f"/api/chats/{chat}/state", json={**command, "state": "open"}
+    )
+    assert (changed.status_code, changed.json()["code"]) == (409, "operation_payload_changed")
+    foreign: httpx.Response = await client.post(f"/api/chats/{other}/state", json=command)
+    assert (foreign.status_code, foreign.json()["code"]) == (409, "operation_scope_mismatch")
+    concurrent: tuple[httpx.Response, httpx.Response] = await asyncio.gather(
+        client.post(f"/api/chats/{other}/state", json={**command, "operation_id": str(uuid4())}),
+        client.post(f"/api/chats/{other}/state", json={**command, "operation_id": str(uuid4())}),
+    )
+    assert sorted(item.status_code for item in concurrent) == [200, 409]
+
+
 @pytest.mark.parametrize("prompt", ["[error]", "[empty]", "[truncated]", "[disconnect]"])
 async def test_llm_failure_never_becomes_a_complete_answer(
     client: httpx.AsyncClient, prompt: str
@@ -113,6 +254,15 @@ async def test_server_cancel_is_idempotent_and_preserves_partial_output(
         f"/api/chats/{chat}/runs", json={"command_id": str(uuid4()), "content": "[slow]"}
     )
     run_id: UUID = RunView.model_validate_json(started.content, strict=True).id
+    closing: httpx.Response = await client.post(
+        f"/api/chats/{chat}/state",
+        json={
+            "operation_id": str(uuid4()),
+            "state": "closed",
+            "expected_revision": 0,
+        },
+    )
+    assert (closing.status_code, closing.json()["code"]) == (409, "discussion_run_active")
     assert (await client.post(f"/api/runs/{run_id}/cancel")).status_code == 200
     result: RunView = await wait_terminal(client, run_id)
     assert result.status == RunStatus.CANCELLED
