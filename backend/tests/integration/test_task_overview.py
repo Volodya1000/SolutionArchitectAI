@@ -1,3 +1,4 @@
+import asyncio
 import json
 from datetime import timedelta
 from typing import Final
@@ -11,7 +12,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from backend.test_helpers.architecture_analysis_http import complete_reporting_analysis
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
+    ClarificationView,
 )
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.models.inbound.overview_models import (
     OverviewActionKind,
@@ -185,20 +188,44 @@ async def test_overview_selects_old_runs_and_blocker_outside_two_question_previe
     assert refreshed.selected_analysis.resume_version == 1
 
     assert refreshed.selected_analysis.open_risks_count == 0
+
+
+@pytest.mark.parametrize("analysis_client", [True], indirect=True)
+async def test_overview_keeps_open_risk_after_last_question_becomes_assumption(
+    analysis_client: httpx.AsyncClient,
+) -> None:
+    old_run: ExtractionView
+    _, old_run = await complete_reporting_analysis(analysis_client, RunStatus.WAITING_INPUT)
+    version: DocumentVersionView
+    run: ExtractionView
+    version, run = await complete_reporting_analysis(analysis_client, RunStatus.WAITING_INPUT)
+    response: httpx.Response = await analysis_client.get(
+        f"/api/extractions/{run.id}/clarifications"
+    )
+    view: ClarificationView = ClarificationView.model_validate_json(response.content)
+    assert len(view.questions) == 1
+    initial: TaskOverview = await read_overview(analysis_client, run.id)
+    assert initial.selected_analysis is not None
+    assert initial.selected_analysis.open_questions_count == 1
+    assert initial.selected_analysis.open_risks_count == 0
     await assert_assumption_preserves_risk(
-        analysis_client, latest_id, view.questions[0].id, extraction.id
+        analysis_client, run.id, view.questions[0], old_run.id, version
     )
 
 
 async def assert_assumption_preserves_risk(
-    analysis_client: httpx.AsyncClient, latest_id: UUID, risk_question: UUID, old_run: UUID
+    analysis_client: httpx.AsyncClient,
+    latest_id: UUID,
+    risk_question: ClarificationQuestion,
+    old_run: UUID,
+    version: DocumentVersionView,
 ) -> None:
     assumed: httpx.Response = await analysis_client.post(
-        f"/api/extractions/{latest_id}/questions/{risk_question}/answers",
+        f"/api/extractions/{latest_id}/questions/{risk_question.id}/answers",
         json={
             "operation_id": str(uuid4()),
-            "expected_question_revision": 1,
-            "source_versions": [],
+            "expected_question_revision": risk_question.revision,
+            "source_versions": [{"version_id": str(version.version_id), "sha256": version.sha256}],
             "kind": "assumption",
             "text": "Use a provisional deadline",
             "basis": "Waiting for measurement",
@@ -211,13 +238,26 @@ async def assert_assumption_preserves_risk(
         },
     )
     assert assumed.status_code == 200, assumed.text
+    await wait_for_completed_analysis(analysis_client, latest_id)
     with_risk: TaskOverview = await read_overview(analysis_client, latest_id)
     assert with_risk.selected_analysis is not None
-    assert with_risk.selected_analysis.open_questions_count == 1
+    assert with_risk.selected_analysis.open_questions_count == 0
     assert with_risk.selected_analysis.open_risks_count == 1
     historical: TaskOverview = await read_overview(analysis_client, old_run)
     assert historical.selected_analysis is not None
     assert historical.selected_analysis.open_risks_count == 0
+
+
+async def wait_for_completed_analysis(client: httpx.AsyncClient, run_id: UUID) -> None:
+    async with asyncio.timeout(30):
+        while True:
+            response: httpx.Response = await client.get(f"/api/extractions/{run_id}")
+            assert response.status_code == 200, response.text
+            run: ExtractionView = ExtractionView.model_validate_json(response.content)
+            if run.status.terminal:
+                assert run.status == RunStatus.COMPLETED, run.model_dump_json()
+                return
+            await asyncio.sleep(0.05)
 
 
 async def test_imported_analysis_exposes_intermediate_projections_without_ready_export(
