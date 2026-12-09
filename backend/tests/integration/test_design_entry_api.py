@@ -65,7 +65,7 @@ async def test_catalog_api_saves_first_view_and_replays_original_receipt_after_l
 ) -> None:
     basis: DraftView = await imported_basis(analysis_client)
     payload: dict[str, object] = catalog_payload(basis)
-    responses: list[httpx.Response] = await asyncio.gather(
+    responses: tuple[httpx.Response, httpx.Response] = await asyncio.gather(
         analysis_client.post(f"{ROOT}/import-catalog", json=payload),
         analysis_client.post(f"{ROOT}/import-catalog", json=payload),
     )
