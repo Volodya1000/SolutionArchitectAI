@@ -1,0 +1,188 @@
+import { webcrypto } from 'node:crypto';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { zDraftView } from '../../shared/api/generated/zod.gen';
+import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
+import { fixtureId } from '../../shared/api/test-network-fixtures';
+import { createTaskScope, TaskContext } from '../../shared/api/task-context';
+import { sessionStore } from '../../shared/ui/session-storage';
+import { Proposals } from './proposals';
+
+const taskId = fixtureId('task');
+const runId = fixtureId('own-analysis');
+const basis = zDraftView.parse({
+  task_id: taskId,
+  version: 2,
+  last_valid_version: 2,
+  raw_json: '{}',
+  canonical_json: '{}',
+  author_id: fixtureId('architect'),
+  author_name: 'Архитектор',
+  created_at: '2026-12-09T12:00:00Z',
+  base_head: 'a'.repeat(40),
+  validation: { valid: true, issues: [] },
+  model: {
+    workspace_id: fixtureId('workspace'),
+    name: 'Мои платежи',
+    check_report: {
+      freshness: 'stale',
+      checks: [],
+      input_digest: null,
+      approval: {
+        status: 'not_requested',
+        note: 'Проверки ещё не запускались',
+        input_digest: null,
+      },
+    },
+    scope: null,
+    analysis: {
+      run_id: runId,
+      cycle: 2,
+      resume_version: 3,
+      digest: 'b'.repeat(64),
+      requirement_refs: [],
+      completed_at: '2026-12-09T12:00:00Z',
+      history_id: null,
+    },
+  },
+});
+const clarification = {
+  run_id: runId,
+  history_id: fixtureId('history'),
+  cycle: 2,
+  resume_version: 3,
+  initialized: false,
+  resume_pending: false,
+  questions: [],
+  decisions: [],
+  risks: [],
+  requirements: [],
+  completed_cycles: [],
+  conflict_assessments: [],
+  metadata: null,
+};
+const server = setupServer(
+  http.get('/api/tasks/:task/proposals', () => HttpResponse.json([])),
+  http.get('/api/tasks/:task/architecture-draft', () => new HttpResponse(null, { status: 404 })),
+  http.get('/api/tasks/:task/extractions/history', () =>
+    HttpResponse.json({ items: [], has_more: false }),
+  ),
+  http.get('/api/tasks/:task/extractions/:run', () => new HttpResponse(null, { status: 404 })),
+  http.get('/api/tasks/:task/extractions/:run/clarifications', () =>
+    HttpResponse.json(clarification),
+  ),
+  http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+    HttpResponse.json(proposalProgressFixture()),
+  ),
+  http.get('/api/tasks/:task/proposals/:proposal', () => HttpResponse.json(proposalFixture)),
+);
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'error' });
+  Object.defineProperty(globalThis.crypto, 'subtle', {
+    value: webcrypto.subtle,
+    configurable: true,
+  });
+});
+afterEach(() => {
+  server.resetHandlers();
+  sessionStore.clear();
+});
+afterAll(() => server.close());
+function show(path = `/tasks/${taskId}/proposals`) {
+  return render(
+    <QueryClientProvider
+      client={
+        new QueryClient({
+          defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+        })
+      }
+    >
+      <TaskContext value={createTaskScope(taskId)}>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/tasks/:task/proposals" element={<Proposals />} />
+            <Route path="/tasks/:task/proposals/:proposalId" element={<Proposals />} />
+          </Routes>
+        </MemoryRouter>
+      </TaskContext>
+    </QueryClientProvider>,
+  );
+}
+it('explains the clean entry and keeps the upload link in the selected task', async () => {
+  show();
+  expect(await screen.findByText('Анализов пока нет.')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Загрузить BRD' })).toHaveAttribute(
+    'href',
+    `/tasks/${taskId}/documents`,
+  );
+  expect(
+    screen.getByText('Предложений пока нет. Подготовьте основание и запросите первое решение.'),
+  ).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Получить предложение' })).not.toBeInTheDocument();
+});
+it('opens the same saved card through its immutable task URL and links the originating discussion', async () => {
+  server.use(http.get('/api/tasks/:task/proposals', () => HttpResponse.json([proposalFixture])));
+  show();
+  const list = await screen.findByRole('list');
+  const link = within(list).getByRole('link', { name: proposalFixture.request_text });
+  expect(link).toHaveAttribute('href', `/tasks/${taskId}/proposals/${proposalFixture.proposal_id}`);
+  await userEvent.click(link);
+  expect(
+    await screen.findByRole('article', { name: 'Предложение изменения модели' }),
+  ).toBeVisible();
+  expect(screen.getAllByRole('link', { name: 'Исходное обсуждение' })[0]).toHaveAttribute(
+    'href',
+    `/tasks/${taskId}/chats/${proposalFixture.chat_id}#proposal-${proposalFixture.proposal_id}`,
+  );
+});
+it('validates an uploaded catalogue and sends only the chosen named objects with the exact basis', async () => {
+  const commands: unknown[] = [];
+  server.use(
+    http.get('/api/tasks/:task/architecture-draft', () => HttpResponse.json(basis)),
+    http.post('/api/tasks/:task/architecture-draft/import-catalog', async ({ request }) => {
+      commands.push(await request.json());
+      return HttpResponse.json(basis);
+    }),
+  );
+  show();
+  const upload = await screen.findByLabelText('Файл каталога JSON');
+  expect(screen.getByRole('button', { name: 'Скачать шаблон каталога' })).toBeVisible();
+  await userEvent.upload(upload, new File(['{}'], 'broken.json', { type: 'application/json' }));
+  expect(await screen.findByText(/Не удалось прочитать каталог/)).toBeVisible();
+  const systemId = fixtureId('own-system');
+  const workerId = fixtureId('own-worker');
+  const catalog = {
+    objects: [
+      { id: systemId, name: 'Платежи', kind: 'system' },
+      { id: workerId, name: 'Сверка', kind: 'component', owner_id: systemId },
+    ],
+  };
+  await userEvent.upload(
+    upload,
+    new File([JSON.stringify(catalog)], 'payments.json', { type: 'application/json' }),
+  );
+  await userEvent.click(screen.getByRole('checkbox', { name: new RegExp('Сверка') }));
+  await userEvent.clear(screen.getByRole('textbox', { name: 'Название первого вида' }));
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Название первого вида' }),
+    'Обзор платежей',
+  );
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Проверить и сохранить каталог с видом' }),
+  );
+  await waitFor(() => expect(commands).toHaveLength(1));
+  expect(commands[0]).toMatchObject({
+    expected_version: 2,
+    expected_analysis_id: runId,
+    expected_cycle: 2,
+    expected_digest: '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a',
+    view_name: 'Обзор платежей',
+    object_ids: [systemId],
+    catalog,
+  });
+});

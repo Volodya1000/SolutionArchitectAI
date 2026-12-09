@@ -196,6 +196,10 @@ export const zAttribute = z.object({
   value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]).nullable(),
 });
 
+export const zCatalogDigest = z.string().regex(/^[0-9a-f]{64}$/);
+
+export const zCatalogName = z.string().min(1).max(240);
+
 export const zChatTitle = z.string().min(1).max(120);
 
 /**
@@ -679,6 +683,26 @@ export const zObjectKind = z.enum([
 ]);
 
 /**
+ * CatalogObject
+ */
+export const zCatalogObject = z.object({
+  attributes: z.array(zAttribute).max(50).optional().default([]),
+  id: z.uuid(),
+  kind: zObjectKind,
+  name: zCatalogName,
+  owner_id: z.uuid().nullish(),
+  platform_id: z.uuid().nullish(),
+  storage_id: z.uuid().nullish(),
+});
+
+/**
+ * ArchitectureCatalog
+ */
+export const zArchitectureCatalog = z.object({
+  objects: z.array(zCatalogObject).min(1).max(200),
+});
+
+/**
  * DiagramNode
  */
 export const zDiagramNode = z.object({
@@ -688,6 +712,20 @@ export const zDiagramNode = z.object({
   label: z.string(),
   marker: z.string(),
   name: z.string(),
+});
+
+/**
+ * ImportCatalog
+ */
+export const zImportCatalog = z.object({
+  catalog: zArchitectureCatalog,
+  expected_analysis_id: z.uuid(),
+  expected_cycle: z.int().gte(0),
+  expected_digest: zCatalogDigest,
+  expected_version: z.int().gte(1),
+  object_ids: z.array(z.uuid()).min(1).max(200),
+  operation_id: z.uuid(),
+  view_name: zCatalogName,
 });
 
 /**
@@ -982,6 +1020,22 @@ export const zProposalStatus = z.enum([
   'already_accounted',
   'accepted',
 ]);
+
+/**
+ * ProposalIndexItem
+ */
+export const zProposalIndexItem = z.object({
+  base_digest: z.string(),
+  base_version: z.int(),
+  chat_id: z.uuid(),
+  created_at: z.iso.datetime({ offset: true }),
+  parent_proposal_id: z.uuid().nullable(),
+  proposal_id: z.uuid(),
+  request_text: z.string(),
+  requirement: zProposalRequirement,
+  status: zProposalStatus,
+  task_id: z.uuid(),
+});
 
 /**
  * ProposalProgress
@@ -3011,6 +3065,17 @@ export const zImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostPat
  */
 export const zImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponse = zDraftView;
 
+export const zImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostBody = zImportCatalog;
+
+export const zImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostResponse = zDraftView;
+
 export const zGetLastValidApiTasksTaskIdArchitectureDraftLastValidGetPath = z.object({
   task_id: z.uuid(),
 });
@@ -3685,6 +3750,17 @@ export const zGetOverviewApiTasksTaskIdOverviewGetQuery = z.object({
  * Successful Response
  */
 export const zGetOverviewApiTasksTaskIdOverviewGetResponse = zTaskOverview;
+
+export const zIndexApiTasksTaskIdProposalsGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Index Api Tasks  Task Id  Proposals Get
+ *
+ * Successful Response
+ */
+export const zIndexApiTasksTaskIdProposalsGetResponse = z.array(zProposalIndexItem);
 
 export const zGetApiTasksTaskIdProposalsProposalIdGetPath = z.object({
   proposal_id: z.uuid(),

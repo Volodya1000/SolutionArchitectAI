@@ -11,6 +11,7 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalChoices,
     ProposalCommand,
+    ProposalIndexItem,
     ProposalProgress,
     ProposalReceipt,
     ProposalView,
@@ -21,6 +22,12 @@ from solution_architect_ai.presentation.dependencies.proposals import ReadPropos
 router: APIRouter = APIRouter(
     prefix="/api/tasks/{task_id}", tags=["Architecture proposals"], route_class=DishkaRoute
 )
+
+
+@router.get("/proposals")
+async def index(response: Response, service: ReadProposal) -> tuple[ProposalIndexItem, ...]:
+    response.headers["Cache-Control"] = "no-store"
+    return await service.index()
 
 
 @router.get("/chats/{chat_id}/proposal-choices")

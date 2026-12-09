@@ -38,6 +38,12 @@ class ArchitectureCodec(Protocol):
 class ArchitectureStore(Protocol):
     publication: PublicationStore
 
+    async def find_catalog_import(
+        self, workspace_id: UUID, operation_id: UUID, digest: str
+    ) -> DraftRevision | None: ...
+    async def save_catalog_import(
+        self, workspace_id: UUID, operation_id: UUID, digest: str, version: int
+    ) -> None: ...
     async def accepted_proposals(self) -> tuple[ProposalRecord, ...]: ...
 
     async def register_model_revisions(

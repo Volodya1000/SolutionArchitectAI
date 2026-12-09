@@ -5,6 +5,7 @@ from uuid import UUID
 
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
+    ProposalIndexItem,
     ProposalProgress,
     ProposalReceipt,
     ProposalStatus,
@@ -41,6 +42,7 @@ class ProposalStore(Protocol):
     async def decision(
         self, view: ProposalView, operation_id: UUID, digest: str, action: ProposalAction
     ) -> None: ...
+    async def index(self) -> tuple[ProposalIndexItem, ...]: ...
     async def messages(self, chat_id: UUID) -> tuple[UUID, ...]: ...
     async def recover(
         self, termination: ProposalTermination, *, expired_before: datetime | None = None

@@ -1,0 +1,241 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { type DraftView } from '../../shared/api/architecture-entry';
+import { questionBlocksCompletion, type ClarificationView } from '../../shared/api/clarifications';
+import {
+  useExtractionApi,
+  type Extraction,
+  type ExtractionSummary,
+} from '../../shared/api/extractions';
+import { useTaskScope } from '../../shared/api/task-context';
+import { useClarifications } from '../../shared/api/use-clarifications';
+import { useExtractionHistory } from '../../shared/api/use-extraction-history';
+import { Button } from '../../shared/ui/button';
+import { QueryError } from '../../shared/ui/query-error';
+import { TaskLink } from '../../shared/ui/task-link';
+import { type useEntryCommand } from './use-entry-command';
+
+type BasisProps = { draft: DraftView | null; command: ReturnType<typeof useEntryCommand> };
+
+export function AnalysisBasis({ draft, command }: BasisProps) {
+  const { history, runs } = useExtractionHistory();
+  const [search, setSearch] = useSearchParams();
+  const runId = search.get('run') ?? draft?.model?.analysis?.run_id ?? '';
+  const select = (id: string) => {
+    const next = new URLSearchParams(search);
+    next.set('run', id);
+    next.delete('cycle');
+    next.delete('resume');
+    void setSearch(next);
+  };
+  return (
+    <section className="entry-panel" aria-labelledby="basis-title">
+      <h2 id="basis-title">Основание проектирования</h2>
+      <p>Выберите завершённый анализ и подтвердите его цикл для текущей редакции черновика.</p>
+      <AnalysisChoices runs={runs} runId={runId} blocked={command.blocked} select={select} />
+      <AnalysisHistoryStatus history={history} empty={runs.length === 0} />
+      {runId && (
+        <SelectedAnalysis
+          key={`${runId}:${draft?.version ?? 0}`}
+          runId={runId}
+          draft={draft}
+          command={command}
+        />
+      )}
+    </section>
+  );
+}
+function AnalysisChoices({
+  runs,
+  runId,
+  blocked,
+  select,
+}: {
+  runs: ExtractionSummary[];
+  runId: string;
+  blocked: boolean;
+  select: (id: string) => void;
+}) {
+  return (
+    <label>
+      Версия анализа
+      <select value={runId} disabled={blocked} onChange={(event) => select(event.target.value)}>
+        <option value="">Выберите анализ</option>
+        {runId && !runs.some((run) => run.id === runId) && <option value={runId}>{runId}</option>}
+        {runs.map((run) => (
+          <option key={run.id} value={run.id}>
+            {new Date(run.created_at).toLocaleString('ru-RU')} · {run.status} · {run.id.slice(0, 8)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+function AnalysisHistoryStatus({
+  history,
+  empty,
+}: {
+  history: ReturnType<typeof useExtractionHistory>['history'];
+  empty: boolean;
+}) {
+  return (
+    <>
+      {history.isPending && <p role="status">Загружаем анализы…</p>}
+      {history.isError && (
+        <QueryError
+          error={history.error}
+          retry={() => {
+            void history.refetch();
+          }}
+        />
+      )}
+      {history.hasNextPage && (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            void history.fetchNextPage();
+          }}
+        >
+          Ещё анализы
+        </Button>
+      )}
+      {history.isSuccess && empty && (
+        <p>
+          Анализов пока нет. <TaskLink to="/documents">Загрузить BRD</TaskLink>
+        </p>
+      )}
+    </>
+  );
+}
+function SelectedAnalysis({ runId, draft, command }: BasisProps & { runId: string }) {
+  const { key } = useTaskScope();
+  const { readExtraction } = useExtractionApi();
+  const extraction = useQuery({
+    queryKey: [...key, 'extraction', runId],
+    queryFn: () => readExtraction(runId),
+    retry: false,
+  });
+  const clarification = useClarifications(runId, true, extraction.data?.status);
+  if (extraction.isPending || clarification.isPending)
+    return <p role="status">Проверяем выбранный анализ…</p>;
+  if (extraction.isError)
+    return (
+      <QueryError
+        error={extraction.error}
+        retry={() => {
+          void extraction.refetch();
+        }}
+      />
+    );
+  if (clarification.isError)
+    return (
+      <QueryError
+        error={clarification.error}
+        retry={() => {
+          void clarification.refetch();
+        }}
+      />
+    );
+  return (
+    <AnalysisImportForm
+      run={extraction.data}
+      view={clarification.data}
+      draft={draft}
+      command={command}
+    />
+  );
+}
+function completeAnalysis(run: Extraction, view: ClarificationView) {
+  return (
+    run.status === 'completed' &&
+    run.coverage.complete &&
+    view.initialized &&
+    !view.resume_pending &&
+    view.completed_cycles.some((cycle) => cycle.cycle === view.cycle) &&
+    !view.questions.some(questionBlocksCompletion)
+  );
+}
+function exactLink(search: URLSearchParams, view: ClarificationView) {
+  return (
+    (!search.has('cycle') || search.get('cycle') === String(view.cycle)) &&
+    (!search.has('resume') || search.get('resume') === String(view.resume_version))
+  );
+}
+function isImported(draft: DraftView | null, run: Extraction, view: ClarificationView) {
+  const analysis = draft?.model?.analysis;
+  return (
+    analysis?.run_id === run.id &&
+    analysis.cycle === view.cycle &&
+    analysis.resume_version === view.resume_version
+  );
+}
+function AnalysisImportForm({
+  run,
+  view,
+  draft,
+  command,
+}: BasisProps & { run: Extraction; view: ClarificationView }) {
+  const [search] = useSearchParams();
+  const [confirmed, setConfirmed] = useState<string | null>(null);
+  const complete = completeAnalysis(run, view);
+  const exact = exactLink(search, view);
+  const identity = JSON.stringify([run.id, view.cycle, view.resume_version, draft?.version ?? 0]);
+  const allowed = complete && exact && !command.blocked;
+  const submit = () =>
+    command.mutation.mutate({
+      kind: 'analysis',
+      body: {
+        operation_id: crypto.randomUUID(),
+        expected_version: draft?.version ?? 0,
+        run_id: run.id,
+        expected_cycle: view.cycle,
+        expected_resume_version: view.resume_version,
+      },
+    });
+  return (
+    <div className="selected-basis">
+      <p className="entry-identity">
+        Анализ {run.id} · цикл {view.cycle} · версия продолжения {view.resume_version}
+      </p>
+      <p>
+        Текущий черновик: №{draft?.version ?? 0}. Требований в анализе: {view.requirements.length}.
+      </p>
+      <TaskLink to={`/requirements?run=${run.id}`}>Открыть анализ и источники</TaskLink>
+      <AnalysisReadiness complete={complete} exact={exact} />
+      {isImported(draft, run, view) ? (
+        <p role="status">Этот цикл принят в основание текущего черновика.</p>
+      ) : (
+        <>
+          <label className="entry-confirm">
+            <input
+              type="checkbox"
+              checked={confirmed === identity}
+              disabled={!allowed}
+              onChange={(event) => setConfirmed(event.target.checked ? identity : null)}
+            />{' '}
+            Использовать анализ и этот цикл как основание
+          </label>
+          <Button disabled={confirmed !== identity || !allowed} onClick={submit}>
+            Принять анализ в черновик
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+function AnalysisReadiness({ complete, exact }: { complete: boolean; exact: boolean }) {
+  return (
+    <>
+      {!complete && (
+        <p role="alert">Анализ ещё не завершён. Разрешите блокирующие вопросы и завершите цикл.</p>
+      )}
+      {!exact && (
+        <p role="alert">
+          Ссылка указывает на другой цикл. Откройте актуальный анализ и снова перейдите к
+          проектированию.
+        </p>
+      )}
+    </>
+  );
+}

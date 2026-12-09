@@ -1,13 +1,14 @@
 import { ArrowLeft, MessageSquare, Plus } from 'lucide-react';
 import { TaskLink as Link } from '../shared/ui/task-link';
 import { Chat } from '../features/chat';
+import { Proposals } from '../features/proposals';
 import { Documents } from '../features/documents';
 import { TaskOverview } from '../features/overview';
 import { Requirements } from '../features/requirements';
 import { Button } from '../shared/ui/button';
 import { ChatNavigation, type ChatListQuery } from './chat-navigation';
 
-export type WorkspaceSection = 'overview' | 'chat' | 'documents' | 'requirements';
+export type WorkspaceSection = 'overview' | 'chat' | 'documents' | 'requirements' | 'proposals';
 
 export function WorkspaceContent({
   section,
@@ -24,6 +25,7 @@ export function WorkspaceContent({
   create: () => void;
   error: Error | null;
 }) {
+  if (section === 'proposals') return <Proposals />;
   if (section === 'overview') return <TaskOverview />;
   if (section === 'documents') return <Documents />;
   if (section === 'requirements') return <Requirements />;
