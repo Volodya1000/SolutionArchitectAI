@@ -1,10 +1,10 @@
+import { useTaskScope } from '../../shared/api/task-context';
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { TaskLink as Link } from '../../shared/ui/task-link';
 import {
-  recoverDecision,
   resolutionSchema,
-  resolveAssumption,
   type Decision,
+  useClarificationApi,
 } from '../../shared/api/clarifications';
 import { useInvalidateClarifications } from '../../shared/api/use-clarifications';
 import { Button } from '../../shared/ui/button';
@@ -109,9 +109,12 @@ const assumptionHeadline = {
   rejected: 'Допущение отклонено — требуется пересмотр',
 } as const;
 function ResolveDecision({ decision }: { decision: Decision }) {
+  const { recoverDecision, resolveAssumption } = useClarificationApi();
+  const { key } = useTaskScope();
   const store = savedValue(
     `resolution-draft:${decision.run_id}:${decision.decision_id}`,
     resolutionSchema.omit({ operation_id: true, expected_revision: true }),
+    key,
   );
   const [draft, setDraft] = useState(
     () => store.read() ?? { reason: '', resolution: 'confirm' as const },

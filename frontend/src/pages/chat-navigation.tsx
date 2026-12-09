@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { MessageSquare, MoreHorizontal, Pin } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { TaskLink as Link } from '../shared/ui/task-link';
 import { z } from 'zod';
-import { chatSchema, request, scopeKey } from '../shared/api/client';
+import { chatSchema } from '../shared/api/client';
+import { useTaskScope } from '../shared/api/task-context';
 import { mergeChatMetadata } from '../shared/api/chat-metadata';
 import { Button } from '../shared/ui/button';
 
@@ -41,6 +42,7 @@ export function ChatNavigation({
 }
 
 function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
+  const { key: scopeKey, request } = useTaskScope();
   const client = useQueryClient();
   const [title, setTitle] = useState(chat.title);
   const actions = useRef<HTMLDetailsElement>(null);

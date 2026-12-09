@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { TaskLink as Link } from '../../shared/ui/task-link';
 import { type ClarificationView } from '../../shared/api/clarifications';
 
 const statuses = { open: 'Открыт', closed: 'Закрыт', realized: 'Реализовался' } as const;

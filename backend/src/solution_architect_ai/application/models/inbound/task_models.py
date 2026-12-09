@@ -53,6 +53,7 @@ class ProjectSummary:
     project_id: UUID
     workspace_id: UUID
     title: str
+    can_create_tasks: bool = False
 
 
 @dataclass(frozen=True)

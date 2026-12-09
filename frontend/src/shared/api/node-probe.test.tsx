@@ -1,0 +1,1 @@
+import { it } from 'vitest'; import { screen } from '@testing-library/react'; it('works', () => { screen.getByRole('button').parentElement; });

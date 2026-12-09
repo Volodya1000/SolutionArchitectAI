@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import {
   decideProposal,
   pendingProposalDecisionSchema,
@@ -16,14 +16,17 @@ import { readStoredCommand, saveStoredCommand } from './pending-command';
 import { proposalProgressKey } from './use-proposal-queries';
 
 function useProposalRefresh(taskId: string) {
+  const { key: scopeKey } = useTaskScope();
   const client = useQueryClient();
   return async ({ proposal_id, chat_id, parent_proposal_id }: ProposalReceipt) => {
     await Promise.all([
       client.invalidateQueries({ queryKey: [...scopeKey, 'chat', chat_id] }),
       client.invalidateQueries({ queryKey: [...scopeKey, 'proposal-messages', taskId, chat_id] }),
-      client.invalidateQueries({ queryKey: proposalProgressKey(taskId, proposal_id) }),
+      client.invalidateQueries({ queryKey: proposalProgressKey(taskId, proposal_id, scopeKey) }),
       parent_proposal_id &&
-        client.invalidateQueries({ queryKey: proposalProgressKey(taskId, parent_proposal_id) }),
+        client.invalidateQueries({
+          queryKey: proposalProgressKey(taskId, parent_proposal_id, scopeKey),
+        }),
     ]);
   };
 }

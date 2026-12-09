@@ -8,7 +8,7 @@ import {
   zUploadOperationView,
 } from './generated/zod.gen';
 import type { LocatorView } from './generated/types.gen';
-import { resourceRequest } from './resource-client';
+import { legacyTaskScope, useTaskApiFactory, type TaskScope } from './task-context';
 import { ApiError } from './api-error';
 
 export const versionSchema = zDocumentVersionView;
@@ -26,25 +26,6 @@ export type ParsedDocument = z.infer<typeof parsedSchema>;
 export type UploadCommand = { file: File; fileId: string | null; operationId: string };
 
 const uploadOperationSchema = zUploadOperationView;
-export async function readUploadOperation(operationId: string) {
-  try {
-    return await resourceRequest(
-      `/document-uploads/${encodeURIComponent(operationId)}`,
-      uploadOperationSchema,
-    );
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null;
-    throw error;
-  }
-}
-
-export const documentList = () => resourceRequest('/documents', z.array(documentSchema));
-export const documentVersions = (fileId: string) =>
-  resourceRequest(`/documents/${encodeURIComponent(fileId)}/versions`, z.array(versionSchema));
-export const parsedVersion = (versionId: string) =>
-  resourceRequest(`/document-versions/${encodeURIComponent(versionId)}/parsed`, parsedSchema);
-export const readVersion = (versionId: string) =>
-  resourceRequest(`/document-versions/${encodeURIComponent(versionId)}`, versionSchema);
 
 const uploadTypes: Readonly<Record<string, string>> = {
   txt: 'text/plain',
@@ -57,21 +38,6 @@ const uploadTypes: Readonly<Record<string, string>> = {
 function uploadMime(file: File): string {
   const extension = file.name.toLowerCase().split('.').at(-1) ?? '';
   return uploadTypes[extension] ?? (file.type || 'application/octet-stream');
-}
-
-export function uploadDocument(command: UploadCommand): Promise<DocumentVersion> {
-  const base = command.fileId
-    ? `/documents/${encodeURIComponent(command.fileId)}/versions`
-    : '/documents';
-  const query = new URLSearchParams({
-    operation_id: command.operationId,
-    filename: command.file.name,
-  });
-  return resourceRequest(`${base}?${query.toString()}`, versionSchema, {
-    method: 'POST',
-    body: command.file,
-    headers: { 'Content-Type': uploadMime(command.file) },
-  });
 }
 
 const locatorLabels: Readonly<Record<string, string>> = {
@@ -97,3 +63,56 @@ export function parserWarningText(warning: string): string {
     return `В PDF есть страницы без текста: ${warning.slice('pdf_pages_without_text:'.length)}. Покрытие исходного документа неполное.`;
   return warning;
 }
+
+function createApi(scope: TaskScope) {
+  const resourceRequest = scope.resource;
+  async function readUploadOperation(operationId: string) {
+    try {
+      return await resourceRequest(
+        `/document-uploads/${encodeURIComponent(operationId)}`,
+        uploadOperationSchema,
+      );
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    }
+  }
+  const documentList = () => resourceRequest('/documents', z.array(documentSchema));
+  const documentVersions = (fileId: string) =>
+    resourceRequest(`/documents/${encodeURIComponent(fileId)}/versions`, z.array(versionSchema));
+  const parsedVersion = (versionId: string) =>
+    resourceRequest(`/document-versions/${encodeURIComponent(versionId)}/parsed`, parsedSchema);
+  const readVersion = (versionId: string) =>
+    resourceRequest(`/document-versions/${encodeURIComponent(versionId)}`, versionSchema);
+  function uploadDocument(command: UploadCommand): Promise<DocumentVersion> {
+    const base = command.fileId
+      ? `/documents/${encodeURIComponent(command.fileId)}/versions`
+      : '/documents';
+    const query = new URLSearchParams({
+      operation_id: command.operationId,
+      filename: command.file.name,
+    });
+    return resourceRequest(`${base}?${query.toString()}`, versionSchema, {
+      method: 'POST',
+      body: command.file,
+      headers: { 'Content-Type': uploadMime(command.file) },
+    });
+  }
+  return {
+    readUploadOperation,
+    documentList,
+    documentVersions,
+    parsedVersion,
+    readVersion,
+    uploadDocument,
+  };
+}
+export const {
+  readUploadOperation,
+  documentList,
+  documentVersions,
+  parsedVersion,
+  readVersion,
+  uploadDocument,
+} = createApi(legacyTaskScope);
+export const useDocumentApi = () => useTaskApiFactory(createApi);

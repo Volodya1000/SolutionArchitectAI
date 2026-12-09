@@ -1,8 +1,9 @@
+import { useMemo } from 'react';
+import { useTaskScope } from '../../shared/api/task-context';
 import { z } from 'zod';
 import { scopeKey } from '../../shared/api/client';
 import { sessionStore } from '../../shared/ui/session-storage';
 
-const prefix = `${scopeKey.join(':')}:documents`;
 const draftSchema = z.object({ versionIds: z.array(z.string()), scope: z.string() });
 const extractionCommandSchema = z.object({
   operation_id: z.uuid(),
@@ -28,31 +29,6 @@ function readSaved<T>(key: string, schema: z.ZodType<T>): T | null {
     return null;
   }
 }
-
-export const analysisDraft = {
-  read: () => readSaved(`${prefix}:draft`, draftSchema) ?? { versionIds: [], scope: '' },
-  save: (draft: z.infer<typeof draftSchema>) =>
-    sessionStore.set(`${prefix}:draft`, JSON.stringify(draft)),
-};
-export const extractionCommand = {
-  read: () => readSaved(`${prefix}:analysis`, extractionCommandSchema),
-  save: (command: z.infer<typeof extractionCommandSchema>) =>
-    sessionStore.set(`${prefix}:analysis`, JSON.stringify(command)),
-  clear: (operationId: string) => {
-    if (extractionCommand.read()?.operation_id === operationId)
-      sessionStore.remove(`${prefix}:analysis`);
-  },
-};
-export const uploadDescription = {
-  read: (fileId: string | null) =>
-    readSaved(`${prefix}:upload:${fileId ?? 'new'}`, uploadDescriptionSchema),
-  save: (command: UploadDescription) =>
-    sessionStore.set(`${prefix}:upload:${command.fileId ?? 'new'}`, JSON.stringify(command)),
-  clear: (command: UploadDescription) => {
-    if (uploadDescription.read(command.fileId)?.operationId === command.operationId)
-      sessionStore.remove(`${prefix}:upload:${command.fileId ?? 'new'}`);
-  },
-};
 
 export async function describeUpload(
   file: File,
@@ -81,4 +57,39 @@ export function sameUpload(left: UploadDescription, right: UploadDescription): b
     left.size === right.size &&
     left.sha256 === right.sha256
   );
+}
+
+function createSavedWork(scopeKey: readonly unknown[]) {
+  const prefix = `${scopeKey.join(':')}:documents`;
+  const analysisDraft = {
+    read: () => readSaved(`${prefix}:draft`, draftSchema) ?? { versionIds: [], scope: '' },
+    save: (draft: z.infer<typeof draftSchema>) =>
+      sessionStore.set(`${prefix}:draft`, JSON.stringify(draft)),
+  };
+  const extractionCommand = {
+    read: () => readSaved(`${prefix}:analysis`, extractionCommandSchema),
+    save: (command: z.infer<typeof extractionCommandSchema>) =>
+      sessionStore.set(`${prefix}:analysis`, JSON.stringify(command)),
+    clear: (operationId: string) => {
+      if (extractionCommand.read()?.operation_id === operationId)
+        sessionStore.remove(`${prefix}:analysis`);
+    },
+  };
+  const uploadDescription = {
+    read: (fileId: string | null) =>
+      readSaved(`${prefix}:upload:${fileId ?? 'new'}`, uploadDescriptionSchema),
+    save: (command: UploadDescription) =>
+      sessionStore.set(`${prefix}:upload:${command.fileId ?? 'new'}`, JSON.stringify(command)),
+    clear: (command: UploadDescription) => {
+      if (uploadDescription.read(command.fileId)?.operationId === command.operationId)
+        sessionStore.remove(`${prefix}:upload:${command.fileId ?? 'new'}`);
+    },
+  };
+
+  return { analysisDraft, extractionCommand, uploadDescription };
+}
+export const { analysisDraft, extractionCommand, uploadDescription } = createSavedWork(scopeKey);
+export function useSavedWork() {
+  const { key } = useTaskScope();
+  return useMemo(() => createSavedWork(key), [key]);
 }

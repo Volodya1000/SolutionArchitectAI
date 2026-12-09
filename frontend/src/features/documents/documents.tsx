@@ -1,16 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { scopeKey } from '../../shared/api/client';
-import { documentList } from '../../shared/api/documents';
+import { useTaskScope } from '../../shared/api/task-context';
+import { useDocumentApi } from '../../shared/api/documents';
 import { QueryError } from '../../shared/ui/query-error';
 import { AnalysisForm } from './analysis-form';
 import { DocumentCard } from './document-card';
 import { UploadForm } from './upload-form';
 import { VersionViewer } from './version-viewer';
-import { analysisDraft } from './saved-work';
+import { useSavedWork } from './saved-work';
 
 export function Documents() {
+  const { analysisDraft } = useSavedWork();
+  const { key: scopeKey } = useTaskScope();
+  const { documentList } = useDocumentApi();
   const [search] = useSearchParams();
   const [draft, setDraft] = useState(analysisDraft.read);
   const selected: ReadonlySet<string> = new Set(draft.versionIds);

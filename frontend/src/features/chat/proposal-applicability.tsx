@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import {
   confirmApplicability,
   confirmApplicabilitySchema,
@@ -25,6 +25,7 @@ export function ProposalApplicability({
   proposal: ProposalView;
   taskId: string;
 }) {
+  const { key: scopeKey } = useTaskScope();
   const [opened, setOpened] = useState(false);
   const review = useQuery({
     queryKey: [...scopeKey, 'applicability', taskId, proposal.proposal_id],
@@ -71,6 +72,7 @@ export function ProposalApplicability({
 }
 
 function useApplicabilityCommand(taskId: string, review: ApplicabilityView) {
+  const { key: scopeKey } = useTaskScope();
   const client = useQueryClient();
   const key = `pending-applicability:${taskId}:${review.proposal_id}`;
   const [pending, setPending] = useState(() => readStoredCommand(key, confirmApplicabilitySchema));
@@ -94,7 +96,9 @@ function useApplicabilityCommand(taskId: string, review: ApplicabilityView) {
     },
     onSuccess: async () => {
       await Promise.all([
-        client.invalidateQueries({ queryKey: proposalProgressKey(taskId, review.proposal_id) }),
+        client.invalidateQueries({
+          queryKey: proposalProgressKey(taskId, review.proposal_id, scopeKey),
+        }),
         client.invalidateQueries({
           queryKey: [...scopeKey, 'proposal', taskId, review.proposal_id],
         }),

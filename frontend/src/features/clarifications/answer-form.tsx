@@ -1,11 +1,11 @@
+import { useTaskScope } from '../../shared/api/task-context';
 import { useState } from 'react';
 import {
-  answerQuestion,
   answerSchema,
-  recoverDecision,
   type AnswerCommand,
   type Decision,
   type Question,
+  useClarificationApi,
 } from '../../shared/api/clarifications';
 import { useInvalidateClarifications } from '../../shared/api/use-clarifications';
 import { Button } from '../../shared/ui/button';
@@ -28,7 +28,9 @@ export function AnswerForm({
   question: Question;
   sourceVersions: { version_id: string; sha256: string }[];
 }) {
-  const store = savedValue(`draft:${runId}:${question.id}`, draftSchema);
+  const { answerQuestion, recoverDecision } = useClarificationApi();
+  const { key } = useTaskScope();
+  const store = savedValue(`draft:${runId}:${question.id}`, draftSchema, key);
   const factualResolution = requiresFactualResolution(question);
   const [draft, setDraft] = useState(() => store.read() ?? pinDraft(question, sourceVersions));
   const assumption = !factualResolution && draft.kind === 'assumption';

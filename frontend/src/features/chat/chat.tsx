@@ -13,7 +13,7 @@ import { useChat } from './use-chat';
 import { DiscussionHeader } from '../clarifications';
 import { useQuery } from '@tanstack/react-query';
 import { diagramMessages } from '../../shared/api/diagrams';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import { DiagramPicker } from './diagram-picker';
 import { proposalMessages } from '../../shared/api/proposals';
 import { ProposalPicker } from './proposal-picker';
@@ -21,6 +21,7 @@ import { ProposalPicker } from './proposal-picker';
 type ChatState = ReturnType<typeof useChat>;
 
 function useDiagramIndex(snapshot: Snapshot | undefined, chatId: string) {
+  const { key: scopeKey } = useTaskScope();
   const taskId = snapshot?.chat.task_id ?? '';
   return useQuery({
     queryKey: [...scopeKey, 'diagram-messages', taskId, chatId],
@@ -30,6 +31,7 @@ function useDiagramIndex(snapshot: Snapshot | undefined, chatId: string) {
 }
 
 function useProposalIndex(snapshot: Snapshot | undefined, chatId: string) {
+  const { key: scopeKey } = useTaskScope();
   const taskId = snapshot?.chat.task_id ?? '';
   return useQuery({
     queryKey: [...scopeKey, 'proposal-messages', taskId, chatId],
@@ -144,8 +146,12 @@ function Conversation({
       <div className="chat-column">
         <DiagramHistoryStatus query={diagramIndex} />
         <ProposalHistoryStatus query={proposalIndex} />
-        {data && <DiagramPicker key={chatId} taskId={data.chat.task_id} chatId={chatId} />}
-        {data && <ProposalPicker key={chatId} taskId={data.chat.task_id} chatId={chatId} />}
+        {data && (
+          <DiagramPicker key={`diagram:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
+        )}
+        {data && (
+          <ProposalPicker key={`proposal:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
+        )}
         <ThreadPrimitive.Root className="thread">
           {state.query.isError && (
             <div className="notice error-text" role="alert">

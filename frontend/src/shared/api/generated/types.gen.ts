@@ -2969,6 +2969,10 @@ export type PreferencesOutput = {
  */
 export type ProjectSummary = {
   /**
+   * Can Create Tasks
+   */
+  can_create_tasks?: boolean;
+  /**
    * Project Id
    */
   project_id: string;

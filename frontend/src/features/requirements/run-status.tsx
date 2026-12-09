@@ -1,9 +1,10 @@
+import { useTaskScope } from '../../shared/api/task-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  cancelExtraction,
   extractionActive,
   type Extraction,
   type ExtractionSummary,
+  useExtractionApi,
 } from '../../shared/api/extractions';
 import { recordExtraction } from '../../shared/api/use-extraction-history';
 import { errorText } from '../../shared/api/resource-client';
@@ -27,12 +28,14 @@ export function RunStatus({
   run: ExtractionSummary;
   coverage: Extraction['coverage'] | undefined;
 }) {
+  const { cancelExtraction } = useExtractionApi();
+  const { key: scopeKey } = useTaskScope();
   const client = useQueryClient();
   const cancel = useMutation({
     retry: false,
     mutationFn: () => cancelExtraction(run.id),
     onSuccess: (updated) => {
-      recordExtraction(client, updated);
+      recordExtraction(client, updated, scopeKey);
     },
   });
   return (

@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import {
   locatorText,
-  parsedVersion,
   parserWarningText,
-  readVersion,
   type ParsedDocument,
+  useDocumentApi,
 } from '../../shared/api/documents';
 import { useSearchParams } from 'react-router';
 import { DiscussButton } from '../clarifications';
@@ -19,6 +18,8 @@ export function VersionViewer({
   versionId: string;
   fragmentId: string | null;
 }) {
+  const { key: scopeKey, url } = useTaskScope();
+  const { parsedVersion, readVersion } = useDocumentApi();
   const version = useQuery({
     queryKey: [...scopeKey, 'version', versionId],
     queryFn: () => readVersion(versionId),
@@ -33,7 +34,7 @@ export function VersionViewer({
         <h2>Версия {versionId}</h2>
         <a
           className="text-link"
-          href={`/api/document-versions/${encodeURIComponent(versionId)}/content`}
+          href={url(`/document-versions/${encodeURIComponent(versionId)}/content`)}
           download
         >
           Скачать оригинал

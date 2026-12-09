@@ -1,3 +1,4 @@
+import { useTaskScope } from '../../shared/api/task-context';
 import { proposalSource, type ProposalView } from '../../shared/api/proposals';
 
 export function ProposalEvidence({
@@ -123,6 +124,7 @@ function AnalysisEvidence({ reference }: { reference: AnalysisRef }) {
 }
 
 function AnalysisEvidenceDetails({ reference }: { reference: AnalysisRef }) {
+  const scope = useTaskScope();
   return (
     <>
       <p>Анализ: {reference.run_id}</p>
@@ -140,7 +142,9 @@ function AnalysisEvidenceDetails({ reference }: { reference: AnalysisRef }) {
       {reference.source_versions.map((source, index) => (
         <div key={`${source.version_id}:${index}`}>
           <a
-            href={`/documents?version=${encodeURIComponent(source.version_id)}&run=${encodeURIComponent(reference.run_id)}`}
+            href={scope.href(
+              `/documents?version=${encodeURIComponent(source.version_id)}&run=${encodeURIComponent(reference.run_id)}`,
+            )}
           >
             Версия источника {index + 1}
           </a>

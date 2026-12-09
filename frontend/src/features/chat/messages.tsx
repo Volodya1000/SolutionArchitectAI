@@ -1,3 +1,4 @@
+import { useTaskScope } from '../../shared/api/task-context';
 import { MessagePrimitive, useAuiState } from '@assistant-ui/react';
 import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown';
 import type { ComponentProps } from 'react';
@@ -87,7 +88,7 @@ function MessageStatus() {
 }
 
 function MarkdownText() {
-  return <MarkdownTextPrimitive components={{ img: MarkdownImage }} />;
+  return <MarkdownTextPrimitive components={{ img: MarkdownImage, a: MarkdownLink }} />;
 }
 
 function ImagePart({ image }: { image: string }) {
@@ -97,4 +98,13 @@ function ImagePart({ image }: { image: string }) {
 function MarkdownImage({ src, alt }: ComponentProps<'img'>) {
   const source = typeof src === 'string' ? src : undefined;
   return <MessageImage key={source} src={source} alt={alt} />;
+}
+
+function MarkdownLink({ href, children, ...props }: ComponentProps<'a'>) {
+  const scope = useTaskScope();
+  return (
+    <a {...props} href={href ? scope.href(href) : href}>
+      {children}
+    </a>
+  );
 }

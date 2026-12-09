@@ -1,6 +1,9 @@
+import { useTaskScope } from '../../shared/api/task-context';
+import { useTaskNavigate } from '../../shared/api/task-context';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router';
+
+import { TaskLink as Link } from '../../shared/ui/task-link';
 import { recordExtraction } from '../../shared/api/use-extraction-history';
 import { QueryError } from '../../shared/ui/query-error';
 import { AnalysisActions } from './analysis-actions';
@@ -25,11 +28,12 @@ export function AnalysisForm({
   const [newHistory, setNewHistory] = useState(false);
   const context = useAnalysisContext(newHistory);
   const historyId = context.historyId;
-  const navigate = useNavigate();
+  const navigate = useTaskNavigate();
+  const { key: scopeKey } = useTaskScope();
   const client = useQueryClient();
   const { history, previous } = useAnalysisHistory(selected, scope, newHistory, historyId);
   const state = useAnalysisCommand(async (run) => {
-    recordExtraction(client, run);
+    recordExtraction(client, run, scopeKey);
     await navigate(`/requirements?run=${encodeURIComponent(run.id)}`);
   });
   const { pending, recovery, start, submit } = state;

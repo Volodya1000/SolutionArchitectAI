@@ -1,6 +1,7 @@
 import { type Question } from '../../shared/api/clarifications';
 import { PinnedSource } from './discussion-subject';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
+import { TaskLink as Link } from '../../shared/ui/task-link';
 
 export function QuestionDetails({
   question,

@@ -42,6 +42,8 @@ async def create_task(client: httpx.AsyncClient, title: str) -> TaskBinding:
             WorkspacePublicationService
         )
         await workspace.provision_project(available[0].project_id)
+    refreshed: httpx.Response = await client.get("/api/projects")
+    assert refreshed.json()[0]["can_create_tasks"] is True
     response: httpx.Response = await client.post(
         f"/api/projects/{available[0].project_id}/tasks",
         json={"operation_id": str(uuid4()), "title": title},
@@ -255,6 +257,8 @@ async def test_readonly_actor_can_read_scope_but_cannot_create_chat_or_upload(
         app.state.dishka_container,
         httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client,
     ):
+        projects: httpx.Response = await client.get("/api/projects")
+        assert projects.json()[0]["can_create_tasks"] is False
         root: str = f"/api/tasks/{DEFAULT_TASK_ID}"
         assert (await client.get(f"{root}/documents")).json() == []
         assert (await client.post(f"{root}/chats", json={"title": "Denied"})).status_code == 403

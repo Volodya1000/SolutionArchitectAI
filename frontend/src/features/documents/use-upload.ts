@@ -1,18 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { scopeKey } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
 import { ApiError } from '../../shared/api/api-error';
-import { readUploadOperation, uploadDocument } from '../../shared/api/documents';
-import {
-  describeUpload,
-  sameUpload,
-  uploadDescription,
-  type UploadDescription,
-} from './saved-work';
+import { useDocumentApi } from '../../shared/api/documents';
+import { describeUpload, sameUpload, useSavedWork, type UploadDescription } from './saved-work';
 
 type SelectedUpload = { file: File; description: UploadDescription };
 
 export function useUpload(fileId: string | null) {
+  const { uploadDescription } = useSavedWork();
+  const { key: scopeKey } = useTaskScope();
+  const { readUploadOperation, uploadDocument } = useDocumentApi();
   const client = useQueryClient();
   const [saved, setSaved] = useState(() => uploadDescription.read(fileId));
   const [selected, setSelected] = useState<SelectedUpload | null>(null);

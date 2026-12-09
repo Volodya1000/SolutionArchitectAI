@@ -5,20 +5,27 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { scopeKey } from './client';
+import { useTaskScope } from './task-context';
 import {
   extractionActive,
-  extractionHistory,
   extractionSummarySchema,
-  readExtractionStatus,
+  useExtractionApi,
   type Extraction,
   type ExtractionPage,
   type ExtractionSummary,
 } from './extractions';
 
 export const extractionHistoryKey = [...scopeKey, 'extraction-history'];
-export const extractionStatusKey = (id: string) => [...scopeKey, 'extraction-status', id];
+export const extractionStatusKey = (id: string, key: readonly unknown[] = scopeKey) => [
+  ...key,
+  'extraction-status',
+  id,
+];
 
 export function useExtractionHistory() {
+  const { key: scopeKey } = useTaskScope();
+  const { extractionHistory } = useExtractionApi();
+  const extractionHistoryKey = [...scopeKey, 'extraction-history'];
   const history = useInfiniteQuery({
     queryKey: extractionHistoryKey,
     queryFn: ({ pageParam }) => extractionHistory(pageParam),
@@ -30,8 +37,10 @@ export function useExtractionHistory() {
 }
 
 export function useExtractionStatus(id: string, initial?: ExtractionSummary) {
+  const { key: scopeKey } = useTaskScope();
+  const { readExtractionStatus } = useExtractionApi();
   return useQuery({
-    queryKey: extractionStatusKey(id),
+    queryKey: extractionStatusKey(id, scopeKey),
     queryFn: () => readExtractionStatus(id),
     initialData: initial,
     refetchInterval: (query) =>
@@ -42,9 +51,15 @@ export function useExtractionStatus(id: string, initial?: ExtractionSummary) {
   });
 }
 
-export function recordExtraction(client: QueryClient, run: Extraction) {
+export function recordExtraction(
+  client: QueryClient,
+  run: Extraction,
+  key: readonly unknown[] = scopeKey,
+) {
+  const scopeKey = key;
+  const extractionHistoryKey = [...scopeKey, 'extraction-history'];
   const summary = extractionSummarySchema.parse(run);
-  client.setQueryData(extractionStatusKey(run.id), summary);
+  client.setQueryData(extractionStatusKey(run.id, scopeKey), summary);
   if (!extractionActive(run)) client.setQueryData([...scopeKey, 'extraction', run.id], run);
   client.setQueryData<InfiniteData<ExtractionPage, number>>(extractionHistoryKey, (old) => {
     if (!old) return old;

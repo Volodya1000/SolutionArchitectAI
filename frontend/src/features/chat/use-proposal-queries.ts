@@ -1,13 +1,18 @@
-import { useQuery } from '@tanstack/react-query';
 import { scopeKey } from '../../shared/api/client';
+import { useQuery } from '@tanstack/react-query';
+import { useTaskScope } from '../../shared/api/task-context';
 import { readProposal, readProposalProgress } from '../../shared/api/proposals';
 
-export const proposalProgressKey = (taskId: string, proposalId: string) =>
-  [...scopeKey, 'proposal-progress', taskId, proposalId] as const;
+export const proposalProgressKey = (
+  taskId: string,
+  proposalId: string,
+  key: readonly unknown[] = scopeKey,
+) => [...key, 'proposal-progress', taskId, proposalId] as const;
 
 export function useProposalQueries(taskId: string, proposalId: string) {
+  const { key: scopeKey } = useTaskScope();
   const progress = useQuery({
-    queryKey: proposalProgressKey(taskId, proposalId),
+    queryKey: proposalProgressKey(taskId, proposalId, scopeKey),
     queryFn: ({ signal }) => readProposalProgress(taskId, proposalId, signal),
     retry: false,
     refetchInterval: (query) => (query.state.data?.status === 'running' ? 750 : false),

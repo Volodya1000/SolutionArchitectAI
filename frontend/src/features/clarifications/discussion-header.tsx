@@ -1,17 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
-import { scopeKey } from '../../shared/api/client';
-import {
-  readDiscussion,
-  readDiscussionClarifications,
-  type DiscussionBinding,
-} from '../../shared/api/discussions';
+import { TaskLink as Link } from '../../shared/ui/task-link';
+import { useTaskScope } from '../../shared/api/task-context';
+import { type DiscussionBinding, useDiscussionApi } from '../../shared/api/discussions';
 import { type ClarificationView } from '../../shared/api/clarifications';
 import { QueryError } from '../../shared/ui/query-error';
 import { ClarificationContent } from './clarifications';
 import { RequirementSubject, SourceSubject } from './discussion-subject';
 
 export function DiscussionHeader({ chatId }: { chatId: string }) {
+  const { key: scopeKey } = useTaskScope();
+  const { readDiscussion } = useDiscussionApi();
   const query = useQuery({
     queryKey: [...scopeKey, 'discussion', chatId],
     queryFn: () => readDiscussion(chatId),
@@ -64,6 +62,8 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
 }
 
 function ScopedDiscussion({ subject }: { subject: DiscussionBinding }) {
+  const { key: scopeKey } = useTaskScope();
+  const { readDiscussionClarifications } = useDiscussionApi();
   const query = useQuery({
     queryKey: [...scopeKey, 'discussion-clarifications', subject.chat_id],
     queryFn: () => readDiscussionClarifications(subject.chat_id),

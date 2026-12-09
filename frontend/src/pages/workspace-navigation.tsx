@@ -1,8 +1,9 @@
+import { TaskPicker } from './task-picker';
+import type { TaskSelection } from './task-selection';
 import {
   Files,
   Boxes,
   Package,
-  FolderClosed,
   LayoutGrid,
   Layers3,
   ListChecks,
@@ -12,18 +13,26 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
+import { TaskLink as Link } from '../shared/ui/task-link';
 import { resultLocation } from '../features/requirements';
 import type { WorkspaceSection } from './workspace-content';
 
 type NavigationProps = {
   section: WorkspaceSection;
   projectName: string;
+  selection?: TaskSelection;
   runId?: string | undefined;
   onNavigate?: (() => void) | undefined;
 };
 
-export function WorkspaceNavigation({ section, projectName, runId, onNavigate }: NavigationProps) {
+export function WorkspaceNavigation({
+  section,
+  projectName,
+  runId,
+  onNavigate,
+  selection,
+}: NavigationProps) {
   const query = runId ? `?run=${encodeURIComponent(runId)}` : '';
   return (
     <>
@@ -35,13 +44,13 @@ export function WorkspaceNavigation({ section, projectName, runId, onNavigate }:
           SolutionArchitect<em>AI</em>
         </span>
       </Link>
-      <div className="project-name">
-        <FolderClosed size={18} aria-hidden="true" />
-        <div>
-          <small>Текущий проект</small>
+      {selection ? (
+        <TaskPicker selection={selection} closeMenu={onNavigate} />
+      ) : (
+        <div className="project-name">
           <strong>{projectName}</strong>
         </div>
-      </div>
+      )}
       <WorkspaceLinks section={section} query={query} onNavigate={onNavigate} />
       <div className="sidebar-footer">
         <span className="project-avatar">SA</span>

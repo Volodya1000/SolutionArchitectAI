@@ -1,0 +1,1 @@
+import { it } from 'vitest'; import { fireEvent, screen, waitFor } from '@testing-library/react'; it('works', async () => { await waitFor(() => fireEvent.click(screen.getByRole('button'))); });

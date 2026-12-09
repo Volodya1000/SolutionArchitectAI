@@ -1,7 +1,9 @@
+import { useTaskScope } from '../../shared/api/task-context';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
-import { overviewKey, readTaskOverview, type TaskOverviewData } from '../../shared/api/overview';
+import { useLocation, useSearchParams } from 'react-router';
+import { TaskLink as Link } from '../../shared/ui/task-link';
+import { readTaskOverview, type TaskOverviewData } from '../../shared/api/overview';
 import { QueryError } from '../../shared/ui/query-error';
 import { NextAction } from './next-action';
 import { OverviewMetrics } from './overview-metrics';
@@ -11,11 +13,13 @@ import { ArchitectureSummary, ExpectedArtifacts } from './architecture-summary';
 import blueprint from './blueprint.svg';
 
 export function TaskOverview() {
+  const { key, taskId } = useTaskScope();
+  const overviewKey = [...key, 'overview'];
   const [search] = useSearchParams();
   const requestedRun = search.get('run') ?? undefined;
   const query = useQuery({
     queryKey: [...overviewKey, requestedRun ?? null],
-    queryFn: () => readTaskOverview(requestedRun),
+    queryFn: () => readTaskOverview(requestedRun, taskId),
     staleTime: 0,
     refetchInterval: (current) =>
       activeAnalysis(current.state.data?.selected_analysis) ? 2000 : false,
