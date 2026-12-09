@@ -53,5 +53,5 @@ export function WorkspaceHeading({
   section: WorkspaceSection;
   title: string | undefined;
 }) {
-  return section === 'chat' && title ? <h2>{title}</h2> : null;
+  return section === 'chat' && title ? <h1>{title}</h1> : null;
 }
