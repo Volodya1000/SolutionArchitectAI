@@ -57,8 +57,17 @@ function view(id: string): ModelView {
           attributes: [
             { name: 'назначение', value: 'Загружает продажи после готовности справочника' },
           ],
-          provenance: { kind: 'manual', author: 'Архитектор', basis: ['R-02'] },
-          quality: { status: 'needs_review', basis: 'Проверки не выполнены' },
+          provenance: {
+            kind: 'manual',
+            author: 'Архитектор',
+            basis: ['R-02'],
+            source_ids: [],
+            requirement_refs: [],
+            rule_refs: [],
+            decision_refs: [],
+            subject_refs: [],
+          },
+          quality: { status: 'needs_review', basis: 'Проверки не выполнены', check_ids: [] },
           approval: { status: 'not_requested', note: 'Не запрошено' },
         },
         usages: [
