@@ -25,7 +25,7 @@ export function UserMessage() {
         <UserRound size={17} />
       </div>
       <div className="message-body">
-        <div className="message-author">Вы</div>
+        <div className="message-author">Вы · Архитектор</div>
         <MessagePrimitive.Content components={{ Image: ImagePart }} />
       </div>
     </MessagePrimitive.Root>
@@ -42,10 +42,26 @@ export function AssistantMessage() {
         <Bot size={18} />
       </div>
       <div className="message-body">
-        <div className="message-author">SolutionArchitectAI</div>
+        <AssistantAuthor />
         <AssistantContent />
       </div>
     </MessagePrimitive.Root>
+  );
+}
+
+function AssistantAuthor() {
+  const metadata = useAuiState((s) => s.message.metadata.custom);
+  const run = runSchema.safeParse(metadata['run']);
+  const label =
+    run.success && run.data.model.trim()
+      ? run.data.model
+      : metadata['diagram'] === true
+        ? 'Без вызова модели'
+        : 'Модель не записана';
+  return (
+    <div className="message-author">
+      SolutionArchitectAI · <span>{label}</span>
+    </div>
   );
 }
 

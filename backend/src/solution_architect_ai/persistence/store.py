@@ -7,12 +7,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.chat_errors import (
     Conflict,
+    DiscussionStateConflict,
     Missing,
     StoredDataCorrupt,
 )
 from solution_architect_ai.application.models.inbound.chat_dto import (
+    ChangeDiscussionState,
     ChatUpdate,
     ChatView,
+    DiscussionStateView,
     Preferences,
     RunView,
     StartRun,
@@ -23,6 +26,11 @@ from solution_architect_ai.domain.commands import (
     message_positions,
     replay_run,
 )
+from solution_architect_ai.domain.discussions import (
+    DiscussionConflict,
+    DiscussionState,
+    require_open_discussion,
+)
 from solution_architect_ai.domain.errors import StartConflict
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import (
@@ -31,6 +39,7 @@ from solution_architect_ai.domain.runs import (
     RunStatus,
     resolve_transition,
 )
+from solution_architect_ai.persistence.discussion_state import change_discussion_state
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, PreferenceRow, RunRow
 from solution_architect_ai.persistence.operation_scope import guard_operation_scope
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID, Queries, chat_view, run_view
@@ -65,11 +74,15 @@ class SqlAlchemyStore:
         return chat_view(row)
 
     async def start(self, chat_id: UUID, command: StartRun, model: str, digest: str) -> RunView:
-        await self.queries.chat_row(chat_id, lock=True)
+        chat: ChatRow = await self.queries.chat_row(chat_id, lock=True)
         payload_digest: str = content_digest(command.content)
         existing: UUID | None = await self.replay(chat_id, command.command_id, payload_digest)
         if existing is not None:
             return await self.queries.get_run(existing)
+        try:
+            require_open_discussion(DiscussionState(chat.state))
+        except DiscussionConflict as error:
+            raise DiscussionStateConflict(error.reason) from error
         await guard_operation_scope(
             self.session,
             "chat-run",
@@ -111,6 +124,12 @@ class SqlAlchemyStore:
         self.session.add(run)
         await self.session.flush()
         return run_view(run, assistant)
+
+    async def change_discussion_state(
+        self, chat_id: UUID, command: ChangeDiscussionState
+    ) -> DiscussionStateView:
+        chat: ChatRow = await self.queries.chat_row(chat_id, lock=True)
+        return await change_discussion_state(self.session, chat, command)
 
     async def replay(self, chat_id: UUID, command_id: UUID, payload_digest: str) -> UUID | None:
         result: Result[UUID, UUID, str] = await self.session.execute(

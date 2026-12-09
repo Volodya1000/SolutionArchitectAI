@@ -46,6 +46,8 @@ CHAT_JSON: Final[dict[str, object]] = {
     "pinned": False,
     "title_state": "manual",
     "title_revision": 0,
+    "state": "open",
+    "state_revision": 0,
     "created_at": "2026-11-30T00:00:00Z",
 }
 
