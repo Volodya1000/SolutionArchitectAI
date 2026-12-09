@@ -38,7 +38,7 @@ export function RequirementClarifications({
         <p key={question.id}>
           <Link
             className="text-link"
-            to={`/requirements?run=${encodeURIComponent(runId)}&tab=clarifications&question=${encodeURIComponent(question.id)}&requirement=${encodeURIComponent(requirementId)}#question-${question.id}`}
+            to={`/questions?run=${encodeURIComponent(runId)}&questions=all&question=${encodeURIComponent(question.id)}&requirement=${encodeURIComponent(requirementId)}#question-${question.id}`}
           >
             Открыть вопрос: {question.text}
           </Link>
@@ -60,7 +60,7 @@ export function RequirementClarifications({
               Происхождение:{' '}
               <Link
                 className="text-link"
-                to={`/requirements?run=${encodeURIComponent(decision.run_id)}&tab=clarifications#decision-${decision.decision_id}`}
+                to={`/questions?run=${encodeURIComponent(decision.run_id)}&questions=all#decision-${decision.decision_id}`}
               >
                 Решение из другого анализа
               </Link>

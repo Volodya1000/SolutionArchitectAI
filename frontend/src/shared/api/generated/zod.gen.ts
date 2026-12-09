@@ -1458,6 +1458,7 @@ export const zSelectedOverviewAnalysis = z.object({
   id: z.uuid(),
   model: z.string(),
   open_questions_count: z.int(),
+  open_risks_count: z.int().default(0),
   questions_count: z.int(),
   requirements_count: z.int(),
   resume_pending: z.boolean(),

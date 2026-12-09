@@ -25,7 +25,7 @@ test('the task overview opens its blocking question and keeps the answered analy
   const destination = await answer.getAttribute('href');
   if (!destination) throw new Error('The next action must link to the selected question');
   const questionUrl = new URL(destination, page.url());
-  expect(questionUrl.pathname).toBe('/requirements');
+  expect(questionUrl.pathname).toBe('/questions');
   expect(questionUrl.searchParams.get('run')).toBe(run);
   expect(questionUrl.searchParams.get('question')).toBe(question.id);
 
