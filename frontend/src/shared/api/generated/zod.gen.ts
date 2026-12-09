@@ -15,6 +15,14 @@ export const zApiError = z.object({
 export const zAccessMode = z.enum(['not_applicable', 'read', 'write', 'read_write']);
 
 /**
+ * AddendumDecisionPin
+ */
+export const zAddendumDecisionPin = z.object({
+  decision_id: z.uuid(),
+  revision: z.int().gte(1),
+});
+
+/**
  * AnalysisAssumption
  */
 export const zAnalysisAssumption = z.object({
@@ -815,6 +823,13 @@ export const zOverviewAction = z.object({
 });
 
 /**
+ * PrepareBrdAddendum
+ */
+export const zPrepareBrdAddendum = z.object({
+  decisions: z.array(zAddendumDecisionPin).min(1).max(100),
+});
+
+/**
  * ProjectSummary
  */
 export const zProjectSummary = z.object({
@@ -1443,6 +1458,15 @@ export const zRunSnapshotEvent = z.object({
   payload: zRunView,
   run_id: z.uuid(),
   sequence: z.int(),
+});
+
+/**
+ * SaveBrdAddendum
+ */
+export const zSaveBrdAddendum = z.object({
+  decisions: z.array(zAddendumDecisionPin).min(1).max(100),
+  operation_id: z.uuid(),
+  text: z.string().min(1).max(50000),
 });
 
 /**
@@ -2123,6 +2147,33 @@ export const zDecisionResult = z.object({
 });
 
 /**
+ * AddendumBasis
+ */
+export const zAddendumBasis = z.object({
+  decision: zDecisionResult,
+  question: zClarificationQuestion,
+});
+
+/**
+ * BrdAddendumView
+ */
+export const zBrdAddendumView = z.object({
+  author: z.string(),
+  author_id: z.uuid(),
+  basis: z.array(zAddendumBasis),
+  created_at: z.iso.datetime({ offset: true }),
+  id: z.uuid(),
+  operation_id: z.uuid(),
+  sha256: z.string(),
+  size: z.int(),
+  source_sha256: z.string(),
+  source_version_id: z.uuid(),
+  storage_key: z.string(),
+  task_id: z.uuid(),
+  text: z.string(),
+});
+
+/**
  * ClarificationView
  */
 export const zClarificationView = z.object({
@@ -2139,6 +2190,15 @@ export const zClarificationView = z.object({
   resume_version: z.int().default(0),
   risks: z.array(zRiskView),
   run_id: z.uuid(),
+});
+
+/**
+ * PreparedBrdAddendum
+ */
+export const zPreparedBrdAddendum = z.object({
+  basis: z.array(zAddendumBasis),
+  source: zDocumentVersionView,
+  text: z.string(),
 });
 
 /**
@@ -2652,6 +2712,54 @@ export const zGetVersionApiDocumentVersionsVersionIdGetPath = z.object({
  * Successful Response
  */
 export const zGetVersionApiDocumentVersionsVersionIdGetResponse = zDocumentVersionView;
+
+export const zPrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostBody =
+  zPrepareBrdAddendum;
+
+export const zPrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostPath = z.object({
+  version_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zPrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostResponse =
+  zPreparedBrdAddendum;
+
+export const zAddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetPath = z.object({
+  version_id: z.uuid(),
+});
+
+/**
+ * Response Addendum Sources Api Document Versions  Version Id  Addendum Sources Get
+ *
+ * Successful Response
+ */
+export const zAddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponse =
+  z.array(zAddendumBasis);
+
+export const zListAddendumsApiDocumentVersionsVersionIdAddendumsGetPath = z.object({
+  version_id: z.uuid(),
+});
+
+/**
+ * Response List Addendums Api Document Versions  Version Id  Addendums Get
+ *
+ * Successful Response
+ */
+export const zListAddendumsApiDocumentVersionsVersionIdAddendumsGetResponse =
+  z.array(zBrdAddendumView);
+
+export const zSaveAddendumApiDocumentVersionsVersionIdAddendumsPostBody = zSaveBrdAddendum;
+
+export const zSaveAddendumApiDocumentVersionsVersionIdAddendumsPostPath = z.object({
+  version_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zSaveAddendumApiDocumentVersionsVersionIdAddendumsPostResponse = zBrdAddendumView;
 
 export const zContentApiDocumentVersionsVersionIdContentGetPath = z.object({
   version_id: z.uuid(),
@@ -3436,6 +3544,62 @@ export const zGetVersionApiTasksTaskIdDocumentVersionsVersionIdGetPath = z.objec
  * Successful Response
  */
 export const zGetVersionApiTasksTaskIdDocumentVersionsVersionIdGetResponse = zDocumentVersionView;
+
+export const zPrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostBody =
+  zPrepareBrdAddendum;
+
+export const zPrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostPath =
+  z.object({
+    version_id: z.uuid(),
+    task_id: z.uuid(),
+  });
+
+/**
+ * Successful Response
+ */
+export const zPrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostResponse =
+  zPreparedBrdAddendum;
+
+export const zAddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetPath =
+  z.object({
+    version_id: z.uuid(),
+    task_id: z.uuid(),
+  });
+
+/**
+ * Response Addendum Sources Api Tasks  Task Id  Document Versions  Version Id  Addendum Sources Get
+ *
+ * Successful Response
+ */
+export const zAddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponse =
+  z.array(zAddendumBasis);
+
+export const zListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetPath = z.object({
+  version_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response List Addendums Api Tasks  Task Id  Document Versions  Version Id  Addendums Get
+ *
+ * Successful Response
+ */
+export const zListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetResponse =
+  z.array(zBrdAddendumView);
+
+export const zSaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostBody =
+  zSaveBrdAddendum;
+
+export const zSaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostPath = z.object({
+  version_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zSaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostResponse =
+  zBrdAddendumView;
 
 export const zContentApiTasksTaskIdDocumentVersionsVersionIdContentGetPath = z.object({
   version_id: z.uuid(),

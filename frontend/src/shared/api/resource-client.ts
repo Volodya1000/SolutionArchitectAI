@@ -4,6 +4,12 @@ import { sendRequest } from './client';
 import { ApiError } from './api-error';
 
 const messages: Readonly<Record<string, string>> = {
+  addendum_source_mismatch:
+    'Ответ больше не подходит к этой версии BRD. Обновите основания дополнения.',
+  addendum_decision_changed: 'Решение изменилось после выбора. Проверьте его новую редакцию.',
+  addendum_payload_mismatch:
+    'Эта команда уже сохранила другой текст. Откройте сохранённое дополнение.',
+
   source_versions_changed:
     'Источники вопроса изменились. Черновик сохранён; проверьте актуальную ревизию.',
   stale_assumption_revision:

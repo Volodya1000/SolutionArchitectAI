@@ -50,6 +50,8 @@ const version: DocumentVersion = {
   storage_key: `${fixtureId('task')}/${versionId}`,
 };
 const server = setupServer(
+  http.get('/api/document-versions/:id/addendum-sources', () => HttpResponse.json([])),
+  http.get('/api/document-versions/:id/addendums', () => HttpResponse.json([])),
   http.get('/api/document-versions/:id', () => HttpResponse.json(version)),
   http.get('/api/document-versions/:id/parsed', () => HttpResponse.json(parsed)),
 );
@@ -82,4 +84,20 @@ it('resolves a saved separator fragment link without offering a discussion card'
   expect(await screen.findByText(separator)).toBeVisible();
   expect(screen.queryByRole('article', { name: 'Строка 49' })).not.toBeInTheDocument();
   expect(screen.queryByText(/Указанный фрагмент отсутствует/)).not.toBeInTheDocument();
+});
+
+it('renders the saved table structure with an addressable original row', async () => {
+  show();
+  const table = await screen.findByRole('table', { name: 'Табличный фрагмент · 48–50' });
+  expect(
+    within(table)
+      .getAllByRole('columnheader')
+      .map((heading) => heading.textContent),
+  ).toEqual(['ID', 'Rule', 'Источник']);
+  expect(within(table).getByRole('cell', { name: 'Kafka', exact: true })).toBeVisible();
+  expect(within(table).getByRole('cell', { name: 'Keep 30 days', exact: true })).toBeVisible();
+  expect(within(table).getByRole('link', { name: 'Строка 50' })).toHaveAttribute(
+    'href',
+    `/documents?version=${versionId}&fragment=${fixtureId('kafka')}`,
+  );
 });
