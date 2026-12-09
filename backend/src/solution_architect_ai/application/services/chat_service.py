@@ -1,10 +1,12 @@
 from uuid import UUID
 
 from solution_architect_ai.application.models.inbound.chat_dto import (
+    ChangeDiscussionState,
     ChatCreate,
     ChatSnapshot,
     ChatUpdate,
     ChatView,
+    DiscussionStateView,
     ModelStatus,
     Preferences,
     RunView,
@@ -58,6 +60,13 @@ class ChatService:
         store: ChatStore
         async with self.chat_store_context.open() as store:
             return await store.queries.get_chat(chat_id)
+
+    async def change_discussion_state(
+        self, chat_id: UUID, command: ChangeDiscussionState
+    ) -> DiscussionStateView:
+        store: ChatStore
+        async with self.chat_store_context.open() as store:
+            return await store.change_discussion_state(chat_id, command)
 
     async def snapshot(self, chat_id: UUID) -> ChatSnapshot:
         store: ChatStore

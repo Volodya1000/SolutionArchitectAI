@@ -219,29 +219,6 @@ export const zChatUpdate = z.object({
 });
 
 /**
- * ChatView
- */
-export const zChatView = z.object({
-  created_at: z.iso.datetime({ offset: true }),
-  id: z.uuid(),
-  pinned: z.boolean().default(false),
-  task_id: z.uuid(),
-  title: z.string(),
-  title_revision: z.int().default(0),
-  title_state: zChatTitleState.default('manual'),
-});
-
-/**
- * ChatTitleEvent
- */
-export const zChatTitleEvent = z.object({
-  final: z.boolean(),
-  kind: z.literal('chat_title').default('chat_title'),
-  payload: zChatView,
-  run_id: z.uuid(),
-});
-
-/**
  * CheckOrigin
  */
 export const zCheckOrigin = z.enum(['runtime', 'documentary_manual', 'analysis']);
@@ -311,6 +288,54 @@ export const zDiagramViewChoice = z.object({
  */
 export const zDiagramViews = z.object({
   views: z.array(zDiagramViewChoice),
+});
+
+/**
+ * DiscussionState
+ */
+export const zDiscussionState = z.enum(['open', 'closed']);
+
+/**
+ * ChangeDiscussionState
+ */
+export const zChangeDiscussionState = z.object({
+  expected_revision: z.int().gte(0),
+  operation_id: z.uuid(),
+  state: zDiscussionState,
+});
+
+/**
+ * ChatView
+ */
+export const zChatView = z.object({
+  created_at: z.iso.datetime({ offset: true }),
+  id: z.uuid(),
+  pinned: z.boolean().default(false),
+  state: zDiscussionState.default('open'),
+  state_revision: z.int().gte(0).default(0),
+  task_id: z.uuid(),
+  title: z.string(),
+  title_revision: z.int().default(0),
+  title_state: zChatTitleState.default('manual'),
+});
+
+/**
+ * ChatTitleEvent
+ */
+export const zChatTitleEvent = z.object({
+  final: z.boolean(),
+  kind: z.literal('chat_title').default('chat_title'),
+  payload: zChatView,
+  run_id: z.uuid(),
+});
+
+/**
+ * DiscussionStateView
+ */
+export const zDiscussionStateView = z.object({
+  chat_id: z.uuid(),
+  state: zDiscussionState,
+  state_revision: z.int().gte(0),
 });
 
 /**
@@ -2599,6 +2624,17 @@ export const zStartApiChatsChatIdRunsPostPath = z.object({
  */
 export const zStartApiChatsChatIdRunsPostResponse = zRunView;
 
+export const zChangeStateApiChatsChatIdStatePostBody = zChangeDiscussionState;
+
+export const zChangeStateApiChatsChatIdStatePostPath = z.object({
+  chat_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zChangeStateApiChatsChatIdStatePostResponse = zDiscussionStateView;
+
 export const zOperationApiClarificationOperationsOperationIdGetPath = z.object({
   operation_id: z.uuid(),
 });
@@ -3319,6 +3355,18 @@ export const zStartApiTasksTaskIdChatsChatIdRunsPostPath = z.object({
  * Successful Response
  */
 export const zStartApiTasksTaskIdChatsChatIdRunsPostResponse = zRunView;
+
+export const zChangeStateApiTasksTaskIdChatsChatIdStatePostBody = zChangeDiscussionState;
+
+export const zChangeStateApiTasksTaskIdChatsChatIdStatePostPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zChangeStateApiTasksTaskIdChatsChatIdStatePostResponse = zDiscussionStateView;
 
 export const zOperationApiTasksTaskIdClarificationOperationsOperationIdGetPath = z.object({
   operation_id: z.uuid(),

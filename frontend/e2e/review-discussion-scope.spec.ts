@@ -1,12 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { clarificationSchema } from '../src/shared/api/clarifications';
 import { readClarifications, uploadTextAndAnalyze } from './clarification-helpers';
 
 test('a source panel uses the server scope and keeps another requirement assumption and risk out', async ({
   page,
-}, testInfo) => {
+}) => {
   test.setTimeout(90000);
+  await page.setViewportSize({ width: 1440, height: 900 });
   const { run, version } = await uploadTextAndAnalyze(
     page,
     Buffer.from('Первое условие. [clarification:two]\n\nВторое условие.'),
@@ -55,8 +56,15 @@ test('a source panel uses the server scope and keeps another requirement assumpt
   await expect(composer).toBeVisible();
   const composerBounds = await composer.boundingBox();
   if (!panelBounds || !composerBounds) throw new Error('Subject and composer must be visible');
-  expect(composerBounds.x).toBeGreaterThanOrEqual(panelBounds.x + panelBounds.width - 1);
+  // #40 places the source beside the conversation on the right on a wide screen.
+  expect(panelBounds.x).toBeGreaterThanOrEqual(composerBounds.x + composerBounds.width - 1);
+  expect(panelBounds.width).toBeGreaterThanOrEqual(300);
+  expect(panelBounds.width).toBeLessThanOrEqual(480);
+  expect(composerBounds.width).toBeGreaterThanOrEqual(320);
   expect(composerBounds.y).toBeLessThan(panelBounds.y + panelBounds.height);
+  expect(composerBounds.y + composerBounds.height).toBeGreaterThan(panelBounds.y);
+  await expect(panel).toBeInViewport({ ratio: 0.99 });
+  await expect(composer).toBeInViewport({ ratio: 0.99 });
   await expect(panel.locator(`#question-${selected.id}`)).toBeVisible();
   await expect(panel.locator(`#question-${unrelated.id}`)).toHaveCount(0);
   await expect(panel.getByText('Допущение другого требования', { exact: true })).toHaveCount(0);
@@ -67,17 +75,25 @@ test('a source panel uses the server scope and keeps another requirement assumpt
   await expect(
     page.getByRole('heading', { name: source.quote.slice(0, 120), exact: true }),
   ).toBeVisible();
-  await page.screenshot({
-    path: testInfo.outputPath('scoped-source-discussion.png'),
-    fullPage: true,
-  });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.setViewportSize({ width: 440, height: 900 });
-  await page.screenshot({
-    path: testInfo.outputPath('scoped-source-discussion-mobile.png'),
-    fullPage: true,
-  });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  );
+  await assertMobileDiscussionLayout(page);
 });
+
+async function assertMobileDiscussionLayout(page: Page) {
+  const panel = page.getByRole('complementary', { name: 'Предмет и источники обсуждения' });
+  const composer = page.getByRole('textbox', { name: 'Сообщение', exact: true });
+  for (const width of [440, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    await composer.scrollIntoViewIfNeeded();
+    await expect(composer).toBeInViewport();
+    const history = page.getByRole('region', { name: 'История сообщений' });
+    const historyBounds = await history.boundingBox();
+    if (!historyBounds) throw new Error('Message history must remain available');
+    expect(historyBounds.height).toBeGreaterThanOrEqual(200);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await panel.scrollIntoViewIfNeeded();
+    await expect(panel).toBeInViewport();
+  }
+}

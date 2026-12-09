@@ -170,6 +170,9 @@ class SqlAlchemyProposalStore:
         replay: ProposalReceipt | None = await self.replay(record.command.operation_id, digest)
         if replay is not None:
             return replay, False
+        await Queries(self.session, task_id=self.actor.task_id).chat_row(
+            record.view.chat_id, require_open=True
+        )
         if record.command.parent_proposal_id is not None:
             parent: ProposalRecord = await self.get(record.command.parent_proposal_id, lock=True)
             if (

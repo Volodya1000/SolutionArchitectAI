@@ -16,6 +16,8 @@ const active: Snapshot = {
     pinned: false,
     title_revision: 0,
     title_state: 'manual',
+    state: 'open',
+    state_revision: 0,
     created_at: '2026-11-26T00:00:00Z',
   },
   messages: [

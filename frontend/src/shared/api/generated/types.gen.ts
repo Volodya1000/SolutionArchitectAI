@@ -844,6 +844,21 @@ export type Attribute = {
 };
 
 /**
+ * ChangeDiscussionState
+ */
+export type ChangeDiscussionState = {
+  /**
+   * Expected Revision
+   */
+  expected_revision: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  state: DiscussionState;
+};
+
+/**
  * ChatCreate
  */
 export type ChatCreate = {
@@ -918,6 +933,11 @@ export type ChatView = {
    * Pinned
    */
   pinned: boolean;
+  state: DiscussionState;
+  /**
+   * State Revision
+   */
+  state_revision: number;
   /**
    * Task Id
    */
@@ -1642,6 +1662,26 @@ export type DiagramViews = {
    * Views
    */
   views: Array<DiagramViewChoice>;
+};
+
+/**
+ * DiscussionState
+ */
+export type DiscussionState = 'open' | 'closed';
+
+/**
+ * DiscussionStateView
+ */
+export type DiscussionStateView = {
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  state: DiscussionState;
+  /**
+   * State Revision
+   */
+  state_revision: number;
 };
 
 export type DiscussionSubject =
@@ -5811,7 +5851,7 @@ export type StartApiChatsChatIdRunsPostErrors = {
   /**
    * Conflict
    */
-  409: ApiError;
+  409: ApiFailure;
   /**
    * Content Too Large
    */
@@ -5848,6 +5888,72 @@ export type StartApiChatsChatIdRunsPostResponses = {
 
 export type StartApiChatsChatIdRunsPostResponse =
   StartApiChatsChatIdRunsPostResponses[keyof StartApiChatsChatIdRunsPostResponses];
+
+export type ChangeStateApiChatsChatIdStatePostData = {
+  body: ChangeDiscussionState;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+  };
+  query?: never;
+  url: '/api/chats/{chat_id}/state';
+};
+
+export type ChangeStateApiChatsChatIdStatePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Change State Api Chats  Chat Id  State Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+};
+
+export type ChangeStateApiChatsChatIdStatePostError =
+  ChangeStateApiChatsChatIdStatePostErrors[keyof ChangeStateApiChatsChatIdStatePostErrors];
+
+export type ChangeStateApiChatsChatIdStatePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DiscussionStateView;
+};
+
+export type ChangeStateApiChatsChatIdStatePostResponse =
+  ChangeStateApiChatsChatIdStatePostResponses[keyof ChangeStateApiChatsChatIdStatePostResponses];
 
 export type OperationApiClarificationOperationsOperationIdGetData = {
   body?: never;
@@ -10497,7 +10603,7 @@ export type StartApiTasksTaskIdChatsChatIdRunsPostErrors = {
   /**
    * Conflict
    */
-  409: ApiError;
+  409: ApiFailure;
   /**
    * Content Too Large
    */
@@ -10534,6 +10640,76 @@ export type StartApiTasksTaskIdChatsChatIdRunsPostResponses = {
 
 export type StartApiTasksTaskIdChatsChatIdRunsPostResponse =
   StartApiTasksTaskIdChatsChatIdRunsPostResponses[keyof StartApiTasksTaskIdChatsChatIdRunsPostResponses];
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostData = {
+  body: ChangeDiscussionState;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/state';
+};
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Change State Api Tasks  Task Id  Chats  Chat Id  State Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+};
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostError =
+  ChangeStateApiTasksTaskIdChatsChatIdStatePostErrors[keyof ChangeStateApiTasksTaskIdChatsChatIdStatePostErrors];
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DiscussionStateView;
+};
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostResponse =
+  ChangeStateApiTasksTaskIdChatsChatIdStatePostResponses[keyof ChangeStateApiTasksTaskIdChatsChatIdStatePostResponses];
 
 export type OperationApiTasksTaskIdClarificationOperationsOperationIdGetData = {
   body?: never;
