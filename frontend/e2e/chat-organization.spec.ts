@@ -1,11 +1,18 @@
 import { expect, test } from '@playwright/test';
-import { createChat, send, waitForCompletedResponse, fetchChatState } from './chat-helpers';
+import {
+  createChat,
+  send,
+  waitForCompletedResponse,
+  fetchChatState,
+  openDiscussions,
+} from './chat-helpers';
 
 test('manual rename during an answer, durable pin and unpin', async ({ page }, testInfo) => {
   test.setTimeout(90000);
   await page.goto('/');
   const first = await createChat(page);
   await send(page, '# **Платежи** [slow]');
+  await openDiscussions(page);
   await expect(page.getByRole('link', { name: 'Новый чат', exact: true })).toBeVisible();
   await page.getByLabel('Действия чата: Новый чат', { exact: true }).click();
   await page.getByRole('textbox', { name: 'Название чата' }).fill('План платежей');
@@ -19,13 +26,14 @@ test('manual rename during an answer, durable pin and unpin', async ({ page }, t
   await page.reload();
   await expect(page.getByRole('link', { name: /^План платежей/ })).toBeVisible();
   const second = await createChat(page);
+  await expect(page.getByRole('region', { name: 'История сообщений' })).not.toContainText(
+    'Платежи [slow]',
+  );
+  await openDiscussions(page);
   const chats = page.getByRole('navigation', { name: 'Чаты' });
   await expect(chats.getByRole('link').first()).toHaveAttribute('href', new URL(first).pathname);
   await expect(chats.getByRole('link', { name: /План платежей/ })).toHaveText(
     'План платежей (закреплён)',
-  );
-  await expect(page.getByRole('region', { name: 'История сообщений' })).not.toContainText(
-    'Платежи [slow]',
   );
   await page.getByLabel('Действия чата: План платежей', { exact: true }).click();
   await page.screenshot({ path: testInfo.outputPath('chat-name-and-pin.png') });

@@ -39,7 +39,7 @@ test('А–Б: discuss a real incomplete input, restart with volumes, save one a
   await restartWithVolumes(page);
   await page.close();
   const reopened = await context.newPage();
-  await reopened.goto('/');
+  await reopened.goto('/chats');
   await reopened.locator(`a[href="${chatPath}"]`).click();
   await expect(answers(reopened).last()).toContainText('Срок хранения уже указан');
   await expect(reopened.getByRole('region', { name: question.text, exact: true })).toBeVisible();

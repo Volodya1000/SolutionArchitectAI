@@ -1,4 +1,8 @@
-import { questionBlocksCompletion, type ClarificationView } from '../../shared/api/clarifications';
+import {
+  questionBlocksCompletion,
+  type ClarificationView,
+  type Question,
+} from '../../shared/api/clarifications';
 import { useClarifications } from '../../shared/api/use-clarifications';
 import { QueryError } from '../../shared/ui/query-error';
 import { AnswerForm } from './answer-form';
@@ -6,6 +10,8 @@ import { HumanDecision } from './decision';
 import { QuestionDetails } from './question-details';
 import { ClarificationRisks } from './risks';
 import { ConflictDiagnostics } from './conflict-diagnostics';
+
+export type QuestionFilter = 'all' | 'open' | 'blocking';
 
 export function Clarifications({ runId }: { runId: string }) {
   const query = useClarifications(runId);
@@ -46,16 +52,18 @@ export function ClarificationContent({ view }: { view: ClarificationView }) {
 export function ClarificationQuestions({
   view,
   compactSources = false,
-  openOnly = false,
+  filter = 'all',
   tabbed = false,
+  selectedQuestionId = null,
 }: {
   view: ClarificationView;
   compactSources?: boolean;
-  openOnly?: boolean;
+  filter?: QuestionFilter;
   tabbed?: boolean;
+  selectedQuestionId?: string | null;
 }) {
   const questions = view.questions.filter(
-    (question) => !openOnly || questionBlocksCompletion(question),
+    (question) => question.id === selectedQuestionId || matchesQuestionFilter(question, filter),
   );
   const blockers = view.questions.filter(questionBlocksCompletion).length;
   return (
@@ -129,4 +137,9 @@ export function ClarificationQuestions({
       </details>
     </section>
   );
+}
+
+function matchesQuestionFilter(question: Question, filter: QuestionFilter): boolean {
+  if (filter === 'open') return question.status === 'open';
+  return filter !== 'blocking' || questionBlocksCompletion(question);
 }

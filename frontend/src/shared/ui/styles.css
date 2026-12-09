@@ -12,12 +12,12 @@
 }
 
 .button-primary {
-  background: #236f65;
+  background: var(--action);
   color: #fff;
 }
 
 .button-primary:hover:not(:disabled) {
-  background: #19574f;
+  background: var(--action-hover);
 }
 
 .button-ghost {

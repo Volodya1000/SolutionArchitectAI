@@ -58,4 +58,5 @@ export function recordExtraction(client: QueryClient, run: Extraction) {
     };
   });
   void client.invalidateQueries({ queryKey: extractionHistoryKey });
+  void client.invalidateQueries({ queryKey: [...scopeKey, 'overview'] });
 }

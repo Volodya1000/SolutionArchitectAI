@@ -21,7 +21,21 @@ export const THEMES = ['light', 'dark', 'system'] as const;
 export const input = (page: Page) => page.getByRole('textbox', { name: LABELS.messageInput });
 export const answers = (page: Page) => page.getByRole('article', { name: LABELS.assistant });
 
+export async function openDiscussions(page: Page): Promise<void> {
+  if (new URL(page.url()).pathname === '/chats') return;
+  const back = page.getByRole('link', { name: 'Все обсуждения', exact: true });
+  if (await back.isVisible()) {
+    await back.click();
+  } else {
+    const menu = page.getByRole('button', { name: 'Меню', exact: true });
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole('link', { name: 'Обсуждения', exact: true }).click();
+  }
+  await expect(page).toHaveURL(/\/chats(?:\?[^#]*)?$/);
+}
+
 export async function createChat(page: Page): Promise<string> {
+  await openDiscussions(page);
   const previous = page.url();
   await page.getByRole('button', { name: LABELS.newChat, exact: true }).click();
   await expect(page).not.toHaveURL(previous);

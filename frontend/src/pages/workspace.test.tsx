@@ -29,12 +29,14 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-function showWorkspace() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function showWorkspace(
+  path = '/chats',
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   render(
     <QueryClientProvider client={client}>
       <ThemeProvider>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[path]}>
           <Workspace />
         </MemoryRouter>
       </ThemeProvider>
@@ -67,7 +69,7 @@ it('shows loading states and saved chat navigation when the model is unavailable
   expect(await screen.findByRole('link', { name: savedChat.title })).toBeVisible();
 });
 
-it('retries a failed chat list request from the sidebar', async () => {
+it('retries a failed chat list request from the discussions section', async () => {
   let available = false;
   server.use(
     http.get('/api/chats', () =>
@@ -96,7 +98,7 @@ it('keeps the current workspace available when creating a chat fails', async () 
   expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось выполнить запрос.');
   expect(create).toBeEnabled();
   expect(saved).toBeVisible();
-  expect(screen.getByRole('heading', { name: 'Место для продуманных решений' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Обсуждения', level: 1 })).toBeVisible();
 });
 
 it('keeps the selected theme locally when the server cannot save it', async () => {
@@ -141,4 +143,47 @@ it('preserves a typed manual name when a delayed menu toggle arrives before save
   await userEvent.click(screen.getByRole('button', { name: 'Сохранить название' }));
   expect(await screen.findByRole('link', { name: manual })).toBeVisible();
   expect(submitted).toEqual({ title: manual });
+});
+
+it('collapses the project menu without hiding discussion controls', async () => {
+  showWorkspace();
+  const toggle = screen.getByRole('button', { name: 'Свернуть боковое меню' });
+  await userEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(
+    screen.queryByRole('navigation', { name: 'Рабочее пространство' }),
+  ).not.toBeInTheDocument();
+  expect(await screen.findByRole('link', { name: savedChat.title })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Новый чат' })).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Развернуть боковое меню' }));
+  expect(screen.getByRole('navigation', { name: 'Рабочее пространство' })).toBeVisible();
+});
+
+it('keeps the selected analysis in real overview section links', () => {
+  const run = fixtureId('analysis');
+  showWorkspace(`/chats?run=${run}`);
+  expect(screen.getByRole('link', { name: 'Обзор проектирования' })).toHaveAttribute(
+    'href',
+    `/?run=${run}`,
+  );
+  expect(screen.getByRole('link', { name: 'Состояние модели' })).toHaveAttribute(
+    'href',
+    `/?run=${run}#overview-architecture`,
+  );
+  expect(screen.getByRole('link', { name: 'Итоговые артефакты' })).toHaveAttribute(
+    'href',
+    `/?run=${run}#overview-artifacts`,
+  );
+  expect(screen.getByRole('link', { name: 'Требования' })).toHaveAttribute(
+    'href',
+    `/requirements?run=${run}`,
+  );
+});
+
+it('shows only the current project in the header of a section with its own heading', () => {
+  showWorkspace();
+  const main = within(screen.getByRole('main'));
+  expect(main.getByText('Локальный проект')).toBeVisible();
+  expect(main.getAllByText('Обсуждения')).toHaveLength(1);
+  expect(main.getByRole('heading', { name: 'Обсуждения', level: 1 })).toBeVisible();
 });

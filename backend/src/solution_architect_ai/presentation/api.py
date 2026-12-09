@@ -20,6 +20,7 @@ from solution_architect_ai.presentation.routers.document import router as docume
 from solution_architect_ai.presentation.routers.extraction import router as extraction_router
 from solution_architect_ai.presentation.routers.proposals import router as proposals_router
 from solution_architect_ai.presentation.routers.task import router as task_router
+from solution_architect_ai.presentation.routers.task_overview import router as overview_router
 
 _HTTP_ERRORS: Final[dict[int | str, dict[str, object]]] = {
     status: {"model": ApiFailure} for status in (400, 403, 404, 409, 413, 415, 500, 503)
@@ -42,6 +43,7 @@ def create_http_app(*, lifespan: Lifespan[FastAPI] | None = None) -> FastAPI:
     app.include_router(publication_router)
     app.include_router(architecture_analysis_router)
     app.include_router(task_router)
+    app.include_router(overview_router)
     app.include_router(diagrams_router)
     app.include_router(proposals_router)
     return app

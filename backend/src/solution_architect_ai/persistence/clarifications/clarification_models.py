@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from solution_architect_ai.persistence.models import Base
@@ -43,6 +43,9 @@ class QuestionRow(Base):
     task_id: Mapped[UUID] = mapped_column(ForeignKey("tasks.id"))
     history_id: Mapped[UUID]
     gap_key: Mapped[str]
+    created_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, server_default=func.now()
+    )
     revision: Mapped[int] = mapped_column(default=1)
 
 
