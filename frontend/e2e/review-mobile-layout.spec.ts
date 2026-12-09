@@ -160,14 +160,17 @@ test('a narrow results workspace keeps warning and tabs fixed while the table sc
   await tabs.scrollIntoViewIfNeeded();
   const row = page.locator(`#requirement-${run.requirements[0]!.id}`);
   const sourceLink = row.getByRole('link', { name: /^Источник/ });
-  await row.getByRole('button', { name: 'Обсудить', exact: true }).focus();
-  await page.keyboard.press('Tab');
+  await sourceLink.focus();
   await expect(sourceLink).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(row.getByText('Цитата из документа', { exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(row.getByRole('button', { name: 'Обсудить', exact: true })).toBeFocused();
   const tableScroll = page.locator('.table-scroll');
-  expect(await tableScroll.evaluate((element) => element.scrollWidth)).toBeGreaterThan(
+  expect(await tableScroll.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(
     await tableScroll.evaluate((element) => element.clientWidth),
   );
-  expect(await tableScroll.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  expect(await tableScroll.evaluate((element) => element.scrollLeft)).toBe(0);
   expect(await workspace.evaluate((element) => element.scrollLeft)).toBe(0);
   for (const element of [warning, tabs, ...(await tabs.getByRole('tab').all()), sourceLink]) {
     const bounds = await element.boundingBox();

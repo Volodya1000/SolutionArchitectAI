@@ -409,6 +409,7 @@ it('searches full formulations with keyboard focus and keeps FR/NFR and empty re
   await user.click(screen.getByRole('button', { name: 'Нефункциональные 1' }));
   expect(screen.getByText(nfr.normalized_text)).toBeVisible();
   expect(screen.queryByText('Система сохраняет отчёты.')).not.toBeInTheDocument();
+  await user.click(search);
   await user.paste('несуществующее');
   expect(screen.getByText('В выбранной категории пока нет кандидатов требований.')).toBeVisible();
   await user.clear(search);

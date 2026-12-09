@@ -60,7 +60,7 @@ it('opens an answered question by its address under the open filter and preserve
     </QueryClientProvider>,
   );
   expect(screen.getByRole('region', { name: 'Какой срок?' })).toHaveFocus();
-  expect(screen.getByText('Принято допущение')).toBeVisible();
+  expect(screen.getByText('Допущение')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Открытые 0' })).toHaveAttribute(
     'aria-pressed',
     'true',

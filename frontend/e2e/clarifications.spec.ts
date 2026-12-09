@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { send, waitForCompletedResponse, answers } from './chat-helpers';
 import {
   fillAnswer,
+  openAnalysisDetails,
+  openAllQuestions,
   readClarifications,
   removeSelectedTestSource,
   restartWithVolumes,
@@ -18,7 +20,7 @@ test('А–Б: discuss a real incomplete input, restart with volumes, save one a
   test.setTimeout(120000);
   test.skip(!process.env['SAA_QUALITY_PROJECT'], 'Restart requires the isolated quality runtime');
   const { run, version } = await uploadAndAnalyze(page, 'incomplete');
-  await expect(page.getByText('Ожидает ответа архитектора', { exact: true })).toBeVisible();
+  await openAnalysisDetails(page, 'Ожидает ответа архитектора');
   const before = await readClarifications(page, run);
   expect(before.questions).toHaveLength(1);
   const question = before.questions[0];
@@ -86,7 +88,7 @@ for (const resolution of ['confirm', 'reject'] as const) {
     await expect(page.getByRole('region', { name: 'Риски A-07' })).toContainText(
       'Ошибочное отклонение запроса',
     );
-    await page.getByRole('tab', { name: /^Уточнения / }).click();
+    await openAllQuestions(page);
     const accepted = await readClarifications(page, run);
     const requests = (await runStatus(page, run)).requests;
     await page
@@ -212,7 +214,7 @@ test('nonblocking question remains visible without pausing the analysis', async 
     Buffer.from('# Правила\nУточнить предпочтение. [clarification:nonblocking]'),
   );
   expect((await runStatus(page, run)).status).toBe('completed');
-  await page.getByRole('tab', { name: /^Уточнения / }).click();
+  await openAllQuestions(page);
   await expect(page.getByText('Неблокирующий', { exact: false })).toBeVisible();
   expect((await readClarifications(page, run)).questions[0]?.status).toBe('open');
 });
