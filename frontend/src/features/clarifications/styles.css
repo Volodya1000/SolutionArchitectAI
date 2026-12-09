@@ -75,11 +75,12 @@
   min-width: 0;
 }
 .discussion-context {
+  order: 2;
   flex: 0 0 clamp(19rem, 38%, 30rem);
   min-width: 0;
   overflow: auto;
   padding: 1rem;
-  border-inline-end: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
   background: var(--sidebar);
   overflow-wrap: anywhere;
 }
@@ -88,6 +89,11 @@
   position: sticky;
   top: 0;
   z-index: 1;
+}
+.discussion-version-links {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
 }
 .discussion-details {
   margin-top: 1rem;
@@ -114,10 +120,11 @@
     flex-direction: column;
   }
   .discussion-context {
+    order: 0;
     flex: 0 0 auto;
     width: 100%;
     max-height: 42dvh;
-    border-inline-end: 0;
+    border-inline-start: 0;
     border-bottom: 1px solid var(--border);
   }
   .discussion-subject {

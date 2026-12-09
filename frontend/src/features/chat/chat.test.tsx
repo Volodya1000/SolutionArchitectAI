@@ -18,6 +18,8 @@ const empty: Snapshot = {
     pinned: false,
     title_revision: 0,
     title_state: 'manual',
+    state: 'open',
+    state_revision: 0,
     created_at: '2026-11-26T00:00:00Z',
   },
   messages: [],
@@ -68,6 +70,83 @@ const server = setupServer(
   http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),
 );
+
+it('keeps historical model labels per answer and marks an unrecorded model honestly', async () => {
+  const first = acceptQuestion();
+  snapshot = {
+    ...snapshot,
+    messages: [
+      ...snapshot.messages,
+      {
+        id: fixtureId('second-model'),
+        role: 'assistant',
+        content: 'Другой ответ',
+        position: 3,
+        incomplete: false,
+      },
+      {
+        id: fixtureId('legacy-model'),
+        role: 'assistant',
+        content: 'Старый ответ без run',
+        position: 4,
+        incomplete: false,
+      },
+    ],
+    runs: [
+      { ...first, model: 'historical/model-a' },
+      {
+        ...first,
+        id: fixtureId('run-b'),
+        assistant_message_id: fixtureId('second-model'),
+        model: 'historical/model-b',
+      },
+    ],
+  };
+  show();
+  const answers = await screen.findAllByRole('article', { name: 'Ответ ассистента' });
+  expect(within(answers[0]!).getByText('historical/model-a')).toBeVisible();
+  expect(within(answers[1]!).getByText('historical/model-b')).toBeVisible();
+  expect(within(answers[2]!).getByText('Модель не записана')).toBeVisible();
+});
+
+it('recovers an uncertain finish after remount and resumes the same saved conversation', async () => {
+  acceptQuestion();
+  const commands: unknown[] = [];
+  let lost = true;
+  server.use(
+    http.post('/api/chats/:id/state', async ({ request }) => {
+      const command: unknown = await request.json();
+      commands.push(command);
+      if (lost) {
+        lost = false;
+        snapshot = { ...snapshot, chat: { ...snapshot.chat, state: 'closed', state_revision: 1 } };
+        return HttpResponse.error();
+      }
+      return HttpResponse.json({ chat_id: empty.chat.id, state: 'closed', state_revision: 1 });
+    }),
+  );
+  const first = show();
+  await userEvent.click(await screen.findByRole('button', { name: 'Завершить тему' }));
+  expect(await screen.findByText('Тема завершена')).toBeVisible();
+  expect(screen.queryByRole('textbox', { name: 'Сообщение' })).not.toBeInTheDocument();
+  first.unmount();
+  show();
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Проверить и повторить команду' }),
+  );
+  expect(commands).toHaveLength(2);
+  expect(commands[1]).toEqual(commands[0]);
+  server.use(
+    http.post('/api/chats/:id/state', () => {
+      snapshot = { ...snapshot, chat: { ...snapshot.chat, state: 'open', state_revision: 2 } };
+      return HttpResponse.json({ chat_id: empty.chat.id, state: 'open', state_revision: 2 });
+    }),
+  );
+  await userEvent.click(await screen.findByRole('button', { name: 'Возобновить тему' }));
+  expect(await screen.findByRole('textbox', { name: 'Сообщение' })).toBeVisible();
+  expect(screen.getByText('Сохранённый ответ')).toBeVisible();
+  expect(screen.getByText('Вопрос', { exact: true })).toBeVisible();
+});
 
 it('reconstructs proposal cards by message ID while preserving similar ordinary text and composer drafts', async () => {
   const id = proposalFixture.message_id;

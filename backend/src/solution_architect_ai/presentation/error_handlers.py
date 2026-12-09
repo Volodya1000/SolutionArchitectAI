@@ -9,6 +9,7 @@ from solution_architect_ai.application.errors.brd_addendum_errors import BrdAdde
 from solution_architect_ai.application.errors.chat_errors import (
     ChatError,
     Conflict,
+    DiscussionStateConflict,
     Missing,
     StoredDataCorrupt,
 )
@@ -50,7 +51,7 @@ async def chat_error(_request: Request, error: Exception) -> JSONResponse:
         return JSONResponse(status_code=500, content={"code": "stored_data_corrupt"})
     if isinstance(error, PermissionDenied):
         return JSONResponse(status_code=403, content={"code": "permission_denied"})
-    if isinstance(error, (ClarificationConflict, BrdAddendumConflict)):
+    if isinstance(error, (ClarificationConflict, BrdAddendumConflict, DiscussionStateConflict)):
         return JSONResponse(status_code=409, content={"code": error.code})
     if isinstance(error, Missing):
         return JSONResponse(

@@ -42,3 +42,16 @@ it('updates only the matching conversation and tolerates an unloaded snapshot', 
   ).toBe(snapshot);
   expect(applyChatMetadata(undefined, generated)).toBeUndefined();
 });
+
+it('merges topic state independently from a delayed or newer title', () => {
+  const closed = { ...manual, state: 'closed' as const, state_revision: 1 };
+  expect(mergeChatMetadata(closed, generated)).toEqual(closed);
+  expect(mergeChatMetadata(closed, { ...generated, title_revision: 4 })).toEqual({
+    ...generated,
+    title_revision: 4,
+    state: 'closed',
+    state_revision: 1,
+  });
+  const resumed = { ...initial, state: 'open' as const, state_revision: 2 };
+  expect(mergeChatMetadata(closed, resumed)).toEqual({ ...manual, state_revision: 2 });
+});
