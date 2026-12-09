@@ -191,3 +191,137 @@ it('explains observed versus recorded HEAD divergence and blocks a new publicati
   expect(alert).toHaveTextContent('Восстановите разрешённую базу');
   expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeDisabled();
 });
+
+it('shows loading and a useful empty state before any accepted revision exists', async () => {
+  server.use(
+    http.get('/api/tasks/:task/architecture/history', () =>
+      HttpResponse.json({
+        ...history,
+        status: { ...history.status, draft_version: null },
+        drafts: [],
+      }),
+    ),
+  );
+  mount();
+  expect(screen.getByRole('status')).toHaveTextContent('Загружаем редакции');
+  expect(await screen.findByRole('heading', { name: 'Нужна рабочая редакция' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'К требованиям' })).toHaveAttribute(
+    'href',
+    `/tasks/${task}/requirements`,
+  );
+  expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeDisabled();
+});
+
+it('offers a refresh when repository history cannot be read', async () => {
+  server.use(
+    http.get(
+      '/api/tasks/:task/architecture/history',
+      () => new HttpResponse(null, { status: 503 }),
+    ),
+  );
+  mount();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось прочитать репозиторий');
+  expect(screen.getByRole('button', { name: 'Обновить' })).toBeEnabled();
+  expect(screen.queryByRole('button', { name: 'Опубликовать редакцию' })).not.toBeInTheDocument();
+});
+
+it('refuses files returned for a different SHA instead of replacing the selected history', async () => {
+  server.use(
+    http.get('/api/tasks/:task/architecture/revisions/:sha/files', () =>
+      HttpResponse.json({
+        ...files,
+        revision: { ...files.revision, commit_sha: published },
+        files: [{ path: 'model.json', content: 'Подменённый снимок' }],
+      }),
+    ),
+  );
+  const user = userEvent.setup();
+  mount();
+  await user.click(await screen.findByRole('button', { name: 'Открыть закреплённую базу main' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Снимок недоступен или не прошёл проверку',
+  );
+  expect(screen.queryByDisplayValue('Подменённый снимок')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Повторить чтение снимка' })).toBeEnabled();
+});
+
+it('shows reconciliation evidence without treating the planned SHA as a successful publication', async () => {
+  const operationId = fixtureId('uncertain-publication');
+  server.use(
+    http.get('/api/tasks/:task/architecture/history', () =>
+      HttpResponse.json({
+        ...history,
+        status: {
+          ...history.status,
+          binding: { ...history.status.binding, git_state: 'reconciliation_required' },
+          pending_operations: [operationId],
+        },
+        publications: [
+          {
+            observed_head: published,
+            reason: 'Публикуем решение на прежней базе',
+            author_name: 'Архитектор',
+            created_at: '2026-12-09T12:00:00Z',
+            operation: {
+              operation_id: operationId,
+              task_id: task,
+              draft_version: 2,
+              expected_head: head,
+              stage: 'git_prepared',
+              outcome: 'pending',
+              recovery_status: 'reconciliation_required',
+              inputs_ready: true,
+              planned_sha: 'f'.repeat(40),
+              result: null,
+              error: null,
+              diagnostic: 'Task branch was moved externally',
+              operation_url: `/api/tasks/${task}/architecture/operations/${operationId}`,
+            },
+          },
+        ],
+      }),
+    ),
+  );
+  mount();
+  expect(
+    await screen.findByText('Основание сверки: Task branch was moved externally'),
+  ).toBeVisible();
+  expect(screen.getByText('Commit не подтверждён')).toBeVisible();
+  expect(screen.getByText('Запланированный commit')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Открыть снимок №2' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeDisabled();
+});
+
+it('replaces an uncertain network error with the confirmed journal receipt after polling', async () => {
+  server.use(
+    http.post('/api/tasks/:task/architecture/publications', () => HttpResponse.error()),
+    http.get('/api/tasks/:task/architecture/operations/:operation', ({ params }) => {
+      const operationId = String(params.operation);
+      return HttpResponse.json({
+        operation_id: operationId,
+        task_id: task,
+        draft_version: 2,
+        expected_head: head,
+        stage: 'completed',
+        outcome: 'succeeded',
+        recovery_status: 'ready',
+        inputs_ready: true,
+        planned_sha: published,
+        result: receipt(operationId),
+        error: null,
+        diagnostic: null,
+        operation_url: `/api/tasks/${task}/architecture/operations/${operationId}`,
+      });
+    }),
+  );
+  const user = userEvent.setup();
+  mount();
+  await screen.findByText('Исторический · только чтение', {}, { timeout: 5000 });
+  await user.type(screen.getByLabelText('Причина публикации'), 'Фиксируем проверенную редакцию');
+  await user.click(screen.getByRole('button', { name: 'Опубликовать редакцию' }));
+  expect(await screen.findByText(/Подтверждена публикация №2:/)).toHaveTextContent(published);
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Проверить / повторить публикацию' }),
+  ).not.toBeInTheDocument();
+});

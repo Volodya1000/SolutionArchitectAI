@@ -60,12 +60,10 @@ export function PublicationHistory({
                 <dd>
                   <code>{entry.observed_head ?? 'Наблюдение не записано'}</code>
                 </dd>
-                <dt>Результат Git</dt>
-                <dd>
-                  <code>
-                    {receipt?.commit_sha ?? operation.planned_sha ?? 'Commit не подтверждён'}
-                  </code>
-                </dd>
+                <PublicationGitResult
+                  confirmed={receipt?.commit_sha ?? null}
+                  planned={operation.planned_sha}
+                />
               </dl>
               {receipt && (
                 <Button
@@ -107,5 +105,30 @@ export function PublicationHistory({
         })}
       </ol>
     </section>
+  );
+}
+
+function PublicationGitResult({
+  confirmed,
+  planned,
+}: {
+  confirmed: string | null;
+  planned: string | null;
+}) {
+  return (
+    <>
+      <dt>Подтверждённый commit</dt>
+      <dd>
+        <code>{confirmed ?? 'Commit не подтверждён'}</code>
+      </dd>
+      {!confirmed && planned && (
+        <>
+          <dt>Запланированный commit</dt>
+          <dd>
+            <code>{planned}</code>
+          </dd>
+        </>
+      )}
+    </>
   );
 }

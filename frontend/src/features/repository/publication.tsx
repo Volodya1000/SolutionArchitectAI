@@ -7,6 +7,7 @@ import {
   publicationError,
   publicationFailure,
   publicationReceipt,
+  terminalPublication,
 } from '../../shared/api/publications';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { Button } from '../../shared/ui/button';
@@ -129,7 +130,8 @@ function PublicationForm({ controller }: { controller: PublicationController }) 
 }
 function PublicationFeedback({ state }: { state: PublicationState }) {
   const receipt = publicationReceipt(state.outcome);
-  const error = state.mutation.error ?? state.operation.error;
+  const settled = state.outcome && terminalPublication(state.outcome);
+  const error = settled ? null : (state.mutation.error ?? state.operation.error);
   return (
     <>
       {state.mutation.isPending && <p role="status">Проверяем редакцию и публикуем…</p>}

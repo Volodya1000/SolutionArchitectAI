@@ -27,11 +27,18 @@
 ## Воспроизводимые проверки
 
 Использованы Node `26.13.1`, pnpm `12.21.0`, Python `3.13.9`, PostgreSQL 17 и Git.
-Изолированная БД `sa_step08a_test`, PostgreSQL `127.0.0.1:5433`, fake LLM
+Изолированный шаблон `sa_step08a_regression_test` (runtime — `sa_step08a_test`),
+PostgreSQL `127.0.0.1:5433`, fake LLM
 `http://127.0.0.1:9183/v1`. Интеграционные тесты создают отдельную БД из мигрированного
 шаблона и используют отдельные временные Git/FileStorage.
 
 ```sh
+export SAA_MODE=test
+export SAA_DATABASE__HOST=127.0.0.1
+export SAA_DATABASE__PORT=5433
+export SAA_DATABASE__DATABASE=sa_step08a_regression_test
+export SAA_DATABASE__CREDENTIALS__PASSWORD=local-development-only
+export SAA_LLM__BASE_URL=http://127.0.0.1:9183/v1
 uv run --locked --project backend python -m solution_architect_ai.di.migrate
 uv run --locked --project backend pytest \
   backend/tests/integration/test_repository_history.py \
@@ -49,6 +56,8 @@ pnpm --dir frontend exec vitest run \
   src/features/chat/proposal-publication.test.tsx --no-coverage
 pnpm --dir frontend build
 pnpm --dir frontend api:check
+SAA_APP_URL=http://127.0.0.1:9188 pnpm --dir frontend exec playwright test \
+  repository-layout.spec.ts --reporter=list
 ```
 
 `test_repository_accept_publish` проходит настоящий HTTP accept карточки предложения:
@@ -61,7 +70,31 @@ main прежний. `test_repository_history` публикует две раз�
 
 ## Ручной проход
 
-На собственном локальном runtime (`9187` backend, `9188` frontend) открыты две редакции
-и публикация первой с реальными PostgreSQL/Git. Проверяются ввод причины, публикация
-текущей версии, чтение старого и текущего снимков, клавиатура и отсутствие горизонтального
-переполнения на desktop/mobile в обеих темах. Итоговые наблюдения записываются в PR.
+На собственном локальном runtime (`9187` backend, `9188` frontend) с реальными
+PostgreSQL/Git введена причина и нажаты Tab → Enter для публикации редакции №2.
+
+- Исходный main: `826edab34170d8898ff3f0cbec2085646d5f44e7`.
+- Опубликованный №1: `291285532e42a3686046b065e4f9c07747a61588`.
+- Опубликованный №2: `663672aac132ff8205a08586cccfb5a52e29d06b`.
+- main прежний; история показывает введённую причину №2, первоначальную причину №1,
+  ожидаемый HEAD №2 равен SHA №1, наблюдённый HEAD №2 равен SHA №2.
+- `model.json` №1 содержит «Первоначальное решение архитектора», №2 —
+  «Уточнённая рабочая редакция». Обе редакции открываются отдельными действиями.
+
+`repository-layout.spec.ts` проверен на Chromium: 1440×900, 390×844 и 360×800,
+светлая и тёмная темы. Длинный русский текст, SHA и файлы не расширяют страницу;
+Tab достигает публикации, Enter открывает read-only снимок, меню возвращает фокус
+после Escape. Axe не нашёл нарушений во всех шести сочетаниях. Снимки и trace отключены.
+Локальная команда использовала эквивалентную конфигурацию с
+`launchOptions.executablePath=/usr/bin/chromium` через `/tmp/sa08-playwright.config.mts`.
+
+Итог локальных проверок: 4 целевых PostgreSQL/Git-теста, `backend-static`,
+типизация и ESLint frontend, 26 компонентных тестов публикации/истории, production build,
+форматирование и `api:check` прошли. Первая попытка интеграционной группы стартовала
+до завершения миграции; затем runtime занял шаблон БД. Чистый отдельный шаблон
+устранил обе причины; финальная группа прошла целиком.
+
+Проверена чувствительность регрессии `replaces an uncertain network error`: временное
+возвращение сетевого предупреждения после успешной квитанции уронило тест на видимом
+`role=alert`. После восстановления обработчика тест вновь прошёл. Временная мутация
+не входит в коммит.
