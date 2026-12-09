@@ -307,7 +307,28 @@ function ProposalDiscussion() {
         />
       )}
       {create.isError && <QueryError error={create.error} retry={() => create.mutate()} />}
-      {chatId && <ProposalForm key={chatId} taskId={scope.taskId} chatId={chatId} />}
+      <SelectedDiscussion chatId={chatId} taskId={scope.taskId} chats={chats.data} />
     </section>
   );
+}
+
+function SelectedDiscussion({
+  chatId,
+  taskId,
+  chats,
+}: {
+  chatId: string;
+  taskId: string;
+  chats: z.infer<typeof chatSchema>[] | undefined;
+}) {
+  if (!chatId || !chats) return null;
+  const chat = chats.find((item) => item.id === chatId);
+  if (!chat || chat.state !== 'open')
+    return (
+      <p className="notice">
+        Выбранное обсуждение недоступно или завершено.{' '}
+        <TaskLink to={`/chats/${chatId}`}>Открыть обсуждение и возобновить тему</TaskLink>
+      </p>
+    );
+  return <ProposalForm key={chatId} taskId={taskId} chatId={chatId} />;
 }
