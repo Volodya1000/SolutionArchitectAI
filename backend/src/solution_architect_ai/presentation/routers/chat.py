@@ -9,11 +9,13 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from solution_architect_ai.application.models.inbound.chat_dto import (
+    ChangeDiscussionState,
     ChatCreate,
     ChatSnapshot,
     ChatTitleEvent,
     ChatUpdate,
     ChatView,
+    DiscussionStateView,
     ModelStatus,
     Preferences,
     RunSnapshotEvent,
@@ -21,7 +23,7 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
     StartRun,
 )
 from solution_architect_ai.application.services.chat_service import ChatService
-from solution_architect_ai.presentation.api_models import APIError, HealthStatus
+from solution_architect_ai.presentation.api_models import APIError, ApiFailure, HealthStatus
 from solution_architect_ai.presentation.dependencies.conversations import chat_service, task_scope
 
 routes: APIRouter = APIRouter(route_class=DishkaRoute)
@@ -64,9 +66,21 @@ async def snapshot(
 
 
 @routes.post(
+    "/chats/{chat_id}/state",
+    responses={404: {"model": APIError}, 409: {"model": ApiFailure}, 503: {"model": APIError}},
+)
+async def change_state(
+    chat_id: UUID,
+    body: ChangeDiscussionState,
+    service: Annotated[ChatService, Depends(chat_service)],
+) -> DiscussionStateView:
+    return await service.change_discussion_state(chat_id, body)
+
+
+@routes.post(
     "/chats/{chat_id}/runs",
     status_code=202,
-    responses={404: {"model": APIError}, 409: {"model": APIError}, 503: {"model": APIError}},
+    responses={404: {"model": APIError}, 409: {"model": ApiFailure}, 503: {"model": APIError}},
 )
 async def start(
     chat_id: UUID, body: StartRun, service: Annotated[ChatService, Depends(chat_service)]

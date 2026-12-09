@@ -40,6 +40,28 @@ export type AcceptDraftBase = {
 export type AccessMode = 'not_applicable' | 'read' | 'write' | 'read_write';
 
 /**
+ * AddendumBasis
+ */
+export type AddendumBasis = {
+  decision: DecisionResult;
+  question: ClarificationQuestion;
+};
+
+/**
+ * AddendumDecisionPin
+ */
+export type AddendumDecisionPin = {
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+};
+
+/**
  * AnalysisAnswer
  */
 export type AnalysisAnswer = {
@@ -853,6 +875,64 @@ export type Attribute = {
   value: string | number | boolean | Array<string> | null;
 };
 
+/**
+ * BrdAddendumView
+ */
+export type BrdAddendumView = {
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  /**
+   * Basis
+   */
+  basis: Array<AddendumBasis>;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Sha256
+   */
+  sha256: string;
+  /**
+   * Size
+   */
+  size: number;
+  /**
+   * Source Sha256
+   */
+  source_sha256: string;
+  /**
+   * Source Version Id
+   */
+  source_version_id: string;
+  /**
+   * Storage Key
+   */
+  storage_key: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Text
+   */
+  text: string;
+};
+
 export type CatalogDigest = string;
 
 export type CatalogName = string;
@@ -883,6 +963,21 @@ export type CatalogObject = {
    * Storage Id
    */
   storage_id?: string | null;
+};
+
+/**
+ * ChangeDiscussionState
+ */
+export type ChangeDiscussionState = {
+  /**
+   * Expected Revision
+   */
+  expected_revision: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  state: DiscussionState;
 };
 
 /**
@@ -960,6 +1055,11 @@ export type ChatView = {
    * Pinned
    */
   pinned: boolean;
+  state: DiscussionState;
+  /**
+   * State Revision
+   */
+  state_revision: number;
   /**
    * Task Id
    */
@@ -1684,6 +1784,26 @@ export type DiagramViews = {
    * Views
    */
   views: Array<DiagramViewChoice>;
+};
+
+/**
+ * DiscussionState
+ */
+export type DiscussionState = 'open' | 'closed';
+
+/**
+ * DiscussionStateView
+ */
+export type DiscussionStateView = {
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  state: DiscussionState;
+  /**
+   * State Revision
+   */
+  state_revision: number;
 };
 
 export type DiscussionSubject =
@@ -3033,6 +3153,31 @@ export type PreferencesInput = {
  */
 export type PreferencesOutput = {
   theme: Theme;
+};
+
+/**
+ * PrepareBrdAddendum
+ */
+export type PrepareBrdAddendum = {
+  /**
+   * Decisions
+   */
+  decisions: Array<AddendumDecisionPin>;
+};
+
+/**
+ * PreparedBrdAddendum
+ */
+export type PreparedBrdAddendum = {
+  /**
+   * Basis
+   */
+  basis: Array<AddendumBasis>;
+  source: DocumentVersionView;
+  /**
+   * Text
+   */
+  text: string;
 };
 
 /**
@@ -4395,6 +4540,24 @@ export type RunView = {
 };
 
 /**
+ * SaveBrdAddendum
+ */
+export type SaveBrdAddendum = {
+  /**
+   * Decisions
+   */
+  decisions: Array<AddendumDecisionPin>;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
  * SelectedOverviewAnalysis
  */
 export type SelectedOverviewAnalysis = {
@@ -4434,6 +4597,10 @@ export type SelectedOverviewAnalysis = {
    * Open Questions Count
    */
   open_questions_count: number;
+  /**
+   * Open Risks Count
+   */
+  open_risks_count: number;
   /**
    * Questions Count
    */
@@ -5918,7 +6085,7 @@ export type StartApiChatsChatIdRunsPostErrors = {
   /**
    * Conflict
    */
-  409: ApiError;
+  409: ApiFailure;
   /**
    * Content Too Large
    */
@@ -5955,6 +6122,72 @@ export type StartApiChatsChatIdRunsPostResponses = {
 
 export type StartApiChatsChatIdRunsPostResponse =
   StartApiChatsChatIdRunsPostResponses[keyof StartApiChatsChatIdRunsPostResponses];
+
+export type ChangeStateApiChatsChatIdStatePostData = {
+  body: ChangeDiscussionState;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+  };
+  query?: never;
+  url: '/api/chats/{chat_id}/state';
+};
+
+export type ChangeStateApiChatsChatIdStatePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Change State Api Chats  Chat Id  State Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+};
+
+export type ChangeStateApiChatsChatIdStatePostError =
+  ChangeStateApiChatsChatIdStatePostErrors[keyof ChangeStateApiChatsChatIdStatePostErrors];
+
+export type ChangeStateApiChatsChatIdStatePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DiscussionStateView;
+};
+
+export type ChangeStateApiChatsChatIdStatePostResponse =
+  ChangeStateApiChatsChatIdStatePostResponses[keyof ChangeStateApiChatsChatIdStatePostResponses];
 
 export type OperationApiClarificationOperationsOperationIdGetData = {
   body?: never;
@@ -6345,6 +6578,274 @@ export type GetVersionApiDocumentVersionsVersionIdGetResponses = {
 
 export type GetVersionApiDocumentVersionsVersionIdGetResponse =
   GetVersionApiDocumentVersionsVersionIdGetResponses[keyof GetVersionApiDocumentVersionsVersionIdGetResponses];
+
+export type PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostData = {
+  body: PrepareBrdAddendum;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+  };
+  query?: never;
+  url: '/api/document-versions/{version_id}/addendum-prepare';
+};
+
+export type PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Prepare Addendum Api Document Versions  Version Id  Addendum Prepare Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostError =
+  PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostErrors[keyof PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostErrors];
+
+export type PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: PreparedBrdAddendum;
+};
+
+export type PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostResponse =
+  PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostResponses[keyof PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostResponses];
+
+export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+  };
+  query?: never;
+  url: '/api/document-versions/{version_id}/addendum-sources';
+};
+
+export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Addendum Sources Api Document Versions  Version Id  Addendum Sources Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetError =
+  AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetErrors[keyof AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetErrors];
+
+export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponses = {
+  /**
+   * Response Addendum Sources Api Document Versions  Version Id  Addendum Sources Get
+   *
+   * Successful Response
+   */
+  200: Array<AddendumBasis>;
+};
+
+export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponse =
+  AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponses[keyof AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponses];
+
+export type ListAddendumsApiDocumentVersionsVersionIdAddendumsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+  };
+  query?: never;
+  url: '/api/document-versions/{version_id}/addendums';
+};
+
+export type ListAddendumsApiDocumentVersionsVersionIdAddendumsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 List Addendums Api Document Versions  Version Id  Addendums Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ListAddendumsApiDocumentVersionsVersionIdAddendumsGetError =
+  ListAddendumsApiDocumentVersionsVersionIdAddendumsGetErrors[keyof ListAddendumsApiDocumentVersionsVersionIdAddendumsGetErrors];
+
+export type ListAddendumsApiDocumentVersionsVersionIdAddendumsGetResponses = {
+  /**
+   * Response List Addendums Api Document Versions  Version Id  Addendums Get
+   *
+   * Successful Response
+   */
+  200: Array<BrdAddendumView>;
+};
+
+export type ListAddendumsApiDocumentVersionsVersionIdAddendumsGetResponse =
+  ListAddendumsApiDocumentVersionsVersionIdAddendumsGetResponses[keyof ListAddendumsApiDocumentVersionsVersionIdAddendumsGetResponses];
+
+export type SaveAddendumApiDocumentVersionsVersionIdAddendumsPostData = {
+  body: SaveBrdAddendum;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+  };
+  query?: never;
+  url: '/api/document-versions/{version_id}/addendums';
+};
+
+export type SaveAddendumApiDocumentVersionsVersionIdAddendumsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Save Addendum Api Document Versions  Version Id  Addendums Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type SaveAddendumApiDocumentVersionsVersionIdAddendumsPostError =
+  SaveAddendumApiDocumentVersionsVersionIdAddendumsPostErrors[keyof SaveAddendumApiDocumentVersionsVersionIdAddendumsPostErrors];
+
+export type SaveAddendumApiDocumentVersionsVersionIdAddendumsPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: BrdAddendumView;
+};
+
+export type SaveAddendumApiDocumentVersionsVersionIdAddendumsPostResponse =
+  SaveAddendumApiDocumentVersionsVersionIdAddendumsPostResponses[keyof SaveAddendumApiDocumentVersionsVersionIdAddendumsPostResponses];
 
 export type ContentApiDocumentVersionsVersionIdContentGetData = {
   body?: never;
@@ -10670,7 +11171,7 @@ export type StartApiTasksTaskIdChatsChatIdRunsPostErrors = {
   /**
    * Conflict
    */
-  409: ApiError;
+  409: ApiFailure;
   /**
    * Content Too Large
    */
@@ -10707,6 +11208,76 @@ export type StartApiTasksTaskIdChatsChatIdRunsPostResponses = {
 
 export type StartApiTasksTaskIdChatsChatIdRunsPostResponse =
   StartApiTasksTaskIdChatsChatIdRunsPostResponses[keyof StartApiTasksTaskIdChatsChatIdRunsPostResponses];
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostData = {
+  body: ChangeDiscussionState;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/state';
+};
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Change State Api Tasks  Task Id  Chats  Chat Id  State Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+};
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostError =
+  ChangeStateApiTasksTaskIdChatsChatIdStatePostErrors[keyof ChangeStateApiTasksTaskIdChatsChatIdStatePostErrors];
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DiscussionStateView;
+};
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostResponse =
+  ChangeStateApiTasksTaskIdChatsChatIdStatePostResponses[keyof ChangeStateApiTasksTaskIdChatsChatIdStatePostResponses];
 
 export type OperationApiTasksTaskIdClarificationOperationsOperationIdGetData = {
   body?: never;
@@ -11410,6 +11981,290 @@ export type GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetResponses = {
 
 export type GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetResponse =
   GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetResponses[keyof GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetResponses];
+
+export type PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostData = {
+  body: PrepareBrdAddendum;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-versions/{version_id}/addendum-prepare';
+};
+
+export type PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Prepare Addendum Api Tasks  Task Id  Document Versions  Version Id  Addendum Prepare Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostError =
+  PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostErrors[keyof PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostErrors];
+
+export type PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: PreparedBrdAddendum;
+};
+
+export type PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostResponse =
+  PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostResponses[keyof PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostResponses];
+
+export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-versions/{version_id}/addendum-sources';
+};
+
+export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Addendum Sources Api Tasks  Task Id  Document Versions  Version Id  Addendum Sources Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetError =
+  AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetErrors[keyof AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetErrors];
+
+export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponses = {
+  /**
+   * Response Addendum Sources Api Tasks  Task Id  Document Versions  Version Id  Addendum Sources Get
+   *
+   * Successful Response
+   */
+  200: Array<AddendumBasis>;
+};
+
+export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponse =
+  AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponses[keyof AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponses];
+
+export type ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-versions/{version_id}/addendums';
+};
+
+export type ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 List Addendums Api Tasks  Task Id  Document Versions  Version Id  Addendums Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetError =
+  ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetErrors[keyof ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetErrors];
+
+export type ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetResponses = {
+  /**
+   * Response List Addendums Api Tasks  Task Id  Document Versions  Version Id  Addendums Get
+   *
+   * Successful Response
+   */
+  200: Array<BrdAddendumView>;
+};
+
+export type ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetResponse =
+  ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetResponses[keyof ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetResponses];
+
+export type SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostData = {
+  body: SaveBrdAddendum;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-versions/{version_id}/addendums';
+};
+
+export type SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Save Addendum Api Tasks  Task Id  Document Versions  Version Id  Addendums Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostError =
+  SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostErrors[keyof SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostErrors];
+
+export type SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: BrdAddendumView;
+};
+
+export type SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostResponse =
+  SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostResponses[keyof SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostResponses];
 
 export type ContentApiTasksTaskIdDocumentVersionsVersionIdContentGetData = {
   body?: never;

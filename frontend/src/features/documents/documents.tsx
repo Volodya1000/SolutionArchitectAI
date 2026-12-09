@@ -36,6 +36,9 @@ export function Documents() {
         <h1>Документы</h1>
         <p>Каждая редакция сохраняет свой оригинал, контрольную сумму и адресуемые фрагменты.</p>
       </div>
+      {versionId && (
+        <VersionViewer key={versionId} versionId={versionId} fragmentId={search.get('fragment')} />
+      )}
       <section className="surface-card document-card" aria-label="Загрузка документа">
         <UploadForm />
         <p className="notice">Доступные расширения: .txt, .md, .markdown, .pdf, .docx.</p>
@@ -67,9 +70,6 @@ export function Documents() {
         scope={draft.scope}
         setScope={(scope) => updateDraft({ ...draft, scope })}
       />
-      {versionId && (
-        <VersionViewer key={versionId} versionId={versionId} fragmentId={search.get('fragment')} />
-      )}
     </div>
   );
 }

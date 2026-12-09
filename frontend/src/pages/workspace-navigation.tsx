@@ -104,9 +104,9 @@ function WorkspaceLinks({
         Требования
       </NavigationLink>
       <NavigationLink
-        to={`/requirements?${questionQuery.toString()}`}
+        to={`/questions?${questionQuery.toString()}`}
         icon={CircleHelp}
-        active={section === 'requirements' && questions}
+        active={section === 'questions' || (section === 'requirements' && questions)}
         onNavigate={onNavigate}
       >
         Вопросы

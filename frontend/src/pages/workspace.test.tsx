@@ -138,7 +138,10 @@ it('preserves a typed manual name when a delayed menu toggle arrives before save
   const input = screen.getByRole('textbox', { name: 'Название чата' });
   await userEvent.clear(input);
   await userEvent.type(input, manual);
-  fireEvent(screen.getByRole('group'), new Event('toggle'));
+  fireEvent(
+    screen.getByRole('group', { name: `Настройки чата: ${savedChat.title}` }),
+    new Event('toggle'),
+  );
   expect(input).toHaveValue(manual);
   await userEvent.click(screen.getByRole('button', { name: 'Сохранить название' }));
   expect(await screen.findByRole('link', { name: manual })).toBeVisible();

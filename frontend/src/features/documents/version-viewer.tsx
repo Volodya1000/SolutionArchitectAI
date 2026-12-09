@@ -9,6 +9,8 @@ import {
 } from '../../shared/api/documents';
 import { useSearchParams } from 'react-router';
 import { DiscussButton } from '../clarifications';
+import { BrdAddendums } from './brd-addendums';
+import { SourceTables } from './source-tables';
 import { QueryError } from '../../shared/ui/query-error';
 
 export function VersionViewer({
@@ -31,7 +33,9 @@ export function VersionViewer({
   return (
     <section className="surface-card source-viewer" aria-label={`Версия ${versionId}`}>
       <div className="section-heading">
-        <h2>Версия {versionId}</h2>
+        <h2>
+          {version.data ? version.data.original_name : 'Версия BRD'} · {versionId.slice(0, 8)}
+        </h2>
         <a
           className="text-link"
           href={url(`/document-versions/${encodeURIComponent(versionId)}/content`)}
@@ -40,6 +44,7 @@ export function VersionViewer({
           Скачать оригинал
         </a>
       </div>
+      <p className="version-meta">Версия {versionId}</p>
       {version.data && (
         <p className="version-meta">
           {version.data.original_name} · {version.data.mime_type}
@@ -56,7 +61,7 @@ export function VersionViewer({
           }}
         />
       )}
-      {version.isError && !parsed.isError && (
+      {version.isError && (
         <QueryError
           error={version.error}
           retry={() => {
@@ -64,6 +69,8 @@ export function VersionViewer({
           }}
         />
       )}
+      {version.data && <BrdAddendums versionId={versionId} />}
+      {parsed.data && <SourceTables parsed={parsed.data} />}
       {parsed.data && <SourceFragments parsed={parsed.data} fragmentId={fragmentId} />}
     </section>
   );

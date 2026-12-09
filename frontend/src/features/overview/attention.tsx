@@ -31,12 +31,27 @@ export function Attention({ overview }: { overview: TaskOverviewData }) {
         </p>
       )}
       {overview.selected_analysis && (
-        <Link
-          className="text-link overview-all-questions"
-          to={`/requirements?run=${encodeURIComponent(overview.selected_analysis.id)}&tab=clarifications`}
-        >
-          Все вопросы ({overview.selected_analysis.questions_count})
-        </Link>
+        <>
+          {overview.selected_analysis.open_risks_count > 0 && (
+            <Link
+              className="overview-question"
+              to={`/questions?run=${encodeURIComponent(overview.selected_analysis.id)}&tab=risks`}
+            >
+              <strong>
+                Открытых рисков допущений: {overview.selected_analysis.open_risks_count}
+              </strong>
+              <span className="overview-description">
+                Ответы сохранены; допущения ещё требуют проверки.
+              </span>
+            </Link>
+          )}
+          <Link
+            className="text-link overview-all-questions"
+            to={`/questions?run=${encodeURIComponent(overview.selected_analysis.id)}&questions=all`}
+          >
+            Все вопросы ({overview.selected_analysis.questions_count})
+          </Link>
+        </>
       )}
     </section>
   );

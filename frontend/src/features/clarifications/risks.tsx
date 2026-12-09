@@ -38,7 +38,7 @@ export function ClarificationRisks({
           </dl>
           <Link
             className="text-link"
-            to={`${tabbed ? `/requirements?run=${encodeURIComponent(view.run_id)}&tab=clarifications` : ''}#decision-${risk.decision_id}`}
+            to={`${tabbed ? `/questions?run=${encodeURIComponent(view.run_id)}&questions=all` : ''}#decision-${risk.decision_id}`}
           >
             Допущение A-01
           </Link>

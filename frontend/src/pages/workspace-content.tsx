@@ -1,14 +1,15 @@
-import { ArrowLeft, MessageSquare, Plus } from 'lucide-react';
+import { ArrowLeft, History } from 'lucide-react';
 import { TaskLink as Link } from '../shared/ui/task-link';
 import { Chat } from '../features/chat';
 import { Proposals } from '../features/proposals';
 import { Documents } from '../features/documents';
 import { TaskOverview } from '../features/overview';
 import { Requirements } from '../features/requirements';
-import { Button } from '../shared/ui/button';
-import { ChatNavigation, type ChatListQuery } from './chat-navigation';
+import { type ChatListQuery } from './chat-navigation';
+import { DiscussionsPage } from './discussions-page';
 
-export type WorkspaceSection = 'overview' | 'chat' | 'documents' | 'requirements' | 'proposals';
+export type WorkspaceSection =
+  'overview' | 'chat' | 'documents' | 'requirements' | 'questions' | 'proposals';
 
 export function WorkspaceContent({
   section,
@@ -22,13 +23,14 @@ export function WorkspaceContent({
   chatId: string | undefined;
   chats: ChatListQuery;
   pending: boolean;
-  create: () => void;
+  create: (title?: string) => void;
   error: Error | null;
 }) {
   if (section === 'proposals') return <Proposals />;
   if (section === 'overview') return <TaskOverview />;
   if (section === 'documents') return <Documents />;
   if (section === 'requirements') return <Requirements />;
+  if (section === 'questions') return <Requirements questionsPage />;
   if (chatId)
     return (
       <>
@@ -37,37 +39,15 @@ export function WorkspaceContent({
             <ArrowLeft size={16} aria-hidden="true" />
             Все обсуждения
           </Link>
+          <Link to="/chats?state=closed">
+            <History size={16} aria-hidden="true" />
+            История обсуждений
+          </Link>
         </div>
         <Chat key={chatId} chatId={chatId} />
       </>
     );
-  return (
-    <section className="workspace-content discussions-page" aria-labelledby="discussions-title">
-      <div className="discussions-heading">
-        <div>
-          <h1 id="discussions-title">Обсуждения</h1>
-          <p>Требования, решения и архитектура проекта в отдельных диалогах.</p>
-        </div>
-        <Button onClick={create} disabled={pending}>
-          <Plus size={17} aria-hidden="true" />
-          Новый чат
-        </Button>
-      </div>
-      {error && (
-        <p role="alert" className="notice error-text">
-          {error.message}
-        </p>
-      )}
-      {chats.data?.length === 0 && (
-        <div className="empty-discussions">
-          <MessageSquare size={28} aria-hidden="true" />
-          <h2>Обсуждений пока нет</h2>
-          <p>Начните новый чат, чтобы обсудить требования или архитектурное решение.</p>
-        </div>
-      )}
-      <ChatNavigation chats={chats} chatId={undefined} />
-    </section>
-  );
+  return <DiscussionsPage chats={chats} pending={pending} create={create} error={error} />;
 }
 
 export function WorkspaceHeading({
@@ -77,5 +57,5 @@ export function WorkspaceHeading({
   section: WorkspaceSection;
   title: string | undefined;
 }) {
-  return section === 'chat' && title ? <h2>{title}</h2> : null;
+  return section === 'chat' && title ? <h1>{title}</h1> : null;
 }

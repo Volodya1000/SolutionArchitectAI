@@ -146,10 +146,7 @@ it('filters candidate requirements and links evidence to an exact source version
   );
   expect(screen.queryByText('Ссылка технически проверена')).not.toBeInTheDocument();
   expect(screen.getByText('Источник не подтверждён')).toBeVisible();
-  await userEvent.selectOptions(
-    screen.getByRole('combobox', { name: 'Категория требований' }),
-    'gap',
-  );
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Другие категории' }), 'gap');
   expect(screen.queryByText('Система сохраняет отчёты.')).not.toBeInTheDocument();
   expect(screen.getByText('Срок хранения отчётов не определён.')).toBeVisible();
 });
@@ -177,6 +174,7 @@ it('shows unverified sources and incomplete coverage without approving the extra
   show();
   expect(await screen.findByText(/Неполное покрытие: 2 из 4/)).toBeVisible();
   expect(screen.getByText('Цитата не подтверждена исходным текстом.')).toBeVisible();
+  await userEvent.click(screen.getByText('Об анализе требований'));
   expect(screen.getByText(/кандидаты для проверки/)).toBeVisible();
 });
 
@@ -220,6 +218,7 @@ it('selects a historical extraction without replacing earlier requirements', asy
   );
   show();
   expect(await screen.findByText('Система сохраняет отчёты.')).toBeVisible();
+  await userEvent.click(screen.getByText('Сменить анализ'));
   await userEvent.selectOptions(
     screen.getByRole('combobox', { name: 'История извлечений' }),
     fixtureId('run-old'),
@@ -243,6 +242,7 @@ it('loads another page of compact history without fetching the unselected result
   );
   show();
   await screen.findByText('Система сохраняет отчёты.');
+  await userEvent.click(screen.getByText('Сменить анализ'));
   expect(
     within(screen.getByRole('combobox', { name: 'История извлечений' })).getAllByRole('option'),
   ).toHaveLength(50);
@@ -321,7 +321,9 @@ it('refreshes an active extraction until its persisted result is complete', asyn
   );
   show();
   expect(await screen.findByText('Выполняется извлечение…')).toBeVisible();
-  expect(await screen.findByText('Извлечение завершено', {}, { timeout: 3000 })).toBeVisible();
+  expect(
+    await screen.findByText('Извлечение завершено · сведения об анализе', {}, { timeout: 3000 }),
+  ).toBeVisible();
   expect(await screen.findByText('Система сохраняет отчёты.')).toBeVisible();
   expect(reads).toBeGreaterThanOrEqual(2);
   expect(details).toBe(1);
@@ -376,10 +378,51 @@ it('shows effective requirements while another question still blocks the waiting
     ),
   );
   show(`/requirements?run=${fixtureId('run-1')}&requirement=${fixtureId('req-1')}`);
-  expect(await screen.findByText('Ожидает ответа архитектора')).toBeVisible();
+  expect(await screen.findByText('Ожидает ответа архитектора · сведения об анализе')).toBeVisible();
   expect(await screen.findByText('Хранить отчёты 90 дней — ответ архитектора.')).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Открыть блокирующие вопросы' }));
   expect(screen.getByText('Блокирующих вопросов: 1')).toBeVisible();
   expect(screen.getByRole('region', { name: 'Каков объём?' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Отменить извлечение' })).toBeEnabled();
+  await userEvent.click(screen.getByText('Ожидает ответа архитектора · сведения об анализе'));
+  expect(await screen.findByRole('button', { name: 'Отменить извлечение' })).toBeEnabled();
+});
+
+it('searches full formulations with keyboard focus and keeps FR/NFR and empty results usable', async () => {
+  const user = userEvent.setup();
+  const nfr = {
+    ...run.requirements[0],
+    id: fixtureId('nfr'),
+    category: 'non_functional',
+    normalized_text: 'Формировать сводку за 5 секунд',
+    original_text: 'Замеряется на полном объёме данных',
+  };
+  server.use(...mockExtractions([{ ...run, requirements: [...run.requirements, nfr] }]));
+  show();
+  await screen.findByText(nfr.normalized_text);
+  await user.keyboard('/');
+  const search = screen.getByRole('searchbox', { name: 'Поиск требований' });
+  expect(search).toHaveFocus();
+  await user.paste('полном объёме');
+  expect(screen.getByText(nfr.normalized_text)).toBeVisible();
+  expect(screen.queryByText('Система сохраняет отчёты.')).not.toBeInTheDocument();
+  await user.clear(search);
+  await user.click(screen.getByRole('button', { name: 'Нефункциональные 1' }));
+  expect(screen.getByText(nfr.normalized_text)).toBeVisible();
+  expect(screen.queryByText('Система сохраняет отчёты.')).not.toBeInTheDocument();
+  await user.click(search);
+  await user.paste('несуществующее');
+  expect(screen.getByText('В выбранной категории пока нет кандидатов требований.')).toBeVisible();
+  await user.clear(search);
+  expect(screen.getByRole('button', { name: 'Обсудить' })).toBeVisible();
+  expect(screen.getByRole('link', { name: /Источник ·/ })).toHaveAttribute(
+    'href',
+    `/documents?version=${source.version_id}&fragment=${source.fragment_id}&run=${run.id}`,
+  );
+});
+
+it('reveals a directly selected requirement from another category', async () => {
+  show(`/requirements?run=${run.id}&category=functional&requirement=${fixtureId('req-2')}`);
+  expect(await screen.findByText('Срок хранения отчётов не определён.')).toBeVisible();
+  expect(screen.getByRole('combobox', { name: 'Другие категории' })).toHaveValue('gap');
+  expect(screen.queryByText('Система сохраняет отчёты.')).not.toBeInTheDocument();
 });

@@ -135,7 +135,7 @@ def test_next_action_carries_blocking_question_outside_preview() -> None:
     assert view.next_action.kind == OverviewActionKind.ANSWER_QUESTION
     assert view.next_action.question is not None
     assert view.next_action.question.id == UUID(int=20)
-    assert view.next_action.href == f"/requirements?run={UUID(int=3)}&question={UUID(int=20)}"
+    assert view.next_action.href == f"/questions?run={UUID(int=3)}&question={UUID(int=20)}"
     assert (
         task_overview(snapshot, can_write=False).next_action.kind
         == OverviewActionKind.VIEW_ANALYSIS

@@ -123,6 +123,7 @@ class SqlAlchemyDiagramStore:
         replay: DiagramView | None = await self.replay(chat_id, command)
         if replay is not None:
             return replay
+        await Queries(self.session, task_id=self.task_id).chat_row(chat_id, require_open=True)
         last: int | None = await self.session.scalar(
             select(func.max(MessageRow.position)).where(MessageRow.chat_id == chat_id)
         )

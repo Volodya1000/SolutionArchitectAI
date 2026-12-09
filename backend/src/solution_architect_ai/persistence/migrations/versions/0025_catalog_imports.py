@@ -6,7 +6,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: Final[str] = "0025_catalog_imports"
-down_revision: Final[str] = "0022_question_creation_time"
+down_revision: Final[str] = "0024_brd_addendums"
 branch_labels: Final[None] = None
 depends_on: Final[None] = None
 

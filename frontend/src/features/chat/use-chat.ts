@@ -43,6 +43,8 @@ function useHistoryTitle(snapshot: Snapshot | undefined) {
           title: chatMetadata.title,
           title_state: chatMetadata.title_state,
           title_revision: chatMetadata.title_revision,
+          state: chatMetadata.state,
+          state_revision: chatMetadata.state_revision,
         });
       }),
     );

@@ -196,7 +196,7 @@ function AnalysisImportForm({
   return (
     <div className="selected-basis">
       <p className="entry-identity">
-        Анализ {run.id} · цикл {view.cycle} · версия продолжения {view.resume_version}
+        Анализ {run.id} · цикл {view.cycle + 1} · версия продолжения {view.resume_version}
       </p>
       <p>
         Текущий черновик: №{draft?.version ?? 0}. Требований в анализе: {view.requirements.length}.

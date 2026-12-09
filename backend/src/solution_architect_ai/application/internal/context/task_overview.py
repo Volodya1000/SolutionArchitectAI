@@ -55,6 +55,7 @@ def selected_analysis(
         requirements_count=analysis.requirements_count,
         open_questions_count=analysis.open_questions_count,
         questions_count=analysis.questions_count,
+        open_risks_count=analysis.open_risks_count,
     )
 
 
@@ -157,7 +158,7 @@ def overview_question(
 ) -> OverviewQuestion:
     return OverviewQuestion(
         **question.model_dump(),
-        href=f"/requirements?run={analysis.id}&question={question.id}",
+        href=f"/questions?run={analysis.id}&question={question.id}",
     )
 
 
@@ -177,9 +178,7 @@ def task_overview(snapshot: StoredTaskOverview, *, can_write: bool) -> TaskOverv
     run_query: str = f"?run={analysis.id}" if analysis is not None else ""
     links: OverviewLinks = OverviewLinks(
         questions=(
-            f"/requirements{run_query}&tab=clarifications&questions=open"
-            if run_query
-            else "/requirements?tab=clarifications&questions=open"
+            f"/questions{run_query}&questions=open" if run_query else "/questions?questions=open"
         ),
         analysis=analysis_link(analysis) if analysis is not None else None,
         architecture=f"/{run_query}#overview-architecture",

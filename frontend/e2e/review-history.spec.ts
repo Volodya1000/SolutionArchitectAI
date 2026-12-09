@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { readClarifications, uploadTextAndAnalyze } from './clarification-helpers';
+import {
+  openAnalysisDocuments,
+  readClarifications,
+  uploadTextAndAnalyze,
+} from './clarification-helpers';
 
 for (const newHistory of [false, true]) {
   test(`requirements document selection ${newHistory ? 'starts an explicit new history' : 'reuses the selected history'}`, async ({
@@ -10,9 +14,7 @@ for (const newHistory of [false, true]) {
       Buffer.from('Система должна сохранять отчёты.'),
     );
     const before = await readClarifications(page, run);
-    await page
-      .getByRole('link', { name: 'Выбрать документы для нового анализа', exact: true })
-      .click();
+    await openAnalysisDocuments(page);
     await expect(page).toHaveURL(new RegExp(`/documents\\?run=${run}`));
     await expect(
       page.getByText('Используется история выбранного анализа.', { exact: false }),
@@ -53,9 +55,7 @@ test('an unanswered matching history opens its waiting run until a new history i
     page,
     Buffer.from('Проверить ввод. [clarification:block]'),
   );
-  await page
-    .getByRole('link', { name: 'Выбрать документы для нового анализа', exact: true })
-    .click();
+  await openAnalysisDocuments(page);
   await expect(page.getByRole('link', { name: 'Открыть анализ', exact: true })).toHaveAttribute(
     'href',
     `/requirements?run=${run}`,
