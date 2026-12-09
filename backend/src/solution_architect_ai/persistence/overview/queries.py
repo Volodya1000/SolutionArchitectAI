@@ -44,7 +44,9 @@ WITH scope AS (
     SELECT * FROM questions WHERE status = 'open'
     ORDER BY created_at DESC NULLS LAST, revision DESC, gap_key DESC, id DESC LIMIT 2
 ), actionable_question AS (
-    SELECT * FROM questions WHERE status = 'open'
+    SELECT * FROM questions WHERE status = 'open' OR
+      (status = 'assumed' AND snapshot ->> 'mandatory_conflict' IS NOT NULL AND
+       coalesce(snapshot -> 'mandatory_conflict_resolved', 'false'::jsonb) = 'false'::jsonb)
     ORDER BY (snapshot -> 'blocking' = 'true'::jsonb) DESC,
       created_at DESC NULLS LAST, revision DESC, gap_key DESC, id DESC LIMIT 1
 ), projected_questions AS (
@@ -88,6 +90,11 @@ SELECT jsonb_build_object(
     'requirements_count', CASE WHEN jsonb_typeof(e.snapshot -> 'requirements') = 'array'
       THEN jsonb_array_length(e.snapshot -> 'requirements') END,
     'questions_count', (SELECT count(*) FROM questions),
+    'open_risks_count', (SELECT count(*) FROM clarification_risks risk
+      JOIN clarification_decisions decision ON decision.id = risk.decision_id
+      JOIN questions q ON q.id = decision.question_id AND decision.question_revision <= q.revision
+      WHERE CASE WHEN pg_input_is_valid(risk.snapshot_json, 'jsonb')
+        THEN risk.snapshot_json::jsonb ->> 'status' END = 'open'),
     'open_questions_count', (SELECT count(*) FROM questions WHERE status = 'open'),
     'blocking_questions_count', (SELECT count(*) FROM questions WHERE
       (status = 'open' AND snapshot -> 'blocking' = 'true'::jsonb) OR

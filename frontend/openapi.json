@@ -7690,6 +7690,11 @@
             "title": "Open Questions Count",
             "type": "integer"
           },
+          "open_risks_count": {
+            "default": 0,
+            "title": "Open Risks Count",
+            "type": "integer"
+          },
           "questions_count": {
             "title": "Questions Count",
             "type": "integer"
@@ -7724,7 +7729,8 @@
           "requirements_count",
           "open_questions_count",
           "questions_count",
-          "blocking_questions_count"
+          "blocking_questions_count",
+          "open_risks_count"
         ],
         "title": "SelectedOverviewAnalysis",
         "type": "object"

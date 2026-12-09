@@ -1,0 +1,69 @@
+import { expect, test } from '@playwright/test';
+import { readClarifications, uploadTextAndAnalyze } from './clarification-helpers';
+
+test('the real register exposes search and scoped actions on the first desktop and mobile screen', async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const { run, version } = await uploadTextAndAnalyze(
+    page,
+    Buffer.from(
+      '[clarification:two] FR-отчёт. Архитектор открывает отчёт о продажах за выбранный день, видит подразделения и сумму по каждому подразделению.\n\nNFR-отклик. При нагрузке 20 пользователей система должна показывать отчёт не позднее пяти секунд, а уточнение ожидаемого профиля остаётся за владельцем продукта.',
+    ),
+  );
+  const view = await readClarifications(page, run);
+  expect(view.requirements).toHaveLength(2);
+  for (const width of [1440, 390]) {
+    for (const theme of ['light', 'dark']) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(`/requirements?run=${run}`);
+      await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(theme);
+      const search = page.getByRole('searchbox', { name: 'Поиск требований' });
+      await expect(search).toBeVisible();
+      const box = await search.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box?.y).toBeLessThan(600);
+      expect(box?.height).toBeGreaterThanOrEqual(40);
+      const firstAction = page.getByRole('button', { name: 'Обсудить', exact: true }).first();
+      const actionBox = await firstAction.boundingBox();
+      expect(actionBox).not.toBeNull();
+      expect(actionBox?.y).toBeLessThan(844);
+      expect(
+        await page
+          .locator('html')
+          .evaluate((element) => element.scrollWidth <= element.clientWidth),
+      ).toBe(true);
+      await page.getByRole('heading', { level: 1 }).click();
+      await page.keyboard.press('/');
+      await expect(search).toBeFocused();
+      await page.getByRole('button', { name: 'Нефункциональные 1', exact: true }).click();
+      await search.fill('20 пользователей');
+      await expect(page.getByRole('table', { name: 'Кандидаты требований' })).toContainText(
+        'NFR-отклик',
+      );
+      const source = page.getByRole('link', { name: /^Источник ·/ });
+      await expect(source).toHaveAttribute(
+        'href',
+        new RegExp(`version=${version.version_id}.*run=${run}`),
+      );
+      await source.click();
+      await expect(
+        page.getByRole('region', { name: `Версия ${version.version_id}`, exact: true }),
+      ).toBeVisible();
+      await page.goBack();
+      await expect(search).toHaveValue('20 пользователей');
+      await expect(page.getByRole('button', { name: 'Обсудить', exact: true })).toBeVisible();
+    }
+  }
+  const requirement = view.requirements.find((item) => item.category === 'non_functional');
+  if (!requirement) throw new Error('Expected the selected NFR');
+  const discussion = page.waitForRequest(
+    (request) => request.method() === 'POST' && request.url().endsWith('/discussions'),
+  );
+  await page.getByRole('button', { name: 'Обсудить', exact: true }).click();
+  const command: unknown = (await discussion).postDataJSON();
+  expect(command).toMatchObject({
+    subject: { kind: 'requirement', run_id: run, requirement_id: requirement.id },
+  });
+  await expect(page).toHaveURL(/\/chats\//);
+});
