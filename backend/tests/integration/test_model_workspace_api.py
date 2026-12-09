@@ -1,4 +1,5 @@
 import os
+import xml.etree.ElementTree as ET  # nosec B405: sanitized application SVG
 from dataclasses import replace
 from pathlib import Path
 from typing import Final
@@ -6,6 +7,8 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from pydantic import TypeAdapter
+
 from backend.test_helpers.architecture_resources import publication_resources
 from backend.test_helpers.model_workspace import (
     CALL_NODE,
@@ -15,17 +18,56 @@ from backend.test_helpers.model_workspace import (
     LOADER,
     reporting_workspace,
 )
-from pydantic import TypeAdapter
-
 from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramChoice,
     DiagramSource,
     DiagramView,
+    GitDiagramSource,
     ModelView,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel, View
+from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
+from tools.diagram_demo_model import demo_id, demo_model
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
+
+
+async def test_full_sha_read_is_authorized_to_the_task_without_creating_a_draft(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SAA_PLANTUML__BASE_URL", os.environ["PLANTUML_TEST_URL"])
+    seed: ArchitectureModel = demo_model(
+        UUID("10000000-0000-4000-8000-000000000004"), DEFAULT_TASK_ID
+    )
+    async with (
+        publication_resources(tmp_path, monkeypatch, seed=seed) as resources,
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=resources.app), base_url="http://test"
+        ) as client,
+    ):
+        root: str = f"/api/tasks/{resources.binding.task_id}"
+        assert resources.binding.base_main_sha is not None
+        source: GitDiagramSource = GitDiagramSource(sha=resources.binding.base_main_sha)
+        before: object = (await client.get(root + "/architecture")).json()
+        result: ModelView = await read_view(client, root, source, demo_id(6))
+        assert result.source == source
+        assert result.projection.view_name == "Потоки данных отчётности"
+        assert [(entry.object.id, entry.object.name) for entry in result.objects] == [
+            (demo_id(1), "Сервис отчётности"),
+            (demo_id(2), "Хранилище отчётов"),
+        ]
+        assert (await client.get(root + "/architecture-draft")).status_code == 404
+        assert (await client.get(root + "/architecture")).json() == before
+        other: httpx.Response = await client.post(
+            f"/api/projects/{resources.binding.project_id}/tasks",
+            json={"operation_id": str(uuid4()), "title": "Другая задача"},
+        )
+        assert other.status_code == 201, other.text
+        denied: httpx.Response = await client.post(
+            f"/api/tasks/{other.json()['task_id']}/model-view",
+            json={"source": source.model_dump(mode="json"), "view_id": str(demo_id(6))},
+        )
+        assert denied.status_code == 404
 
 
 async def read_view(
@@ -146,7 +188,8 @@ async def assert_renamed_views_and_removed_occurrence(
         assert [node.name for node in view.projection.nodes if node.entity_id == LOADER] == [
             "Загрузчик новой редакции"
         ]
-        assert "Загрузчик новой редакции" in view.svg
+        svg_text: str = " ".join(" ".join(ET.fromstring(view.svg).itertext()).split())  # nosec B314: sanitized application response
+        assert "Загрузчик новой редакции" in svg_text
         assert "Загрузчик новой редакции" in view.projection.puml
     original: View = model.views[0]
     removed: View = replace(
@@ -208,6 +251,9 @@ async def test_model_read_rejects_bad_pins_and_does_not_write_on_render_failure(
         )
         assert response.status_code == 503
         assert response.json()["code"] == "diagram_renderer_unavailable"
+        pin: dict[str, str | int]
+        status: int
+        code: str
         for pin, status, code in (
             ({"kind": "draft", "version": 1, "digest": "0" * 64}, 409, "diagram_digest_mismatch"),
             ({"kind": "git", "sha": "f" * 40}, 404, "not_found"),

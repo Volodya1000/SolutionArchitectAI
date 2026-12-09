@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button } from './button';
 
@@ -13,6 +13,8 @@ type DiagramViewerProps = {
 
 export function DiagramViewer(props: DiagramViewerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const dialogCanvas = useRef<HTMLDivElement>(null);
   const [imageError, setImageError] = useState(false);
   return (
     <>
@@ -46,19 +48,39 @@ export function DiagramViewer(props: DiagramViewerProps) {
         ref={dialog}
         className="diagram-dialog"
         aria-label={`Увеличенная схема: ${props.title}`}
+        onKeyDown={(event) => {
+          if (event.key !== 'Tab') return;
+          if (event.shiftKey && event.target === closeButton.current) {
+            event.preventDefault();
+            dialogCanvas.current?.focus();
+          }
+          if (!event.shiftKey && event.target === dialogCanvas.current) {
+            event.preventDefault();
+            closeButton.current?.focus();
+          }
+        }}
       >
-        <Button variant="outline" onClick={() => dialog.current?.close()}>
+        <Button ref={closeButton} variant="outline" onClick={() => dialog.current?.close()}>
           Закрыть схему
         </Button>
         <h3>{props.title}</h3>
-        <DiagramSurface src={props.src} title={props.title} />
+        <DiagramSurface src={props.src} title={props.title} canvasRef={dialogCanvas} />
       </dialog>
     </>
   );
 }
 
-function DiagramSurface({ src, title }: { src: string; title: string }) {
-  const canvas = useRef<HTMLDivElement>(null);
+function DiagramSurface({
+  src,
+  title,
+  canvasRef,
+}: {
+  src: string;
+  title: string;
+  canvasRef?: RefObject<HTMLDivElement | null>;
+}) {
+  const localCanvas = useRef<HTMLDivElement>(null);
+  const canvas = canvasRef ?? localCanvas;
   const [zoom, setZoom] = useState(100);
   const [width, setWidth] = useState(800);
   const [error, setError] = useState(false);
@@ -72,7 +94,7 @@ function DiagramSurface({ src, title }: { src: string; title: string }) {
     };
     element?.addEventListener('wheel', wheel, { passive: false });
     return () => element?.removeEventListener('wheel', wheel);
-  }, []);
+  }, [canvas]);
   return (
     <div className="diagram-surface">
       <div className="diagram-actions">
@@ -135,7 +157,7 @@ function DiagramSurface({ src, title }: { src: string; title: string }) {
           src={src}
           alt={title}
           style={{ width: `${(width * zoom) / 100}px`, maxWidth: 'none' }}
-          onLoad={(event) => setWidth(event.currentTarget.naturalWidth)}
+          onLoad={(event) => setWidth(Math.max(800, event.currentTarget.naturalWidth))}
           onError={() => setError(true)}
         />
       </div>

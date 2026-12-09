@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ModelView } from '../../shared/api/diagrams';
 import { Button } from '../../shared/ui/button';
-import { formatValue, kindName } from './model-format';
+import { approvalName, formatValue, kindName, qualityName } from './model-format';
 
 export function ObjectDetails({
   entry,
@@ -88,9 +88,9 @@ export function ObjectDetails({
           ))}
         </ul>
         <p>
-          Контроль: {object.quality.status} · {object.quality.basis}
+          Контроль: {qualityName(object.quality.status)} · {object.quality.basis}
         </p>
-        <p>Согласование: {object.approval.status}</p>
+        <p>Согласование: {approvalName(object.approval.status)}</p>
       </details>
       <h3>Используется в представлениях ({entry.usages.length})</h3>
       <ul className="model-usages">
