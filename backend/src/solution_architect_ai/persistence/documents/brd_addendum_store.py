@@ -1,5 +1,7 @@
+from typing import Annotated
 from uuid import UUID
 
+from pydantic import Field, TypeAdapter
 from sqlalchemy import Result, Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,15 +16,17 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationQuestion,
     DecisionResult,
 )
+from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     DecisionRow,
+    QuestionLinkRow,
     QuestionRevisionRow,
     QuestionRow,
 )
 from solution_architect_ai.persistence.documents.brd_addendum_models import BrdAddendumRow
 from solution_architect_ai.persistence.models import TaskRow
 from solution_architect_ai.persistence.operation_scope import guard_operation_scope
-from solution_architect_ai.persistence.stored_data import read_stored_json
+from solution_architect_ai.persistence.stored_data import read_stored_json, read_stored_json_value
 
 
 class SqlAlchemyBrdAddendumStore:
@@ -38,8 +42,8 @@ class SqlAlchemyBrdAddendumStore:
             raise Missing("task")
 
     async def list_basis(self, *, lock: bool = False) -> list[AddendumBasis]:
-        query: Select[DecisionRow, QuestionRevisionRow] = (
-            select(DecisionRow, QuestionRevisionRow)
+        query: Select[DecisionRow, QuestionRevisionRow, QuestionLinkRow] = (
+            select(DecisionRow, QuestionRevisionRow, QuestionLinkRow)
             .join(QuestionRow, QuestionRow.id == DecisionRow.question_id)
             .join(
                 QuestionRevisionRow,
@@ -48,27 +52,20 @@ class SqlAlchemyBrdAddendumStore:
                     & (QuestionRevisionRow.revision == DecisionRow.question_revision)
                 ),
             )
+            .join(
+                QuestionLinkRow,
+                (
+                    (QuestionLinkRow.run_id == DecisionRow.run_id)
+                    & (QuestionLinkRow.question_id == DecisionRow.question_id)
+                ),
+            )
             .where(QuestionRow.task_id == self.task_id)
             .order_by(DecisionRow.id)
         )
-        rows: Result[DecisionRow, QuestionRevisionRow] = await self.session.execute(
-            query.with_for_update(of=DecisionRow) if lock else query
-        )
-        return [
-            AddendumBasis(
-                decision=read_stored_json(
-                    DecisionResult,
-                    decision.snapshot_json,
-                    failure=StoredExtractionCorrupt("stored_decision_corrupt"),
-                ),
-                question=read_stored_json(
-                    ClarificationQuestion,
-                    question.snapshot_json,
-                    failure=StoredExtractionCorrupt("stored_question_corrupt"),
-                ),
-            )
-            for decision, question in rows
-        ]
+        rows: Result[
+            DecisionRow, QuestionRevisionRow, QuestionLinkRow
+        ] = await self.session.execute(query.with_for_update(of=DecisionRow) if lock else query)
+        return [basis_view(decision, question, link) for decision, question, link in rows]
 
     async def get_operation(self, operation_id: UUID, digest: str) -> BrdAddendumView | None:
         await guard_operation_scope(
@@ -127,3 +124,35 @@ class SqlAlchemyBrdAddendumStore:
                 .order_by(BrdAddendumRow.created_at, BrdAddendumRow.id)
             )
         ]
+
+
+def basis_view(
+    decision: DecisionRow,
+    revision: QuestionRevisionRow,
+    link: QuestionLinkRow,
+) -> AddendumBasis:
+    question: ClarificationQuestion = read_stored_json(
+        ClarificationQuestion,
+        revision.snapshot_json,
+        failure=StoredExtractionCorrupt("stored_question_corrupt"),
+    )
+    question.requirement_ids = read_stored_json_value(
+        TypeAdapter(Annotated[list[UUID], Field(min_length=1)]),
+        link.requirement_ids_json,
+        failure=StoredExtractionCorrupt("stored_question_corrupt"),
+    )
+    # Reused question revisions retain their history snapshot; the answer's run owns its pins.
+    if link.sources_json is not None:
+        question.sources = read_stored_json_value(
+            TypeAdapter(list[SourceRef]),
+            link.sources_json,
+            failure=StoredExtractionCorrupt("stored_question_corrupt"),
+        )
+    return AddendumBasis(
+        decision=read_stored_json(
+            DecisionResult,
+            decision.snapshot_json,
+            failure=StoredExtractionCorrupt("stored_decision_corrupt"),
+        ),
+        question=question,
+    )

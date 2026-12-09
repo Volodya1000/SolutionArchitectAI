@@ -15,13 +15,21 @@ from solution_architect_ai.application.models.inbound.brd_addendum_models import
     PreparedBrdAddendum,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
+    ClarificationQuestion,
     ClarificationView,
     DecisionResult,
 )
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
-from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.extraction_models import (
+    ExtractionView,
+    SourceRef,
+)
 from solution_architect_ai.di.main import create_app
+from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.persistence.clarifications.clarification_models import (
+    QuestionRevisionRow,
+)
 from solution_architect_ai.persistence.models import TaskRow
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 
@@ -231,3 +239,86 @@ async def another_task(analysis_sessions: async_sessionmaker[AsyncSession]) -> U
             )
         )
     return foreign_id
+
+
+@pytest.mark.parametrize("analysis_client", [True], indirect=True)
+async def test_addendum_uses_answer_run_sources_when_question_revision_is_reused(
+    analysis_client: httpx.AsyncClient,
+    analysis_sessions: async_sessionmaker[AsyncSession],
+) -> None:
+    version, path = await answer_source(analysis_client)
+    initial: list[AddendumBasis] = TypeAdapter(list[AddendumBasis]).validate_json(
+        (await analysis_client.get(f"{path}/addendum-sources")).content
+    )
+    assert len(initial) == 1
+    # A reused question has one history snapshot but distinct source bindings per run.
+    uploaded: httpx.Response = await analysis_client.post(
+        f"/api/documents/{version.file_id}/versions",
+        params={"operation_id": str(uuid4()), "filename": "same-content-other-version.md"},
+        content=BRD.read_bytes(),
+        headers={"Content-Type": "text/markdown"},
+    )
+    assert uploaded.status_code == 201
+    another: DocumentVersionView = DocumentVersionView.model_validate_json(uploaded.content)
+    parsed: ParsedDocument = TypeAdapter(ParsedDocument).validate_json(
+        (await analysis_client.get(f"/api/document-versions/{another.version_id}/parsed")).content
+    )
+    await bind_history_snapshot(analysis_sessions, initial[0], parsed)
+    public: ClarificationView = ClarificationView.model_validate_json(
+        (
+            await analysis_client.get(
+                f"/api/extractions/{initial[0].decision.run_id}/clarifications"
+            )
+        ).content
+    )
+    assert public.questions[0].sources == initial[0].question.sources
+    candidates: list[AddendumBasis] = TypeAdapter(list[AddendumBasis]).validate_json(
+        (await analysis_client.get(f"{path}/addendum-sources")).content
+    )
+    assert candidates == initial
+    saved: httpx.Response = await analysis_client.post(
+        f"{path}/addendums",
+        json={
+            "operation_id": str(uuid4()),
+            "text": "Дополнение к выбранной исходной версии",
+            "decisions": [{"decision_id": str(initial[0].decision.decision_id), "revision": 1}],
+        },
+    )
+    assert saved.status_code == 201, saved.text
+    assert BrdAddendumView.model_validate_json(saved.content).basis == initial
+    assert (
+        await analysis_client.get(f"/api/document-versions/{another.version_id}/addendum-sources")
+    ).json() == []
+
+
+async def bind_history_snapshot(
+    sessions: async_sessionmaker[AsyncSession],
+    basis: AddendumBasis,
+    parsed: ParsedDocument,
+) -> None:
+    source: SourceRef = basis.question.sources[0]
+    fragment: DocumentFragment = next(
+        item for item in parsed.fragments if source.quote in item.text
+    )
+    bound: SourceRef = SourceRef(
+        file_id=parsed.file_id,
+        version_id=parsed.version_id,
+        sha256=parsed.sha256,
+        fragment_id=str(fragment.fragment_id),
+        locator=source.locator,
+        quote=source.quote,
+        status=source.status,
+        reason=source.reason,
+    )
+    session: AsyncSession
+    async with sessions() as session, session.begin():
+        row: QuestionRevisionRow | None = await session.get(
+            QuestionRevisionRow, (basis.question.id, basis.decision.question_revision)
+        )
+        assert row is not None
+        snapshot: ClarificationQuestion = ClarificationQuestion.model_validate_json(
+            row.snapshot_json
+        )
+        snapshot.sources = [bound]
+        snapshot.requirement_ids = [uuid4()]
+        row.snapshot_json = snapshot.model_dump_json()
