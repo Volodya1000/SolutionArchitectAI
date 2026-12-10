@@ -4,8 +4,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { z } from 'zod';
 import { zDiagramChoice, zDiagramViews, zModelView } from '../src/shared/api/generated/zod.gen';
 
-const root = '/api/tasks/10000000-0000-4000-8000-000000000002';
+const taskId = process.env['STAGE5_TASK_ID'] ?? '10000000-0000-4000-8000-000000000002';
+const root = `/api/tasks/${taskId}`;
 const taskRoot = root.replace(/^\/api/, '');
+const executablePath = process.env['PLAYWRIGHT_EXECUTABLE_PATH'];
+test.use(executablePath ? { launchOptions: { executablePath } } : {});
 
 test('model workspace keeps snapshot identity, readable local canvas and keyboard navigation across viewports', async ({
   page,
@@ -45,7 +48,7 @@ test('model workspace keeps snapshot identity, readable local canvas and keyboar
   });
   const query = new URLSearchParams({ snapshot: JSON.stringify(source), view: firstView.id });
   await page.goto(taskRoot + '/model?' + query.toString());
-  await expect(page.getByRole('heading', { name: firstView.name, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: firstView.name, exact: true })).toBeVisible();
   await checkLayouts(page);
   const canvas = page.getByRole('region', { name: 'Прокрутка увеличенной схемы' });
   await canvas.focus();
@@ -90,21 +93,21 @@ test('model workspace keeps snapshot identity, readable local canvas and keyboar
   await page.keyboard.press('Enter');
   await expect(objectDialog.getByText(shared.object.id, { exact: true })).toBeVisible();
   await objectDialog.getByRole('button', { name: target.view_name, exact: true }).click();
-  await expect(page.getByRole('heading', { name: target.view_name, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: target.view_name, exact: true })).toBeVisible();
   await page.getByRole('dialog').getByText('Технические сведения объекта', { exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog').getByText(shared.object.id, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Закрыть свойства' }).click();
   await page.getByRole('button', { name: firstView.name, exact: true }).click();
-  await expect(page.getByRole('heading', { name: firstView.name, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: firstView.name, exact: true })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('heading', { name: target.view_name, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: target.view_name, exact: true })).toBeVisible();
   await page.goForward();
-  await expect(page.getByRole('heading', { name: firstView.name, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: firstView.name, exact: true })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('heading', { name: target.view_name, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: target.view_name, exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: target.view_name, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: target.view_name, exact: true })).toBeVisible();
   expect(new URL(page.url()).searchParams.get('snapshot')).toBe(JSON.stringify(source));
   expect(new URL(page.url()).pathname).toBe(taskRoot + '/model');
   expect(writes).toEqual([]);

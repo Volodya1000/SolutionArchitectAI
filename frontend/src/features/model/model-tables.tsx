@@ -10,9 +10,10 @@ export function ModelCatalog({
   openObject,
   compact = false,
 }: ModelTableProps & { compact?: boolean }) {
+  const Heading = compact ? 'h2' : 'h3';
   return (
     <section className="model-catalog" aria-label="Объекты выбранного вида">
-      <h3>Объекты вида ({view.objects.length})</h3>
+      <Heading>Объекты вида ({view.objects.length})</Heading>
       {view.objects.length === 0 && <p>В этом виде пока нет объектов.</p>}
       <ul>
         {view.objects.map(({ object, usages }) => (

@@ -382,13 +382,13 @@ async function verifyAcceptedModel(
     digest: expected.digest,
   });
   expect(model.projection.view_id).toBe(viewId);
-  await expect(page.getByRole('heading', { name: viewName, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: viewName, exact: true })).toBeVisible();
   const snapshotUrl = page.url();
   expect(new URL(snapshotUrl).searchParams.get('snapshot')).toBe(JSON.stringify(model.source));
   await page.goBack();
   await expect(page.getByRole('link', { name: viewName, exact: true })).toBeVisible();
   await page.goForward();
-  await expect(page.getByRole('heading', { name: viewName, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: viewName, exact: true })).toBeVisible();
   expect(page.url()).toBe(snapshotUrl);
   const object = model.objects[0]?.object;
   if (!object) throw new Error('Accepted model object missing');

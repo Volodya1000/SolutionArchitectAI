@@ -191,8 +191,8 @@ function SelectedView({
   const source = `data:text/plain;charset=utf-8,${encodeURIComponent(view.projection.puml)}`;
   const object = view.objects.find((item) => item.object.id === objectId);
   return (
-    <section className="model-panel" aria-labelledby="selected-view-title">
-      <h2 id="selected-view-title">{view.projection.view_name}</h2>
+    <section className="model-panel" aria-label={view.projection.view_name}>
+      <ViewHeading tab={tab} name={view.projection.view_name} />
       <nav className="model-tabs" aria-label="Содержимое представления">
         {[
           ['diagram', 'Диаграмма'],
@@ -263,4 +263,8 @@ function SelectedView({
       )}
     </section>
   );
+}
+
+function ViewHeading({ tab, name }: { tab: string; name: string }) {
+  return tab === 'diagram' ? null : <h2>{name}</h2>;
 }

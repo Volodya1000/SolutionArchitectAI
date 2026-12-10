@@ -50,8 +50,8 @@
   border-radius: 8px;
 }
 .model-view-tiles {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 .model-controls {
@@ -61,10 +61,11 @@
   gap: 14px 20px;
 }
 .model-controls .model-revision {
-  flex: 1 1 260px;
+  flex: 0 1 360px;
+  min-width: 0;
 }
 .model-controls .model-view-tiles {
-  flex: 1 1 260px;
+  flex: 1 1 460px;
 }
 .model-view-tile {
   display: flex;
@@ -109,6 +110,11 @@
 .model-usages {
   list-style: none;
   padding: 0;
+}
+.model-catalog > h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 20px 0 10px;
 }
 .model-catalog li {
   padding: 10px 0;
@@ -217,7 +223,7 @@
 }
 @media (max-width: 650px) {
   .model-view-tiles {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
   }
   .model-panel {
     padding: 16px;
