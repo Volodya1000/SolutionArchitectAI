@@ -1,4 +1,4 @@
-import { useTaskSelection } from './task-selection';
+import { useTaskSelection, type TaskSelection } from './task-selection';
 import { TaskPicker } from './task-picker';
 import { readTaskBinding } from '../shared/api/tasks';
 import { defaultTaskId } from '../shared/api/task-address';
@@ -163,11 +163,9 @@ export function Workspace() {
               )}
             </button>
           )}
-          {!mobile && <TaskPicker selection={selection} projectName={projectName} />}
-          <div className="workspace-heading">
-            {mobile && <span className="breadcrumb">{projectName}</span>}
+          <ProjectHeading mobile={mobile} selection={selection} projectName={projectName}>
             <WorkspaceHeading section={section} title={selected?.title} />
-          </div>
+          </ProjectHeading>
           <div className="topbar-actions">
             <ModelIndicator />
             <ThemeSelect />
@@ -206,6 +204,28 @@ function workspaceSection(path: string): WorkspaceSection {
     questions: 'questions',
   };
   return sections[path.split('/')[1] ?? ''] ?? 'chat';
+}
+
+function ProjectHeading({
+  mobile,
+  selection,
+  projectName,
+  children,
+}: {
+  mobile: boolean;
+  selection: TaskSelection;
+  projectName: string;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      {!mobile && <TaskPicker selection={selection} projectName={projectName} />}
+      <div className="workspace-heading">
+        {mobile && <span className="breadcrumb">{projectName}</span>}
+        {children}
+      </div>
+    </>
+  );
 }
 
 function ThemeSelect() {

@@ -15,7 +15,7 @@ import type { TaskOverviewData } from '../../shared/api/overview';
 
 type Stage = {
   title: string;
-  description?: string;
+  description?: string | undefined;
   icon: LucideIcon;
   state: 'done' | 'current' | 'pending' | 'unknown';
   label: string;
