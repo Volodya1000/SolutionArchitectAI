@@ -706,6 +706,24 @@ export const zDraftBaseReview = z.object({
 });
 
 /**
+ * DraftPublicationReview
+ */
+export const zDraftPublicationReview = z.object({
+  current_draft_base: zGitSha.nullable(),
+  current_draft_digest: z.string(),
+  current_draft_version: z.int(),
+  diff: zModelDiff,
+  draft_base: zGitSha.nullable(),
+  draft_digest: z.string(),
+  draft_version: z.int(),
+  expected_head: zGitSha,
+  head_model_digest: z.string(),
+  requires_base_review: z.boolean(),
+  reviewed_diff_digest: z.string(),
+  task_id: z.uuid(),
+});
+
+/**
  * ModelObjectUsage
  */
 export const zModelObjectUsage = z.object({
@@ -1606,6 +1624,15 @@ export const zSaveBrdAddendum = z.object({
 });
 
 /**
+ * SelectedDraftPublication
+ */
+export const zSelectedDraftPublication = z.object({
+  expected_current_version: z.int().gte(1),
+  reviewed_diff_digest: z.string().regex(/^[0-9a-f]{64}$/),
+  selected_draft_digest: z.string().regex(/^[0-9a-f]{64}$/),
+});
+
+/**
  * SelectedOverviewAnalysis
  */
 export const zSelectedOverviewAnalysis = z.object({
@@ -2368,6 +2395,7 @@ export const zPublishDraft = z.object({
   expected_head: zGitSha,
   operation_id: z.uuid(),
   reason: zText,
+  selection: zSelectedDraftPublication.nullish(),
 });
 
 /**
@@ -3432,6 +3460,21 @@ export const zGetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetPath
  */
 export const zGetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetResponse =
   zOperationView;
+
+export const zPublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zPublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetQuery = z.object({
+  draft_version: z.int().gte(1),
+  head: z.string().regex(/^[0-9a-f]{40}$/),
+});
+
+/**
+ * Successful Response
+ */
+export const zPublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetResponse =
+  zDraftPublicationReview;
 
 export const zPublishApiTasksTaskIdArchitecturePublicationsPostBody = zPublishDraft;
 

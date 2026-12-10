@@ -170,6 +170,12 @@ async function publishWithLostResponse(page: Page, root: string, version: number
   await page
     .getByRole('textbox', { name: 'Причина публикации', exact: true })
     .fill('Фиксируем принятое назначение ответственности из собственного BRD.');
+  await page
+    .getByRole('checkbox', {
+      name: `Я рассмотрел изменения черновика №${version} и последствия публикации`,
+      exact: true,
+    })
+    .check();
   const publish = page.getByRole('button', { name: 'Опубликовать редакцию', exact: true });
   await publish.focus();
   await page.keyboard.press('Enter');
@@ -225,8 +231,8 @@ test('own BRD accept opens task publication and recovers the original Git write 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp(`/tasks/${task.task_id}/repository#publication$`));
   await expect(
-    page.getByRole('textbox', { name: 'Кандидат на публикацию', exact: true }),
-  ).toHaveValue(`Черновик №${accepted.accepted_version} · текущая редакция`);
+    page.getByRole('combobox', { name: 'Кандидат на публикацию', exact: true }),
+  ).toHaveValue(String(accepted.accepted_version));
   const publicationPanel = page.getByRole('region', {
     name: 'Публикация рабочей редакции',
     exact: true,
