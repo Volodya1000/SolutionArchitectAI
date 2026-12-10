@@ -32,7 +32,7 @@ export function AddendumLinks({ view }: { view: ClarificationView }) {
             className="button button-outline"
             to={`/documents?version=${versionId}&run=${view.run_id}&addendum=1#brd-addendums`}
           >
-            Подготовить дополнение · <DocumentVersionLabel versionId={versionId} />
+            Подготовить дополнение к BRD · <DocumentVersionLabel versionId={versionId} />
           </TaskLink>
         ))}
       </div>
