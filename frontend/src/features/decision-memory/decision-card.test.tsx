@@ -2,12 +2,19 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { setupServer } from 'msw/node';
+import { http, HttpResponse } from 'msw';
 import { TaskContext, createTaskScope } from '../../shared/api/task-context';
 import type { MemoryEntry } from '../../shared/api/decision-memory';
 import { DecisionCard } from './decision-card';
 import { historicalDecisionFixture } from './memory-real-test-fixtures';
 import { memoryEntry } from './memory-test-fixtures';
+
+const server = setupServer();
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
 
 function show(entry: MemoryEntry = historicalDecisionFixture.entry) {
   render(
@@ -105,9 +112,9 @@ it('keeps different requirement codes, rules and sources with identical wording'
   expect(within(narrative).getByText('Защита канала')).toBeVisible();
   expect(within(narrative).getByText('SEC-01: Использовать TLS.')).toBeVisible();
   expect(
-    within(screen.getByRole('region', { name: 'R-02' })).getByRole('link', { name: 'BRD.md' }),
+    within(screen.getByRole('region', { name: 'R-02' })).getByRole('link', { name: /^BRD.md ·/u }),
   ).toBeVisible();
-  expect(screen.getAllByRole('link', { name: 'BRD.md' })).toHaveLength(3);
+  expect(screen.getAllByRole('link', { name: /^BRD.md ·/u })).toHaveLength(3);
 });
 
 it('does not suppress a different generated reason or code value', () => {
@@ -129,4 +136,49 @@ it('retains verification warning when an identical source quotation is folded in
   const narrative = show(entry);
   expect(within(narrative).getByText('Цитата не подтверждена исходным текстом.')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Открыть источник' })).toBeVisible();
+});
+
+it('distinguishes two versions of the same source and location under their owning requirement', async () => {
+  const entry = memoryEntry();
+  const first = entry.sources[0]!;
+  first.locator = { kind: 'lines', start: 3, end: 3, section: '', path: '' };
+  const second = {
+    ...structuredClone(first),
+    id: 'c0000000-0000-4000-8000-000000000002',
+    version_id: 'c0000000-0000-4000-8000-000000000003',
+    quote: 'Уточнённый источник второй версии.',
+  };
+  entry.requirements[0]!.evidence.push(second);
+  entry.sources.push(second);
+  const metadata = (versionId: string, uploadedAt: string) => ({
+    version_id: versionId,
+    file_id: first.document_id,
+    task_id: historicalDecisionFixture.task_id,
+    original_name: 'BRD.md',
+    sha256: 'a'.repeat(64),
+    mime_type: 'text/markdown',
+    size: 10,
+    storage_key: `source/${versionId}`,
+    uploaded_at: uploadedAt,
+  });
+  const versions = [
+    metadata(second.version_id, '2026-12-11T10:00:00Z'),
+    metadata(first.version_id, '2026-12-10T10:00:00Z'),
+  ];
+  server.use(
+    http.get('/api/tasks/:task/document-versions/:version', ({ params }) =>
+      HttpResponse.json(versions.find((item) => item.version_id === params['version'])),
+    ),
+    http.get('/api/tasks/:task/documents/:document/versions', () => HttpResponse.json(versions)),
+  );
+  show(entry);
+  const ground = screen.getByRole('region', { name: 'R-02' });
+  const older = await within(ground).findByRole('link', { name: 'BRD.md · v1 · Строка 3' });
+  const newer = await within(ground).findByRole('link', { name: 'BRD.md · v2 · Строка 3' });
+  expect(new URL(older.getAttribute('href')!, 'http://localhost').searchParams.get('version')).toBe(
+    first.version_id,
+  );
+  expect(new URL(newer.getAttribute('href')!, 'http://localhost').searchParams.get('version')).toBe(
+    second.version_id,
+  );
 });

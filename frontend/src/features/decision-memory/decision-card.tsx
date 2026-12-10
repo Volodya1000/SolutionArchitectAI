@@ -8,6 +8,9 @@ import { decisionDisplay, type DecisionDisplay, type MemorySource } from './deci
 import { OriginalDecision } from './original-decision';
 import { ReadableContent } from '../../shared/ui/readable-content';
 import { DecisionMeta } from './status';
+import type { ReactNode } from 'react';
+import { sourceName, sourceLocation } from './source-label';
+import { VersionedSourceLabel } from './versioned-source-label';
 
 type CardProps = { entry: MemoryEntry; version: number; chatId: string | undefined };
 
@@ -139,7 +142,7 @@ function SourceNotes({
   chatId,
 }: { display: DecisionDisplay } & CardProps) {
   const bound = [...display.requirements, ...display.rules].flatMap((item) => item.sourceIds);
-  return display.sources.map(({ source, text }) => (
+  return display.sources.map(({ source, text }, index) => (
     <div className="decision-source-note" key={source.id}>
       {text && (
         <section className="decision-section">
@@ -158,7 +161,8 @@ function SourceNotes({
           decisionId={entry.decision.id}
           version={version}
           chatId={chatId}
-          label={source.alias || source.original_name || 'Дополнительный источник'}
+          compact
+          label={<SourceLinkLabel source={source} sources={display.sources} position={index} />}
         />
       )}
     </div>
@@ -176,17 +180,45 @@ function SourceActions({
   version: number;
   chatId: string | undefined;
 }) {
-  return sources.map(({ source }) => (
+  return sources.map(({ source }, index) => (
     <SourceAction
       key={source.id}
       source={source}
       {...props}
       compact={named}
       label={
-        named ? source.alias || source.original_name || 'Открыть источник' : 'Открыть источник'
+        named ? (
+          <SourceLinkLabel source={source} sources={sources} position={index} />
+        ) : (
+          'Открыть источник'
+        )
       }
     />
   ));
+}
+
+function SourceLinkLabel({
+  source,
+  sources,
+  position,
+}: {
+  source: MemorySource;
+  sources: DecisionDisplay['sources'];
+  position: number;
+}) {
+  const versions = sources.some(
+    (item) =>
+      item.source.version_id !== source.version_id &&
+      sourceName(item.source) === sourceName(source) &&
+      sourceLocation(item.source) === sourceLocation(source),
+  );
+  return versions ? (
+    <VersionedSourceLabel source={source} position={position} />
+  ) : (
+    <>
+      {sourceName(source)} · {sourceLocation(source)}
+    </>
+  );
 }
 
 function SourceAction({
@@ -201,7 +233,7 @@ function SourceAction({
   decisionId: string;
   version: number;
   chatId: string | undefined;
-  label: string;
+  label: ReactNode;
   compact?: boolean;
 }) {
   const scope = useTaskScope();
@@ -226,7 +258,7 @@ function SourceAction({
       )}
     >
       <FileText size={16} aria-hidden="true" />
-      Скачать источник
+      {compact ? <>Скачать: {label}</> : 'Скачать источник'}
     </a>
   );
 }
