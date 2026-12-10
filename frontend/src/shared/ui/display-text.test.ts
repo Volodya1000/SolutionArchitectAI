@@ -12,7 +12,8 @@ import {
 it('reads a factual coded row and prose that embeds the row without changing the saved input', () => {
   const raw = '| R-02 | Получать справочник до 06:15. |';
   expect(parseCodedRow(raw)).toEqual({ code: 'R-02', text: 'Получать справочник до 06:15.' });
-  expect(displayText(raw)).toBe('Получать справочник до 06:15.');
+  expect(displayText(raw)).toBe('R-02: Получать справочник до 06:15.');
+  expect(displayText(raw, { omitCode: true })).toBe('Получать справочник до 06:15.');
   expect(displayText(`Основание: ${raw} Ежедневный процесс.`)).toBe(
     'Основание: R-02: Получать справочник до 06:15. Ежедневный процесс.',
   );
@@ -35,7 +36,7 @@ it('deduplicates structural equivalents but retains genuinely different source a
   expect(sameDisplayText('| R-02 | Получить справочник. |', 'Получить справочник.')).toBe(true);
   expect(
     distinctDisplayTexts(['# Заголовок', 'Заголовок', 'Хранить 30 дней.', 'Хранить 60 дней.']),
-  ).toEqual(['Заголовок', 'Хранить 30 дней.', 'Хранить 60 дней.']);
+  ).toEqual(['# Заголовок', 'Хранить 30 дней.', 'Хранить 60 дней.']);
   expect(sameDisplayText('Хранить минимум 30 дней.', 'Хранить 30 дней.')).toBe(false);
 });
 
@@ -72,4 +73,39 @@ it('retains distinct coded identities even when both source statements match', (
 it('does not collapse meaningful whitespace within genuine code', () => {
   expect(sameDisplayText('```py\nprint("a  b")\n```', '```py\nprint("a b")\n```')).toBe(false);
   expect(distinctDisplayTexts(['`a  b`', '`a b`'])).toEqual(['`a  b`', '`a b`']);
+});
+
+it('preserves nested fenced and multiline multi-backtick code byte for byte', () => {
+  const nested = '````md\n```text\n| SEC-01 | literal code row |\n```\n````';
+  const inline = '``line `\n| SEC-01 | literal |\n``';
+  expect(displayText(nested)).toBe(nested);
+  expect(displayText(inline)).toBe(inline);
+});
+
+it('does not merge multiline source excerpts with different explicit row identities', () => {
+  const first = '| R-01 | Хранить 30 дней |\n| SEC-01 | Использовать TLS |';
+  const other = '| R-02 | Хранить 30 дней |\n| SEC-02 | Использовать TLS |';
+  expect(sameDisplayText(first, other)).toBe(false);
+  expect(distinctDisplayTexts([first, other])).toEqual([first, other]);
+});
+
+it('resumes readable prose after a matching longer closing fence', () => {
+  const code = '````md\n```text\n| SEC-01 | literal |\n```\n````';
+  expect(displayText(`${code}\n| R-02 | Prose after code. |`)).toBe(
+    `${code}\nR-02: Prose after code.`,
+  );
+});
+
+it.each(['    | SEC-01 | literal |', '\t| SEC-01 | literal |', '    | --- | --- |'])(
+  'preserves indented code and its whitespace: %s',
+  (raw) => {
+    expect(displayText(raw)).toBe(raw);
+    expect(parseCodedRow(raw)).toBeNull();
+  },
+);
+
+it('uses escape parity to distinguish literal pipes from real column delimiters', () => {
+  const slash = String.fromCharCode(92);
+  expect(markdownCells(`| A ${slash.repeat(2)}| B |`)).toEqual([`A ${slash}`, 'B']);
+  expect(markdownCells(`| A ${slash.repeat(3)}| B |`)).toEqual([`A ${slash}| B`]);
 });

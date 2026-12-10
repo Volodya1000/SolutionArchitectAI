@@ -233,3 +233,16 @@
   line-height: 1.6;
   color: var(--muted);
 }
+
+.readable-record {
+  margin: 0.5rem 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.readable-record dt {
+  font-weight: 600;
+}
+.readable-record dd {
+  margin: 0.4rem 0 0;
+  white-space: pre-wrap;
+}

@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import {
   displaySegments,
+  isMarkdownSeparator,
   displayText,
   markdownCells,
   parseCodedRow,
@@ -7,11 +9,12 @@ import {
 } from './display-text';
 
 export function OriginalText({ text, label = 'Оригинал' }: { text: string; label?: string }) {
+  const [open, setOpen] = useState(false);
   if (!text.trim()) return null;
   return (
-    <details className="original-text">
+    <details className="original-text" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>{label}</summary>
-      <pre>{text}</pre>
+      {open && <pre>{text}</pre>}
     </details>
   );
 }
@@ -25,28 +28,43 @@ export function ReadableContent({
   className?: string;
   showCode?: boolean;
 }) {
+  if (isMarkdownSeparator(text)) return null;
   const lines = text.split('\n');
   const tableStart = tableStartLine(lines);
   if (tableStart >= 0)
     return <MarkdownTable lines={lines} start={tableStart} className={className} />;
+  if (parseMarkdownRow(text))
+    return <ProseContent text={text} className={className} showCode={showCode} />;
   const segments = displaySegments(text);
   if (segments.some((segment) => segment.code))
     return <ProtectedContent segments={segments} className={className} />;
+  return <ProseContent text={text} className={className} showCode={showCode} />;
+}
+
+function ProseContent({
+  text,
+  className,
+  showCode,
+}: {
+  text: string;
+  className: string | undefined;
+  showCode: boolean;
+}) {
   const row = parseCodedRow(text);
   const cells = row ? null : parseMarkdownRow(text);
   if (cells)
     return (
-      <div className={className ?? 'readable-content'}>
-        <strong>{cells[0]}</strong>
+      <dl className={`${className ?? 'readable-content'} readable-record`}>
+        <dt>{cells[0]}</dt>
         {cells.slice(1).map((cell, index) => (
-          <p key={index}>{cell}</p>
+          <dd key={index}>{cell}</dd>
         ))}
-      </div>
+      </dl>
     );
   return (
     <div className={className ?? 'readable-content'}>
       {row && showCode && <span className="source-code">{row.code}</span>}
-      <p>{displayText(text)}</p>
+      <p>{displayText(text, { omitCode: Boolean(row) })}</p>
     </div>
   );
 }
@@ -117,16 +135,28 @@ function ProtectedContent({
 }
 
 function tableStartLine(lines: string[]): number {
-  let protectedBlock = false;
+  const blocks = blockRanges(lines.join('\n'));
+  let offset = 0;
   for (let index = 0; index + 1 < lines.length; index++) {
     const line = lines[index]!;
-    if (/^\s*(?:```|~~~|@startuml|@enduml)/u.test(line)) protectedBlock = !protectedBlock;
+    const delimiter = offset + line.length + 1;
+    const protectedLine = blocks.some((block) => delimiter >= block.start && delimiter < block.end);
     if (
-      !protectedBlock &&
+      !protectedLine &&
       line.includes('|') &&
       /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/u.test(lines[index + 1]!)
     )
       return index;
+    offset += line.length + 1;
   }
   return -1;
+}
+
+function blockRanges(text: string): { start: number; end: number }[] {
+  let offset = 0;
+  return displaySegments(text).flatMap((segment) => {
+    const start = offset;
+    offset += segment.text.length;
+    return segment.code ? [{ start, end: offset }] : [];
+  });
 }

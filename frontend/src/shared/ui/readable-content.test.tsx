@@ -19,7 +19,7 @@ it('shows a coded sentence once and preserves its exact raw source behind a deli
     </>,
   );
   expect(screen.getByText('Получать справочник до 06:15.')).toBeVisible();
-  expect(screen.getByText(raw)).not.toBeVisible();
+  expect(screen.queryByText(raw)).not.toBeInTheDocument();
   await userEvent.click(screen.getByText('Оригинал'));
   expect(screen.getByText(raw)).toBeVisible();
 });
@@ -47,3 +47,22 @@ it('keeps inline code and escaped pipes inside the actual table cell', () => {
   expect(within(table).getByRole('cell', { name: '`A|B`' })).toBeVisible();
   expect(within(table).getByRole('cell', { name: 'C | D' })).toBeVisible();
 });
+
+it('renders all fields of an unheaded catalog record without table delimiters', () => {
+  render(
+    <ReadableContent text="| Система учёта | Готов полный справочник к 05:45 | HTTPS | 443 |" />,
+  );
+  expect(screen.getByText('Система учёта')).toBeVisible();
+  expect(screen.getByText('Готов полный справочник к 05:45')).toBeVisible();
+  expect(screen.getByText('HTTPS')).toBeVisible();
+  expect(screen.getByText('443')).toBeVisible();
+  expect(screen.queryByText(/\|/u)).not.toBeInTheDocument();
+});
+
+it.each(['    | SEC-01 | literal |', '\t| SEC-01 | literal |'])(
+  'renders code-indented source as code, preserving every character: %s',
+  (raw) => {
+    render(<ReadableContent text={raw} />);
+    expect(screen.getByText(raw, { normalizer: (text) => text, selector: 'pre' })).toBeVisible();
+  },
+);
