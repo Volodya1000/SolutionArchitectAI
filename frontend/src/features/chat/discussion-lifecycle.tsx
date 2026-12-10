@@ -61,11 +61,7 @@ export function DiscussionLifecycle({ chat, running }: { chat: Chat; running: bo
     <section className="discussion-lifecycle" aria-label="Состояние темы">
       <div>
         <strong>{closed ? 'Тема завершена' : 'Открытая тема'}</strong>
-        <p>
-          {closed
-            ? 'Переписка и источники сохранены. Возобновите тему, чтобы продолжить.'
-            : 'История и предмет сохранятся после завершения.'}
-        </p>
+        {closed && <p>Возобновите тему, чтобы продолжить переписку.</p>}
         {running && <p>Перед завершением дождитесь ответа или остановите генерацию.</p>}
       </div>
       <Button
@@ -85,9 +81,7 @@ export function DiscussionLifecycle({ chat, running }: { chat: Chat; running: bo
       </Button>
       {change.isError && <p role="alert">{stateError(change.error)}</p>}
       {pending && !change.isPending && (
-        <p role="status">
-          Результат команды не подтверждён. Повтор безопасен и использует тот же идентификатор.
-        </p>
+        <p role="status">Результат не подтверждён. Проверьте состояние и повторите действие.</p>
       )}
     </section>
   );

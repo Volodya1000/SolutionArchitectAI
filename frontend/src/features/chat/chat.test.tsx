@@ -110,6 +110,42 @@ it('keeps historical model labels per answer and marks an unrecorded model hones
   expect(within(answers[2]!).getByText('Модель не записана')).toBeVisible();
 });
 
+it('renders message tables while preserving pipes in code and evidence links', async () => {
+  const user = userEvent.setup();
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  const content =
+    '| Требование | Срок |\n| --- | --- |\n| R-02 | 06:15 UTC |\n| Пример кода | `a \\| b` |\n\n`left | right`\n\n```sh\nprintf data | sort\n```\n\nобычный текст | с разделителем\n\n[Источник](/documents?version=source)\n\n[Небезопасная ссылка](javascript:alert%281%29)';
+  snapshot = {
+    ...empty,
+    messages: [
+      { id: fixtureId('table-user'), role: 'user', content, position: 1, incomplete: false },
+      { id: fixtureId('table-answer'), role: 'assistant', content, position: 2, incomplete: false },
+    ],
+  };
+
+  show();
+
+  const tables = await screen.findAllByRole('table');
+  expect(tables).toHaveLength(2);
+  for (const table of tables) {
+    expect(within(table).getByRole('columnheader', { name: 'Требование' })).toBeVisible();
+    expect(within(table).getByRole('cell', { name: 'R-02' })).toBeVisible();
+    expect(within(table).getByRole('cell', { name: '06:15 UTC' })).toBeVisible();
+  }
+  expect(screen.getAllByText('left | right', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('a | b', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('printf data | sort', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('обычный текст | с разделителем')).toHaveLength(2);
+  for (const link of screen.getAllByRole('link', { name: 'Источник' }))
+    expect(link).toHaveAttribute('href', '/documents?version=source');
+  for (const link of screen.getAllByText('Небезопасная ссылка', { selector: 'a' }))
+    expect(link).not.toHaveAttribute('href', expect.stringMatching(/^javascript:/u));
+  await user.click(screen.getAllByRole('button', { name: 'Скопировать исходный текст' })[0]!);
+  expect(copy).toHaveBeenCalledWith(content);
+  expect(screen.getByRole('button', { name: 'Исходный текст скопирован' })).toBeVisible();
+  copy.mockRestore();
+});
+
 it('recovers an uncertain finish after remount and resumes the same saved conversation', async () => {
   acceptQuestion();
   const commands: unknown[] = [];

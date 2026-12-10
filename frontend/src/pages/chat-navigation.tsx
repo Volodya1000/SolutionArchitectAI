@@ -7,6 +7,7 @@ import { chatSchema } from '../shared/api/client';
 import { useTaskScope } from '../shared/api/task-context';
 import { mergeChatMetadata } from '../shared/api/chat-metadata';
 import { Button } from '../shared/ui/button';
+import { chatTitle } from './chat-title';
 
 type Chat = z.infer<typeof chatSchema>;
 export type ChatListQuery = UseQueryResult<Chat[], Error>;
@@ -46,6 +47,7 @@ export function ChatNavigation({
 }
 
 function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
+  const label = chatTitle(chat.title);
   const { key: scopeKey, request } = useTaskScope();
   const client = useQueryClient();
   const [title, setTitle] = useState(chat.title);
@@ -70,23 +72,19 @@ function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
           to={`/chats/${chat.id}`}
           aria-current={selected ? 'page' : undefined}
           className="chat-link"
-          title={chat.title}
+          title={label}
         >
           {chat.pinned ? (
             <Pin size={16} aria-hidden="true" />
           ) : (
             <MessageSquare size={16} aria-hidden="true" />
           )}
-          <span>{chat.title}</span>
+          <span>{label}</span>
           {chat.pinned && <span className="sr-only"> (закреплён)</span>}
         </Link>
-        <details
-          ref={actions}
-          className="chat-actions"
-          aria-label={`Настройки чата: ${chat.title}`}
-        >
+        <details ref={actions} className="chat-actions" aria-label={`Настройки чата: ${label}`}>
           <summary
-            aria-label={`Действия чата: ${chat.title}`}
+            aria-label={`Действия чата: ${label}`}
             onClick={() => {
               if (!actions.current?.open) setTitle(chat.title);
             }}
@@ -126,8 +124,7 @@ function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
         </details>
       </div>
       <p className="chat-item-meta">
-        {chat.state === 'closed' ? 'Завершена' : 'Открыта'} · Создана{' '}
-        {new Date(chat.created_at).toLocaleDateString('ru-RU')}
+        Создана {new Date(chat.created_at).toLocaleDateString('ru-RU')}
       </p>
     </div>
   );

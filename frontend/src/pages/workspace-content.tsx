@@ -10,6 +10,7 @@ import { Requirements } from '../features/requirements';
 import { type ChatListQuery } from './chat-navigation';
 import { DiscussionsPage } from './discussions-page';
 import { DecisionMemoryPage, DecisionReturn } from '../features/decision-memory';
+import { chatTitle } from './chat-title';
 
 export type WorkspaceSection =
   | 'overview'
@@ -80,5 +81,5 @@ export function WorkspaceHeading({
   section: WorkspaceSection;
   title: string | undefined;
 }) {
-  return section === 'chat' && title ? <h1>{title}</h1> : null;
+  return section === 'chat' && title ? <h1 title={chatTitle(title)}>{chatTitle(title)}</h1> : null;
 }

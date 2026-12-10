@@ -1,6 +1,6 @@
 import { fixtureId } from '@/shared/api/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -8,6 +8,7 @@ import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { ThemeProvider } from '../shared/ui/theme-provider';
 import { Workspace } from './workspace';
+import { WorkspaceHeading } from './workspace-content';
 
 const savedChat = {
   id: fixtureId('saved'),
@@ -146,6 +147,51 @@ it('preserves a typed manual name when a delayed menu toggle arrives before save
   await userEvent.click(screen.getByRole('button', { name: 'Сохранить название' }));
   expect(await screen.findByRole('link', { name: manual })).toBeVisible();
   expect(submitted).toEqual({ title: manual });
+});
+
+it('shows a readable coded chat title while keeping the exact title available for editing', async () => {
+  const raw = '| R-02 | Срок загрузки справочника |';
+  server.use(http.get('/api/chats', () => HttpResponse.json([{ ...savedChat, title: raw }])));
+
+  showWorkspace();
+
+  expect(
+    await screen.findByRole('link', { name: 'R-02 · Срок загрузки справочника' }),
+  ).toBeVisible();
+  await userEvent.click(screen.getByLabelText('Действия чата: R-02 · Срок загрузки справочника'));
+  expect(screen.getByRole('textbox', { name: 'Название чата' })).toHaveValue(raw);
+});
+
+it('cleans an incomplete source-row title without cutting a manually supplied discussion name', () => {
+  const title = '| R-02 | Ежедневное получение полного справочника подразделений';
+
+  render(<WorkspaceHeading section="chat" title={title} />);
+
+  expect(
+    screen.getByRole('heading', {
+      name: 'R-02 · Ежедневное получение полного справочника подразделений',
+    }),
+  ).toHaveAttribute('title', 'R-02 · Ежедневное получение полного справочника подразделений');
+});
+
+it('makes naming optional and submits the supplied discussion title explicitly', async () => {
+  let submitted: unknown;
+  server.use(
+    http.post('/api/chats', async ({ request }) => {
+      submitted = await request.json();
+      return HttpResponse.json({ ...savedChat, title: 'План загрузки справочника' });
+    }),
+  );
+  showWorkspace();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Задать название' }));
+
+  const input = screen.getByRole('textbox', { name: 'Название обсуждения' });
+  expect(input).toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Новый чат' })).toBeEnabled();
+  await userEvent.type(input, 'План загрузки справочника');
+  await userEvent.click(screen.getByRole('button', { name: 'Начать обсуждение' }));
+  await waitFor(() => expect(submitted).toEqual({ title: 'План загрузки справочника' }));
 });
 
 it('collapses the project menu without hiding discussion controls', async () => {

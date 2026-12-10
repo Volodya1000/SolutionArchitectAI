@@ -1,0 +1,133 @@
+import { expect, test } from '@playwright/test';
+import { snapshotSchema } from '../src/shared/api/client';
+import { zProjectSummary, zTaskSummary } from '../src/shared/api/generated/zod.gen';
+import { defaultTaskId } from '../src/shared/api/task-address';
+import { fixtureId } from '../src/shared/api/test-network-fixtures';
+
+const text =
+  '| Требование | Время загрузки | Готовность | Источник | Формат |\n' +
+  '| --- | --- | --- | --- | --- |\n' +
+  '| R-02 | 06:05 UTC | 06:15 UTC | Справочник подразделений | UTF-8 |\n\n' +
+  '`sales | directory`\n\n[Источник](/documents?version=source)';
+const chatId = fixtureId('readable-chat');
+const messageId = fixtureId('readable-answer');
+const snapshot = snapshotSchema.parse({
+  chat: {
+    id: chatId,
+    task_id: defaultTaskId,
+    title: '| R-02 | Ежедневная загрузка справочника |',
+    pinned: false,
+    title_state: 'manual',
+    title_revision: 0,
+    state: 'open',
+    state_revision: 0,
+    created_at: '2026-12-10T12:00:00Z',
+  },
+  messages: [
+    {
+      id: fixtureId('readable-question'),
+      role: 'user',
+      content: text,
+      position: 1,
+      incomplete: false,
+    },
+    { id: messageId, role: 'assistant', content: text, position: 2, incomplete: false },
+  ],
+  runs: [
+    {
+      id: fixtureId('readable-run'),
+      chat_id: chatId,
+      assistant_message_id: messageId,
+      status: 'completed',
+      sequence: 2,
+      content: text,
+      incomplete: false,
+      error_code: null,
+      model: 'historical/model-a',
+      config_digest: 'readability-config',
+      created_at: '2026-12-10T12:00:00Z',
+    },
+  ],
+});
+
+for (const width of [1440, 390, 360]) {
+  test(`conversation actions and Markdown tables fit at ${width}px`, async ({ page }, testInfo) => {
+    const project = zProjectSummary.parse({
+      project_id: fixtureId('readability-project'),
+      workspace_id: fixtureId('readability-workspace'),
+      title: 'Проверка обсуждений',
+      can_create_tasks: false,
+    });
+    const task = zTaskSummary.parse({
+      title: 'Загрузка справочника',
+      binding: {
+        task_id: defaultTaskId,
+        project_id: project.project_id,
+        workspace_id: project.workspace_id,
+        repository_id: fixtureId('readability-repository'),
+        branch_ref: `refs/heads/task/${defaultTaskId}`,
+        base_main_sha: null,
+        head_sha: null,
+        git_state: 'ready',
+      },
+    });
+    const responses: Readonly<Record<string, unknown>> = {
+      '/api/projects': [project],
+      [`/api/projects/${project.project_id}/tasks`]: [task],
+      '/api/preferences': { theme: 'light' },
+      '/api/model': { model: 'current/model-b', available: true },
+      '/api/chats': [snapshot.chat],
+      [`/api/chats/${chatId}`]: snapshot,
+      [`/api/chats/${chatId}/discussion`]: null,
+      [`/api/tasks/${defaultTaskId}/chats/${chatId}/diagrams`]: [],
+      [`/api/tasks/${defaultTaskId}/chats/${chatId}/proposals`]: [],
+    };
+    await page.route(
+      (url) => url.pathname.startsWith('/api/'),
+      async (route) => {
+        expect(route.request().method()).toBe('GET');
+        const response = responses[new URL(route.request().url()).pathname];
+        expect(response).toBeDefined();
+        await route.fulfill({ json: response });
+      },
+    );
+    await page.setViewportSize({ width, height: 900 });
+
+    await page.goto(`/chats/${chatId}`);
+
+    await expect(
+      page.getByRole('heading', { name: 'R-02 · Ежедневная загрузка справочника', exact: true }),
+    ).toBeVisible();
+    const history = page.getByRole('region', { name: 'История сообщений', exact: true });
+    expect((await history.boundingBox())!.y).toBeLessThan(width < 500 ? 280 : 230);
+    await expect(history.getByRole('table')).toHaveCount(2);
+    await expect(history.getByText('sales | directory', { exact: true })).toHaveCount(2);
+    await expect(
+      page.getByRole('article', { name: 'Ответ ассистента' }).getByText('historical/model-a'),
+    ).toBeVisible();
+    await expect(history.getByRole('link', { name: 'Источник' }).first()).toHaveAttribute(
+      'href',
+      '/documents?version=source',
+    );
+    for (const region of await history.getByRole('region', { name: 'Таблица в сообщении' }).all()) {
+      await region.focus();
+      await expect(region).toBeFocused();
+      expect(await region.evaluate((element) => element.clientWidth)).toBeLessThan(width);
+    }
+    const memory = page.getByRole('link', { name: 'Открыть решения и основания', exact: true });
+    await memory.focus();
+    await expect(memory).toBeFocused();
+    await expect(memory).toHaveAttribute('href', `/decisions?chat=${chatId}`);
+    await expect(page.getByRole('button', { name: 'Завершить тему', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Показать схему модели', exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Предложить изменение', exact: true }),
+    ).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await page.screenshot({ path: testInfo.outputPath(`conversation-${width}.png`) });
+  });
+}
