@@ -30,11 +30,9 @@ pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.
 DRAFT_URL: Final[str] = "/api/tasks/10000000-0000-4000-8000-000000000002/architecture-draft"
 
 
-async def test_completed_analysis_import_is_stable_before_worker_cleanup(
-    analysis_client: httpx.AsyncClient,
-    analysis_sessions: async_sessionmaker[AsyncSession],
+def install_cleanup_delay(
     monkeypatch: pytest.MonkeyPatch,
-) -> None:
+) -> tuple[asyncio.Event, asyncio.Event]:
     cleanup_pending: asyncio.Event = asyncio.Event()
     release_cleanup: asyncio.Event = asyncio.Event()
     schedule: Callable[
@@ -54,6 +52,46 @@ async def test_completed_analysis_import_is_stable_before_worker_cleanup(
         await release_cleanup.wait()
 
     monkeypatch.setattr(AsyncioHeartbeatScheduler, "run", hold_cleanup)
+    return cleanup_pending, release_cleanup
+
+
+async def assert_closed_timing(
+    sessions: async_sessionmaker[AsyncSession], extraction: ExtractionView
+) -> None:
+    session: AsyncSession
+    async with sessions() as session:
+        state: ClarificationRunRow | None = await session.get(ClarificationRunRow, extraction.id)
+        assert state is not None
+        assert state.active_started is None
+        assert state.active_seconds == extraction.elapsed_seconds
+
+
+async def assert_exact_import_replays(
+    client: httpx.AsyncClient, command: dict[str, object], initial: DraftView
+) -> None:
+    replay: httpx.Response = await client.post(f"{DRAFT_URL}/import-analysis", json=command)
+    assert replay.status_code == 200, replay.text
+    assert DraftView.model_validate_json(replay.content) == initial
+    fresh: httpx.Response = await client.post(
+        f"{DRAFT_URL}/import-analysis",
+        json={
+            **command,
+            "operation_id": str(uuid4()),
+            "expected_version": 1,
+        },
+    )
+    assert fresh.status_code == 200, fresh.text
+    assert DraftView.model_validate_json(fresh.content) == initial
+
+
+async def test_completed_analysis_import_is_stable_before_worker_cleanup(
+    analysis_client: httpx.AsyncClient,
+    analysis_sessions: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cleanup_pending: asyncio.Event
+    release_cleanup: asyncio.Event
+    cleanup_pending, release_cleanup = install_cleanup_delay(monkeypatch)
     try:
         extraction: ExtractionView = (await complete_reporting_analysis(analysis_client))[1]
         async with asyncio.timeout(10):
@@ -72,30 +110,9 @@ async def test_completed_analysis_import_is_stable_before_worker_cleanup(
         initial: DraftView = DraftView.model_validate_json(imported.content)
         assert initial.model is not None
         assert initial.model.analysis is not None
-        session: AsyncSession
-        async with analysis_sessions() as session:
-            state: ClarificationRunRow | None = await session.get(
-                ClarificationRunRow, extraction.id
-            )
-            assert state is not None
-            assert state.active_started is None
-            assert state.active_seconds == extraction.elapsed_seconds
+        await assert_closed_timing(analysis_sessions, extraction)
         release_cleanup.set()
-        replay: httpx.Response = await analysis_client.post(
-            f"{DRAFT_URL}/import-analysis", json=command
-        )
-        assert replay.status_code == 200, replay.text
-        assert DraftView.model_validate_json(replay.content) == initial
-        fresh: httpx.Response = await analysis_client.post(
-            f"{DRAFT_URL}/import-analysis",
-            json={
-                **command,
-                "operation_id": str(uuid4()),
-                "expected_version": 1,
-            },
-        )
-        assert fresh.status_code == 200, fresh.text
-        assert DraftView.model_validate_json(fresh.content) == initial
+        await assert_exact_import_replays(analysis_client, command, initial)
     finally:
         release_cleanup.set()
 
