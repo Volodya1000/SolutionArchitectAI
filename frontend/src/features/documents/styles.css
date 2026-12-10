@@ -291,3 +291,7 @@
 .document-context {
   margin-block: 1rem;
 }
+
+.source-viewer .selected-fragment {
+  margin-block: 0.85rem;
+}
