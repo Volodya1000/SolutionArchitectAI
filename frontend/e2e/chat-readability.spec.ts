@@ -56,6 +56,7 @@ const snapshot = snapshotSchema.parse({
 
 for (const width of [1440, 390, 360]) {
   test(`conversation actions and Markdown tables fit at ${width}px`, async ({ page }, testInfo) => {
+    let empty = true;
     const project = zProjectSummary.parse({
       project_id: fixtureId('readability-project'),
       workspace_id: fixtureId('readability-workspace'),
@@ -90,14 +91,34 @@ for (const width of [1440, 390, 360]) {
       (url) => url.pathname.startsWith('/api/'),
       async (route) => {
         expect(route.request().method()).toBe('GET');
-        const response = responses[new URL(route.request().url()).pathname];
+        const pathname = new URL(route.request().url()).pathname;
+        const response =
+          empty && pathname === `/api/chats/${chatId}`
+            ? { ...snapshot, messages: [], runs: [] }
+            : responses[pathname];
         expect(response).toBeDefined();
         await route.fulfill({ json: response });
       },
     );
-    await page.setViewportSize({ width, height: 900 });
+    const height = width < 500 ? 844 : 900;
+    await page.setViewportSize({ width, height });
 
     await page.goto(`/chats/${chatId}`);
+
+    if (width < 500) {
+      const input = page.getByRole('textbox', { name: 'Сообщение', exact: true });
+      await expect(input).toBeVisible();
+      const send = page.getByRole('button', { name: 'Отправить сообщение', exact: true });
+      const bounds = (await send.boundingBox())!;
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
+      await expect(page.getByText('Обсудим вашу архитектуру', { exact: true })).toBeHidden();
+      await input.focus();
+      await page.keyboard.type('Первый вопрос по справочнику');
+      await expect(input).toHaveValue('Первый вопрос по справочнику');
+      await page.screenshot({ path: testInfo.outputPath(`empty-conversation-${width}.png`) });
+    }
+    empty = false;
+    await page.reload();
 
     const heading = page.getByRole('heading', {
       name: 'R-02 · Получать полный справочник подразделений каждый день в 06:00; закончить обновление до 06:15. Справочник должен',

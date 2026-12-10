@@ -361,6 +361,23 @@ it('lets keyboard users focus the scrollable conversation history', async () => 
   history.focus();
   expect(history).toHaveFocus();
 });
+
+it('leaves the empty layout after the first message without losing the reply or keyboard history', async () => {
+  server.use(
+    http.post(`/api/chats/${fixtureId('a')}/runs`, () => HttpResponse.json(acceptQuestion())),
+  );
+  show();
+  const history = await screen.findByRole('region', { name: 'История сообщений' });
+  const input = screen.getByRole('textbox', { name: 'Сообщение' });
+  await userEvent.type(input, 'Вопрос');
+  await userEvent.click(screen.getByRole('button', { name: 'Отправить сообщение' }));
+
+  expect(await screen.findByText('Сохранённый ответ')).toBeVisible();
+  expect(screen.getByText('Вопрос', { exact: true })).toBeVisible();
+  expect(input).toHaveValue('');
+  history.focus();
+  expect(history).toHaveFocus();
+});
 afterEach(() => {
   vi.restoreAllMocks();
   server.resetHandlers();

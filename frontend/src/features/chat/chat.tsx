@@ -144,7 +144,7 @@ function Conversation({
   const data = state.query.data;
   const closed = data?.chat.state === 'closed';
   return (
-    <div className="discussion-workspace">
+    <div className="discussion-workspace" data-empty={data?.messages.length === 0}>
       <DiscussionHeader chatId={chatId} />
       <div className="chat-column">
         <div className="conversation-toolbar">
