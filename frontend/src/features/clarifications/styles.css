@@ -49,6 +49,7 @@
 .clarification-card {
   padding: 1.25rem;
 }
+.clarification-card h2,
 .clarification-card h3 {
   margin: 0;
 }

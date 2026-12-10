@@ -44,6 +44,7 @@ test('А–Б: discuss a real incomplete input, restart with volumes, save one a
   await reopened.goto('/chats');
   await reopened.locator(`a[href="${chatPath}"]`).click();
   await expect(answers(reopened).last()).toContainText('Срок хранения уже указан');
+  await reopened.getByText('Предмет, источники и уточнения', { exact: true }).click();
   await expect(reopened.getByRole('region', { name: question.text, exact: true })).toBeVisible();
   const card = await fillAnswer(reopened, question);
   await card.getByRole('button', { name: 'Сохранить ответ', exact: true }).click();

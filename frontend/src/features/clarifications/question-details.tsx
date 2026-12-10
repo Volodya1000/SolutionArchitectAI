@@ -6,18 +6,22 @@ import { useSearchParams } from 'react-router';
 import { TaskLink as Link } from '../../shared/ui/task-link';
 
 const questionStatuses = { open: 'Открыт', assumed: 'Допущение', answered: 'Дан ответ' };
+const headingTags = { 2: 'h2', 3: 'h3' } as const;
 
 export function QuestionDetails({
   question,
   runId,
+  headingLevel = 3,
 }: {
   question: Question;
   runId: string;
   compactSources?: boolean;
+  headingLevel?: 2 | 3;
 }) {
+  const Heading = headingTags[headingLevel];
   return (
     <>
-      <h3>{displayText(question.text)}</h3>
+      <Heading>{displayText(question.text)}</Heading>
       <p className="notice question-metadata">
         <span>{questionStatuses[question.status]}</span> ·{' '}
         <span>{question.blocking ? 'Блокирующий' : 'Неблокирующий'}</span>
@@ -33,16 +37,7 @@ export function QuestionDetails({
           {question.mandatory_conflict}
         </p>
       )}
-      {(question.previous_basis || question.previous_sources.length > 0) && (
-        <details>
-          <summary>Изменение основания</summary>
-          <p>Было: {displayText(question.previous_basis ?? 'Прежние источники')}</p>
-          {question.previous_sources.map((source, index) => (
-            <PinnedSource key={`${source.fragment_id}:${index}`} source={source} runId={null} />
-          ))}
-          <p>Стало: {displayText(question.basis)}</p>
-        </details>
-      )}
+      <QuestionBasisHistory question={question} />
       <details>
         <summary>Редакция вопроса</summary>
         <p>Ревизия {question.revision}</p>
@@ -56,6 +51,20 @@ export function QuestionDetails({
         </details>
       )}
     </>
+  );
+}
+
+function QuestionBasisHistory({ question }: { question: Question }) {
+  if (!question.previous_basis && question.previous_sources.length === 0) return null;
+  return (
+    <details>
+      <summary>Изменение основания</summary>
+      <p>Было: {displayText(question.previous_basis ?? 'Прежние источники')}</p>
+      {question.previous_sources.map((source, index) => (
+        <PinnedSource key={`${source.fragment_id}:${index}`} source={source} runId={null} />
+      ))}
+      <p>Стало: {displayText(question.basis)}</p>
+    </details>
   );
 }
 

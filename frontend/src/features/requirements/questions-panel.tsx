@@ -22,6 +22,7 @@ export function QuestionsPanel({ view }: { view: ClarificationView }) {
     blocking: 'Блокирующие',
     risks: 'Открытые риски',
   };
+  const compactLabels = { open: 'Открытые', all: 'Все', blocking: 'Блокирующие', risks: 'Риски' };
   useEffect(() => {
     const id = selected
       ? `question-${selected}`
@@ -48,10 +49,16 @@ export function QuestionsPanel({ view }: { view: ClarificationView }) {
           <button
             type="button"
             key={value}
+            aria-label={`${labels[value]} ${counts[value]}`}
+            title={labels[value]}
             aria-pressed={risks ? value === 'risks' : value === questionFilter}
             onClick={() => select(value)}
           >
-            {labels[value]} <span>{counts[value]}</span>
+            <span className="question-filter-full">{labels[value]}</span>
+            <span className="question-filter-compact" aria-hidden="true">
+              {compactLabels[value]}
+            </span>{' '}
+            <span>{counts[value]}</span>
           </button>
         ))}
       </div>

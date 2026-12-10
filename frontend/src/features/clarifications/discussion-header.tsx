@@ -1,3 +1,4 @@
+import { sameSourceAddress, sourceAddress } from './discussion-source-address';
 import { useQuery } from '@tanstack/react-query';
 import { TaskLink as Link } from '../../shared/ui/task-link';
 import { useTaskScope } from '../../shared/api/task-context';
@@ -9,7 +10,7 @@ import { RequirementSubject, SourceSubject } from './discussion-subject';
 import { DiscussionVersion } from './discussion-version';
 
 export function DiscussionHeader({ chatId }: { chatId: string }) {
-  const { key: scopeKey } = useTaskScope();
+  const { key: scopeKey, href } = useTaskScope();
   const { readDiscussion } = useDiscussionApi();
   const query = useQuery({
     queryKey: [...scopeKey, 'discussion', chatId],
@@ -28,13 +29,16 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
   const subject = query.data;
   if (!subject) return null;
   if (subject.kind === 'decision') return <DecisionDiscussion subject={subject} />;
+  const singleSource = duplicatedSourceBacklink(subject, href);
   return (
     <aside className="discussion-context" aria-label="Предмет и источники обсуждения">
       <header className="surface-card discussion-subject">
         <strong>
           {subject.kind === 'requirement' ? 'Обсуждение требования' : 'Обсуждение источника'}
         </strong>
-        <p className="notice">Закреплено версий: {subject.version_ids.length}</p>
+        {subject.version_ids.length > 1 && (
+          <p className="notice">Закреплено версий: {subject.version_ids.length}</p>
+        )}
         <div className="discussion-version-links">
           {subject.version_ids.map((id) => (
             <DiscussionVersion
@@ -42,6 +46,7 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
               versionId={id}
               fragmentId={id === subject.version_id ? subject.fragment_id : null}
               runId={subject.analysis_id}
+              {...(singleSource ? { backlink: subject.backlink } : {})}
             />
           ))}
         </div>
@@ -58,9 +63,11 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
             )}
           </dl>
         </details>
-        <Link className="text-link" to={subject.backlink}>
-          Вернуться к {subject.kind === 'requirement' ? 'требованию' : 'источнику'}
-        </Link>
+        {!singleSource && (
+          <Link className="text-link" to={subject.backlink}>
+            Вернуться к {subject.kind === 'requirement' ? 'требованию' : 'источнику'}
+          </Link>
+        )}
       </header>
       <details className="discussion-details">
         <summary>Предмет, источники и уточнения</summary>
@@ -144,5 +151,18 @@ function BoundSubject({
     />
   ) : (
     <p role="alert">Привязка источника недоступна.</p>
+  );
+}
+
+function duplicatedSourceBacklink(
+  subject: DiscussionBinding,
+  href: (path: string) => string,
+): boolean {
+  if (subject.kind !== 'source' || subject.version_ids.length !== 1 || subject.version_id === null)
+    return false;
+  if (subject.version_ids[0] !== subject.version_id) return false;
+  return sameSourceAddress(
+    href(subject.backlink),
+    href(sourceAddress(subject.version_id, subject.fragment_id, subject.analysis_id)),
   );
 }

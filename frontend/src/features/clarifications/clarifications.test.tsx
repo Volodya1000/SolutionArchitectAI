@@ -436,6 +436,7 @@ it('renders the pinned discussion subject and the same analysis question cards',
   );
   expect(await screen.findByText('Обсуждение требования')).toBeVisible();
   await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
+  expect(await screen.findByRole('heading', { name: 'Каков срок?', level: 3 })).toBeVisible();
   expect(await screen.findByText('Каков срок?')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Вернуться к требованию' })).toHaveAttribute(
     'href',

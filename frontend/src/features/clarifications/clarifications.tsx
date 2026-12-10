@@ -77,7 +77,7 @@ export function ClarificationQuestions({
       {questions.length === 0 && (
         <p className="notice">{emptyQuestionsMessage(view.questions.length, filter)}</p>
       )}
-      <ConflictDiagnostics view={view} />
+      <ConflictDiagnostics view={view} headingLevel={tabbed ? 2 : 3} />
       {questions.map((question) => (
         <section
           className="surface-card clarification-card"
@@ -86,7 +86,7 @@ export function ClarificationQuestions({
           tabIndex={-1}
           key={question.id}
         >
-          <QuestionDetails question={question} runId={view.run_id} />
+          <QuestionDetails question={question} runId={view.run_id} headingLevel={tabbed ? 2 : 3} />
           {view.decisions
             .filter((decision) => decision.question_id === question.id)
             .map((decision) => (
