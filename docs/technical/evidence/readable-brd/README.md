@@ -30,7 +30,9 @@ records without one receive local candidate numbers, stable through filtering.
 All API values and source/run/fragment URLs retain their original internal IDs.
 Git operations continue to expose actual Git SHAs.
 
-Checks: focused Vitest tests, TypeScript, ESLint and a production build. A temporary
+Checks: 73 focused Vitest tests, TypeScript, ESLint and a production build.
+Four focused real-stack Playwright tests passed, including original source
+navigation after another revision is uploaded and narrow dark-layout accessibility. A temporary
 regression to UUID prefixes made all five original label tests fail; the change
 was restored and the tests passed. Browser captures checked page overflow at
 1440×1000 and 390×844 and recorded no uncaught page errors.

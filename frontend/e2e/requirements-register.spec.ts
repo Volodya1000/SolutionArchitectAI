@@ -5,7 +5,7 @@ test('the real register exposes search and scoped actions on the first desktop a
   page,
 }) => {
   test.setTimeout(120000);
-  const { run, version } = await uploadTextAndAnalyze(
+  const { run, version, name } = await uploadTextAndAnalyze(
     page,
     Buffer.from(
       '[clarification:two] FR-отчёт. Архитектор открывает отчёт о продажах за выбранный день, видит подразделения и сумму по каждому подразделению.\n\nNFR-отклик. При нагрузке 20 пользователей система должна показывать отчёт не позднее пяти секунд, а уточнение ожидаемого профиля остаётся за владельцем продукта.',
@@ -47,9 +47,7 @@ test('the real register exposes search and scoped actions on the first desktop a
         new RegExp(`version=${version.version_id}.*run=${run}`),
       );
       await source.click();
-      await expect(
-        page.getByRole('region', { name: `Версия ${version.version_id}`, exact: true }),
-      ).toBeVisible();
+      await expect(page.getByRole('region', { name: `${name} · v1`, exact: true })).toBeVisible();
       await page.goBack();
       await expect(search).toHaveValue('20 пользователей');
       await expect(page.getByRole('button', { name: 'Обсудить', exact: true })).toBeVisible();
