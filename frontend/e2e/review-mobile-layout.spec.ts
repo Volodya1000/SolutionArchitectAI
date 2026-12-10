@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   zClarificationView,
+  zDocumentVersionView,
   zExtractionHistory,
   zExtractionSummary,
   zExtractionView,
@@ -30,6 +31,17 @@ const source = {
   status: 'verified',
   reason: null,
 };
+const version = zDocumentVersionView.parse({
+  file_id: source.file_id,
+  version_id: source.version_id,
+  sha256: source.sha256,
+  task_id: defaultTaskId,
+  original_name: 'BRD-retention.md',
+  uploaded_at: '2026-11-26T12:00:00Z',
+  mime_type: 'text/markdown',
+  size: 256,
+  storage_key: 'layout-fixture',
+});
 const pipelineVersions = {
   clarification_contract_version: 'clarification-1',
   clarification_prompt_version: 'clarify-4',
@@ -132,6 +144,8 @@ test('a narrow results workspace keeps warning and tabs fixed while the table sc
     '/api/model': { model: 'layout-readonly', available: true },
     '/api/preferences': { theme: 'light' },
     '/api/extractions/history': history,
+    [`/api/document-versions/${source.version_id}`]: version,
+    [`/api/documents/${source.file_id}/versions`]: [version],
     [`/api/extractions/${run.id}/status`]: summary,
     [`/api/extractions/${run.id}`]: run,
     [`/api/extractions/${run.id}/clarifications`]: clarifications,
