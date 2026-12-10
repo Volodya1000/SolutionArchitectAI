@@ -8,6 +8,7 @@ import {
   zDecision,
   zDraftView,
   zProposalReceipt,
+  zProposalChoices,
   zProposalView,
   zStoredParse,
   zTaskArchitectureStatus,
@@ -80,7 +81,31 @@ async function submitProposal(
     .getByRole('combobox', { name: 'Логический вид' })
     .selectOption({ label: 'Компоненты отчётности' });
   await expect(form.getByRole('region', { name: 'Основание предложения' })).toContainText('минут');
-  await expect(form.locator('blockquote')).not.toHaveCount(0);
+  const choicesResponse = await page.request.get(`${root}/chats/${chatId}/proposal-choices`);
+  expect(choicesResponse.ok()).toBe(true);
+  const choices = zProposalChoices.parse(await choicesResponse.json());
+  const selectedRequirement = await requirements.inputValue();
+  const requirement = choices.requirements.find((item) => item.id === selectedRequirement);
+  if (!requirement) throw new Error('Selected requirement is missing from the pinned choices');
+  const basis = form.getByRole('region', { name: 'Основание предложения', exact: true });
+  await expect(
+    basis.getByRole('heading', { name: `Требование ${requirement.code}`, exact: true }),
+  ).toBeVisible();
+  await expect(basis.getByText(requirement.text, { exact: true })).toBeVisible();
+  await expect(
+    basis.getByText(`Редакция требования №${requirement.revision}`, { exact: true }),
+  ).toBeVisible();
+  expect(requirement.sources.length).toBeGreaterThan(0);
+  for (const source of requirement.sources) {
+    const href = source.view_url?.startsWith('/documents')
+      ? `${root.replace(/^\/api/, '')}${source.view_url}`
+      : (source.view_url ??
+        `${root}/architecture-draft/revisions/${choices.base_version}/sources/${source.id}/parsed`);
+    await expect(basis.getByRole('link', { name: source.locator, exact: true })).toHaveAttribute(
+      'href',
+      href,
+    );
+  }
   const submit = form.getByRole('button', {
     name: revising ? 'Получить исправленное предложение' : 'Получить предложение',
     exact: true,
@@ -160,6 +185,7 @@ async function checkEvidence(page: Page, proposal: Proposal, baseline: Architect
   await expect(card.getByText(proposal.rationale ?? '', { exact: true }).first()).toBeVisible();
   await expect(card.getByRole('heading', { name: 'Альтернатива и последствия' })).toBeVisible();
   await expect(card.getByText(proposal.alternative ?? '', { exact: true })).toBeVisible();
+  await keyboardActivate(page, card.getByText(/^Основания утверждений \(/));
   await expect(card.getByText(related.original_text, { exact: true }).first()).toBeVisible();
   await expect(card.getByText(rule.text, { exact: true }).first()).toBeVisible();
   const source = proposal.requirement.sources[0];

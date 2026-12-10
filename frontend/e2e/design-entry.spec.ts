@@ -262,8 +262,13 @@ async function verifySourceAndChat(page: Page, task: Task, child: Proposal) {
   const chatCard = page.locator(`#proposal-${child.proposal_id}`);
   await expect(chatCard).toBeVisible();
   await expect(chatCard).toBeFocused();
-  const permanent = chatCard.getByRole('link', { name: 'Постоянная ссылка на предложение' });
+  const permanent = chatCard.getByRole('link', { name: 'Открыть предложение', exact: true });
+  await expect(permanent).toHaveAttribute(
+    'href',
+    `/tasks/${task.task_id}/proposals/${child.proposal_id}`,
+  );
   await permanent.focus();
+  await expect(permanent).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(
     new RegExp(`/tasks/${task.task_id}/proposals/${child.proposal_id}$`),
@@ -388,7 +393,12 @@ async function verifyAcceptedModel(
   const object = model.objects[0]?.object;
   if (!object) throw new Error('Accepted model object missing');
   await page.getByRole('button', { name: object.name, exact: true }).click();
-  await expect(page.getByRole('dialog').getByText(object.id, { exact: true })).toBeVisible();
+  const properties = page.getByRole('dialog');
+  const identity = properties.getByText(object.id, { exact: true });
+  await expect(identity).toBeHidden();
+  await properties.getByText('Технические сведения объекта', { exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(identity).toBeVisible();
   await page.getByRole('button', { name: 'Закрыть свойства' }).click();
   const other = await cleanTask(page);
   const denied = await page.request.post(`/api/tasks/${other.task_id}/model-view`, {

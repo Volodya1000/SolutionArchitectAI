@@ -217,7 +217,7 @@
 }
 @media (max-width: 650px) {
   .model-view-tiles {
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
   }
   .model-panel {
     padding: 16px;

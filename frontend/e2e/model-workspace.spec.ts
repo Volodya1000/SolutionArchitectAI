@@ -85,9 +85,14 @@ test('model workspace keeps snapshot identity, readable local canvas and keyboar
   const target = shared.usages.find((usage) => usage.view_id !== firstView.id)!;
   await page.getByRole('button', { name: shared.object.name, exact: true }).click();
   const objectDialog = page.getByRole('dialog', { name: shared.object.name, exact: true });
+  await expect(objectDialog.getByText(shared.object.id, { exact: true })).toBeHidden();
+  await objectDialog.getByText('Технические сведения объекта', { exact: true }).focus();
+  await page.keyboard.press('Enter');
   await expect(objectDialog.getByText(shared.object.id, { exact: true })).toBeVisible();
   await objectDialog.getByRole('button', { name: target.view_name, exact: true }).click();
   await expect(page.getByRole('heading', { name: target.view_name, exact: true })).toBeVisible();
+  await page.getByRole('dialog').getByText('Технические сведения объекта', { exact: true }).focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog').getByText(shared.object.id, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Закрыть свойства' }).click();
   await page.getByRole('button', { name: firstView.name, exact: true }).click();

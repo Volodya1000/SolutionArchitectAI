@@ -191,21 +191,19 @@ test('real model diagrams retain old and newly published names across reload', a
   await expect(page.getByText(/Проекция модели:/)).toHaveCount(0);
   await expect(page.getByText('ПРОЕКЦИЯ ПРОВЕРЕННОГО СНИМКА')).toHaveCount(0);
   const firstPin = zGitDiagramSourceOutput.parse(first.source);
-  await expect(
-    cards
-      .first()
-      .getByText(`Git-версия · ${firstPin.sha.slice(0, 8)}`, { exact: true })
-      .first(),
-  ).toBeVisible();
-  await expect(
-    cards
-      .last()
-      .getByText(`Git-версия · ${publication.commit_sha.slice(0, 8)}`, { exact: true })
-      .first(),
-  ).toBeVisible();
+  await expect(cards.first().getByText('Git-редакция', { exact: true }).first()).toBeVisible();
+  await expect(cards.last().getByText('Git-редакция', { exact: true }).first()).toBeVisible();
   const fullPin = cards.first().getByText(`Git SHA: ${firstPin.sha}`, { exact: true });
   await expect(fullPin).toBeHidden();
   await cards.first().getByText('Технические сведения', { exact: true }).click();
+  const publishedPin = cards
+    .last()
+    .getByText(`Git SHA: ${publication.commit_sha}`, { exact: true });
+  await expect(publishedPin).toBeHidden();
+  await cards.last().getByText('Технические сведения', { exact: true }).click();
+  await expect(publishedPin).toBeVisible();
+  expect(publication.commit_sha).not.toBe(firstPin.sha);
+  await cards.last().getByText('Технические сведения', { exact: true }).click();
   await expect(fullPin).toBeVisible();
   await cards.first().getByText('Технические сведения', { exact: true }).click();
   await cards

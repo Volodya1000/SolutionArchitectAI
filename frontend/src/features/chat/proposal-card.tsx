@@ -111,8 +111,8 @@ function ProposalHeading({
           <a href={`/tasks/${taskId}/proposals/${progress.proposal_id}`}>Открыть предложение</a>
         )}
       </p>
-      <p role="status" className="proposal-status">
-        <span>{statuses[proposal?.status ?? progress.status]}</span>
+      <p className="proposal-status">
+        <span role="status">{statuses[proposal?.status ?? progress.status]}</span>
         <small>
           {' '}
           · {proposal?.accepted_version ? `черновик №${proposal.accepted_version} · ` : ''}

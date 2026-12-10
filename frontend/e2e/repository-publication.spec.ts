@@ -267,7 +267,7 @@ test('own BRD accept opens task publication and recovers the original Git write 
       .update(acceptedDraft.canonical_json ?? '')
       .digest('hex'),
   ).toBe(accepted.accepted_digest);
-  await page.getByRole('button', { name: `Открыть №${catalog.version}`, exact: true }).click();
+  await page.getByRole('button', { name: `Черновик №${catalog.version}`, exact: true }).click();
   await expect(
     page.getByRole('textbox', { name: `Содержимое draft-${catalog.version}.json`, exact: true }),
   ).toContainText(brd);
