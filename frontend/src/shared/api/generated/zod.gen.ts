@@ -513,6 +513,15 @@ export const zDiagramCommand = z.object({
 });
 
 /**
+ * DiagramSelection
+ */
+export const zDiagramSelection = z.object({
+  profile: z.literal('light-v1').optional().default('light-v1'),
+  source: zDiagramSourceInput,
+  view_id: z.uuid(),
+});
+
+/**
  * GitDiagramSource
  */
 export const zGitDiagramSourceOutput = z.object({
@@ -685,11 +694,31 @@ export const zDraftBaseReview = z.object({
 });
 
 /**
+ * ModelObjectUsage
+ */
+export const zModelObjectUsage = z.object({
+  instance_id: z.uuid(),
+  label: z.string(),
+  view_id: z.uuid(),
+  view_name: z.string(),
+});
+
+/**
  * ModelStatus
  */
 export const zModelStatus = z.object({
   available: z.boolean(),
   model: z.string(),
+});
+
+/**
+ * ModelViewReference
+ */
+export const zModelViewReference = z.object({
+  direction: z.enum(['include', 'included_by']),
+  reference_id: z.uuid(),
+  view_id: z.uuid(),
+  view_name: z.string(),
 });
 
 /**
@@ -2006,6 +2035,28 @@ export const zDecision = z.object({
   rule_refs: z.array(zEntityRevision).default([]),
   status: zDecisionStatus.default('proposed'),
   subject_refs: z.array(zSubjectRef).default([]),
+});
+
+/**
+ * ModelViewObject
+ */
+export const zModelViewObject = z.object({
+  object: zArchitectureObjectOutput,
+  usages: z.array(zModelObjectUsage),
+});
+
+/**
+ * ModelView
+ */
+export const zModelView = z.object({
+  model_digest: z.string(),
+  objects: z.array(zModelViewObject),
+  projection: zPlantUmlProjection,
+  references: z.array(zModelViewReference),
+  revision_label: z.string(),
+  source: zDiagramSourceOutput,
+  svg: z.string(),
+  svg_digest: z.string(),
 });
 
 /**
@@ -3950,6 +4001,17 @@ export const zAttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostP
  */
 export const zAttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponse =
   zDocumentVersionView;
+
+export const zModelViewApiTasksTaskIdModelViewPostBody = zDiagramSelection;
+
+export const zModelViewApiTasksTaskIdModelViewPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zModelViewApiTasksTaskIdModelViewPostResponse = zModelView;
 
 export const zGetOverviewApiTasksTaskIdOverviewGetPath = z.object({
   task_id: z.uuid(),

@@ -6,6 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { TaskContext, createTaskScope, legacyTaskScope } from '../../shared/api/task-context';
 import { overviewKey, type TaskOverviewData } from '../../shared/api/overview';
 import { TaskOverview } from './task-overview';
 
@@ -74,7 +75,7 @@ function overviewFixture(id = runId): TaskOverviewData {
         expected_count: null,
         href: `/requirements?run=${id}&tab=clarifications&questions=open`,
       },
-      { kind: 'views', count: 0, expected_count: null, href: `/?run=${id}#overview-architecture` },
+      { kind: 'views', count: 0, expected_count: null, href: `/model?run=${id}` },
       { kind: 'artifacts', count: 0, expected_count: 7, href: `/?run=${id}#overview-artifacts` },
     ],
     questions: [selectedQuestion],
@@ -87,7 +88,7 @@ function overviewFixture(id = runId): TaskOverviewData {
     links: {
       questions: `/requirements?run=${id}&tab=clarifications&questions=open`,
       analysis: analysis.href,
-      architecture: `/?run=${id}#overview-architecture`,
+      architecture: `/model?run=${id}`,
       documents: '/documents',
     },
   };
@@ -100,13 +101,15 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterAll(() => server.close());
 afterEach(() => server.resetHandlers());
 
-function show(path = '/') {
+function show(path = '/', scope = legacyTaskScope) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[path]}>
-        <TaskOverview />
-      </MemoryRouter>
+      <TaskContext value={scope}>
+        <MemoryRouter initialEntries={[path]}>
+          <TaskOverview />
+        </MemoryRouter>
+      </TaskContext>
     </QueryClientProvider>,
   );
   return client;
@@ -135,7 +138,7 @@ it('shows the actual task, a concrete requirement, and four links to its saved d
   );
   expect(metrics.getByRole('link', { name: /0\s*Видов архитектуры/ })).toHaveAttribute(
     'href',
-    `/?run=${runId}#overview-architecture`,
+    `/model?run=${runId}`,
   );
   expect(
     metrics.getByRole('link', { name: /0\s*из 7\s*Готовых итоговых артефактов/ }),
@@ -353,7 +356,7 @@ it('separates saved intermediate projections from the seven unfinished final art
         id: fixtureId('overview-view'),
         name: 'Контур отчётов',
         kind: 'data_flow',
-        href: '/api/tasks/task/architecture-draft/views/view?version=5',
+        href: `/model?draft=5&view=${fixtureId('overview-view')}`,
       },
     ],
     available_artifacts: [
@@ -364,10 +367,10 @@ it('separates saved intermediate projections from the seven unfinished final art
     ],
   };
   server.use(http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)));
-  show();
+  show('/', createTaskScope(taskId));
   expect(await screen.findByRole('link', { name: 'Контур отчётов' })).toHaveAttribute(
     'href',
-    '/api/tasks/task/architecture-draft/views/view?version=5',
+    `/tasks/${taskId}/model?draft=5&view=${fixtureId('overview-view')}`,
   );
   expect(screen.getByText(/Модель основана на другом анализе или цикле/)).toBeVisible();
   expect(screen.getByRole('link', { name: 'Открыть A-01 (JSON)' })).toHaveAttribute(

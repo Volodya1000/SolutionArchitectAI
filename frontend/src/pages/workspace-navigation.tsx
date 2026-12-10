@@ -129,13 +129,12 @@ function WorkspaceLinks({
         Предложения
       </NavigationLink>
       <NavigationLink
-        to={`/${query}#overview-architecture`}
+        to={`/model${query}`}
         icon={Boxes}
-        active={section === 'overview' && hash === '#overview-architecture'}
-        current="location"
+        active={section === 'model'}
         onNavigate={onNavigate}
       >
-        Состояние модели
+        Модель и схемы
       </NavigationLink>
       <NavigationLink
         to={`/${query}#overview-artifacts`}

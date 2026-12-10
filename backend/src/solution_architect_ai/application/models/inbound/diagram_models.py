@@ -4,7 +4,11 @@ from uuid import UUID
 from pydantic import Field
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
-from solution_architect_ai.domain.architecture.model import ObjectKind, RelationshipKind
+from solution_architect_ai.domain.architecture.model import (
+    ArchitectureObject,
+    ObjectKind,
+    RelationshipKind,
+)
 
 
 class DraftDiagramSource(DTO):
@@ -21,11 +25,14 @@ class GitDiagramSource(DTO):
 type DiagramSource = Annotated[DraftDiagramSource | GitDiagramSource, Field(discriminator="kind")]
 
 
-class DiagramCommand(DTO):
-    operation_id: UUID
+class DiagramSelection(DTO):
     source: DiagramSource
     view_id: UUID
     profile: Literal["light-v1"] = "light-v1"
+
+
+class DiagramCommand(DiagramSelection):
+    operation_id: UUID
 
 
 class DiagramEntry(DTO):
@@ -82,3 +89,33 @@ class DiagramViewChoice(DTO):
 
 class DiagramViews(DTO):
     views: tuple[DiagramViewChoice, ...]
+
+
+class ModelObjectUsage(DTO):
+    view_id: UUID
+    view_name: str
+    instance_id: UUID
+    label: str
+
+
+class ModelViewObject(DTO):
+    object: ArchitectureObject
+    usages: tuple[ModelObjectUsage, ...]
+
+
+class ModelViewReference(DTO):
+    reference_id: UUID
+    view_id: UUID
+    view_name: str
+    direction: Literal["include", "included_by"]
+
+
+class ModelView(DTO):
+    source: DiagramSource
+    revision_label: str
+    model_digest: str
+    projection: PlantUMLProjection
+    svg: str
+    svg_digest: str
+    objects: tuple[ModelViewObject, ...]
+    references: tuple[ModelViewReference, ...]

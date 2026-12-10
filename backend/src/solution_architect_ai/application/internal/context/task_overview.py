@@ -29,6 +29,18 @@ def analysis_link(analysis: StoredOverviewAnalysis) -> str:
     return f"/requirements?run={analysis.id}"
 
 
+def model_link(
+    architecture: StoredOverviewArchitecture | OverviewArchitecture | None,
+    analysis: StoredOverviewAnalysis | None,
+) -> str:
+    query: list[str] = []
+    if architecture is not None:
+        query.append(f"draft={architecture.draft_version}")
+    if analysis is not None:
+        query.append(f"run={analysis.id}")
+    return "/model" + ("?" + "&".join(query) if query else "")
+
+
 def overview_analysis(analysis: StoredOverviewAnalysis) -> OverviewAnalysis:
     return OverviewAnalysis(
         id=analysis.id,
@@ -98,10 +110,7 @@ def overview_architecture(snapshot: StoredTaskOverview) -> OverviewArchitecture 
                 id=view.id,
                 name=view.name,
                 kind=view.kind,
-                href=(
-                    f"{task_url}/architecture-draft/views/{view.id}"
-                    f"?version={architecture.draft_version}"
-                ),
+                href=f"{model_link(architecture, analysis)}&view={view.id}",
             )
             for view in architecture.views
         ],
@@ -148,7 +157,7 @@ def next_action(
     ):
         return OverviewAction(
             kind=OverviewActionKind.VIEW_ARCHITECTURE,
-            href=f"/?run={analysis.id}#overview-architecture",
+            href=model_link(architecture, analysis),
         )
     return OverviewAction(kind=OverviewActionKind.VIEW_ANALYSIS, href=analysis_link(analysis))
 
@@ -181,7 +190,7 @@ def task_overview(snapshot: StoredTaskOverview, *, can_write: bool) -> TaskOverv
             f"/questions{run_query}&questions=open" if run_query else "/questions?questions=open"
         ),
         analysis=analysis_link(analysis) if analysis is not None else None,
-        architecture=f"/{run_query}#overview-architecture",
+        architecture=model_link(architecture, analysis),
     )
     return TaskOverview(
         documents_count=snapshot.documents_count,

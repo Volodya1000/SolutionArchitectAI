@@ -8,6 +8,8 @@
 @import './features/documents/styles.css';
 @import './features/requirements/styles.css';
 @import './features/clarifications/styles.css';
+@import './features/model/styles.css';
+@import './shared/ui/diagram-viewer.css';
 /* Feedback colors follow feature text defaults. */
 @import './shared/ui/feedback.css';
 @custom-variant dark (&:where(.dark, .dark *));
