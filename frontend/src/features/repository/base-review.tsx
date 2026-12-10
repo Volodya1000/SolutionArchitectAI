@@ -78,7 +78,7 @@ export function DraftBaseReview({
   const state = useBaseReview(history, onAccepted);
   const { status } = history;
   const needed = baseReviewNeeded(status);
-  if (!needed && !state.pending && !state.mutation.data) return null;
+  if (!hasBaseReviewWork(status, state)) return null;
   const review = state.review.isError ? undefined : state.review.data;
   return (
     <section className="repository-base-review" aria-label="Новое основание текущего черновика">
@@ -107,8 +107,19 @@ export function DraftBaseReview({
 }
 
 type BaseReviewState = ReturnType<typeof useBaseReview>;
+function hasBaseReviewWork(status: RepositoryHistory['status'], state: BaseReviewState) {
+  return (
+    baseReviewNeeded(status) ||
+    Boolean(state.pending) ||
+    (Boolean(state.mutation.data) && status.published_draft_version !== status.draft_version)
+  );
+}
 function baseReviewNeeded(status: RepositoryHistory['status']) {
-  return status.draft_version !== null && status.draft_base !== status.observed_head;
+  return (
+    status.draft_version !== null &&
+    status.published_draft_version !== status.draft_version &&
+    status.draft_base !== status.observed_head
+  );
 }
 function BaseReviewIntroduction({
   state,

@@ -16,7 +16,7 @@ function publicationCandidate(history: RepositoryHistory, selected: number | nul
       ? 'Сначала примите рабочую редакцию.'
       : publicationBlock(history.status, history.status.draft_version ?? 0);
   const published = version !== null && history.status.published_draft_version === version;
-  const wrongBase = Boolean(draft && draft.base_head !== head);
+  const wrongBase = Boolean(!published && draft && draft.base_head !== head);
   return { version, draft, head, block, published, wrongBase };
 }
 function useDraftReview(
@@ -29,7 +29,7 @@ function useDraftReview(
   return useQuery({
     queryKey: [...scope.key, 'publication-review', version, head, history.status.draft_version],
     queryFn: () => publicationReview(scope.taskId, version ?? 0, history),
-    enabled: version !== null && Boolean(draft?.valid) && !block && !busy,
+    enabled: version !== null && Boolean(draft?.valid) && !block && !busy && !candidate.published,
     retry: false,
   });
 }

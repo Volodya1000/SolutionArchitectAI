@@ -593,6 +593,57 @@ it('reviews the preserved draft on the published base and recovers the same base
   });
   expect(screen.getByRole('combobox', { name: 'Кандидат на публикацию' })).toHaveValue('3');
   expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeDisabled();
+  let correctionPublished = false;
+  const correctedHead = 'e'.repeat(40);
+  server.use(
+    http.get('/api/tasks/:task/architecture', () =>
+      HttpResponse.json({ ...status, draft_version: 3, draft_base: published }),
+    ),
+    http.get('/api/tasks/:task/architecture/history', () =>
+      HttpResponse.json({
+        ...history,
+        status: {
+          ...status,
+          draft_version: 3,
+          draft_base: published,
+          ...(correctionPublished
+            ? {
+                binding: { ...status.binding, head_sha: correctedHead },
+                observed_head: correctedHead,
+                published_head: correctedHead,
+                published_draft_version: 3,
+              }
+            : {}),
+        },
+        drafts: [{ ...history.drafts[0], version: 3, base_head: published }, ...history.drafts],
+      }),
+    ),
+    http.post('/api/tasks/:task/architecture/publications', async ({ request }) => {
+      const command = zPublishDraft.parse(await request.json());
+      correctionPublished = true;
+      return HttpResponse.json({
+        ...receipt(command.operation_id),
+        draft_version: 3,
+        commit_sha: correctedHead,
+      });
+    }),
+  );
+  await user.click(
+    await screen.findByRole('checkbox', {
+      name: 'Я рассмотрел изменения черновика №3 и последствия публикации',
+    }),
+  );
+  await user.type(
+    screen.getByLabelText('Причина публикации'),
+    'Публикуем рассмотренное исправление',
+  );
+  await user.click(screen.getByRole('button', { name: 'Опубликовать редакцию' }));
+  expect(await screen.findByText(/Подтверждена публикация №3:/)).toHaveTextContent(correctedHead);
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('region', { name: 'Новое основание текущего черновика' }),
+    ).not.toBeInTheDocument(),
+  );
 });
 
 it('keeps the selected historical version and reason when the server rejects an outdated review', async () => {
@@ -636,4 +687,28 @@ it('keeps the selected historical version and reason when the server rejects an 
       name: 'Я рассмотрел изменения черновика №1 и последствия публикации',
     }),
   ).not.toBeChecked();
+});
+
+it('shows a normal published state without proposing another base acceptance for that same draft', async () => {
+  server.use(
+    http.get('/api/tasks/:task/architecture/history', () =>
+      HttpResponse.json({
+        ...history,
+        status: {
+          ...history.status,
+          binding: { ...history.status.binding, head_sha: published },
+          observed_head: published,
+          published_head: published,
+          published_draft_version: 2,
+        },
+      }),
+    ),
+  );
+  mount();
+  expect(await screen.findByText('Черновик №2 опубликован в рабочей ветке.')).toBeVisible();
+  expect(
+    screen.queryByRole('region', { name: 'Новое основание текущего черновика' }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText(/База выбранной редакции отличается от HEAD/)).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Причина публикации')).toBeDisabled();
 });
