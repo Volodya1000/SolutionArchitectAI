@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
+import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import type { DocumentVersion, ParsedDocument } from '../../shared/api/documents';
 import { fixtureHash, fixtureId } from '../../shared/api/test-network-fixtures';
@@ -50,6 +51,7 @@ const version: DocumentVersion = {
   storage_key: `${fixtureId('task')}/${versionId}`,
 };
 const server = setupServer(
+  http.get('/api/documents/:id/versions', () => HttpResponse.json([version])),
   http.get('/api/document-versions/:id/addendum-sources', () => HttpResponse.json([])),
   http.get('/api/document-versions/:id/addendums', () => HttpResponse.json([])),
   http.get('/api/document-versions/:id', () => HttpResponse.json(version)),
@@ -99,5 +101,18 @@ it('renders the saved table structure with an addressable original row', async (
   expect(within(table).getByRole('link', { name: 'Строка 50' })).toHaveAttribute(
     'href',
     `/documents?version=${versionId}&fragment=${fixtureId('kafka')}`,
+  );
+});
+
+it('names the saved revision and reveals its exact identity only on request', async () => {
+  show();
+  expect(await screen.findByRole('heading', { name: 'rules.md · v1' })).toBeVisible();
+  expect(screen.getByText(/SHA-256:/)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Технические сведения об источнике'));
+  expect(screen.getByText(/SHA-256:/)).toHaveTextContent(version.sha256);
+  expect(screen.getByText(/SHA-256:/)).toHaveTextContent(versionId);
+  expect(screen.getByRole('link', { name: 'Скачать оригинал' })).toHaveAttribute(
+    'href',
+    `/api/document-versions/${versionId}/content`,
   );
 });

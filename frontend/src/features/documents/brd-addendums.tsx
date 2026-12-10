@@ -40,11 +40,14 @@ export function BrdAddendums({ versionId }: { versionId: string }) {
             <summary>Ответы и источники</summary>
             <AddendumEvidence basis={addendum.basis} versionId={versionId} />
           </details>
-          <p className="version-meta">
-            SHA-256 дополнения: {addendum.sha256}
-            <br />
-            BRD: {addendum.source_sha256}
-          </p>
+          <details>
+            <summary>Технические сведения дополнения</summary>
+            <p className="version-meta">
+              SHA-256 дополнения: {addendum.sha256}
+              <br />
+              BRD: {addendum.source_sha256}
+            </p>
+          </details>
         </details>
       ))}
       {sources.isError && (
