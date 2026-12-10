@@ -1,7 +1,7 @@
 import { useTaskScope } from '../../shared/api/task-context';
 import { ActionBarPrimitive, MessagePrimitive, useAuiState } from '@assistant-ui/react';
 import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown';
-import type { ComponentProps } from 'react';
+import { Children, isValidElement, type ComponentProps } from 'react';
 import { MessageImage } from './message-image';
 import { Bot, Check, Copy, UserRound } from 'lucide-react';
 import remarkGfm from 'remark-gfm';
@@ -9,6 +9,7 @@ import { runSchema, terminal } from '../../shared/api/client';
 import { DiagramCard } from './diagram-card';
 import { ProposalCard } from './proposal-card';
 import { useMessageAnchor } from './use-message-anchor';
+import { remarkSourceRows } from './source-rows';
 
 const statuses = {
   queued: 'В очереди',
@@ -136,7 +137,7 @@ function MessageStatus() {
 function MarkdownText() {
   return (
     <MarkdownTextPrimitive
-      remarkPlugins={[remarkGfm]}
+      remarkPlugins={[remarkGfm, remarkSourceRows]}
       components={{ img: MarkdownImage, a: MarkdownLink, table: MarkdownTable }}
     />
   );
@@ -144,7 +145,13 @@ function MarkdownText() {
 
 // A labelled scroll region needs focus so keyboard users can scroll wide tables.
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex */
-function MarkdownTable({ children }: ComponentProps<'table'>) {
+function MarkdownTable({
+  children,
+  'data-source-rows': sourceRows,
+}: ComponentProps<'table'> & { 'data-source-rows'?: boolean }) {
+  const content = sourceRows
+    ? Children.toArray(children).filter((child) => !isValidElement(child) || child.type !== 'thead')
+    : children;
   return (
     <div
       className="message-table-scroll"
@@ -152,7 +159,7 @@ function MarkdownTable({ children }: ComponentProps<'table'>) {
       aria-label="Таблица в сообщении"
       tabIndex={0}
     >
-      <table>{children}</table>
+      <table>{content}</table>
     </div>
   );
 }

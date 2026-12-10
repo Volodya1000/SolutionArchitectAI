@@ -8,14 +8,18 @@ const text =
   '| Требование | Время загрузки | Готовность | Источник | Формат |\n' +
   '| --- | --- | --- | --- | --- |\n' +
   '| R-02 | 06:05 UTC | 06:15 UTC | Справочник подразделений | UTF-8 |\n\n' +
-  '`sales | directory`\n\n[Источник](/documents?version=source)';
+  '`sales | directory`\n\n[Источник](/documents?version=source)\n\n' +
+  '| R-02 | Получать справочник |\n\n' +
+  '| Система продаж | Публикует события | Kafka |\n' +
+  '| Система подразделений | Предоставляет справочник | HTTP/443 |';
 const chatId = fixtureId('readable-chat');
 const messageId = fixtureId('readable-answer');
 const snapshot = snapshotSchema.parse({
   chat: {
     id: chatId,
     task_id: defaultTaskId,
-    title: '| R-02 | Ежедневная загрузка справочника |',
+    title:
+      '| R-02 | Получать полный справочник подразделений каждый день в 06:00; закончить обновление до 06:15. Справочник должен ',
     pinned: false,
     title_state: 'manual',
     title_revision: 0,
@@ -95,12 +99,19 @@ for (const width of [1440, 390, 360]) {
 
     await page.goto(`/chats/${chatId}`);
 
-    await expect(
-      page.getByRole('heading', { name: 'R-02 · Ежедневная загрузка справочника', exact: true }),
-    ).toBeVisible();
+    const heading = page.getByRole('heading', {
+      name: 'R-02 · Получать полный справочник подразделений каждый день в 06:00; закончить обновление до 06:15. Справочник должен',
+      exact: true,
+    });
+    await expect(heading).toBeVisible();
+    if (width < 500) expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(40);
     const history = page.getByRole('region', { name: 'История сообщений', exact: true });
     expect((await history.boundingBox())!.y).toBeLessThan(width < 500 ? 280 : 230);
-    await expect(history.getByRole('table')).toHaveCount(2);
+    await expect(history.getByRole('table')).toHaveCount(6);
+    await expect(
+      history.getByRole('cell', { name: 'Получать справочник', exact: true }),
+    ).toHaveCount(2);
+    await expect(history.getByRole('cell', { name: 'HTTP/443', exact: true })).toHaveCount(2);
     await expect(history.getByText('sales | directory', { exact: true })).toHaveCount(2);
     await expect(
       page.getByRole('article', { name: 'Ответ ассистента' }).getByText('historical/model-a'),

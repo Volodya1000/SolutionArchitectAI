@@ -146,6 +146,86 @@ it('renders message tables while preserving pipes in code and evidence links', a
   copy.mockRestore();
 });
 
+it('renders pasted BRD rows for both roles without changing quoted, escaped or coded content', async () => {
+  const user = userEvent.setup();
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  const content = [
+    '| R-02 | Получать справочник |',
+    '',
+    '| Система продаж | Публикует события | Kafka |',
+    '| Система подразделений | Предоставляет справочник | HTTP/443 |',
+    '',
+    '> | ARCH-02 | Использовать [защищённый источник](/documents?version=source), [небезопасный источник](javascript:alert%281%29) и ``a | b`` |',
+    '',
+    '| Формат | `a \\| b` |',
+    '| Сравнение | **A и B** |',
+    '',
+    'A | B',
+    '',
+    '| A | B |',
+    '',
+    '| Несовпадающая | ширина |',
+    '| Система | Обязанности | HTTP/443 |',
+    '',
+    '\\| R-03 \\| Буквальная строка \\|',
+    '',
+    '`| R-04 | Код без изменений |`',
+    '',
+    '```plantuml',
+    '| R-05 | Код в блоке |',
+    '@startuml',
+    'A | B',
+    '@enduml',
+    '```',
+  ].join('\n');
+  snapshot = {
+    ...empty,
+    messages: [
+      { id: fixtureId('source-user'), role: 'user', content, position: 1, incomplete: false },
+      {
+        id: fixtureId('source-answer'),
+        role: 'assistant',
+        content,
+        position: 2,
+        incomplete: false,
+      },
+    ],
+  };
+
+  show();
+
+  const tables = await screen.findAllByRole('table');
+  expect(tables).toHaveLength(8);
+  expect(screen.queryAllByRole('columnheader')).toHaveLength(0);
+  expect(screen.getAllByRole('cell', { name: 'R-02' })).toHaveLength(2);
+  expect(screen.getAllByRole('cell', { name: 'Получать справочник' })).toHaveLength(2);
+  expect(screen.getAllByRole('cell', { name: 'HTTP/443' })).toHaveLength(2);
+  expect(screen.getAllByText('a | b', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('a \\| b', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('A и B', { selector: 'strong' })).toHaveLength(2);
+  expect(screen.getAllByText('A | B', { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText('| A | B |', { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText(/Несовпадающая \| ширина/u, { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText('| R-03 | Буквальная строка |', { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText('| R-04 | Код без изменений |', { selector: 'code' })).toHaveLength(2);
+  expect(
+    screen.getAllByText('| R-05 | Код в блоке |', { exact: false, selector: 'code' }),
+  ).toHaveLength(2);
+  const quotes = screen.getAllByRole('blockquote');
+  expect(quotes).toHaveLength(2);
+  for (const quote of quotes) {
+    const link = within(quote).getByRole('link', { name: 'защищённый источник' });
+    expect(link).toHaveAttribute('href', '/documents?version=source');
+  }
+  for (const link of screen.getAllByText('небезопасный источник', { selector: 'a' }))
+    expect(link).not.toHaveAttribute('href', expect.stringMatching(/^javascript:/u));
+  const buttons = screen.getAllByRole('button', { name: 'Скопировать исходный текст' });
+  for (const button of buttons) await user.click(button);
+  expect(copy).toHaveBeenNthCalledWith(1, content);
+  expect(copy).toHaveBeenNthCalledWith(2, content);
+  copy.mockRestore();
+});
+
 it('recovers an uncertain finish after remount and resumes the same saved conversation', async () => {
   acceptQuestion();
   const commands: unknown[] = [];
