@@ -5,6 +5,7 @@ import {
   type DraftView,
 } from '../../shared/api/architecture-entry';
 import { Button } from '../../shared/ui/button';
+import { displayText } from '../../shared/ui/display-text';
 import { downloadCatalogTemplate } from './catalog-template';
 import { type useEntryCommand } from './use-entry-command';
 
@@ -80,11 +81,7 @@ export function CatalogImport({
       <Button variant="outline" onClick={downloadCatalogTemplate}>
         Скачать шаблон каталога
       </Button>
-      <p>
-        В шаблоне уже созданы ID и связь компонента с системой. Замените примеры названий и
-        ответственности своими данными, оставьте ID и загрузите файл. Вводить ID вручную не
-        требуется.
-      </p>
+      <p>Замените в шаблоне названия и ответственность своими данными и загрузите файл.</p>
       <details>
         <summary>Формат каталога JSON</summary>
         <p>
@@ -126,15 +123,20 @@ export function CatalogImport({
                       )
                     }
                   />
-                  <span>
-                    {item.name}
-                    <small>
-                      {item.kind} · {item.id}
-                    </small>
-                  </span>
+                  <span>{displayText(item.name)}</span>
                 </label>
               ))}
             </div>
+            <details>
+              <summary>Сведения об объектах каталога</summary>
+              <ul>
+                {catalog.objects.map((item) => (
+                  <li key={item.id}>
+                    {item.name} · {item.kind} · <code>{item.id}</code>
+                  </li>
+                ))}
+              </ul>
+            </details>
             <label>
               Название первого вида
               <input

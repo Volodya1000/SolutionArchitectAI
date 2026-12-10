@@ -190,8 +190,10 @@ it('replays an unresolved legacy start with the original payload when Git HEADs 
 
 it('shows the frozen source, alternative, complete before/after and only server-permitted actions', async () => {
   show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
-  expect(await screen.findByText(proposalFixture.request_text)).toBeVisible();
-  expect(screen.getByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: proposalFixture.request_text })).toBeVisible();
+  expect(screen.getByText(proposalFixture.request_text, { selector: 'p' })).not.toBeVisible();
+  await userEvent.click(screen.getByText('Запрос архитектора'));
+  expect(screen.getByText(proposalFixture.request_text, { selector: 'p' })).toBeVisible();
   expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
   expect(screen.getByRole('link', { name: 'BRD § 2' })).toHaveAttribute(
     'href',
@@ -207,6 +209,38 @@ it('shows the frozen source, alternative, complete before/after and only server-
   expect(screen.queryByRole('button', { name: /Принять/ })).not.toBeInTheDocument();
   await userEvent.click(screen.getByText('Технические сведения предложения'));
   expect(screen.getByText(`Digest базы: ${proposalFixture.base_digest}`)).toBeVisible();
+});
+
+it('uses the request subject as the title and preserves the complete schedule in the original request', async () => {
+  const request = 'Назначить исполнителя R-02: справочник загружается в 06:00 и готов до 06:15.';
+  server.use(
+    http.get('/api/tasks/:task/proposals/:proposal', () =>
+      HttpResponse.json({ ...proposalFixture, request_text: request }),
+    ),
+  );
+  show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
+  expect(await screen.findByRole('heading', { name: 'Назначить исполнителя R-02' })).toBeVisible();
+  expect(screen.getByText(request, { selector: 'p' })).not.toBeVisible();
+  await userEvent.click(screen.getByText('Запрос архитектора'));
+  expect(screen.getByText(request, { selector: 'p' })).toBeVisible();
+});
+
+it('preserves a literal requirement row inside rationale code', async () => {
+  const row = '| R-02 | Загрузка в 06:00; завершение до 06:15. |';
+  const code = `\`\`\`text\n${row}\n\`\`\``;
+  server.use(
+    http.get('/api/tasks/:task/proposals/:proposal', () =>
+      HttpResponse.json({
+        ...proposalFixture,
+        requirement: { ...proposalFixture.requirement, code: 'R-02', text: row },
+        rationale: `Проверьте исходный пример:\n${code}`,
+      }),
+    ),
+  );
+  show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
+  expect(
+    await screen.findByText(code, { exact: true, collapseWhitespace: false, trim: false }),
+  ).toBeVisible();
 });
 
 it('requires a rejection reason and persists the server decision', async () => {
@@ -636,13 +670,16 @@ it('associates each claim with its exact rule or related requirement evidence an
   );
   show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
   const evidence = await screen.findByRole('region', { name: 'Основания утверждений' });
+  await userEvent.click(within(evidence).getByText('Основания утверждений (2)'));
   const rule = within(evidence).getByRole('region', {
     name: 'Загрузка отделена от обслуживания запросов.',
   });
   expect(
     within(rule).getByText('Обязанности загрузки и обслуживания запросов должны быть разделены.'),
   ).toBeVisible();
-  expect(within(rule).getByText(/RULE1.*редакция №2/)).toBeVisible();
+  expect(within(rule).getByText('Правило · редакция №2')).toBeVisible();
+  await userEvent.click(within(rule).getByText('Предметная ссылка'));
+  expect(within(rule).getByText('Ссылка в контексте: RULE1')).toBeVisible();
   expect(within(rule).getByRole('link', { name: 'Каталог и правила § ARCH-02' })).toHaveAttribute(
     'href',
     `/api/tasks/task/architecture-draft/revisions/7/sources/${fixtureId('rules-source')}/parsed`,
@@ -656,6 +693,7 @@ it('associates each claim with its exact rule or related requirement evidence an
     'href',
     `/api/tasks/task/architecture-draft/revisions/7/sources/${fixtureId('exception-source')}/parsed`,
   );
+  await userEvent.click(screen.getByText('Область рассмотрения'));
   expect(screen.getByText('Каталог текущей модели рассмотрен целиком.')).toBeVisible();
   expect(screen.getByText('Внешние системы не входят в рассмотрение.')).toBeVisible();
   await userEvent.click(screen.getByText('Технические сведения предложения'));

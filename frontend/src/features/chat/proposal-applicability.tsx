@@ -13,6 +13,8 @@ import {
   type ProposalView,
 } from '../../shared/api/proposals';
 import { Button } from '../../shared/ui/button';
+import { displayText, sameDisplayText } from '../../shared/ui/display-text';
+import { OriginalText, ReadableContent } from '../../shared/ui/readable-content';
 import { readStoredCommand, saveStoredCommand } from './pending-command';
 import { proposalProgressKey } from './use-proposal-queries';
 
@@ -205,12 +207,16 @@ function ApplicabilityRow({
   return (
     <fieldset>
       <legend>
-        {row.title} · редакция №{row.revision}
+        {displayText(row.title)} · редакция №{row.revision}
       </legend>
-      <p className="proposal-text">{row.text}</p>
+      <ReadableContent className="proposal-text" text={displayText(row.text)} />
       {row.sources.map((source) => (
         <div key={source.id}>
-          <blockquote>{source.quote}</blockquote>
+          {!sameDisplayText(source.quote, row.text) && (
+            <blockquote>
+              <ReadableContent text={displayText(source.quote)} />
+            </blockquote>
+          )}
           <a
             href={source.view_url ?? proposalSource(taskId, version, source.id)}
             target="_blank"
@@ -218,6 +224,7 @@ function ApplicabilityRow({
           >
             {source.locator}
           </a>
+          <OriginalText text={source.quote} label="Исходная цитата" />
         </div>
       ))}
       <p>
@@ -273,10 +280,10 @@ function ApplicabilityRow({
 function ApplicabilityHeader({ review }: { review: ApplicabilityView }) {
   return (
     <>
-      <p>Требование: {review.requirement}</p>
-      <p>Назначение компонента: {review.target}</p>
+      <p>Требование: {displayText(review.requirement)}</p>
+      <p>Назначение компонента: {displayText(review.target)}</p>
       <h5>Исходное обоснование предложения</h5>
-      <p className="proposal-text">{review.rationale}</p>
+      <ReadableContent className="proposal-text" text={review.rationale} />
       {review.actor_name && (
         <p>
           Область подтвердил: {review.actor_name} ·{' '}

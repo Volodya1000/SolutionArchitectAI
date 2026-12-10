@@ -1,6 +1,18 @@
 import { useEffect, useRef } from 'react';
-import { proposalError, type ProposalView } from '../../shared/api/proposals';
+import {
+  proposalError,
+  type ProposalProgress,
+  type ProposalView,
+} from '../../shared/api/proposals';
 import { Button } from '../../shared/ui/button';
+import {
+  displayText,
+  displayTitle,
+  displaySegments,
+  distinctDisplayTexts,
+  parseCodedRow,
+} from '../../shared/ui/display-text';
+import { OriginalText, ReadableContent } from '../../shared/ui/readable-content';
 import { ProposalClaims, ProposalEvidence } from './proposal-evidence';
 import { ProposalActions } from './proposal-actions';
 import { useProposalQueries } from './use-proposal-queries';
@@ -22,7 +34,15 @@ const statuses: Readonly<Record<ProposalView['status'], string>> = {
   accepted: 'Принято в черновик',
 };
 
-export function ProposalCard({ taskId, messageId }: { taskId: string; messageId: string }) {
+export function ProposalCard({
+  taskId,
+  messageId,
+  standalone = false,
+}: {
+  taskId: string;
+  messageId: string;
+  standalone?: boolean;
+}) {
   const { progress, review, refresh } = useProposalQueries(taskId, messageId);
   const article = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -44,20 +64,12 @@ export function ProposalCard({ taskId, messageId }: { taskId: string; messageId:
           aria-label="Предложение изменения модели"
           id={`proposal-${progress.data.proposal_id}`}
         >
-          <h3>Предложение изменения</h3>
-          <p>
-            <a href={`/tasks/${taskId}/proposals/${progress.data.proposal_id}`}>
-              Постоянная ссылка на предложение
-            </a>{' '}
-            ·{' '}
-            <a
-              href={`/tasks/${taskId}/chats/${progress.data.chat_id}#proposal-${progress.data.proposal_id}`}
-            >
-              Исходное обсуждение
-            </a>
-          </p>
-          <p role="status">{statuses[proposal?.status ?? progress.data.status]}</p>
-          <p>База: черновик №{progress.data.base_version}</p>
+          <ProposalHeading
+            proposal={proposal}
+            progress={progress.data}
+            standalone={standalone}
+            taskId={taskId}
+          />
           {review.isError && <div role="alert">{proposalError(review.error)}</div>}
           {proposal && <ProposalReview proposal={proposal} taskId={taskId} />}
           <ProposalActions progress={progress.data} proposal={proposal} taskId={taskId} />
@@ -76,6 +88,41 @@ export function ProposalCard({ taskId, messageId }: { taskId: string; messageId:
   );
 }
 
+function ProposalHeading({
+  proposal,
+  progress,
+  standalone,
+  taskId,
+}: {
+  proposal: ProposalView | undefined;
+  progress: ProposalProgress;
+  standalone: boolean;
+  taskId: string;
+}) {
+  return (
+    <header className="proposal-heading">
+      <h3>{proposal ? proposalTitle(proposal.request_text) : 'Предложение изменения'}</h3>
+      <p>
+        {standalone ? (
+          <a href={`/tasks/${taskId}/chats/${progress.chat_id}#proposal-${progress.proposal_id}`}>
+            Исходное обсуждение
+          </a>
+        ) : (
+          <a href={`/tasks/${taskId}/proposals/${progress.proposal_id}`}>Открыть предложение</a>
+        )}
+      </p>
+      <p role="status" className="proposal-status">
+        <span>{statuses[proposal?.status ?? progress.status]}</span>
+        <small>
+          {' '}
+          · {proposal?.accepted_version ? `черновик №${proposal.accepted_version} · ` : ''}
+          основание №{progress.base_version}
+        </small>
+      </p>
+    </header>
+  );
+}
+
 function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
   return (
     <>
@@ -85,8 +132,10 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
           {new Date(proposal.created_at).toLocaleString('ru-RU')}
         </time>
       </p>
-      <h4>Запрос архитектора</h4>
-      <p className="proposal-text">{proposal.request_text}</p>
+      <details>
+        <summary>Запрос архитектора</summary>
+        <ReadableContent className="proposal-text" text={proposal.request_text} />
+      </details>
       {proposal.parent_proposal_id && (
         <p>
           Исправляет{' '}
@@ -98,15 +147,16 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
       {proposal.feedback && (
         <>
           <h4>Что исправить</h4>
-          <p className="proposal-text">{proposal.feedback}</p>
+          <ReadableContent className="proposal-text" text={proposal.feedback} />
         </>
       )}
+      <ProposalExplanation proposal={proposal} />
       <ProposalEvidence
         requirement={proposal.requirement}
         taskId={taskId}
         version={proposal.base_version}
+        compact
       />
-      <ProposalExplanation proposal={proposal} />
       <ProposalUncertainty proposal={proposal} />
       <ProposalClaims proposal={proposal} taskId={taskId} />
       <ProposalApplicability proposal={proposal} taskId={taskId} />
@@ -118,7 +168,7 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
           <h4>Проверки и область покрытия</h4>
           <ul>
             {proposal.diagnostics.map((diagnostic, index) => (
-              <li key={index}>{diagnostic}</li>
+              <li key={index}>{displayText(diagnostic)}</li>
             ))}
           </ul>
         </section>
@@ -126,7 +176,7 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
       {proposal.reason && (
         <>
           <h4>Причина решения</h4>
-          <p className="proposal-text">{proposal.reason}</p>
+          <ReadableContent className="proposal-text" text={proposal.reason} />
         </>
       )}
       <ProposalDecisionAudit proposal={proposal} />
@@ -136,29 +186,49 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
   );
 }
 
+function proposalTitle(request: string): string {
+  const prefix = request.split(': ')[0]?.trim();
+  if (prefix && prefix.length >= 12 && prefix.length <= 90) return prefix;
+  const full = displayTitle(request, 'Предложение изменения', Infinity);
+  if (full.length <= 90) return full;
+  const clipped = full.slice(0, 90);
+  const boundary = clipped.lastIndexOf(' ');
+  return boundary > 0 ? `${clipped.slice(0, boundary)}…` : 'Предложение изменения';
+}
+
+function rationaleText(proposal: ProposalView): string | null {
+  const row = parseCodedRow(proposal.requirement.text);
+  if (!row || !proposal.rationale) return proposal.rationale;
+  return displaySegments(proposal.rationale)
+    .map((segment) =>
+      segment.code ? segment.text : segment.text.replaceAll(proposal.requirement.text, row.text),
+    )
+    .join('');
+}
+
 function ProposalExplanation({ proposal }: { proposal: ProposalView }) {
   return (
     <>
       {proposal.rationale && (
         <>
           <h4>Обоснование</h4>
-          <p className="proposal-text">{proposal.rationale}</p>
+          <ReadableContent
+            className="proposal-text"
+            text={rationaleText(proposal) ?? proposal.rationale}
+          />
         </>
       )}
       {proposal.alternative && (
         <>
           <h4>Альтернатива и последствия</h4>
-          <p className="proposal-text">{proposal.alternative}</p>
+          <ReadableContent className="proposal-text" text={proposal.alternative} />
         </>
       )}
       {proposal.question && (
         <>
           <h4>Вопрос архитектору</h4>
-          <p className="proposal-text">{proposal.question}</p>
+          <ReadableContent className="proposal-text" text={proposal.question} />
         </>
-      )}
-      {proposal.accepted_version !== null && (
-        <p>Сохранено в черновик №{proposal.accepted_version}</p>
       )}
     </>
   );
@@ -205,21 +275,23 @@ function ProposalUncertainty({ proposal }: { proposal: ProposalView }) {
       {proposal.gap && (
         <section aria-label="Недостающие сведения">
           <h4>Недостающие сведения</h4>
-          <p className="proposal-text">{proposal.gap}</p>
+          <ReadableContent className="proposal-text" text={proposal.gap} />
         </section>
       )}
       {proposal.dependent_decision && (
         <section aria-label="Зависимое решение">
           <h4>Зависимое решение</h4>
-          <p className="proposal-text">{proposal.dependent_decision}</p>
+          <ReadableContent className="proposal-text" text={proposal.dependent_decision} />
         </section>
       )}
       {proposal.unknown_conditions.length > 0 && (
         <section aria-label="Неизвестные условия">
           <h4>Неизвестные условия</h4>
           <ul>
-            {proposal.unknown_conditions.map((condition, index) => (
-              <li key={index}>{condition}</li>
+            {distinctDisplayTexts(proposal.unknown_conditions).map((condition, index) => (
+              <li key={index}>
+                <ReadableContent text={condition} />
+              </li>
             ))}
           </ul>
         </section>
@@ -240,6 +312,9 @@ function ProposalTechnical({ proposal }: { proposal: ProposalView }) {
       <p>Digest кандидата: {proposal.candidate_digest ?? 'нет'}</p>
       <p>Digest review: {proposal.review_digest ?? 'нет'}</p>
       <p>Выбранный вид: {proposal.view_id}</p>
+      {proposal.rationale && rationaleText(proposal) !== proposal.rationale && (
+        <OriginalText text={proposal.rationale} label="Исходное обоснование" />
+      )}
       {proposal.model_profile && (
         <>
           <h4>Профиль модели</h4>
@@ -300,12 +375,16 @@ function ProposalCoverage({ proposal }: { proposal: ProposalView }) {
   if (proposal.coverage.length === 0) return null;
   return (
     <section aria-label="Область рассмотрения">
-      <h4>Область рассмотрения</h4>
-      <ul>
-        {proposal.coverage.map((item, index) => (
-          <li key={index}>{item}</li>
-        ))}
-      </ul>
+      <details>
+        <summary>Область рассмотрения</summary>
+        <ul>
+          {distinctDisplayTexts(proposal.coverage).map((item, index) => (
+            <li key={index}>
+              <ReadableContent text={item} />
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }

@@ -13,6 +13,7 @@ import {
 import { chatSchema } from '../../shared/api/client';
 import { useTaskScope } from '../../shared/api/task-context';
 import { Button } from '../../shared/ui/button';
+import { displayText, displayTitle } from '../../shared/ui/display-text';
 import { QueryError } from '../../shared/ui/query-error';
 import { TaskLink } from '../../shared/ui/task-link';
 import { AnalysisBasis } from './analysis-basis';
@@ -51,7 +52,7 @@ export function Proposals() {
         <>
           <TaskLink to="/proposals">Все предложения задачи</TaskLink>
           <ProposalOrigin items={index.data} proposalId={proposalId} />
-          <ProposalCard key={proposalId} taskId={taskId} messageId={proposalId} />
+          <ProposalCard key={proposalId} taskId={taskId} messageId={proposalId} standalone />
         </>
       ) : (
         <ProposalWorkspace index={index} />
@@ -122,18 +123,9 @@ function ProposalOrigin({
   items: ProposalIndexItem[] | undefined;
   proposalId: string;
 }) {
-  const item = items?.find((entry) => entry.proposal_id === proposalId);
   const revisions = items?.filter((entry) => entry.parent_proposal_id === proposalId) ?? [];
   return (
     <>
-      {item && (
-        <p>
-          <TaskLink to={`/chats/${item.chat_id}#proposal-${item.proposal_id}`}>
-            Исходное обсуждение
-          </TaskLink>{' '}
-          · Черновик №{item.base_version}
-        </p>
-      )}
       {revisions.map((revision) => (
         <p key={revision.proposal_id}>
           <TaskLink to={`/proposals/${revision.proposal_id}`}>
@@ -152,10 +144,15 @@ function ProposalList({ items }: { items: ProposalIndexItem[] }) {
       {items.map((item) => (
         <li key={item.proposal_id}>
           <div>
-            <TaskLink to={`/proposals/${item.proposal_id}`}>{item.request_text}</TaskLink>
+            <TaskLink to={`/proposals/${item.proposal_id}`}>
+              {displayText(item.request_text)}
+            </TaskLink>
             <p>
-              {item.requirement.code ? `${item.requirement.code} · ` : ''}
-              {item.requirement.title}
+              {item.requirement.code &&
+              !displayTitle(item.requirement.title).startsWith(`${item.requirement.code} · `)
+                ? `${item.requirement.code} · `
+                : ''}
+              {displayTitle(item.requirement.title)}
             </p>
             <small>
               Черновик №{item.base_version} · {new Date(item.created_at).toLocaleString('ru-RU')}

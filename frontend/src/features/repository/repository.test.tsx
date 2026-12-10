@@ -168,9 +168,13 @@ it('opens old drafts and immutable allowlisted files without publishing them', a
   const user = userEvent.setup();
   mount();
   expect(
-    await screen.findByText('Исторический · доступен выбор для публикации', {}, { timeout: 5000 }),
+    await screen.findByText(
+      'Любую рабочую редакцию можно открыть и выбрать для публикации.',
+      {},
+      { timeout: 5000 },
+    ),
   ).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Открыть №1' }));
+  await user.click(screen.getByRole('button', { name: 'Черновик №1' }));
   expect(await screen.findByRole('heading', { name: 'Черновик №1 · только чтение' })).toBeVisible();
   expect(await screen.findByLabelText('Содержимое draft-1.json')).toHaveValue('{}');
   await user.click(screen.getByRole('button', { name: 'Открыть закреплённую базу main' }));
@@ -199,7 +203,11 @@ it('recovers a lost publication response with the original operation id and reas
   );
   const user = userEvent.setup();
   mount();
-  await screen.findByText('Исторический · доступен выбор для публикации', {}, { timeout: 5000 });
+  await screen.findByText(
+    'Любую рабочую редакцию можно открыть и выбрать для публикации.',
+    {},
+    { timeout: 5000 },
+  );
   await user.type(screen.getByLabelText('Причина публикации'), 'Фиксируем решение архитектора');
   await user.click(
     await screen.findByRole('checkbox', {
@@ -328,6 +336,8 @@ it('shows reconciliation evidence without treating the planned SHA as a successf
   expect(
     await screen.findByText('Основание сверки: Task branch was moved externally'),
   ).toBeVisible();
+  expect(screen.getByText('Commit не подтверждён')).not.toBeVisible();
+  await userEvent.click(screen.getByText('Сведения об операции'));
   expect(screen.getByText('Commit не подтверждён')).toBeVisible();
   expect(screen.getByText('Запланированный commit')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Открыть снимок №2' })).not.toBeInTheDocument();
@@ -358,7 +368,11 @@ it('replaces an uncertain network error with the confirmed journal receipt after
   );
   const user = userEvent.setup();
   mount();
-  await screen.findByText('Исторический · доступен выбор для публикации', {}, { timeout: 5000 });
+  await screen.findByText(
+    'Любую рабочую редакцию можно открыть и выбрать для публикации.',
+    {},
+    { timeout: 5000 },
+  );
   await user.type(screen.getByLabelText('Причина публикации'), 'Фиксируем проверенную редакцию');
   await user.click(
     await screen.findByRole('checkbox', {
@@ -420,7 +434,7 @@ it('publishes the explicitly reviewed historical snapshot while preserving the n
       reviewed_diff_digest: reviewDigest,
     },
   });
-  expect(screen.getByRole('button', { name: 'Открыть №2' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Черновик №2' })).toBeVisible();
 });
 
 it('requires another explicit review when the selected draft changes', async () => {

@@ -1,38 +1,91 @@
 import { useTaskScope } from '../../shared/api/task-context';
 import { proposalSource, type ProposalView } from '../../shared/api/proposals';
+import {
+  displayText,
+  displayTitle,
+  distinctDisplayTexts,
+  markdownCells,
+  parseCodedRow,
+  sameDisplayText,
+} from '../../shared/ui/display-text';
+import { OriginalText, ReadableContent } from '../../shared/ui/readable-content';
+
+function distinctRequirementTitle(requirement: ProposalView['requirement']): string | null {
+  const cells = requirement.title.trim().startsWith('|') ? markdownCells(requirement.title) : [];
+  const excerpt =
+    cells.length === 2 &&
+    cells[0] === requirement.code &&
+    displayText(requirement.text, { omitCode: true }).startsWith(cells[1]!);
+  return requirement.code && !excerpt && !sameDisplayText(requirement.title, requirement.text)
+    ? displayTitle(requirement.title, 'Требование', Infinity)
+    : null;
+}
 
 export function ProposalEvidence({
   requirement,
   taskId,
   version,
+  compact = false,
 }: {
   requirement: ProposalView['requirement'];
   taskId: string;
   version: number;
+  compact?: boolean;
 }) {
   const scope = useTaskScope();
+  const title = distinctRequirementTitle(requirement);
   return (
     <section className="proposal-evidence" aria-label="Основание предложения">
-      <h4>
-        {requirement.code ? `${requirement.code} · ` : ''}
-        {requirement.title}
-      </h4>
-      <p>Редакция требования №{requirement.revision}</p>
-      <p>{requirement.text}</p>
+      {compact ? (
+        <details>
+          <summary>
+            Основание: {requirement.code ? `требование ${requirement.code}` : 'требование'}
+          </summary>
+          <RequirementContent requirement={requirement} title={title} />
+        </details>
+      ) : (
+        <>
+          <h4>
+            {requirement.code ? `Требование ${requirement.code}` : displayText(requirement.title)}
+          </h4>
+          <RequirementContent requirement={requirement} title={title} />
+        </>
+      )}
       {requirement.sources.map((source) => (
         <div key={source.id}>
-          <blockquote>{source.quote}</blockquote>
+          {!sameDisplayText(source.quote, requirement.text) && (
+            <blockquote>
+              <ReadableContent text={source.quote} />
+            </blockquote>
+          )}
           <a
             href={scope.href(source.view_url ?? proposalSource(taskId, version, source.id))}
             target="_blank"
             rel="noreferrer"
+            title={source.locator}
           >
-            {source.locator}
+            {compact ? source.locator.split(' · ')[0] : source.locator}
           </a>
         </div>
       ))}
       {requirement.sources.length === 0 && <p>У требования нет доступных цитат.</p>}
     </section>
+  );
+}
+
+function RequirementContent({
+  requirement,
+  title,
+}: {
+  requirement: ProposalView['requirement'];
+  title: string | null;
+}) {
+  return (
+    <>
+      {title && <p>{title}</p>}
+      <ReadableContent text={displayText(requirement.text, { omitCode: true })} />
+      <small>Редакция требования №{requirement.revision}</small>
+    </>
   );
 }
 
@@ -43,49 +96,120 @@ const evidenceKinds: Readonly<Record<string, string>> = {
   component: 'Компонент',
   decision: 'Решение',
   answer: 'Ответ архитектора',
+  object: 'Объект каталога',
 };
 
+type Evidence = ProposalView['evidence'][number];
+type EvidenceGroup = { evidence: Evidence; claims: string[]; refs: string[] };
+
+function evidenceGroups(values: Evidence[]): EvidenceGroup[] {
+  const groups = new Map<string, EvidenceGroup>();
+  for (const evidence of values) {
+    const identity = JSON.stringify([
+      evidence.kind,
+      evidence.entity_id,
+      evidence.revision,
+      evidence.quote,
+      evidence.context_text,
+      evidence.sources,
+      evidence.analysis_ref,
+    ]);
+    const group = groups.get(identity);
+    if (group) {
+      group.claims = distinctDisplayTexts([...group.claims, evidence.claim]);
+      if (!group.refs.includes(evidence.ref)) group.refs.push(evidence.ref);
+    } else groups.set(identity, { evidence, claims: [evidence.claim], refs: [evidence.ref] });
+  }
+  return [...groups.values()];
+}
+
+function claimLabel(claim: string, proposal: ProposalView): string {
+  if (proposal.rationale && sameDisplayText(claim, proposal.rationale))
+    return 'Обоснование предложения';
+  if (proposal.alternative?.split('\n').some((paragraph) => sameDisplayText(claim, paragraph)))
+    return 'Альтернатива';
+  return displayText(claim);
+}
+
+function evidenceContext(text: string): string {
+  const lines = text.split('\n');
+  return lines.every((line) => parseCodedRow(line)) ? distinctDisplayTexts(lines).join('\n') : text;
+}
+
 export function ProposalClaims({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
-  const scope = useTaskScope();
   if (proposal.evidence.length === 0) return null;
+  const groups = evidenceGroups(proposal.evidence);
   return (
     <section aria-label="Основания утверждений" className="proposal-claims">
-      <h4>Основания утверждений</h4>
-      {proposal.evidence.map((evidence, index) => (
-        <section key={index} aria-label={evidence.claim} className="proposal-evidence">
-          <h5>{evidence.claim}</h5>
-          <p>
-            {evidence.ref} · {evidenceKinds[evidence.kind] ?? evidence.kind} · редакция №
-            {evidence.revision}
-          </p>
-          <blockquote>{evidence.quote}</blockquote>
-          {evidence.context_text && (
-            <>
-              <h5>Полное основание</h5>
-              <p className="proposal-text">{evidence.context_text}</p>
-            </>
-          )}
-          {evidence.analysis_ref && <AnalysisEvidence reference={evidence.analysis_ref} />}
-          {evidence.sources.map((source, sourceIndex) => (
-            <div key={sourceIndex}>
-              <blockquote>{source.quote}</blockquote>
-              <a
-                href={scope.href(
-                  source.view_url ?? proposalSource(taskId, proposal.base_version, source.id),
-                )}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {source.locator}
-              </a>
-            </div>
-          ))}
-          <details>
-            <summary>Предметная ссылка</summary>
-            <p>{evidence.entity_id}</p>
-          </details>
-        </section>
+      <details>
+        <summary>Основания утверждений ({groups.length})</summary>
+        {groups.map((group, index) => (
+          <ClaimEvidence key={index} group={group} proposal={proposal} taskId={taskId} />
+        ))}
+      </details>
+    </section>
+  );
+}
+
+function ClaimEvidence({
+  group,
+  proposal,
+  taskId,
+}: {
+  group: EvidenceGroup;
+  proposal: ProposalView;
+  taskId: string;
+}) {
+  const scope = useTaskScope();
+  const { evidence } = group;
+  const context = evidence.context_text ? evidenceContext(evidence.context_text) : null;
+  return (
+    <section aria-label={displayText(group.claims[0]!)} className="proposal-evidence">
+      {group.claims.map((claim, index) => (
+        <h5 key={index}>{claimLabel(claim, proposal)}</h5>
       ))}
+      <p>
+        {evidenceKinds[evidence.kind] ?? evidence.kind} · редакция №{evidence.revision}
+      </p>
+      <blockquote>
+        <ReadableContent text={evidence.quote} />
+      </blockquote>
+      {context && !sameDisplayText(context, evidence.quote) && (
+        <>
+          <h5>Полное основание</h5>
+          <ReadableContent text={context} className="proposal-text" />
+        </>
+      )}
+      {evidence.analysis_ref && <AnalysisEvidence reference={evidence.analysis_ref} />}
+      {evidence.sources.map((source, sourceIndex) => (
+        <div key={sourceIndex}>
+          {!sameDisplayText(source.quote, evidence.quote) && (
+            <blockquote>
+              <ReadableContent text={source.quote} />
+            </blockquote>
+          )}
+          <a
+            href={scope.href(
+              source.view_url ?? proposalSource(taskId, proposal.base_version, source.id),
+            )}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {source.locator}
+          </a>
+          {source.quote !== displayText(source.quote) && (
+            <OriginalText text={source.quote} label="Исходная цитата" />
+          )}
+        </div>
+      ))}
+      <details>
+        <summary>Предметная ссылка</summary>
+        <p>Ссылка в контексте: {group.refs.join(', ')}</p>
+        <p>{evidence.entity_id}</p>
+        {evidence.context_text && evidence.context_text !== context && (
+          <OriginalText text={evidence.context_text} label="Исходное основание" />
+        )}
+      </details>
     </section>
   );
 }

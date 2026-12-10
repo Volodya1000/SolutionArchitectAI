@@ -79,6 +79,28 @@
   padding: 16px;
   min-width: 0;
 }
+.proposal-heading h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.proposal-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.proposal-status > span {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--wash);
+  color: var(--ink);
+}
+.proposal-status > small {
+  color: var(--muted);
+}
 
 .proposal-card h3,
 .proposal-card h4,

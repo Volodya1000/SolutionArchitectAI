@@ -145,7 +145,7 @@ it('accepts only the reviewed proposal and requires a separate reasoned command 
   );
   show(<ProposalCard taskId={taskId} messageId={proposalFixture.proposal_id} />);
   await userEvent.click(await screen.findByRole('button', { name: 'Принять в черновик' }));
-  expect(await screen.findByText('Сохранено в черновик №8')).toBeVisible();
+  expect(await screen.findByText('черновик №8 · основание №7', { exact: false })).toBeVisible();
   expect(publications).toHaveLength(0);
   expect(decisions).toEqual([
     expect.objectContaining({
@@ -155,6 +155,8 @@ it('accepts only the reviewed proposal and requires a separate reasoned command 
     }),
   ]);
   expect(await screen.findByRole('button', { name: 'Опубликовать черновик №8' })).toBeDisabled();
+  expect(screen.getByText(`Текущий Git HEAD: ${oldHead}`)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Основание публикации'));
   expect(screen.getByText(`Текущий Git HEAD: ${oldHead}`)).toBeVisible();
   await publish();
   expect(await screen.findByText(`Опубликован Git commit: ${newHead}`)).toBeVisible();

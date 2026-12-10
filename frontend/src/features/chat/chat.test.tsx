@@ -214,20 +214,20 @@ it('reconstructs proposal cards by message ID while preserving similar ordinary 
     ),
   );
   const first = show();
-  expect(await screen.findByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: proposalFixture.request_text })).toBeVisible();
   const history = screen.getByRole('region', { name: 'История сообщений' });
   expect(
     within(history).getByRole('heading', { name: 'История сообщений', level: 2 }),
   ).toBeInTheDocument();
   expect(
-    within(history).getByRole('heading', { name: 'Предложение изменения', level: 3 }),
+    within(history).getByRole('heading', { name: proposalFixture.request_text, level: 3 }),
   ).toBeVisible();
   expect(screen.queryByText('Изменённая служебная подпись')).not.toBeInTheDocument();
   expect(screen.getByText('Предложение изменения: обычный ответ')).toBeVisible();
   await userEvent.type(screen.getByRole('textbox', { name: 'Сообщение' }), 'Обычный черновик');
   first.unmount();
   const reopened = show();
-  expect(await screen.findByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: proposalFixture.request_text })).toBeVisible();
   expect(screen.getByRole('textbox', { name: 'Сообщение' })).toHaveValue('Обычный черновик');
   server.use(
     http.get('/api/tasks/:task/chats/:chat/proposals', () =>
@@ -240,7 +240,7 @@ it('reconstructs proposal cards by message ID while preserving similar ordinary 
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Не удалось открыть сохранённые предложения',
   );
-  expect(screen.getByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: proposalFixture.request_text })).toBeVisible();
   expect(screen.getByRole('textbox', { name: 'Сообщение' })).toHaveValue('Обычный черновик');
 });
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

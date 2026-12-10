@@ -161,6 +161,7 @@ it('distinguishes an analysis question, a saved answer and a risk using their ow
     ),
   );
   show();
+  await userEvent.click(await screen.findByText('Основания утверждений (3)'));
   const answer = await screen.findByRole('region', {
     name: 'Пользовательские запросы остаются доступными.',
   });
@@ -230,6 +231,7 @@ it('marks an unverified assumption and preserves its full context, author, time 
     ),
   );
   show();
+  await userEvent.click(await screen.findByText('Основания утверждений (1)'));
   const claim = await screen.findByRole('region', { name: 'Предполагается малый объём загрузки.' });
   expect(within(claim).getByRole('alert')).toHaveTextContent('Допущение не подтверждено');
   expect(

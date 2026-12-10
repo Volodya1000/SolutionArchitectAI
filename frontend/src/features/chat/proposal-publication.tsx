@@ -62,21 +62,25 @@ function AcceptedPublication({
       className="proposal-publication"
       aria-label={`Публикация принятого черновика №${String(version)}`}
     >
-      <h4>Отдельная публикация в Git</h4>
+      <h4>Публикация черновика №{version}</h4>
       <a href={scope.href('/repository#publication')}>Публикации и история задачи</a>
-      <p>
-        Публикуется только принятый черновик №{version}. Принятие предложения сохраняет черновик;
-        публикация создаёт Git commit отдельной командой.
-      </p>
+      {!publishedHead && (
+        <p>
+          Публикуется только принятый черновик №{version}. Принятие предложения сохраняет черновик;
+          публикация создаёт Git commit отдельной командой.
+        </p>
+      )}
       <PublicationStatus status={status} />
-      <PublicationForm
-        taskId={taskId}
-        proposalId={proposal.proposal_id}
-        version={version}
-        status={status.data}
-        state={state}
-        published={Boolean(publishedHead)}
-      />
+      {!publishedHead && (
+        <PublicationForm
+          taskId={taskId}
+          proposalId={proposal.proposal_id}
+          version={version}
+          status={status.data}
+          state={state}
+          published={Boolean(publishedHead)}
+        />
+      )}
       <PublicationOperationStatus state={state} />
       {publishedHead && <p role="status">Опубликован Git commit: {publishedHead}</p>}
       <PublicationDigests
@@ -150,9 +154,10 @@ function PublicationStatus({ status }: { status: UseQueryResult<ArchitectureStat
       {status.isPending && <p role="status">Проверяем состояние архитектуры…</p>}
       {status.isError && <p role="alert">{publicationError(status.error)}</p>}
       {status.data && (
-        <p className="proposal-technical">
-          Текущий Git HEAD: {status.data.observed_head ?? 'не задан'}
-        </p>
+        <details className="proposal-technical">
+          <summary>Основание публикации</summary>
+          <p>Текущий Git HEAD: {status.data.observed_head ?? 'не задан'}</p>
+        </details>
       )}
       <Button
         variant="ghost"

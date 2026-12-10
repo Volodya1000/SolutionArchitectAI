@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { EntityDiff, ModelDiff } from '../../shared/api/generated/types.gen';
+import { displayText } from '../../shared/ui/display-text';
 
 const recordSchema = z.record(z.string(), z.unknown());
 const attributesSchema = z.array(z.object({ name: z.string(), value: z.unknown() }));
@@ -57,7 +58,7 @@ function display(value: unknown): string {
 function changedFields(entity: EntityDiff) {
   if (entity.change !== 'changed') return changes[entity.change];
   const visible = entity.fields.filter((field) => !technicalFields.has(field));
-  return `${changes[entity.change]} · ${visible.map((field) => fields[field] ?? field).join(', ')}`;
+  return [changes[entity.change], ...visible.map((field) => fields[field] ?? field)].join(' · ');
 }
 function entityRecords(diff: ModelDiff, entity: EntityDiff) {
   const file = diff.files.find((entry) => entry.path === `${entity.collection}/${entity.id}.json`);
@@ -65,20 +66,22 @@ function entityRecords(diff: ModelDiff, entity: EntityDiff) {
 }
 
 export function RepositoryDiffSummary({ diff }: { diff: ModelDiff }) {
+  const entities = diff.entities.filter((entity) => entity.collection !== 'checks');
+  const checkCount = diff.entities.length - entities.length;
   return (
     <div className="repository-diff-summary">
-      {diff.entities.length === 0 ? (
+      {entities.length === 0 && checkCount === 0 ? (
         <p>Предметные объекты не изменены. В полном diff доступны изменения файлов.</p>
       ) : (
         <ul>
-          {diff.entities.slice(0, 3).map((entity) => {
+          {entities.slice(0, 3).map((entity) => {
             const { before, after } = entityRecords(diff, entity);
-            const title =
-              after['name'] ?? after['code'] ?? before['name'] ?? before['code'] ?? entity.id;
+            const title = after['name'] ?? after['code'] ?? before['name'] ?? before['code'];
             return (
               <li key={`${entity.collection}/${entity.id}`}>
                 <strong>
-                  {collections[entity.collection] ?? entity.collection}: {display(title)}
+                  {collections[entity.collection] ?? entity.collection}
+                  {title ? `: ${displayText(display(title))}` : ''}
                 </strong>
                 <span>{changedFields(entity)}</span>
               </li>
@@ -86,9 +89,8 @@ export function RepositoryDiffSummary({ diff }: { diff: ModelDiff }) {
           })}
         </ul>
       )}
-      {diff.entities.length > 3 && (
-        <p>Ещё {diff.entities.length - 3} изменений — в полном сравнении.</p>
-      )}
+      {entities.length > 3 && <p>Ещё {entities.length - 3} изменений — в полном сравнении.</p>}
+      {checkCount > 0 && <p>Обновлены результаты проверок ({checkCount}).</p>}
     </div>
   );
 }
@@ -144,7 +146,8 @@ function EntityChange({ entity, diff }: { entity: EntityDiff; diff: ModelDiff })
   return (
     <article className="repository-entity-change">
       <h4>
-        {collections[entity.collection] ?? entity.collection} · {display(title ?? entity.id)}
+        {collections[entity.collection] ?? entity.collection}
+        {title ? ` · ${displayText(display(title))}` : ''}
       </h4>
       <p className="repository-change-label">
         {changes[entity.change]} · <code>{entity.id}</code>
