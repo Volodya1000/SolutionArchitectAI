@@ -198,15 +198,17 @@ export function Workspace() {
 
 function workspaceSection(path: string): WorkspaceSection {
   path = path.replace(/^\/tasks\/[^/]+/, '') || '/';
-  if (path === '/repository') return 'repository';
-
-  if (path === '/proposals' || path.startsWith('/proposals/')) return 'proposals';
-  if (path === '/model') return 'model';
-  if (path === '/documents') return 'documents';
-  if (path === '/requirements') return 'requirements';
-  if (path === '/questions') return 'questions';
-  if (path === '/') return 'overview';
-  return 'chat';
+  const sections: Readonly<Record<string, WorkspaceSection>> = {
+    '': 'overview',
+    repository: 'repository',
+    decisions: 'decisions',
+    proposals: 'proposals',
+    model: 'model',
+    documents: 'documents',
+    requirements: 'requirements',
+    questions: 'questions',
+  };
+  return sections[path.split('/')[1] ?? ''] ?? 'chat';
 }
 
 function ThemeSelect() {

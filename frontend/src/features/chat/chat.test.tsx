@@ -9,6 +9,7 @@ import { type Snapshot, scopeKey } from '../../shared/api/client';
 import { Chat } from './chat';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
+import { MemoryRouter } from 'react-router';
 
 const empty: Snapshot = {
   chat: {
@@ -258,17 +259,27 @@ it.each(['getItem', 'setItem', 'removeItem'] as const)(
   },
 );
 afterAll(() => server.close());
-function show() {
+function show(path = '/') {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   const view = render(
     <QueryClientProvider client={client}>
-      <Chat chatId={fixtureId('a')} />
+      <MemoryRouter initialEntries={[path]}>
+        <Chat chatId={fixtureId('a')} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
   return { client, ...view };
 }
+
+it('focuses the exact saved message opened from a decision', async () => {
+  acceptQuestion();
+  show(`/chats/${fixtureId('a')}#message-${fixtureId('answer')}`);
+  const message = await screen.findByRole('article', { name: 'Ответ ассистента' });
+  expect(message).toHaveAttribute('id', `message-${fixtureId('answer')}`);
+  expect(message).toHaveFocus();
+});
 
 it('disables sending until the draft contains text', async () => {
   show();

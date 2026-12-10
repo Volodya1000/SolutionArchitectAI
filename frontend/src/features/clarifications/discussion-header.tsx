@@ -27,6 +27,7 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
     );
   const subject = query.data;
   if (!subject) return null;
+  if (subject.kind === 'decision') return <DecisionDiscussion subject={subject} />;
   return (
     <aside className="discussion-context" aria-label="Предмет и источники обсуждения">
       <header className="surface-card discussion-subject">
@@ -68,6 +69,21 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
           <ScopedDiscussion subject={subject} />
         </div>
       </details>
+    </aside>
+  );
+}
+
+function DecisionDiscussion({ subject }: { subject: DiscussionBinding }) {
+  return (
+    <aside className="discussion-context" aria-label="Предмет и источники обсуждения">
+      <header className="surface-card discussion-subject">
+        <strong>Обсуждение решения</strong>
+        <p>Черновик №{subject.draft_version}</p>
+        <p className="notice">Сообщения обсуждения не изменяют статус принятого решения.</p>
+        <Link className="text-link" to={subject.backlink}>
+          Вернуться к решению и основаниям
+        </Link>
+      </header>
     </aside>
   );
 }

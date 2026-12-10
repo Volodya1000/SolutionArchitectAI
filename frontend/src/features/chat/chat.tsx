@@ -18,6 +18,7 @@ import { DiagramPicker } from './diagram-picker';
 import { proposalMessages } from '../../shared/api/proposals';
 import { ProposalPicker } from './proposal-picker';
 import { DiscussionLifecycle } from './discussion-lifecycle';
+import { TaskMemoryLink } from '../decision-memory';
 
 type ChatState = ReturnType<typeof useChat>;
 
@@ -147,6 +148,7 @@ function Conversation({
       <DiscussionHeader chatId={chatId} />
       <div className="chat-column">
         {data && <DiscussionLifecycle chat={data.chat} running={Boolean(state.run)} />}
+        <TaskMemoryLink chatId={chatId} />
         <DiagramHistoryStatus query={diagramIndex} />
         <ProposalHistoryStatus query={proposalIndex} />
         <ChatTools data={data} chatId={chatId} />

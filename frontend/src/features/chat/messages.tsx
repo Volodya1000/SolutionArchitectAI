@@ -7,6 +7,7 @@ import { Bot, UserRound } from 'lucide-react';
 import { runSchema, terminal } from '../../shared/api/client';
 import { DiagramCard } from './diagram-card';
 import { ProposalCard } from './proposal-card';
+import { useMessageAnchor } from './use-message-anchor';
 
 const statuses = {
   queued: 'В очереди',
@@ -19,8 +20,9 @@ const statuses = {
 } as const;
 
 export function UserMessage() {
+  const anchor = useMessageAnchor();
   return (
-    <MessagePrimitive.Root className="message user-message">
+    <MessagePrimitive.Root {...anchor} className="message user-message">
       <div className="avatar">
         <UserRound size={17} />
       </div>
@@ -32,8 +34,10 @@ export function UserMessage() {
   );
 }
 export function AssistantMessage() {
+  const anchor = useMessageAnchor();
   return (
     <MessagePrimitive.Root
+      {...anchor}
       className="message assistant-message"
       role="article"
       aria-label="Ответ ассистента"

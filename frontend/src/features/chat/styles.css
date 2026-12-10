@@ -293,6 +293,10 @@
   width: fit-content;
   max-width: 90%;
 }
+.message:target .message-body {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
 
 .avatar {
   display: grid;

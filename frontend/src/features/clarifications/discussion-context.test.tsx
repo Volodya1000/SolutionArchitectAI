@@ -38,6 +38,8 @@ const discussion = {
   fragment_id: null,
   version_ids: [fixtureId('v1')],
   history_id: fixtureId('history'),
+  decision_id: null,
+  draft_version: null,
   backlink: `/requirements?run=${fixtureId('analysis')}&requirement=${fixtureId('req')}`,
 };
 const clarification = {
@@ -142,6 +144,8 @@ it('shows only the selected immutable fragment in a direct source discussion', a
         version_id: fixtureId('v1'),
         fragment_id: fixtureId('fragment'),
         history_id: null,
+        decision_id: null,
+        draft_version: null,
         backlink: `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment')}`,
       }),
     ),

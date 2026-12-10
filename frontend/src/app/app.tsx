@@ -15,6 +15,8 @@ export function App() {
             <Route path="/" element={<WorkspaceRoute />} />
             <Route path="/chats" element={<WorkspaceRoute />} />
             <Route path="/chats/:chatId" element={<WorkspaceRoute />} />
+            <Route path="/decisions" element={<WorkspaceRoute />} />
+            <Route path="/decisions/:decisionId" element={<WorkspaceRoute />} />
             <Route path="/proposals" element={<WorkspaceRoute />} />
             <Route path="/proposals/:proposalId" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/proposals" element={<WorkspaceRoute />} />
@@ -28,6 +30,8 @@ export function App() {
             <Route path="/tasks/:taskId" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/chats" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/chats/:chatId" element={<WorkspaceRoute />} />
+            <Route path="/tasks/:taskId/decisions" element={<WorkspaceRoute />} />
+            <Route path="/tasks/:taskId/decisions/:decisionId" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/documents" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/model" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/requirements" element={<WorkspaceRoute />} />

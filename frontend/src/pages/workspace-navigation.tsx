@@ -120,6 +120,14 @@ function WorkspaceLinks({
       >
         Обсуждения
       </NavigationLink>
+      <NavigationLink
+        to="/decisions"
+        icon={Layers3}
+        active={section === 'decisions'}
+        onNavigate={onNavigate}
+      >
+        Решения и основания
+      </NavigationLink>
       <p className="navigation-label">Архитектура</p>
       <NavigationLink
         to={`/proposals${query}`}

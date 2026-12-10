@@ -9,6 +9,7 @@ import { ModelWorkspace } from '../features/model';
 import { Requirements } from '../features/requirements';
 import { type ChatListQuery } from './chat-navigation';
 import { DiscussionsPage } from './discussions-page';
+import { DecisionMemoryPage, DecisionReturn } from '../features/decision-memory';
 
 export type WorkspaceSection =
   | 'overview'
@@ -18,7 +19,8 @@ export type WorkspaceSection =
   | 'repository'
   | 'questions'
   | 'proposals'
-  | 'model';
+  | 'model'
+  | 'decisions';
 
 export function WorkspaceContent({
   section,
@@ -37,15 +39,24 @@ export function WorkspaceContent({
 }) {
   if (section === 'repository') return <Repository />;
 
+  if (section === 'decisions') return <DecisionMemoryPage />;
+
   if (section === 'proposals') return <Proposals />;
   if (section === 'overview') return <TaskOverview />;
-  if (section === 'documents') return <Documents />;
+  if (section === 'documents')
+    return (
+      <>
+        <DecisionReturn />
+        <Documents />
+      </>
+    );
   if (section === 'model') return <ModelWorkspace />;
   if (section === 'requirements') return <Requirements />;
   if (section === 'questions') return <Requirements questionsPage />;
   if (chatId)
     return (
       <>
+        <DecisionReturn />
         <div className="conversation-navigation">
           <Link to="/chats">
             <ArrowLeft size={16} aria-hidden="true" />
