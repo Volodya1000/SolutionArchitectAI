@@ -143,9 +143,23 @@ export function ProposalClaims({ proposal, taskId }: { proposal: ProposalView; t
     <section aria-label="Основания утверждений" className="proposal-claims">
       <details>
         <summary>Основания утверждений ({groups.length})</summary>
-        {groups.map((group, index) => (
-          <ClaimEvidence key={index} group={group} proposal={proposal} taskId={taskId} />
-        ))}
+        {groups.map((group, index) => {
+          const factIndex = groups.findIndex(
+            (entry) => entry.evidence.quote === group.evidence.quote,
+          );
+          return (
+            <ClaimEvidence
+              key={index}
+              group={group}
+              proposal={proposal}
+              taskId={taskId}
+              fact={{
+                id: `proposal-${proposal.proposal_id}-evidence-fact-${factIndex}`,
+                shared: factIndex !== index,
+              }}
+            />
+          );
+        })}
       </details>
     </section>
   );
@@ -155,10 +169,12 @@ function ClaimEvidence({
   group,
   proposal,
   taskId,
+  fact,
 }: {
   group: EvidenceGroup;
   proposal: ProposalView;
   taskId: string;
+  fact: { id: string; shared: boolean };
 }) {
   const scope = useTaskScope();
   const { evidence } = group;
@@ -171,15 +187,19 @@ function ClaimEvidence({
       <p>
         {evidenceKinds[evidence.kind] ?? evidence.kind} · редакция №{evidence.revision}
       </p>
-      <blockquote>
-        <ReadableContent text={evidence.quote} />
-      </blockquote>
-      {context && !sameDisplayText(context, evidence.quote) && (
-        <>
-          <h5>Полное основание</h5>
-          <ReadableContent text={context} className="proposal-text" />
-        </>
+      {fact.shared ? (
+        <p>
+          {catalogContext(evidence) ? 'Ответственность: ' : 'Та же цитата: '}
+          <a href={`#${fact.id}`}>
+            {parseCodedRow(evidence.quote)?.code ?? 'ранее приведённая цитата'}
+          </a>
+        </p>
+      ) : (
+        <blockquote id={fact.id} tabIndex={-1}>
+          <ReadableContent text={evidence.quote} />
+        </blockquote>
       )}
+      <ClaimContext evidence={evidence} />
       {evidence.analysis_ref && <AnalysisEvidence reference={evidence.analysis_ref} />}
       {evidence.sources.map((source, sourceIndex) => (
         <div key={sourceIndex}>
@@ -211,6 +231,50 @@ function ClaimEvidence({
         )}
       </details>
     </section>
+  );
+}
+
+const catalogKindNames: Readonly<Record<string, string>> = {
+  system: 'Система',
+  component: 'Компонент',
+  platform: 'Платформа',
+  actor: 'Участник',
+  data: 'Данные',
+  interface: 'Интерфейс',
+};
+
+function catalogContext(evidence: Evidence): { name: string; kind: string } | null {
+  if (!['object', 'component', 'asset'].includes(evidence.kind) || !evidence.context_text)
+    return null;
+  const lines = evidence.context_text.split('\n');
+  if (
+    !lines[0]?.startsWith('name: ') ||
+    !lines[1]?.startsWith('kind: ') ||
+    lines[2] !== `responsibility: ${evidence.quote}`
+  )
+    return null;
+  return { name: lines[0].slice(6), kind: lines[1].slice(6) };
+}
+
+function ClaimContext({ evidence }: { evidence: Evidence }) {
+  const catalog = catalogContext(evidence);
+  if (catalog)
+    return (
+      <>
+        <p>
+          Объект: <strong>{displayText(catalog.name)}</strong> ·{' '}
+          {catalogKindNames[catalog.kind] ?? catalog.kind}
+        </p>
+        <OriginalText text={evidence.context_text} label="Исходное основание объекта" />
+      </>
+    );
+  const context = evidence.context_text ? evidenceContext(evidence.context_text) : null;
+  if (!context || sameDisplayText(context, evidence.quote)) return null;
+  return (
+    <>
+      <h5>Полное основание</h5>
+      <ReadableContent text={context} className="proposal-text" />
+    </>
   );
 }
 
