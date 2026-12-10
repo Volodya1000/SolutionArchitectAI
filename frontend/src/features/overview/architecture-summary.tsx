@@ -28,7 +28,8 @@ export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }
       {architecture ? (
         <>
           <p className="overview-description">
-            Рабочий черновик · версия {architecture.draft_version}
+            Черновик №{architecture.draft_version}
+            {architecture.cycle !== null && ` · цикл анализа ${architecture.cycle + 1}`}
           </p>
           {!architecture.valid && (
             <p className="overview-warning">Структура рабочего черновика не прошла проверку.</p>
@@ -39,12 +40,11 @@ export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }
               выбранного анализа.
             </p>
           )}
-          <dl className="overview-model-metadata">
-            <dt>Последняя корректная версия</dt>
-            <dd>{architecture.last_valid_version ?? 'Нет'}</dd>
-            <dt>Цикл основания</dt>
-            <dd>{architecture.cycle ?? 'Не задан'}</dd>
-          </dl>
+          {!architecture.valid && architecture.last_valid_version !== null && (
+            <p className="overview-description">
+              Последняя корректная версия — №{architecture.last_valid_version}.
+            </p>
+          )}
           {architecture.views.length > 0 ? (
             <ul className="overview-view-list">
               {architecture.views.map((view) => (
@@ -52,7 +52,6 @@ export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }
                   <TaskLink className="text-link" to={view.href}>
                     {view.name}
                   </TaskLink>
-                  <span className="overview-description">{view.kind}</span>
                 </li>
               ))}
             </ul>
@@ -77,6 +76,9 @@ export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }
 
 export function ExpectedArtifacts({ overview }: { overview: TaskOverviewData }) {
   const architecture = overview.architecture;
+  const drafts = new Map<string, string>(
+    architecture?.available_artifacts.map((artifact) => [artifact.artifact, artifact.href]),
+  );
   return (
     <section
       className="overview-card overview-artifacts overview-anchor"
@@ -90,35 +92,22 @@ export function ExpectedArtifacts({ overview }: { overview: TaskOverviewData }) 
           {architecture?.ready_artifacts_count ?? 0} из 7 готово
         </span>
       </div>
-      <p className="overview-description">
-        Ожидаются семь видов результатов. Экспорт итогового согласованного комплекта пока
-        недоступен.
-      </p>
-      <ul className="overview-artifact-list">
+      {drafts.size > 0 && (
+        <p className="overview-description">Для просмотра доступны файлы рабочего черновика.</p>
+      )}
+      <ul className="overview-artifact-list" aria-label="Состав итогового комплекта">
         {expectedArtifacts.map(([id, name]) => (
           <li key={id}>
             <span className="overview-artifact-code">{id}</span>
             <span>{name}</span>
-            <span className="overview-artifact-status">Итоговый файл не готов</span>
+            {drafts.has(id) && (
+              <a className="text-link" href={drafts.get(id)} aria-label={`Открыть ${id} (JSON)`}>
+                Открыть JSON
+              </a>
+            )}
           </li>
         ))}
       </ul>
-      {architecture && architecture.available_artifacts.length > 0 && (
-        <div className="overview-intermediate-artifacts">
-          <h3>Сохранённые промежуточные данные</h3>
-          <p className="overview-description">
-            JSON-проекции основания рабочего черновика. Они доступны для проверки и не являются
-            готовым итоговым комплектом.
-          </p>
-          <div className="overview-artifact-links">
-            {architecture.available_artifacts.map((artifact) => (
-              <a key={artifact.artifact} className="text-link" href={artifact.href}>
-                Открыть {artifact.artifact} (JSON)
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
     </section>
   );
 }

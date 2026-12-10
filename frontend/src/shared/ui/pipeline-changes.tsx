@@ -18,15 +18,18 @@ export function PipelineChanges({ run }: { run: ExtractionSummary }) {
   const changes = (Object.keys(labels) as (keyof Versions)[]).filter(
     (key) => run.pipeline_versions?.[key] !== current[key],
   );
+  if (changes.length === 0) return null;
   return (
-    <div className="notice">
-      <p>Исторический результат. Исходники и прежний результат сохранены.</p>
+    <details className="notice">
+      <summary>Изменения настроек анализа</summary>
+      {!run.pipeline_versions && <p>Прежние версии настроек не записаны.</p>}
       {changes.map((key) => (
         <p key={key}>
-          {labels[key]}: {run.pipeline_versions?.[key] ?? 'версия не зафиксирована'} →{' '}
+          {labels[key]}:{' '}
+          {run.pipeline_versions && `${run.pipeline_versions[key] ?? 'не указана'} → `}
           {current[key] ?? 'версия не зафиксирована'}
         </p>
       ))}
-    </div>
+    </details>
   );
 }

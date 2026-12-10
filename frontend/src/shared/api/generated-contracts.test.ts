@@ -20,7 +20,9 @@ it.each([{ id: 'invalid UUID' }, { created_at: 'not-a-date' }])(
       'fetch',
       vi.fn().mockResolvedValue(new Response(JSON.stringify({ ...chat, ...invalid }))),
     );
-    await expect(request('/chats/example', chatSchema)).rejects.toThrow();
+    await expect(request('/chats/example', chatSchema)).rejects.toThrow(
+      'Приложению не удалось прочитать ответ сервера.',
+    );
   },
 );
 

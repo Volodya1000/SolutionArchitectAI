@@ -248,7 +248,11 @@ it('offers real BRD upload for an empty task and does not invent analysis result
   );
   expect(screen.queryByRole('combobox', { name: 'Выбранный анализ' })).not.toBeInTheDocument();
   expect(screen.getByText(/Сохранённой архитектурной модели пока нет/)).toBeVisible();
-  expect(screen.getAllByText('Итоговый файл не готов')).toHaveLength(7);
+  expect(
+    within(screen.getByRole('list', { name: 'Состав итогового комплекта' })).getAllByRole(
+      'listitem',
+    ),
+  ).toHaveLength(7);
 });
 
 it.each(['failed', 'queued', 'waiting_input'] as const)(
@@ -377,8 +381,11 @@ it('separates saved intermediate projections from the seven unfinished final art
     'href',
     '/api/tasks/task/architecture/analyses/analysis/artifacts/A-01?cycle=2',
   );
-  expect(screen.getByText(/не являются готовым итоговым комплектом/)).toBeVisible();
-  expect(screen.getAllByText('Итоговый файл не готов')).toHaveLength(7);
+  expect(screen.getByText('Для просмотра доступны файлы рабочего черновика.')).toBeVisible();
+  expect(
+    within(screen.getByRole('list', { name: 'Состав итогового комплекта' })).getAllByRole('link'),
+  ).toHaveLength(1);
+  expect(screen.getByText('Черновик №5 · цикл анализа 3')).toBeVisible();
   expect(screen.getByText('0 из 7 готово')).toBeVisible();
 });
 
@@ -391,7 +398,9 @@ it('distinguishes unavailable overview data from empty results and recovers with
   show();
   expect(await screen.findByRole('alert')).toBeVisible();
   expect(screen.queryByRole('navigation', { name: 'Показатели задачи' })).not.toBeInTheDocument();
-  expect(screen.queryByText('Итоговый файл не готов')).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('list', { name: 'Состав итогового комплекта' }),
+  ).not.toBeInTheDocument();
   server.use(http.get('/api/tasks/:id/overview', () => HttpResponse.json(overviewFixture())));
   await userEvent.click(screen.getByRole('button', { name: 'Повторить' }));
   expect(await screen.findByRole('link', { name: /1\s*Открытых вопросов/ })).toBeVisible();
