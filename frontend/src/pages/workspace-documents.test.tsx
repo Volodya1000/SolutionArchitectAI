@@ -395,7 +395,7 @@ it('reports corrupt and unavailable source versions instead of showing a replace
   show(`/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment-1')}`);
   expect(await screen.findByRole('alert')).toHaveTextContent('Контрольная сумма');
   expect(screen.queryByText('Система должна сохранять отчёты.')).not.toBeInTheDocument();
-  expect(await screen.findByRole('heading', { name: 'BRD.md · v1', exact: true })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'BRD.md · v1' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Скачать оригинал' })).toHaveAttribute(
     'href',
     `/api/document-versions/${fixtureId('v1')}/content`,
@@ -445,7 +445,7 @@ it('reports an unavailable fragment and keeps the exact requested version', asyn
       'Указанный фрагмент отсутствует в этой версии. Другой источник не подставляется.',
     ),
   ).toBeVisible();
-  expect(await screen.findByRole('heading', { name: 'BRD.md · v1', exact: true })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'BRD.md · v1' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Скачать оригинал' })).toHaveAttribute(
     'href',
     `/api/document-versions/${fixtureId('v1')}/content`,
