@@ -385,12 +385,6 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.overview-progress-note {
-  color: var(--muted);
-  font-size: 11px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
 .overview-question {
   display: block;
   padding: 12px 13px;
