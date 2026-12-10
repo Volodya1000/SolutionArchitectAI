@@ -1,4 +1,5 @@
 import { useTaskSelection } from './task-selection';
+import { TaskPicker } from './task-picker';
 import { readTaskBinding } from '../shared/api/tasks';
 import { defaultTaskId } from '../shared/api/task-address';
 import { useTaskNavigate } from '../shared/api/task-context';
@@ -120,12 +121,7 @@ export function Workspace() {
       </a>
       {!mobile && (
         <aside id="workspace-sidebar" className="sidebar" hidden={collapsed}>
-          <WorkspaceNavigation
-            section={section}
-            projectName={projectName}
-            runId={runId}
-            selection={selection}
-          />
+          <WorkspaceNavigation section={section} runId={runId} />
         </aside>
       )}
       {mobile && menuOpen && (
@@ -167,8 +163,9 @@ export function Workspace() {
               )}
             </button>
           )}
+          {!mobile && <TaskPicker selection={selection} projectName={projectName} />}
           <div className="workspace-heading">
-            <span className="breadcrumb">{projectName}</span>
+            {mobile && <span className="breadcrumb">{projectName}</span>}
             <WorkspaceHeading section={section} title={selected?.title} />
           </div>
           <div className="topbar-actions">

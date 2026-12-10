@@ -581,6 +581,41 @@
   color: #c5bddf;
   overflow-wrap: anywhere;
 }
+/* The desktop project switcher shares the toolbar with the active conversation. */
+.topbar .task-picker {
+  min-width: 0;
+  max-width: min(30vw, 290px);
+}
+.topbar .project-picker-trigger {
+  width: 100%;
+  margin: 0;
+  padding: 5px 10px;
+  min-height: 40px;
+  border-color: var(--border);
+  background: var(--wash);
+  color: var(--ink);
+}
+.topbar .project-picker-trigger small {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.topbar .project-picker-trigger strong,
+.topbar .current-task-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.topbar .current-task-label {
+  margin: 0;
+  color: var(--muted);
+}
+.topbar .task-picker-popup {
+  top: calc(100% + 6px);
+  left: 0;
+}
 .project-picker-trigger[aria-expanded='true'] {
   border-color: #a899d5;
   box-shadow: 0 0 0 1px #a899d533;
