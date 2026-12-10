@@ -112,7 +112,7 @@ async function selectVersion() {
   await userEvent.click(await screen.findByRole('button', { name: 'История версий BRD.md' }));
   await userEvent.click(
     await screen.findByRole('checkbox', {
-      name: `Анализировать BRD.md · ${fixtureId('v1')}`,
+      name: 'Анализировать BRD.md · v1',
     }),
   );
 }
@@ -320,6 +320,8 @@ it('shows version history, opens an immutable source and uploads an explicit rev
     'href',
     `/api/document-versions/${fixtureId('v1')}/content`,
   );
+  expect(screen.getByText(new RegExp(`SHA-256: ${fixtureHash('abc123')}`))).not.toBeVisible();
+  await userEvent.click(screen.getByText('Технические сведения об источнике', { exact: true }));
   expect(screen.getByText(new RegExp(`SHA-256: ${fixtureHash('abc123')}`))).toBeVisible();
   await userEvent.click(await screen.findByRole('button', { name: 'История версий BRD.md' }));
   expect(await screen.findByText('100 Б')).toBeVisible();
@@ -367,7 +369,7 @@ it('selects an exact version and starts extraction without a chat', async () => 
   await userEvent.click(await screen.findByRole('button', { name: 'История версий BRD.md' }));
   await userEvent.click(
     await screen.findByRole('checkbox', {
-      name: `Анализировать BRD.md · ${fixtureId('v1')}`,
+      name: 'Анализировать BRD.md · v1',
     }),
   );
   await userEvent.click(screen.getByText('Уточнить анализ'));
@@ -393,7 +395,7 @@ it('reports corrupt and unavailable source versions instead of showing a replace
   show(`/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment-1')}`);
   expect(await screen.findByRole('alert')).toHaveTextContent('Контрольная сумма');
   expect(screen.queryByText('Система должна сохранять отчёты.')).not.toBeInTheDocument();
-  expect(screen.getByText(`Версия ${fixtureId('v1')}`)).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'BRD.md · v1' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Скачать оригинал' })).toHaveAttribute(
     'href',
     `/api/document-versions/${fixtureId('v1')}/content`,
@@ -443,7 +445,7 @@ it('reports an unavailable fragment and keeps the exact requested version', asyn
       'Указанный фрагмент отсутствует в этой версии. Другой источник не подставляется.',
     ),
   ).toBeVisible();
-  expect(screen.getByText(`Версия ${fixtureId('v1')}`)).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'BRD.md · v1' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Скачать оригинал' })).toHaveAttribute(
     'href',
     `/api/document-versions/${fixtureId('v1')}/content`,
@@ -462,7 +464,7 @@ it('retries the same extraction operation after a lost response', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'История версий BRD.md' }));
   await userEvent.click(
     await screen.findByRole('checkbox', {
-      name: `Анализировать BRD.md · ${fixtureId('v1')}`,
+      name: 'Анализировать BRD.md · v1',
     }),
   );
   await userEvent.click(screen.getByRole('button', { name: 'Извлечь требования' }));

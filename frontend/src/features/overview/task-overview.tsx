@@ -118,7 +118,9 @@ function AnalysisPicker({ overview }: { overview: TaskOverviewData }) {
           onChange={(event) => void setSearch({ run: event.target.value })}
         >
           {!listed && (
-            <option value={selected.id}>Выбранный анализ · {selected.id.slice(0, 8)}</option>
+            <option value={selected.id}>
+              Анализ от {new Date(selected.created_at).toLocaleString('ru-RU')} · {selected.model}
+            </option>
           )}
           {overview.analyses.items.map((run) => (
             <option key={run.id} value={run.id}>

@@ -1,3 +1,4 @@
+import { documentVersionLabel } from '../../shared/ui/resource-labels';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -64,7 +65,7 @@ export function DocumentCard({
           )}
           {versions.data && (
             <div className="table-scroll">
-              <table className="workspace-table">
+              <table className="workspace-table document-version-table">
                 <caption className="sr-only">Версии {document.name}</caption>
                 <thead>
                   <tr>
@@ -79,6 +80,7 @@ export function DocumentCard({
                     <VersionRow
                       key={version.version_id}
                       version={version}
+                      versions={versions.data}
                       selected={selected.has(version.version_id)}
                       toggle={toggle}
                     />
@@ -96,10 +98,12 @@ export function DocumentCard({
 
 function VersionRow({
   version,
+  versions,
   selected,
   toggle,
 }: {
   version: DocumentVersion;
+  versions: DocumentVersion[];
   selected: boolean;
   toggle: (id: string) => void;
 }) {
@@ -114,13 +118,13 @@ function VersionRow({
         <input
           type="checkbox"
           checked={selected}
-          aria-label={`Анализировать ${version.original_name} · ${id}`}
+          aria-label={`Анализировать ${documentVersionLabel(version, versions)}`}
           onChange={() => toggle(id)}
         />
       </td>
       <td>
         <Link className="text-link" to={`/documents?${destination.toString()}`}>
-          {version.original_name} · {id.slice(0, 8)}
+          {documentVersionLabel(version, versions)}
         </Link>
       </td>
       <td>

@@ -1,3 +1,4 @@
+import { DocumentVersionLabel } from '../../shared/ui/document-version-label';
 import type { ClarificationView } from '../../shared/api/clarifications';
 import { TaskLink } from '../../shared/ui/task-link';
 
@@ -31,7 +32,7 @@ export function AddendumLinks({ view }: { view: ClarificationView }) {
             className="button button-outline"
             to={`/documents?version=${versionId}&run=${view.run_id}&addendum=1#brd-addendums`}
           >
-            Подготовить дополнение к BRD · {versionId.slice(0, 8)}
+            Подготовить дополнение к BRD · <DocumentVersionLabel versionId={versionId} />
           </TaskLink>
         ))}
       </div>
