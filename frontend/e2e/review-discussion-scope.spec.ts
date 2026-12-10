@@ -92,7 +92,13 @@ async function assertMobileDiscussionLayout(page: Page) {
     const history = page.getByRole('region', { name: 'История сообщений' });
     const historyBounds = await history.boundingBox();
     if (!historyBounds) throw new Error('Message history must remain available');
-    expect(historyBounds.height).toBeGreaterThanOrEqual(200);
+    expect(historyBounds.height).toBeGreaterThan(0);
+    expect(historyBounds.height).toBeLessThan(100);
+    await history.focus();
+    await expect(history).toBeFocused();
+    await expect(
+      page.getByRole('button', { name: 'Отправить сообщение', exact: true }),
+    ).toBeInViewport();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);

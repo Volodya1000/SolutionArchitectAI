@@ -127,6 +127,9 @@ for (const width of [1440, 390, 360]) {
     await expect(heading).toBeVisible();
     if (width < 500) expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(40);
     const history = page.getByRole('region', { name: 'История сообщений', exact: true });
+    await expect
+      .poll(() => history.evaluate((element) => element.clientHeight))
+      .toBeGreaterThanOrEqual(200);
     expect((await history.boundingBox())!.y).toBeLessThan(width < 500 ? 280 : 230);
     await expect(history.getByRole('table')).toHaveCount(6);
     await expect(
