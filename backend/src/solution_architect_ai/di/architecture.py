@@ -30,6 +30,7 @@ from solution_architect_ai.application.protocols.inbound.architecture_protocols 
     TaskArchitectureAnalysisFactory,
     TaskArchitectureFactory,
     TaskArchitecturePublicationFactory,
+    TaskDecisionMemoryFactory,
 )
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
@@ -58,6 +59,7 @@ from solution_architect_ai.application.services.architecture_publication_service
     ArchitecturePublicationService,
 )
 from solution_architect_ai.application.services.architecture_service import ArchitectureService
+from solution_architect_ai.application.services.decision_memory_service import DecisionMemoryService
 from solution_architect_ai.application.services.draft_base_service import DraftBaseService
 from solution_architect_ai.application.services.task_service import TaskAccess, TaskService
 from solution_architect_ai.application.services.workspace_publication_service import (
@@ -147,6 +149,10 @@ class ScopedArchitectureFactory:
             context.store_context, self._codec, context.actor, context.binding.workspace_id
         )
 
+    async def memory_for_task(self, task_id: UUID) -> DecisionMemoryService:
+        context: ArchitectureTaskContext = await self._resolver.resolve(task_id, TaskAccess.READ)
+        return DecisionMemoryService(context.store_context, self._codec, context.actor.task_id)
+
     async def history_for_task(self, task_id: UUID) -> ArchitectureHistoryService:
         context: ArchitectureTaskContext = await self._resolver.resolve(task_id, TaskAccess.READ)
         return ArchitectureHistoryService(
@@ -182,6 +188,9 @@ class ArchitectureProvider(Provider):
     )
     publication_factory: CompositeDependencySource = alias(
         ScopedArchitectureFactory, provides=TaskArchitecturePublicationFactory
+    )
+    memory_factory: CompositeDependencySource = alias(
+        ScopedArchitectureFactory, provides=TaskDecisionMemoryFactory
     )
     recovery_factory: CompositeDependencySource = alias(
         ScopedArchitectureFactory, provides=RecoveryFactory

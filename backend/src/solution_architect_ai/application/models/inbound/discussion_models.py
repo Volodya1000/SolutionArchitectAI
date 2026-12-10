@@ -19,7 +19,15 @@ class SourceSubject(DTO):
     analysis_id: UUID | None = None
 
 
-type DiscussionSubject = Annotated[RequirementSubject | SourceSubject, Field(discriminator="kind")]
+class DecisionSubject(DTO):
+    kind: Literal["decision"]
+    decision_id: UUID
+    version: Annotated[int, Field(ge=1)]
+
+
+type DiscussionSubject = Annotated[
+    RequirementSubject | SourceSubject | DecisionSubject, Field(discriminator="kind")
+]
 
 
 class CreateDiscussion(DTO):
@@ -29,7 +37,7 @@ class CreateDiscussion(DTO):
 
 class DiscussionView(DTO):
     chat_id: UUID
-    kind: Literal["requirement", "source"]
+    kind: Literal["requirement", "source", "decision"]
     title: str
     analysis_id: UUID | None
     requirement_id: UUID | None
@@ -38,3 +46,6 @@ class DiscussionView(DTO):
     version_ids: list[UUID]
     history_id: UUID | None
     backlink: str
+
+    decision_id: UUID | None = None
+    draft_version: int | None = None

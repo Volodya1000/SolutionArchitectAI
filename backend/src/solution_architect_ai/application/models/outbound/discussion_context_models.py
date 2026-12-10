@@ -8,6 +8,7 @@ from solution_architect_ai.application.models.inbound.chat_dto import MessageVie
 class PreparedDiscussion:
     messages: list[MessageView]
     references: Mapping[str, str]
+    optional_memory: bool = False
 
     def model_history(self, history: list[MessageView]) -> list[MessageView]:
         result: list[MessageView] = []
