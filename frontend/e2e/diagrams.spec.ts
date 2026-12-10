@@ -42,6 +42,8 @@ async function checkViewer(page: Page, card: Locator) {
   await increase.focus();
   await page.keyboard.press('Enter');
   await expect(scale).toHaveText('300%');
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 844 });
   const canvas = dialog.getByRole('region', { name: 'Прокрутка увеличенной схемы' });
   await expect
     .poll(() => canvas.evaluate((el) => el.scrollWidth - el.clientWidth))
@@ -67,6 +69,7 @@ async function checkViewer(page: Page, card: Locator) {
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(expand).toBeFocused();
+  if (viewport) await page.setViewportSize(viewport);
 }
 
 async function checkThemes(page: Page, cards: Locator) {

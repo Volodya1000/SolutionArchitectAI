@@ -164,7 +164,7 @@ test('Г: complete input does not block; requirement and source discussions pres
     data: '# Новая редакция\nИзменённое требование.',
   });
   expect(updated.ok()).toBe(true);
-  await page.getByRole('link', { name: 'Вернуться к источнику', exact: true }).click();
+  await page.getByRole('link', { name: /^Вернуться к источнику(?: · |$)/ }).click();
   await expect(page).toHaveURL(
     new RegExp(`version=${version.version_id}&fragment=${source.fragment_id}`),
   );

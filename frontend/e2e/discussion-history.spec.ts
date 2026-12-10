@@ -77,7 +77,7 @@ for (const scenario of [
     );
     await page.goto(address);
     await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(scenario.theme);
-    const source = page.getByRole('link', { name: 'Источник · BRD v1', exact: true });
+    const source = page.getByRole('link', { name: 'Вернуться к источнику · BRD v1', exact: true });
     await expect(source).toHaveAttribute(
       'href',
       new RegExp(`version=${version.version_id}.*fragment=${fragment.fragment_id}`),

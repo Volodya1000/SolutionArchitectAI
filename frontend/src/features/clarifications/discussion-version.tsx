@@ -38,7 +38,6 @@ export function DiscussionVersion({
     <Link
       className="text-link discussion-version"
       to={backlink ?? sourceAddress(versionId, fragmentId, runId)}
-      aria-label={backlink ? 'Вернуться к источнику' : undefined}
     >
       {backlink ? 'Вернуться к источнику' : 'Источник'} ·{' '}
       {versionLabel(

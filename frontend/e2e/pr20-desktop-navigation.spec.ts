@@ -81,7 +81,7 @@ test('version history and source discussion retain the selected analysis', async
   expect(payload).toMatchObject({
     subject: { kind: 'source', analysis_id: run, version_id: version.version_id },
   });
-  await page.getByRole('link', { name: 'Вернуться к источнику', exact: true }).click();
+  await page.getByRole('link', { name: /^Вернуться к источнику(?: · |$)/ }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get('run')).toBe(run);
 });
 
