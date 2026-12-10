@@ -110,6 +110,36 @@ it('keeps historical model labels per answer and marks an unrecorded model hones
   expect(within(answers[2]!).getByText('Модель не записана')).toBeVisible();
 });
 
+it('identifies a saved architecture proposal without claiming its model was unrecorded', async () => {
+  const id = proposalFixture.message_id;
+  snapshot = {
+    ...empty,
+    messages: [
+      {
+        id,
+        role: 'assistant',
+        content: proposalFixture.request_text,
+        position: 1,
+        incomplete: false,
+      },
+    ],
+  };
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([id])),
+    http.get('/api/tasks/:task/proposals/:proposal', () =>
+      HttpResponse.json({ ...proposalFixture, model_profile: 'historical/proposal-model' }),
+    ),
+    http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+      HttpResponse.json(proposalProgressFixture()),
+    ),
+  );
+
+  show();
+
+  expect(await screen.findByText('Предложение архитектуры')).toBeVisible();
+  expect(screen.queryByText('Модель не записана')).not.toBeInTheDocument();
+});
+
 it('renders message tables while preserving pipes in code and evidence links', async () => {
   const user = userEvent.setup();
   const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();

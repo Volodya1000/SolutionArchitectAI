@@ -79,9 +79,11 @@ function AssistantAuthor() {
   const label =
     run.success && run.data.model.trim()
       ? run.data.model
-      : metadata['diagram'] === true
-        ? 'Без вызова модели'
-        : 'Модель не записана';
+      : metadata['proposal'] === true
+        ? 'Предложение архитектуры'
+        : metadata['diagram'] === true
+          ? 'Без вызова модели'
+          : 'Модель не записана';
   return (
     <div className="message-author">
       SolutionArchitectAI · <span>{label}</span>
