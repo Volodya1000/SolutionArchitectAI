@@ -25,18 +25,13 @@ export function ReadableContent({
   className?: string;
   showCode?: boolean;
 }) {
+  const lines = text.split('\n');
+  const tableStart = tableStartLine(lines);
+  if (tableStart >= 0)
+    return <MarkdownTable lines={lines} start={tableStart} className={className} />;
   const segments = displaySegments(text);
   if (segments.some((segment) => segment.code))
     return <ProtectedContent segments={segments} className={className} />;
-  const lines = text.split('\n');
-  const tableStart = lines.findIndex(
-    (line, index) =>
-      index + 1 < lines.length &&
-      line.includes('|') &&
-      /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/u.test(lines[index + 1]!),
-  );
-  if (tableStart >= 0)
-    return <MarkdownTable lines={lines} start={tableStart} className={className} />;
   const row = parseCodedRow(text);
   const cells = row ? null : parseMarkdownRow(text);
   if (cells)
@@ -119,4 +114,19 @@ function ProtectedContent({
       )}
     </div>
   );
+}
+
+function tableStartLine(lines: string[]): number {
+  let protectedBlock = false;
+  for (let index = 0; index + 1 < lines.length; index++) {
+    const line = lines[index]!;
+    if (/^\s*(?:```|~~~|@startuml|@enduml)/u.test(line)) protectedBlock = !protectedBlock;
+    if (
+      !protectedBlock &&
+      line.includes('|') &&
+      /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/u.test(lines[index + 1]!)
+    )
+      return index;
+  }
+  return -1;
 }

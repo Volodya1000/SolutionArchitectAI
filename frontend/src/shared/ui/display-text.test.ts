@@ -4,6 +4,7 @@ import {
   displayTitle,
   distinctDisplayTexts,
   parseCodedRow,
+  markdownCells,
   sameDisplayText,
   sourceLabel,
 } from './display-text';
@@ -54,4 +55,21 @@ it('keeps the source code in a truncated title without leaking Markdown row deli
     'R-02 · Получать справочник',
   );
   expect(displayTitle('| R-02 | Справочник |')).toBe('R-02 · Справочник');
+});
+
+it('preserves multi-backtick code spans and real pipes as complete source-table cell values', () => {
+  expect(markdownCells('| ``code ` with | pipe`` | X |')).toEqual(['``code ` with | pipe``', 'X']);
+  expect(markdownCells('| Value | `A|B` |')).toEqual(['Value', '`A|B`']);
+});
+
+it('retains distinct coded identities even when both source statements match', () => {
+  const left = '| R-02 | Shared obligation. |';
+  const right = '| R-03 | Shared obligation. |';
+  expect(sameDisplayText(left, right)).toBe(false);
+  expect(distinctDisplayTexts(['Shared obligation.', left, right])).toEqual([left, right]);
+});
+
+it('does not collapse meaningful whitespace within genuine code', () => {
+  expect(sameDisplayText('```py\nprint("a  b")\n```', '```py\nprint("a b")\n```')).toBe(false);
+  expect(distinctDisplayTexts(['`a  b`', '`a b`'])).toEqual(['`a  b`', '`a b`']);
 });

@@ -36,3 +36,14 @@ it('does not parse a genuine code block as a Markdown table or execute raw HTML'
   expect(screen.getByText(code, { normalizer: (text) => text })).toBeVisible();
   expect(screen.getByText('<script>alert(1)</script>')).toBeVisible();
 });
+
+it('keeps inline code and escaped pipes inside the actual table cell', () => {
+  render(
+    <ReadableContent
+      text={'| Name | Value |\n| --- | --- |\n| Logical OR | `A|B` |\n| Escaped | C \\| D |'}
+    />,
+  );
+  const table = screen.getByRole('table');
+  expect(within(table).getByRole('cell', { name: '`A|B`' })).toBeVisible();
+  expect(within(table).getByRole('cell', { name: 'C | D' })).toBeVisible();
+});

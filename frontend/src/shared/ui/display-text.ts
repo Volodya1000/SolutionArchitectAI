@@ -42,17 +42,37 @@ export function displayText(text: string): string {
 }
 
 export function sameDisplayText(left: string, right: string): boolean {
+  const leftCode = parseCodedRow(left)?.code;
+  const rightCode = parseCodedRow(right)?.code;
+  if (leftCode && rightCode && leftCode !== rightCode) return false;
+  const leftSegments = displaySegments(displayText(left));
+  const rightSegments = displaySegments(displayText(right));
   return (
-    displayText(left).replace(/\s+/gu, ' ').trim() ===
-    displayText(right).replace(/\s+/gu, ' ').trim()
+    leftSegments.length === rightSegments.length &&
+    leftSegments.every((segment, index) => {
+      const other = rightSegments[index]!;
+      return (
+        segment.code === other.code &&
+        (segment.code
+          ? segment.text === other.text
+          : normalizedProse(segment.text) === normalizedProse(other.text))
+      );
+    })
   );
+}
+
+function normalizedProse(text: string): string {
+  return text.replace(/\s+/gu, ' ').trim();
 }
 
 export function distinctDisplayTexts(values: readonly string[]): string[] {
   const result: string[] = [];
   for (const value of values) {
-    const text = displayText(value);
-    if (text && !result.some((previous) => sameDisplayText(previous, text))) result.push(text);
+    if (!value.trim()) continue;
+    const equivalent = result.findIndex((previous) => sameDisplayText(previous, value));
+    if (equivalent < 0) result.push(value);
+    else if (parseCodedRow(value) && !parseCodedRow(result[equivalent]!))
+      result[equivalent] = value;
   }
   return result;
 }
@@ -85,15 +105,17 @@ export function markdownCells(line: string): string[] {
   const trimmed = line.trim();
   const cells: string[] = [];
   let cell = '';
-  let code = false;
+  let code = 0;
   for (let index = 0; index < trimmed.length; index++) {
     const character = trimmed[index]!;
     if (character === '\\' && trimmed[index + 1] === '|') {
       cell += code ? '\\|' : '|';
       index++;
     } else if (character === '`') {
-      code = !code;
-      cell += character;
+      const run = trimmed.slice(index).match(/^`+/u)![0].length;
+      code = nextCodeDelimiter(code, run);
+      cell += '`'.repeat(run);
+      index += run - 1;
     } else if (character === '|' && !code) {
       cells.push(cell.trim());
       cell = '';
@@ -128,6 +150,11 @@ export function sourceLabel(source: {
 
 function stripOuterCells(cells: string[], line: string): string[] {
   if (line.startsWith('|')) cells.shift();
-  if (line.endsWith('|') && !line.endsWith('\\|')) cells.pop();
+  if (cells.at(-1) === '' && line.endsWith('|')) cells.pop();
   return cells;
+}
+
+function nextCodeDelimiter(current: number, run: number): number {
+  if (current === 0) return run;
+  return current === run ? 0 : current;
 }
