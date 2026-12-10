@@ -219,9 +219,7 @@ it('keeps the first requirement visible and expands the other linked requirement
   server.use(http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)));
   show();
   expect(await screen.findByText('Система сохраняет сформированные отчёты.')).toBeVisible();
-  const additional = screen.getByText(
-    '| FR-08 | Архивировать отчёты без изменения исходных данных. |',
-  );
+  const additional = screen.getByText('FR-08: Архивировать отчёты без изменения исходных данных.');
   expect(additional).not.toBeVisible();
   await userEvent.click(screen.getByText('Ещё связанных требований: 1'));
   expect(additional).toBeVisible();
