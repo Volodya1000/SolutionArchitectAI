@@ -11,6 +11,7 @@ import {
   zOperationView,
   zProposalCommand,
   zProposalReceipt,
+  zProposalChoices,
   zProposalView,
   zPublicationResult,
   zPublishDraft,
@@ -74,7 +75,31 @@ async function generateProposal(page: Page, root: string, chatId: string) {
   if (!label) throw new Error('The prepared accepted analysis must expose R-01');
   await requirements.selectOption({ label });
   await form.getByRole('combobox', { name: 'Логический вид' }).selectOption({ label: viewName });
-  await expect(form.locator('blockquote')).not.toHaveCount(0);
+  const choicesResponse = await page.request.get(`${root}/chats/${chatId}/proposal-choices`);
+  expect(choicesResponse.ok()).toBe(true);
+  const choices = zProposalChoices.parse(await choicesResponse.json());
+  const selectedRequirement = await requirements.inputValue();
+  const requirement = choices.requirements.find((item) => item.id === selectedRequirement);
+  if (!requirement) throw new Error('Selected requirement is missing from the pinned choices');
+  const basis = form.getByRole('region', { name: 'Основание предложения', exact: true });
+  await expect(
+    basis.getByRole('heading', { name: `Требование ${requirement.code}`, exact: true }),
+  ).toBeVisible();
+  await expect(basis.getByText(requirement.text, { exact: true })).toBeVisible();
+  await expect(
+    basis.getByText(`Редакция требования №${requirement.revision}`, { exact: true }),
+  ).toBeVisible();
+  expect(requirement.sources.length).toBeGreaterThan(0);
+  for (const source of requirement.sources) {
+    const href = source.view_url?.startsWith('/documents')
+      ? `${root.replace(/^\/api/, '')}${source.view_url}`
+      : (source.view_url ??
+        `${root}/architecture-draft/revisions/${choices.base_version}/sources/${source.id}/parsed`);
+    await expect(basis.getByRole('link', { name: source.locator, exact: true })).toHaveAttribute(
+      'href',
+      href,
+    );
+  }
   const submit = form.getByRole('button', { name: 'Получить предложение', exact: true });
   await expect(submit).toBeDisabled();
   await form
@@ -169,16 +194,17 @@ async function publishAccepted(page: Page, root: string, accepted: Proposal) {
   const response = await responsePromise;
   expect(response.status()).toBe(200);
   const receipt = zPublicationResult.parse(await response.json());
-  await expect(
-    publication.getByRole('status').filter({ hasText: 'Опубликован Git commit:' }),
-  ).toHaveText(`Опубликован Git commit: ${receipt.commit_sha}`);
+  await expect(publication.getByText('Черновик №3 опубликован.', { exact: true })).toBeVisible();
+  const commit = publication.getByText(`Git commit: ${receipt.commit_sha}`, { exact: true });
+  await expect(commit).toBeHidden();
   await expect(
     publication.getByText(
       'Опубликованный снимок дополнен результатами проверки источников и структуры. Принятый черновик №3 остаётся неизменным.',
       { exact: true },
     ),
   ).toBeVisible();
-  await activate(page, publication.getByText('Контрольные суммы редакций', { exact: true }));
+  await activate(page, publication.getByText('Технические сведения публикации', { exact: true }));
+  await expect(commit).toBeVisible();
   await expect(
     publication.getByText(`Digest принятого черновика: ${accepted.accepted_digest ?? ''}`, {
       exact: true,
@@ -189,7 +215,10 @@ async function publishAccepted(page: Page, root: string, accepted: Proposal) {
       exact: true,
     }),
   ).toBeVisible();
-  await expect(publish).toBeDisabled();
+  await expect(publish).toHaveCount(0);
+  await expect(
+    publication.getByRole('textbox', { name: 'Причина публикации', exact: true }),
+  ).toHaveCount(0);
   return { receipt, command };
 }
 
@@ -197,8 +226,11 @@ function diagramCard(page: Page, diagram: Diagram) {
   const revision =
     diagram.source.kind === 'draft'
       ? `Черновик №${String(diagram.source.version)}`
-      : `Git-версия · ${diagram.source.sha.slice(0, 8)}`;
-  return page.getByRole('figure', { name: `Схема: ${viewName} · ${revision}`, exact: true });
+      : 'Git-редакция';
+  const card = page.getByRole('figure', { name: `Схема: ${viewName} · ${revision}`, exact: true });
+  return diagram.source.kind === 'git'
+    ? card.filter({ has: page.getByText(`Git SHA: ${diagram.source.sha}`, { exact: true }) })
+    : card;
 }
 
 function checkedGraph(diagram: Diagram) {

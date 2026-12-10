@@ -1,4 +1,5 @@
-import { kindName, formatValue } from './model-format';
+import { attributeName, kindName, formatValue } from './model-format';
+import { displayText } from '../../shared/ui/display-text';
 import type { ModelView } from '../../shared/api/diagrams';
 import { Button } from '../../shared/ui/button';
 
@@ -9,15 +10,16 @@ export function ModelCatalog({
   openObject,
   compact = false,
 }: ModelTableProps & { compact?: boolean }) {
+  const Heading = compact ? 'h2' : 'h3';
   return (
     <section className="model-catalog" aria-label="Объекты выбранного вида">
-      <h3>Объекты вида ({view.objects.length})</h3>
+      <Heading>Объекты вида ({view.objects.length})</Heading>
       {view.objects.length === 0 && <p>В этом виде пока нет объектов.</p>}
       <ul>
         {view.objects.map(({ object, usages }) => (
           <li key={object.id}>
             <Button variant="ghost" onClick={() => openObject(object.id)}>
-              {object.name}
+              {displayText(object.name)}
             </Button>
             <span>
               {kindName(object.kind)} · Использований: {usages.length}
@@ -25,7 +27,11 @@ export function ModelCatalog({
             {!compact && (
               <p>
                 {object.attributes
-                  .map((attribute) => `${attribute.name}: ${formatValue(attribute.value)}`)
+                  .filter((attribute) => attribute.name !== 'role')
+                  .map(
+                    (attribute) =>
+                      `${attributeName(attribute.name)}: ${formatValue(attribute.value)}`,
+                  )
                   .join(' · ') || 'Дополнительные свойства не заданы'}
               </p>
             )}
@@ -58,7 +64,7 @@ export function ModelRelations({ view, openObject }: ModelTableProps) {
               {view.projection.edges.map((edge) => (
                 <tr key={edge.instance_id}>
                   <td>
-                    {edge.name}
+                    {displayText(edge.name)}
                     <details>
                       <summary>Идентификаторы</summary>
                       <p>Отношение: {edge.entity_id}</p>

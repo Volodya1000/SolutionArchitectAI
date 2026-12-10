@@ -7,8 +7,12 @@ from solution_architect_ai.application.internal.context.discussion_binding impor
 )
 from solution_architect_ai.application.models.inbound.chat_dto import ChatView
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
+from solution_architect_ai.application.models.inbound.decision_memory_models import (
+    DecisionMemoryDetail,
+)
 from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
+    DecisionSubject,
     DiscussionView,
     RequirementSubject,
     SourceSubject,
@@ -27,6 +31,7 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
     StoreContext,
 )
 from solution_architect_ai.application.services.clarification_service import ClarificationService
+from solution_architect_ai.application.services.decision_memory_service import DecisionMemoryService
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument
 from solution_architect_ai.domain.requirements import EvidenceStatus
@@ -38,10 +43,12 @@ class DiscussionService:
         discussion_store_context: StoreContext[DiscussionStore],
         documents_service: DocumentService,
         clarification_service: ClarificationService,
+        decision_memory: DecisionMemoryService | None = None,
     ) -> None:
         self.discussion_store_context: StoreContext[DiscussionStore] = discussion_store_context
         self.documents_service: DocumentService = documents_service
         self.clarification_service: ClarificationService = clarification_service
+        self.decision_memory: DecisionMemoryService | None = decision_memory
 
     async def create(self, command: CreateDiscussion) -> ChatView:
         store: DiscussionStore
@@ -49,13 +56,39 @@ class DiscussionService:
             replay: ChatView | None = await store.replay(command)
         if replay is not None:
             return replay
-        binding: DiscussionBinding = (
-            await self._requirement_binding(command.subject)
-            if isinstance(command.subject, RequirementSubject)
-            else await self._source_binding(command.subject)
-        )
+        binding: DiscussionBinding
+        if isinstance(command.subject, RequirementSubject):
+            binding = await self._requirement_binding(command.subject)
+        elif isinstance(command.subject, DecisionSubject):
+            binding = await self._decision_binding(command.subject)
+        else:
+            binding = await self._source_binding(command.subject)
         async with self.discussion_store_context.open() as store:
             return await store.create(command, binding)
+
+    async def _decision_binding(self, subject: DecisionSubject) -> DiscussionBinding:
+        if self.decision_memory is None:
+            raise Missing("decision")
+        detail: DecisionMemoryDetail = await self.decision_memory.decision(
+            subject.decision_id, subject.version
+        )
+        return DiscussionBinding(
+            view=DiscussionView(
+                chat_id=uuid4(),
+                kind="decision",
+                title=detail.entry.display_title,
+                analysis_id=None,
+                requirement_id=None,
+                version_id=None,
+                fragment_id=None,
+                version_ids=[],
+                history_id=None,
+                backlink=f"/decisions/{subject.decision_id}?version={detail.version}",
+                decision_id=subject.decision_id,
+                draft_version=detail.version,
+            ),
+            sources=[],
+        )
 
     async def source_reference(self, version_id: UUID, fragment_id: UUID) -> SourceRef:
         store: DiscussionStore

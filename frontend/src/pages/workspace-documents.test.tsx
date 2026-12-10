@@ -315,7 +315,7 @@ it('shows version history, opens an immutable source and uploads an explicit rev
   );
   show(`/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment-1')}`);
   expect(await screen.findByText('Система должна сохранять отчёты.')).toBeVisible();
-  expect(screen.getByText('Строки 3–4 · Требования')).toBeVisible();
+  expect(screen.getByText('Строки 3–4')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Скачать оригинал' })).toHaveAttribute(
     'href',
     `/api/document-versions/${fixtureId('v1')}/content`,
@@ -323,6 +323,7 @@ it('shows version history, opens an immutable source and uploads an explicit rev
   expect(screen.getByText(new RegExp(`SHA-256: ${fixtureHash('abc123')}`))).not.toBeVisible();
   await userEvent.click(screen.getByText('Технические сведения об источнике', { exact: true }));
   expect(screen.getByText(new RegExp(`SHA-256: ${fixtureHash('abc123')}`))).toBeVisible();
+  await userEvent.click(screen.getByRole('link', { name: 'Все документы' }));
   await userEvent.click(await screen.findByRole('button', { name: 'История версий BRD.md' }));
   expect(await screen.findByText('100 Б')).toBeVisible();
   await userEvent.upload(

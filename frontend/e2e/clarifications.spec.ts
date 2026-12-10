@@ -44,6 +44,7 @@ test('А–Б: discuss a real incomplete input, restart with volumes, save one a
   await reopened.goto('/chats');
   await reopened.locator(`a[href="${chatPath}"]`).click();
   await expect(answers(reopened).last()).toContainText('Срок хранения уже указан');
+  await reopened.getByText('Предмет, источники и уточнения', { exact: true }).click();
   await expect(reopened.getByRole('region', { name: question.text, exact: true })).toBeVisible();
   const card = await fillAnswer(reopened, question);
   await card.getByRole('button', { name: 'Сохранить ответ', exact: true }).click();
@@ -163,7 +164,7 @@ test('Г: complete input does not block; requirement and source discussions pres
     data: '# Новая редакция\nИзменённое требование.',
   });
   expect(updated.ok()).toBe(true);
-  await page.getByRole('link', { name: 'Вернуться к источнику', exact: true }).click();
+  await page.getByRole('link', { name: /^Вернуться к источнику(?: · |$)/ }).click();
   await expect(page).toHaveURL(
     new RegExp(`version=${version.version_id}&fragment=${source.fragment_id}`),
   );
@@ -286,6 +287,7 @@ async function verifySourceHistory(
   expect(binding.analysis_id).toBe(history?.run ?? null);
   expect(binding.history_id).toBe(history?.run ?? null);
   const subject = page.getByRole('complementary', { name: 'Предмет и источники обсуждения' });
+  await subject.getByText('Предмет, источники и уточнения', { exact: true }).click();
   for (const candidate of histories) {
     const answer = subject.getByText(candidate.answer, { exact: true });
     if (candidate === history) await expect(answer).toBeVisible();

@@ -13,7 +13,7 @@ const source = { kind: 'draft', version: 1, digest: 'a'.repeat(64) };
 it.each<{ source: DiagramSource; label: string; pin: string }>([
   {
     source: { kind: 'git', sha: 'c'.repeat(40) },
-    label: `Git-версия · ${'c'.repeat(8)}`,
+    label: 'Git-редакция',
     pin: 'c'.repeat(40),
   },
   {

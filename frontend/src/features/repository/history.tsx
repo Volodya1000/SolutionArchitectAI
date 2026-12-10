@@ -2,6 +2,7 @@ import { History } from 'lucide-react';
 import type { RepositoryHistory } from '../../shared/api/repository';
 import { publicationFailure, publicationReceipt } from '../../shared/api/publications';
 import { Button } from '../../shared/ui/button';
+import { ReadableContent } from '../../shared/ui/readable-content';
 import type { SnapshotSelection } from './snapshot';
 
 const outcomes = {
@@ -44,27 +45,40 @@ export function PublicationHistory({
                   {outcomes[operation.outcome]}
                 </span>
               </div>
-              <p className="repository-reason">{entry.reason}</p>
+              <ReadableContent className="repository-reason" text={entry.reason} />
               <p className="repository-description">
                 {entry.author_name} ·{' '}
                 <time dateTime={entry.created_at}>
                   {new Date(entry.created_at).toLocaleString('ru-RU')}
                 </time>
               </p>
-              <dl>
-                <dt>Ожидаемый HEAD</dt>
-                <dd>
-                  <code>{operation.expected_head}</code>
-                </dd>
-                <dt>Наблюдаемый HEAD операции</dt>
-                <dd>
-                  <code>{entry.observed_head ?? 'Наблюдение не записано'}</code>
-                </dd>
-                <PublicationGitResult
-                  confirmed={receipt?.commit_sha ?? null}
-                  planned={operation.planned_sha}
-                />
-              </dl>
+              <details>
+                <summary>Сведения об операции</summary>
+                <dl>
+                  <dt>Ожидаемый HEAD</dt>
+                  <dd>
+                    <code>{operation.expected_head}</code>
+                  </dd>
+                  <dt>Наблюдаемый HEAD операции</dt>
+                  <dd>
+                    <code>{entry.observed_head ?? 'Наблюдение не записано'}</code>
+                  </dd>
+                  <PublicationGitResult
+                    confirmed={receipt?.commit_sha ?? null}
+                    planned={operation.planned_sha}
+                  />
+                </dl>
+                <dl>
+                  <dt>Идентификатор</dt>
+                  <dd>
+                    <code>{operation.operation_id}</code>
+                  </dd>
+                  <dt>Стадия</dt>
+                  <dd>{operation.stage}</dd>
+                  <dt>Восстановление</dt>
+                  <dd>{operation.recovery_status}</dd>
+                </dl>
+              </details>
               {receipt && (
                 <Button
                   variant="ghost"
@@ -87,19 +101,6 @@ export function PublicationHistory({
                   публикация не заменяет эту операцию.
                 </p>
               )}
-              <details>
-                <summary>Сведения об операции</summary>
-                <dl>
-                  <dt>Идентификатор</dt>
-                  <dd>
-                    <code>{operation.operation_id}</code>
-                  </dd>
-                  <dt>Стадия</dt>
-                  <dd>{operation.stage}</dd>
-                  <dt>Восстановление</dt>
-                  <dd>{operation.recovery_status}</dd>
-                </dl>
-              </details>
             </li>
           );
         })}

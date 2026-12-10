@@ -283,9 +283,31 @@ export const zCoverageView = z.object({
 });
 
 /**
+ * DecisionOrigin
+ */
+export const zDecisionOrigin = z.object({
+  actor_name: z.string(),
+  chat_id: z.uuid(),
+  created_at: z.iso.datetime({ offset: true }),
+  decided_at: z.iso.datetime({ offset: true }),
+  message_id: z.uuid(),
+  proposal_id: z.uuid(),
+  request_text: z.string(),
+});
+
+/**
  * DecisionStatus
  */
 export const zDecisionStatus = z.enum(['proposed', 'accepted', 'rejected', 'superseded']);
+
+/**
+ * DecisionSubject
+ */
+export const zDecisionSubject = z.object({
+  decision_id: z.uuid(),
+  kind: z.literal('decision'),
+  version: z.int().gte(1),
+});
 
 /**
  * DiagramViewChoice
@@ -357,9 +379,11 @@ export const zDiscussionView = z.object({
   analysis_id: z.uuid().nullable(),
   backlink: z.string(),
   chat_id: z.uuid(),
+  decision_id: z.uuid().nullable(),
+  draft_version: z.int().nullable(),
   fragment_id: z.uuid().nullable(),
   history_id: z.uuid().nullable(),
-  kind: z.enum(['requirement', 'source']),
+  kind: z.enum(['requirement', 'source', 'decision']),
   requirement_id: z.uuid().nullable(),
   title: z.string(),
   version_id: z.uuid().nullable(),
@@ -1833,6 +1857,7 @@ export const zSourceSubject = z.object({
 export const zDiscussionSubject = z.discriminatedUnion('kind', [
   zRequirementSubject,
   zSourceSubject,
+  zDecisionSubject,
 ]);
 
 /**
@@ -2090,6 +2115,44 @@ export const zDecision = z.object({
   rule_refs: z.array(zEntityRevision).default([]),
   status: zDecisionStatus.default('proposed'),
   subject_refs: z.array(zSubjectRef).default([]),
+});
+
+/**
+ * DecisionMemoryEntry
+ */
+export const zDecisionMemoryEntry = z.object({
+  applicable: z.boolean(),
+  decision: zDecision,
+  display_title: z.string(),
+  missing_links: z.array(z.string()),
+  origin: zDecisionOrigin.nullable(),
+  rationale: z.string(),
+  requirements: z.array(zRequirement),
+  rules: z.array(zArchitectureRule),
+  sources: z.array(zSourcePin),
+});
+
+/**
+ * DecisionMemoryDetail
+ */
+export const zDecisionMemoryDetail = z.object({
+  created_at: z.iso.datetime({ offset: true }),
+  entry: zDecisionMemoryEntry,
+  model_digest: z.string(),
+  task_id: z.uuid(),
+  version: z.int(),
+});
+
+/**
+ * DecisionMemoryView
+ */
+export const zDecisionMemoryView = z.object({
+  accepted_grounds: z.array(zEntityRevision),
+  created_at: z.iso.datetime({ offset: true }),
+  decisions: z.array(zDecisionMemoryEntry),
+  model_digest: z.string(),
+  task_id: z.uuid(),
+  version: z.int(),
 });
 
 /**
@@ -3717,6 +3780,33 @@ export const zOperationApiTasksTaskIdClarificationOperationsOperationIdGetRespon
   zDecisionResult,
   zCommandResult,
 ]);
+
+export const zMemoryApiTasksTaskIdDecisionMemoryGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zMemoryApiTasksTaskIdDecisionMemoryGetQuery = z.object({
+  version: z.int().gte(1).nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zMemoryApiTasksTaskIdDecisionMemoryGetResponse = zDecisionMemoryView;
+
+export const zDecisionApiTasksTaskIdDecisionMemoryDecisionIdGetPath = z.object({
+  decision_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+export const zDecisionApiTasksTaskIdDecisionMemoryDecisionIdGetQuery = z.object({
+  version: z.int().gte(1).nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDecisionApiTasksTaskIdDecisionMemoryDecisionIdGetResponse = zDecisionMemoryDetail;
 
 export const zSourcesApiTasksTaskIdDiagramSourcesGetPath = z.object({
   task_id: z.uuid(),

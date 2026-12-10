@@ -1,7 +1,7 @@
 .model-workspace {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 16px;
 }
 .model-heading h1 {
   font-size: 28px;
@@ -35,7 +35,7 @@
 .model-revision {
   display: grid;
   gap: 6px;
-  margin-bottom: 18px;
+  margin-bottom: 0;
   max-width: 100%;
   font-size: 13px;
   color: var(--muted);
@@ -52,14 +52,27 @@
 .model-view-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 8px;
+}
+.model-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+}
+.model-controls .model-revision {
+  flex: 0 1 360px;
+  min-width: 0;
+}
+.model-controls .model-view-tiles {
+  flex: 1 1 460px;
 }
 .model-view-tile {
   display: flex;
   align-items: center;
   gap: 12px;
   text-align: left;
-  padding: 18px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--panel);
@@ -97,6 +110,11 @@
 .model-usages {
   list-style: none;
   padding: 0;
+}
+.model-catalog > h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 20px 0 10px;
 }
 .model-catalog li {
   padding: 10px 0;

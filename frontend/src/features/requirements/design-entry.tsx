@@ -19,9 +19,6 @@ export function DesignEntry({
     <section className="waiting-notice" aria-label="Анализ готов к проектированию">
       <div>
         <strong>Анализ завершён</strong>
-        <p>
-          Примите этот цикл в основание модели, выберите каталог и подготовьте первое предложение.
-        </p>
       </div>
       <TaskLink to={`/proposals?${query.toString()}`}>Перейти к проектированию</TaskLink>
     </section>

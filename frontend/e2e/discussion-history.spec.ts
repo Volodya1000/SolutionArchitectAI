@@ -10,8 +10,8 @@ test('named topic starts from the list, survives reload and keeps its distinct n
   page,
 }) => {
   await page.goto(`/tasks/${defaultTaskId}/chats`);
-  await page.getByRole('button', { name: 'Новая тема', exact: true }).click();
-  const title = page.getByRole('textbox', { name: 'О чём хотите спросить ИИ?', exact: true });
+  await page.getByRole('button', { name: 'Задать название', exact: true }).click();
+  const title = page.getByRole('textbox', { name: 'Название обсуждения', exact: true });
   await expect(title).toBeFocused();
   const name = `Обработка ошибок загрузки ${crypto.randomUUID().slice(0, 8)}`;
   await title.fill(name);
@@ -77,7 +77,7 @@ for (const scenario of [
     );
     await page.goto(address);
     await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(scenario.theme);
-    const source = page.getByRole('link', { name: 'Источник · BRD v1', exact: true });
+    const source = page.getByRole('link', { name: 'Вернуться к источнику · BRD v1', exact: true });
     await expect(source).toHaveAttribute(
       'href',
       new RegExp(`version=${version.version_id}.*fragment=${fragment.fragment_id}`),

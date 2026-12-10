@@ -18,6 +18,9 @@ from solution_architect_ai.presentation.routers.clarification import router as c
 from solution_architect_ai.presentation.routers.clarification import (
     scoped_router as scoped_clarification_router,
 )
+from solution_architect_ai.presentation.routers.decision_memory import (
+    router as decision_memory_router,
+)
 from solution_architect_ai.presentation.routers.diagrams import router as diagrams_router
 from solution_architect_ai.presentation.routers.discussion import router as discussion_router
 from solution_architect_ai.presentation.routers.discussion import (
@@ -64,4 +67,5 @@ def create_http_app(*, lifespan: Lifespan[FastAPI] | None = None) -> FastAPI:
     app.include_router(overview_router)
     app.include_router(diagrams_router)
     app.include_router(proposals_router)
+    app.include_router(decision_memory_router)
     return app

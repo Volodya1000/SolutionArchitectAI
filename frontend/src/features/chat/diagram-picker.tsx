@@ -9,6 +9,7 @@ import {
   type DiagramSource,
 } from '../../shared/api/diagrams';
 import { Button } from '../../shared/ui/button';
+import { revisionLabel } from '../../shared/ui/revision-label';
 
 export function DiagramPicker({ taskId, chatId }: { taskId: string; chatId: string }) {
   const [open, setOpen] = useState(false);
@@ -43,11 +44,13 @@ export function PinnedDiagramAction({
       </Button>
       {open && (
         <>
-          <p>
-            {source.kind === 'draft'
-              ? `Черновик №${String(source.version)}`
-              : `Git-версия · ${source.sha.slice(0, 8)}`}
-          </p>
+          <p>{source.kind === 'draft' ? `Черновик №${String(source.version)}` : 'Git-редакция'}</p>
+          {source.kind === 'git' && (
+            <details>
+              <summary>Сведения о редакции</summary>
+              <code>{source.sha}</code>
+            </details>
+          )}
           <ViewForm taskId={taskId} chatId={chatId} source={source} initialViewId={viewId} />
         </>
       )}
@@ -75,7 +78,9 @@ function DiagramForm({ taskId, chatId }: { taskId: string; chatId: string }) {
           <option value="">Выберите редакцию</option>
           {sources.data?.map((choice) => (
             <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
-              {choice.label}
+              {choice.source.kind === 'git'
+                ? revisionLabel(choice.label, choice.source.sha)
+                : choice.label}
             </option>
           ))}
         </select>

@@ -60,7 +60,7 @@ export function Repository() {
             <section className="repository-panel" aria-labelledby="draft-history-title">
               <h2 id="draft-history-title">Рабочие редакции</h2>
               <p className="repository-description">
-                Принятие сохраняет редакцию. Публикация записывает её в Git отдельной командой.
+                Любую рабочую редакцию можно открыть и выбрать для публикации.
               </p>
               {history.data.drafts.length === 0 && (
                 <div className="repository-empty">
@@ -76,20 +76,17 @@ export function Repository() {
                 {history.data.drafts.map((draft) => (
                   <li key={draft.version}>
                     <div>
-                      <strong>Черновик №{draft.version}</strong>
+                      <Button
+                        variant="ghost"
+                        onClick={() => setSelection({ kind: 'draft', version: draft.version })}
+                      >
+                        Черновик №{draft.version}
+                      </Button>
                       <span>
-                        {draft.version === history.data.status.draft_version
-                          ? 'Текущий'
-                          : 'Исторический · доступен выбор для публикации'}
+                        {draft.version === history.data.status.draft_version ? 'Текущий' : ''}
                         {!draft.valid && ' · требует исправления'}
                       </span>
                     </div>
-                    <Button
-                      variant="ghost"
-                      onClick={() => setSelection({ kind: 'draft', version: draft.version })}
-                    >
-                      Открыть №{draft.version}
-                    </Button>
                   </li>
                 ))}
               </ul>
@@ -122,59 +119,57 @@ function RepositoryBranches({
         <GitBranch size={18} aria-hidden="true" />
         Редакции задачи
       </h2>
-      <div className="repository-branches">
-        <div>
-          <h3>Рабочая ветка</h3>
-          <code>{branchName(binding.branch_ref)}</code>
-          <p>Обновляется при явной публикации рабочей редакции.</p>
-          <dl>
-            <dt>Сохранённый HEAD</dt>
-            <dd>
-              <code>{binding.head_sha ?? 'Не задан'}</code>
-            </dd>
-            <dt>Наблюдаемый HEAD</dt>
-            <dd>
-              <code>{status.observed_head ?? 'Не задан'}</code>
-            </dd>
-          </dl>
-          {status.published_head && (
-            <Button
-              variant="ghost"
-              onClick={() => select({ kind: 'git', sha: status.published_head ?? '' })}
-            >
-              Открыть опубликованный снимок
-            </Button>
-          )}
+      <details>
+        <summary>Ветки и состояние Git</summary>
+        <div className="repository-branches">
+          <div>
+            <h3>Рабочая ветка</h3>
+            <code>{branchName(binding.branch_ref)}</code>
+            <p>Обновляется при явной публикации рабочей редакции.</p>
+            <WorkingBranchHeads
+              diverged={diverged}
+              saved={binding.head_sha}
+              observed={status.observed_head}
+            />
+            {status.published_head && (
+              <Button
+                variant="ghost"
+                onClick={() => select({ kind: 'git', sha: status.published_head ?? '' })}
+              >
+                Открыть опубликованный снимок
+              </Button>
+            )}
+          </div>
+          <div>
+            <h3>Основная ветка · main</h3>
+            <p>Публикация в ветку задачи сохраняет main. Слияние — отдельный этап.</p>
+            <dl>
+              <dt>Наблюдаемый main</dt>
+              <dd>
+                <code>{main ?? 'Не задан'}</code>
+              </dd>
+              <dt>База этой задачи</dt>
+              <dd>
+                <code>{binding.base_main_sha ?? 'Не закреплена'}</code>
+              </dd>
+            </dl>
+            {binding.base_main_sha && (
+              <Button
+                variant="ghost"
+                onClick={() => select({ kind: 'git', sha: binding.base_main_sha ?? '' })}
+              >
+                Открыть закреплённую базу main
+              </Button>
+            )}
+          </div>
         </div>
-        <div>
-          <h3>Основная ветка · main</h3>
-          <p>Публикация в ветку задачи сохраняет main. Слияние — отдельный этап.</p>
-          <dl>
-            <dt>Наблюдаемый main</dt>
-            <dd>
-              <code>{main ?? 'Не задан'}</code>
-            </dd>
-            <dt>База этой задачи</dt>
-            <dd>
-              <code>{binding.base_main_sha ?? 'Не закреплена'}</code>
-            </dd>
-          </dl>
-          {binding.base_main_sha && (
-            <Button
-              variant="ghost"
-              onClick={() => select({ kind: 'git', sha: binding.base_main_sha ?? '' })}
-            >
-              Открыть закреплённую базу main
-            </Button>
-          )}
-          {main && main !== binding.base_main_sha && (
-            <p className="repository-warning">
-              main изменился после создания задачи. Доступна закреплённая база; новый внешний SHA
-              требует отдельного рассмотрения.
-            </p>
-          )}
-        </div>
-      </div>
+      </details>
+      {main && main !== binding.base_main_sha && (
+        <p className="repository-warning">
+          Основная ветка изменилась после создания задачи. Для просмотра доступна закреплённая база;
+          новую редакцию нужно рассмотреть отдельно.
+        </p>
+      )}
       <RepositoryDivergence diverged={diverged} state={binding.git_state} />
     </section>
   );
@@ -205,4 +200,31 @@ function RepositoryDivergence({
 
 function branchName(ref: string | null) {
   return ref ? ref.replace('refs/heads/', '') : 'Ещё не создана';
+}
+
+function WorkingBranchHeads({
+  diverged,
+  saved,
+  observed,
+}: {
+  diverged: boolean;
+  saved: string | null;
+  observed: string | null;
+}) {
+  return (
+    <dl>
+      <dt>{diverged ? 'Сохранённый HEAD' : 'HEAD рабочей ветки'}</dt>
+      <dd>
+        <code>{saved ?? 'Не задан'}</code>
+      </dd>
+      {diverged && (
+        <>
+          <dt>Наблюдаемый HEAD</dt>
+          <dd>
+            <code>{observed ?? 'Не задан'}</code>
+          </dd>
+        </>
+      )}
+    </dl>
+  );
 }

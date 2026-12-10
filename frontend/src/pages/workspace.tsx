@@ -1,4 +1,5 @@
-import { useTaskSelection } from './task-selection';
+import { useTaskSelection, type TaskSelection } from './task-selection';
+import { TaskPicker } from './task-picker';
 import { readTaskBinding } from '../shared/api/tasks';
 import { defaultTaskId } from '../shared/api/task-address';
 import { useTaskNavigate } from '../shared/api/task-context';
@@ -120,12 +121,7 @@ export function Workspace() {
       </a>
       {!mobile && (
         <aside id="workspace-sidebar" className="sidebar" hidden={collapsed}>
-          <WorkspaceNavigation
-            section={section}
-            projectName={projectName}
-            runId={runId}
-            selection={selection}
-          />
+          <WorkspaceNavigation section={section} runId={runId} />
         </aside>
       )}
       {mobile && menuOpen && (
@@ -167,10 +163,9 @@ export function Workspace() {
               )}
             </button>
           )}
-          <div className="workspace-heading">
-            <span className="breadcrumb">{projectName}</span>
+          <ProjectHeading mobile={mobile} selection={selection} projectName={projectName}>
             <WorkspaceHeading section={section} title={selected?.title} />
-          </div>
+          </ProjectHeading>
           <div className="topbar-actions">
             <ModelIndicator />
             <ThemeSelect />
@@ -198,15 +193,39 @@ export function Workspace() {
 
 function workspaceSection(path: string): WorkspaceSection {
   path = path.replace(/^\/tasks\/[^/]+/, '') || '/';
-  if (path === '/repository') return 'repository';
+  const sections: Readonly<Record<string, WorkspaceSection>> = {
+    '': 'overview',
+    repository: 'repository',
+    decisions: 'decisions',
+    proposals: 'proposals',
+    model: 'model',
+    documents: 'documents',
+    requirements: 'requirements',
+    questions: 'questions',
+  };
+  return sections[path.split('/')[1] ?? ''] ?? 'chat';
+}
 
-  if (path === '/proposals' || path.startsWith('/proposals/')) return 'proposals';
-  if (path === '/model') return 'model';
-  if (path === '/documents') return 'documents';
-  if (path === '/requirements') return 'requirements';
-  if (path === '/questions') return 'questions';
-  if (path === '/') return 'overview';
-  return 'chat';
+function ProjectHeading({
+  mobile,
+  selection,
+  projectName,
+  children,
+}: {
+  mobile: boolean;
+  selection: TaskSelection;
+  projectName: string;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      {!mobile && <TaskPicker selection={selection} projectName={projectName} />}
+      <div className="workspace-heading">
+        {mobile && <span className="breadcrumb">{projectName}</span>}
+        {children}
+      </div>
+    </>
+  );
 }
 
 function ThemeSelect() {

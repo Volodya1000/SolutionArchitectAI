@@ -1,7 +1,9 @@
+import { sameDisplayText, sourceLabel } from '../../shared/ui/display-text';
+import { OriginalText, ReadableContent } from '../../shared/ui/readable-content';
 import { useQuery } from '@tanstack/react-query';
 import { TaskLink as Link } from '../../shared/ui/task-link';
 import { useTaskScope } from '../../shared/api/task-context';
-import { locatorText, useDocumentApi } from '../../shared/api/documents';
+import { useDocumentApi } from '../../shared/api/documents';
 import { type Requirement, type SourceRef } from '../../shared/api/extractions';
 import { QueryError } from '../../shared/ui/query-error';
 
@@ -24,13 +26,17 @@ export function RequirementSubject({
   return (
     <section className="discussion-requirement" aria-label="Требование обсуждения">
       <h2>Требование</h2>
-      <p className="requirement-text">{requirement.normalized_text}</p>
-      <h3>Исходные цитаты</h3>
+      <ReadableContent text={requirement.normalized_text} />
       {!requirement.sources.some((source) => source.quote.trim()) && (
-        <blockquote>{requirement.original_text}</blockquote>
+        <OriginalText text={requirement.original_text} label="Оригинал формулировки" />
       )}
       {requirement.sources.map((source, index) => (
-        <PinnedSource key={`${source.fragment_id}:${index}`} source={source} runId={runId} />
+        <PinnedSource
+          key={`${source.fragment_id}:${index}`}
+          source={source}
+          runId={runId}
+          displayedText={requirement.normalized_text}
+        />
       ))}
     </section>
   );
@@ -90,12 +96,19 @@ export function SourceSubject({
       )}
       <h2>Фрагмент источника</h2>
       <PinnedSource source={source} runId={runId} />
-      <p className="notice">Сохранённый текст документа · {query.data.parser_version}</p>
     </section>
   );
 }
 
-export function PinnedSource({ source, runId }: { source: SourceRef; runId: string | null }) {
+export function PinnedSource({
+  source,
+  runId,
+  displayedText,
+}: {
+  source: SourceRef;
+  runId: string | null;
+  displayedText?: string;
+}) {
   const query = new URLSearchParams({
     version: source.version_id ?? '',
     fragment: source.fragment_id,
@@ -103,10 +116,13 @@ export function PinnedSource({ source, runId }: { source: SourceRef; runId: stri
   if (runId) query.set('run', runId);
   return (
     <article className="discussion-source">
-      <blockquote>{source.quote}</blockquote>
+      {(!displayedText || !sameDisplayText(source.quote, displayedText)) && (
+        <ReadableContent text={source.quote} />
+      )}
+      <OriginalText text={source.quote} label="Оригинал цитаты" />
       {source.version_id && source.locator ? (
         <Link className="text-link" to={`/documents?${query.toString()}`}>
-          Источник · {locatorText(source.locator)}
+          Источник · {sourceLabel(source)}
         </Link>
       ) : (
         <p className="notice">Адресуемый источник недоступен.</p>

@@ -15,7 +15,10 @@ from solution_architect_ai.application.protocols.outbound.discussion_protocols i
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
+from solution_architect_ai.application.services.decision_memory_service import DecisionMemoryService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
+from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
+from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
 from solution_architect_ai.persistence.discussions.store import SqlAlchemyDiscussionStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
 
@@ -34,6 +37,24 @@ class DiscussionProvider(Provider):
         return SqlAlchemyStoreContext(
             database_sessions, partial(SqlAlchemyDiscussionStore, actor=actor)
         )
+
+    @provide(scope=Scope.APP)
+    def decision_memory(
+        self, database_sessions: async_sessionmaker[AsyncSession], actor: ActorContext
+    ) -> DecisionMemoryService:
+        return DecisionMemoryService(
+            SqlAlchemyStoreContext(
+                database_sessions, partial(SqlAlchemyArchitectureStore, actor=actor)
+            ),
+            JsonArchitectureCodec(),
+            actor.task_id,
+        )
+
+    @provide(scope=Scope.APP)
+    def optional_decision_memory(
+        self, memory: DecisionMemoryService
+    ) -> DecisionMemoryService | None:
+        return memory
 
     discussion_service: CompositeDependencySource = provide(DiscussionService, scope=Scope.APP)
 

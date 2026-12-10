@@ -18,6 +18,7 @@ import { DiagramPicker } from './diagram-picker';
 import { proposalMessages } from '../../shared/api/proposals';
 import { ProposalPicker } from './proposal-picker';
 import { DiscussionLifecycle } from './discussion-lifecycle';
+import { TaskMemoryLink } from '../decision-memory';
 
 type ChatState = ReturnType<typeof useChat>;
 
@@ -143,10 +144,13 @@ function Conversation({
   const data = state.query.data;
   const closed = data?.chat.state === 'closed';
   return (
-    <div className="discussion-workspace">
+    <div className="discussion-workspace" data-empty={data?.messages.length === 0}>
       <DiscussionHeader chatId={chatId} />
       <div className="chat-column">
-        {data && <DiscussionLifecycle chat={data.chat} running={Boolean(state.run)} />}
+        <div className="conversation-toolbar">
+          {data && <DiscussionLifecycle chat={data.chat} running={Boolean(state.run)} />}
+          <TaskMemoryLink chatId={chatId} compact />
+        </div>
         <DiagramHistoryStatus query={diagramIndex} />
         <ProposalHistoryStatus query={proposalIndex} />
         <ChatTools data={data} chatId={chatId} />
@@ -184,10 +188,10 @@ function Conversation({
 function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: string }) {
   if (!data || data.chat.state === 'closed') return null;
   return (
-    <>
+    <div className="chat-tools" role="group" aria-label="Действия с моделью">
       <DiagramPicker key={`diagram:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
       <ProposalPicker key={`proposal:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
-    </>
+    </div>
   );
 }
 

@@ -159,26 +159,38 @@ function mount(path = '/model') {
 
 it('shows shared object properties and navigates occurrences and Include in the same pinned revision', async () => {
   mount();
-  await screen.findByRole('heading', { name: 'Потоки данных' });
+  const selected = await screen.findByRole('region', { name: 'Потоки данных' });
+  expect(
+    within(selected).queryByRole('heading', { name: 'Потоки данных' }),
+  ).not.toBeInTheDocument();
+  expect(within(selected).getByRole('img', { name: 'Потоки данных' })).toBeVisible();
+  expect(
+    within(selected).getByRole('heading', { name: 'Объекты вида (1)', level: 2 }),
+  ).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Сервис загрузки данных' }));
   const dialog = screen.getByRole('dialog', { name: 'Сервис загрузки данных' });
+  expect(within(dialog).getByText(loader)).not.toBeVisible();
+  await userEvent.click(within(dialog).getByText('Технические сведения объекта'));
   expect(within(dialog).getByText(loader)).toBeVisible();
   expect(within(dialog).getByText('Загружает продажи после готовности справочника')).toBeVisible();
+  const usages = within(dialog).getAllByText('Вхождение в виде');
+  await userEvent.click(usages[0]!);
+  await userEvent.click(usages[1]!);
   expect(within(dialog).getByText(dataNode)).toBeVisible();
   expect(within(dialog).getByText(callNode)).toBeVisible();
   await userEvent.click(within(dialog).getByRole('button', { name: 'Взаимодействия' }));
-  await screen.findByRole('heading', { name: 'Взаимодействия' });
+  await screen.findByRole('region', { name: 'Взаимодействия' });
   expect(screen.getByRole('dialog', { name: 'Сервис загрузки данных' })).toHaveTextContent(loader);
   await userEvent.click(screen.getByRole('button', { name: 'Закрыть свойства' }));
   await userEvent.click(screen.getByRole('button', { name: 'Потоки данных' }));
-  await userEvent.click(await screen.findByRole('button', { name: 'Include → Взаимодействия' }));
-  await screen.findByRole('heading', { name: 'Взаимодействия' });
+  await userEvent.click(await screen.findByRole('button', { name: 'Содержит → Взаимодействия' }));
+  await screen.findByRole('region', { name: 'Взаимодействия' });
 }, 20000);
 
 it('supports keyboard and modifier wheel zoom, reset, source copy and snapshot downloads', async () => {
   const user = userEvent.setup();
   mount();
-  await screen.findByRole('heading', { name: 'Потоки данных' });
+  await screen.findByRole('region', { name: 'Потоки данных' });
   const canvas = screen.getByRole('region', { name: 'Прокрутка увеличенной схемы' });
   canvas.focus();
   await user.keyboard('+');
@@ -223,9 +235,10 @@ it('resolves the overview draft number to its immutable digest instead of the la
     ),
   );
   mount(`/model?draft=1&view=${callView}`);
-  await screen.findByRole('heading', { name: 'Взаимодействия' });
+  await screen.findByRole('region', { name: 'Взаимодействия' });
   expect(screen.getByRole('combobox', { name: 'Редакция' })).toHaveDisplayValue('Черновик №1');
-  expect(screen.getByText('Рабочий черновик · №1')).toBeVisible();
+  await userEvent.click(screen.getByText('Снимок и профиль проекции'));
+  expect(screen.getByText('Черновик №1', { selector: 'p' })).toBeVisible();
 });
 
 it('refuses an unavailable overview revision instead of opening the latest model', async () => {

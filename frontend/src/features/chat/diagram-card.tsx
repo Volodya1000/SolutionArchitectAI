@@ -39,9 +39,7 @@ function SavedDiagram({ diagram }: { diagram: DiagramView }) {
   const projection = diagram.projection;
   const src = diagramFile(diagram.task_id, diagram.message_id, 'svg');
   const revision =
-    diagram.source.kind === 'draft'
-      ? `Черновик №${diagram.source.version}`
-      : `Git-версия · ${diagram.source.sha.slice(0, 8)}`;
+    diagram.source.kind === 'draft' ? `Черновик №${diagram.source.version}` : 'Git-редакция';
   return (
     <figure className="diagram-card" aria-label={`Схема: ${projection.view_name} · ${revision}`}>
       <figcaption>

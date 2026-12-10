@@ -9,8 +9,10 @@ import { CreateTaskForm } from './task-create';
 export function TaskPicker({
   selection,
   closeMenu,
+  projectName,
 }: {
   selection: TaskSelection;
+  projectName?: string | undefined;
   closeMenu?: (() => void) | undefined;
 }) {
   const navigate = useTaskNavigate();
@@ -71,7 +73,7 @@ export function TaskPicker({
       >
         <span className="sr-only">Выбрать проект и задачу: </span>
         <FolderClosed size={18} aria-hidden="true" />
-        <PickerHeading selection={selection} />
+        <PickerHeading selection={selection} projectName={projectName} />
         <ChevronDown size={15} aria-hidden="true" />
       </button>
       {open && (
@@ -111,12 +113,19 @@ export function TaskPicker({
   );
 }
 
-function PickerHeading({ selection }: { selection: TaskSelection }) {
+function PickerHeading({
+  selection,
+  projectName,
+}: {
+  selection: TaskSelection;
+  projectName?: string | undefined;
+}) {
   return (
     <span className="project-picker-copy">
       <small>Текущий проект</small>
       <strong>
         {selection.project?.title ??
+          projectName ??
           (selection.projects.isPending ? 'Загружаем проекты…' : 'Выберите проект')}
       </strong>
       <span className="current-task-label">{selection.current?.title ?? 'Выбор задачи'}</span>

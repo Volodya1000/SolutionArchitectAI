@@ -1,3 +1,4 @@
+import { displayText } from '../../shared/ui/display-text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
@@ -74,8 +75,8 @@ export function AddendumSelection({
             />
             <span className="sr-only">Выбрать основание</span>
             <span>
-              {decision.kind === 'assumption' ? 'Допущение' : 'Ответ'}: {question.text}
-              <span>{decision.text}</span>
+              {decision.kind === 'assumption' ? 'Допущение' : 'Ответ'}: {displayText(question.text)}
+              <span>{displayText(decision.text)}</span>
             </span>
           </label>
         ))}

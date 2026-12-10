@@ -421,6 +421,8 @@ it('renders the pinned discussion subject and the same analysis question cards',
         fragment_id: null,
         version_ids: [fixtureId('v1')],
         history_id: fixtureId('history'),
+        decision_id: null,
+        draft_version: null,
         backlink: `/requirements?run=${fixtureId('run')}&requirement=${fixtureId('r1')}`,
       }),
     ),
@@ -432,7 +434,9 @@ it('renders the pinned discussion subject and the same analysis question cards',
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  expect(await screen.findByText('Обсуждение срока')).toBeVisible();
+  expect(await screen.findByText('Обсуждение требования')).toBeVisible();
+  await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
+  expect(await screen.findByRole('heading', { name: 'Каков срок?', level: 3 })).toBeVisible();
   expect(await screen.findByText('Каков срок?')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Вернуться к требованию' })).toHaveAttribute(
     'href',

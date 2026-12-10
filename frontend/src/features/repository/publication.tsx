@@ -55,7 +55,7 @@ function PublicationForm({
   controller: PublicationController;
   history: RepositoryHistory;
 }) {
-  const { busy, reason, changeReason, expectedHead, version } = controller;
+  const { busy, reason, changeReason, version } = controller;
   return (
     <form
       className="repository-publish-form"
@@ -83,9 +83,6 @@ function PublicationForm({
             ))}
           </select>
         </label>
-        <p className="repository-head-label">
-          Ожидаемый HEAD <code>{expectedHead ?? 'Не задан'}</code>
-        </p>
       </div>
       <PublicationPreview controller={controller} currentVersion={history.status.draft_version} />
       <label>
@@ -118,7 +115,7 @@ function PublicationForm({
           Опубликовать редакцию
         </Button>
       )}
-      <SnapshotIdentity preview={controller.preview} />
+      <SnapshotIdentity preview={controller.preview} expectedHead={controller.expectedHead} />
     </form>
   );
 }
@@ -199,11 +196,20 @@ function PublicationPreview({
     </>
   );
 }
-function SnapshotIdentity({ preview }: { preview: PublicationController['preview'] }) {
+function SnapshotIdentity({
+  preview,
+  expectedHead,
+}: {
+  preview: PublicationController['preview'];
+  expectedHead: string | null;
+}) {
   if (!preview) return null;
   return (
     <details>
       <summary>Неизменяемый снимок и основание</summary>
+      <p>
+        Ожидаемый HEAD: <code>{expectedHead ?? 'Не задан'}</code>
+      </p>
       <p>
         Digest черновика: <code>{preview.draft_digest}</code>
       </p>
@@ -268,7 +274,10 @@ function PublicationRetry({ state }: { state: PublicationState }) {
         Результат команды №{pending.draft_version} ещё не подтверждён. Проверка использует
         сохранённые причину, версию, HEAD и идентификатор операции.
       </p>
-      <code>{pending.operation_id}</code>
+      <details>
+        <summary>Сведения о сохранённой команде</summary>
+        <code>{pending.operation_id}</code>
+      </details>
       <Button
         variant="ghost"
         disabled={state.mutation.isPending || state.operation.isFetching || Boolean(reconciliation)}

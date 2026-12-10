@@ -199,7 +199,7 @@ function AnalysisImportForm({
   return (
     <div className="selected-basis">
       <p className="entry-identity">
-        {analysisLabel(run)} · цикл {view.cycle + 1} · версия продолжения {view.resume_version}
+        {analysisLabel(run)} · цикл {view.cycle + 1}
       </p>
       <ul className="evidence-list">
         {run.version_ids.map((versionId) => (
@@ -212,6 +212,11 @@ function AnalysisImportForm({
         Текущий черновик: №{draft?.version ?? 0}. Требований в анализе: {view.requirements.length}.
       </p>
       <TaskLink to={`/requirements?run=${run.id}`}>Открыть анализ и источники</TaskLink>
+      <details>
+        <summary>Сведения об анализе</summary>
+        <p>Версия продолжения: {view.resume_version}</p>
+        <p>ID анализа: {run.id}</p>
+      </details>
       <AnalysisReadiness complete={complete} exact={exact} />
       {isImported(draft, run, view) ? (
         <p role="status">Этот цикл принят в основание текущего черновика.</p>

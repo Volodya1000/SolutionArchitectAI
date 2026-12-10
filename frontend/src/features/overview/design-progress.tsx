@@ -15,7 +15,7 @@ import type { TaskOverviewData } from '../../shared/api/overview';
 
 type Stage = {
   title: string;
-  description: string;
+  description?: string | undefined;
   icon: LucideIcon;
   state: 'done' | 'current' | 'pending' | 'unknown';
   label: string;
@@ -53,10 +53,6 @@ export function DesignProgress({ overview }: { overview: TaskOverviewData }) {
           </li>
         ))}
       </ol>
-      <p className="overview-progress-note">
-        Отмечены только этапы, подтверждённые сохранёнными данными. Завершение анализа не означает
-        согласование архитектуры.
-      </p>
     </section>
   );
 }
@@ -70,7 +66,7 @@ function StageContent({ stage }: { stage: Stage }) {
       </span>
       <span className="overview-stage-copy">
         <strong>{stage.title}</strong>
-        <span className="overview-description">{stage.description}</span>
+        {stage.description && <span className="overview-description">{stage.description}</span>}
       </span>
       <span className="overview-stage-status">{stage.label}</span>
     </>
@@ -110,9 +106,11 @@ function clarificationStage(overview: TaskOverviewData): Stage {
     run.blocking_questions_count === 0;
   return {
     title: 'Уточнить требования',
-    description: run
-      ? `Открытых вопросов: ${run.open_questions_count}. Блокирующих условий: ${run.blocking_questions_count}.`
-      : 'После анализа проверьте вопросы и сохраните решения.',
+    description: noQuestions
+      ? undefined
+      : run
+        ? `Открытых вопросов: ${run.open_questions_count}. Блокирующих условий: ${run.blocking_questions_count}.`
+        : 'После анализа проверьте вопросы и сохраните решения.',
     icon: MessageCircle,
     state: noQuestions ? 'done' : run ? 'current' : 'pending',
     label: noQuestions ? 'Нет вопросов' : 'Не завершено',
@@ -133,28 +131,25 @@ function designStages(overview: TaskOverviewData): Stage[] {
     },
     {
       title: 'Проверить решение',
-      description: 'Сводка архитектурных проверок в обзоре пока недоступна.',
       icon: ShieldCheck,
       state: 'unknown',
       label: 'Нет сводки',
     },
     {
       title: 'Опубликовать редакцию',
-      description: 'Публикация выполняется отдельным действием в предложении.',
       icon: GitBranch,
       state: 'unknown',
-      label: 'Нет сводки',
+      label: 'К репозиторию',
+      href: '/repository',
     },
     {
       title: 'Согласовать результат',
-      description: 'Финальное согласование пока не доступно в приложении.',
       icon: Stamp,
       state: 'unknown',
       label: 'Недоступно',
     },
     {
       title: 'Открыть итоговые артефакты',
-      description: 'Проверьте семь ожидаемых результатов и доступные промежуточные данные.',
       icon: Boxes,
       state: 'pending',
       label: 'Состав комплекта',

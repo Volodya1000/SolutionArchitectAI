@@ -1,15 +1,19 @@
+import { displayText, sameDisplayText } from '../../shared/ui/display-text';
 import { Activity, ChevronRight } from 'lucide-react';
 import { TaskLink as Link } from '../../shared/ui/task-link';
 import type { TaskOverviewData } from '../../shared/api/overview';
 
 export function Attention({ overview }: { overview: TaskOverviewData }) {
+  const questions = overview.questions.filter(
+    (question) => question.id !== overview.next_action.question?.id,
+  );
   return (
     <section className="overview-card" aria-labelledby="overview-attention-title">
       <div className="overview-card-heading">
         <h2 id="overview-attention-title">Требует внимания</h2>
         <Activity size={18} aria-hidden="true" />
       </div>
-      {overview.questions.map((question) => (
+      {questions.map((question) => (
         <Link className="overview-question" key={question.id} to={question.href}>
           <span className="overview-question-meta">
             <span
@@ -19,8 +23,10 @@ export function Attention({ overview }: { overview: TaskOverviewData }) {
             </span>
             <ChevronRight size={16} aria-hidden="true" />
           </span>
-          <strong>{question.text}</strong>
-          <span className="overview-description">{question.basis}</span>
+          <strong>{displayText(question.text)}</strong>
+          {!sameDisplayText(question.text, question.basis) && (
+            <span className="overview-description">{displayText(question.basis)}</span>
+          )}
         </Link>
       ))}
       {overview.questions.length === 0 && (

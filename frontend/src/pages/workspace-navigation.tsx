@@ -22,7 +22,7 @@ import type { WorkspaceSection } from './workspace-content';
 
 type NavigationProps = {
   section: WorkspaceSection;
-  projectName: string;
+  projectName?: string;
   selection?: TaskSelection;
   runId?: string | undefined;
   onNavigate?: (() => void) | undefined;
@@ -48,11 +48,11 @@ export function WorkspaceNavigation({
       </Link>
       {selection ? (
         <TaskPicker selection={selection} closeMenu={onNavigate} />
-      ) : (
+      ) : projectName ? (
         <div className="project-name">
           <strong>{projectName}</strong>
         </div>
-      )}
+      ) : null}
       <WorkspaceLinks section={section} query={query} onNavigate={onNavigate} />
       <div className="sidebar-footer">
         <span className="project-avatar">SA</span>
@@ -119,6 +119,14 @@ function WorkspaceLinks({
         onNavigate={onNavigate}
       >
         Обсуждения
+      </NavigationLink>
+      <NavigationLink
+        to="/decisions"
+        icon={Layers3}
+        active={section === 'decisions'}
+        onNavigate={onNavigate}
+      >
+        Решения и основания
       </NavigationLink>
       <p className="navigation-label">Архитектура</p>
       <NavigationLink

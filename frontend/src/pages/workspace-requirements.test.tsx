@@ -95,8 +95,8 @@ function show(path = '/requirements') {
 it('shows the original source quote once and keeps technical metadata behind disclosure', async () => {
   show();
   const row = await screen.findByRole('row', { name: /Система сохраняет отчёты/ });
-  expect(within(row).queryByText('Исходная формулировка')).not.toBeInTheDocument();
-  await userEvent.click(within(row).getByText('Цитата из документа'));
+  expect(within(row).queryByText('Оригинал формулировки')).not.toBeInTheDocument();
+  await userEvent.click(within(row).getByText('Оригинал цитаты'));
   expect(within(row).getAllByText(source.quote)).toHaveLength(1);
   expect(within(row).getByText(new RegExp(`SHA-256: ${fixtureHash('abc123')}`))).not.toBeVisible();
   await userEvent.click(within(row).getByText('Технические сведения'));
@@ -128,9 +128,9 @@ it.each(['', '   '])(
     );
     show();
     await screen.findByText('Система сохраняет отчёты.');
-    await userEvent.click(screen.getByText('Исходная формулировка'));
+    await userEvent.click(screen.getByText('Оригинал формулировки'));
     expect(screen.getByText('Сохранять отчёты')).toBeVisible();
-    expect(screen.queryByText('Цитата из документа')).not.toBeInTheDocument();
+    expect(screen.queryByText('Оригинал цитаты')).not.toBeInTheDocument();
   },
 );
 
@@ -139,7 +139,7 @@ it('filters candidate requirements and links evidence to an exact source version
   expect(await screen.findByText('Система сохраняет отчёты.')).toBeVisible();
   expect(screen.getByText('Срок хранения отчётов не определён.')).toBeVisible();
   expect(screen.queryByText(fixtureId('req-1'))).not.toBeInTheDocument();
-  const evidence = screen.getByRole('link', { name: 'Источник · Строка 2 · Функции' });
+  const evidence = screen.getByRole('link', { name: 'Источник · Строка 2' });
   expect(evidence).toHaveAttribute(
     'href',
     `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment-1')}&run=${fixtureId('run-1')}`,
@@ -381,7 +381,7 @@ it('shows effective requirements while another question still blocks the waiting
   expect(await screen.findByText('Ожидает ответа архитектора · сведения об анализе')).toBeVisible();
   expect(await screen.findByText('Хранить отчёты 90 дней — ответ архитектора.')).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Открыть блокирующие вопросы' }));
-  expect(screen.getByText('Блокирующих вопросов: 1')).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Каков объём?' })).toBeVisible();
   expect(screen.getByRole('region', { name: 'Каков объём?' })).toBeVisible();
   await userEvent.click(screen.getByText('Ожидает ответа архитектора · сведения об анализе'));
   expect(await screen.findByRole('button', { name: 'Отменить извлечение' })).toBeEnabled();

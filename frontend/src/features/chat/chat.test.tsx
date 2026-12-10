@@ -9,6 +9,7 @@ import { type Snapshot, scopeKey } from '../../shared/api/client';
 import { Chat } from './chat';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
+import { MemoryRouter } from 'react-router';
 
 const empty: Snapshot = {
   chat: {
@@ -109,6 +110,152 @@ it('keeps historical model labels per answer and marks an unrecorded model hones
   expect(within(answers[2]!).getByText('Модель не записана')).toBeVisible();
 });
 
+it('identifies a saved architecture proposal without claiming its model was unrecorded', async () => {
+  const id = proposalFixture.message_id;
+  snapshot = {
+    ...empty,
+    messages: [
+      {
+        id,
+        role: 'assistant',
+        content: proposalFixture.request_text,
+        position: 1,
+        incomplete: false,
+      },
+    ],
+  };
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([id])),
+    http.get('/api/tasks/:task/proposals/:proposal', () =>
+      HttpResponse.json({ ...proposalFixture, model_profile: 'historical/proposal-model' }),
+    ),
+    http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+      HttpResponse.json(proposalProgressFixture()),
+    ),
+  );
+
+  show();
+
+  expect(await screen.findByText('Предложение архитектуры')).toBeVisible();
+  expect(screen.queryByText('Модель не записана')).not.toBeInTheDocument();
+});
+
+it('renders message tables while preserving pipes in code and evidence links', async () => {
+  const user = userEvent.setup();
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  const content =
+    '| Требование | Срок |\n| --- | --- |\n| R-02 | 06:15 UTC |\n| Пример кода | `a \\| b` |\n\n`left | right`\n\n```sh\nprintf data | sort\n```\n\nобычный текст | с разделителем\n\n[Источник](/documents?version=source)\n\n[Небезопасная ссылка](javascript:alert%281%29)';
+  snapshot = {
+    ...empty,
+    messages: [
+      { id: fixtureId('table-user'), role: 'user', content, position: 1, incomplete: false },
+      { id: fixtureId('table-answer'), role: 'assistant', content, position: 2, incomplete: false },
+    ],
+  };
+
+  show();
+
+  const tables = await screen.findAllByRole('table');
+  expect(tables).toHaveLength(2);
+  for (const table of tables) {
+    expect(within(table).getByRole('columnheader', { name: 'Требование' })).toBeVisible();
+    expect(within(table).getByRole('cell', { name: 'R-02' })).toBeVisible();
+    expect(within(table).getByRole('cell', { name: '06:15 UTC' })).toBeVisible();
+  }
+  expect(screen.getAllByText('left | right', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('a | b', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('printf data | sort', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('обычный текст | с разделителем')).toHaveLength(2);
+  for (const link of screen.getAllByRole('link', { name: 'Источник' }))
+    expect(link).toHaveAttribute('href', '/documents?version=source');
+  for (const link of screen.getAllByText('Небезопасная ссылка', { selector: 'a' }))
+    expect(link).not.toHaveAttribute('href', expect.stringMatching(/^javascript:/u));
+  await user.click(screen.getAllByRole('button', { name: 'Скопировать исходный текст' })[0]!);
+  expect(copy).toHaveBeenCalledWith(content);
+  expect(screen.getByRole('button', { name: 'Исходный текст скопирован' })).toBeVisible();
+  copy.mockRestore();
+});
+
+it('renders pasted BRD rows for both roles without changing quoted, escaped or coded content', async () => {
+  const user = userEvent.setup();
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  const content = [
+    '| R-02 | Получать справочник |',
+    '',
+    '| Система продаж | Публикует события | Kafka |',
+    '| Система подразделений | Предоставляет справочник | HTTP/443 |',
+    '',
+    '> | ARCH-02 | Использовать [защищённый источник](/documents?version=source), [небезопасный источник](javascript:alert%281%29) и ``a | b`` |',
+    '',
+    '| Формат | `a \\| b` |',
+    '| Сравнение | **A и B** |',
+    '',
+    'A | B',
+    '',
+    '| A | B |',
+    '',
+    '| Несовпадающая | ширина |',
+    '| Система | Обязанности | HTTP/443 |',
+    '',
+    '\\| R-03 \\| Буквальная строка \\|',
+    '',
+    '`| R-04 | Код без изменений |`',
+    '',
+    '```plantuml',
+    '| R-05 | Код в блоке |',
+    '@startuml',
+    'A | B',
+    '@enduml',
+    '```',
+  ].join('\n');
+  snapshot = {
+    ...empty,
+    messages: [
+      { id: fixtureId('source-user'), role: 'user', content, position: 1, incomplete: false },
+      {
+        id: fixtureId('source-answer'),
+        role: 'assistant',
+        content,
+        position: 2,
+        incomplete: false,
+      },
+    ],
+  };
+
+  show();
+
+  const tables = await screen.findAllByRole('table');
+  expect(tables).toHaveLength(8);
+  expect(screen.queryAllByRole('columnheader')).toHaveLength(0);
+  expect(screen.getAllByRole('cell', { name: 'R-02' })).toHaveLength(2);
+  expect(screen.getAllByRole('cell', { name: 'Получать справочник' })).toHaveLength(2);
+  expect(screen.getAllByRole('cell', { name: 'HTTP/443' })).toHaveLength(2);
+  expect(screen.getAllByText('a | b', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('a \\| b', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('A и B', { selector: 'strong' })).toHaveLength(2);
+  expect(screen.getAllByText('A | B', { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText('| A | B |', { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText(/Несовпадающая \| ширина/u, { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText('| R-03 | Буквальная строка |', { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText('| R-04 | Код без изменений |', { selector: 'code' })).toHaveLength(2);
+  expect(
+    screen.getAllByText('| R-05 | Код в блоке |', { exact: false, selector: 'code' }),
+  ).toHaveLength(2);
+  const quotes = screen.getAllByRole('blockquote');
+  expect(quotes).toHaveLength(2);
+  for (const quote of quotes) {
+    const link = within(quote).getByRole('link', { name: 'защищённый источник' });
+    expect(link).toHaveAttribute('href', '/documents?version=source');
+  }
+  for (const link of screen.getAllByText('небезопасный источник', { selector: 'a' }))
+    expect(link).not.toHaveAttribute('href', expect.stringMatching(/^javascript:/u));
+  const buttons = screen.getAllByRole('button', { name: 'Скопировать исходный текст' });
+  for (const button of buttons) await user.click(button);
+  expect(copy).toHaveBeenNthCalledWith(1, content);
+  expect(copy).toHaveBeenNthCalledWith(2, content);
+  copy.mockRestore();
+});
+
 it('recovers an uncertain finish after remount and resumes the same saved conversation', async () => {
   acceptQuestion();
   const commands: unknown[] = [];
@@ -177,20 +324,20 @@ it('reconstructs proposal cards by message ID while preserving similar ordinary 
     ),
   );
   const first = show();
-  expect(await screen.findByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: proposalFixture.request_text })).toBeVisible();
   const history = screen.getByRole('region', { name: 'История сообщений' });
   expect(
     within(history).getByRole('heading', { name: 'История сообщений', level: 2 }),
   ).toBeInTheDocument();
   expect(
-    within(history).getByRole('heading', { name: 'Предложение изменения', level: 3 }),
+    within(history).getByRole('heading', { name: proposalFixture.request_text, level: 3 }),
   ).toBeVisible();
   expect(screen.queryByText('Изменённая служебная подпись')).not.toBeInTheDocument();
   expect(screen.getByText('Предложение изменения: обычный ответ')).toBeVisible();
   await userEvent.type(screen.getByRole('textbox', { name: 'Сообщение' }), 'Обычный черновик');
   first.unmount();
   const reopened = show();
-  expect(await screen.findByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: proposalFixture.request_text })).toBeVisible();
   expect(screen.getByRole('textbox', { name: 'Сообщение' })).toHaveValue('Обычный черновик');
   server.use(
     http.get('/api/tasks/:task/chats/:chat/proposals', () =>
@@ -203,7 +350,7 @@ it('reconstructs proposal cards by message ID while preserving similar ordinary 
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Не удалось открыть сохранённые предложения',
   );
-  expect(screen.getByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: proposalFixture.request_text })).toBeVisible();
   expect(screen.getByRole('textbox', { name: 'Сообщение' })).toHaveValue('Обычный черновик');
 });
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
@@ -211,6 +358,23 @@ it('lets keyboard users focus the scrollable conversation history', async () => 
   show();
   const history = await screen.findByRole('region', { name: 'История сообщений' });
   expect(history).toHaveAttribute('tabindex', '0');
+  history.focus();
+  expect(history).toHaveFocus();
+});
+
+it('leaves the empty layout after the first message without losing the reply or keyboard history', async () => {
+  server.use(
+    http.post(`/api/chats/${fixtureId('a')}/runs`, () => HttpResponse.json(acceptQuestion())),
+  );
+  show();
+  const history = await screen.findByRole('region', { name: 'История сообщений' });
+  const input = screen.getByRole('textbox', { name: 'Сообщение' });
+  await userEvent.type(input, 'Вопрос');
+  await userEvent.click(screen.getByRole('button', { name: 'Отправить сообщение' }));
+
+  expect(await screen.findByText('Сохранённый ответ')).toBeVisible();
+  expect(screen.getByText('Вопрос', { exact: true })).toBeVisible();
+  expect(input).toHaveValue('');
   history.focus();
   expect(history).toHaveFocus();
 });
@@ -258,17 +422,27 @@ it.each(['getItem', 'setItem', 'removeItem'] as const)(
   },
 );
 afterAll(() => server.close());
-function show() {
+function show(path = '/') {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   const view = render(
     <QueryClientProvider client={client}>
-      <Chat chatId={fixtureId('a')} />
+      <MemoryRouter initialEntries={[path]}>
+        <Chat chatId={fixtureId('a')} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
   return { client, ...view };
 }
+
+it('focuses the exact saved message opened from a decision', async () => {
+  acceptQuestion();
+  show(`/chats/${fixtureId('a')}#message-${fixtureId('answer')}`);
+  const message = await screen.findByRole('article', { name: 'Ответ ассистента' });
+  expect(message).toHaveAttribute('id', `message-${fixtureId('answer')}`);
+  expect(message).toHaveFocus();
+});
 
 it('disables sending until the draft contains text', async () => {
   show();

@@ -75,16 +75,19 @@ function show(fragmentId: string | null = null) {
 
 it('shows Kafka with its physical line while omitting the technical separator card', async () => {
   show();
-  expect(await screen.findByText('| Kafka | Keep 30 days |')).toBeVisible();
+  expect(await screen.findByRole('cell', { name: 'Kafka' })).toBeVisible();
+  expect(screen.getByRole('cell', { name: 'Keep 30 days' })).toBeVisible();
   expect(screen.queryByText(separator)).not.toBeInTheDocument();
-  const kafka = screen.getByRole('article', { name: 'Строка 50' });
-  expect(within(kafka).getByRole('button', { name: 'Обсудить' })).toBeVisible();
+  expect(screen.queryByRole('article', { name: 'Строка 50' })).not.toBeInTheDocument();
 });
 
 it('resolves a saved separator fragment link without offering a discussion card', async () => {
   show(fixtureId('delimiter'));
-  expect(await screen.findByText(separator)).toBeVisible();
-  expect(screen.queryByRole('article', { name: 'Строка 49' })).not.toBeInTheDocument();
+  const selected = await screen.findByRole('article', { name: 'Строка 49' });
+  expect(screen.queryByText(separator)).not.toBeInTheDocument();
+  await userEvent.click(within(selected).getByText('Оригинал фрагмента'));
+  expect(screen.getByText(separator)).toBeVisible();
+  expect(within(selected).queryByRole('button', { name: 'Обсудить' })).not.toBeInTheDocument();
   expect(screen.queryByText(/Указанный фрагмент отсутствует/)).not.toBeInTheDocument();
 });
 

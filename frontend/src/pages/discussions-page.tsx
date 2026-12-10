@@ -30,17 +30,18 @@ export function DiscussionsPage({
           <p>Требования, решения и архитектура в отдельных темах с сохранённой историей.</p>
         </div>
         <div className="discussion-create-actions">
+          <Button onClick={() => create()} disabled={pending}>
+            <Plus size={17} aria-hidden="true" />
+            Новый чат
+          </Button>
           <Button
+            variant="ghost"
             onClick={() => setNaming(true)}
             disabled={pending}
             aria-expanded={naming}
             aria-controls="new-topic-form"
           >
-            <Plus size={17} aria-hidden="true" />
-            Новая тема
-          </Button>
-          <Button variant="ghost" onClick={() => create()} disabled={pending}>
-            Новый чат
+            Задать название
           </Button>
         </div>
       </div>
@@ -99,8 +100,8 @@ function NewTopicForm({
         create(title.trim());
       }}
     >
-      <h2>Новая тема</h2>
-      <label htmlFor="topic-title">О чём хотите спросить ИИ?</label>
+      <h2>Обсуждение с названием</h2>
+      <label htmlFor="topic-title">Название обсуждения</label>
       <input
         id="topic-title"
         ref={input}

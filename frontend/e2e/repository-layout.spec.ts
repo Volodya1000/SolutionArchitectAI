@@ -185,6 +185,11 @@ test('publication and immutable files stay readable with keyboard on desktop and
         name: 'Открыть закреплённую базу main',
         exact: true,
       });
+      await expect(open).toBeHidden();
+      const branches = page.getByText('Ветки и состояние Git', { exact: true });
+      await branches.focus();
+      await page.keyboard.press('Enter');
+      await expect(open).toBeVisible();
       await open.focus();
       await page.keyboard.press('Enter');
       const snapshot = page.getByRole('region', {
@@ -195,6 +200,8 @@ test('publication and immutable files stay readable with keyboard on desktop and
       const content = page.getByRole('textbox', { name: 'Содержимое model.json', exact: true });
       await expect(content).toHaveValue('{"name":"Исторический снимок основной ветки"}');
       await expect(content).toHaveAttribute('readonly', '');
+      await branches.focus();
+      await page.keyboard.press('Enter');
       for (const selector of ['html', 'main', '.repository-page']) {
         const dimensions = await page
           .locator(selector)

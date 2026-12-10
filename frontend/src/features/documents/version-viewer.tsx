@@ -1,6 +1,9 @@
+import { TaskLink } from '../../shared/ui/task-link';
+import { isMarkdownSeparator, parseCodedRow, sourceLabel } from '../../shared/ui/display-text';
+import { OriginalText, ReadableContent } from '../../shared/ui/readable-content';
 import { useDocumentVersionLabel } from '../../shared/ui/use-document-version-label';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useTaskScope } from '../../shared/api/task-context';
 import {
   locatorText,
@@ -22,6 +25,7 @@ export function VersionViewer({
   fragmentId: string | null;
 }) {
   const { key: scopeKey, url } = useTaskScope();
+  const [search] = useSearchParams();
   const { parsedVersion } = useDocumentApi();
   const { version, label } = useDocumentVersionLabel(versionId);
   const parsed = useQuery({
@@ -69,10 +73,20 @@ export function VersionViewer({
           }}
         />
       )}
-      {version.data && <BrdAddendums versionId={versionId} />}
-      {parsed.data && <SourceTables parsed={parsed.data} />}
+      {version.data && search.has('addendum') && <Addendums versionId={versionId} />}
       {parsed.data && <SourceFragments parsed={parsed.data} fragmentId={fragmentId} />}
+      {version.data && !search.has('addendum') && <Addendums versionId={versionId} />}
     </section>
+  );
+}
+
+function Addendums({ versionId }: { versionId: string }) {
+  const [search] = useSearchParams();
+  return (
+    <details open={search.has('addendum')}>
+      <summary>Дополнения архитектора</summary>
+      <BrdAddendums versionId={versionId} />
+    </details>
   );
 }
 
@@ -83,72 +97,108 @@ function SourceFragments({
   parsed: ParsedDocument;
   fragmentId: string | null;
 }) {
-  const [search] = useSearchParams();
-  const selected = useRef<HTMLElement>(null);
-  const hasFragment = parsed.fragments.some((fragment) => fragment.fragment_id === fragmentId);
-  const separatorLines = new Set(parsed.structure?.tables.map((table) => table.delimiter_line));
+  const focused = parsed.fragments.find((fragment) => fragment.fragment_id === fragmentId);
   useEffect(() => {
-    if (fragmentId) {
-      selected.current?.scrollIntoView({ block: 'center' });
-      selected.current?.focus();
-    }
+    if (!fragmentId) return;
+    const target = document.getElementById(`source-fragment-${fragmentId}`);
+    document.scrollingElement?.scrollTo?.({ top: 0, behavior: 'instant' });
+    target?.closest('.workspace-content')?.scrollTo?.({ top: 0, behavior: 'instant' });
+    target?.focus({ preventScroll: true });
   }, [fragmentId, parsed]);
   return (
     <>
-      <p className="notice">
-        Сохранённый разбор · {parsed.parser_version}. Текст документа показан как недоверенные
-        данные.
-      </p>
       {parsed.warnings.map((warning) => (
         <p className="notice evidence-warning" role="status" key={warning}>
           {parserWarningText(warning)}
         </p>
       ))}
-      {fragmentId && !hasFragment && (
+      {fragmentId && !focused && (
         <p className="notice error-text" role="alert">
           Указанный фрагмент отсутствует в этой версии. Другой источник не подставляется.
         </p>
       )}
+      {focused && <SourceFragment parsed={parsed} fragment={focused} selected />}
+      {focused ? (
+        <details className="document-context">
+          <summary>Документ целиком</summary>
+          <DocumentFragments parsed={parsed} exclude={focused.fragment_id} />
+        </details>
+      ) : (
+        <DocumentFragments parsed={parsed} />
+      )}
+      <OriginalText text={parsed.text} label="Оригинал текста документа" />
+    </>
+  );
+}
+
+function DocumentFragments({ parsed, exclude }: { parsed: ParsedDocument; exclude?: string }) {
+  const tables = parsed.structure?.tables ?? [];
+  const fragments = parsed.fragments.filter(
+    (fragment) =>
+      fragment.fragment_id !== exclude &&
+      fragment.locator.kind !== 'table_cell' &&
+      !(
+        fragment.locator.kind === 'lines' &&
+        tables.some(
+          (table) =>
+            fragment.locator.start >= table.header_line && fragment.locator.start <= table.end_line,
+        )
+      ),
+  );
+  return (
+    <>
+      <SourceTables parsed={parsed} />
       <div className="source-fragments">
-        {parsed.fragments.map((fragment) => {
-          if (fragment.locator.kind === 'lines' && separatorLines.has(fragment.locator.start)) {
-            return fragment.fragment_id === fragmentId ? (
-              <section
-                key={fragment.fragment_id}
-                ref={selected}
-                tabIndex={-1}
-                aria-label={locatorText(fragment.locator)}
-              >
-                <pre>{fragment.text}</pre>
-              </section>
-            ) : null;
-          }
-          return (
-            <article
-              key={fragment.fragment_id}
-              ref={fragment.fragment_id === fragmentId ? selected : undefined}
-              tabIndex={-1}
-              className={
-                fragment.fragment_id === fragmentId
-                  ? 'source-fragment selected-fragment'
-                  : 'source-fragment'
-              }
-              aria-label={locatorText(fragment.locator)}
-            >
-              <div className="fragment-locator">{locatorText(fragment.locator)}</div>
-              <p>{fragment.text}</p>
-              <DiscussButton
-                subject={{
-                  kind: 'source',
-                  version_id: parsed.version_id,
-                  fragment_id: fragment.fragment_id,
-                  analysis_id: search.get('run'),
-                }}
-              />
-            </article>
-          );
-        })}
+        {fragments.map((fragment) => (
+          <SourceFragment key={fragment.fragment_id} parsed={parsed} fragment={fragment} />
+        ))}
       </div>
     </>
+  );
+}
+
+function SourceFragment({
+  parsed,
+  fragment,
+  selected = false,
+}: {
+  parsed: ParsedDocument;
+  fragment: ParsedDocument['fragments'][number];
+  selected?: boolean;
+}) {
+  const [search] = useSearchParams();
+  const label = sourceLabel({ quote: fragment.text, locator: fragment.locator });
+  const address = new URLSearchParams(search);
+  address.set('version', parsed.version_id);
+  address.set('fragment', fragment.fragment_id);
+  return (
+    <article
+      id={`source-fragment-${fragment.fragment_id}`}
+      tabIndex={-1}
+      className={
+        selected ? 'source-fragment selected-fragment' : 'source-fragment source-paragraph'
+      }
+      aria-label={locatorText(fragment.locator)}
+    >
+      <div className="fragment-locator">
+        {selected ? label : <TaskLink to={`/documents?${address.toString()}`}>{label}</TaskLink>}
+      </div>
+      {isMarkdownSeparator(fragment.text) && <p>Строка-разделитель таблицы</p>}
+      <ReadableContent
+        text={fragment.text}
+        showCode={parseCodedRow(fragment.text)?.code !== label}
+      />
+      <OriginalText text={fragment.text} label="Оригинал фрагмента" />
+      {selected && !isMarkdownSeparator(fragment.text) && (
+        <DiscussButton
+          subject={{
+            kind: 'source',
+            version_id: parsed.version_id,
+            fragment_id: fragment.fragment_id,
+            analysis_id: search.get('run'),
+          }}
+        />
+      )}
+    </article>
   );
 }

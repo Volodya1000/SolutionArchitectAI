@@ -10,6 +10,7 @@ import {
 } from '../../shared/api/proposals';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { Button } from '../../shared/ui/button';
+import { displayTitle } from '../../shared/ui/display-text';
 import { readStoredCommand } from './pending-command';
 import { useProposalCommand } from './use-proposal-command';
 import { ProposalEvidence } from './proposal-evidence';
@@ -280,8 +281,11 @@ function ProposalSelection({
           <option value="">Выберите требование</option>
           {choices.requirements.map((requirement) => (
             <option key={requirement.id} value={requirement.id}>
-              {requirement.code ? `${requirement.code} · ` : ''}
-              {requirement.title}
+              {requirement.code &&
+              !displayTitle(requirement.title).startsWith(`${requirement.code} · `)
+                ? `${requirement.code} · `
+                : ''}
+              {displayTitle(requirement.title)}
             </option>
           ))}
         </select>

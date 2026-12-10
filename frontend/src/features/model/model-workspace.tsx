@@ -3,6 +3,8 @@ import { diagramError, type ModelView } from '../../shared/api/diagrams';
 import { useModelWorkspace } from './model-state';
 import { TaskLink } from '../../shared/ui/task-link';
 import { Button } from '../../shared/ui/button';
+import { displayText } from '../../shared/ui/display-text';
+import { revisionLabel } from '../../shared/ui/revision-label';
 import { DiagramViewer } from '../../shared/ui/diagram-viewer';
 import { ObjectDetails } from './object-details';
 import { ModelCatalog, ModelRelations } from './model-tables';
@@ -18,11 +20,10 @@ export function ModelWorkspace() {
           <p>Общие объекты, связи и представления выбранной редакции.</p>
         </div>
       </header>
-      <section className="model-panel" aria-labelledby="model-views-title">
-        <h2 id="model-views-title">Представления модели</h2>
+      <section className="model-panel model-controls" aria-label="Редакция и представление модели">
         <SourcePicker state={state} />
         <QueryNotice query={views} pending="Загружаем виды…" />
-        <div className="model-view-tiles">
+        <div className="model-view-tiles" role="group" aria-label="Представление модели">
           {views.data?.views.map((item) => (
             <button
               key={item.id}
@@ -31,8 +32,7 @@ export function ModelWorkspace() {
               aria-pressed={item.id === viewId}
               onClick={() => changeView(item.id)}
             >
-              <Boxes size={24} aria-hidden="true" />
-              <strong>{item.name}</strong>
+              <strong>{displayText(item.name)}</strong>
               {item.id === viewId && <Check size={18} aria-hidden="true" />}
             </button>
           ))}
@@ -79,7 +79,9 @@ function SourcePicker({ state }: { state: ReturnType<typeof useModelWorkspace> }
             {pinned && <option value={pin}>Закреплённая редакция</option>}
             {choices.map((choice) => (
               <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
-                {choice.label}
+                {choice.source.kind === 'git'
+                  ? revisionLabel(choice.label, choice.source.sha)
+                  : choice.label}
               </option>
             ))}
           </select>
@@ -189,13 +191,8 @@ function SelectedView({
   const source = `data:text/plain;charset=utf-8,${encodeURIComponent(view.projection.puml)}`;
   const object = view.objects.find((item) => item.object.id === objectId);
   return (
-    <section className="model-panel" aria-labelledby="selected-view-title">
-      <h2 id="selected-view-title">{view.projection.view_name}</h2>
-      <p className="diagram-revision">
-        {view.source.kind === 'draft'
-          ? `Рабочий черновик · №${view.source.version}`
-          : `Git-редакция · ${view.source.sha.slice(0, 8)}`}
-      </p>
+    <section className="model-panel" aria-label={view.projection.view_name}>
+      <ViewHeading tab={tab} name={view.projection.view_name} />
       <nav className="model-tabs" aria-label="Содержимое представления">
         {[
           ['diagram', 'Диаграмма'],
@@ -233,7 +230,7 @@ function SelectedView({
               variant="outline"
               onClick={() => changeView(reference.view_id)}
             >
-              {reference.direction === 'include' ? 'Include → ' : 'Включено в → '}
+              {reference.direction === 'include' ? 'Содержит → ' : 'Включено в → '}
               {reference.view_name}
             </Button>
           ))}
@@ -242,6 +239,7 @@ function SelectedView({
       <details className="model-provenance">
         <summary>Снимок и профиль проекции</summary>
         <p>{view.revision_label}</p>
+        {view.source.kind === 'git' && <p>Git SHA: {view.source.sha}</p>}
         <p>SHA-256 модели: {view.model_digest}</p>
         <p>SHA-256 SVG: {view.svg_digest}</p>
         <p>Вид: {view.projection.view_id}</p>
@@ -255,6 +253,9 @@ function SelectedView({
           entry={object}
           close={() => select({ object: undefined })}
           changeView={changeView}
+          objectName={(id) =>
+            view.objects.find((entry) => entry.object.id === id)?.object.name ?? 'Связанный объект'
+          }
         />
       )}
       {objectId && !object && (
@@ -262,4 +263,8 @@ function SelectedView({
       )}
     </section>
   );
+}
+
+function ViewHeading({ tab, name }: { tab: string; name: string }) {
+  return tab === 'diagram' ? null : <h2>{name}</h2>;
 }

@@ -6,7 +6,7 @@ import {
   zChatSnapshot,
   zMessageView,
   zApiFailure,
-  zApiValidationFailure,
+  zApiValidationIssue,
 } from './generated/zod.gen';
 import { InputValidationError, MESSAGE_LIMIT_HINT } from './validation';
 import { ApiError } from './api-error';
@@ -42,26 +42,32 @@ export async function request<T>(
     throw new ApiError(
       response.status,
       error.success ? error.data.code : null,
-      'Не удалось выполнить запрос. Проверьте подключение и повторите.',
+      'Не удалось выполнить запрос. Попробуйте ещё раз.',
     );
   }
-  const data: unknown = await response.json();
-  return schema.parse(data);
+  return readResponse(response, schema);
+}
+
+export async function readResponse<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+  try {
+    const data: unknown = await response.json();
+    return schema.parse(data);
+  } catch (cause) {
+    throw new Error('Приложению не удалось прочитать ответ сервера.', { cause });
+  }
 }
 
 async function validationError(response: Response): Promise<InputValidationError> {
   const body: unknown = await response.json().catch(() => null);
-  const result = zApiValidationFailure.safeParse(body);
+  const result = z
+    .object({ detail: z.array(zApiValidationIssue.pick({ loc: true, type: true })) })
+    .safeParse(body);
   const tooLong =
     result.success &&
     result.data.detail.some(
       (error) => error.loc.includes('content') && error.type === 'string_too_long',
     );
-  return new InputValidationError(
-    tooLong
-      ? MESSAGE_LIMIT_HINT
-      : 'Проверьте введённые данные. Сообщение должно содержать текст. ' + MESSAGE_LIMIT_HINT,
-  );
+  return new InputValidationError(tooLong ? MESSAGE_LIMIT_HINT : 'Проверьте введённые данные.');
 }
 
 export async function sendRequest(path: string, init?: RequestInit): Promise<Response> {

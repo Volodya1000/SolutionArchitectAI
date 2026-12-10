@@ -1,3 +1,5 @@
+import { displayText, sameDisplayText } from '../../shared/ui/display-text';
+import { ReadableContent } from '../../shared/ui/readable-content';
 import { MessageCircle, Route } from 'lucide-react';
 import { TaskLink as Link } from '../../shared/ui/task-link';
 import type { TaskOverviewData } from '../../shared/api/overview';
@@ -48,8 +50,10 @@ export function NextAction({ overview }: { overview: TaskOverviewData }) {
         <span className="overview-step-role">
           {question ? 'Вопрос к архитектору' : 'Ваш следующий шаг'}
         </span>
-        <h2 id="overview-step-title">{content.title}</h2>
-        <p>{content.summary}</p>
+        <h2 id="overview-step-title">{displayText(content.title)}</h2>
+        {!sameDisplayText(content.title, content.summary) && (
+          <ReadableContent text={content.summary} />
+        )}
         {question && <RelatedRequirements requirements={question.requirements} />}
       </div>
       <Button asChild>
@@ -92,14 +96,14 @@ function RelatedRequirements({
   return (
     <>
       <p className="overview-related-requirement">
-        <strong>Связанное требование:</strong> {first.text}
+        <strong>Связанное требование:</strong> {displayText(first.text)}
       </p>
       {remaining.length > 0 && (
         <details className="overview-related-requirements">
           <summary>Ещё связанных требований: {remaining.length}</summary>
           {remaining.map((requirement) => (
             <p className="overview-related-requirement" key={requirement.id}>
-              {requirement.text}
+              {displayText(requirement.text)}
             </p>
           ))}
         </details>

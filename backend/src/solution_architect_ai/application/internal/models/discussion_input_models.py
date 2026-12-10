@@ -77,7 +77,7 @@ class DiscussionInputAnalysis(DTO):
 
 
 class DiscussionInputSubject(DTO):
-    kind: Literal["requirement", "source"]
+    kind: Literal["requirement", "source", "decision"]
     title: str
     requirement_id: str | None
     fragment_id: str | None

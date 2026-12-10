@@ -1,3 +1,4 @@
+import { sourceAddress } from './discussion-source-address';
 import { useQuery } from '@tanstack/react-query';
 import { useTaskScope } from '../../shared/api/task-context';
 import { useDocumentApi } from '../../shared/api/documents';
@@ -7,10 +8,12 @@ export function DiscussionVersion({
   versionId,
   fragmentId,
   runId,
+  backlink,
 }: {
   versionId: string;
   fragmentId: string | null;
   runId: string | null;
+  backlink?: string;
 }) {
   const { key } = useTaskScope();
   const { readVersion, documentVersions } = useDocumentApi();
@@ -31,19 +34,21 @@ export function DiscussionVersion({
       left.uploaded_at.localeCompare(right.uploaded_at) ||
       left.version_id.localeCompare(right.version_id),
   );
-  const index = ordered?.findIndex((item) => item.version_id === versionId) ?? -1;
-  const name = version.data?.original_name.replace(/\.[^.]+$/, '');
-  const label = name && index >= 0 ? `${name} v${index + 1}` : 'закреплённая версия';
   return (
-    <Link className="text-link discussion-version" to={sourceAddress(versionId, fragmentId, runId)}>
-      Источник · {label}
+    <Link
+      className="text-link discussion-version"
+      to={backlink ?? sourceAddress(versionId, fragmentId, runId)}
+    >
+      {backlink ? 'Вернуться к источнику' : 'Источник'} ·{' '}
+      {versionLabel(
+        version.data?.original_name,
+        ordered?.findIndex((item) => item.version_id === versionId),
+      )}
     </Link>
   );
 }
 
-function sourceAddress(versionId: string, fragmentId: string | null, runId: string | null) {
-  const query = new URLSearchParams({ version: versionId });
-  if (fragmentId) query.set('fragment', fragmentId);
-  if (runId) query.set('run', runId);
-  return `/documents?${query.toString()}`;
+function versionLabel(originalName: string | undefined, index = -1) {
+  if (!originalName || index < 0) return 'закреплённая версия';
+  return `${originalName.replace(/\.[^.]+$/, '')} v${index + 1}`;
 }

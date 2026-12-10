@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import type { ExtractionSummary } from '../api/extractions';
 import { PipelineChanges } from './pipeline-changes';
@@ -27,14 +28,17 @@ const historical: ExtractionSummary = {
   current_pipeline_versions: versions,
 };
 
-it('explains an old clarification version while retaining the historical result', () => {
+it('shows changed configuration versions on demand', async () => {
   render(<PipelineChanges run={historical} />);
+  expect(screen.getByText('Уточнения: clarify-3 → clarify-4')).not.toBeVisible();
+  await userEvent.click(screen.getByText('Изменения настроек анализа'));
   expect(screen.getByText('Уточнения: clarify-3 → clarify-4')).toBeVisible();
-  expect(screen.getByText(/Исторический результат/)).toBeVisible();
 });
-it('does not infer the current version for records without clarification metadata', () => {
+it('explains missing historical metadata once for the whole comparison', async () => {
   render(<PipelineChanges run={{ ...historical, pipeline_versions: null }} />);
-  expect(screen.getByText('Уточнения: версия не зафиксирована → clarify-4')).toBeVisible();
+  await userEvent.click(screen.getByText('Изменения настроек анализа'));
+  expect(screen.getByText('Прежние версии настроек не записаны.')).toBeVisible();
+  expect(screen.getByText('Уточнения: clarify-4')).toBeVisible();
 });
 it('does not label a current result historical', () => {
   const { container } = render(

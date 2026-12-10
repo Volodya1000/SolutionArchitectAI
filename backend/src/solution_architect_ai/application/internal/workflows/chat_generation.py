@@ -14,6 +14,7 @@ from solution_architect_ai.application.internal.context.chat_context_builder imp
     generation_messages,
     select_context,
 )
+from solution_architect_ai.application.internal.context.decision_memory_context import fit_memory
 from solution_architect_ai.application.internal.context.discussion_citations import (
     DiscussionCitationStream,
 )
@@ -187,8 +188,12 @@ class ChatGenerationWorkflow:
             if self.discussion_context is not None
             else None
         )
-        prefix: list[MessageView] = discussion.messages if discussion is not None else []
         history: list[MessageView] = generation_messages(snapshot)
+        if discussion is not None:
+            discussion = fit_memory(
+                discussion, history, self.generation_policy.input_budget, self.chat_token_counter
+            )
+        prefix: list[MessageView] = discussion.messages if discussion is not None else []
         messages: list[MessageView] = await self.execution.run_sync(
             partial(
                 select_context,

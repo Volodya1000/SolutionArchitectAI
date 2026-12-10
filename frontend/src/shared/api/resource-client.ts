@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import { zApiFailure } from './generated/zod.gen';
-import { sendRequest } from './client';
+import { readResponse, sendRequest } from './client';
 import { ApiError } from './api-error';
 
 const messages: Readonly<Record<string, string>> = {
@@ -71,7 +71,7 @@ const messages: Readonly<Record<string, string>> = {
 };
 
 export function errorText(code: string): string {
-  return messages[code] ?? `Операция не завершена (${code}). Проверьте состояние и повторите.`;
+  return messages[code] ?? 'Не удалось завершить операцию. Попробуйте ещё раз.';
 }
 
 export async function resourceRequest<T>(
@@ -88,9 +88,8 @@ export async function resourceRequest<T>(
       error.success ? error.data.code : null,
       error.success
         ? errorText(error.data.code)
-        : 'Не удалось выполнить запрос. Проверьте подключение и повторите.',
+        : 'Не удалось выполнить запрос. Попробуйте ещё раз.',
     );
   }
-  const body: unknown = await response.json();
-  return schema.parse(body);
+  return readResponse(response, schema);
 }

@@ -316,3 +316,27 @@
     margin-top: 0;
   }
 }
+
+.source-original {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.question-filter-compact {
+  display: none;
+}
+@media (max-width: 680px) {
+  .questions-register .register-kinds {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .questions-register .question-filter-full {
+    display: none;
+  }
+  .questions-register .question-filter-compact {
+    display: inline;
+  }
+}

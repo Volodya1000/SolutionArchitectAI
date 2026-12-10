@@ -59,7 +59,6 @@ it('shows only the current question revision as an active requirement condition'
       <RequirementClarifications
         runId={previous.run_id}
         requirementId={fixtureId('requirement')}
-        originalText="Срок не определён"
         questions={[question]}
         decisions={[previous, current]}
       />

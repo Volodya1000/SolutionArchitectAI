@@ -214,6 +214,7 @@ async def test_other_workspace_is_hidden_and_readonly_actor_cannot_prepare(
     finally:
         await engine.dispose()
     assert (await client.get(f"/api/tasks/{foreign_task}/architecture-draft")).status_code == 404
+    assert (await client.get(f"/api/tasks/{foreign_task}/decision-memory")).status_code == 404
     assert (
         await client.post(
             f"/api/projects/{project}/tasks",

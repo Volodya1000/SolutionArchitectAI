@@ -65,6 +65,7 @@ test('a source panel uses the server scope and keeps another requirement assumpt
   expect(composerBounds.y + composerBounds.height).toBeGreaterThan(panelBounds.y);
   await expect(panel).toBeInViewport({ ratio: 0.99 });
   await expect(composer).toBeInViewport({ ratio: 0.99 });
+  await panel.getByText('Предмет, источники и уточнения', { exact: true }).click();
   await expect(panel.locator(`#question-${selected.id}`)).toBeVisible();
   await expect(panel.locator(`#question-${unrelated.id}`)).toHaveCount(0);
   await expect(panel.getByText('Допущение другого требования', { exact: true })).toHaveCount(0);
@@ -72,9 +73,11 @@ test('a source panel uses the server scope and keeps another requirement assumpt
   await expect(panel.getByRole('textbox', { name: 'Ответ архитектора', exact: true })).toHaveCount(
     1,
   );
-  await expect(
-    page.getByRole('heading', { name: source.quote.slice(0, 120), exact: true }),
-  ).toBeVisible();
+  const pinned = panel.locator('.discussion-source').first();
+  await pinned.getByText('Оригинал цитаты', { exact: true }).click();
+  await expect(pinned.locator('pre')).toHaveText(source.quote);
+  await pinned.getByText('Оригинал цитаты', { exact: true }).click();
+  await panel.getByText('Предмет, источники и уточнения', { exact: true }).click();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await assertMobileDiscussionLayout(page);
 });
@@ -89,7 +92,13 @@ async function assertMobileDiscussionLayout(page: Page) {
     const history = page.getByRole('region', { name: 'История сообщений' });
     const historyBounds = await history.boundingBox();
     if (!historyBounds) throw new Error('Message history must remain available');
-    expect(historyBounds.height).toBeGreaterThanOrEqual(200);
+    expect(historyBounds.height).toBeGreaterThan(0);
+    expect(historyBounds.height).toBeLessThan(100);
+    await history.focus();
+    await expect(history).toBeFocused();
+    await expect(
+      page.getByRole('button', { name: 'Отправить сообщение', exact: true }),
+    ).toBeInViewport();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
