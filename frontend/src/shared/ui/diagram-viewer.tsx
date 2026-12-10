@@ -82,7 +82,7 @@ function DiagramSurface({
   const localCanvas = useRef<HTMLDivElement>(null);
   const canvas = canvasRef ?? localCanvas;
   const [zoom, setZoom] = useState(100);
-  const [width, setWidth] = useState(800);
+  const [width, setWidth] = useState<number>();
   const [error, setError] = useState(false);
   const adjust = (step: number) => setZoom((value) => Math.min(300, Math.max(50, value + step)));
   useEffect(() => {
@@ -156,8 +156,8 @@ function DiagramSurface({
         <img
           src={src}
           alt={title}
-          style={{ width: `${(width * zoom) / 100}px`, maxWidth: 'none' }}
-          onLoad={(event) => setWidth(Math.max(800, event.currentTarget.naturalWidth))}
+          style={{ width: width ? (width * zoom) / 100 : undefined, maxWidth: 'none' }}
+          onLoad={(event) => setWidth(event.currentTarget.naturalWidth)}
           onError={() => setError(true)}
         />
       </div>

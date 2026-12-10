@@ -139,7 +139,7 @@ async function checkLayouts(page: Page) {
         rendered: element.getBoundingClientRect().width,
         natural: element.naturalWidth,
       }));
-      expect(dimensions.rendered).toBeGreaterThanOrEqual(dimensions.natural);
+      expect(dimensions.rendered).toBeCloseTo(dimensions.natural, 0);
       const tiles = workspace.locator('.model-view-tile');
       const first = await tiles.nth(0).boundingBox();
       const second = await tiles.nth(1).boundingBox();

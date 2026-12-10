@@ -41,6 +41,7 @@
 }
 .diagram-zoom-canvas img {
   display: block;
+  margin-inline: auto;
 }
 .diagram-dialog output {
   min-width: 5ch;
