@@ -8,7 +8,12 @@ import {
 import { defaultTaskId } from '../src/shared/api/task-address';
 import { fixtureId } from '../src/shared/api/test-network-fixtures';
 
-test.use({ screenshot: 'off', trace: 'off' });
+const executablePath = process.env['PLAYWRIGHT_EXECUTABLE_PATH'];
+test.use({
+  screenshot: 'off',
+  trace: 'off',
+  ...(executablePath ? { launchOptions: { executablePath } } : {}),
+});
 const head = 'a'.repeat(40);
 const project = zProjectSummary.parse({
   project_id: fixtureId('repository-layout-project'),
@@ -82,6 +87,46 @@ async function prepare(page: Page): Promise<void> {
         return;
       }
       expect(request.method()).toBe('GET');
+      const url = new URL(request.url());
+      if (url.pathname.endsWith('/architecture/publication-review')) {
+        const version = Number(url.searchParams.get('draft_version'));
+        await route.fulfill({
+          json: {
+            task_id: defaultTaskId,
+            draft_version: version,
+            draft_base: head,
+            draft_digest: 'c'.repeat(64),
+            current_draft_version: 2,
+            current_draft_base: head,
+            current_draft_digest: 'c'.repeat(64),
+            expected_head: head,
+            head_model_digest: 'c'.repeat(64),
+            requires_base_review: version !== 2,
+            reviewed_diff_digest: String(version).repeat(64),
+            diff: {
+              from_sha: head,
+              to_sha: 'c'.repeat(64),
+              entities: [
+                {
+                  collection: 'objects',
+                  id: fixtureId('schedule'),
+                  change: 'changed',
+                  fields: ['name'],
+                },
+              ],
+              files: [
+                {
+                  path: `objects/${fixtureId('schedule')}.json`,
+                  change: 'changed',
+                  before: JSON.stringify({ name: 'Загрузка справочника в 06:00 UTC' }),
+                  after: JSON.stringify({ name: 'Загрузка справочника в 05:30 UTC' }),
+                },
+              ],
+            },
+          },
+        });
+        return;
+      }
       const payload = responses[new URL(request.url()).pathname];
       expect(payload).toBeDefined();
       await route.fulfill({ json: payload });
@@ -104,6 +149,29 @@ test('publication and immutable files stay readable with keyboard on desktop and
     for (const theme of ['light', 'dark']) {
       await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(theme);
       await expect(page.getByRole('combobox', { name: 'Тема', exact: true })).toHaveValue(theme);
+      const candidate = page.getByRole('combobox', { name: 'Кандидат на публикацию', exact: true });
+      await candidate.selectOption('2');
+      await candidate.selectOption('1');
+      const changes = page.getByText('Рассмотреть изменения черновика №1', { exact: false });
+      await changes.focus();
+      await page.keyboard.press('Enter');
+      const diff = page.getByRole('region', {
+        name: 'Изменения черновика №1 относительно HEAD',
+        exact: true,
+      });
+      await expect(
+        diff.getByText('Загрузка справочника в 06:00 UTC', { exact: true }),
+      ).toBeVisible();
+      await expect(
+        diff.getByText('Загрузка справочника в 05:30 UTC', { exact: true }),
+      ).toBeVisible();
+      await changes.focus();
+      await page.keyboard.press('Enter');
+      const confirmation = page.getByRole('checkbox', {
+        name: 'Я рассмотрел изменения черновика №1 и последствия публикации',
+        exact: true,
+      });
+      await confirmation.check();
       const reason = page.getByRole('textbox', { name: 'Причина публикации', exact: true });
       await reason.fill(
         'Фиксируем обоснованное решение об архитектуре формирования и передачи отчётов. '.repeat(4),

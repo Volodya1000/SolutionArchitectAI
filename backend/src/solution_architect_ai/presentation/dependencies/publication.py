@@ -30,6 +30,7 @@ type PublicationCommand = tuple[
     UUID, AuthorizedCommand[ArchitecturePublicationService, PublishDraft]
 ]
 type PublicationOperation = tuple[ArchitecturePublicationService, UUID]
+type PublicationReview = tuple[ArchitecturePublicationService, UUID, int, GitSha]
 type HistoryRevision = tuple[ArchitectureHistoryService, GitSha]
 type HistoryDiff = tuple[ArchitectureHistoryService, GitSha, GitSha]
 type HistoryArtifact = tuple[ArchitectureHistoryService, GitSha, ArtifactKind]
@@ -73,6 +74,17 @@ async def read_operation(
 ) -> PublicationOperation:
     service: ArchitecturePublicationService = await factory.publication_for_task(task_id)
     return service, operation_id
+
+
+@inject
+async def read_publication_review(
+    task_id: UUID,
+    draft_version: Annotated[int, Query(ge=1)],
+    head: GitSha,
+    factory: FromDishka[TaskArchitecturePublicationFactory],
+) -> PublicationReview:
+    service: ArchitecturePublicationService = await factory.publication_for_task(task_id)
+    return service, task_id, draft_version, head
 
 
 @inject
@@ -152,6 +164,7 @@ WriteInitialization = Annotated[
 ReadHistory = Annotated[ArchitectureHistoryService, Depends(read_history)]
 WritePublication = Annotated[PublicationCommand, Depends(write_publication)]
 ReadOperation = Annotated[PublicationOperation, Depends(read_operation)]
+ReadPublicationReview = Annotated[PublicationReview, Depends(read_publication_review)]
 ReadRevision = Annotated[HistoryRevision, Depends(read_revision)]
 ReadDiff = Annotated[HistoryDiff, Depends(read_diff)]
 ReadArtifact = Annotated[HistoryArtifact, Depends(read_artifact)]

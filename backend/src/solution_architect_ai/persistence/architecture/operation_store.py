@@ -66,6 +66,20 @@ class SqlAlchemyPublicationStore:
         self.session: AsyncSession = session
         self.actor: ActorContext = actor
 
+    async def published_operation(self, task_id: UUID, sha: str) -> ArchitectureOperation | None:
+        if task_id != self.actor.task_id:
+            raise Missing("task")
+        row: ArchitectureOperationRow | None = await self.session.scalar(
+            select(ArchitectureOperationRow).where(
+                ArchitectureOperationRow.task_id == task_id,
+                ArchitectureOperationRow.command_kind == CommandKind.PUBLISH_DRAFT.value,
+                ArchitectureOperationRow.planned_sha == sha,
+                ArchitectureOperationRow.stage == OperationStage.COMPLETED.value,
+                ArchitectureOperationRow.outcome == OperationOutcome.SUCCEEDED.value,
+            )
+        )
+        return operation_value(row) if row is not None else None
+
     async def draft_revisions(self, task_id: UUID) -> tuple[DraftRevision, ...]:
         task: TaskRow | None = await self.session.get(TaskRow, task_id)
         if task_id != self.actor.task_id or task is None:

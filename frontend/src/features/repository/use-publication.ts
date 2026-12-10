@@ -65,8 +65,8 @@ export function usePublication(taskId: string, drafts: RepositoryHistory['drafts
     mutationFn: async ({ command, recover }: { command: PublicationCommand; recover: boolean }) => {
       try {
         if (!recover) await verifyPublicationHead(taskId, command);
-        await verifySelectedDraft(taskId, command.draft_version, digestFor(command.draft_version));
         if (recover) return finish(command, await recoverPublication(taskId, command));
+        await verifySelectedDraft(taskId, command.draft_version, digestFor(command.draft_version));
         saveStoredCommand(`${key}:pending`, command);
         setPending(command);
         saveStoredCommand(`${key}:outcome`, null);
@@ -85,7 +85,6 @@ export function usePublication(taskId: string, drafts: RepositoryHistory['drafts
     retry: false,
     queryFn: async () => {
       if (!pending) return null;
-      await verifySelectedDraft(taskId, pending.draft_version, digestFor(pending.draft_version));
       return finish(pending, await publicationOperation(taskId, pending.operation_id));
     },
     refetchInterval: (query) => {

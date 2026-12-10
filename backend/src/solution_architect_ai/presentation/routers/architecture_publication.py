@@ -21,6 +21,7 @@ from solution_architect_ai.application.models.inbound.document_dto import (
 )
 from solution_architect_ai.application.models.inbound.git_models import ModelDiff
 from solution_architect_ai.application.models.inbound.publication_models import (
+    DraftPublicationReview,
     OperationView,
     PublicationResult,
 )
@@ -35,6 +36,7 @@ from solution_architect_ai.presentation.dependencies.publication import (
     ReadDraftSource,
     ReadHistory,
     ReadOperation,
+    ReadPublicationReview,
     ReadRevision,
     ReadRevisionSource,
     WriteBaseAcceptance,
@@ -82,6 +84,12 @@ async def publish(request: WritePublication) -> PublicationResult | Response:
 async def get_operation(request: ReadOperation) -> OperationView:
     service, operation_id = request
     return await service.get_operation(operation_id)
+
+
+@router.get("/architecture/publication-review")
+async def publication_review(request: ReadPublicationReview) -> DraftPublicationReview:
+    service, task_id, version, head = request
+    return await service.review(task_id, version, head)
 
 
 @router.get("/architecture/history")

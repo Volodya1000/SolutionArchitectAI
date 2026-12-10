@@ -76,7 +76,10 @@ export async function verifyPublicationHead(
   command: PublicationCommand,
 ): Promise<void> {
   const status = await architectureStatus(taskId);
-  const block = publicationBlock(status, command.draft_version);
+  const block = publicationBlock(
+    status,
+    command.selection?.expected_current_version ?? command.draft_version,
+  );
   if (block) throw new PublicationPreflightError(block);
   if (status.observed_head !== command.expected_head)
     throw new PublicationPreflightError(
@@ -154,6 +157,14 @@ const errors: Readonly<Record<string, string>> = {
   draft_version_conflict: 'Версия черновика изменилась. Публикация другой редакции не выполняется.',
   git_head_conflict: 'Git HEAD изменился. Проверьте базу перед публикацией.',
   draft_base_conflict: 'База черновика требует проверки перед публикацией.',
+  draft_digest_mismatch:
+    'Выбранная редакция не совпала с рассмотренным снимком. Обновите историю и diff.',
+  publication_review_conflict:
+    'Изменения или состояние задачи изменились после рассмотрения. Обновите diff и подтвердите его заново.',
+  architecture_model_invalid:
+    'Выбранная редакция не прошла проверку структуры. Исправьте черновик перед публикацией.',
+  source_pin_unverifiable:
+    'Не удалось подтвердить закреплённые источники редакции. Проверьте доступность исходных версий.',
   permission_denied: 'Нет права публиковать архитектуру в этой задаче.',
   access_denied: 'Нет права публиковать архитектуру в этой задаче.',
   operation_conflict: 'Идентификатор публикации уже использован для другого содержимого.',

@@ -26,6 +26,12 @@ from solution_architect_ai.application.internal.architecture.publication_mapping
     operation_view,
     replay_result,
 )
+from solution_architect_ai.application.internal.architecture.publication_review import (
+    draft_digest,
+    publication_command_json,
+    publication_review,
+    verify_publication_review,
+)
 from solution_architect_ai.application.internal.architecture.publication_runtime import (
     PublicationRuntime,
 )
@@ -34,6 +40,7 @@ from solution_architect_ai.application.internal.architecture.source_pin_service 
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.publication_models import (
+    DraftPublicationReview,
     InitializeArchitecture,
     OperationFailure,
     OperationOutcome,
@@ -223,10 +230,34 @@ class ArchitecturePublicationService:
         self.authorize(task_id, write=True)
         return await self.runner.run(partial(self._publish_owned, command))
 
+    async def review(self, task_id: UUID, version: int, head: str) -> DraftPublicationReview:
+        self.authorize(task_id)
+        async with self.lock.acquire(self.scope.repository_id):
+            observed: str = await self.repository.read_head(
+                self.scope, self.binding.branch_ref or ""
+            )
+            store: ArchitectureStore
+            async with self.context.open() as store:
+                binding: TaskBinding = await store.publication.lock_task(self.scope.workspace_id)
+                if binding.git_state != TaskGitState.READY:
+                    raise ArchitectureFailure("reconciliation_required", "Task branch is not ready")
+                if binding.head_sha != observed or head != observed:
+                    raise ArchitectureFailure("git_head_conflict", "Review the current task HEAD")
+                current: DraftRevision | None = await store.current(task_id)
+                if current is None:
+                    raise Missing("architecture_draft")
+                selected: DraftRevision = await store.revision(task_id, version)
+                return await publication_review(
+                    binding, current, selected, self.repository, self.codec
+                )
+
     async def _publish_owned(self, command: PublishDraft) -> PublicationResult:
         async with self.lock.acquire(self.scope.repository_id):
             digest: str = request_digest(
-                self.actor, self.binding, CommandKind.PUBLISH_DRAFT, command.model_dump_json()
+                self.actor,
+                self.binding,
+                CommandKind.PUBLISH_DRAFT,
+                publication_command_json(command),
             )
             operation: ArchitectureOperation | None = await lookup_publication(
                 self.context, self.scope.workspace_id, command.operation_id, digest
@@ -252,39 +283,54 @@ class ArchitecturePublicationService:
                 raise ArchitectureFailure("reconciliation_required", "Task branch is not ready")
             if binding.head_sha != observed:
                 return await self._record_head_conflict(store, binding, command, digest, observed)
-            current: DraftRevision | None = await store.current(binding.task_id, lock=True)
-            if current is None or current.version != command.draft_version:
-                raise ArchitectureFailure(
-                    "draft_version_conflict", "Select the current draft before publication"
-                )
             if observed != command.expected_head:
                 raise ArchitectureFailure(
                     "git_head_conflict", "Task HEAD changed; review its new base"
                 )
-            if current.base_head != observed:
+            selected: DraftRevision = await self._select_revision(store, binding, command)
+            if selected.base_head != observed:
                 raise ArchitectureFailure(
                     "draft_base_conflict", "Review and accept the current branch base first"
                 )
-            await verify_draft_applicability(store, current, self.codec)
-            selected: str = sha256(
-                (current.canonical_json or current.raw_json).encode()
-            ).hexdigest()
+            await verify_draft_applicability(store, selected, self.codec)
+            selected_digest: str = draft_digest(selected)
             intent: PublicationIntent = PublicationIntent(
                 command.operation_id,
                 CommandKind.PUBLISH_DRAFT,
                 binding,
                 self.actor,
                 digest,
-                sha256(f"{digest}/{selected}".encode()).hexdigest(),
+                sha256(f"{digest}/{selected_digest}".encode()).hexdigest(),
                 datetime.now(UTC),
-                current.version,
+                selected.version,
                 observed,
-                selected,
-                command.model_dump_json(),
+                selected_digest,
+                publication_command_json(command),
             )
             operation: ArchitectureOperation = await store.publication.prepare_operation(intent)
-            await self._reserve_candidate_sources(store, current, command.operation_id)
+            await self._reserve_candidate_sources(store, selected, command.operation_id)
             return operation
+
+    async def _select_revision(
+        self, store: ArchitectureStore, binding: TaskBinding, command: PublishDraft
+    ) -> DraftRevision:
+        current: DraftRevision | None = await store.current(binding.task_id, lock=True)
+        expected: int = (
+            command.selection.expected_current_version
+            if command.selection is not None
+            else command.draft_version
+        )
+        if current is None or current.version != expected:
+            raise ArchitectureFailure(
+                "draft_version_conflict", "Current draft changed; review publication again"
+            )
+        selected: DraftRevision = await store.revision(binding.task_id, command.draft_version)
+        if command.selection is not None:
+            review: DraftPublicationReview = await publication_review(
+                binding, current, selected, self.repository, self.codec
+            )
+            verify_publication_review(command, review)
+        return selected
 
     async def _record_head_conflict(
         self,
@@ -306,7 +352,7 @@ class ArchitecturePublicationService:
                 None,
                 command.expected_head,
                 None,
-                command.model_dump_json(),
+                publication_command_json(command),
             )
         )
         operation = replace(
@@ -348,6 +394,8 @@ class ArchitecturePublicationService:
             revision: DraftRevision = await store.revision(
                 intent.binding.task_id, intent.draft_version or 0
             )
+            if revision.base_head != intent.expected_head:
+                raise ArchitectureFailure("draft_base_conflict", "Selected draft base changed")
             if (
                 sha256((revision.canonical_json or revision.raw_json).encode()).hexdigest()
                 != intent.selected_draft_digest

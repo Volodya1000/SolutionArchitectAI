@@ -11,6 +11,8 @@ import type {
   DraftView,
   RevisionFiles,
   PublicationResult,
+  DraftPublicationReview,
+  ModelDiff,
 } from '../../shared/api/generated/types.gen';
 import { zPublishDraft } from '../../shared/api/generated/zod.gen';
 import { fixtureId } from '../../shared/api/test-network-fixtures';
@@ -90,7 +92,41 @@ function receipt(operationId: string): PublicationResult {
     model_digest: digest,
   };
 }
+const entity = fixtureId('schedule-object');
+const reviewDigest = 'd'.repeat(64);
+const modelDiff: ModelDiff = {
+  from_sha: head,
+  to_sha: digest,
+  entities: [{ collection: 'objects', id: entity, change: 'changed', fields: ['name'] }],
+  files: [
+    {
+      path: `objects/${entity}.json`,
+      change: 'changed',
+      before: JSON.stringify({ id: entity, name: 'Загрузка в 06:00 UTC' }),
+      after: JSON.stringify({ id: entity, name: 'Загрузка в 05:30 UTC' }),
+    },
+  ],
+};
+function review(version: number): DraftPublicationReview {
+  return {
+    task_id: task,
+    draft_version: version,
+    draft_base: head,
+    draft_digest: digest,
+    current_draft_version: 2,
+    current_draft_base: head,
+    current_draft_digest: digest,
+    expected_head: head,
+    head_model_digest: digest,
+    diff: modelDiff,
+    requires_base_review: version !== 2,
+    reviewed_diff_digest: reviewDigest,
+  };
+}
 const server = setupServer(
+  http.get('/api/tasks/:task/architecture/publication-review', ({ request }) =>
+    HttpResponse.json(review(Number(new URL(request.url).searchParams.get('draft_version')))),
+  ),
   http.get('/api/tasks/:task/architecture/history', () => HttpResponse.json(history)),
   http.get('/api/tasks/:task/architecture', () => HttpResponse.json(history.status)),
   http.get('/api/tasks/:task/architecture-draft/revisions/:version', ({ params }) =>
@@ -107,6 +143,7 @@ afterEach(() => {
   sessionStore.remove(`repository-publication:${task}:pending`);
   sessionStore.remove(`repository-publication:${task}:outcome`);
   sessionStore.remove(`repository-reason:${task}`);
+  sessionStore.remove(`repository-base:${task}`);
 });
 afterAll(() => {
   server.close();
@@ -131,7 +168,7 @@ it('opens old drafts and immutable allowlisted files without publishing them', a
   const user = userEvent.setup();
   mount();
   expect(
-    await screen.findByText('Исторический · только чтение', {}, { timeout: 5000 }),
+    await screen.findByText('Исторический · доступен выбор для публикации', {}, { timeout: 5000 }),
   ).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Открыть №1' }));
   expect(await screen.findByRole('heading', { name: 'Черновик №1 · только чтение' })).toBeVisible();
@@ -162,8 +199,13 @@ it('recovers a lost publication response with the original operation id and reas
   );
   const user = userEvent.setup();
   mount();
-  await screen.findByText('Исторический · только чтение', {}, { timeout: 5000 });
+  await screen.findByText('Исторический · доступен выбор для публикации', {}, { timeout: 5000 });
   await user.type(screen.getByLabelText('Причина публикации'), 'Фиксируем решение архитектора');
+  await user.click(
+    await screen.findByRole('checkbox', {
+      name: 'Я рассмотрел изменения черновика №2 и последствия публикации',
+    }),
+  );
   await user.click(screen.getByRole('button', { name: 'Опубликовать редакцию' }));
   const retry = await screen.findByRole('button', { name: 'Проверить / повторить публикацию' });
   await waitFor(() => expect(retry).toBeEnabled());
@@ -316,12 +358,357 @@ it('replaces an uncertain network error with the confirmed journal receipt after
   );
   const user = userEvent.setup();
   mount();
-  await screen.findByText('Исторический · только чтение', {}, { timeout: 5000 });
+  await screen.findByText('Исторический · доступен выбор для публикации', {}, { timeout: 5000 });
   await user.type(screen.getByLabelText('Причина публикации'), 'Фиксируем проверенную редакцию');
+  await user.click(
+    await screen.findByRole('checkbox', {
+      name: 'Я рассмотрел изменения черновика №2 и последствия публикации',
+    }),
+  );
   await user.click(screen.getByRole('button', { name: 'Опубликовать редакцию' }));
   expect(await screen.findByText(/Подтверждена публикация №2:/)).toHaveTextContent(published);
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: 'Проверить / повторить публикацию' }),
   ).not.toBeInTheDocument();
+});
+
+it('publishes the explicitly reviewed historical snapshot while preserving the newer draft', async () => {
+  const commands: ReturnType<typeof zPublishDraft.parse>[] = [];
+  server.use(
+    http.post('/api/tasks/:task/architecture/publications', async ({ request }) => {
+      const command = zPublishDraft.parse(await request.json());
+      commands.push(command);
+      return HttpResponse.json({
+        ...receipt(command.operation_id),
+        draft_version: command.draft_version,
+      });
+    }),
+  );
+  const user = userEvent.setup();
+  mount();
+  const candidate = await screen.findByRole('combobox', { name: 'Кандидат на публикацию' });
+  await user.selectOptions(candidate, '1');
+  expect(await screen.findByText('Вы публикуете прошлую редакцию №1')).toBeVisible();
+  expect(screen.getByText(/Черновик №2 сохранится без изменений/)).toBeVisible();
+  await user.click(screen.getByText(/Рассмотреть изменения черновика №1/));
+  const diff = await screen.findByRole('region', {
+    name: 'Изменения черновика №1 относительно HEAD',
+  });
+  expect(within(diff).getByText('Загрузка в 06:00 UTC')).toBeVisible();
+  expect(within(diff).getByText('Загрузка в 05:30 UTC')).toBeVisible();
+  await user.type(
+    screen.getByLabelText('Причина публикации'),
+    'Сначала фиксируем исходное решение',
+  );
+  const publish = screen.getByRole('button', { name: 'Опубликовать редакцию' });
+  expect(publish).toBeDisabled();
+  await user.click(
+    screen.getByRole('checkbox', {
+      name: 'Я рассмотрел изменения черновика №1 и последствия публикации',
+    }),
+  );
+  await user.click(publish);
+  expect(await screen.findByText(/Подтверждена публикация №1:/)).toHaveTextContent(published);
+  expect(commands).toHaveLength(1);
+  expect(commands[0]).toMatchObject({
+    draft_version: 1,
+    expected_head: head,
+    selection: {
+      expected_current_version: 2,
+      selected_draft_digest: digest,
+      reviewed_diff_digest: reviewDigest,
+    },
+  });
+  expect(screen.getByRole('button', { name: 'Открыть №2' })).toBeVisible();
+});
+
+it('requires another explicit review when the selected draft changes', async () => {
+  const user = userEvent.setup();
+  mount();
+  await user.type(
+    await screen.findByLabelText('Причина публикации'),
+    'Фиксируем выбранную редакцию',
+  );
+  await user.click(
+    await screen.findByRole('checkbox', {
+      name: 'Я рассмотрел изменения черновика №2 и последствия публикации',
+    }),
+  );
+  expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeEnabled();
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Кандидат на публикацию' }), '1');
+  expect(
+    await screen.findByRole('checkbox', {
+      name: 'Я рассмотрел изменения черновика №1 и последствия публикации',
+    }),
+  ).not.toBeChecked();
+  expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeDisabled();
+  expect(screen.getByLabelText('Причина публикации')).toHaveValue('Фиксируем выбранную редакцию');
+});
+
+it('refuses a publication review for another digest or current version', async () => {
+  server.use(
+    http.get('/api/tasks/:task/architecture/publication-review', () =>
+      HttpResponse.json({ ...review(2), draft_digest: 'f'.repeat(64), current_draft_version: 3 }),
+    ),
+  );
+  mount();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Состояние задачи изменилось');
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeDisabled();
+});
+
+it('recovers the historical command after reopening with a different current draft', async () => {
+  const commands: ReturnType<typeof zPublishDraft.parse>[] = [];
+  let advanced = false;
+  server.use(
+    http.post('/api/tasks/:task/architecture/publications', async ({ request }) => {
+      const command = zPublishDraft.parse(await request.json());
+      commands.push(command);
+      return commands.length === 1
+        ? HttpResponse.error()
+        : HttpResponse.json({ ...receipt(command.operation_id), draft_version: 1 });
+    }),
+    http.get(
+      '/api/tasks/:task/architecture/operations/:operation',
+      () => new HttpResponse(null, { status: 404 }),
+    ),
+    http.get('/api/tasks/:task/architecture/history', () =>
+      HttpResponse.json(
+        advanced
+          ? {
+              ...history,
+              status: { ...history.status, draft_version: 3 },
+              drafts: [{ ...history.drafts[0], version: 3 }, ...history.drafts],
+            }
+          : history,
+      ),
+    ),
+  );
+  const user = userEvent.setup();
+  const first = mount();
+  await user.selectOptions(
+    await screen.findByRole('combobox', { name: 'Кандидат на публикацию' }),
+    '1',
+  );
+  await user.click(
+    await screen.findByRole('checkbox', {
+      name: 'Я рассмотрел изменения черновика №1 и последствия публикации',
+    }),
+  );
+  await user.type(screen.getByLabelText('Причина публикации'), 'Неизменяемая историческая команда');
+  await user.click(screen.getByRole('button', { name: 'Опубликовать редакцию' }));
+  await screen.findByRole('button', { name: 'Проверить / повторить публикацию' });
+  first.unmount();
+  advanced = true;
+  mount();
+  const retry = await screen.findByRole('button', { name: 'Проверить / повторить публикацию' });
+  await waitFor(() => expect(retry).toBeEnabled());
+  await user.click(retry);
+  expect(await screen.findByText(/Подтверждена публикация №1:/)).toHaveTextContent(published);
+  expect(commands).toHaveLength(2);
+  expect(commands[1]).toEqual(commands[0]);
+});
+
+it('reviews the preserved draft on the published base and recovers the same base acceptance command', async () => {
+  const commands: unknown[] = [];
+  const rebased = { ...draft, version: 3, base_head: published };
+  let accepted = false;
+  const status = {
+    ...history.status,
+    binding: { ...history.status.binding, head_sha: published },
+    observed_head: published,
+    published_head: published,
+    published_draft_version: 1,
+  };
+  server.use(
+    http.get('/api/tasks/:task/architecture/history', () =>
+      HttpResponse.json({
+        ...history,
+        status: accepted ? { ...status, draft_version: 3, draft_base: published } : status,
+        drafts: accepted
+          ? [{ ...history.drafts[0], version: 3, base_head: published }, ...history.drafts]
+          : history.drafts,
+      }),
+    ),
+    http.get('/api/tasks/:task/architecture-draft/base-review', () =>
+      HttpResponse.json({
+        task_id: task,
+        draft_version: 2,
+        old_base: head,
+        new_head: published,
+        draft_digest: digest,
+        head_model_digest: digest,
+        diff: { ...modelDiff, from_sha: published },
+        reviewed_diff_digest: reviewDigest,
+      }),
+    ),
+    http.get('/api/tasks/:task/architecture/publication-review', ({ request }) => {
+      const version = Number(new URL(request.url).searchParams.get('draft_version'));
+      return HttpResponse.json({
+        ...review(version),
+        expected_head: published,
+        current_draft_version: accepted ? 3 : 2,
+        draft_base: accepted ? published : head,
+        current_draft_base: accepted ? published : head,
+        diff: { ...modelDiff, from_sha: published },
+      });
+    }),
+    http.post('/api/tasks/:task/architecture-draft/accept-base', async ({ request }) => {
+      commands.push(await request.json());
+      accepted = true;
+      return commands.length === 1 ? HttpResponse.error() : HttpResponse.json(rebased);
+    }),
+  );
+  const user = userEvent.setup();
+  const first = mount();
+  await user.click(
+    await screen.findByRole('button', { name: 'Рассмотреть новое основание черновика №2' }),
+  );
+  const base = screen.getByRole('region', { name: 'Новое основание текущего черновика' });
+  expect(
+    await within(base).findByRole('region', { name: 'Исправление черновика №2 на новой базе' }),
+  ).toBeVisible();
+  expect(within(base).getByRole('button', { name: 'Принять новое основание' })).toBeDisabled();
+  await user.click(
+    within(base).getByRole('checkbox', {
+      name: 'Я рассмотрел diff и принимаю новое основание текущего черновика',
+    }),
+  );
+  await user.click(within(base).getByRole('button', { name: 'Принять новое основание' }));
+  await screen.findByRole('button', { name: 'Проверить / повторить принятие базы' });
+  first.unmount();
+  mount();
+  await user.click(
+    await screen.findByRole('button', { name: 'Проверить / повторить принятие базы' }),
+  );
+  expect(await screen.findByText(/Основание принято. Создан черновик №3/)).toBeVisible();
+  expect(commands).toHaveLength(2);
+  expect(commands[1]).toEqual(commands[0]);
+  expect(commands[0]).toMatchObject({
+    expected_version: 2,
+    old_base: head,
+    new_head: published,
+    reviewed_diff_digest: reviewDigest,
+  });
+  expect(screen.getByRole('combobox', { name: 'Кандидат на публикацию' })).toHaveValue('3');
+  expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeDisabled();
+  let correctionPublished = false;
+  const correctedHead = 'e'.repeat(40);
+  server.use(
+    http.get('/api/tasks/:task/architecture', () =>
+      HttpResponse.json({ ...status, draft_version: 3, draft_base: published }),
+    ),
+    http.get('/api/tasks/:task/architecture/history', () =>
+      HttpResponse.json({
+        ...history,
+        status: {
+          ...status,
+          draft_version: 3,
+          draft_base: published,
+          ...(correctionPublished
+            ? {
+                binding: { ...status.binding, head_sha: correctedHead },
+                observed_head: correctedHead,
+                published_head: correctedHead,
+                published_draft_version: 3,
+              }
+            : {}),
+        },
+        drafts: [{ ...history.drafts[0], version: 3, base_head: published }, ...history.drafts],
+      }),
+    ),
+    http.post('/api/tasks/:task/architecture/publications', async ({ request }) => {
+      const command = zPublishDraft.parse(await request.json());
+      correctionPublished = true;
+      return HttpResponse.json({
+        ...receipt(command.operation_id),
+        draft_version: 3,
+        commit_sha: correctedHead,
+      });
+    }),
+  );
+  await user.click(
+    await screen.findByRole('checkbox', {
+      name: 'Я рассмотрел изменения черновика №3 и последствия публикации',
+    }),
+  );
+  await user.type(
+    screen.getByLabelText('Причина публикации'),
+    'Публикуем рассмотренное исправление',
+  );
+  await user.click(screen.getByRole('button', { name: 'Опубликовать редакцию' }));
+  expect(await screen.findByText(/Подтверждена публикация №3:/)).toHaveTextContent(correctedHead);
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('region', { name: 'Новое основание текущего черновика' }),
+    ).not.toBeInTheDocument(),
+  );
+});
+
+it('keeps the selected historical version and reason when the server rejects an outdated review', async () => {
+  const commands: ReturnType<typeof zPublishDraft.parse>[] = [];
+  server.use(
+    http.post('/api/tasks/:task/architecture/publications', async ({ request }) => {
+      commands.push(zPublishDraft.parse(await request.json()));
+      return HttpResponse.json(
+        { code: 'publication_review_conflict', message: 'Review changed' },
+        { status: 409 },
+      );
+    }),
+  );
+  const user = userEvent.setup();
+  mount();
+  await user.selectOptions(
+    await screen.findByRole('combobox', { name: 'Кандидат на публикацию' }),
+    '1',
+  );
+  await user.click(
+    await screen.findByRole('checkbox', {
+      name: 'Я рассмотрел изменения черновика №1 и последствия публикации',
+    }),
+  );
+  await user.type(screen.getByLabelText('Причина публикации'), 'Сохраняем исходное решение');
+  await user.click(screen.getByRole('button', { name: 'Опубликовать редакцию' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Изменения или состояние задачи изменились после рассмотрения',
+  );
+  expect(screen.getByRole('combobox', { name: 'Кандидат на публикацию' })).toHaveValue('1');
+  expect(screen.getByLabelText('Причина публикации')).toHaveValue('Сохраняем исходное решение');
+  expect(screen.queryByText(/Подтверждена публикация/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Проверить / повторить публикацию' }),
+  ).not.toBeInTheDocument();
+  expect(commands).toHaveLength(1);
+  await user.click(screen.getByText(/Рассмотреть изменения черновика №1/));
+  await user.click(screen.getByRole('button', { name: 'Обновить рассмотренный diff' }));
+  expect(
+    screen.getByRole('checkbox', {
+      name: 'Я рассмотрел изменения черновика №1 и последствия публикации',
+    }),
+  ).not.toBeChecked();
+});
+
+it('shows a normal published state without proposing another base acceptance for that same draft', async () => {
+  server.use(
+    http.get('/api/tasks/:task/architecture/history', () =>
+      HttpResponse.json({
+        ...history,
+        status: {
+          ...history.status,
+          binding: { ...history.status.binding, head_sha: published },
+          observed_head: published,
+          published_head: published,
+          published_draft_version: 2,
+        },
+      }),
+    ),
+  );
+  mount();
+  expect(await screen.findByText('Черновик №2 опубликован в рабочей ветке.')).toBeVisible();
+  expect(
+    screen.queryByRole('region', { name: 'Новое основание текущего черновика' }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText(/База выбранной редакции отличается от HEAD/)).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Причина публикации')).toBeDisabled();
 });

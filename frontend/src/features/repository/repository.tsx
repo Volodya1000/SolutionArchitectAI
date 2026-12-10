@@ -55,7 +55,6 @@ export function Repository() {
       )}
       {history.data && (
         <>
-          <RepositoryBranches history={history.data} select={setSelection} />
           <div className="repository-columns">
             <RepositoryPublication history={history.data} />
             <section className="repository-panel" aria-labelledby="draft-history-title">
@@ -81,7 +80,7 @@ export function Repository() {
                       <span>
                         {draft.version === history.data.status.draft_version
                           ? 'Текущий'
-                          : 'Исторический · только чтение'}
+                          : 'Исторический · доступен выбор для публикации'}
                         {!draft.valid && ' · требует исправления'}
                       </span>
                     </div>
@@ -96,6 +95,7 @@ export function Repository() {
               </ul>
             </section>
           </div>
+          <RepositoryBranches history={history.data} select={setSelection} />
           <PublicationHistory history={history.data} select={setSelection} />
           {selection && (
             <RepositorySnapshot key={JSON.stringify(selection)} selection={selection} />

@@ -3763,6 +3763,86 @@
         "title": "DraftHistoryEntry",
         "type": "object"
       },
+      "DraftPublicationReview": {
+        "additionalProperties": false,
+        "properties": {
+          "current_draft_base": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GitSha"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_draft_digest": {
+            "title": "Current Draft Digest",
+            "type": "string"
+          },
+          "current_draft_version": {
+            "title": "Current Draft Version",
+            "type": "integer"
+          },
+          "diff": {
+            "$ref": "#/components/schemas/ModelDiff"
+          },
+          "draft_base": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GitSha"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draft_digest": {
+            "title": "Draft Digest",
+            "type": "string"
+          },
+          "draft_version": {
+            "title": "Draft Version",
+            "type": "integer"
+          },
+          "expected_head": {
+            "$ref": "#/components/schemas/GitSha"
+          },
+          "head_model_digest": {
+            "title": "Head Model Digest",
+            "type": "string"
+          },
+          "requires_base_review": {
+            "title": "Requires Base Review",
+            "type": "boolean"
+          },
+          "reviewed_diff_digest": {
+            "title": "Reviewed Diff Digest",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "draft_version",
+          "draft_base",
+          "draft_digest",
+          "current_draft_version",
+          "current_draft_base",
+          "current_draft_digest",
+          "expected_head",
+          "head_model_digest",
+          "diff",
+          "requires_base_review",
+          "reviewed_diff_digest"
+        ],
+        "title": "DraftPublicationReview",
+        "type": "object"
+      },
       "DraftView": {
         "additionalProperties": false,
         "properties": {
@@ -3879,6 +3959,7 @@
         "type": "object"
       },
       "EntityDiff": {
+        "additionalProperties": false,
         "properties": {
           "change": {
             "enum": ["added", "changed", "deleted"],
@@ -4390,6 +4471,7 @@
         "type": "object"
       },
       "FileDiff": {
+        "additionalProperties": false,
         "properties": {
           "after": {
             "anyOf": [
@@ -4765,6 +4847,7 @@
         "type": "object"
       },
       "ModelDiff": {
+        "additionalProperties": false,
         "properties": {
           "entities": {
             "items": {
@@ -6957,6 +7040,16 @@
           },
           "reason": {
             "$ref": "#/components/schemas/Text"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SelectedDraftPublication"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": ["operation_id", "draft_version", "expected_head", "reason"],
@@ -8217,6 +8310,29 @@
         },
         "required": ["decisions", "operation_id", "text"],
         "title": "SaveBrdAddendum",
+        "type": "object"
+      },
+      "SelectedDraftPublication": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_current_version": {
+            "minimum": 1.0,
+            "title": "Expected Current Version",
+            "type": "integer"
+          },
+          "reviewed_diff_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Reviewed Diff Digest",
+            "type": "string"
+          },
+          "selected_draft_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Selected Draft Digest",
+            "type": "string"
+          }
+        },
+        "required": ["expected_current_version", "selected_draft_digest", "reviewed_diff_digest"],
+        "title": "SelectedDraftPublication",
         "type": "object"
       },
       "SelectedOverviewAnalysis": {
@@ -19116,6 +19232,155 @@
           }
         },
         "summary": "Get Operation",
+        "tags": ["Architecture publication"]
+      }
+    },
+    "/api/tasks/{task_id}/architecture/publication-review": {
+      "get": {
+        "operationId": "publication_review_api_tasks__task_id__architecture_publication_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "draft_version",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Draft Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "head",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{40}$",
+              "title": "Head",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftPublicationReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Publication Review Api Tasks  Task Id  Architecture Publication Review Get"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Publication Review",
         "tags": ["Architecture publication"]
       }
     },

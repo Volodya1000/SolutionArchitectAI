@@ -7,6 +7,9 @@ from solution_architect_ai.application.internal.architecture.architecture_reads 
     read_authorized_revision,
     read_draft,
 )
+from solution_architect_ai.application.internal.architecture.draft_base_candidate import (
+    base_candidate,
+)
 from solution_architect_ai.application.internal.architecture.draft_mapping import draft_view
 from solution_architect_ai.application.internal.architecture.draft_validation import (
     validate_draft_for_save,
@@ -45,7 +48,6 @@ from solution_architect_ai.application.protocols.outbound.architecture_protocols
     ArchitectureStore,
     RepositoryLock,
 )
-from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
 
@@ -162,7 +164,9 @@ class DraftBaseService:
                 command.model_dump_json(),
             )
             operation: ArchitectureOperation = await store.publication.prepare_operation(intent)
-            candidate: ArchitectureModel = invalidate_changes(head.model, model)
+            candidate: ArchitectureModel = await base_candidate(
+                store, self._codec, current, head, model
+            )
             canonical: str = self._codec.encode(candidate)
             revision: DraftRevision = await store.append(
                 binding.task_id,
