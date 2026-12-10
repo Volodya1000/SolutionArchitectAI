@@ -22,6 +22,8 @@ export function App() {
             <Route path="/documents" element={<WorkspaceRoute />} />
             <Route path="/model" element={<WorkspaceRoute />} />
             <Route path="/requirements" element={<WorkspaceRoute />} />
+            <Route path="/repository" element={<WorkspaceRoute />} />
+
             <Route path="/questions" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/chats" element={<WorkspaceRoute />} />
@@ -29,6 +31,8 @@ export function App() {
             <Route path="/tasks/:taskId/documents" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/model" element={<WorkspaceRoute />} />
             <Route path="/tasks/:taskId/requirements" element={<WorkspaceRoute />} />
+            <Route path="/tasks/:taskId/repository" element={<WorkspaceRoute />} />
+
             <Route path="/tasks/:taskId/questions" element={<WorkspaceRoute />} />
           </Routes>
         </BrowserRouter>

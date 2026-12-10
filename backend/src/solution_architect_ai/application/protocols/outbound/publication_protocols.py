@@ -6,6 +6,7 @@ from solution_architect_ai.application.models.inbound.task_models import (
     TaskArchitectureStatus,
     TaskBinding,
 )
+from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
 from solution_architect_ai.application.models.outbound.publication_models import (
     ArchitectureOperation,
     PublicationIntent,
@@ -13,6 +14,8 @@ from solution_architect_ai.application.models.outbound.publication_models import
 
 
 class PublicationStore(Protocol):
+    async def draft_revisions(self, task_id: UUID) -> tuple[DraftRevision, ...]: ...
+    async def task_operations(self, task_id: UUID) -> tuple[ArchitectureOperation, ...]: ...
     async def repository_is_ready(self, workspace_id: UUID) -> bool: ...
     async def architecture_status(self, workspace_id: UUID) -> TaskArchitectureStatus: ...
     async def revision_accessible(self, binding: TaskBinding, sha: str) -> bool: ...

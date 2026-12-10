@@ -419,6 +419,18 @@ export const zDraftFailure = z.object({
 });
 
 /**
+ * DraftHistoryEntry
+ */
+export const zDraftHistoryEntry = z.object({
+  author_name: z.string(),
+  base_head: z.string().nullable(),
+  created_at: z.iso.datetime({ offset: true }),
+  model_digest: z.string().nullable(),
+  valid: z.boolean(),
+  version: z.int(),
+});
+
+/**
  * EntityDiff
  */
 export const zEntityDiff = z.object({
@@ -1408,6 +1420,22 @@ export const zRevisionEnvelope = z.object({
   kind: z.literal('draft').default('draft'),
   model_digest: z.string(),
   task_id: z.uuid(),
+});
+
+/**
+ * RevisionFile
+ */
+export const zRevisionFile = z.object({
+  content: z.string(),
+  path: z.string(),
+});
+
+/**
+ * RevisionFiles
+ */
+export const zRevisionFiles = z.object({
+  files: z.array(zRevisionFile),
+  revision: zGitRevisionEnvelope,
 });
 
 /**
@@ -2692,6 +2720,27 @@ export const zOperationView = z.object({
 });
 
 /**
+ * PublicationHistoryEntry
+ */
+export const zPublicationHistoryEntry = z.object({
+  author_name: z.string(),
+  created_at: z.iso.datetime({ offset: true }),
+  observed_head: z.string().nullable(),
+  operation: zOperationView,
+  reason: z.string(),
+});
+
+/**
+ * RepositoryHistory
+ */
+export const zRepositoryHistory = z.object({
+  drafts: z.array(zDraftHistoryEntry),
+  observed_main_head: zGitSha.nullable(),
+  publications: z.array(zPublicationHistoryEntry),
+  status: zTaskArchitectureStatus,
+});
+
+/**
  * RevisionView
  */
 export const zRevisionView = z.object({
@@ -3353,6 +3402,15 @@ export const zDiffApiTasksTaskIdArchitectureDiffGetQuery = z.object({
  */
 export const zDiffApiTasksTaskIdArchitectureDiffGetResponse = zModelDiff;
 
+export const zHistoryApiTasksTaskIdArchitectureHistoryGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zHistoryApiTasksTaskIdArchitectureHistoryGetResponse = zRepositoryHistory;
+
 export const zInitializeApiTasksTaskIdArchitectureInitializePostBody = zInitializeArchitecture;
 
 export const zInitializeApiTasksTaskIdArchitectureInitializePostPath = z.object({
@@ -3412,6 +3470,16 @@ export const zGetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifact
  */
 export const zGetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponse =
   zGitArtifactView;
+
+export const zRevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetPath = z.object({
+  task_id: z.uuid(),
+  sha: z.string().regex(/^[0-9a-f]{40}$/),
+});
+
+/**
+ * Successful Response
+ */
+export const zRevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetResponse = zRevisionFiles;
 
 export const zRevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetPath =
   z.object({

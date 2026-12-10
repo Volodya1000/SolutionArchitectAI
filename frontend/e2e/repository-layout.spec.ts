@@ -1,0 +1,149 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import {
+  zProjectSummary,
+  zTaskSummary,
+  zRepositoryHistory,
+} from '../src/shared/api/generated/zod.gen';
+import { defaultTaskId } from '../src/shared/api/task-address';
+import { fixtureId } from '../src/shared/api/test-network-fixtures';
+
+test.use({ screenshot: 'off', trace: 'off' });
+const head = 'a'.repeat(40);
+const project = zProjectSummary.parse({
+  project_id: fixtureId('repository-layout-project'),
+  workspace_id: fixtureId('repository-layout-workspace'),
+  title: 'Система формирования и передачи отчётности внешнему получателю',
+  can_create_tasks: false,
+});
+const task = zTaskSummary.parse({
+  title: 'Публикация архитектуры отчётности',
+  binding: {
+    task_id: defaultTaskId,
+    project_id: project.project_id,
+    workspace_id: project.workspace_id,
+    repository_id: fixtureId('repository-layout'),
+    branch_ref: `refs/heads/task/${defaultTaskId}`,
+    base_main_sha: head,
+    head_sha: head,
+    git_state: 'ready',
+  },
+});
+const history = zRepositoryHistory.parse({
+  status: {
+    binding: task.binding,
+    observed_head: head,
+    published_draft_version: null,
+    published_head: null,
+    draft_version: 2,
+    draft_base: head,
+    pending_operations: [],
+  },
+  observed_main_head: head,
+  drafts: [2, 1].map((version) => ({
+    version,
+    base_head: head,
+    model_digest: 'c'.repeat(64),
+    valid: true,
+    author_name: 'Архитектор',
+    created_at: '2026-12-09T12:00:00Z',
+  })),
+  publications: [],
+});
+
+async function prepare(page: Page): Promise<void> {
+  const responses: Readonly<Record<string, unknown>> = {
+    '/api/projects': [project],
+    [`/api/projects/${project.project_id}/tasks`]: [task],
+    '/api/model': { model: 'layout-readonly', available: true },
+    '/api/preferences': { theme: 'light' },
+    [`/api/tasks/${defaultTaskId}/architecture/history`]: history,
+    [`/api/tasks/${defaultTaskId}/architecture/revisions/${head}/files`]: {
+      revision: {
+        kind: 'git',
+        task_id: defaultTaskId,
+        commit_sha: head,
+        tree_sha: 'b'.repeat(40),
+        model_digest: 'c'.repeat(64),
+        artifact_version: '1',
+      },
+      files: [
+        { path: 'model.json', content: '{"name":"Исторический снимок основной ветки"}' },
+        { path: 'view-tree.json', content: '{"folders":[]}' },
+      ],
+    },
+  };
+  await page.route(
+    (url) => url.pathname.startsWith('/api/'),
+    async (route) => {
+      const request = route.request();
+      if (request.method() === 'PUT' && new URL(request.url()).pathname === '/api/preferences') {
+        await route.fulfill({ json: request.postDataJSON() as unknown });
+        return;
+      }
+      expect(request.method()).toBe('GET');
+      const payload = responses[new URL(request.url()).pathname];
+      expect(payload).toBeDefined();
+      await route.fulfill({ json: payload });
+    },
+  );
+  await page.goto('/repository');
+  await expect(page.getByRole('heading', { name: 'Редакции задачи', exact: true })).toBeVisible();
+}
+
+test('publication and immutable files stay readable with keyboard on desktop and narrow mobile in both themes', async ({
+  page,
+}) => {
+  await prepare(page);
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+    { width: 360, height: 800 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const theme of ['light', 'dark']) {
+      await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(theme);
+      await expect(page.getByRole('combobox', { name: 'Тема', exact: true })).toHaveValue(theme);
+      const reason = page.getByRole('textbox', { name: 'Причина публикации', exact: true });
+      await reason.fill(
+        'Фиксируем обоснованное решение об архитектуре формирования и передачи отчётов. '.repeat(4),
+      );
+      await reason.focus();
+      await page.keyboard.press('Tab');
+      await expect(
+        page.getByRole('button', { name: 'Опубликовать редакцию', exact: true }),
+      ).toBeFocused();
+      const open = page.getByRole('button', {
+        name: 'Открыть закреплённую базу main',
+        exact: true,
+      });
+      await open.focus();
+      await page.keyboard.press('Enter');
+      const snapshot = page.getByRole('region', {
+        name: 'Снимок Git · только чтение',
+        exact: true,
+      });
+      await expect(snapshot).toBeVisible();
+      const content = page.getByRole('textbox', { name: 'Содержимое model.json', exact: true });
+      await expect(content).toHaveValue('{"name":"Исторический снимок основной ветки"}');
+      await expect(content).toHaveAttribute('readonly', '');
+      for (const selector of ['html', 'main', '.repository-page']) {
+        const dimensions = await page
+          .locator(selector)
+          .evaluate((element) => ({ content: element.scrollWidth, viewport: element.clientWidth }));
+        expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
+      }
+      const accessibility = await new AxeBuilder({ page }).analyze();
+      expect(accessibility.violations).toEqual([]);
+    }
+  }
+  const menu = page.getByRole('button', { name: 'Меню', exact: true });
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Меню', exact: true });
+  await expect(
+    dialog.getByRole('link', { name: 'Публикация и репозиторий', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+});

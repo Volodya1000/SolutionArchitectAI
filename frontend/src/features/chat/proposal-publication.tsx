@@ -47,7 +47,8 @@ function AcceptedPublication({
   version: number;
   digest: string;
 }) {
-  const { key: scopeKey } = useTaskScope();
+  const scope = useTaskScope();
+  const scopeKey = scope.key;
   const state = useProposalPublication(taskId, proposal.proposal_id, digest);
   const status = useQuery({
     queryKey: [...scopeKey, 'architecture-status', taskId],
@@ -62,6 +63,7 @@ function AcceptedPublication({
       aria-label={`Публикация принятого черновика №${String(version)}`}
     >
       <h4>Отдельная публикация в Git</h4>
+      <a href={scope.href('/repository#publication')}>Публикации и история задачи</a>
       <p>
         Публикуется только принятый черновик №{version}. Принятие предложения сохраняет черновик;
         публикация создаёт Git commit отдельной командой.

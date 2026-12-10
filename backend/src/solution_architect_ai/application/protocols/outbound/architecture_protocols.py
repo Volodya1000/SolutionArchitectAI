@@ -16,6 +16,7 @@ from solution_architect_ai.application.models.outbound.architecture_models impor
 from solution_architect_ai.application.models.outbound.git_models import (
     CommitMetadata,
     FrozenCommit,
+    ModelFile,
     PublicationEvidence,
     PublishRefResult,
     Revision,
@@ -106,6 +107,7 @@ class ArchitectureRepository(Protocol):
         self, scope: RepositoryScope, branch_ref: str, expected_sha: str
     ) -> AbstractAsyncContextManager[None]: ...
     async def read_revision(self, scope: RepositoryScope, sha: str) -> Revision: ...
+    async def read_files(self, scope: RepositoryScope, sha: str) -> tuple[ModelFile, ...]: ...
     async def create_task_branch(
         self, scope: RepositoryScope, branch_ref: str, base_main_sha: str, operation_id: UUID
     ) -> str: ...

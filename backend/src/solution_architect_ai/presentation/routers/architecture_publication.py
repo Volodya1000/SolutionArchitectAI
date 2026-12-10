@@ -10,6 +10,8 @@ from solution_architect_ai.application.models.inbound.architecture_dto import Dr
 from solution_architect_ai.application.models.inbound.architecture_history_models import (
     DraftBaseReview,
     GitArtifactView,
+    RepositoryHistory,
+    RevisionFiles,
     RevisionView,
     SourceContent,
 )
@@ -80,6 +82,17 @@ async def publish(request: WritePublication) -> PublicationResult | Response:
 async def get_operation(request: ReadOperation) -> OperationView:
     service, operation_id = request
     return await service.get_operation(operation_id)
+
+
+@router.get("/architecture/history")
+async def history(service: ReadHistory) -> RepositoryHistory:
+    return await service.history()
+
+
+@router.get("/architecture/revisions/{sha}/files")
+async def revision_files(request: ReadRevision) -> RevisionFiles:
+    service, sha = request
+    return await service.files(sha)
 
 
 @router.get("/architecture/revisions/{sha}")

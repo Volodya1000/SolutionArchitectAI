@@ -1,0 +1,208 @@
+import { useQuery } from '@tanstack/react-query';
+import { GitBranch, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import { useTaskScope } from '../../shared/api/task-context';
+import { repositoryHistory, type RepositoryHistory } from '../../shared/api/repository';
+import { Button } from '../../shared/ui/button';
+import { TaskLink } from '../../shared/ui/task-link';
+import { RepositoryPublication } from './publication';
+import { PublicationHistory } from './history';
+import { RepositorySnapshot, type SnapshotSelection } from './snapshot';
+import './styles.css';
+
+export function Repository() {
+  const scope = useTaskScope();
+  const history = useQuery({
+    queryKey: [...scope.key, 'repository-history'],
+    queryFn: () => repositoryHistory(scope.taskId),
+    retry: false,
+    refetchInterval: (query) => (query.state.data?.status.pending_operations.length ? 1500 : false),
+  });
+  const [selection, setSelection] = useState<SnapshotSelection | null>(null);
+  return (
+    <section className="workspace-content repository-page" aria-labelledby="repository-title">
+      <header className="repository-heading">
+        <div>
+          <h1 id="repository-title">Публикация и репозиторий</h1>
+          <p>Рабочие редакции, история публикаций и неизменяемые снимки модели.</p>
+          {history.data && (
+            <TaskLink className="repository-jump" to="/repository#publication">
+              К публикации
+            </TaskLink>
+          )}
+        </div>
+        <Button
+          variant="ghost"
+          disabled={history.isFetching}
+          onClick={() => {
+            void history.refetch();
+          }}
+        >
+          <RefreshCw size={16} aria-hidden="true" />
+          Обновить
+        </Button>
+      </header>
+      {history.isPending && (
+        <p role="status" className="repository-panel">
+          Загружаем редакции и проверяем HEAD веток…
+        </p>
+      )}
+      {history.isError && (
+        <div role="alert" className="repository-panel repository-warning">
+          Не удалось прочитать репозиторий. Проверьте подключение и обновите состояние. Публикация
+          недоступна до проверки HEAD.
+        </div>
+      )}
+      {history.data && (
+        <>
+          <RepositoryBranches history={history.data} select={setSelection} />
+          <div className="repository-columns">
+            <RepositoryPublication history={history.data} />
+            <section className="repository-panel" aria-labelledby="draft-history-title">
+              <h2 id="draft-history-title">Рабочие редакции</h2>
+              <p className="repository-description">
+                Принятие сохраняет редакцию. Публикация записывает её в Git отдельной командой.
+              </p>
+              {history.data.drafts.length === 0 && (
+                <div className="repository-empty">
+                  <h3>Нужна рабочая редакция</h3>
+                  <p>
+                    Примите анализ требований или архитектурное предложение, затем вернитесь к
+                    публикации.
+                  </p>
+                  <TaskLink to="/requirements">К требованиям</TaskLink>
+                </div>
+              )}
+              <ul className="repository-draft-list">
+                {history.data.drafts.map((draft) => (
+                  <li key={draft.version}>
+                    <div>
+                      <strong>Черновик №{draft.version}</strong>
+                      <span>
+                        {draft.version === history.data.status.draft_version
+                          ? 'Текущий'
+                          : 'Исторический · только чтение'}
+                        {!draft.valid && ' · требует исправления'}
+                      </span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      onClick={() => setSelection({ kind: 'draft', version: draft.version })}
+                    >
+                      Открыть №{draft.version}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+          <PublicationHistory history={history.data} select={setSelection} />
+          {selection && (
+            <RepositorySnapshot key={JSON.stringify(selection)} selection={selection} />
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function RepositoryBranches({
+  history,
+  select,
+}: {
+  history: RepositoryHistory;
+  select: (value: SnapshotSelection) => void;
+}) {
+  const { status, observed_main_head: main } = history;
+  const { binding } = status;
+  const diverged = binding.head_sha !== status.observed_head;
+  return (
+    <section className="repository-panel" aria-labelledby="repository-branches-title">
+      <h2 id="repository-branches-title">
+        <GitBranch size={18} aria-hidden="true" />
+        Редакции задачи
+      </h2>
+      <div className="repository-branches">
+        <div>
+          <h3>Рабочая ветка</h3>
+          <code>{branchName(binding.branch_ref)}</code>
+          <p>Обновляется при явной публикации рабочей редакции.</p>
+          <dl>
+            <dt>Сохранённый HEAD</dt>
+            <dd>
+              <code>{binding.head_sha ?? 'Не задан'}</code>
+            </dd>
+            <dt>Наблюдаемый HEAD</dt>
+            <dd>
+              <code>{status.observed_head ?? 'Не задан'}</code>
+            </dd>
+          </dl>
+          {status.published_head && (
+            <Button
+              variant="ghost"
+              onClick={() => select({ kind: 'git', sha: status.published_head ?? '' })}
+            >
+              Открыть опубликованный снимок
+            </Button>
+          )}
+        </div>
+        <div>
+          <h3>Основная ветка · main</h3>
+          <p>Публикация в ветку задачи сохраняет main. Слияние — отдельный этап.</p>
+          <dl>
+            <dt>Наблюдаемый main</dt>
+            <dd>
+              <code>{main ?? 'Не задан'}</code>
+            </dd>
+            <dt>База этой задачи</dt>
+            <dd>
+              <code>{binding.base_main_sha ?? 'Не закреплена'}</code>
+            </dd>
+          </dl>
+          {binding.base_main_sha && (
+            <Button
+              variant="ghost"
+              onClick={() => select({ kind: 'git', sha: binding.base_main_sha ?? '' })}
+            >
+              Открыть закреплённую базу main
+            </Button>
+          )}
+          {main && main !== binding.base_main_sha && (
+            <p className="repository-warning">
+              main изменился после создания задачи. Доступна закреплённая база; новый внешний SHA
+              требует отдельного рассмотрения.
+            </p>
+          )}
+        </div>
+      </div>
+      <RepositoryDivergence diverged={diverged} state={binding.git_state} />
+    </section>
+  );
+}
+
+function RepositoryDivergence({
+  diverged,
+  state,
+}: {
+  diverged: boolean;
+  state: RepositoryHistory['status']['binding']['git_state'];
+}) {
+  if (!diverged && state !== 'reconciliation_required') return null;
+  return (
+    <div role="alert" className="repository-warning">
+      <strong>Требуется сверка Git и журнала</strong>
+      <p>
+        {diverged
+          ? 'Наблюдаемый HEAD рабочей ветки отличается от сохранённого в базе данных.'
+          : 'Журнал операции требует сверки состояния Git.'}{' '}
+        Новая публикация заблокирована. Откройте исход операции ниже, сопоставьте ожидаемый и
+        фактический SHA с журналом. Восстановите разрешённую базу с администратором репозитория и
+        обновите состояние; не подменяйте снимок внешним SHA.
+      </p>
+    </div>
+  );
+}
+
+function branchName(ref: string | null) {
+  return ref ? ref.replace('refs/heads/', '') : 'Ещё не создана';
+}
