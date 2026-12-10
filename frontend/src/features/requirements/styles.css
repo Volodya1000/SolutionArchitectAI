@@ -329,6 +329,10 @@
   display: none;
 }
 @media (max-width: 680px) {
+  .questions-register .register-kinds {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
   .questions-register .question-filter-full {
     display: none;
   }

@@ -22,7 +22,12 @@ export function QuestionsPanel({ view }: { view: ClarificationView }) {
     blocking: 'Блокирующие',
     risks: 'Открытые риски',
   };
-  const compactLabels = { open: 'Открытые', all: 'Все', blocking: 'Блокирующие', risks: 'Риски' };
+  const compactLabels = {
+    open: 'Открытые',
+    all: 'Все вопросы',
+    blocking: 'Блокирующие',
+    risks: 'Риски',
+  };
   useEffect(() => {
     const id = selected
       ? `question-${selected}`
