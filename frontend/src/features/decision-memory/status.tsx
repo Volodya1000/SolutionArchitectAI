@@ -20,3 +20,24 @@ export function DecisionStatus({ entry }: { entry: MemoryEntry }) {
     </div>
   );
 }
+
+export function DecisionMeta({ entry }: { entry: MemoryEntry }) {
+  const { origin } = entry;
+  return (
+    <div className="decision-meta">
+      <DecisionStatus entry={entry} />
+      <span>{origin?.actor_name ?? entry.decision.provenance.author}</span>
+      {origin && (
+        <time dateTime={origin.decided_at}>
+          {new Date(origin.decided_at).toLocaleString('ru-RU', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+        </time>
+      )}
+    </div>
+  );
+}

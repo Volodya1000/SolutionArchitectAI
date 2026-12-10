@@ -9,6 +9,7 @@ import { TaskContext, createTaskScope } from '../../shared/api/task-context';
 import type { DecisionMemory } from '../../shared/api/decision-memory';
 import { DecisionMemoryPage } from './memory-page';
 import { DecisionReturn, TaskMemoryLink } from './memory-links';
+import { historicalDecisionFixture } from './memory-real-test-fixtures';
 import {
   createdAt,
   decisionId,
@@ -113,18 +114,37 @@ function mount(path = `/decisions?version=1&chat=${secondChatId}`, cachedLatest?
 it('opens task memory from the second chat and pins the current revision', async () => {
   mount(`/chats/${secondChatId}`);
   await userEvent.click(screen.getByRole('link', { name: 'Открыть решения и основания' }));
-  expect(await screen.findByRole('heading', { name: 'Решения · Черновик №2' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Решения' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Вернуться к обсуждению' })).toHaveAttribute(
     'href',
     `/tasks/${taskId}/chats/${secondChatId}`,
   );
 });
 
+it('shows the reviewed persisted record as a concise list row without repeated table prose', async () => {
+  const entry = historicalDecisionFixture.entry;
+  server.use(
+    http.get('/api/tasks/:task/decision-memory', () =>
+      HttpResponse.json({ ...memorySnapshot(3), decisions: [entry] }),
+    ),
+  );
+  mount('/decisions?version=3');
+  await screen.findByRole('link', { name: 'Загрузчик справочника подразделений' });
+  const row = screen.getByRole('listitem');
+  expect(row.textContent?.match(/R-02/gu)).toHaveLength(1);
+  expect(
+    row.textContent?.match(/Получать полный справочник подразделений каждый день в 06:00/gu),
+  ).toHaveLength(1);
+  expect(row.textContent).not.toContain('|');
+  expect(row.textContent).not.toContain('Подтверждённая обязанность');
+  expect(row.textContent).not.toContain('Черновик');
+});
+
 it('refreshes an unpinned visit before pinning a previously cached current revision', async () => {
   mount('/decisions', memorySnapshot(1));
   const decision = await screen.findByRole('link', { name: decisionTitle });
   expect(decision).toHaveAttribute('href', `/tasks/${taskId}/decisions/${decisionId}?version=2`);
-  expect(await screen.findByRole('heading', { name: 'Решения · Черновик №2' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Решения' })).toBeVisible();
 });
 
 it('keeps original message, source fragment and return navigation on the selected revision', async () => {
@@ -132,14 +152,20 @@ it('keeps original message, source fragment and return navigation on the selecte
   await userEvent.click(await screen.findByRole('link', { name: decisionTitle }));
   expect(await screen.findByRole('heading', { name: 'Основание решения' })).toBeVisible();
   expect(screen.getByRole('heading', { name: decisionTitle })).toBeVisible();
-  expect(screen.getByText(rationale, { exact: true })).toBeVisible();
-  expect(screen.getByText(/Исходная формулировка: Component/)).not.toBeVisible();
-  expect(screen.queryByRole('heading', { name: 'Решения · Черновик №1' })).not.toBeInTheDocument();
   expect(
-    screen.getByText('Опрос продаж по HTTP потребовал бы отсутствующего интерфейса.'),
+    within(screen.getByRole('region', { name: 'Основание выбора' })).getByText(rationale, {
+      exact: true,
+    }),
+  ).toBeVisible();
+  expect(screen.getByText(/^Component .*is responsible for requirement/u)).not.toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Решения' })).not.toBeInTheDocument();
+  expect(
+    within(screen.getByRole('region', { name: 'Основание выбора' })).getByText(
+      'Опрос продаж по HTTP потребовал бы отсутствующего интерфейса.',
+    ),
   ).toBeVisible();
   expect(screen.queryByText('Требует пересмотра')).not.toBeInTheDocument();
-  const source = screen.getByRole('link', { name: /R-02 · BRD.md/ });
+  const source = screen.getByRole('link', { name: 'Открыть источник' });
   const sourceUrl = new URL(source.getAttribute('href')!, 'http://localhost');
   expect(sourceUrl.pathname).toBe(`/tasks/${taskId}/documents`);
   expect(Object.fromEntries(sourceUrl.searchParams)).toEqual({
@@ -149,16 +175,14 @@ it('keeps original message, source fragment and return navigation on the selecte
     decisionVersion: '1',
     chat: secondChatId,
   });
-  await userEvent.click(screen.getByRole('link', { name: 'Исходное обсуждение и сообщение' }));
+  await userEvent.click(screen.getByRole('link', { name: 'Исходное обсуждение' }));
   expect(await screen.findByText(new RegExp(`#message-${messageId}$`))).toHaveTextContent(
     `/tasks/${taskId}/chats/${firstChatId}`,
   );
-  await userEvent.click(screen.getByRole('link', { name: 'Вернуться к решению · Черновик №1' }));
+  await userEvent.click(screen.getByRole('link', { name: 'Вернуться к решению' }));
   expect(await screen.findByRole('heading', { name: 'Основание решения' })).toBeVisible();
-  await userEvent.click(screen.getByRole('link', { name: /R-02 · BRD.md/ }));
-  expect(
-    await screen.findByRole('link', { name: 'Вернуться к решению · Черновик №1' }),
-  ).toHaveAttribute(
+  await userEvent.click(screen.getByRole('link', { name: 'Открыть источник' }));
+  expect(await screen.findByRole('link', { name: 'Вернуться к решению' })).toHaveAttribute(
     'href',
     `/tasks/${taskId}/decisions/${decisionId}?version=1&chat=${secondChatId}`,
   );
@@ -166,10 +190,14 @@ it('keeps original message, source fragment and return navigation on the selecte
 
 it('reads the older decision when revision changes and preserves the selected second chat', async () => {
   mount(`/decisions/${decisionId}?version=2&chat=${secondChatId}`);
-  expect(await screen.findByText('Загружать справочник в 06:05 UTC')).toBeVisible();
+  expect(
+    await screen.findByText('Загружать справочник в 06:05 UTC', { selector: 'p' }),
+  ).toBeVisible();
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Редакция модели' }), '1');
-  expect(await screen.findByText('Загружать справочник в 06:00 UTC')).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Все решения этой редакции' })).toHaveAttribute(
+  expect(
+    await screen.findByText('Загружать справочник в 06:00 UTC', { selector: 'p' }),
+  ).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Все решения' })).toHaveAttribute(
     'href',
     `/tasks/${taskId}/decisions?version=1&chat=${secondChatId}`,
   );
@@ -187,11 +215,9 @@ it('shows old missing message history without inventing a message link', async (
   mount(`/decisions/${decisionId}?version=1`);
   const card = await screen.findByRole('article', { name: decisionTitle });
   expect(within(card).getByText('Принято', { exact: true })).toBeVisible();
-  expect(within(card).getByText('Исходное сообщение не связано')).toBeVisible();
-  expect(
-    within(card).queryByRole('link', { name: 'Исходное обсуждение и сообщение' }),
-  ).not.toBeInTheDocument();
-  expect(within(card).getByRole('link', { name: 'Открыть историю обсуждений' })).toBeVisible();
+  expect(within(card).getByText(/Исходное сообщение не связано с этой записью/u)).toBeVisible();
+  expect(within(card).queryByRole('link', { name: 'Исходное обсуждение' })).not.toBeInTheDocument();
+  expect(within(card).getByRole('link', { name: 'История обсуждений' })).toBeVisible();
 });
 
 it('distinguishes an unaccepted hypothesis from the accepted choice', async () => {
@@ -206,9 +232,7 @@ it('distinguishes an unaccepted hypothesis from the accepted choice', async () =
   mount(`/decisions/${decisionId}?version=1`);
   const card = await screen.findByRole('article', { name: decisionTitle });
   expect(within(card).getByText('Гипотеза · не принята')).toBeVisible();
-  expect(
-    within(card).getByText('Это гипотеза. Архитектор ещё не принял её как основание решения.'),
-  ).toBeVisible();
+  expect(within(card).getByText('Гипотеза ещё не принята архитектором.')).toBeVisible();
   expect(within(card).queryByText('Принято', { exact: true })).not.toBeInTheDocument();
 });
 

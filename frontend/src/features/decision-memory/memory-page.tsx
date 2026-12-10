@@ -3,9 +3,10 @@ import { useState } from 'react';
 import type { MemoryEntry } from '../../shared/api/decision-memory';
 import { TaskLink } from '../../shared/ui/task-link';
 import { Button } from '../../shared/ui/button';
-import { QueryError } from '../../shared/ui/query-error';
 import { DecisionCard } from './decision-card';
-import { DecisionStatus } from './status';
+import { DecisionMeta } from './status';
+import { decisionDisplay } from './decision-display';
+import { ReadableContent } from '../../shared/ui/readable-content';
 import { memoryAddress } from './memory-address';
 import { useMemoryState } from './memory-state';
 import { ApiError } from '../../shared/api/api-error';
@@ -14,13 +15,11 @@ import './styles.css';
 export function DecisionMemoryPage() {
   const state = useMemoryState();
   const query = state.decisionId ? state.detail : state.index;
-  const snapshot = state.invalidVersion ? undefined : state.snapshot;
   return (
     <section className="workspace-content memory-page" aria-labelledby="memory-title">
       <div className="memory-heading">
         <div>
           <h1 id="memory-title">{state.decisionId ? 'Основание решения' : 'Память задачи'}</h1>
-          <p>Принятый выбор, гипотезы и история оснований в выбранной редакции.</p>
         </div>
         <MemoryRevision state={state} />
       </div>
@@ -32,19 +31,12 @@ export function DecisionMemoryPage() {
         )}
         {state.decisionId && (
           <TaskLink to={memoryAddress(undefined, state.version, state.chatId)}>
-            <Layers3 size={16} aria-hidden="true" /> Все решения этой редакции
+            <Layers3 size={16} aria-hidden="true" /> Все решения
           </TaskLink>
         )}
       </nav>
       <MemoryNotice state={state} query={query} />
       <MemoryContent state={state} />
-      {snapshot && (
-        <details className="memory-technical">
-          <summary>Технические сведения редакции</summary>
-          <p>Черновик №{snapshot.version}</p>
-          <p>SHA-256 модели: {snapshot.model_digest}</p>
-        </details>
-      )}
     </section>
   );
 }
@@ -83,12 +75,17 @@ function MemoryNotice({
     return <UnavailableMemory state={state} />;
   if (query.isError)
     return (
-      <QueryError
-        error={query.error}
-        retry={() => {
-          void query.refetch();
-        }}
-      />
+      <div className="memory-warning" role="alert">
+        <p>Не удалось открыть память задачи. Проверьте подключение и повторите.</p>
+        <Button
+          variant="outline"
+          onClick={() => {
+            void query.refetch();
+          }}
+        >
+          Повторить
+        </Button>
+      </div>
     );
   return null;
 }
@@ -122,11 +119,12 @@ function MemoryRevision({ state }: { state: ReturnType<typeof useMemoryState> })
   const drafts = state.history.data?.drafts.filter((draft) => draft.valid) ?? [];
   const version = state.snapshot?.version ?? state.version;
   return (
-    <label className="memory-revision">
-      <span>
+    <div className="memory-revision">
+      <label htmlFor="memory-revision">
         <Clock3 size={15} aria-hidden="true" /> Редакция модели
-      </span>
+      </label>
       <select
+        id="memory-revision"
         aria-label="Редакция модели"
         value={version ?? ''}
         onChange={(event) => state.selectVersion(event.target.value)}
@@ -138,7 +136,7 @@ function MemoryRevision({ state }: { state: ReturnType<typeof useMemoryState> })
         )}
         {drafts.map((draft) => (
           <option key={draft.version} value={draft.version}>
-            Черновик №{draft.version} · {new Date(draft.created_at).toLocaleDateString('ru-RU')}
+            Черновик №{draft.version}
           </option>
         ))}
       </select>
@@ -155,7 +153,7 @@ function MemoryRevision({ state }: { state: ReturnType<typeof useMemoryState> })
           </Button>
         </span>
       )}
-    </label>
+    </div>
   );
 }
 
@@ -169,15 +167,16 @@ function DecisionRegister({
   chatId: string | undefined;
 }) {
   const [search, setSearch] = useState('');
-  const filtered = entries.filter(({ display_title, rationale }) =>
-    `${display_title} ${rationale}`
+  const displayed = entries.map((entry) => ({ entry, display: decisionDisplay(entry) }));
+  const filtered = displayed.filter(({ entry, display }) =>
+    `${display.title} ${display.reason} ${entry.requirements.map((item) => item.code).join(' ')} ${display.requirements.map((item) => item.text).join(' ')}`
       .toLocaleLowerCase('ru')
       .includes(search.toLocaleLowerCase('ru')),
   );
   return (
     <section className="memory-panel" aria-labelledby="memory-register-title">
       <div className="memory-register-heading">
-        <h2 id="memory-register-title">Решения · Черновик №{version}</h2>
+        <h2 id="memory-register-title">Решения</h2>
         <label className="sr-only" htmlFor="memory-search">
           Поиск решений
         </label>
@@ -199,19 +198,30 @@ function DecisionRegister({
       )}
       {entries.length > 0 && filtered.length === 0 && <p>По этому запросу решений не найдено.</p>}
       <ul className="memory-register">
-        {filtered.map((entry) => (
+        {filtered.map(({ entry, display }) => (
           <li key={entry.decision.id}>
             <div className="memory-row-heading">
               <TaskLink to={memoryAddress(entry.decision.id, version, chatId)}>
-                {entry.display_title}
+                {display.title}
               </TaskLink>
-              <DecisionStatus entry={entry} />
+              <span className="memory-code">
+                {entry.requirements
+                  .map((item) => item.code)
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
             </div>
-            <p>{entry.rationale || 'Основание выбора не записано.'}</p>
-            <span className="memory-muted">
-              Редакция решения {entry.decision.revision} ·{' '}
-              {entry.origin?.actor_name ?? entry.decision.provenance.author}
-            </span>
+            <ReadableContent
+              className="memory-row-summary"
+              text={
+                display.reason ||
+                display.requirements[0]?.text ||
+                display.alternative ||
+                'Основание выбора не записано.'
+              }
+              showCode={false}
+            />
+            <DecisionMeta entry={entry} />
             {!entry.origin && (
               <span className="memory-history-note">Исходное сообщение не связано</span>
             )}

@@ -15,6 +15,7 @@ import {
   secondChatId,
   taskId,
 } from '../src/features/decision-memory/memory-test-fixtures';
+import { historicalDecisionFixture } from '../src/features/decision-memory/memory-real-test-fixtures';
 
 const executablePath = process.env['PLAYWRIGHT_EXECUTABLE_PATH'];
 test.use({ ...(executablePath ? { launchOptions: { executablePath } } : {}) });
@@ -111,12 +112,16 @@ test('decision grounds keep names, readable content and keyboard access at deskt
       await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(theme);
       await expect(page.locator('html')).toHaveClass(theme === 'dark' ? 'dark' : '');
       const card = page.getByRole('article', { name: decisionTitle });
-      await expect(card.getByRole('link', { name: 'Исходное обсуждение и сообщение' })).toHaveCSS(
+      await expect(card.getByRole('link', { name: 'Открыть источник' })).toHaveCSS(
         'background-color',
         theme === 'dark' ? 'rgb(34, 35, 46)' : 'rgb(255, 255, 255)',
       );
-      await expect(card.getByText(rationale, { exact: true })).toBeVisible();
-      await expect(card.getByText(/Исходная формулировка: Component/)).toBeHidden();
+      await expect(
+        card
+          .getByRole('region', { name: 'Основание выбора' })
+          .getByText(rationale, { exact: true }),
+      ).toBeVisible();
+      await expect(card.getByText(/^Component .*is responsible for requirement/u)).toBeHidden();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         viewport.width,
       );
@@ -129,15 +134,61 @@ test('decision grounds keep names, readable content and keyboard access at deskt
       );
     }
   }
-  const original = page.getByRole('link', { name: 'Исходное обсуждение и сообщение' });
+  const original = page.getByRole('link', { name: 'Исходное обсуждение' });
   await original.focus();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Исходное предложение', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Обсудить', exact: true })).toBeFocused();
   await page.getByRole('combobox', { name: 'Редакция модели' }).selectOption('2');
-  await expect(page.getByText('Загружать справочник в 06:05 UTC', { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Основание выбора' })
+      .getByText('Загружать справочник в 06:05 UTC', { exact: true }),
+  ).toBeVisible();
   await page.goBack();
-  await expect(page.getByText('Загружать справочник в 06:00 UTC', { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Основание выбора' })
+      .getByText('Загружать справочник в 06:00 UTC', { exact: true }),
+  ).toBeVisible();
   await page.reload();
-  await expect(page.getByText('Загружать справочник в 06:00 UTC', { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Основание выбора' })
+      .getByText('Загружать справочник в 06:00 UTC', { exact: true }),
+  ).toBeVisible();
   expect(new URL(page.url()).searchParams.get('version')).toBe('1');
+});
+
+test('the reviewed persisted card has one requirement and one code in the visible DOM', async ({
+  page,
+}) => {
+  await prepare(page);
+  const detail = historicalDecisionFixture;
+  await page.route(
+    (url) => url.pathname.endsWith(`/decision-memory/${detail.entry.decision.id}`),
+    async (route) => {
+      await route.fulfill({ json: { ...detail, task_id: taskId } });
+    },
+  );
+  await page.goto(`/decisions/${detail.entry.decision.id}?version=3`);
+  const card = page.getByRole('article', { name: 'Загрузчик справочника подразделений' });
+  await expect(card).toBeVisible();
+  for (const width of [1440, 390, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    const text = await card.innerText();
+    expect(text.match(/R-02/gu)).toHaveLength(1);
+    expect(
+      text.match(/Получать полный справочник подразделений каждый день в 06:00/gu),
+    ).toHaveLength(1);
+    expect(text).not.toContain('|');
+    expect(text).not.toContain('Черновик');
+    expect(text).not.toContain('Подтверждённая обязанность');
+    await expect(card.getByRole('link', { name: 'Открыть источник' })).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  }
+  await expect(card.getByText(/^Component \[/u)).toBeHidden();
+  await card.getByText('Исходная запись и история').click();
+  await expect(card.getByText(/^Component \[/u)).toBeVisible();
 });

@@ -11,7 +11,7 @@ export const componentId = '70000000-0000-4000-8000-000000000002';
 export const createdAt = '2026-12-10T10:00:00Z';
 export const rationale =
   'Источник готовит полный справочник к 05:45. Требования разделяют события продаж и ежедневное обновление.';
-export const decisionTitle = 'Загрузка справочника · R-02';
+export const decisionTitle = 'Загрузка справочника';
 
 export function memoryEntry(version = 1): MemoryEntry {
   const source = {
@@ -29,7 +29,7 @@ export function memoryEntry(version = 1): MemoryEntry {
   };
   return {
     applicable: true,
-    display_title: decisionTitle,
+    display_title: `${decisionTitle} · R-02`,
     rationale,
     decision: {
       id: decisionId,

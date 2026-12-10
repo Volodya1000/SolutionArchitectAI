@@ -3,229 +3,230 @@ import type { MemoryEntry } from '../../shared/api/decision-memory';
 import { useTaskScope } from '../../shared/api/task-context';
 import { TaskLink } from '../../shared/ui/task-link';
 import { DiscussButton } from '../clarifications';
-import { DecisionStatus } from './status';
 import { memoryReturnQuery } from './memory-address';
+import { decisionDisplay, type DecisionDisplay, type MemorySource } from './decision-display';
+import { OriginalDecision } from './original-decision';
+import { ReadableContent } from '../../shared/ui/readable-content';
+import { DecisionMeta } from './status';
 
-export function DecisionCard({
-  entry,
-  version,
-  chatId,
-}: {
-  entry: MemoryEntry;
-  version: number;
-  chatId: string | undefined;
-}) {
-  const { decision, origin } = entry;
-  const query = memoryReturnQuery(decision.id, version, chatId);
+type CardProps = { entry: MemoryEntry; version: number; chatId: string | undefined };
+
+export function DecisionCard({ entry, version, chatId }: CardProps) {
+  const display = decisionDisplay(entry);
+  const origin = entry.origin;
+  const query = memoryReturnQuery(entry.decision.id, version, chatId);
   return (
     <article className="memory-panel decision-card" aria-labelledby="decision-title">
-      <div className="memory-card-badges">
-        <span className="memory-tag">Редакция решения {decision.revision}</span>
-        <span className="memory-tag">Черновик №{version}</span>
-        <DecisionStatus entry={entry} />
-      </div>
-      <h2 id="decision-title">{entry.display_title}</h2>
-      {decision.status === 'proposed' && (
-        <p className="memory-warning">
-          Это гипотеза. Архитектор ещё не принял её как основание решения.
-        </p>
-      )}
-      <dl className="memory-facts">
-        <dt>Причина</dt>
-        <dd>{entry.rationale || 'Причина выбора не записана.'}</dd>
-        <dt>Автор решения</dt>
-        <dd>{origin?.actor_name ?? decision.provenance.author}</dd>
-        <dt>Редакция</dt>
-        <dd>
-          Черновик №{version}
-          {origin && (
-            <>
-              {' '}
-              ·{' '}
-              <time dateTime={origin.decided_at}>
-                {new Date(origin.decided_at).toLocaleString('ru-RU')}
-              </time>
-            </>
-          )}
-        </dd>
-        <dt>Существенная альтернатива</dt>
-        <dd>{decision.alternative || 'Альтернатива не записана.'}</dd>
-      </dl>
-      {origin ? (
-        <div className="memory-actions">
-          <TaskLink
-            className="button button-outline"
-            to={`/chats/${origin.chat_id}?${query.toString()}#message-${origin.message_id}`}
-          >
-            <MessageSquare size={16} aria-hidden="true" /> Исходное обсуждение и сообщение
-          </TaskLink>
-          <TaskLink to={`/proposals/${origin.proposal_id}`}>Исходное предложение</TaskLink>
-        </div>
-      ) : (
-        <div className="memory-warning">
-          <strong>Исходное сообщение не связано</strong>
-          <p>
-            Сохранена история решения этой редакции. В старой записи нет проверенной ссылки на
-            сообщение; доступные основания показаны ниже.
-          </p>
-          <TaskLink to="/chats?state=closed">Открыть историю обсуждений</TaskLink>
-        </div>
-      )}
-      <DecisionGrounds entry={entry} version={version} chatId={chatId} />
-      <DiscussButton subject={{ kind: 'decision', decision_id: decision.id, version }} />
-      <details className="memory-technical">
-        <summary>Технические сведения решения</summary>
-        <p>ID решения: {decision.id}</p>
-        <p>Исходная формулировка: {decision.proposal}</p>
-        {decision.migration_note && <p>{decision.migration_note}</p>}
-        {entry.missing_links.length > 0 && (
-          <p>Отсутствующие связи: {entry.missing_links.join(', ')}</p>
+      <header className="decision-heading">
+        <h2 id="decision-title">{display.title}</h2>
+        <DecisionMeta entry={entry} />
+      </header>
+      <DecisionNotice entry={entry} />
+      <div className="decision-narrative" role="region" aria-label="Основание выбора">
+        {display.reason && <Narrative title="Почему так" text={display.reason} />}
+        <DecisionGrounds display={display} entry={entry} version={version} chatId={chatId} />
+        {display.alternative && (
+          <Narrative title="Рассмотренная альтернатива" text={display.alternative} />
         )}
-      </details>
+        <SourceNotes display={display} entry={entry} version={version} chatId={chatId} />
+      </div>
+      <footer className="decision-footer">
+        <div className="memory-actions">
+          <SourceActions
+            sources={display.sources.length === 1 ? display.sources : []}
+            decisionId={entry.decision.id}
+            version={version}
+            chatId={chatId}
+          />
+          {display.sources.length === 0 && (
+            <span className="memory-muted">Источники не связаны с этой записью.</span>
+          )}
+          {origin && (
+            <TaskLink
+              to={`/chats/${origin.chat_id}?${query.toString()}#message-${origin.message_id}`}
+            >
+              <MessageSquare size={16} aria-hidden="true" />
+              Исходное обсуждение
+            </TaskLink>
+          )}
+          <DiscussButton subject={{ kind: 'decision', decision_id: entry.decision.id, version }} />
+        </div>
+        <OriginalDecision entry={entry} />
+      </footer>
     </article>
   );
 }
 
-function DecisionGrounds({
-  entry,
-  version,
-  chatId,
-}: {
-  entry: MemoryEntry;
-  version: number;
-  chatId: string | undefined;
-}) {
+function DecisionNotice({ entry }: { entry: MemoryEntry }) {
+  if (entry.decision.status === 'proposed')
+    return <p className="memory-warning">Гипотеза ещё не принята архитектором.</p>;
+  if (!entry.origin)
+    return (
+      <p className="memory-legacy">
+        Исходное сообщение не связано с этой записью.{' '}
+        <TaskLink to="/chats?state=closed">История обсуждений</TaskLink>
+      </p>
+    );
+  return null;
+}
+
+function Narrative({ title, text }: { title: string; text: string }) {
   return (
-    <section className="memory-grounds" aria-label="Требования, правила и источники решения">
-      <h3>Закреплённые основания</h3>
-      {entry.requirements.map((requirement) => (
-        <section className="memory-ground" key={requirement.id}>
-          <h4>
-            {requirement.code ?? 'Требование'}{' '}
-            <span className="memory-muted">· редакция {requirement.revision}</span>
-          </h4>
-          <p>{requirement.normalized_text}</p>
-          {requirement.evidence.map((source) => (
-            <MemorySource
-              key={source.id}
-              source={source}
-              version={version}
-              decisionId={entry.decision.id}
-              chatId={chatId}
-              label={requirement.code ?? 'Требование'}
-            />
-          ))}
-        </section>
-      ))}
-      {entry.rules.map((rule) => (
-        <section className="memory-ground" key={rule.id}>
-          <h4>
-            {rule.code ?? 'Правило'} · {rule.summary}
-          </h4>
-          <p>{rule.text}</p>
-          {rule.evidence.map((source) => (
-            <MemorySource
-              key={source.id}
-              source={source}
-              version={version}
-              decisionId={entry.decision.id}
-              chatId={chatId}
-              label={rule.code ?? 'Правило'}
-            />
-          ))}
-        </section>
-      ))}
-      <AdditionalSources entry={entry} version={version} chatId={chatId} />
-      {entry.requirements.length === 0 &&
-        entry.rules.length === 0 &&
-        entry.sources.length === 0 && (
-          <p className="memory-muted">Связанные требования, правила и источники не записаны.</p>
-        )}
+    <section className="decision-section">
+      <h3>{title}</h3>
+      <ReadableContent text={text} showCode={false} />
     </section>
   );
 }
 
-function AdditionalSources({
+function DecisionGrounds({ display, ...props }: { display: DecisionDisplay } & CardProps) {
+  return (
+    <>
+      {display.requirements.map((requirement) => (
+        <section
+          key={requirement.id}
+          className="decision-section decision-requirement"
+          aria-label={requirement.label}
+        >
+          <h3>{requirement.label}</h3>
+          {requirement.text && <ReadableContent text={requirement.text} showCode={false} />}
+          {requirement.original && (
+            <blockquote className="decision-original-wording">
+              <span>В исходном тексте</span>
+              <ReadableContent text={requirement.original} showCode={false} />
+            </blockquote>
+          )}
+          <GroundSources ids={requirement.sourceIds} display={display} {...props} />
+        </section>
+      ))}
+      {display.rules.map((rule) => (
+        <section key={rule.id} className="decision-section" aria-label={rule.label}>
+          <h3>{rule.label}</h3>
+          {rule.summary && <strong className="decision-rule-summary">{rule.summary}</strong>}
+          {rule.text && <ReadableContent text={rule.text} showCode={false} />}
+          <GroundSources ids={rule.sourceIds} display={display} {...props} />
+        </section>
+      ))}
+    </>
+  );
+}
+
+function GroundSources({
+  ids,
+  display,
   entry,
   version,
   chatId,
+}: { ids: string[]; display: DecisionDisplay } & CardProps) {
+  if (display.sources.length < 2) return null;
+  return (
+    <div className="decision-ground-sources">
+      <SourceActions
+        sources={display.sources.filter(({ source }) => ids.includes(source.id))}
+        decisionId={entry.decision.id}
+        version={version}
+        chatId={chatId}
+        named
+      />
+    </div>
+  );
+}
+
+function SourceNotes({
+  display,
+  entry,
+  version,
+  chatId,
+}: { display: DecisionDisplay } & CardProps) {
+  const bound = [...display.requirements, ...display.rules].flatMap((item) => item.sourceIds);
+  return display.sources.map(({ source, text }) => (
+    <div className="decision-source-note" key={source.id}>
+      {text && (
+        <section className="decision-section">
+          <h3>Из источника</h3>
+          <blockquote>
+            <ReadableContent text={text} showCode={false} />
+          </blockquote>
+        </section>
+      )}
+      {source.evidence_status === 'unverified' && (
+        <p className="memory-warning">Цитата не подтверждена исходным текстом.</p>
+      )}
+      {display.sources.length > 1 && !bound.includes(source.id) && (
+        <SourceAction
+          source={source}
+          decisionId={entry.decision.id}
+          version={version}
+          chatId={chatId}
+          label={source.alias || source.original_name || 'Дополнительный источник'}
+        />
+      )}
+    </div>
+  ));
+}
+
+function SourceActions({
+  sources,
+  named = false,
+  ...props
 }: {
-  entry: MemoryEntry;
+  sources: DecisionDisplay['sources'];
+  named?: boolean;
+  decisionId: string;
   version: number;
   chatId: string | undefined;
 }) {
-  const linked = new Set(
-    [
-      ...entry.requirements.flatMap((requirement) => requirement.evidence),
-      ...entry.rules.flatMap((rule) => rule.evidence),
-    ].map((source) => source.id),
-  );
-  return entry.sources
-    .filter((source) => !linked.has(source.id))
-    .map((source) => (
-      <MemorySource
-        key={source.id}
-        source={source}
-        version={version}
-        decisionId={entry.decision.id}
-        chatId={chatId}
-        label="Источник"
-      />
-    ));
+  return sources.map(({ source }) => (
+    <SourceAction
+      key={source.id}
+      source={source}
+      {...props}
+      compact={named}
+      label={
+        named ? source.alias || source.original_name || 'Открыть источник' : 'Открыть источник'
+      }
+    />
+  ));
 }
 
-function MemorySource({
+function SourceAction({
   source,
-  version,
   decisionId,
+  version,
   chatId,
   label,
+  compact = false,
 }: {
-  source: MemoryEntry['sources'][number];
-  version: number;
+  source: MemorySource;
   decisionId: string;
+  version: number;
   chatId: string | undefined;
   label: string;
+  compact?: boolean;
 }) {
   const scope = useTaskScope();
   const query = memoryReturnQuery(decisionId, version, chatId);
   query.set('version', source.version_id);
   if (source.fragment_id) query.set('fragment', source.fragment_id);
-  const addressable = Boolean(source.version_id && source.fragment_id);
+  if (source.fragment_id)
+    return (
+      <TaskLink
+        className={compact ? 'memory-source-link' : 'button button-outline'}
+        to={`/documents?${query.toString()}`}
+      >
+        <FileText size={16} aria-hidden="true" />
+        {label}
+      </TaskLink>
+    );
   return (
-    <div className="memory-source">
-      {source.quote ? (
-        <blockquote>{source.quote}</blockquote>
-      ) : (
-        <p className="memory-muted">Текст цитаты не сохранён.</p>
+    <a
+      className="button button-outline"
+      href={scope.url(
+        `/architecture-draft/revisions/${String(version)}/sources/${source.id}/content`,
       )}
-      {addressable ? (
-        <TaskLink to={`/documents?${query.toString()}`}>
-          <FileText size={15} aria-hidden="true" />
-          {label} · {source.original_name ?? source.path ?? 'Закреплённый источник'} ·{' '}
-          {source.section}
-        </TaskLink>
-      ) : (
-        <>
-          <p className="memory-muted">Адресуемый фрагмент не сохранён.</p>
-          <a
-            href={scope.url(
-              `/architecture-draft/revisions/${String(version)}/sources/${source.id}/content`,
-            )}
-          >
-            Скачать закреплённый источник
-          </a>
-        </>
-      )}
-      {source.evidence_status && source.evidence_status !== 'verified' && (
-        <p className="memory-warning">Цитата не подтверждена исходным текстом.</p>
-      )}
-      <details className="memory-technical">
-        <summary>Сведения источника</summary>
-        <p>Версия: {source.version_id}</p>
-        <p>SHA-256: {source.sha256}</p>
-        <p>Раздел: {source.section ?? 'не указан'}</p>
-      </details>
-    </div>
+    >
+      <FileText size={16} aria-hidden="true" />
+      Скачать источник
+    </a>
   );
 }
