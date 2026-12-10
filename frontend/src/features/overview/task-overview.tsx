@@ -67,17 +67,6 @@ function OverviewContent({ overview }: { overview: TaskOverviewData }) {
       <section className="overview-hero" aria-labelledby="overview-task-title">
         <img src={blueprint} alt="" className="overview-hero-art" />
         <div className="overview-hero-copy">
-          <span
-            className={`overview-task-status is-${overview.selected_analysis?.status ?? 'empty'}`}
-          >
-            <span aria-hidden="true" />{' '}
-            {overview.selected_analysis
-              ? analysisStatus(
-                  overview.selected_analysis.status,
-                  overview.selected_analysis.resume_pending,
-                )
-              : 'Задача открыта'}
-          </span>
           <h2 id="overview-task-title">{overview.task.title}</h2>
           <p>
             {overview.selected_analysis?.analysis_scope ||
