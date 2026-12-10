@@ -31,7 +31,9 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
   return (
     <aside className="discussion-context" aria-label="Предмет и источники обсуждения">
       <header className="surface-card discussion-subject">
-        <strong>{subject.title}</strong>
+        <strong>
+          {subject.kind === 'requirement' ? 'Обсуждение требования' : 'Обсуждение источника'}
+        </strong>
         <p className="notice">Закреплено версий: {subject.version_ids.length}</p>
         <div className="discussion-version-links">
           {subject.version_ids.map((id) => (
@@ -60,12 +62,9 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
           Вернуться к {subject.kind === 'requirement' ? 'требованию' : 'источнику'}
         </Link>
       </header>
-      <details className="discussion-details" open>
+      <details className="discussion-details">
         <summary>Предмет, источники и уточнения</summary>
         <div className="discussion-details-content">
-          <p className="notice">
-            Переписка не сохраняет ответ на вопрос. Используйте явную команду в карточке.
-          </p>
           <ScopedDiscussion subject={subject} />
         </div>
       </details>
@@ -111,7 +110,9 @@ function ScopedDiscussion({ subject }: { subject: DiscussionBinding }) {
       {(subject.kind === 'source' || query.isSuccess) && (
         <BoundSubject subject={subject} view={query.data ?? null} />
       )}
-      {query.data && <ClarificationContent view={query.data} />}
+      {query.data && (query.data.questions.length > 0 || query.data.risks.length > 0) && (
+        <ClarificationContent view={query.data} />
+      )}
     </>
   );
 }

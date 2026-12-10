@@ -1,4 +1,6 @@
-import { requirementDisplayText, requirementLabel } from '../../shared/ui/resource-labels';
+import { parseCodedRow } from '../../shared/ui/display-text';
+import { ReadableContent } from '../../shared/ui/readable-content';
+import { requirementLabel } from '../../shared/ui/resource-labels';
 import { categories, type Requirement } from '../../shared/api/extractions';
 import { Evidence } from './evidence';
 import { DiscussButton } from '../clarifications';
@@ -63,11 +65,20 @@ export function RequirementTable({
                 <span className="category-label">{categories[requirement.category]}</span>
               </td>
               <td>
-                <p className="requirement-text">{requirementDisplayText(requirement)}</p>
+                <ReadableContent
+                  className="requirement-text readable-content"
+                  text={requirement.normalized_text}
+                  showCode={
+                    parseCodedRow(requirement.normalized_text)?.code !==
+                    requirementLabel(
+                      requirement,
+                      allRequirements.findIndex((item) => item.id === requirement.id),
+                    )
+                  }
+                />
                 <RequirementClarifications
                   runId={runId}
                   requirementId={requirement.id}
-                  originalText={requirement.original_text}
                   questions={questions}
                   decisions={decisions}
                 />

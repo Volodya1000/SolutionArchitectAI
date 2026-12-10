@@ -57,6 +57,7 @@ it('keeps old and new source wording comparable without binding an old version t
   await userEvent.click(screen.getByText('Изменение основания'));
   const oldQuote = screen.getByText('Хранить отчёты 30 дней.');
   expect(oldQuote).toBeVisible();
+  await userEvent.click(screen.getByText('Источники вопроса: 1'));
   expect(screen.getByText(source.quote)).toBeVisible();
   const sourceCards = screen.getAllByRole('article');
   const previous = sourceCards.find((card) => within(card).queryByText('Хранить отчёты 30 дней.'));

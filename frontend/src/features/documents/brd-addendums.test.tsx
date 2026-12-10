@@ -172,14 +172,14 @@ it('replays the same authored command after a lost response and shows durable ev
   rendered.unmount();
   show();
   await user.click(await screen.findByRole('button', { name: 'Повторить сохранение' }));
-  await screen.findByText(receipt.text, { selector: 'p.addendum-text' });
+  await screen.findByText(receipt.text, { selector: '.addendum-text p' });
   expect(commands).toHaveLength(2);
   expect(commands[0]).toEqual(commands[1]);
   expect(commands[0]?.text).toBe(receipt.text);
   expect(commands[0]?.decisions).toEqual([
     { decision_id: basis.decision.decision_id, revision: 1 },
   ]);
-  expect(screen.getAllByText(receipt.text, { selector: 'p.addendum-text' })).toHaveLength(1);
+  expect(screen.getAllByText(receipt.text, { selector: '.addendum-text p' })).toHaveLength(1);
   await user.click(screen.getByText('Ответы и источники', { exact: true }));
   expect(screen.getByRole('link', { name: 'Ответ · Как долго хранить?' })).toHaveAttribute(
     'href',

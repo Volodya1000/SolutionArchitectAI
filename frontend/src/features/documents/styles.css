@@ -281,3 +281,13 @@
     content: 'Загружена: ';
   }
 }
+
+.source-paragraph {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding-inline: 0;
+}
+.document-context {
+  margin-block: 1rem;
+}

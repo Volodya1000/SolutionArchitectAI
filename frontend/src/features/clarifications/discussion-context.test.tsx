@@ -97,14 +97,16 @@ function show(content = <DiscussionHeader chatId={fixtureId('chat')} />) {
 
 it('shows the full effective requirement and original pinned quote even without a question', async () => {
   show();
-  expect(await screen.findByText(requirement.normalized_text)).toBeVisible();
+  expect(await screen.findByText(requirement.normalized_text)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
+  expect(screen.getByText(requirement.normalized_text)).toBeVisible();
   const panel = screen.getByRole('complementary', { name: 'Предмет и источники обсуждения' });
-  expect(within(panel).getByText(source.quote)).toBeVisible();
-  expect(within(panel).getByRole('link', { name: 'Источник · Строки 2–3 · Срок' })).toHaveAttribute(
+  expect(within(panel).getByText(source.quote, { selector: '.readable-content p' })).toBeVisible();
+  expect(within(panel).getByRole('link', { name: 'Источник · Строки 2–3' })).toHaveAttribute(
     'href',
     `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment')}&run=${fixtureId('analysis')}`,
   );
-  expect(within(panel).getByText('Блокирующих вопросов: 0')).toBeVisible();
+  expect(within(panel).queryByText('Блокирующих вопросов: 0')).not.toBeInTheDocument();
   expect(within(panel).getByText(new RegExp(`SHA-256: ${fixtureHash('abc')}`))).not.toBeVisible();
   await userEvent.click(within(panel).getByText('Технические сведения источника'));
   expect(within(panel).getByText(new RegExp(`SHA-256: ${fixtureHash('abc')}`))).toBeVisible();
@@ -113,6 +115,7 @@ it('shows the full effective requirement and original pinned quote even without 
 it('preserves the visible conversation and composer draft when the subject panel collapses', async () => {
   show(<Chat chatId={fixtureId('chat')} />);
   await screen.findByText(requirement.normalized_text);
+  await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
   const input = screen.getByRole('textbox', { name: 'Сообщение' });
   await userEvent.type(input, 'Черновик обсуждения');
   expect(
@@ -120,7 +123,7 @@ it('preserves the visible conversation and composer draft when the subject panel
   ).toBeVisible();
   await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
   expect(screen.getByText(requirement.normalized_text)).not.toBeVisible();
-  expect(screen.getByText(discussion.title)).toBeVisible();
+  expect(screen.getByText('Обсуждение требования')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Вернуться к требованию' })).toBeVisible();
   expect(input).toHaveValue('Черновик обсуждения');
   expect(input).toBeVisible();
@@ -165,10 +168,12 @@ it('shows only the selected immutable fragment in a direct source discussion', a
     ),
   );
   show();
-  expect(await screen.findByText(source.quote)).toBeVisible();
+  await screen.findByText(source.quote, { selector: '.readable-content p' });
+  await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
+  expect(screen.getByText(source.quote, { selector: '.readable-content p' })).toBeVisible();
   expect(screen.queryByText('Соседний фрагмент')).not.toBeInTheDocument();
   expect(screen.queryByText('Уточнения A-01')).not.toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Источник · Строки 2–3 · Срок' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Источник · Строки 2–3' })).toHaveAttribute(
     'href',
     `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment')}`,
   );

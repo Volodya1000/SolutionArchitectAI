@@ -177,7 +177,7 @@ test('a narrow results workspace keeps warning and tabs fixed while the table sc
   await sourceLink.focus();
   await expect(sourceLink).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(row.getByText('Цитата из документа', { exact: true })).toBeFocused();
+  await expect(row.getByText('Оригинал цитаты', { exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(row.getByRole('button', { name: 'Обсудить', exact: true })).toBeFocused();
   const tableScroll = page.locator('.table-scroll');

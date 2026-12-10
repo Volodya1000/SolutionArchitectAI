@@ -100,8 +100,8 @@ test('a document can be selected and analyzed with history and optional clarific
   await start.click();
   await openAnalysisDetails(page, 'Извлечение завершено');
   const row = page.getByRole('table', { name: 'Кандидаты требований' }).getByRole('row').nth(1);
-  await row.getByText('Цитата из документа', { exact: true }).click();
-  await expect(row.locator('blockquote')).toHaveCount(1);
+  await row.getByText('Оригинал цитаты', { exact: true }).click();
+  await expect(row.locator('pre.source-original')).toHaveCount(1);
   await expect(row.getByText('Технические сведения', { exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

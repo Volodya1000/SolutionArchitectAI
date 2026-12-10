@@ -1,3 +1,5 @@
+import { displayText, sameDisplayText } from '../../shared/ui/display-text';
+import { ReadableContent } from '../../shared/ui/readable-content';
 import { type Question } from '../../shared/api/clarifications';
 import { PinnedSource } from './discussion-subject';
 import { useSearchParams } from 'react-router';
@@ -8,48 +10,24 @@ const questionStatuses = { open: 'Открыт', assumed: 'Допущение', 
 export function QuestionDetails({
   question,
   runId,
-  compactSources,
 }: {
   question: Question;
   runId: string;
-  compactSources: boolean;
+  compactSources?: boolean;
 }) {
-  const [search] = useSearchParams();
-  const selectedRequirement = search.get('requirement');
   return (
     <>
-      <h3>{question.text}</h3>
-      <dl className="metadata-grid question-metadata">
-        <dt>Ревизия</dt>
-        <dd>{question.revision}</dd>
-        <dt>Приоритет</dt>
-        <dd>{question.blocking ? 'Блокирующий' : 'Неблокирующий'}</dd>
-        <dt>Статус</dt>
-        <dd>{questionStatuses[question.status]}</dd>
-        <dt>Зависимое решение</dt>
-        <dd>{question.dependent_decision}</dd>
-      </dl>
-      <p>{question.basis}</p>
-      {selectedRequirement && question.requirement_ids.includes(selectedRequirement) && (
-        <p>
-          <Link
-            className="text-link"
-            to={`/requirements?run=${encodeURIComponent(runId)}&tab=requirements&requirement=${encodeURIComponent(selectedRequirement)}`}
-          >
-            Вернуться к выбранному требованию
-          </Link>
-        </p>
-      )}
-      {question.requirement_ids.map((id, index) => (
-        <p key={id}>
-          <Link
-            className="text-link"
-            to={`/requirements?run=${encodeURIComponent(runId)}&tab=requirements&requirement=${encodeURIComponent(id)}`}
-          >
-            К связанному требованию {index + 1}
-          </Link>
-        </p>
-      ))}
+      <h3>{displayText(question.text)}</h3>
+      <p className="notice question-metadata">
+        <span>{questionStatuses[question.status]}</span> ·{' '}
+        <span>{question.blocking ? 'Блокирующий' : 'Неблокирующий'}</span>
+      </p>
+      {!sameDisplayText(question.text, question.dependent_decision) &&
+        !sameDisplayText(question.basis, question.dependent_decision) && (
+          <p className="question-dependent">{displayText(question.dependent_decision)}</p>
+        )}
+      {!sameDisplayText(question.text, question.basis) && <ReadableContent text={question.basis} />}
+      <QuestionRequirementLinks question={question} runId={runId} />
       {unresolvedMandatoryConflict(question) && (
         <p className="notice error-text" role="alert">
           {question.mandatory_conflict}
@@ -58,15 +36,19 @@ export function QuestionDetails({
       {(question.previous_basis || question.previous_sources.length > 0) && (
         <details>
           <summary>Изменение основания</summary>
-          <p>Было: {question.previous_basis ?? 'Прежние источники'}</p>
+          <p>Было: {displayText(question.previous_basis ?? 'Прежние источники')}</p>
           {question.previous_sources.map((source, index) => (
             <PinnedSource key={`${source.fragment_id}:${index}`} source={source} runId={null} />
           ))}
-          <p>Стало: {question.basis}</p>
+          <p>Стало: {displayText(question.basis)}</p>
         </details>
       )}
+      <details>
+        <summary>Редакция вопроса</summary>
+        <p>Ревизия {question.revision}</p>
+      </details>
       {question.sources.length > 0 && (
-        <details open={!compactSources}>
+        <details>
           <summary>Источники вопроса: {question.sources.length}</summary>
           {question.sources.map((source, index) => (
             <PinnedSource key={`${source.fragment_id}:${index}`} source={source} runId={runId} />
@@ -79,4 +61,36 @@ export function QuestionDetails({
 
 function unresolvedMandatoryConflict(question: Question) {
   return question.mandatory_conflict_resolved ? null : question.mandatory_conflict;
+}
+
+function QuestionRequirementLinks({ question, runId }: { question: Question; runId: string }) {
+  const [search] = useSearchParams();
+  const selectedRequirement = search.get('requirement');
+  return (
+    <>
+      {' '}
+      {selectedRequirement && question.requirement_ids.includes(selectedRequirement) && (
+        <p>
+          <Link
+            className="text-link"
+            to={`/requirements?run=${encodeURIComponent(runId)}&tab=requirements&requirement=${encodeURIComponent(selectedRequirement)}`}
+          >
+            Вернуться к выбранному требованию
+          </Link>
+        </p>
+      )}
+      {question.requirement_ids
+        .filter((id) => id !== selectedRequirement)
+        .map((id, index) => (
+          <p key={id}>
+            <Link
+              className="text-link"
+              to={`/requirements?run=${encodeURIComponent(runId)}&tab=requirements&requirement=${encodeURIComponent(id)}`}
+            >
+              К связанному требованию {index + 1}
+            </Link>
+          </p>
+        ))}
+    </>
+  );
 }

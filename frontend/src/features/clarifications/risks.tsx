@@ -1,3 +1,4 @@
+import { displayText } from '../../shared/ui/display-text';
 import { TaskLink as Link } from '../../shared/ui/task-link';
 import { type ClarificationView } from '../../shared/api/clarifications';
 
@@ -24,15 +25,15 @@ export function ClarificationRisks({
           <h3>Риск допущения</h3>
           <dl className="metadata-grid">
             <dt>Последствия</dt>
-            <dd>{risk.consequences}</dd>
+            <dd>{displayText(risk.consequences)}</dd>
             <dt>Снижение</dt>
-            <dd>{risk.mitigation}</dd>
+            <dd>{displayText(risk.mitigation)}</dd>
             <dt>Статус</dt>
             <dd>{statuses[risk.status]}</dd>
             {risk.resolution_reason && (
               <>
                 <dt>Причина решения</dt>
-                <dd>{risk.resolution_reason}</dd>
+                <dd>{displayText(risk.resolution_reason)}</dd>
               </>
             )}
           </dl>

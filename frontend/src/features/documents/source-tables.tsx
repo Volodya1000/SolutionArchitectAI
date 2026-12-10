@@ -1,14 +1,7 @@
+import { useSearchParams } from 'react-router';
+import { markdownCells as cells } from '../../shared/ui/display-text';
 import type { ParsedDocument } from '../../shared/api/documents';
 import { TaskLink } from '../../shared/ui/task-link';
-
-function cells(line: string): string[] {
-  return line
-    .trim()
-    .replace(/^\|/u, '')
-    .replace(/(?<!\\)\|$/u, '')
-    .split(/(?<!\\)\|/u)
-    .map((cell) => cell.trim().replace(/\\\|/gu, '|'));
-}
 
 export function SourceTables({ parsed }: { parsed: ParsedDocument }) {
   const tables = parsed.structure?.tables ?? [];
@@ -42,12 +35,11 @@ export function SourceTables({ parsed }: { parsed: ParsedDocument }) {
                       <td key={`${column}:${cell}`}>{cell}</td>
                     ))}
                     <td>
-                      <TaskLink
-                        className="text-link"
-                        to={`/documents?version=${parsed.version_id}&fragment=${row.fragment_id}`}
-                      >
-                        Строка {row.locator.start}
-                      </TaskLink>
+                      <SourceLink
+                        versionId={parsed.version_id}
+                        fragmentId={row.fragment_id}
+                        label={`Строка ${row.locator.start}`}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -97,12 +89,11 @@ function DocxTables({ parsed }: { parsed: ParsedDocument }) {
                 <td key={column}>
                   <span className="source-cell-text">{cell.text}</span>
                   <br />
-                  <TaskLink
-                    className="text-link"
-                    to={`/documents?version=${parsed.version_id}&fragment=${cell.fragment}`}
-                  >
-                    Ячейка {row}:{column}
-                  </TaskLink>
+                  <SourceLink
+                    versionId={parsed.version_id}
+                    fragmentId={cell.fragment}
+                    label={`Ячейка ${row}:${column}`}
+                  />
                 </td>
               ))}
             </tr>
@@ -132,4 +123,24 @@ function appendCell(
     text: previous ? `${previous.text}\n${text}` : text,
     fragment: previous?.fragment ?? fragment,
   });
+}
+
+function SourceLink({
+  versionId,
+  fragmentId,
+  label,
+}: {
+  versionId: string;
+  fragmentId: string;
+  label: string;
+}) {
+  const [search] = useSearchParams();
+  const address = new URLSearchParams(search);
+  address.set('version', versionId);
+  address.set('fragment', fragmentId);
+  return (
+    <TaskLink className="text-link" to={`/documents?${address.toString()}`}>
+      {label}
+    </TaskLink>
+  );
 }

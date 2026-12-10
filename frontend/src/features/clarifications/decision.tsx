@@ -1,3 +1,4 @@
+import { displayText } from '../../shared/ui/display-text';
 import { useTaskScope } from '../../shared/api/task-context';
 import { useState } from 'react';
 import { TaskLink as Link } from '../../shared/ui/task-link';
@@ -27,7 +28,7 @@ export function HumanDecision({
           ? assumptionHeadline[decision.resolution]
           : 'Добавил архитектор'}
       </strong>
-      <p>{decision.text}</p>
+      <p>{displayText(decision.text)}</p>
       <dl className="metadata-grid">
         <dt>Автор</dt>
         <dd>{decision.author}</dd>
@@ -38,7 +39,7 @@ export function HumanDecision({
           </time>
         </dd>
         <dt>Основание</dt>
-        <dd>{decision.basis}</dd>
+        <dd>{displayText(decision.basis)}</dd>
         <dt>Ревизия вопроса</dt>
         <dd>{decision.question_revision}</dd>
         {decision.assumption && (
@@ -46,13 +47,13 @@ export function HumanDecision({
             <dt>Ответственный</dt>
             <dd>{decision.assumption.responsible}</dd>
             <dt>Условие проверки</dt>
-            <dd>{decision.assumption.verification_condition}</dd>
+            <dd>{displayText(decision.assumption.verification_condition)}</dd>
             <dt>Статус</dt>
             <dd>{resolutionText[decision.resolution]}</dd>
             {decision.resolution_reason && (
               <>
                 <dt>Причина решения</dt>
-                <dd>{decision.resolution_reason}</dd>
+                <dd>{displayText(decision.resolution_reason)}</dd>
               </>
             )}
           </>

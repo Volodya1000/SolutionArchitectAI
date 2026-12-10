@@ -286,6 +286,7 @@ async function verifySourceHistory(
   expect(binding.analysis_id).toBe(history?.run ?? null);
   expect(binding.history_id).toBe(history?.run ?? null);
   const subject = page.getByRole('complementary', { name: 'Предмет и источники обсуждения' });
+  await subject.getByText('Предмет, источники и уточнения', { exact: true }).click();
   for (const candidate of histories) {
     const answer = subject.getByText(candidate.answer, { exact: true });
     if (candidate === history) await expect(answer).toBeVisible();

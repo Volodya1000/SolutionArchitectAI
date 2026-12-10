@@ -48,8 +48,8 @@ test('a requirement opens its question and returns with focus and a separately a
   await expect(
     row.getByText('Основание: Решение архитектора после предметного обсуждения'),
   ).toBeVisible();
-  await row.getByText('Цитата из документа', { exact: true }).first().click();
-  await expect(row.locator('blockquote').first()).toContainText('R-04');
+  await row.getByText('Оригинал цитаты', { exact: true }).first().click();
+  await expect(row.locator('pre.source-original').first()).toContainText('R-04');
   await page.screenshot({ path: testInfo.outputPath('answered-requirement-desktop.png') });
 });
 
@@ -64,7 +64,14 @@ test('version history and source discussion retain the selected analysis', async
     .click();
   await expect.poll(() => new URL(page.url()).searchParams.get('run')).toBe(run);
   await expect.poll(() => new URL(page.url()).searchParams.get('version')).toBe(version.version_id);
-  const subject = page.getByRole('article').filter({ hasText: 'R-04' }).first();
+  await page
+    .getByRole('row')
+    .filter({ hasText: 'R-04' })
+    .first()
+    .getByRole('link', { name: /^Строка/ })
+    .click();
+  const subject = page.locator('.selected-fragment');
+  await expect.poll(() => new URL(page.url()).searchParams.get('run')).toBe(run);
   const command = page.waitForRequest(
     (request) =>
       new URL(request.url()).pathname === '/api/discussions' && request.method() === 'POST',

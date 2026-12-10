@@ -316,3 +316,11 @@
     margin-top: 0;
   }
 }
+
+.source-original {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}

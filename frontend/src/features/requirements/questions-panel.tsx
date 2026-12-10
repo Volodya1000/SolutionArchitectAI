@@ -55,9 +55,6 @@ export function QuestionsPanel({ view }: { view: ClarificationView }) {
           </button>
         ))}
       </div>
-      <p className="notice">
-        Ответ закрывает вопрос. Допущение сохраняет риск до отдельной проверки.
-      </p>
       {selected && !view.questions.some((question) => question.id === selected) && (
         <p role="alert" className="notice error-text">
           Вопрос не найден в выбранном анализе. Он мог измениться после продолжения анализа.

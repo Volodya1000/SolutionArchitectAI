@@ -4,6 +4,7 @@ import { render, screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
+import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { DiscussionHeader } from './discussion-header';
 
@@ -138,7 +139,9 @@ function show() {
 
 it('renders the server-selected source scope without fetching unrelated analysis forms or risks', async () => {
   show();
-  expect(await screen.findByText('Выбранный вопрос')).toBeVisible();
+  await screen.findByText('Выбранный вопрос');
+  await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
+  expect(screen.getByText('Выбранный вопрос')).toBeVisible();
   expect(screen.queryByText('Посторонний вопрос')).not.toBeInTheDocument();
   expect(screen.queryByText('Посторонний риск')).not.toBeInTheDocument();
   expect(screen.getAllByLabelText('Ответ архитектора')).toHaveLength(1);
@@ -155,7 +158,9 @@ it('renders a scoped legacy requirement without fetching a whole extraction fall
     ),
   );
   show();
-  expect(await screen.findByText('Выбранное требование')).toBeVisible();
+  await screen.findByText('Выбранное требование');
+  await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
+  expect(screen.getByText('Выбранное требование')).toBeVisible();
   expect(fullAnalysisReads).toBe(0);
 });
 

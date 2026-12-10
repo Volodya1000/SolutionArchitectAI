@@ -1,3 +1,4 @@
+import { OriginalText, ReadableContent } from '../../shared/ui/readable-content';
 import { useQuery } from '@tanstack/react-query';
 import { useBrdAddendumApi } from '../../shared/api/brd-addendums';
 import { useTaskScope } from '../../shared/api/task-context';
@@ -35,7 +36,8 @@ export function BrdAddendums({ versionId }: { versionId: string }) {
             Дополнение {index + 1} · {addendum.author} ·{' '}
             {new Date(addendum.created_at).toLocaleString('ru-RU')}
           </summary>
-          <p className="addendum-text">{addendum.text}</p>
+          <ReadableContent className="addendum-text" text={addendum.text} />
+          <OriginalText text={addendum.text} label="Оригинал дополнения" />
           <details>
             <summary>Ответы и источники</summary>
             <AddendumEvidence basis={addendum.basis} versionId={versionId} />

@@ -51,7 +51,6 @@ export function ClarificationContent({ view }: { view: ClarificationView }) {
 
 export function ClarificationQuestions({
   view,
-  compactSources = false,
   filter = 'all',
   tabbed = false,
   selectedQuestionId = null,
@@ -68,16 +67,13 @@ export function ClarificationQuestions({
   const blockers = view.questions.filter(questionBlocksCompletion).length;
   return (
     <section className="clarifications" aria-label="Уточнения требований">
-      <div className="section-heading">
+      <div className="section-heading" hidden={tabbed}>
         <h2>Уточнения A-01</h2>
         <span className="notice" role="status">
           Блокирующих вопросов: {blockers}
         </span>
       </div>
-      <p className="notice">
-        Цикл {view.cycle + 1}
-        {view.resume_pending ? ' · Продолжение поставлено в очередь' : ''}
-      </p>
+      {view.resume_pending && <p className="notice">Продолжение поставлено в очередь</p>}
       {questions.length === 0 && (
         <p className="notice">{emptyQuestionsMessage(view.questions.length, filter)}</p>
       )}
@@ -90,11 +86,7 @@ export function ClarificationQuestions({
           tabIndex={-1}
           key={question.id}
         >
-          <QuestionDetails
-            question={question}
-            runId={view.run_id}
-            compactSources={compactSources}
-          />
+          <QuestionDetails question={question} runId={view.run_id} />
           {view.decisions
             .filter((decision) => decision.question_id === question.id)
             .map((decision) => (
@@ -128,15 +120,17 @@ export function ClarificationQuestions({
           )}
         </section>
       ))}
-      <details>
-        <summary>Завершённые циклы: {view.completed_cycles.length}</summary>
-        <p className="version-meta">История {view.history_id}</p>
-        {view.completed_cycles.map((cycle) => (
-          <p key={cycle.cycle}>
-            Цикл {cycle.cycle + 1} · {new Date(cycle.completed_at).toLocaleString('ru-RU')}
-          </p>
-        ))}
-      </details>
+      {view.completed_cycles.length > 0 && (
+        <details>
+          <summary>Завершённые циклы: {view.completed_cycles.length}</summary>
+          <p className="version-meta">История {view.history_id}</p>
+          {view.completed_cycles.map((cycle) => (
+            <p key={cycle.cycle}>
+              Цикл {cycle.cycle + 1} · {new Date(cycle.completed_at).toLocaleString('ru-RU')}
+            </p>
+          ))}
+        </details>
+      )}
     </section>
   );
 }

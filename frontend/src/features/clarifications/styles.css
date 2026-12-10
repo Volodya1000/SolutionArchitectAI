@@ -136,3 +136,19 @@
     padding: 0.75rem;
   }
 }
+
+.clarification-form textarea {
+  display: block;
+  margin-top: 0.4rem;
+  padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--muted) 65%, var(--border));
+  border-radius: 0.5rem;
+  background: var(--input);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.6;
+}
+.clarification-form textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

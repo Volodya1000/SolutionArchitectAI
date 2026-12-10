@@ -246,3 +246,10 @@
   margin: 0.4rem 0 0;
   white-space: pre-wrap;
 }
+
+.readable-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.6;
+}
