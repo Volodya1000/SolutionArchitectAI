@@ -2826,6 +2826,202 @@
         "title": "Decision",
         "type": "object"
       },
+      "DecisionMemoryDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/DecisionMemoryEntry"
+          },
+          "model_digest": {
+            "title": "Model Digest",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": ["task_id", "version", "model_digest", "created_at", "entry"],
+        "title": "DecisionMemoryDetail",
+        "type": "object"
+      },
+      "DecisionMemoryEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "applicable": {
+            "title": "Applicable",
+            "type": "boolean"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "display_title": {
+            "title": "Display Title",
+            "type": "string"
+          },
+          "missing_links": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Links",
+            "type": "array"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/ArchitectureRule"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourcePin"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "decision",
+          "display_title",
+          "rationale",
+          "origin",
+          "requirements",
+          "rules",
+          "sources",
+          "missing_links",
+          "applicable"
+        ],
+        "title": "DecisionMemoryEntry",
+        "type": "object"
+      },
+      "DecisionMemoryView": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_grounds": {
+            "items": {
+              "$ref": "#/components/schemas/EntityRevision"
+            },
+            "title": "Accepted Grounds",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionMemoryEntry"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "model_digest": {
+            "title": "Model Digest",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task_id",
+          "version",
+          "model_digest",
+          "created_at",
+          "decisions",
+          "accepted_grounds"
+        ],
+        "title": "DecisionMemoryView",
+        "type": "object"
+      },
+      "DecisionOrigin": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "chat_id": {
+            "format": "uuid",
+            "title": "Chat Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "message_id": {
+            "format": "uuid",
+            "title": "Message Id",
+            "type": "string"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "request_text": {
+            "title": "Request Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "chat_id",
+          "message_id",
+          "request_text",
+          "created_at",
+          "decided_at",
+          "actor_name"
+        ],
+        "title": "DecisionOrigin",
+        "type": "object"
+      },
       "DecisionResult": {
         "additionalProperties": false,
         "properties": {
@@ -3005,6 +3201,29 @@
         "enum": ["proposed", "accepted", "rejected", "superseded"],
         "title": "DecisionStatus",
         "type": "string"
+      },
+      "DecisionSubject": {
+        "additionalProperties": false,
+        "properties": {
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "decision",
+            "title": "Kind",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": ["kind", "decision_id", "version"],
+        "title": "DecisionSubject",
+        "type": "object"
       },
       "DiagramChoice": {
         "additionalProperties": false,
@@ -3306,6 +3525,7 @@
       "DiscussionSubject": {
         "discriminator": {
           "mapping": {
+            "decision": "#/components/schemas/DecisionSubject",
             "requirement": "#/components/schemas/RequirementSubject",
             "source": "#/components/schemas/SourceSubject"
           },
@@ -3317,6 +3537,9 @@
           },
           {
             "$ref": "#/components/schemas/SourceSubject"
+          },
+          {
+            "$ref": "#/components/schemas/DecisionSubject"
           }
         ]
       },
@@ -3344,6 +3567,29 @@
             "title": "Chat Id",
             "type": "string"
           },
+          "decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "draft_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Version"
+          },
           "fragment_id": {
             "anyOf": [
               {
@@ -3369,7 +3615,7 @@
             "title": "History Id"
           },
           "kind": {
-            "enum": ["requirement", "source"],
+            "enum": ["requirement", "source", "decision"],
             "title": "Kind",
             "type": "string"
           },
@@ -3420,7 +3666,9 @@
           "fragment_id",
           "version_ids",
           "history_id",
-          "backlink"
+          "backlink",
+          "decision_id",
+          "draft_version"
         ],
         "title": "DiscussionView",
         "type": "object"
@@ -22278,6 +22526,308 @@
           }
         },
         "summary": "Operation"
+      }
+    },
+    "/api/tasks/{task_id}/decision-memory": {
+      "get": {
+        "operationId": "memory_api_tasks__task_id__decision_memory_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionMemoryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Memory Api Tasks  Task Id  Decision Memory Get"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Memory",
+        "tags": ["Decision memory"]
+      }
+    },
+    "/api/tasks/{task_id}/decision-memory/{decision_id}": {
+      "get": {
+        "operationId": "decision_api_tasks__task_id__decision_memory__decision_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionMemoryDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Decision Api Tasks  Task Id  Decision Memory  Decision Id  Get"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Decision",
+        "tags": ["Decision memory"]
       }
     },
     "/api/tasks/{task_id}/diagram-sources": {

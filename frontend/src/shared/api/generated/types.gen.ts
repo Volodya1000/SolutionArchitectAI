@@ -1527,6 +1527,129 @@ export type Decision = {
 };
 
 /**
+ * DecisionMemoryDetail
+ */
+export type DecisionMemoryDetail = {
+  /**
+   * Created At
+   */
+  created_at: string;
+  entry: DecisionMemoryEntry;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * DecisionMemoryEntry
+ */
+export type DecisionMemoryEntry = {
+  /**
+   * Applicable
+   */
+  applicable: boolean;
+  decision: Decision;
+  /**
+   * Display Title
+   */
+  display_title: string;
+  /**
+   * Missing Links
+   */
+  missing_links: Array<string>;
+  origin: DecisionOrigin | null;
+  /**
+   * Rationale
+   */
+  rationale: string;
+  /**
+   * Requirements
+   */
+  requirements: Array<Requirement>;
+  /**
+   * Rules
+   */
+  rules: Array<ArchitectureRule>;
+  /**
+   * Sources
+   */
+  sources: Array<SourcePin>;
+};
+
+/**
+ * DecisionMemoryView
+ */
+export type DecisionMemoryView = {
+  /**
+   * Accepted Grounds
+   */
+  accepted_grounds: Array<EntityRevision>;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Decisions
+   */
+  decisions: Array<DecisionMemoryEntry>;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * DecisionOrigin
+ */
+export type DecisionOrigin = {
+  /**
+   * Actor Name
+   */
+  actor_name: string;
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Decided At
+   */
+  decided_at: string;
+  /**
+   * Message Id
+   */
+  message_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  /**
+   * Request Text
+   */
+  request_text: string;
+};
+
+/**
  * DecisionResult
  */
 export type DecisionResult = {
@@ -1617,6 +1740,24 @@ export type DecisionResult = {
  * DecisionStatus
  */
 export type DecisionStatus = 'proposed' | 'accepted' | 'rejected' | 'superseded';
+
+/**
+ * DecisionSubject
+ */
+export type DecisionSubject = {
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Kind
+   */
+  kind: 'decision';
+  /**
+   * Version
+   */
+  version: number;
+};
 
 /**
  * DiagramChoice
@@ -1827,7 +1968,10 @@ export type DiscussionSubject =
     } & RequirementSubject)
   | ({
       kind: 'source';
-    } & SourceSubject);
+    } & SourceSubject)
+  | ({
+      kind: 'decision';
+    } & DecisionSubject);
 
 /**
  * DiscussionView
@@ -1846,6 +1990,14 @@ export type DiscussionView = {
    */
   chat_id: string;
   /**
+   * Decision Id
+   */
+  decision_id: string | null;
+  /**
+   * Draft Version
+   */
+  draft_version: number | null;
+  /**
    * Fragment Id
    */
   fragment_id: string | null;
@@ -1856,7 +2008,7 @@ export type DiscussionView = {
   /**
    * Kind
    */
-  kind: 'requirement' | 'source';
+  kind: 'requirement' | 'source' | 'decision';
   /**
    * Requirement Id
    */
@@ -11818,6 +11970,152 @@ export type OperationApiTasksTaskIdClarificationOperationsOperationIdGetResponse
 
 export type OperationApiTasksTaskIdClarificationOperationsOperationIdGetResponse =
   OperationApiTasksTaskIdClarificationOperationsOperationIdGetResponses[keyof OperationApiTasksTaskIdClarificationOperationsOperationIdGetResponses];
+
+export type MemoryApiTasksTaskIdDecisionMemoryGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: {
+    /**
+     * Version
+     */
+    version?: number | null;
+  };
+  url: '/api/tasks/{task_id}/decision-memory';
+};
+
+export type MemoryApiTasksTaskIdDecisionMemoryGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Memory Api Tasks  Task Id  Decision Memory Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type MemoryApiTasksTaskIdDecisionMemoryGetError =
+  MemoryApiTasksTaskIdDecisionMemoryGetErrors[keyof MemoryApiTasksTaskIdDecisionMemoryGetErrors];
+
+export type MemoryApiTasksTaskIdDecisionMemoryGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DecisionMemoryView;
+};
+
+export type MemoryApiTasksTaskIdDecisionMemoryGetResponse =
+  MemoryApiTasksTaskIdDecisionMemoryGetResponses[keyof MemoryApiTasksTaskIdDecisionMemoryGetResponses];
+
+export type DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Decision Id
+     */
+    decision_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: {
+    /**
+     * Version
+     */
+    version?: number | null;
+  };
+  url: '/api/tasks/{task_id}/decision-memory/{decision_id}';
+};
+
+export type DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Decision Api Tasks  Task Id  Decision Memory  Decision Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetError =
+  DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetErrors[keyof DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetErrors];
+
+export type DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DecisionMemoryDetail;
+};
+
+export type DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetResponse =
+  DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetResponses[keyof DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetResponses];
 
 export type SourcesApiTasksTaskIdDiagramSourcesGetData = {
   body?: never;
