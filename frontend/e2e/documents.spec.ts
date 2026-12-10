@@ -34,7 +34,7 @@ test('immutable BRD versions produce a persisted A-01 registry with exact source
   const storedOriginal = await page.request.get(`/api/document-versions/${versionId}/content`);
   expect(storedOriginal.ok()).toBe(true);
   expect(await storedOriginal.text()).toBe(original);
-  await versions.getByRole('checkbox', { name: `Анализировать ${name} · ${versionId}` }).check();
+  await versions.getByRole('checkbox', { name: `Анализировать ${name} · v1` }).check();
   await page.getByText('Уточнить анализ', { exact: true }).click();
   await page
     .getByRole('textbox', { name: 'На что обратить внимание (необязательно)' })
@@ -49,8 +49,8 @@ test('immutable BRD versions produce a persisted A-01 registry with exact source
   const evidence = registry.getByRole('link', { name: /Источник/ }).first();
   await expect(evidence).toHaveAttribute('href', new RegExp(`version=${versionId}&fragment=`));
   await evidence.click();
-  await expect(page.getByRole('region', { name: `Версия ${versionId}` })).toBeVisible();
-  await expect(page.getByRole('region', { name: `Версия ${versionId}` })).toContainText(
+  await expect(page.getByRole('region', { name: `${name} · v1` })).toBeVisible();
+  await expect(page.getByRole('region', { name: `${name} · v1` })).toContainText(
     'Система должна сохранять отчёты.',
   );
   await page.goto(registryUrl);

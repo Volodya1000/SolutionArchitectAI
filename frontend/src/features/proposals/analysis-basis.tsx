@@ -1,3 +1,6 @@
+import { AnalysisOption } from '../../shared/ui/analysis-option';
+import { analysisLabel } from '../../shared/ui/resource-labels';
+import { DocumentVersionLabel } from '../../shared/ui/document-version-label';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -62,11 +65,11 @@ function AnalysisChoices({
       Версия анализа
       <select value={runId} disabled={blocked} onChange={(event) => select(event.target.value)}>
         <option value="">Выберите анализ</option>
-        {runId && !runs.some((run) => run.id === runId) && <option value={runId}>{runId}</option>}
+        {runId && !runs.some((run) => run.id === runId) && (
+          <option value={runId}>Выбранный сохранённый анализ</option>
+        )}
         {runs.map((run) => (
-          <option key={run.id} value={run.id}>
-            {new Date(run.created_at).toLocaleString('ru-RU')} · {run.status} · {run.id.slice(0, 8)}
-          </option>
+          <AnalysisOption key={run.id} run={run} />
         ))}
       </select>
     </label>
@@ -196,8 +199,15 @@ function AnalysisImportForm({
   return (
     <div className="selected-basis">
       <p className="entry-identity">
-        Анализ {run.id} · цикл {view.cycle + 1} · версия продолжения {view.resume_version}
+        {analysisLabel(run)} · цикл {view.cycle + 1} · версия продолжения {view.resume_version}
       </p>
+      <ul className="evidence-list">
+        {run.version_ids.map((versionId) => (
+          <li key={versionId}>
+            <DocumentVersionLabel versionId={versionId} />
+          </li>
+        ))}
+      </ul>
       <p>
         Текущий черновик: №{draft?.version ?? 0}. Требований в анализе: {view.requirements.length}.
       </p>

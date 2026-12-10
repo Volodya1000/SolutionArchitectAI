@@ -1,3 +1,5 @@
+import { AnalysisOption } from '../../shared/ui/analysis-option';
+import { analysisLabel } from '../../shared/ui/resource-labels';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
@@ -78,12 +80,13 @@ function ExtractionHistory({
     return selectedId ? null : (
       <p className="notice">Извлечений пока нет. Загрузите документы и запустите анализ.</p>
     );
+  const selectedRun = runs.find((run) => run.id === selectedId);
   return (
     <details className="analysis-picker">
       <summary>
         Сменить анализ{' '}
         <span className="analysis-selected">
-          · {runs.find((run) => run.id === selectedId)?.model ?? selectedId?.slice(0, 8)}
+          · {selectedRun ? analysisLabel(selectedRun) : 'Сохранённый анализ'}
         </span>
       </summary>
       <label className="field-label">
@@ -94,12 +97,10 @@ function ExtractionHistory({
           onChange={(event) => select(event.target.value)}
         >
           {selectedId && !runs.some((run) => run.id === selectedId) && (
-            <option value={selectedId}>Выбранный анализ · {selectedId.slice(0, 8)}</option>
+            <option value={selectedId}>Выбранный сохранённый анализ</option>
           )}
           {runs.map((run) => (
-            <option key={run.id} value={run.id}>
-              {new Date(run.created_at).toLocaleString('ru-RU')} · {run.model}
-            </option>
+            <AnalysisOption key={run.id} run={run} />
           ))}
         </select>
       </label>

@@ -1,3 +1,4 @@
+import { requirementDisplayText, requirementLabel } from '../../shared/ui/resource-labels';
 import { categories, type Requirement } from '../../shared/api/extractions';
 import { Evidence } from './evidence';
 import { DiscussButton } from '../clarifications';
@@ -13,11 +14,13 @@ import { RequirementClarifications } from './requirement-clarifications';
 export function RequirementTable({
   requirements,
   runId,
+  allRequirements = requirements,
   questions = [],
   decisions = [],
 }: {
   requirements: Requirement[];
   runId: string;
+  allRequirements?: Requirement[];
   questions?: Question[];
   decisions?: Decision[];
 }) {
@@ -51,13 +54,16 @@ export function RequirementTable({
               tabIndex={-1}
             >
               <td>
-                <code className="requirement-id" title={requirement.id}>
-                  {requirement.id.slice(0, 8)}
-                </code>
+                <span className="requirement-id">
+                  {requirementLabel(
+                    requirement,
+                    allRequirements.findIndex((item) => item.id === requirement.id),
+                  )}
+                </span>
                 <span className="category-label">{categories[requirement.category]}</span>
               </td>
               <td>
-                <p className="requirement-text">{requirement.normalized_text}</p>
+                <p className="requirement-text">{requirementDisplayText(requirement)}</p>
                 <RequirementClarifications
                   runId={runId}
                   requirementId={requirement.id}

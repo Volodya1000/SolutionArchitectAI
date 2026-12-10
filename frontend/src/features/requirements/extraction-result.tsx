@@ -1,3 +1,4 @@
+import { requirementLabel } from '../../shared/ui/resource-labels';
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import {
@@ -88,6 +89,7 @@ export function ExtractionResult({
       )}
       <RequirementTable
         requirements={requirements}
+        allRequirements={candidates}
         runId={runId}
         questions={questions}
         decisions={decisions}
@@ -105,9 +107,9 @@ function useRegisterFilter(candidates: Requirement[]) {
   const query = search.get('q') ?? '';
   const input = useRef<HTMLInputElement>(null);
   const requirements = candidates.filter(
-    (item) =>
+    (item, index) =>
       (category === 'all' || item.category === category) &&
-      `${item.normalized_text} ${item.original_text} ${item.id}`
+      `${requirementLabel(item, index)} ${item.normalized_text} ${item.original_text} ${item.id}`
         .toLocaleLowerCase('ru-RU')
         .includes(query.trim().toLocaleLowerCase('ru-RU')),
   );

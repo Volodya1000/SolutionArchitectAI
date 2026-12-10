@@ -1,3 +1,4 @@
+import { useDocumentVersionLabel } from '../../shared/ui/use-document-version-label';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useTaskScope } from '../../shared/api/task-context';
@@ -21,21 +22,16 @@ export function VersionViewer({
   fragmentId: string | null;
 }) {
   const { key: scopeKey, url } = useTaskScope();
-  const { parsedVersion, readVersion } = useDocumentApi();
-  const version = useQuery({
-    queryKey: [...scopeKey, 'version', versionId],
-    queryFn: () => readVersion(versionId),
-  });
+  const { parsedVersion } = useDocumentApi();
+  const { version, label } = useDocumentVersionLabel(versionId);
   const parsed = useQuery({
     queryKey: [...scopeKey, 'parsed', versionId],
     queryFn: () => parsedVersion(versionId),
   });
   return (
-    <section className="surface-card source-viewer" aria-label={`Версия ${versionId}`}>
+    <section className="surface-card source-viewer" aria-label={label}>
       <div className="section-heading">
-        <h2>
-          {version.data ? version.data.original_name : 'Версия BRD'} · {versionId.slice(0, 8)}
-        </h2>
+        <h2>{label}</h2>
         <a
           className="text-link"
           href={url(`/document-versions/${encodeURIComponent(versionId)}/content`)}
@@ -44,13 +40,17 @@ export function VersionViewer({
           Скачать оригинал
         </a>
       </div>
-      <p className="version-meta">Версия {versionId}</p>
       {version.data && (
-        <p className="version-meta">
-          {version.data.original_name} · {version.data.mime_type}
-          <br />
-          <span>SHA-256: {version.data.sha256}</span>
-        </p>
+        <details>
+          <summary>Технические сведения об источнике</summary>
+          <p className="version-meta">
+            {version.data.mime_type} · {version.data.size.toLocaleString('ru-RU')} Б
+            <br />
+            Версия: {versionId}
+            <br />
+            SHA-256: {version.data.sha256}
+          </p>
+        </details>
       )}
       {parsed.isPending && <p role="status">Извлекаем сохранённый текст…</p>}
       {parsed.isError && (

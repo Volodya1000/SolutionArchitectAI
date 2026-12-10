@@ -243,3 +243,41 @@
 .source-cell-text {
   white-space: pre-wrap;
 }
+
+@media (max-width: 680px) {
+  .document-version-table,
+  .document-version-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .document-version-table thead {
+    display: none;
+  }
+
+  .document-version-table tr {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 8px 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .document-version-table td {
+    display: block;
+    grid-column: 2;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .document-version-table td:first-child {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    min-width: 0;
+  }
+
+  .document-version-table td:last-child::before {
+    content: 'Загружена: ';
+  }
+}

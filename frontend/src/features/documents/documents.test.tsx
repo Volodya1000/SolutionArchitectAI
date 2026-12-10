@@ -134,7 +134,7 @@ it('loads version history only after its card is expanded', async () => {
   expect(reads).toBe(0);
   await userEvent.click(screen.getByRole('button', { name: 'История версий BRD.md' }));
   await screen.findByRole('checkbox', {
-    name: `Анализировать BRD.md · ${fixtureId('v1')}`,
+    name: 'Анализировать BRD.md · v1',
   });
   expect(reads).toBe(1);
 });
