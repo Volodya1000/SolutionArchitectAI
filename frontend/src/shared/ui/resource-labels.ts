@@ -36,3 +36,11 @@ export function requirementLabel(requirement: Requirement, position: number): st
   const unique = [...new Set(codes)];
   return unique.length === 1 ? unique[0]! : `Кандидат №${position + 1}`;
 }
+
+export function requirementDisplayText(requirement: Requirement): string {
+  const row = /^\s*\|\s*([A-ZА-ЯЁ][A-ZА-ЯЁ0-9]{0,11}-[0-9]{1,5})\s*\|\s*([^|]+)\s*\|\s*$/u.exec(
+    requirement.normalized_text,
+  );
+  if (row && requirementLabel(requirement, 0) === row[1]) return row[2]!.trim();
+  return requirement.normalized_text;
+}

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import type { DocumentVersion } from '../api/documents';
 import type { Requirement, SourceRef } from '../api/extractions';
 import { fixtureId } from '../api/test-network-fixtures';
-import { documentVersionLabel, requirementLabel } from './resource-labels';
+import { documentVersionLabel, requirementDisplayText, requirementLabel } from './resource-labels';
 
 const source: SourceRef = {
   file_id: fixtureId('file'),
@@ -115,4 +115,36 @@ it('distinguishes revisions with identical filenames and timestamps using the co
   expect(documentVersionLabel(first, history)).toBe('BRD.md · v1');
   expect(documentVersionLabel(second, history)).toBe('BRD.md · v2');
   expect(documentVersionLabel(first)).toBe('BRD.md · версия от 27.11.2026, 12:00:00');
+});
+
+it('displays the body of a verified two-cell coded row without changing its saved evidence', () => {
+  const row = '| R-02 | Загрузить справочник до 06:15. |';
+  const candidate = {
+    ...requirement,
+    original_text: row,
+    normalized_text: row,
+    sources: [{ ...source, quote: row }],
+  };
+  expect(requirementDisplayText(candidate)).toBe('Загрузить справочник до 06:15.');
+  expect(candidate.original_text).toBe(row);
+  expect(candidate.sources[0]?.quote).toBe(row);
+});
+
+it('preserves literal pipes in prose and unsupported or multi-cell table rows', () => {
+  for (const text of [
+    'Значение R-02 | N-01 передаётся как строка.',
+    '| R-02 | A | B |',
+    '| R-02 | A \\| B |',
+  ]) {
+    expect(requirementDisplayText({ ...requirement, normalized_text: text })).toBe(text);
+  }
+  const row = '| R-02 | Загрузить справочник до 06:15. |';
+  expect(
+    requirementDisplayText({
+      ...requirement,
+      original_text: row,
+      normalized_text: row,
+      sources: [{ ...source, quote: row, status: 'unverified' }],
+    }),
+  ).toBe(row);
 });

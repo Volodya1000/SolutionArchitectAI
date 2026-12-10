@@ -1,4 +1,4 @@
-import { requirementLabel } from '../../shared/ui/resource-labels';
+import { requirementDisplayText, requirementLabel } from '../../shared/ui/resource-labels';
 import { categories, type Requirement } from '../../shared/api/extractions';
 import { Evidence } from './evidence';
 import { DiscussButton } from '../clarifications';
@@ -63,7 +63,7 @@ export function RequirementTable({
                 <span className="category-label">{categories[requirement.category]}</span>
               </td>
               <td>
-                <p className="requirement-text">{requirement.normalized_text}</p>
+                <p className="requirement-text">{requirementDisplayText(requirement)}</p>
                 <RequirementClarifications
                   runId={runId}
                   requirementId={requirement.id}

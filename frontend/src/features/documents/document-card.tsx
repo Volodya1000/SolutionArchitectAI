@@ -65,7 +65,7 @@ export function DocumentCard({
           )}
           {versions.data && (
             <div className="table-scroll">
-              <table className="workspace-table">
+              <table className="workspace-table document-version-table">
                 <caption className="sr-only">Версии {document.name}</caption>
                 <thead>
                   <tr>
