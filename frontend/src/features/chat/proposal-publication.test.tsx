@@ -159,7 +159,8 @@ it('accepts only the reviewed proposal and requires a separate reasoned command 
   await userEvent.click(screen.getByText('Основание публикации'));
   expect(screen.getByText(`Текущий Git HEAD: ${oldHead}`)).toBeVisible();
   await publish();
-  expect(await screen.findByText(`Опубликован Git commit: ${newHead}`)).toBeVisible();
+  expect(await screen.findByText('Черновик №8 опубликован.')).toBeVisible();
+  expect(screen.getByText(`Git commit: ${newHead}`)).not.toBeVisible();
   expect(publications).toEqual([
     expect.objectContaining({
       draft_version: 8,
@@ -237,7 +238,8 @@ it('recovers a committed publication by operation ID after its response was lost
   first.unmount();
   available = true;
   show();
-  expect(await screen.findByText(`Опубликован Git commit: ${newHead}`)).toBeVisible();
+  expect(await screen.findByText('Черновик №8 опубликован.')).toBeVisible();
+  expect(screen.getByText(`Git commit: ${newHead}`)).not.toBeVisible();
   expect(publications).toBe(1);
   expect(commandId).toMatch(/^[0-9a-f-]{36}$/);
 });
@@ -277,9 +279,9 @@ it('replays the original publication command after reload even when a newer draf
     ),
   );
   show();
-  await userEvent.click(
-    await screen.findByRole('button', { name: 'Проверить / повторить публикацию' }),
-  );
+  const retry = await screen.findByRole('button', { name: 'Проверить / повторить публикацию' });
+  await waitFor(() => expect(retry).toBeEnabled());
+  await userEvent.click(retry);
   expect(await screen.findByText(/Версия черновика изменилась/)).toBeVisible();
   expect(commands).toHaveLength(2);
   expect(commands[1]).toEqual(commands[0]);
@@ -308,7 +310,8 @@ it('polls an unfinished publication to its durable receipt without posting twice
   show();
   await publish();
   expect(await screen.findByText('Публикация ещё выполняется.')).toBeVisible();
-  expect(await screen.findByText(`Опубликован Git commit: ${newHead}`)).toBeVisible();
+  expect(await screen.findByText('Черновик №8 опубликован.', {}, { timeout: 4000 })).toBeVisible();
+  expect(screen.getByText(`Git commit: ${newHead}`)).not.toBeVisible();
   expect(publications).toBe(1);
 });
 
@@ -411,7 +414,7 @@ it.each([
     show();
     await publish();
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
-    expect(screen.queryByText(`Опубликован Git commit: ${newHead}`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`Git commit: ${newHead}`)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Проверить / повторить публикацию' })).toBeVisible();
   },
 );
@@ -419,11 +422,13 @@ it.each([
 it('publishes the verified accepted input when the published snapshot has its own digest', async () => {
   show();
   await publish();
-  expect(await screen.findByText(`Опубликован Git commit: ${newHead}`)).toBeVisible();
+  expect(await screen.findByText('Черновик №8 опубликован.')).toBeVisible();
+  expect(screen.getByText(`Git commit: ${newHead}`)).not.toBeVisible();
   expect(
     screen.getByText(/снимок дополнен результатами проверки источников и структуры/),
   ).toBeVisible();
-  await userEvent.click(screen.getByText('Контрольные суммы редакций'));
+  await userEvent.click(screen.getByText('Технические сведения публикации'));
+  expect(screen.getByText(`Git commit: ${newHead}`)).toBeVisible();
   expect(screen.getByText(`Digest принятого черновика: ${selectedDigest}`)).toBeVisible();
   expect(screen.getByText(`Digest опубликованного снимка: ${publishedDigest}`)).toBeVisible();
 });
@@ -449,7 +454,7 @@ it('blocks publication before POST when selected canonical bytes do not match th
     'Digest принятого черновика не совпадает',
   );
   expect(posts).toBe(0);
-  expect(screen.queryByText(`Опубликован Git commit: ${newHead}`)).not.toBeInTheDocument();
+  expect(screen.queryByText(`Git commit: ${newHead}`)).not.toBeInTheDocument();
   expect(screen.getByRole('textbox', { name: 'Причина публикации' })).toHaveValue(
     'Проверить точный принятый снимок',
   );
@@ -459,7 +464,7 @@ it('preserves the published revision shortcut after a newer draft and head appea
   const sources: unknown[] = [];
   const first = show();
   await publish();
-  await screen.findByText(`Опубликован Git commit: ${newHead}`);
+  await screen.findByText('Черновик №8 опубликован.');
   first.unmount();
   server.use(
     http.get('/api/tasks/:task/architecture', () =>
@@ -478,7 +483,8 @@ it('preserves the published revision shortcut after a newer draft and head appea
     }),
   );
   show();
-  expect(await screen.findByText(`Опубликован Git commit: ${newHead}`)).toBeVisible();
+  expect(await screen.findByText('Черновик №8 опубликован.')).toBeVisible();
+  expect(screen.getByText(`Git commit: ${newHead}`)).not.toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Показать опубликованную схему' }));
   await waitFor(() => expect(sources).toEqual([{ kind: 'git', sha: newHead }]));
 });
@@ -509,7 +515,7 @@ it('waits for a terminal outcome even if an unfinished operation includes a plan
   expect(
     await screen.findByText('Для завершения публикации требуется сверка состояния Git.'),
   ).toBeVisible();
-  expect(screen.queryByText(`Опубликован Git commit: ${newHead}`)).not.toBeInTheDocument();
+  expect(screen.queryByText(`Git commit: ${newHead}`)).not.toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: 'Показать опубликованную схему' }),
   ).not.toBeInTheDocument();
@@ -527,5 +533,5 @@ it.each([
   show();
   await publish();
   expect(await screen.findByRole('alert')).toHaveTextContent(message);
-  expect(screen.queryByText(`Опубликован Git commit: ${newHead}`)).not.toBeInTheDocument();
+  expect(screen.queryByText(`Git commit: ${newHead}`)).not.toBeInTheDocument();
 });

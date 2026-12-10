@@ -124,9 +124,12 @@ test('architect confirms scope, accepts atomically and separately publishes thro
   const publishedResponse = await publicationResponse;
   expect(publishedResponse.status()).toBe(200);
   const published = zPublicationResult.parse(await publishedResponse.json());
-  await expect(
-    publication.getByRole('status').filter({ hasText: 'Опубликован Git commit:' }),
-  ).toContainText(published.commit_sha);
+  const commit = publication.getByText(`Git commit: ${published.commit_sha}`, { exact: true });
+  await expect(commit).toBeHidden();
+  const technical = publication.getByText('Технические сведения публикации', { exact: true });
+  await technical.click();
+  await expect(commit).toBeVisible();
+  await technical.click();
   expect(published.commit_sha).not.toBe(before.observed_head);
   await publication.screenshot({ path: info.outputPath('published-separately.png') });
   await writeFile(

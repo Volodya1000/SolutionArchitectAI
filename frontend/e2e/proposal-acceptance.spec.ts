@@ -194,16 +194,17 @@ async function publishAccepted(page: Page, root: string, accepted: Proposal) {
   const response = await responsePromise;
   expect(response.status()).toBe(200);
   const receipt = zPublicationResult.parse(await response.json());
-  await expect(
-    publication.getByRole('status').filter({ hasText: 'Опубликован Git commit:' }),
-  ).toHaveText(`Опубликован Git commit: ${receipt.commit_sha}`);
+  await expect(publication.getByText('Черновик №3 опубликован.', { exact: true })).toBeVisible();
+  const commit = publication.getByText(`Git commit: ${receipt.commit_sha}`, { exact: true });
+  await expect(commit).toBeHidden();
   await expect(
     publication.getByText(
       'Опубликованный снимок дополнен результатами проверки источников и структуры. Принятый черновик №3 остаётся неизменным.',
       { exact: true },
     ),
   ).toBeVisible();
-  await activate(page, publication.getByText('Контрольные суммы редакций', { exact: true }));
+  await activate(page, publication.getByText('Технические сведения публикации', { exact: true }));
+  await expect(commit).toBeVisible();
   await expect(
     publication.getByText(`Digest принятого черновика: ${accepted.accepted_digest ?? ''}`, {
       exact: true,

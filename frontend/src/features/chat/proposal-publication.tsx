@@ -82,10 +82,11 @@ function AcceptedPublication({
         />
       )}
       <PublicationOperationStatus state={state} />
-      {publishedHead && <p role="status">Опубликован Git commit: {publishedHead}</p>}
+      {publishedHead && <p role="status">Черновик №{version} опубликован.</p>}
       <PublicationDigests
         acceptedDigest={digest}
         publishedDigest={receipt?.model_digest ?? null}
+        publishedHead={publishedHead}
         version={version}
       />
       <PinnedDiagramAction
@@ -118,10 +119,12 @@ function AcceptedPublication({
 function PublicationDigests({
   acceptedDigest,
   publishedDigest,
+  publishedHead,
   version,
 }: {
   acceptedDigest: string;
   publishedDigest: string | null;
+  publishedHead: string | null;
   version: number;
 }) {
   return (
@@ -133,7 +136,8 @@ function PublicationDigests({
         </p>
       )}
       <details className="proposal-technical">
-        <summary>Контрольные суммы редакций</summary>
+        <summary>Технические сведения публикации</summary>
+        {publishedHead && <p>Git commit: {publishedHead}</p>}
         <p>Digest принятого черновика: {acceptedDigest}</p>
         {publishedDigest && <p>Digest опубликованного снимка: {publishedDigest}</p>}
       </details>
