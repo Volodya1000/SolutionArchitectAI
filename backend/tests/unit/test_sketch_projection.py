@@ -2,13 +2,13 @@ from typing import Final
 
 import pytest
 
+from backend.test_helpers.sketches import sketch_graph
 from solution_architect_ai.application.models.inbound.sketch_graph_models import (
     SketchEdge,
     SketchGraph,
     SketchKind,
 )
 from solution_architect_ai.infrastructure.rendering.sketch_diagram_generator import project_sketch
-from test_helpers.sketches import sketch_graph
 
 PURPOSE: Final[str] = "Обеспечить доступ к актуальной структуре подразделений для обработки продаж"
 CONDITION: Final[str] = "Справочник должен быть полностью готов до начала обработки продаж"
