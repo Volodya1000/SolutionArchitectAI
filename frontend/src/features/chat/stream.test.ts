@@ -1,4 +1,4 @@
-import { fixtureId } from '@/shared/api/test-network-fixtures';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { describe, expect, it } from 'vitest';
 import { applyRunSnapshot } from './stream';
 

@@ -1,5 +1,5 @@
-import { extractionActive, type ExtractionSummary } from '../../shared/api/extractions';
-import { useClarifications } from '../../shared/api/use-clarifications';
+import { extractionActive, type ExtractionSummary } from '../../shared/api/resources/extractions';
+import { useClarifications } from '../../shared/api/queries/use-clarifications';
 
 export function ReviewCoverage({ run }: { run: ExtractionSummary }) {
   const query = useClarifications(run.id);

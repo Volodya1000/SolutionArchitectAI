@@ -1,6 +1,6 @@
 import { Network } from 'lucide-react';
-import type { TaskOverviewData } from '../../shared/api/overview';
-import { TaskLink } from '../../shared/ui/task-link';
+import type { TaskOverviewData } from '../../shared/api/resources/overview';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 
 const expectedArtifacts = [
   ['A-01', 'Реестр требований и уточнений'],

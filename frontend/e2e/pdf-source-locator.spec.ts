@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { preferencesSchema } from '../src/shared/api/client';
+import { preferencesSchema } from '../src/shared/api/contracts/preferences';
 import { firstId, nextId, responses, runId, taskId, version } from './pdf-source-locator-fixtures';
 
 const executablePath = process.env['PLAYWRIGHT_EXECUTABLE_PATH'];

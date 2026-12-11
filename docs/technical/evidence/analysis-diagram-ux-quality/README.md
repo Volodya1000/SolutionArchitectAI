@@ -1,7 +1,7 @@
 # Ограниченный аудит источников и состояния анализа
 
 Проверено 11 декабря 2026 года. Узкое исправление основано на **настоящем
-сохранённом PDF**, не на ответах fake API. Новый frontend от `e6684e6` с этой
+сохранённом PDF**, не на ответах fake API. Frontend на составе `d0b4b02` (включая PR #63) с этой
 правкой работает на порту 5176 и читает прежний backend на 18120. Скриншоты
 состояний вопросов сняты с ранее поставленного frontend на 18125.
 
@@ -11,6 +11,12 @@
 **не новый полный анализ и не проектирование A-02–A-05**. Результат остаётся
 `failed / evidence_invalid`: 189 обработанных фрагментов, 53 кандидата,
 проверка уточнений 58/189. [Граница реального результата](../extraction-retry-live/README.md).
+
+После объединения с новым main повторены 37 целевых UI/transport тестов,
+проверка OpenAPI, ESLint, TypeScript, сборка, fake API Playwright и все четыре
+реальных варианта источника. Четыре кадра PDF ниже обновлены на этом составе;
+восемь наблюдений состояний прежнего анализа и два кадра вопросов остаются
+исторической проверкой runtime 18125.
 
 ## Найденный дефект
 
@@ -52,7 +58,7 @@
   нарушений. SHA-256 полного ответа `/parsed` до и после одинаков:
   `aa967b4fb1a27b01d1ee95174166a2e7ab5647219d6632be516d18caf5820ef9`.
   [Наблюдения источника](source-locator-observations.json).
-- Оркестратор независимо повторил четыре реальные комбинации, раскрытие точного
+- До объединения PR #63 оркестратор независимо повторил четыре реальные комбинации, раскрытие точного
   пути и проверку SHA ответа источника: [отдельные наблюдения](independent-source-observations.json).
   Локальные пути кадров в этом JSON относятся к отдельной приёмке; галерея выше
   снята исполнителем исправления.
@@ -65,7 +71,7 @@
 Из `frontend` с pnpm 12.21.0:
 
 ```sh
-pnpm exec vitest run src/shared/api/document-locators.test.ts src/features/documents/version-viewer.test.tsx src/pages/workspace-documents.test.tsx
+pnpm exec vitest run src/shared/api/resources/document-locators.test.ts src/features/documents/versions/version-viewer.test.tsx src/pages/workspace/workspace-documents.test.tsx
 SAA_APP_URL=http://127.0.0.1:5176 PLAYWRIGHT_EXECUTABLE_PATH=/usr/bin/chromium pnpm exec playwright test e2e/pdf-source-locator.spec.ts
 ```
 

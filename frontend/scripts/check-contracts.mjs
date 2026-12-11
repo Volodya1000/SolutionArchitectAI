@@ -29,7 +29,7 @@ async function lint(relative, source, expected) {
 try {
   await lint(
     'src/shared/ui/test-import-probe.ts',
-    "export { fixtureId } from '../api/test-network-fixtures';",
+    "export { fixtureId } from '../api/resources/test-network-fixtures';",
     'no-restricted-imports',
   );
   await lint(
@@ -79,8 +79,18 @@ try {
   );
   await lint('src/pages/allowed-probe.ts', "export { Button } from '../shared/ui/button';", null);
   await lint(
+    'src/features/proposals/chat-dependency-probe.ts',
+    "export { Chat } from '../chat';",
+    'no-restricted-imports',
+  );
+  await lint(
     'src/shared/ui/forbidden-probe.ts',
     "export { Chat } from '@/features/chat';",
+    'boundaries/dependencies',
+  );
+  await lint(
+    'src/shared/ui/forbidden-relative-probe.ts',
+    "export { Chat } from '../../features/chat';",
     'boundaries/dependencies',
   );
   await lint(

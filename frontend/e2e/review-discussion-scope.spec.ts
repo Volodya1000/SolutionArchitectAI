@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { clarificationSchema } from '../src/shared/api/clarifications';
+import { clarificationSchema } from '../src/shared/api/resources/clarifications';
 import { readClarifications, uploadTextAndAnalyze } from './clarification-helpers';
 
 test('a source panel uses the server scope and keeps another requirement assumption and risk out', async ({

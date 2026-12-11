@@ -1,8 +1,8 @@
-import { displayText, sameDisplayText } from '../../shared/ui/display-text';
-import { ReadableContent } from '../../shared/ui/readable-content';
+import { displayText, sameDisplayText } from '../../shared/ui/content/display-text';
+import { ReadableContent } from '../../shared/ui/content/readable-content';
 import { MessageCircle, Route } from 'lucide-react';
-import { TaskLink as Link } from '../../shared/ui/task-link';
-import type { TaskOverviewData } from '../../shared/api/overview';
+import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
+import type { TaskOverviewData } from '../../shared/api/resources/overview';
 import { Button } from '../../shared/ui/button';
 
 type ActionKind = TaskOverviewData['next_action']['kind'];

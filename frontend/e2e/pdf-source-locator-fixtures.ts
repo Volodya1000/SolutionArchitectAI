@@ -4,7 +4,7 @@ import {
   zProjectSummary,
   zTaskSummary,
 } from '../src/shared/api/generated/zod.gen';
-import { fixtureHash, fixtureId } from '../src/shared/api/test-network-fixtures';
+import { fixtureHash, fixtureId } from '../src/shared/api/resources/test-network-fixtures';
 
 export const taskId = fixtureId('pdf-locator-task');
 export const runId = fixtureId('pdf-locator-run');

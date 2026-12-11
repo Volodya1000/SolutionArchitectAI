@@ -1,22 +1,22 @@
-import { AnalysisOption } from '../../shared/ui/analysis-option';
-import { analysisLabel } from '../../shared/ui/resource-labels';
-import { DocumentVersionLabel } from '../../shared/ui/document-version-label';
+import { extractionOptions } from '../../shared/api/queries/extraction-queries';
+import { AnalysisOption } from '../../shared/ui/labels/analysis-option';
+import { analysisLabel } from '../../shared/ui/labels/resource-labels';
+import { DocumentVersionLabel } from '../../shared/ui/labels/document-version-label';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { type DraftView } from '../../shared/api/architecture-entry';
-import { questionBlocksCompletion, type ClarificationView } from '../../shared/api/clarifications';
+import { type DraftView } from '../../shared/api/resources/architecture-entry';
 import {
-  useExtractionApi,
-  type Extraction,
-  type ExtractionSummary,
-} from '../../shared/api/extractions';
-import { useTaskScope } from '../../shared/api/task-context';
-import { useClarifications } from '../../shared/api/use-clarifications';
-import { useExtractionHistory } from '../../shared/api/use-extraction-history';
+  questionBlocksCompletion,
+  type ClarificationView,
+} from '../../shared/api/resources/clarifications';
+import { type Extraction, type ExtractionSummary } from '../../shared/api/resources/extractions';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { useClarifications } from '../../shared/api/queries/use-clarifications';
+import { useExtractionHistory } from '../../shared/api/queries/use-extraction-history';
 import { Button } from '../../shared/ui/button';
-import { QueryError } from '../../shared/ui/query-error';
-import { TaskLink } from '../../shared/ui/task-link';
+import { QueryError } from '../../shared/ui/feedback/query-error';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { type useEntryCommand } from './use-entry-command';
 
 type BasisProps = { draft: DraftView | null; command: ReturnType<typeof useEntryCommand> };
@@ -112,11 +112,9 @@ function AnalysisHistoryStatus({
   );
 }
 function SelectedAnalysis({ runId, draft, command }: BasisProps & { runId: string }) {
-  const { key } = useTaskScope();
-  const { readExtraction } = useExtractionApi();
+  const scope = useTaskScope();
   const extraction = useQuery({
-    queryKey: [...key, 'extraction', runId],
-    queryFn: () => readExtraction(runId),
+    ...extractionOptions(scope, runId),
     retry: false,
   });
   const clarification = useClarifications(runId, true, extraction.data?.status);

@@ -1,6 +1,6 @@
-import type { ModelData } from '../../shared/api/model-data';
-import type { ModelView } from '../../shared/api/diagrams';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
+import type { ModelData } from '../../shared/api/resources/model-data';
+import type { ModelView } from '../../shared/api/resources/diagrams';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 
 export const dataViewId = fixtureId('data-view');
 export const sourceId = fixtureId('reporting-source');

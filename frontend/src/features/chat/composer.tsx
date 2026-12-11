@@ -1,11 +1,15 @@
-import { useTaskScope } from '../../shared/api/task-context';
-import { chatDraftKey } from './pending-command';
 import { ComposerPrimitive, useAui, useAuiState } from '@assistant-ui/react';
 import { ArrowUp, Square } from 'lucide-react';
 import { useEffect } from 'react';
-import { MESSAGE_LIMIT, MESSAGE_LIMIT_HINT, messageLength } from '../../shared/api/validation';
-import { sessionStore } from '../../shared/ui/session-storage';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import {
+  MESSAGE_LIMIT,
+  MESSAGE_LIMIT_HINT,
+  messageLength,
+} from '../../shared/api/errors/validation';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { Button } from '../../shared/ui/button';
+import { chatDraftKey } from './pending-command';
 import type { useChat } from './use-chat';
 
 type ChatState = ReturnType<typeof useChat>;

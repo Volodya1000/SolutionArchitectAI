@@ -69,8 +69,8 @@ export function approvalName(status: string): string {
     )[status] ?? status
   );
 }
-import { displayText } from '../../shared/ui/display-text';
-import type { ModelView } from '../../shared/api/diagrams';
+import { displayText } from '../../shared/ui/content/display-text';
+import type { ModelView } from '../../shared/api/resources/diagrams';
 
 export function isInteractionView(view: ModelView): boolean {
   return (

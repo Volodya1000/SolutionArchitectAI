@@ -1,8 +1,8 @@
-import { ApiError } from '../../shared/api/api-error';
-import type { ExtractionRetryAvailability } from '../../shared/api/extraction-retry';
-import type { ExtractionSummary } from '../../shared/api/extractions';
-import { errorText } from '../../shared/api/resource-client';
-import { useTaskScope } from '../../shared/api/task-context';
+import { ApiError } from '../../shared/api/errors/api-error';
+import type { ExtractionRetryAvailability } from '../../shared/api/resources/extraction-retry';
+import type { ExtractionSummary } from '../../shared/api/resources/extractions';
+import { errorText } from '../../shared/api/transport/resource-client';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
 import { useExtractionRetry } from './use-extraction-retry';
 

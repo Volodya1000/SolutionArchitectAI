@@ -1,4 +1,4 @@
-import { fixtureId } from '@/shared/api/test-network-fixtures';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -7,12 +7,16 @@ import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { z } from 'zod';
-import { sessionStore } from '../../shared/ui/session-storage';
+import {
+  answerSchema,
+  clarificationSchema,
+  type Decision,
+} from '../../shared/api/resources/clarifications';
+import { sessionStore } from '../../shared/storage/session-storage';
+import { draftIsCurrent, draftSchema, pinDraft } from './answers/answer-draft';
+import { HumanDecision } from './questions/decision';
 import { Clarifications, DiscussionHeader } from './index';
-import { answerSchema, clarificationSchema, type Decision } from '../../shared/api/clarifications';
-import { savedValue } from './saved-command';
-import { HumanDecision } from './decision';
-import { draftIsCurrent, draftSchema, pinDraft } from './answer-draft';
+import { savedValue } from './commands/saved-command';
 
 const question = {
   source_fingerprints: {},

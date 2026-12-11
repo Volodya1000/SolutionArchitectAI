@@ -1,2 +1,2 @@
+export { AddendumLinks } from './addendums/addendum-links';
 export { Documents } from './documents';
-export { AddendumLinks } from './addendum-links';

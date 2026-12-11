@@ -40,7 +40,7 @@ quality contracts in `docs/technical/frontend.md` and `quality-and-testing.md`.
 ## Task 1: User-visible chat defects and browser test readability
 
 Files: `frontend/src/features/chat/{chat,messages,use-chat}.tsx/ts`,
-`frontend/src/shared/api/client.ts`, chat tests and `frontend/e2e/` helpers.
+`frontend/src/shared/api/transport/client.ts`, chat tests and `frontend/e2e/` helpers.
 
 - [x] Add and run failing regression tests for per-message incomplete status,
   edited retry drafts, closed SSE after 503, terminal history recovery, and

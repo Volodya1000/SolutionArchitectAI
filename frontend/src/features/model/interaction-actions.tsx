@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ModelView } from '../../shared/api/diagrams';
-import type { ModelInteractions, InteractionRow } from '../../shared/api/model-interactions';
-import type { DataFlowRow } from '../../shared/api/model-data';
+import type { ModelView } from '../../shared/api/resources/diagrams';
+import type {
+  ModelInteractions,
+  InteractionRow,
+} from '../../shared/api/resources/model-interactions';
+import type { DataFlowRow } from '../../shared/api/resources/model-data';
 import { Button } from '../../shared/ui/button';
-import { displayText } from '../../shared/ui/display-text';
+import { displayText } from '../../shared/ui/content/display-text';
 import { modelName } from './model-format';
 import { DataDiscussButton, DataProposal, type DataChangeContext } from './data-discussion';
 import { InteractionFlows } from './interaction-tables';

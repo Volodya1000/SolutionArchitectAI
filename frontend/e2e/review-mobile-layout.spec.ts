@@ -8,13 +8,13 @@ import {
   zProjectSummary,
   zTaskSummary,
 } from '../src/shared/api/generated/zod.gen';
-import { defaultTaskId } from '../src/shared/api/task-address';
+import { defaultTaskId } from '../src/shared/api/scope/task-address';
 import {
   clarificationModelProfileFixture,
   fixtureHash,
   fixtureId,
   storedModelProfileFixture,
-} from '../src/shared/api/test-network-fixtures';
+} from '../src/shared/api/resources/test-network-fixtures';
 
 const source = {
   file_id: fixtureId('layout-file'),

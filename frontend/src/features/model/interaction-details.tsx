@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import type { DataFlowRow } from '../../shared/api/model-data';
+import type { DataFlowRow } from '../../shared/api/resources/model-data';
 import type {
   ModelInteractions,
   SystemRow,
   InterfaceRow,
   InteractionRow,
-} from '../../shared/api/model-interactions';
+} from '../../shared/api/resources/model-interactions';
 import { Button } from '../../shared/ui/button';
-import { displayText } from '../../shared/ui/display-text';
-import { OriginalText } from '../../shared/ui/readable-content';
-import { revisionLabel } from '../../shared/ui/revision-label';
+import { displayText } from '../../shared/ui/content/display-text';
+import { OriginalText } from '../../shared/ui/content/readable-content';
+import { revisionLabel } from '../../shared/ui/labels/revision-label';
 import { attributeName, formatValue, kindName, modelName } from './model-format';
 import { ModelEvidence } from './model-evidence';
 import { DataDiscussButton, DataProposal } from './data-discussion';

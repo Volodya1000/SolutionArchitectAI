@@ -1,7 +1,7 @@
-import type { ModelData } from '../../shared/api/model-data';
-import { useTaskScope } from '../../shared/api/task-context';
-import { displayText } from '../../shared/ui/display-text';
-import { ReadableContent } from '../../shared/ui/readable-content';
+import type { ModelData } from '../../shared/api/resources/model-data';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { displayText } from '../../shared/ui/content/display-text';
+import { ReadableContent } from '../../shared/ui/content/readable-content';
 import { isTechnicalBasis } from './data-context';
 
 export function ModelEvidence({

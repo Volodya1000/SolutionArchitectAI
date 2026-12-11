@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
-import type { DiagramSource } from '../../shared/api/diagrams';
-import { diagramError } from '../../shared/api/diagrams';
-import { exportModelTable } from '../../shared/api/model-export';
-import { useTaskScope } from '../../shared/api/task-context';
+import type { DiagramSource } from '../../shared/api/resources/diagrams';
+import { diagramError } from '../../shared/api/resources/diagrams';
+import { exportModelTable } from '../../shared/api/resources/model-export';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
 
 export function ModelExportButton({

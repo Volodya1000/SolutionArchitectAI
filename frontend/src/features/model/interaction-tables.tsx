@@ -3,10 +3,10 @@ import type {
   ModelInteractions,
   InteractionRow,
   InterfaceRow,
-} from '../../shared/api/model-interactions';
-import type { DataFlowRow } from '../../shared/api/model-data';
+} from '../../shared/api/resources/model-interactions';
+import type { DataFlowRow } from '../../shared/api/resources/model-data';
 import { Button } from '../../shared/ui/button';
-import { displayText } from '../../shared/ui/display-text';
+import { displayText } from '../../shared/ui/content/display-text';
 import { kindName, modelName } from './model-format';
 
 export type InteractionSelection = 'system' | 'interface' | 'interaction';
