@@ -10,6 +10,9 @@ from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
 from solution_architect_ai.application.services.document_service import DocumentService
+from solution_architect_ai.application.services.extraction_retry_service import (
+    ExtractionRetryService,
+)
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
@@ -60,6 +63,17 @@ async def extraction_service(
     legacy: FromDishka[RequirementsExtractionService],
 ) -> RequirementsExtractionService:
     return (await _services(request)).extractions if "task_id" in request.path_params else legacy
+
+
+@inject
+async def extraction_retry_service(
+    request: Request, legacy: FromDishka[ExtractionRetryService]
+) -> ExtractionRetryService:
+    return (
+        (await _services(request)).extraction_retries
+        if "task_id" in request.path_params
+        else legacy
+    )
 
 
 @inject

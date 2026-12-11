@@ -1,0 +1,99 @@
+from uuid import UUID
+
+from solution_architect_ai.application.errors.chat_errors import Conflict
+from solution_architect_ai.application.errors.document_errors import DocumentFailure
+from solution_architect_ai.application.errors.extraction_retry_errors import ExtractionRetryConflict
+from solution_architect_ai.application.internal.context.actor_context import (
+    ActorContext,
+    ensure_can_write,
+)
+from solution_architect_ai.application.internal.policies.extraction_retry_policy import (
+    retry_block_reason,
+)
+from solution_architect_ai.application.internal.workflows.extraction_context_assembler import (
+    ExtractionContextAssembler,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.extraction_retry_models import (
+    ExtractionRetry,
+    ExtractionRetryAvailability,
+    ExtractionRetryReason,
+    ExtractionRetryReceipt,
+)
+from solution_architect_ai.application.models.outbound.extraction_retry_models import (
+    ExtractionRetrySnapshot,
+)
+from solution_architect_ai.application.protocols.outbound.extraction_retry_protocols import (
+    ExtractionRetryStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
+from solution_architect_ai.domain.runs import RunStatus
+
+
+class ExtractionRetryService:
+    def __init__(
+        self,
+        extraction_retry_store_context: StoreContext[ExtractionRetryStore],
+        extraction_context_assembler: ExtractionContextAssembler,
+        actor: ActorContext,
+    ) -> None:
+        self._stores: StoreContext[ExtractionRetryStore] = extraction_retry_store_context
+        self._context: ExtractionContextAssembler = extraction_context_assembler
+        self._actor: ActorContext = actor
+
+    async def availability(self, run_id: UUID) -> ExtractionRetryAvailability:
+        store: ExtractionRetryStore
+        async with self._stores.open() as store:
+            snapshot: ExtractionRetrySnapshot = await store.snapshot(run_id)
+        reason: ExtractionRetryReason | None = (
+            await self._reason(snapshot)
+            if self._actor.can_write
+            else ExtractionRetryReason.PERMISSION_DENIED
+        )
+        return ExtractionRetryAvailability(
+            eligible=reason is None,
+            attempts_used=snapshot.attempts_used,
+            expected_requests=snapshot.view.requests,
+            reason=reason,
+        )
+
+    async def retry(self, run_id: UUID, command: ExtractionRetry) -> ExtractionRetryReceipt:
+        ensure_can_write(self._actor)
+        store: ExtractionRetryStore
+        async with self._stores.open() as store:
+            await store.lock_operation(command.operation_id)
+            snapshot: ExtractionRetrySnapshot = await store.snapshot(run_id, lock=True)
+            receipt: ExtractionRetryReceipt | None = await store.replay(run_id, command)
+            if receipt is not None:
+                return receipt
+            if snapshot.view.requests != command.expected_requests:
+                raise ExtractionRetryConflict("expected_requests_changed")
+            reason: ExtractionRetryReason | None = await self._reason(snapshot)
+            if reason is not None:
+                raise ExtractionRetryConflict(reason.value)
+            queued: ExtractionView = ExtractionView.model_validate(
+                {**snapshot.view.model_dump(), "status": RunStatus.QUEUED, "error_code": None}
+            )
+            return await store.enqueue(command, snapshot, queued)
+
+    async def _reason(self, snapshot: ExtractionRetrySnapshot) -> ExtractionRetryReason | None:
+        reason: ExtractionRetryReason | None = retry_block_reason(snapshot)
+        if reason is not None:
+            return reason
+        run_id: UUID = snapshot.view.id
+        self._context.release_context(run_id)
+        try:
+            await self._context.context(run_id)
+        except DocumentFailure:
+            return ExtractionRetryReason.SOURCE_CHANGED
+        except Conflict as error:
+            return (
+                ExtractionRetryReason.CONFIGURATION_CHANGED
+                if error.code == "model_profile_changed"
+                else ExtractionRetryReason.CONTEXT_CHANGED
+            )
+        finally:
+            self._context.release_context(run_id)
+        return None

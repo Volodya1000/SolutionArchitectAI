@@ -12,15 +12,40 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionSummary,
     ExtractionView,
 )
+from solution_architect_ai.application.models.inbound.extraction_retry_models import (
+    ExtractionRetry,
+    ExtractionRetryAvailability,
+    ExtractionRetryReceipt,
+)
+from solution_architect_ai.application.services.extraction_retry_service import (
+    ExtractionRetryService,
+)
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
 from solution_architect_ai.presentation.dependencies.conversations import (
+    extraction_retry_service,
     extraction_service,
     task_scope,
 )
 
 routes: APIRouter = APIRouter(route_class=DishkaRoute)
+
+
+@routes.get("/extractions/{run_id}/retry")
+async def retry_availability(
+    run_id: UUID, service: Annotated[ExtractionRetryService, Depends(extraction_retry_service)]
+) -> ExtractionRetryAvailability:
+    return await service.availability(run_id)
+
+
+@routes.post("/extractions/{run_id}/retry", status_code=202)
+async def retry_extraction(
+    run_id: UUID,
+    body: ExtractionRetry,
+    service: Annotated[ExtractionRetryService, Depends(extraction_retry_service)],
+) -> ExtractionRetryReceipt:
+    return await service.retry(run_id, body)
 
 
 @routes.post("/extractions", status_code=202)

@@ -1,6 +1,7 @@
 import json
 from collections.abc import AsyncGenerator
 from contextlib import AsyncExitStack
+from functools import partial
 from hashlib import sha256
 
 from dishka import Scope, provide
@@ -17,6 +18,7 @@ from solution_architect_ai.application.internal.agents.clarification_agent impor
 from solution_architect_ai.application.internal.agents.requirements_extraction_agent import (
     RequirementsExtractionAgent,
 )
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.context_models import ContextPolicy
 from solution_architect_ai.application.internal.context.extraction_context_builder import (
     ExtractionContextBuilder,
@@ -66,6 +68,9 @@ from solution_architect_ai.application.protocols.outbound.extraction_protocols i
     ExtractionGraph,
     ExtractionStore,
 )
+from solution_architect_ai.application.protocols.outbound.extraction_retry_protocols import (
+    ExtractionRetryStore,
+)
 from solution_architect_ai.application.protocols.outbound.retry_protocols import RetryExecutor
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -75,6 +80,9 @@ from solution_architect_ai.application.protocols.outbound.structured_protocols i
     StructuredModel,
 )
 from solution_architect_ai.application.services.document_service import DocumentService
+from solution_architect_ai.application.services.extraction_retry_service import (
+    ExtractionRetryService,
+)
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
@@ -88,6 +96,9 @@ from solution_architect_ai.infrastructure.llm.http_clients import LLMHttpClients
 from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
 from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.infrastructure.workers.heartbeat import AsyncioHeartbeatScheduler
+from solution_architect_ai.persistence.extractions.extraction_retry_store import (
+    SqlAlchemyExtractionRetryStore,
+)
 from solution_architect_ai.persistence.extractions.extraction_store import SqlAlchemyExtractionStore
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
@@ -99,6 +110,18 @@ def profile_digest(settings: Settings) -> str:
 
 
 class ExtractionProvider(ClarificationProvider):
+    @provide(scope=Scope.APP)
+    def extraction_retry_store_context(
+        self, database_sessions: async_sessionmaker[AsyncSession], actor: ActorContext
+    ) -> StoreContext[ExtractionRetryStore]:
+        return SqlAlchemyStoreContext(
+            database_sessions, partial(SqlAlchemyExtractionRetryStore, task_id=actor.task_id)
+        )
+
+    extraction_retry_service: CompositeDependencySource = provide(
+        ExtractionRetryService, scope=Scope.APP
+    )
+
     extraction_budget_builder: CompositeDependencySource = provide(
         ExtractionBudgetBuilder, scope=Scope.APP
     )
