@@ -44,12 +44,35 @@ class ContextPart:
     messages: tuple[StructuredMessage, ...]
     token_estimate: int
     structural_fragment_ids: frozenset[str] = field(default_factory=frozenset)
+    primary_fragment_ids: frozenset[str] | None = None
 
     def resolve_source_label(self, identifier: str) -> str:
         labels: dict[str, str] = {
             f"f{index}": str(fragment.fragment_id) for index, fragment in enumerate(self.fragments)
         }
         return labels.get(identifier, identifier)
+
+    def owns_source(self, identifier: str) -> bool:
+        return self.primary_fragment_ids is None or self.resolve_source_label(identifier) in (
+            self.primary_fragment_ids
+        )
+
+    def is_context_only_source(self, identifier: str) -> bool:
+        # Unknown labels remain visible as unverified candidates for human review.
+        resolved: str = self.resolve_source_label(identifier)
+        return not self.owns_source(identifier) and any(
+            str(fragment.fragment_id) == resolved for fragment in self.fragments
+        )
+
+
+@dataclass(frozen=True)
+class ExtractionWindow:
+    fragments: tuple[ContextFragment, ...]
+    primary_fragments: tuple[ContextFragment, ...]
+
+    @property
+    def primary_fragment_ids(self) -> frozenset[str]:
+        return frozenset(str(item.fragment_id) for item in self.primary_fragments)
 
 
 @dataclass(frozen=True)
