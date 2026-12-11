@@ -1,5 +1,7 @@
+import asyncio
 from collections import deque
 from dataclasses import replace
+from pathlib import Path
 from typing import Final
 from uuid import UUID, uuid5
 
@@ -17,6 +19,7 @@ from solution_architect_ai.application.internal.context.context_models import Co
 from solution_architect_ai.application.internal.context.sketch_context import sketch_sources
 from solution_architect_ai.application.internal.models.sketch_agent_models import SketchResponse
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.policies.sketch_policy import SketchGenerationPolicy
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
@@ -44,6 +47,9 @@ from solution_architect_ai.application.models.outbound.structured_models import 
     StructuredRequest,
     StructuredResponse,
 )
+from solution_architect_ai.config.models import LLMSettings, RetryConfig
+from solution_architect_ai.config.settings import Settings
+from solution_architect_ai.di.sketches import SketchProvider
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
@@ -65,15 +71,18 @@ class CharacterCounter:
 
 
 class ScriptedModel:
-    def __init__(self, responses: list[str]) -> None:
-        self.responses: deque[str] = deque(responses)
+    def __init__(self, responses: list[str | StructuredGenerationFailure]) -> None:
+        self.responses: deque[str | StructuredGenerationFailure] = deque(responses)
         self.requests: list[StructuredRequest] = []
 
     async def invoke[T: BaseModel](
         self, request: StructuredRequest, _schema: type[T]
     ) -> StructuredResponse[T]:
         self.requests.append(request)
-        return StructuredResponse(text=self.responses.popleft(), finish_reason="stop")
+        response: str | StructuredGenerationFailure = self.responses.popleft()
+        if isinstance(response, StructuredGenerationFailure):
+            raise response
+        return StructuredResponse(text=response, finish_reason="stop")
 
 
 class CapturingRenderer:
@@ -146,7 +155,9 @@ def response_fixture() -> SketchResponse:
     )
 
 
-def agent_fixture(model: ScriptedModel, window: int = 50000) -> SketchGenerationAgent:
+def agent_fixture(
+    model: ScriptedModel, window: int = 50000, limits: SketchGenerationPolicy | None = None
+) -> SketchGenerationAgent:
     policy: GenerationPolicy = GenerationPolicy(1, 10, 1, 2, 0, window, backoff_max=0, jitter=0)
     return SketchGenerationAgent(
         StructuredOutputGenerator(
@@ -158,7 +169,7 @@ def agent_fixture(model: ScriptedModel, window: int = 50000) -> SketchGeneration
             PydanticResponseDecoder(),
         ),
         ModelProfile("fake", StructuredMode.JSON_TEXT, window, 2000),
-        policy,
+        limits or SketchGenerationPolicy(2, 10, 5, 1, 2),
     )
 
 
@@ -418,3 +429,103 @@ def test_revision_condition_is_visible_and_keeps_source_evidence() -> None:
     assert revision.sources == original.sources
     assert "legend" not in after
     assert "title " not in after
+
+
+class WaitingModel(ScriptedModel):
+    async def invoke[T: BaseModel](
+        self, request: StructuredRequest, _schema: type[T]
+    ) -> StructuredResponse[T]:
+        self.requests.append(request)
+        await asyncio.Event().wait()
+        raise AssertionError("The model operation should be cancelled by its timeout")
+
+
+class SlowInvalidModel(ScriptedModel):
+    async def invoke[T: BaseModel](
+        self, request: StructuredRequest, schema: type[T]
+    ) -> StructuredResponse[T]:
+        await asyncio.sleep(0.15)
+        return await super().invoke(request, schema)
+
+
+@pytest.mark.anyio
+async def test_di_allows_validation_retries_when_network_retries_are_zero(tmp_path: Path) -> None:
+    valid: str = response_fixture().model_dump_json()
+    invalid: str = valid.replace(SOURCE_TEXT, "Invented quotation")
+    model: ScriptedModel = ScriptedModel([invalid, invalid, valid])
+    template: SketchGenerationAgent = agent_fixture(model)
+    settings: Settings = Settings(
+        config_root=tmp_path,
+        mode="test",
+        llm=LLMSettings(
+            context_window=50000,
+            output_limit=2000,
+            retry=RetryConfig(
+                network_retries=0,
+                validation_retries=2,
+                max_total_requests=3,
+                deadline_seconds=10,
+                request_timeout_seconds=1,
+            ),
+        ),
+    )
+    result: SketchGraph = (
+        await SketchProvider()
+        .sketch_agent(template.structured_output_generator, settings)
+        .generate_sketch(context_fixture(), SketchKind.DATA_FLOW, "Покажи данные")
+    )
+    assert result.edges[0].evidence[0].quote == SOURCE_TEXT
+    assert len(model.requests) == 3
+
+
+@pytest.mark.anyio
+async def test_disabled_validation_retries_stop_after_one_invalid_response() -> None:
+    invalid: str = response_fixture().model_dump_json().replace(SOURCE_TEXT, "Invented quotation")
+    model: ScriptedModel = ScriptedModel([invalid])
+    limits: SketchGenerationPolicy = SketchGenerationPolicy(3, 10, 1, 2, 0)
+    with pytest.raises(StructuredGenerationFailure) as raised:
+        await agent_fixture(model, limits=limits).generate_sketch(
+            context_fixture(), SketchKind.DATA_FLOW, "Покажи данные"
+        )
+    assert raised.value.reason == StructuredErrorCode.SCHEMA_INVALID
+    assert len(model.requests) == 1
+
+
+@pytest.mark.anyio
+async def test_validation_retries_cannot_retry_network_failure() -> None:
+    model: ScriptedModel = ScriptedModel(
+        [
+            StructuredGenerationFailure(StructuredErrorCode.CONNECTION, retryable=True),
+        ]
+    )
+    limits: SketchGenerationPolicy = SketchGenerationPolicy(3, 10, 1, 0, 2)
+    with pytest.raises(StructuredGenerationFailure) as raised:
+        await agent_fixture(model, limits=limits).generate_sketch(
+            context_fixture(), SketchKind.DATA_FLOW, "Покажи данные"
+        )
+    assert raised.value.reason == StructuredErrorCode.CONNECTION
+    assert len(model.requests) == 1
+
+
+@pytest.mark.anyio
+async def test_request_timeout_is_independent_of_total_deadline() -> None:
+    model: WaitingModel = WaitingModel([])
+    limits: SketchGenerationPolicy = SketchGenerationPolicy(3, 0.2, 0.02, 0, 2)
+    with pytest.raises(StructuredGenerationFailure) as raised:
+        await agent_fixture(model, limits=limits).generate_sketch(
+            context_fixture(), SketchKind.DATA_FLOW, "Покажи данные"
+        )
+    assert raised.value.reason == StructuredErrorCode.TIMEOUT
+    assert len(model.requests) == 1
+
+
+@pytest.mark.anyio
+async def test_total_deadline_covers_the_whole_validation_retry_sequence() -> None:
+    invalid: str = response_fixture().model_dump_json().replace(SOURCE_TEXT, "Invented quotation")
+    model: SlowInvalidModel = SlowInvalidModel([invalid, invalid, invalid])
+    limits: SketchGenerationPolicy = SketchGenerationPolicy(3, 0.25, 0.2, 0, 2)
+    with pytest.raises(StructuredGenerationFailure) as raised:
+        await agent_fixture(model, limits=limits).generate_sketch(
+            context_fixture(), SketchKind.DATA_FLOW, "Покажи данные"
+        )
+    assert raised.value.reason == StructuredErrorCode.DEADLINE_EXCEEDED

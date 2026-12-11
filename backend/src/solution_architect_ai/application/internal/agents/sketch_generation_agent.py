@@ -8,7 +8,7 @@ from solution_architect_ai.application.errors.structured_errors import (
 from solution_architect_ai.application.internal.context.sketch_context import sketch_sources
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.models.sketch_agent_models import SketchResponse
-from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.policies.sketch_policy import SketchGenerationPolicy
 from solution_architect_ai.application.internal.prompts.sketch_prompt import sketch_messages
 from solution_architect_ai.application.internal.validation.sketch_validation import validated_sketch
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
@@ -29,11 +29,11 @@ class SketchGenerationAgent:
         self,
         structured_output_generator: StructuredOutputGenerator,
         model_profile: ModelProfile,
-        generation_policy: GenerationPolicy,
+        sketch_policy: SketchGenerationPolicy,
     ) -> None:
         self.structured_output_generator: StructuredOutputGenerator = structured_output_generator
         self.model_profile: ModelProfile = model_profile
-        self.generation_policy: GenerationPolicy = generation_policy
+        self.sketch_policy: SketchGenerationPolicy = sketch_policy
 
     async def generate_sketch(
         self,
@@ -48,11 +48,11 @@ class SketchGenerationAgent:
             raise StructuredGenerationFailure(StructuredErrorCode.REJECTED)
         sources: tuple[SketchSource, ...] = sketch_sources(context)
         budget: ExecutionBudget = ExecutionBudget(
-            max_total_requests=self.generation_policy.requests,
-            deadline=monotonic() + self.generation_policy.deadline,
-            request_timeout=self.generation_policy.deadline,
-            network_retries=self.generation_policy.retries,
-            correction_retries=2,
+            max_total_requests=self.sketch_policy.requests,
+            deadline=monotonic() + self.sketch_policy.deadline,
+            request_timeout=self.sketch_policy.request_timeout,
+            network_retries=self.sketch_policy.network_retries,
+            correction_retries=self.sketch_policy.validation_retries,
         )
         response: SketchResponse = await self.structured_output_generator.generate(
             StructuredRequest(

@@ -18,7 +18,7 @@ from solution_architect_ai.application.internal.architecture.sketch_runtime impo
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
-from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.policies.sketch_policy import SketchGenerationPolicy
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
@@ -104,14 +104,11 @@ class SketchProvider(Provider):
                 profile.output_limit,
                 profile.service_tokens,
             ),
-            GenerationPolicy(
-                profile.concurrency,
-                profile.retry.deadline_seconds,
-                profile.retry.network_retries,
-                profile.retry.max_total_requests,
-                profile.retry.backoff_initial,
-                profile.context_window - profile.output_limit,
-                profile.retry.backoff_max,
-                profile.retry.jitter,
+            SketchGenerationPolicy(
+                requests=profile.retry.max_total_requests,
+                deadline=profile.retry.deadline_seconds,
+                request_timeout=profile.retry.request_timeout_seconds,
+                network_retries=profile.retry.network_retries,
+                validation_retries=profile.retry.validation_retries,
             ),
         )
