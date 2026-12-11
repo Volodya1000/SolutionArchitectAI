@@ -49,8 +49,9 @@ def sketch_answer(payload: dict[str, object]) -> str | None:
     flow: bool = kind == "data_flow"
     label: str = "Передача данных" if flow else "Запрос данных"
     instruction: object = payload.get("architect_instruction")
+    condition: str = ""
     if operation == "revise_sketch" and isinstance(instruction, str):
-        label = instruction.strip()[:180] or label
+        condition = instruction.strip()[:300]
     return json.dumps(
         {
             "kind": kind,
@@ -63,6 +64,7 @@ def sketch_answer(payload: dict[str, object]) -> str | None:
                     "source": "upstream" if flow else "consumer",
                     "target": "consumer" if flow else "upstream",
                     "label": label,
+                    "condition": condition,
                     "evidence": evidence,
                 }
             ],
