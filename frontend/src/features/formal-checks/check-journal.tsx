@@ -42,7 +42,10 @@ export function SignificantChecks({ journal, state }: Props) {
         ))
       )}
       {issues.length > 6 && (
-        <Button variant="ghost" onClick={() => state.select({ journal: '1', outcome: 'all' })}>
+        <Button
+          variant="ghost"
+          onClick={() => state.select({ journal: '1', outcome: 'all', category: 'all' })}
+        >
           Открыть остальные замечания в полном журнале
         </Button>
       )}

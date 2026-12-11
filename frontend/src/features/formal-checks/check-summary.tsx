@@ -36,7 +36,7 @@ export function CheckSummaryPanel({
             className="formal-summary-item"
             key={outcome}
             type="button"
-            onClick={() => state.select({ outcome, journal: '1' })}
+            onClick={() => state.select({ outcome, category: 'all', journal: '1' })}
           >
             <strong>{count}</strong>
             <span>{name}</span>

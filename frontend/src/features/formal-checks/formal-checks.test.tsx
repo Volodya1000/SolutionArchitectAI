@@ -111,6 +111,13 @@ it('opens the complete journal including passed, not applicable and not checked 
     'declared_rule',
   );
   expect(screen.getByText('Нет результатов по выбранным фильтрам.')).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: /1.*Пройдено/ }));
+  expect(screen.getByRole('combobox', { name: 'Область проверки' })).toHaveValue('all');
+  expect(
+    within(screen.getByRole('region', { name: 'Полный журнал формальных проверок' })).getByText(
+      'Уникальность объектов и существование ссылок',
+    ),
+  ).toBeVisible();
 });
 
 it('keeps violation subjects, source and discussion pinned to the evaluated historical run', async () => {

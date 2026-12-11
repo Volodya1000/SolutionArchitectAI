@@ -13,6 +13,7 @@ import {
   zProposalView,
   zStartProposal,
   zManualCoverageView,
+  zModelView,
   zConfirmManualCoverage,
   zDocumentVersionView,
   zRiskVerificationView,
@@ -67,7 +68,9 @@ test('formal journal retains exact snapshot and all outcomes across layouts and 
       await verifyLayout(page, width);
       await capture(page, `summary-${width}-${theme}`);
       const full = page.getByRole('region', { name: 'Полный журнал формальных проверок' });
-      await expect(full.getByRole('row')).toHaveCount(journal.results.length + 1);
+      await expect(full.getByRole('row').filter({ has: page.getByRole('button') })).toHaveCount(
+        journal.results.length,
+      );
       await activate(
         page,
         page.getByText(`Полный журнал проверок (${journal.results.length})`, { exact: true }),
@@ -81,13 +84,27 @@ test('formal journal retains exact snapshot and all outcomes across layouts and 
       await expect(full).toBeVisible();
       await page.getByRole('combobox', { name: 'Результат', exact: true }).selectOption('passed');
       expect(new URL(page.url()).searchParams.get('journal')).toBe('1');
-      await expect(full.getByRole('row')).toHaveCount(
-        journal.results.filter((row) => row.outcome === 'passed').length + 1,
+      await expect(full.getByRole('row').filter({ has: page.getByRole('button') })).toHaveCount(
+        journal.results.filter((row) => row.outcome === 'passed').length,
       );
       await page.getByRole('combobox', { name: 'Результат', exact: true }).selectOption('all');
-      await full.scrollIntoViewIfNeeded();
+      if (width === 390)
+        await full
+          .getByRole('row')
+          .filter({ has: page.getByRole('button') })
+          .first()
+          .scrollIntoViewIfNeeded();
+      else await full.scrollIntoViewIfNeeded();
       await verifyLayout(page, width);
       await capture(page, `full-journal-${width}-${theme}`);
+      if (width === 390) {
+        await full
+          .getByRole('row')
+          .filter({ has: page.getByRole('button') })
+          .last()
+          .scrollIntoViewIfNeeded();
+        await capture(page, `full-journal-end-${width}-${theme}`);
+      }
       await activate(page, full.getByRole('button', { name: violation.title, exact: true }));
       const dialog = page.getByRole('dialog', { name: violation.title, exact: true });
       await expect(dialog.getByText('Нарушение', { exact: true })).toBeVisible();
@@ -175,6 +192,7 @@ async function verifyPinnedNavigation(page: Page, row: Check) {
   );
   await modelLink.click();
   await expect(page.getByRole('region', { name: 'Модель и схемы', exact: true })).toBeVisible();
+  await verifyPinnedModel(page, row);
   expect(JSON.parse(new URL(page.url()).searchParams.get('snapshot')!) as unknown).toEqual(
     row.evaluated_source,
   );
@@ -340,6 +358,14 @@ test('persists explicit human scope and server identity independently from forma
   expect(saved.risk_verifications).toEqual(journal.risk_verifications);
   expect(await draftState(page)).toEqual(before);
   await capture(page, 'saved-human-coverage');
+  await writeFile(
+    resolve(output, 'manual-coverage.json'),
+    JSON.stringify(
+      { scenario: 'synthetic_explicit_human_coverage', semantic_model_evaluation: false, record },
+      null,
+      2,
+    ),
+  );
 });
 
 test('pins an uploaded engineering protocol for separate human risk verification without rewriting the accepted risk', async ({
@@ -440,6 +466,19 @@ test('pins an uploaded engineering protocol for separate human risk verification
   await expect(page.getByText(basis, { exact: true }).first()).toBeVisible();
   expect(await draftState(page)).toEqual(before);
   await capture(page, 'separate-human-risk-verification');
+  await writeFile(
+    resolve(output, 'risk-verification.json'),
+    JSON.stringify(
+      {
+        scenario: 'synthetic_engineering_protocol',
+        real_product_measurement: false,
+        record,
+        original_risk: risk,
+      },
+      null,
+      2,
+    ),
+  );
 });
 
 async function readJournal(page: Page, source: Journal['source']) {
@@ -466,6 +505,7 @@ async function verifyCheckSource(page: Page, row: Check) {
   if (!proof?.view_url || !pin?.version_id)
     throw new Error('The synthetic scenario requires a real uploaded source pin');
   const popup = await page.context().newPage();
+  await popup.setViewportSize({ width: 390, height: 900 });
   await popup.goto(
     new URL(
       proof.view_url.startsWith('/tasks/') ? proof.view_url : `${root}${proof.view_url}`,
@@ -479,7 +519,7 @@ async function verifyCheckSource(page: Page, row: Check) {
   expect(new URL(popup.url()).searchParams.get('version')).toBe(pin.version_id);
   if (pin.fragment_id)
     await expect(popup.locator(`[id="source-fragment-${pin.fragment_id}"]`)).toBeVisible();
-  await capture(popup, 'pinned-real-uploaded-source');
+  await capture(popup, 'pinned-real-uploaded-source-390-dark');
   await popup.close();
 }
 
@@ -495,6 +535,10 @@ async function captureEvidenceLayouts(page: Page, dialog: Locator, open: Locator
       await expect(dialog.getByRole('button', { name: /^Сохранить/ })).toBeDisabled();
       await verifyLayout(page, width);
       await capture(page, `${prefix}-${width}-${theme}`);
+      const confirmation = dialog.getByRole('checkbox', { name: /^Подтверждаю/ });
+      await expect(confirmation).not.toBeChecked();
+      await confirmation.focus();
+      await capture(page, `${prefix}-confirmation-${width}-${theme}`);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
@@ -570,4 +614,28 @@ async function verifyGeneratedFix(page: Page, row: Check) {
   expect(zProposalView.parse(await (await page.request.get(endpoint)).json()).status).toBe(
     'rejected',
   );
+}
+
+async function verifyPinnedModel(page: Page, row: Check) {
+  const viewId = new URL(page.url()).searchParams.get('view');
+  if (!viewId) throw new Error('The check subject must name an actual model view');
+  const rendered = zModelView.parse(
+    await (
+      await page.request.post(`/api${root}/model-view`, {
+        data: { source: row.evaluated_source, view_id: viewId },
+      })
+    ).json(),
+  );
+  expect(rendered.source).toEqual(row.evaluated_source);
+  expect(rendered.svg).toContain('<svg');
+  await expect
+    .poll(() =>
+      page
+        .getByRole('img', { includeHidden: true })
+        .first()
+        .evaluate((element: HTMLImageElement) => element.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  await verifyLayout(page, 390);
+  await capture(page, 'pinned-model-subject-390-dark');
 }
