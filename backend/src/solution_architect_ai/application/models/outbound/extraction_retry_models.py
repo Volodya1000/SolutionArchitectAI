@@ -8,3 +8,4 @@ class ExtractionRetrySnapshot:
     view: ExtractionView
     attempts_used: int
     execution_active: bool = False
+    context_digest: str | None = None

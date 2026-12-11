@@ -3,11 +3,11 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from dishka import AsyncContainer, make_async_container
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
@@ -53,7 +53,10 @@ class ModelInvocation(Protocol):
 async def restore_resources(resources: ExtractionResources) -> AsyncContainer:
     await resources.container.close()
     restored: AsyncContainer = make_async_container(
-        AppProvider(), DocumentProvider(), ExtractionProvider(), context={Settings: resources.settings}
+        AppProvider(),
+        DocumentProvider(),
+        ExtractionProvider(),
+        context={Settings: resources.settings},
     )
     resources.container = restored
     resources.stores = await restored.get(StoreContext[ExtractionStore])
@@ -67,6 +70,22 @@ async def saved_parts(resources: ExtractionResources, run_id: UUID) -> list[Part
         return await store.parts(run_id)
 
 
+async def verify_completion(
+    resources: ExtractionResources, failed: ExtractionView, before: list[PartResult]
+) -> ExtractionView:
+    completed: ExtractionView = await resources.view(failed.id)
+    assert completed.status == RunStatus.COMPLETED, (completed.error_code, completed.progress)
+    assert completed.network_failures == failed.network_failures
+    assert completed.requests > failed.requests
+    assert {item.id for item in before[0].requirements} <= {
+        item.id for item in completed.requirements
+    }
+    after: list[PartResult] = await saved_parts(resources, failed.id)
+    assert len(after) == len({part.part_id for part in after}) == completed.progress.total_parts
+    assert next(part for part in after if part.part_id == before[0].part_id) == before[0]
+    return completed
+
+
 async def test_public_retry_continues_saved_checkpoint_without_regenerating_its_first_part(
     resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -74,7 +93,7 @@ async def test_public_retry_continues_saved_checkpoint_without_regenerating_its_
     large: str = "\n\n".join(
         f"## Section {index}\nThe system shall retain report {index}. "
         + "An explicit processing requirement. " * 70
-        for index in range(12)
+        for index in range(6)
     )
     version: DocumentVersionView = await upload(resources, large)
     run: ExtractionView = await resources.start([version.version_id])
@@ -102,7 +121,6 @@ async def test_public_retry_continues_saved_checkpoint_without_regenerating_its_
     assert failed.progress.total_parts > 1
     assert failed.network_failures == 1
     first_input: str = extraction_inputs[0]
-    first_ids: set[UUID] = {item.id for item in before[0].requirements}
     command: dict[str, str | int] = {
         "operation_id": str(uuid4()),
         "expected_requests": failed.requests,
@@ -111,6 +129,7 @@ async def test_public_retry_continues_saved_checkpoint_without_regenerating_its_
     restored: AsyncContainer = await restore_resources(resources)
     app: FastAPI = create_app()
     service: ExtractionRetryService = await restored.get(ExtractionRetryService)
+
     def provider() -> ExtractionRetryService:
         return service
 
@@ -128,19 +147,8 @@ async def test_public_retry_continues_saved_checkpoint_without_regenerating_its_
             assert (await resources.view(run.id)).status == RunStatus.QUEUED
             resumed: ExtractionWorker = await restored.get(ExtractionWorker)
             await resumed.execute(run.id)
-            completed: ExtractionView = await resources.view(run.id)
-            assert completed.status == RunStatus.COMPLETED
-            assert completed.network_failures == failed.network_failures
-            assert completed.requests > failed.requests
+            completed: ExtractionView = await verify_completion(resources, failed, before)
             assert extraction_inputs.count(first_input) == 1
-            assert first_ids <= {item.id for item in completed.requirements}
-            after: list[PartResult] = await saved_parts(resources, run.id)
-            assert (
-                len(after)
-                == len({part.part_id for part in after})
-                == completed.progress.total_parts
-            )
-            assert next(part for part in after if part.part_id == before[0].part_id) == before[0]
             replay: httpx.Response = await client.post(path, json=command)
             assert replay.status_code == 202
             assert replay.json() == response.json()

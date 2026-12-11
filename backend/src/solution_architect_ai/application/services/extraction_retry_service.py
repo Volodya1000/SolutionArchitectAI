@@ -64,10 +64,11 @@ class ExtractionRetryService:
         store: ExtractionRetryStore
         async with self._stores.open() as store:
             await store.lock_operation(command.operation_id)
-            snapshot: ExtractionRetrySnapshot = await store.snapshot(run_id, lock=True)
+            await store.lock_run(run_id)
             receipt: ExtractionRetryReceipt | None = await store.replay(run_id, command)
             if receipt is not None:
                 return receipt
+            snapshot: ExtractionRetrySnapshot = await store.snapshot(run_id)
             if snapshot.view.requests != command.expected_requests:
                 raise ExtractionRetryConflict("expected_requests_changed")
             reason: ExtractionRetryReason | None = await self._reason(snapshot)

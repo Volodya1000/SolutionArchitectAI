@@ -43,6 +43,15 @@ class SqlAlchemyExtractionRetryStore:
             {"key": f"extraction-retry:{self.task_id}:{operation_id}"},
         )
 
+    async def lock_run(self, run_id: UUID) -> None:
+        owned: UUID | None = await self.session.scalar(
+            select(ExtractionRow.id)
+            .where(ExtractionRow.id == run_id, ExtractionRow.task_id == self.task_id)
+            .with_for_update()
+        )
+        if owned is None:
+            raise Missing("extraction")
+
     async def snapshot(self, run_id: UUID, *, lock: bool = False) -> ExtractionRetrySnapshot:
         query: Select[ExtractionRow] = select(ExtractionRow).where(
             ExtractionRow.id == run_id, ExtractionRow.task_id == self.task_id
@@ -69,7 +78,7 @@ class SqlAlchemyExtractionRetryStore:
                 .where(ExtractionRetryRow.run_id == run_id)
             )
         ) or 0
-        return ExtractionRetrySnapshot(view, attempts, active)
+        return ExtractionRetrySnapshot(view, attempts, active, row.context_digest)
 
     async def replay(self, run_id: UUID, command: ExtractionRetry) -> ExtractionRetryReceipt | None:
         row: ExtractionRetryRow | None = await self.session.get(
@@ -113,7 +122,7 @@ class SqlAlchemyExtractionRetryStore:
                 run_id=queued.id,
                 retry_number=receipt.retry_number,
                 digest=retry_digest(queued.id, command),
-                previous_snapshot_json=previous.view.model_dump_json(),
+                previous_snapshot_json=row.snapshot_json,
                 receipt_json=receipt.model_dump_json(),
             )
         )

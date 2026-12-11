@@ -34,4 +34,6 @@ def retry_block_reason(snapshot: ExtractionRetrySnapshot) -> ExtractionRetryReas
         return ExtractionRetryReason.DEADLINE_EXHAUSTED
     if view.pipeline_versions != current_extraction_pipeline_versions():
         return ExtractionRetryReason.CONFIGURATION_CHANGED
+    if snapshot.context_digest is None:
+        return ExtractionRetryReason.CONTEXT_CHANGED
     return None
