@@ -35,12 +35,19 @@ from solution_architect_ai.application.internal.architecture.design_validation i
     resolve_object,
     validate_design,
 )
+from solution_architect_ai.application.internal.architecture.interaction_consistency import (
+    interaction_link_issues,
+)
+from solution_architect_ai.application.internal.architecture.interaction_design import (
+    interaction_candidate,
+)
 from solution_architect_ai.application.internal.models.applicability_models import (
     ApplicabilityReview,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     CreateInternalComponent,
     DesignDataProposal,
+    DesignInteractionProposal,
     DesignNeedsInput,
     DesignProposal,
     DesignResponse,
@@ -109,8 +116,8 @@ def preview(
     *,
     applicability: ApplicabilityReview | None = None,
 ) -> DesignPreview:
-    result: DesignProposal | DesignDataProposal | DesignPreview = checked_proposal(
-        context, response
+    result: DesignProposal | DesignDataProposal | DesignInteractionProposal | DesignPreview = (
+        checked_proposal(context, response)
     )
     if isinstance(result, DesignPreview):
         return result
@@ -128,7 +135,7 @@ def preview(
                 ),
             ),
         )
-    if isinstance(result, DesignDataProposal):
+    if isinstance(result, DesignDataProposal | DesignInteractionProposal):
         return preview_data(context, result, proposal_id, codec, applicability)
     if context.model.scope is None:
         raise ValueError("A checked proposal requires a task scope")
@@ -151,7 +158,7 @@ def preview(
 
 def preview_data(
     context: DesignContext,
-    result: DesignDataProposal,
+    result: DesignDataProposal | DesignInteractionProposal,
     proposal_id: UUID,
     codec: ArchitectureCodec,
     applicability: ApplicabilityReview | None,
@@ -160,7 +167,11 @@ def preview_data(
     if issues:
         return DesignPreview(DesignPreviewStatus.NEEDS_INPUT, diagnostics=issues)
     try:
-        candidate, bindings = data_candidate(context, result, proposal_id, applicability)
+        candidate, bindings = (
+            interaction_candidate(context, result, proposal_id, applicability)
+            if isinstance(result, DesignInteractionProposal)
+            else data_candidate(context, result, proposal_id, applicability)
+        )
     except EvidenceValidationFailure as error:
         return DesignPreview(
             DesignPreviewStatus.INVALID,
@@ -259,7 +270,7 @@ def assignment_review(
 def checked_proposal(
     context: DesignContext,
     response: DesignResponse,
-) -> DesignProposal | DesignDataProposal | DesignPreview:
+) -> DesignProposal | DesignDataProposal | DesignInteractionProposal | DesignPreview:
     try:
         validate_design(response, context)
     except DesignRuleFailure as error:
@@ -465,6 +476,9 @@ def describe_candidate(
     bindings: tuple[DesignBinding, ...],
 ) -> DesignPreview:
     validation: ValidationResult = validate_model(candidate)
+    validation = ValidationResult(
+        (*validation.issues, *interaction_link_issues(context.model, candidate))
+    )
     diff: tuple[DesignDelta, ...] = full_diff(context.model, candidate)
     candidate_digest: str = digest_text(codec.encode(candidate))
     expected_old: tuple[DesignPrecondition, ...] = preconditions(context, diff)

@@ -8,6 +8,7 @@ type DataTableProps = {
   data: ModelData;
   open: (kind: 'data' | 'flow', id: string) => void;
   showFlow: (flow: DataFlowRow) => void;
+  showInteraction?: ((id: string) => void) | undefined;
 };
 
 export function DataCatalog({ data, open, showFlow }: DataTableProps) {
@@ -101,7 +102,7 @@ function DataSetFlows({
   );
 }
 
-export function FlowMatrix({ data, open, showFlow }: DataTableProps) {
+export function FlowMatrix({ data, open, showFlow, showInteraction }: DataTableProps) {
   return (
     <section aria-label="Матрица потоков данных">
       <div className="data-table-heading">
@@ -149,6 +150,17 @@ export function FlowMatrix({ data, open, showFlow }: DataTableProps) {
                       ))}
                     </div>
                     <span className="data-access">{accessName(flow.access_mode)}</span>
+                    {flow.interaction_id && showInteraction && (
+                      <Button
+                        variant="ghost"
+                        onClick={() => showInteraction(flow.interaction_id!)}
+                        aria-label={`Вызов для потока: ${modelName(flow.name)}`}
+                      >
+                        {flow.interface
+                          ? `Интерфейс: ${modelName(flow.interface.name)}`
+                          : 'Связанный вызов'}
+                      </Button>
+                    )}
                   </td>
                   <td data-label="Когда">
                     <p>{displayText(flow.periodicity ?? 'Периодичность не задана')}</p>

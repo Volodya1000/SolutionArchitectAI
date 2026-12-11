@@ -18,6 +18,7 @@ from solution_architect_ai.application.internal.architecture.design_serializatio
 from solution_architect_ai.application.internal.models.design_agent_models import (
     ComponentDesignResponse,
     DataDesignResponse,
+    InteractionDesignResponse,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.prompts.design_prompt import (
@@ -52,7 +53,11 @@ def generation_snapshot(context: DesignContext, profile: ModelProfile, profile_j
         "profile_json": profile_json,
     }
     schema: type[BaseModel] = (
-        DataDesignResponse if context.design_scope == "data_flows" else ComponentDesignResponse
+        InteractionDesignResponse
+        if context.design_scope == "interactions"
+        else DataDesignResponse
+        if context.design_scope == "data_flows"
+        else ComponentDesignResponse
     )
     messages: tuple[StructuredMessage, ...] = render_messages(
         StructuredRequest(design_messages(context), profile), schema

@@ -1,3 +1,4 @@
+import type { ProposalContext } from './proposal-draft';
 import {
   type ProposalChoices,
   type ProposalView,
@@ -20,7 +21,7 @@ export function ProposalSubmit({
   parent: ProposalView | undefined;
   command: ReturnType<typeof useProposalCommand>;
   refreshing: boolean;
-  context: { version?: number; targetId?: string; designScope: 'data_flows' } | undefined;
+  context: ProposalContext | undefined;
   sourceSketchId: string | undefined;
 }) {
   const selected = choices.requirements.find((item) => item.id === draft.requirementId);
@@ -66,13 +67,24 @@ export function ProposalSubmit({
 }
 
 function proposalTarget(
-  context: { designScope: 'data_flows'; targetId?: string } | undefined,
+  context: ProposalContext | undefined,
   parent: ProposalView | undefined,
-): Pick<StartProposal, 'design_scope' | 'data_subject_id'> {
+): Pick<StartProposal, 'design_scope' | 'data_subject_id' | 'interaction_subject_id'> {
+  if (!context) return parentProposalTarget(parent);
   return {
-    design_scope: context?.designScope ?? parent?.design_scope ?? 'component_responsibility',
-    data_subject_id: context?.targetId ?? parent?.data_subject_id ?? null,
+    design_scope: context.designScope,
+    data_subject_id: context.designScope === 'data_flows' ? (context.targetId ?? null) : null,
+    interaction_subject_id:
+      context.designScope === 'interactions' ? (context.targetId ?? null) : null,
   };
+}
+
+function parentProposalTarget(parent: ProposalView | undefined) {
+  return {
+    design_scope: parent?.design_scope ?? 'component_responsibility',
+    data_subject_id: parent?.data_subject_id ?? null,
+    interaction_subject_id: parent?.interaction_subject_id ?? null,
+  } as const;
 }
 
 function ProposalBaseNotice({

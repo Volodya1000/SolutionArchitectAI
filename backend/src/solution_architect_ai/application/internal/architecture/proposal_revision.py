@@ -1,7 +1,7 @@
 from dataclasses import replace
 from uuid import UUID
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.proposal_errors import (
@@ -11,9 +11,10 @@ from solution_architect_ai.application.errors.proposal_errors import (
 from solution_architect_ai.application.internal.architecture.design_context import (
     MANIFEST_ADAPTER,
     DesignContextManifest,
+    serialize_manifest,
 )
 from solution_architect_ai.application.internal.architecture.design_serialization import (
-    canonical_payload,
+    canonical_json,
     digest_text,
 )
 from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
@@ -55,7 +56,7 @@ def attach_previous_proposal(context: DesignContext, previous: PreviousProposal)
     revision: DesignContextManifest = replace(
         manifest, context_version="design-context-revision-1", previous_proposal=previous
     )
-    encoded: str = canonical_payload(revision, MANIFEST_ADAPTER)
+    encoded: str = serialize_manifest(revision)
     return replace(
         context,
         manifest_json=encoded,
@@ -143,6 +144,8 @@ def previous_proposal(
         raise ProposalFailure(
             ProposalErrorCode.SNAPSHOT_CORRUPT, "Сохранённый результат предложения недоступен"
         ) from None
+    if current.design_scope == "interactions":
+        grounds = tuple(dict.fromkeys(grounds))
     return PreviousProposal(
         view.status,
         feedback,
@@ -154,9 +157,36 @@ def previous_proposal(
         tuple(
             PreviousChange(
                 item.path,
-                item.before[:600] if item.before is not None else None,
-                item.after[:600] if item.after is not None else None,
+                historical_value(item.before, current.design_scope == "interactions"),
+                historical_value(item.after, current.design_scope == "interactions"),
             )
             for item in view.diff[:8]
         ),
     )
+
+
+def historical_value(value: str | None, interactions: bool) -> str | None:
+    if value is None:
+        return None
+    if not interactions:
+        return value[:600]
+    record: JsonValue = TypeAdapter(JsonValue).validate_json(value)
+    if not isinstance(record, dict):
+        return value[:600]
+    fields: set[str] = {
+        "name",
+        "kind",
+        "owner_id",
+        "source_id",
+        "target_id",
+        "semantics",
+        "attributes",
+        "viewpoint",
+        "status",
+    }
+    compact: dict[str, JsonValue] = {
+        key: item
+        for key, item in record.items()
+        if key in fields and item is not None and item != []
+    }
+    return canonical_json(compact)

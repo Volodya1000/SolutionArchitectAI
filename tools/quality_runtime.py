@@ -121,6 +121,7 @@ def service_environments(
     config_root: Path = directory / "config-root"
     (config_root / "config").mkdir(parents=True)
     shutil.copyfile(root / "config/app.yaml", config_root / "config/app.yaml")
+    plantuml_url: str = "http://127.0.0.1:" + published_port(root, command, env, "plantuml", 8080)
     backend: dict[str, str] = dict(env)
     backend.update(
         {
@@ -134,8 +135,8 @@ def service_environments(
             + "/v1",
             "SAA_GIT__ROOT": str(directory / "git"),
             "SAA_STORAGE__ROOT": str(directory / "files"),
-            "PLANTUML_TEST_URL": "http://127.0.0.1:"
-            + published_port(root, command, env, "plantuml", 8080),
+            "SAA_PLANTUML__BASE_URL": plantuml_url,
+            "PLANTUML_TEST_URL": plantuml_url,
         }
     )
     (directory / "git").mkdir()

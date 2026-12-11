@@ -14,6 +14,7 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramViews,
     ModelView,
 )
+from solution_architect_ai.application.models.inbound.interaction_models import ModelInteractions
 from solution_architect_ai.application.protocols.inbound.diagram_protocols import TaskDiagramFactory
 from solution_architect_ai.application.services.diagram_service import DiagramService
 from solution_architect_ai.presentation.file_responses import (
@@ -62,6 +63,24 @@ async def data(body: DiagramSource, service: ReadDiagram) -> ModelData:
 async def export_data(body: DiagramSource, service: ReadDiagram) -> Response:
     """Download an escaped deterministic A-02 report for exactly the selected snapshot."""
     return file_response(await service.export_data(body), "data.html", HTML_MEDIA_TYPE)
+
+
+@router.post("/model-interactions")
+async def interactions(body: DiagramSource, service: ReadDiagram) -> ModelInteractions:
+    """Read systems, interfaces and calls from the selected authorized snapshot."""
+    return await service.interactions(body)
+
+
+@router.post(
+    "/model-interactions/export",
+    response_class=Response,
+    responses={200: file_response_spec((HTML_MEDIA_TYPE,))},
+)
+async def export_interactions(body: DiagramSource, service: ReadDiagram) -> Response:
+    """Download the interaction report with the shared attachment policy."""
+    return file_response(
+        await service.export_interactions(body), "interactions.html", HTML_MEDIA_TYPE
+    )
 
 
 @router.post("/model-view")

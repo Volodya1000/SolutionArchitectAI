@@ -55,6 +55,8 @@ export const modelData: ModelData = {
   flows: [
     {
       id: firstFlowId,
+      interaction_id: null,
+      interface: null,
       name: 'Получение справочника',
       revision: 1,
       source: department,
@@ -77,6 +79,8 @@ export const modelData: ModelData = {
     },
     {
       id: secondFlowId,
+      interaction_id: null,
+      interface: null,
       name: 'Получение истории изменений',
       revision: 4,
       source: department,

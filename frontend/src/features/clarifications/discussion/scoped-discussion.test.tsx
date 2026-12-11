@@ -66,6 +66,7 @@ const binding = {
   model_source: null,
   model_subject_id: null,
   model_view_id: null,
+  model_design_scope: null,
   backlink: `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment')}&run=${fixtureId('run')}`,
 };
 let fullAnalysisReads = 0;

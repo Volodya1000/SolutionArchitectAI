@@ -1,5 +1,10 @@
+from uuid import UUID
+
 from solution_architect_ai.application.internal.architecture.design_rules import (
     validate_role_assignment,
+)
+from solution_architect_ai.application.internal.architecture.interaction_exceptions import (
+    validate_exception_uses,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     CandidateAssessment,
@@ -10,9 +15,13 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     DataSetOperation,
     DesignCitation,
     DesignDataProposal,
+    DesignInteractionProposal,
     DesignNeedsInput,
     DesignProposal,
     DesignResponse,
+    InteractionDesignResponse,
+    InteractionOperation,
+    InterfaceOperation,
     ReuseComponent,
 )
 from solution_architect_ai.application.internal.models.design_context_models import (
@@ -98,11 +107,18 @@ def validate_citations(
 
 
 def validate_design(response: DesignResponse, context: DesignContext) -> None:
-    result: DesignProposal | DesignDataProposal | DesignNeedsInput = response.result
+    result: DesignProposal | DesignDataProposal | DesignInteractionProposal | DesignNeedsInput = (
+        response.result
+    )
     if isinstance(result, DesignNeedsInput):
         validate_citations(result.available_evidence, context, "result.available_evidence")
         return
-    if (isinstance(result, DesignDataProposal)) != (context.design_scope == "data_flows"):
+    expected: str = {
+        "component_responsibility": "propose",
+        "data_flows": "propose_data_flow",
+        "interactions": "propose_interactions",
+    }[context.design_scope]
+    if result.tag != expected:
         raise EvidenceValidationFailure("result.tag", "operation_outside_confirmed_design_scope")
     selected: DesignAlias = resolve_alias(context, result.requirement_ref, SubjectKind.REQUIREMENT)
     if selected.analysis_ref is not None:
@@ -122,6 +138,9 @@ def validate_design(response: DesignResponse, context: DesignContext) -> None:
     validate_citations(result.alternative.evidence, context, "result.alternative.evidence")
     if isinstance(result, DesignDataProposal):
         validate_data_operations(result, context)
+    elif isinstance(result, DesignInteractionProposal):
+        validate_interaction_operations(result, context)
+        validate_exception_uses(result, context)
     else:
         validate_choice(result, context, validate_candidates(result, context))
 
@@ -318,3 +337,154 @@ def validate_operation_identity(
         getattr(operation, field) is not None for field in operation.clear_fields
     ):
         raise EvidenceValidationFailure("operations.clear_fields", "conflicting_or_duplicate_clear")
+
+
+def validate_interaction_response(
+    response: InteractionDesignResponse, context: DesignContext
+) -> None:
+    validate_design(DesignResponse(result=response.result), context)
+
+
+def resolve_interaction(context: DesignContext, ref: str) -> Relationship:
+    identifier: UUID = resolve_alias(context, ref, SubjectKind.RELATIONSHIP).ref.id
+    value: Relationship = next(
+        item for item in context.model.relationships if item.id == identifier
+    )
+    if value.kind != RelationshipKind.INTERACTION:
+        raise EvidenceValidationFailure("operations.existing_ref", "expected_interaction")
+    return value
+
+
+def validate_interaction_operations(
+    result: DesignInteractionProposal, context: DesignContext
+) -> None:
+    keys: set[str] = set()
+    existing: set[str] = set()
+    interfaces: dict[str, InterfaceOperation] = {
+        item.local_key: item for item in result.operations if isinstance(item, InterfaceOperation)
+    }
+    flow_refs: set[str] = set()
+    for operation in result.operations:
+        validate_interaction_identity(operation, keys, existing)
+        validate_citations(operation.evidence, context, "operations.evidence")
+        if isinstance(operation, InterfaceOperation):
+            validate_interface_operation(operation, context)
+        else:
+            validate_interaction(operation, context, interfaces, flow_refs)
+    if context.interaction_subject_id is not None and not any(
+        resolve_alias(context, ref).ref.id == context.interaction_subject_id for ref in existing
+    ):
+        raise EvidenceValidationFailure(
+            "operations.existing_ref", "selected_interaction_subject_not_updated"
+        )
+
+
+def validate_interaction_identity(
+    operation: InterfaceOperation | InteractionOperation, keys: set[str], existing: set[str]
+) -> None:
+    if operation.local_key in keys:
+        raise EvidenceValidationFailure("operations.local_key", "duplicate_local_key")
+    keys.add(operation.local_key)
+    if operation.existing_ref is not None:
+        if operation.existing_ref in existing:
+            raise EvidenceValidationFailure("operations.existing_ref", "duplicate_update")
+        existing.add(operation.existing_ref)
+
+
+def validate_interface_operation(operation: InterfaceOperation, context: DesignContext) -> None:
+    active_object(context, operation.owner_ref, "operations.owner_ref")
+    if operation.existing_ref is not None:
+        resolve_object(context, operation.existing_ref, object_kind=ObjectKind.INTERFACE)
+
+
+def validate_interaction(
+    operation: InteractionOperation,
+    context: DesignContext,
+    interfaces: dict[str, InterfaceOperation],
+    flow_refs: set[str],
+) -> None:
+    initiator: ArchitectureObject = active_object(
+        context, operation.initiator_ref, "operations.initiator_ref"
+    )
+    receiver: ArchitectureObject = active_object(
+        context, operation.receiver_ref, "operations.receiver_ref"
+    )
+    if operation.initiator_ref == operation.receiver_ref:
+        raise EvidenceValidationFailure("operations.receiver_ref", "same_interaction_endpoints")
+    previous: Relationship | None = (
+        resolve_interaction(context, operation.existing_ref) if operation.existing_ref else None
+    )
+    local: InterfaceOperation | None = interfaces.get(operation.interface_ref)
+    owner: ArchitectureObject | None = resolve_object(context, local.owner_ref) if local else None
+    if local is None:
+        interface: ArchitectureObject = resolve_object(
+            context, operation.interface_ref, object_kind=ObjectKind.INTERFACE
+        )
+        owner_id: UUID | None = interface.owner_id
+    else:
+        owner_id = owner.id if owner else None
+    if owner_id != receiver.id:
+        raise EvidenceValidationFailure(
+            "operations.interface_ref", "interface_owner_must_be_call_receiver"
+        )
+    validate_call_flow_links(context, operation, previous, initiator.id, receiver.id, flow_refs)
+
+
+def validate_call_flow_links(
+    context: DesignContext,
+    operation: InteractionOperation,
+    previous: Relationship | None,
+    initiator_id: UUID,
+    receiver_id: UUID,
+    flow_refs: set[str],
+) -> None:
+    if len(set(operation.flow_refs)) != len(operation.flow_refs) or flow_refs.intersection(
+        operation.flow_refs
+    ):
+        raise EvidenceValidationFailure("operations.flow_refs", "duplicate_flow_link")
+    flow_refs.update(operation.flow_refs)
+    unchanged_ends: bool = previous is not None and (previous.source_id, previous.target_id) == (
+        initiator_id,
+        receiver_id,
+    )
+    endpoints: set[UUID] = {initiator_id, receiver_id}
+    if not unchanged_ends:
+        validate_retained_flow_pairs(context, previous, endpoints)
+    for ref in operation.flow_refs:
+        validate_new_flow_ref(context, ref, previous, unchanged_ends, endpoints)
+
+
+def validate_retained_flow_pairs(
+    context: DesignContext, previous: Relationship | None, endpoints: set[UUID]
+) -> None:
+    if previous is None:
+        return
+    linked: tuple[Relationship, ...] = tuple(
+        flow
+        for flow in context.model.relationships
+        if flow.kind == RelationshipKind.DATA_FLOW and flow.semantics.interaction_id == previous.id
+    )
+    for flow in linked:
+        if {flow.source_id, flow.target_id} != endpoints:
+            raise EvidenceValidationFailure(
+                "operations.receiver_ref", "retained_flow_endpoints_do_not_match_call"
+            )
+
+
+def validate_new_flow_ref(
+    context: DesignContext,
+    ref: str,
+    previous: Relationship | None,
+    unchanged_ends: bool,
+    endpoints: set[UUID],
+) -> None:
+    flow: Relationship = resolve_flow(context, ref)
+    retained: bool = (
+        unchanged_ends and previous is not None and flow.semantics.interaction_id == previous.id
+    )
+    if not retained and {flow.source_id, flow.target_id} != endpoints:
+        raise EvidenceValidationFailure("operations.flow_refs", "flow_endpoints_do_not_match_call")
+    if flow.semantics.interaction_id is not None and (
+        previous is None or flow.semantics.interaction_id != previous.id
+    ):
+        raise EvidenceValidationFailure("operations.flow_refs", "flow_linked_to_other_interaction")

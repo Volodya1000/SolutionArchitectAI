@@ -223,6 +223,7 @@ it('requires explicit confirmation of the exact requirement revision before star
       feedback: null,
       design_scope: 'component_responsibility',
       data_subject_id: null,
+      interaction_subject_id: null,
     },
   ]);
 });
@@ -272,54 +273,61 @@ it('prepares a targeted data-flow change with a readable request and an honest h
   ]);
 });
 
-it('keeps the persisted model discussion scope and target when proposing from the chat toolbar', async () => {
-  const commands: unknown[] = [];
-  server.use(
-    http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
-      commands.push(await request.json());
-      return HttpResponse.json(proposalReceiptFixture({ status: 'running' }));
-    }),
-  );
-  const target = fixtureId('directory-flow');
-  const discussion: DiscussionBinding = {
-    chat_id: fixtureId('chat'),
-    kind: 'model_data',
-    title: 'Получение справочника',
-    analysis_id: null,
-    requirement_id: null,
-    version_id: null,
-    fragment_id: null,
-    version_ids: [],
-    history_id: null,
-    decision_id: null,
-    draft_version: 6,
-    backlink: '/model',
-    model_source: { kind: 'draft', version: 6, digest: 'a'.repeat(64) },
-    model_subject_id: target,
-    model_view_id: fixtureId('view'),
-  };
-  show(<ProposalPicker taskId="task" chatId="chat" discussion={discussion} />);
-  await userEvent.click(screen.getByRole('button', { name: 'Предложить изменение' }));
-  await chooseEvidence();
-  expect(screen.getByRole('textbox', { name: 'Запрос изменения' })).toHaveDisplayValue(
-    /Получение справочника/,
-  );
-  expect(screen.queryByText(target)).not.toBeInTheDocument();
-  expect(screen.getByText(/Предложение будет подготовлено к текущему черновику №7/)).toBeVisible();
-  await userEvent.click(
-    screen.getByRole('checkbox', { name: 'Использовать как основание для этого предложения' }),
-  );
-  await userEvent.click(screen.getByRole('button', { name: 'Получить предложение' }));
-  await screen.findByText('Предложение сохранено в истории чата.');
-  expect(commands).toEqual([
-    expect.objectContaining({
-      design_scope: 'data_flows',
-      data_subject_id: target,
-      view_id: fixtureId('view'),
-      expected_version: 7,
-    }),
-  ]);
-});
+it.each(['data_flows', 'interactions'] as const)(
+  'keeps the persisted %s discussion scope and target when proposing from the chat toolbar',
+  async (designScope) => {
+    const commands: unknown[] = [];
+    server.use(
+      http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
+        commands.push(await request.json());
+        return HttpResponse.json(proposalReceiptFixture({ status: 'running' }));
+      }),
+    );
+    const target = fixtureId('directory-flow');
+    const discussion: DiscussionBinding = {
+      chat_id: fixtureId('chat'),
+      kind: 'model_data',
+      title: 'Получение справочника',
+      analysis_id: null,
+      requirement_id: null,
+      version_id: null,
+      fragment_id: null,
+      version_ids: [],
+      history_id: null,
+      decision_id: null,
+      draft_version: 6,
+      backlink: '/model',
+      model_source: { kind: 'draft', version: 6, digest: 'a'.repeat(64) },
+      model_subject_id: target,
+      model_design_scope: designScope,
+      model_view_id: fixtureId('view'),
+    };
+    show(<ProposalPicker taskId="task" chatId="chat" discussion={discussion} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Предложить изменение' }));
+    await chooseEvidence();
+    expect(screen.getByRole('textbox', { name: 'Запрос изменения' })).toHaveDisplayValue(
+      /Получение справочника/,
+    );
+    expect(screen.queryByText(target)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Предложение будет подготовлено к текущему черновику №7/),
+    ).toBeVisible();
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Использовать как основание для этого предложения' }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Получить предложение' }));
+    await screen.findByText('Предложение сохранено в истории чата.');
+    expect(commands).toEqual([
+      expect.objectContaining({
+        design_scope: designScope,
+        data_subject_id: designScope === 'data_flows' ? target : null,
+        interaction_subject_id: designScope === 'interactions' ? target : null,
+        view_id: fixtureId('view'),
+        expected_version: 7,
+      }),
+    ]);
+  },
+);
 
 it('replays the original start after a transport failure and reopening without changing its operation', async () => {
   const commands: unknown[] = [];

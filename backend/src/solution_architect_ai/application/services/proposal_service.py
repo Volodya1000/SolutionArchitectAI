@@ -20,6 +20,7 @@ from solution_architect_ai.application.errors.structured_errors import Structure
 from solution_architect_ai.application.internal.architecture.design_context import (
     build_context,
     focus_data_subject,
+    focus_interaction_subject,
 )
 from solution_architect_ai.application.internal.architecture.design_preview import preview
 from solution_architect_ai.application.internal.architecture.proposal_applicability import (
@@ -261,6 +262,7 @@ class ProposalService:
             command.design_scope,
         )
         context = focus_data_subject(context, command.data_subject_id)
+        context = focus_interaction_subject(context, command.interaction_subject_id)
         context = await self._revision_context(chat_id, command, context)
         if command.source_sketch_id is not None:
             sketch: SketchView = await self.preflight.load_sketch(command.source_sketch_id)
@@ -314,6 +316,7 @@ class ProposalService:
         identity: ProposalIdentity = ProposalIdentity(
             design_scope=command.design_scope,
             data_subject_id=command.data_subject_id,
+            interaction_subject_id=command.interaction_subject_id,
             proposal_id=proposal_id,
             message_id=proposal_id,
             task_id=self.actor.task_id,

@@ -10,7 +10,7 @@ export type ProposalContext = {
   request: string;
   viewId: string;
   version?: number;
-  designScope: 'data_flows';
+  designScope: 'data_flows' | 'interactions';
 };
 
 export type ProposalDraft = {
@@ -42,10 +42,10 @@ export function discussionProposalContext(
     ...(subject.model_subject_id !== subject.model_view_id
       ? { targetId: subject.model_subject_id }
       : {}),
-    request: `Предложи изменение данных и потоков для «${displayTitle(subject.title).replaceAll('_', ' ')}». Покажи основание, альтернативу и сравнение; сохрани остальные принятые свойства.`,
+    request: `Предложи изменение ${subject.model_design_scope === 'interactions' ? 'взаимодействий' : 'данных и потоков'} для «${displayTitle(subject.title).replaceAll('_', ' ')}». Покажи основание, альтернативу и сравнение; сохрани остальные принятые свойства.`,
     viewId: subject.model_view_id,
     ...(subject.model_source.kind === 'draft' ? { version: subject.model_source.version } : {}),
-    designScope: 'data_flows',
+    designScope: subject.model_design_scope ?? 'data_flows',
   };
 }
 
@@ -102,4 +102,9 @@ export function proposalEvidenceKey(choices: ProposalChoices, draft: ProposalDra
     requirement?.revision,
     draft.viewId,
   ]);
+}
+
+export function contextDraftSuffix(context: ProposalContext | undefined): string {
+  if (!context) return '';
+  return `:${context.subjectId}:${context.designScope === 'data_flows' ? 'data' : context.designScope}`;
 }

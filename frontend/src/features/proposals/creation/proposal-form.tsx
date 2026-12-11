@@ -11,7 +11,12 @@ import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { Button } from '../../../shared/ui/button';
 import { FormFields } from '../../../shared/ui/forms/form-fields';
 import { useProposalCommand } from '../hooks/use-proposal-command';
-import { initialDraft, proposalDraftKey, type ProposalContext } from './proposal-draft';
+import {
+  contextDraftSuffix,
+  initialDraft,
+  proposalDraftKey,
+  type ProposalContext,
+} from './proposal-draft';
 import { ProposalChoiceFields, ProposalRequest, ProposalSketchChoice } from './proposal-fields';
 import { ProposalSubmit } from './proposal-submit';
 export function ProposalForm({
@@ -28,7 +33,7 @@ export function ProposalForm({
   sourceSketch?: SketchView;
 }) {
   const { key: scopeKey } = useTaskScope();
-  const key = `${proposalDraftKey(taskId, chatId, parent, sourceSketch)}${context ? `:${context.subjectId}:data` : ''}`;
+  const key = `${proposalDraftKey(taskId, chatId, parent, sourceSketch)}${contextDraftSuffix(context)}`;
   const sourceSketchId = sourceSketch?.sketch_id;
   const [draft, setDraft] = useState(() => initialDraft(key, parent, context, sourceSketch));
   const command = useProposalCommand(taskId, chatId, parent?.proposal_id, sourceSketchId);

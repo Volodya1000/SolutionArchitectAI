@@ -1,5 +1,6 @@
 """A-02 and A-03 projections of one authorized immutable architecture snapshot."""
 
+from typing import Literal
 from uuid import UUID
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
@@ -50,6 +51,41 @@ class DataFlowRow(DTO):
     attributes: tuple[Attribute, ...]
     provenance: Provenance
     usages: tuple[ModelObjectUsage, ...]
+    interaction_id: UUID | None = None
+    interface: DataEntity | None = None
+
+
+class SystemRow(DataEntity):
+    kind: ObjectKind
+    revision: int
+    owner: DataEntity | None
+    attributes: tuple[Attribute, ...]
+    provenance: Provenance
+
+
+class InterfaceRow(DataEntity):
+    revision: int
+    owner: DataEntity | None
+    protocol: str | None
+    port: str | None
+    security: str | None
+    attributes: tuple[Attribute, ...]
+    provenance: Provenance
+
+
+class InteractionRow(DataEntity):
+    revision: int
+    initiator: DataEntity
+    receiver: DataEntity
+    interface: InterfaceRow | None
+    protocol: str | None
+    port: str | None
+    security: str | None
+    mode: str | None
+    attributes: tuple[Attribute, ...]
+    provenance: Provenance
+    flows: tuple[DataFlowRow, ...]
+    usages: tuple[ModelObjectUsage, ...]
 
 
 class DataDiagramNode(DataEntity):
@@ -93,3 +129,6 @@ class ModelDataDiscussion(DTO):
     data_sets: tuple[DataSetRow, ...]
     flows: tuple[DataFlowRow, ...]
     sources: tuple[SourcePin, ...]
+    design_scope: Literal["data_flows", "interactions"] = "data_flows"
+    interactions: tuple[InteractionRow, ...] = ()
+    interfaces: tuple[InterfaceRow, ...] = ()

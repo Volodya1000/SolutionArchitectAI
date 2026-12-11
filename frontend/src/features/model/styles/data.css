@@ -16,6 +16,8 @@
 }
 
 .data-artifact {
+  flex-shrink: 0;
+  white-space: nowrap;
   border: 1px solid var(--border);
   border-radius: 5px;
   background: var(--wash);
@@ -264,4 +266,51 @@
     grid-template-columns: minmax(90px, 1fr) 1.6fr;
     gap: 4px 12px;
   }
+}
+
+.model-artifact-access {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.model-artifact-access .button {
+  white-space: normal;
+  text-align: left;
+}
+.model-artifact-access .button[aria-pressed='true'] {
+  color: var(--brand);
+  background: var(--lilac);
+  border-color: var(--brand);
+}
+.interaction-direction-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+.interaction-summary {
+  font-size: 12px;
+  margin-top: 8px;
+}
+.interaction-table th:first-child {
+  width: 29%;
+}
+.interaction-table th:nth-child(2) {
+  width: 26%;
+}
+.interaction-table th:nth-child(3) {
+  width: 29%;
+}
+
+.interaction-linked-flows {
+  margin-top: 12px;
+}
+.interaction-linked-flows summary {
+  color: var(--brand);
+  cursor: pointer;
+  font-size: 13px;
+}
+.interaction-linked-flows .data-row-actions {
+  margin-top: 8px;
 }

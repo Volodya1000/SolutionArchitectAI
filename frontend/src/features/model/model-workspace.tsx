@@ -9,7 +9,7 @@ import { revisionLabel } from '../../shared/ui/labels/revision-label';
 
 export function ModelWorkspace() {
   const state = useModelWorkspace();
-  const { views, view, data, source, viewId, search, select, changeView } = state;
+  const { views, view, data, interactions, source, viewId, search, select, changeView } = state;
   return (
     <section className="workspace-content model-workspace" aria-labelledby="model-title">
       <header className="model-heading">
@@ -42,7 +42,9 @@ export function ModelWorkspace() {
                 <small>
                   {data.data?.diagram.views.some((entry) => entry.id === item.id)
                     ? 'Каталог данных и направления потоков'
-                    : 'Общие объекты и связи представления'}
+                    : interactions.data?.diagram.views.some((entry) => entry.id === item.id)
+                      ? 'Каталог систем и технические вызовы'
+                      : 'Общие объекты и связи представления'}
                 </small>
               </span>
               {item.id === viewId && <Check size={18} aria-hidden="true" />}
@@ -58,6 +60,7 @@ export function ModelWorkspace() {
       </section>
       <QueryNotice query={view} pending="Строим проекцию выбранного снимка…" />
       <QueryNotice query={data} pending="Загружаем данные выбранной редакции…" />
+      <QueryNotice query={interactions} pending="Загружаем взаимодействия выбранной редакции…" />
       {view.data && (
         <SelectedModelView
           key={`${JSON.stringify(source)}:${viewId}`}
@@ -66,6 +69,7 @@ export function ModelWorkspace() {
           select={select}
           changeView={changeView}
           data={data.data}
+          interactions={interactions.data}
           search={search}
         />
       )}
@@ -95,6 +99,9 @@ function SourcePicker({ state }: { state: ReturnType<typeof useModelWorkspace> }
                 data: undefined,
                 relation: undefined,
                 edge: undefined,
+                interaction: undefined,
+                interface: undefined,
+                system: undefined,
               })
             }
           >

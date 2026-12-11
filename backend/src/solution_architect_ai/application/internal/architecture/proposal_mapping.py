@@ -18,6 +18,7 @@ from solution_architect_ai.application.internal.architecture.design_serializatio
 from solution_architect_ai.application.internal.models.design_agent_models import (
     DesignCitation,
     DesignDataProposal,
+    DesignInteractionProposal,
     DesignNeedsInput,
     DesignProposal,
     DesignResponse,
@@ -159,7 +160,9 @@ def preview_view(
     pins_json: str,
     context: DesignContext,
 ) -> ProposalView:
-    result: DesignProposal | DesignDataProposal | DesignNeedsInput = response.result
+    result: DesignProposal | DesignDataProposal | DesignInteractionProposal | DesignNeedsInput = (
+        response.result
+    )
     changes: ProposalPreviewFields = {
         "status": ProposalStatus.STALE
         if preview.status == DesignPreviewStatus.CONFLICT
@@ -184,7 +187,7 @@ def preview_view(
         | changes
         | {
             "applicability_review_available": isinstance(
-                result, DesignProposal | DesignDataProposal
+                result, DesignProposal | DesignDataProposal | DesignInteractionProposal
             )
             and bool(ambiguous_obligations(context))
         }
@@ -192,7 +195,7 @@ def preview_view(
 
 
 def clarification_question(
-    result: DesignProposal | DesignDataProposal | DesignNeedsInput,
+    result: DesignProposal | DesignDataProposal | DesignInteractionProposal | DesignNeedsInput,
     preview: DesignPreview,
     context: DesignContext,
 ) -> str | None:
@@ -216,9 +219,11 @@ def clarification_question(
 def proposal_evidence(
     response: DesignResponse, context: DesignContext
 ) -> tuple[ProposalEvidence, ...]:
-    result: DesignProposal | DesignDataProposal | DesignNeedsInput = response.result
+    result: DesignProposal | DesignDataProposal | DesignInteractionProposal | DesignNeedsInput = (
+        response.result
+    )
     claims: list[tuple[str, list[DesignCitation]]] = []
-    if isinstance(result, DesignProposal | DesignDataProposal):
+    if isinstance(result, DesignProposal | DesignDataProposal | DesignInteractionProposal):
         claims = [
             (result.rationale.statement, result.rationale.evidence),
             (result.alternative.description, result.alternative.evidence),
@@ -334,7 +339,7 @@ def requirement_choice(model: ArchitectureModel, requirement: Requirement) -> Pr
 
 
 def proposal_text_fields(
-    result: DesignProposal | DesignDataProposal | DesignNeedsInput,
+    result: DesignProposal | DesignDataProposal | DesignInteractionProposal | DesignNeedsInput,
     preview: DesignPreview,
     context: DesignContext,
 ) -> ProposalTextFields:
