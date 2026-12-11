@@ -34,7 +34,7 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.main import bootstrap
-from solution_architect_ai.di.providers import AppProvider
+from solution_architect_ai.di.providers.app import AppProvider
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
 from solution_architect_ai.infrastructure.storage.local_files_storage import LocalFileStorage

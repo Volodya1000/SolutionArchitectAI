@@ -32,8 +32,8 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
 )
 from solution_architect_ai.application.models.outbound.extraction_models import PartResult
 from solution_architect_ai.config.models import LLMSettings
+from solution_architect_ai.di.database import database_url
 from solution_architect_ai.di.main import bootstrap
-from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.clarifications.clarification_models import (

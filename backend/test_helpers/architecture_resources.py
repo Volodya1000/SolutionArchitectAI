@@ -35,8 +35,8 @@ from solution_architect_ai.application.services.architecture_service import Arch
 from solution_architect_ai.application.services.workspace_publication_service import (
     WorkspacePublicationService,
 )
-from solution_architect_ai.di.architecture import ScopedArchitectureFactory
 from solution_architect_ai.di.main import create_app
+from solution_architect_ai.di.providers.architecture import ScopedArchitectureFactory
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.infrastructure.git.repository import LocalArchitectureRepository
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID

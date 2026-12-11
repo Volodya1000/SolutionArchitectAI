@@ -32,7 +32,7 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
 from solution_architect_ai.application.services.diagram_service import DiagramService
 from solution_architect_ai.application.services.task_service import TaskAccess
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.architecture import TaskContextResolver
+from solution_architect_ai.di.providers.architecture import TaskContextResolver
 from solution_architect_ai.infrastructure.rendering.plantuml import PlantUMLRenderer
 from solution_architect_ai.infrastructure.rendering.plantuml_generator import PlantUMLGenerator
 from solution_architect_ai.persistence.diagrams import SqlAlchemyDiagramStore

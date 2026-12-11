@@ -38,7 +38,7 @@ from solution_architect_ai.application.protocols.outbound.architecture_protocols
     ArchitectureCodec,
 )
 from solution_architect_ai.application.services.task_service import TaskAccess
-from solution_architect_ai.di.architecture import TaskContextResolver
+from solution_architect_ai.di.providers.architecture import TaskContextResolver
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.persistence.architecture.models import ArchitectureRevisionRow
