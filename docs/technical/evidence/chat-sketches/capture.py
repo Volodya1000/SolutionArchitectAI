@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Final
 from uuid import UUID
 
-from playwright.sync_api import Browser, Locator, Page, expect, sync_playwright
+from playwright.sync_api import APIResponse, Browser, Locator, Page, expect, sync_playwright
 
 IDENTIFIER: Final[re.Pattern[str]] = re.compile(
     r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b"
@@ -60,9 +60,17 @@ def capture_theme(
     image: Locator = card.locator(".diagram-canvas img")
     image_width: float = image.evaluate("element => element.getBoundingClientRect().width")
     natural_width: int = image.evaluate("element => element.naturalWidth")
+    svg_url: str = image.evaluate("element => element.src")
+    svg_response: APIResponse = page.request.get(svg_url)
+    if not svg_response.ok:
+        raise AssertionError(f"Saved SVG read failed: HTTP {svg_response.status}")
+    font_sizes: list[float] = [
+        float(size) for size in re.findall(r'font-size="([0-9.]+)"', svg_response.text())
+    ]
+    minimum_font: float | None = min(font_sizes) if font_sizes else None
     card_label: str | None = card.get_attribute("aria-label")
     page.screenshot(path=str(output / f"sketch-{width}-{theme}.png"))
-    card.get_by_role("button", name="Развернуть схему", exact=True).click()
+    card.get_by_role("button", name="Рассмотреть схему", exact=True).click()
     dialog: Locator = page.get_by_role("dialog")
     expect(dialog).to_be_visible()
     canvas: Locator = dialog.get_by_role("region", name="Прокрутка увеличенной схемы")
@@ -87,6 +95,10 @@ def capture_theme(
         "image_width": round(image_width, 2),
         "natural_image_width": natural_width,
         "compact_scale": round(image_width / natural_width, 3),
+        "svg_minimum_font_px": minimum_font,
+        "compact_minimum_font_px": (
+            round(minimum_font * image_width / natural_width, 2) if minimum_font else None
+        ),
         "reload": "same saved sketch",
         "keyboard_zoom": "125%, reset to 100%",
         "page_overflow": False,
