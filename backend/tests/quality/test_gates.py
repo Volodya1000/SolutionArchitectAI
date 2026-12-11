@@ -1,11 +1,11 @@
-import ast
 import os
 import subprocess  # nosec B404
 import sys
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+
+from tools.check_resource_construction import resource_construction_violations
 
 
 @pytest.mark.parametrize(
@@ -85,6 +85,13 @@ def test_import_contract_rejects_a_domain_to_persistence_dependency(tmp_path: Pa
         "infrastructure",
         "di",
         "config",
+        "di.providers",
+        "di.main",
+        "di.server",
+        "di.container",
+        "di.migrate",
+        "application.internal",
+        "application.models.outbound",
     ):
         directory: Path = package.joinpath(*name.split("."))
         directory.mkdir(parents=True, exist_ok=True)
@@ -112,40 +119,6 @@ def test_import_contract_rejects_a_domain_to_persistence_dependency(tmp_path: Pa
     assert "BROKEN" in result.stdout
 
 
-def constructor_calls(tree: ast.AST, names: set[str]) -> Iterator[ast.Call]:
-    node: ast.AST
-    name: str
-    for node in ast.walk(tree):
-        match node:
-            case ast.Call(func=ast.Name(id=name) | ast.Attribute(attr=name)) if name in names:
-                yield node
-
-
 def test_resource_construction_stays_in_composition_and_scoped_factories() -> None:
     source: Path = Path(__file__).parents[2] / "src/solution_architect_ai"
-    owners: set[str] = {
-        "di/providers/app.py",
-        "di/migrate.py",
-        "di/providers/documents.py",
-        "di/providers/extraction.py",
-        "di/providers/clarifications.py",
-        "di/providers/discussions.py",
-        "di/providers/diagrams.py",
-    }
-    constructors: set[str] = {
-        "AsyncSession",
-        "create_async_engine",
-        "async_sessionmaker",
-        "AsyncClient",
-    }
-    violations: list[str] = []
-    path: Path
-    for path in source.rglob("*.py"):
-        relative: str = path.relative_to(source).as_posix()
-        if relative in owners:
-            continue
-        tree: ast.Module = ast.parse(path.read_text(encoding="utf-8"))
-        violations.extend(
-            f"{relative}:{node.lineno}" for node in constructor_calls(tree, constructors)
-        )
-    assert not violations
+    assert not resource_construction_violations(source)
