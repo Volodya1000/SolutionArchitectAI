@@ -121,6 +121,19 @@ test('real model diagrams retain old and newly published names across reload', a
   );
   await page.getByRole('button', { name: 'Добавить схему в чат' }).click();
   const first = zDiagramView.parse(await (await firstResponse).json());
+  const svg = await page.request.get(`${root}/diagrams/${first.message_id}/files/svg`);
+  expect(svg.ok()).toBe(true);
+  expect(svg.headers()['content-type']).toBe('image/svg+xml');
+  expect(svg.headers()['cache-control']).toBe('private, no-store');
+  expect(svg.headers()['content-security-policy']).toBe(
+    "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+  );
+  expect(
+    svg
+      .headersArray()
+      .filter((header) => header.name.toLowerCase() === 'x-content-type-options')
+      .map((header) => header.value),
+  ).toEqual(['nosniff']);
   const oldCard = page.getByRole('figure', {
     name: 'Схема: Потоки данных отчётности',
   });

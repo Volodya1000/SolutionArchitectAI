@@ -1,12 +1,13 @@
 import asyncio
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from dishka.integrations.fastapi import DishkaRoute
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Query, Request, Response
 
 from solution_architect_ai.application.models.inbound.sketch_models import SketchCommand, SketchView
 from solution_architect_ai.presentation.dependencies.sketches import ReadSketch, WriteSketch
+from solution_architect_ai.presentation.file_responses import DIAGRAM_FILE_SPEC, diagram_response
 
 router: APIRouter = APIRouter(
     prefix="/api/tasks/{task_id}", tags=["AI sketches"], route_class=DishkaRoute
@@ -14,8 +15,7 @@ router: APIRouter = APIRouter(
 
 
 @router.get("/chats/{chat_id}/sketches")
-async def history(chat_id: UUID, response: Response, service: ReadSketch) -> tuple[SketchView, ...]:
-    response.headers["Cache-Control"] = "private, no-store"
+async def history(chat_id: UUID, service: ReadSketch) -> tuple[SketchView, ...]:
     return await service.history(chat_id)
 
 
@@ -29,9 +29,8 @@ async def _cancel_on_disconnect(request: Request, generation: asyncio.Task[Sketc
 
 @router.post("/chats/{chat_id}/sketches", status_code=201)
 async def create(
-    chat_id: UUID, body: SketchCommand, request: Request, response: Response, service: WriteSketch
+    chat_id: UUID, body: SketchCommand, request: Request, service: WriteSketch
 ) -> SketchView:
-    response.headers["Cache-Control"] = "private, no-store"
     # A disconnected client cannot leave unbounded generation running. A response
     # lost after commit is recovered by replaying the same operation identifier.
     generation: asyncio.Task[SketchView] = asyncio.create_task(service.create(chat_id, body))
@@ -45,27 +44,26 @@ async def create(
 
 
 @router.get("/sketches/{sketch_id}")
-async def get(sketch_id: UUID, response: Response, service: ReadSketch) -> SketchView:
-    response.headers["Cache-Control"] = "private, no-store"
+async def get(sketch_id: UUID, service: ReadSketch) -> SketchView:
     result: SketchView
     result, _ = await service.get(sketch_id)
     return result
 
 
-@router.get("/sketches/{sketch_id}/files/{file_format}", response_class=Response)
+@router.get(
+    "/sketches/{sketch_id}/files/{file_format}",
+    response_class=Response,
+    responses={200: DIAGRAM_FILE_SPEC},
+)
 async def download(
-    sketch_id: UUID, file_format: Literal["svg", "puml"], service: ReadSketch
+    sketch_id: UUID,
+    file_format: Literal["svg", "puml"],
+    service: ReadSketch,
+    as_attachment: Annotated[bool, Query(alias="download")] = False,
 ) -> Response:
     result: SketchView
     svg: bytes
     result, svg = await service.get(sketch_id)
-    return Response(
-        content=svg if file_format == "svg" else result.puml,
-        media_type="image/svg+xml" if file_format == "svg" else "text/plain; charset=utf-8",
-        headers={
-            "Content-Disposition": f'inline; filename="sketch-{sketch_id}.{file_format}"',
-            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "private, no-store",
-        },
+    return diagram_response(
+        svg, result.puml, f"sketch-{sketch_id}", file_format, download=as_attachment
     )
