@@ -47,10 +47,10 @@ uv run --locked --project backend pytest \
 uv run --locked --project backend python -m tools.quality backend-static
 pnpm --dir frontend typecheck
 pnpm --dir frontend exec eslint \
-  src/features/repository src/shared/api/repository.ts src/shared/storage/stored-command.ts \
+  src/features/repository src/shared/api/resources/repository.ts src/shared/storage/stored-command.ts \
   src/features/chat/pending-command.ts src/features/proposals/review/proposal-publication.tsx \
-  src/app/app.tsx src/pages/workspace.tsx src/pages/workspace-content.tsx \
-  src/pages/workspace-navigation.tsx
+  src/app/app.tsx src/pages/workspace/workspace.tsx src/pages/workspace/workspace-content.tsx \
+  src/pages/workspace/workspace-navigation.tsx
 pnpm --dir frontend exec vitest run \
   src/features/repository/repository.test.tsx \
   src/features/proposals/review/proposal-publication.test.tsx --no-coverage

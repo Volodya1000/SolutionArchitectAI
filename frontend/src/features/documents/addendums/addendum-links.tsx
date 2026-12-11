@@ -1,6 +1,6 @@
-import type { ClarificationView } from '../../../shared/api/clarifications';
-import { DocumentVersionLabel } from '../../../shared/ui/document-version-label';
-import { TaskLink } from '../../../shared/ui/task-link';
+import type { ClarificationView } from '../../../shared/api/resources/clarifications';
+import { DocumentVersionLabel } from '../../../shared/ui/labels/document-version-label';
+import { TaskLink } from '../../../shared/ui/navigation/task-link';
 
 export function AddendumLinks({ view }: { view: ClarificationView }) {
   const versions = new Set<string>();

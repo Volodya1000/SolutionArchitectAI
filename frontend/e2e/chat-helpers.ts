@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { snapshotSchema, type Snapshot } from '../src/shared/api/chat-contracts';
+import { snapshotSchema, type Snapshot } from '../src/shared/api/contracts/chat-contracts';
 
 export const LABELS = {
   newChat: 'Новый чат',

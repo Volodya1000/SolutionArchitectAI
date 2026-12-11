@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError } from '../../../shared/api/api-error';
-import { useDocumentApi } from '../../../shared/api/documents';
-import { taskKeys } from '../../../shared/api/query-keys';
-import { useTaskScope } from '../../../shared/api/task-context';
+import { ApiError } from '../../../shared/api/errors/api-error';
+import { useDocumentApi } from '../../../shared/api/resources/documents';
+import { taskKeys } from '../../../shared/api/queries/query-keys';
+import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { describeUpload, sameUpload, useSavedWork, type UploadDescription } from '../saved-work';
 
 type SelectedUpload = { file: File; description: UploadDescription };
@@ -18,7 +18,7 @@ export function useUpload(fileId: string | null) {
   const refresh = useCallback(
     () =>
       Promise.all([
-        client.invalidateQueries({ queryKey: [...scopeKey, 'documents'] }),
+        client.invalidateQueries({ queryKey: taskKeys(scopeKey).documents() }),
         client.invalidateQueries({ queryKey: taskKeys(scopeKey).overview() }),
       ]),
     [client, scopeKey],

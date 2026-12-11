@@ -10,8 +10,8 @@ import {
   type AddendumBasis,
   type BrdAddendum,
   type SaveBrdAddendum,
-} from '../../../shared/api/brd-addendums';
-import { fixtureHash, fixtureId } from '../../../shared/api/test-network-fixtures';
+} from '../../../shared/api/resources/brd-addendums';
+import { fixtureHash, fixtureId } from '../../../shared/api/resources/test-network-fixtures';
 import { BrdAddendums } from './brd-addendums';
 
 const versionId = fixtureId('version');

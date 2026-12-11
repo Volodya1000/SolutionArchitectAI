@@ -1,10 +1,10 @@
+import { documentListOptions } from '../../shared/api/queries/document-queries';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { useDocumentApi } from '../../shared/api/documents';
-import { useTaskScope } from '../../shared/api/task-context';
-import { QueryError } from '../../shared/ui/query-error';
-import { TaskLink } from '../../shared/ui/task-link';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { QueryError } from '../../shared/ui/feedback/query-error';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { AnalysisForm } from './analysis/analysis-form';
 import { DocumentCard } from './document-card';
 import { useSavedWork } from './saved-work';
@@ -13,15 +13,13 @@ import { VersionViewer } from './versions/version-viewer';
 
 export function Documents() {
   const { analysisDraft } = useSavedWork();
-  const { key: scopeKey } = useTaskScope();
-  const { documentList } = useDocumentApi();
+  const scope = useTaskScope();
   const [search] = useSearchParams();
   const [draft, setDraft] = useState(analysisDraft.read);
   const selected: ReadonlySet<string> = new Set(draft.versionIds);
   const versionId = search.get('version');
   const documents = useQuery({
-    queryKey: [...scopeKey, 'documents'],
-    queryFn: documentList,
+    ...documentListOptions(scope),
     enabled: !versionId,
   });
   function toggle(id: string) {

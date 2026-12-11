@@ -6,8 +6,8 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import {
   proposalFixture,
   proposalProgressFixture,
-} from '../../../shared/api/proposal-test-fixtures';
-import { fixtureId } from '../../../shared/api/test-network-fixtures';
+} from '../../../shared/api/resources/proposal-test-fixtures';
+import { fixtureId } from '../../../shared/api/resources/test-network-fixtures';
 import { sessionStore } from '../../../shared/storage/session-storage';
 import { ProposalCard } from './proposal-card';
 

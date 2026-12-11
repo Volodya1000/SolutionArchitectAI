@@ -7,13 +7,16 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import {
   proposalChoicesFixture,
   proposalReceiptFixture,
-} from '../../shared/api/proposal-test-fixtures';
-import { revisedSketchFixture, sketchFixture } from '../../shared/api/sketch-test-fixtures';
+} from '../../shared/api/resources/proposal-test-fixtures';
+import {
+  revisedSketchFixture,
+  sketchFixture,
+} from '../../shared/api/resources/sketch-test-fixtures';
 import {
   sketchCommandSchema,
   type SketchCommand,
   type SketchKind,
-} from '../../shared/api/sketches';
+} from '../../shared/api/resources/sketches';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { SketchCard } from './sketch-card';
 import { SketchPicker } from './sketch-picker';

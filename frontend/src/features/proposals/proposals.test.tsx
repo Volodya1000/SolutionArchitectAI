@@ -7,9 +7,12 @@ import { webcrypto } from 'node:crypto';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { zDraftView } from '../../shared/api/generated/zod.gen';
-import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
-import { createTaskScope, TaskContext } from '../../shared/api/task-context';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
+import {
+  proposalFixture,
+  proposalProgressFixture,
+} from '../../shared/api/resources/proposal-test-fixtures';
+import { createTaskScope, TaskContext } from '../../shared/api/scope/task-context';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { Proposals } from './proposals';
 

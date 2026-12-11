@@ -29,7 +29,7 @@ async function lint(relative, source, expected) {
 try {
   await lint(
     'src/shared/ui/test-import-probe.ts',
-    "export { fixtureId } from '../api/test-network-fixtures';",
+    "export { fixtureId } from '../api/resources/test-network-fixtures';",
     'no-restricted-imports',
   );
   await lint(

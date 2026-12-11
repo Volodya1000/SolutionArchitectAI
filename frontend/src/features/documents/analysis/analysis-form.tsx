@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useTaskNavigate, useTaskScope } from '../../../shared/api/task-context';
+import { useTaskNavigate, useTaskScope } from '../../../shared/api/scope/task-context';
 
-import { recordExtraction } from '../../../shared/api/use-extraction-history';
-import { QueryError } from '../../../shared/ui/query-error';
-import { TaskLink as Link } from '../../../shared/ui/task-link';
+import { recordExtraction } from '../../../shared/api/queries/use-extraction-history';
+import { QueryError } from '../../../shared/ui/feedback/query-error';
+import { TaskLink as Link } from '../../../shared/ui/navigation/task-link';
 import { AnalysisActions } from './analysis-actions';
 import { AnalysisContextStatus } from './analysis-context';
 import { HistorySelection } from './history-selection';

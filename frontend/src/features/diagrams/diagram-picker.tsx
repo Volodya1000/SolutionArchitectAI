@@ -1,16 +1,19 @@
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { diagramSourcesOptions, diagramViewsOptions } from '../../shared/api/diagram-queries';
+import {
+  diagramSourcesOptions,
+  diagramViewsOptions,
+} from '../../shared/api/queries/diagram-queries';
 import {
   createDiagram,
   diagramError,
   diagramViews,
   type DiagramSource,
-} from '../../shared/api/diagrams';
-import { taskKeys } from '../../shared/api/query-keys';
-import { useTaskScope } from '../../shared/api/task-context';
+} from '../../shared/api/resources/diagrams';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
-import { revisionLabel } from '../../shared/ui/revision-label';
+import { revisionLabel } from '../../shared/ui/labels/revision-label';
 
 export function DiagramPicker({ taskId, chatId }: { taskId: string; chatId: string }) {
   const [open, setOpen] = useState(false);

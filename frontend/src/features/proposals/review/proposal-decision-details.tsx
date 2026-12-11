@@ -1,5 +1,5 @@
-import { type ProposalView } from '../../../shared/api/proposals';
-import { OriginalText } from '../../../shared/ui/readable-content';
+import { type ProposalView } from '../../../shared/api/resources/proposals';
+import { OriginalText } from '../../../shared/ui/content/readable-content';
 import { rationaleText } from './proposal-format';
 export function ProposalTechnical({ proposal }: { proposal: ProposalView }) {
   return (

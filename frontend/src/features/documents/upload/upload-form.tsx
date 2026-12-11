@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { Button } from '../../../shared/ui/button';
-import { QueryError } from '../../../shared/ui/query-error';
+import { QueryError } from '../../../shared/ui/feedback/query-error';
 import { useUpload } from './use-upload';
 
 type UploadState = ReturnType<typeof useUpload>;

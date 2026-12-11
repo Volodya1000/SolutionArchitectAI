@@ -1,8 +1,12 @@
 import { useEffect, useRef } from 'react';
-import type { ModelView } from '../../shared/api/diagrams';
+import type { ModelView } from '../../shared/api/resources/diagrams';
 import { Button } from '../../shared/ui/button';
-import { displayText, distinctDisplayTexts, sameDisplayText } from '../../shared/ui/display-text';
-import { OriginalText, ReadableContent } from '../../shared/ui/readable-content';
+import {
+  displayText,
+  distinctDisplayTexts,
+  sameDisplayText,
+} from '../../shared/ui/content/display-text';
+import { OriginalText, ReadableContent } from '../../shared/ui/content/readable-content';
 import { approvalName, attributeName, formatValue, kindName, qualityName } from './model-format';
 
 export function ObjectDetails({

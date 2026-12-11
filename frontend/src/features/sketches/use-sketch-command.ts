@@ -1,15 +1,15 @@
+import { commandOutcomeUnknown } from '../../shared/api/errors/command-errors';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { taskKeys } from '../../shared/api/query-keys';
+import { taskKeys } from '../../shared/api/queries/query-keys';
 import {
   createSketch,
   listSketches,
   sketchCommandSchema,
-  sketchOutcomeUnknown,
   type SketchCommand,
   type SketchView,
-} from '../../shared/api/sketches';
-import { useTaskScope } from '../../shared/api/task-context';
+} from '../../shared/api/resources/sketches';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { useCommandMutation } from '../../shared/hooks/use-command-mutation';
 
 export const sketchCommandKey = (taskId: string, chatId: string, parentId = 'new') =>
@@ -40,7 +40,7 @@ export function useSketchCommand(taskId: string, chatId: string, parentId?: stri
   const { pending, mutation } = useCommandMutation({
     key,
     schema: sketchCommandSchema,
-    outcomeUnknown: sketchOutcomeUnknown,
+    outcomeUnknown: commandOutcomeUnknown,
     execute: async (command: SketchCommand) => {
       setStopped(false);
       const request = new AbortController();
@@ -51,7 +51,7 @@ export function useSketchCommand(taskId: string, chatId: string, parentId?: stri
         controller.current = null;
       }
     },
-    onSuccess: async (sketch) => {
+    onSuccess: (sketch) => {
       client.setQueryData(taskKeys(scopeKey).sketch(taskId, sketch.sketch_id), sketch);
       client.setQueryData<SketchView[]>(
         taskKeys(scopeKey).sketches(taskId, chatId),
@@ -60,12 +60,8 @@ export function useSketchCommand(taskId: string, chatId: string, parentId?: stri
           sketch,
         ],
       );
-      await Promise.all([
-        client.invalidateQueries({ queryKey: taskKeys(scopeKey).sketches(taskId, chatId) }),
-        client.invalidateQueries({ queryKey: taskKeys(scopeKey).chat(chatId) }),
-      ]);
     },
-    onError: async () => {
+    onSettled: async () => {
       await Promise.all([
         client.invalidateQueries({ queryKey: taskKeys(scopeKey).sketches(taskId, chatId) }),
         client.invalidateQueries({ queryKey: taskKeys(scopeKey).chat(chatId) }),

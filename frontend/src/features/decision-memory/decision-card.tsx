@@ -1,12 +1,12 @@
 import { FileText, MessageSquare } from 'lucide-react';
-import type { MemoryEntry } from '../../shared/api/decision-memory';
-import { useTaskScope } from '../../shared/api/task-context';
-import { TaskLink } from '../../shared/ui/task-link';
+import type { MemoryEntry } from '../../shared/api/resources/decision-memory';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { DiscussButton } from '../clarifications';
 import { memoryReturnQuery } from './memory-address';
 import { decisionDisplay, type DecisionDisplay, type MemorySource } from './decision-display';
 import { OriginalDecision } from './original-decision';
-import { ReadableContent } from '../../shared/ui/readable-content';
+import { ReadableContent } from '../../shared/ui/content/readable-content';
 import { DecisionMeta } from './status';
 import type { ReactNode } from 'react';
 import { sourceName, sourceLocation } from './source-label';

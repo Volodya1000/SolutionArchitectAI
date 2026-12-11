@@ -5,8 +5,8 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import type { DocumentVersion, ParsedDocument } from '../../../shared/api/documents';
-import { fixtureHash, fixtureId } from '../../../shared/api/test-network-fixtures';
+import type { DocumentVersion, ParsedDocument } from '../../../shared/api/resources/documents';
+import { fixtureHash, fixtureId } from '../../../shared/api/resources/test-network-fixtures';
 import { VersionViewer } from './version-viewer';
 
 const separator = '| --- | --- |';

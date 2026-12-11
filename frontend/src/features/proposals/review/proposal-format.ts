@@ -1,5 +1,9 @@
-import { type ProposalView } from '../../../shared/api/proposals';
-import { displaySegments, displayTitle, parseCodedRow } from '../../../shared/ui/display-text';
+import { type ProposalView } from '../../../shared/api/resources/proposals';
+import {
+  displaySegments,
+  displayTitle,
+  parseCodedRow,
+} from '../../../shared/ui/content/display-text';
 export function proposalTitle(request: string): string {
   const prefix = request.split(': ')[0]?.trim();
   if (prefix && prefix.length >= 12 && prefix.length <= 90) return prefix;

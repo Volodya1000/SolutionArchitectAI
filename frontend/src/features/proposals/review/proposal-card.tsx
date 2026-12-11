@@ -3,7 +3,7 @@ import {
   proposalError,
   type ProposalProgress,
   type ProposalView,
-} from '../../../shared/api/proposals';
+} from '../../../shared/api/resources/proposals';
 import { Button } from '../../../shared/ui/button';
 import { useProposalQueries } from '../hooks/use-proposal-queries';
 import { ProposalActions } from './proposal-actions';

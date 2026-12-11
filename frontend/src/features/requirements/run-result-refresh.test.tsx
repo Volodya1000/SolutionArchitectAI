@@ -4,9 +4,12 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { clarificationSchema } from '../../shared/api/clarifications';
-import { extractionSchema, type Extraction } from '../../shared/api/extractions';
-import { fixtureId, storedModelProfileFixture } from '../../shared/api/test-network-fixtures';
+import { clarificationSchema } from '../../shared/api/resources/clarifications';
+import { extractionSchema, type Extraction } from '../../shared/api/resources/extractions';
+import {
+  fixtureId,
+  storedModelProfileFixture,
+} from '../../shared/api/resources/test-network-fixtures';
 import { RunResult } from './run-result';
 import { Requirements } from './requirements';
 

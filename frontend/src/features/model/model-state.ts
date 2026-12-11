@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
-import { diagramSourcesOptions, diagramViewsOptions } from '../../shared/api/diagram-queries';
-import { readModelView, type DiagramSource } from '../../shared/api/diagrams';
+import {
+  diagramSourcesOptions,
+  diagramViewsOptions,
+} from '../../shared/api/queries/diagram-queries';
+import { readModelView, type DiagramSource } from '../../shared/api/resources/diagrams';
 import type { DiagramChoice } from '../../shared/api/generated/types.gen';
 import { zDiagramSourceOutput } from '../../shared/api/generated/zod.gen';
-import { readModelData } from '../../shared/api/model-data';
-import { useTaskScope } from '../../shared/api/task-context';
+import { readModelData } from '../../shared/api/resources/model-data';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 
 function decodeSource(value: string | null): DiagramSource | undefined {
   if (!value) return undefined;

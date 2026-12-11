@@ -1,4 +1,4 @@
-import type { DocumentVersion } from '../../../shared/api/documents';
+import type { DocumentVersion } from '../../../shared/api/resources/documents';
 
 export function LatestVersionChoice({
   latest,

@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router';
-import { useExtractionHistory } from '../../../shared/api/use-extraction-history';
-import { AnalysisOption } from '../../../shared/ui/analysis-option';
+import { useExtractionHistory } from '../../../shared/api/queries/use-extraction-history';
+import { AnalysisOption } from '../../../shared/ui/labels/analysis-option';
 import { Button } from '../../../shared/ui/button';
 
 export function HistorySelection({ disabled }: { disabled: boolean }) {

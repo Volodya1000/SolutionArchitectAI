@@ -1,5 +1,5 @@
-import type { MemoryEntry } from '../../shared/api/decision-memory';
-import { TaskLink } from '../../shared/ui/task-link';
+import type { MemoryEntry } from '../../shared/api/resources/decision-memory';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 
 export function OriginalDecision({ entry }: { entry: MemoryEntry }) {
   return (

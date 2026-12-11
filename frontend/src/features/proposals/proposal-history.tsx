@@ -1,8 +1,8 @@
 import { type UseQueryResult } from '@tanstack/react-query';
-import { type ProposalIndexItem } from '../../shared/api/architecture-entry';
-import { displayText, displayTitle } from '../../shared/ui/display-text';
-import { QueryError } from '../../shared/ui/query-error';
-import { TaskLink } from '../../shared/ui/task-link';
+import { type ProposalIndexItem } from '../../shared/api/resources/architecture-entry';
+import { displayText, displayTitle } from '../../shared/ui/content/display-text';
+import { QueryError } from '../../shared/ui/feedback/query-error';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 export type ProposalIndexQuery = UseQueryResult<ProposalIndexItem[], Error>;
 
 export function ProposalHistory({ index }: { index: ProposalIndexQuery }) {

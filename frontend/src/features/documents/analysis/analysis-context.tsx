@@ -1,4 +1,4 @@
-import { QueryError } from '../../../shared/ui/query-error';
+import { QueryError } from '../../../shared/ui/feedback/query-error';
 import { useAnalysisContext } from './use-analysis-context';
 export function AnalysisContextStatus({
   context,

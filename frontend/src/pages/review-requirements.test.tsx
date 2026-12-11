@@ -3,7 +3,7 @@ import {
   fixtureHash,
   fixtureId,
   storedModelProfileFixture,
-} from '@/shared/api/test-network-fixtures';
+} from '../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -13,9 +13,9 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { Documents } from '../features/documents';
 import { Requirements } from '../features/requirements';
-import { mockExtractions } from '../shared/api/extraction-test-fixtures';
+import { mockExtractions } from '../shared/api/resources/extraction-test-fixtures';
 import { sessionStore } from '../shared/storage/session-storage';
-import { WorkspaceHeading } from './workspace-content';
+import { WorkspaceHeading } from './workspace/workspace-heading';
 
 const requirement = {
   id: fixtureId('r1'),

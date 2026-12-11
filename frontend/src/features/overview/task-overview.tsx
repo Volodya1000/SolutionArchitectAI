@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
-import { readTaskOverview, type TaskOverviewData } from '../../shared/api/overview';
-import { taskKeys } from '../../shared/api/query-keys';
-import { useTaskScope } from '../../shared/api/task-context';
-import { QueryError } from '../../shared/ui/query-error';
-import { TaskLink as Link } from '../../shared/ui/task-link';
+import { readTaskOverview, type TaskOverviewData } from '../../shared/api/resources/overview';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { QueryError } from '../../shared/ui/feedback/query-error';
+import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
 import { ArchitectureSummary, ExpectedArtifacts } from './architecture-summary';
 import { Attention } from './attention';
 import blueprint from './blueprint.svg';

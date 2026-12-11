@@ -6,8 +6,8 @@ import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { ModelWorkspace } from './model-workspace';
-import { TaskContext, createTaskScope } from '../../shared/api/task-context';
-import type { ModelView } from '../../shared/api/diagrams';
+import { TaskContext, createTaskScope } from '../../shared/api/scope/task-context';
+import type { ModelView } from '../../shared/api/resources/diagrams';
 
 const task = '10000000-0000-4000-8000-000000000002';
 const loader = '755c8bdc-9f7f-56e2-8336-c56286d476a6';

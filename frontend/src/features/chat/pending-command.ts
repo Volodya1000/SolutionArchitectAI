@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { defaultTaskId, taskScopeKey } from '../../shared/api/task-address';
+import { defaultTaskId, taskScopeKey } from '../../shared/api/scope/task-address';
 import { readStoredCommand, saveStoredCommand } from '../../shared/storage/stored-command';
 export { readStoredCommand, saveStoredCommand } from '../../shared/storage/stored-command';
 

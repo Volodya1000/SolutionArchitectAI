@@ -5,9 +5,9 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { zConfirmApplicability } from '../../../shared/api/generated/zod.gen';
-import { proposalFixture } from '../../../shared/api/proposal-test-fixtures';
-import type { ApplicabilityView } from '../../../shared/api/proposals';
-import { fixtureHash, fixtureId } from '../../../shared/api/test-network-fixtures';
+import { proposalFixture } from '../../../shared/api/resources/proposal-test-fixtures';
+import type { ApplicabilityView } from '../../../shared/api/resources/proposals';
+import { fixtureHash, fixtureId } from '../../../shared/api/resources/test-network-fixtures';
 import { sessionStore } from '../../../shared/storage/session-storage';
 import { ProposalApplicability } from './proposal-applicability';
 

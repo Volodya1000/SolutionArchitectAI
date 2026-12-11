@@ -1,15 +1,15 @@
-import { useTaskScope } from '../../shared/api/task-context';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   extractionActive,
   type Extraction,
   type ExtractionSummary,
   useExtractionApi,
-} from '../../shared/api/extractions';
-import { recordExtraction } from '../../shared/api/use-extraction-history';
-import { errorText } from '../../shared/api/resource-client';
+} from '../../shared/api/resources/extractions';
+import { recordExtraction } from '../../shared/api/queries/use-extraction-history';
+import { errorText } from '../../shared/api/transport/resource-client';
 import { Button } from '../../shared/ui/button';
-import { PipelineChanges } from '../../shared/ui/pipeline-changes';
+import { PipelineChanges } from '../../shared/ui/content/pipeline-changes';
 
 const statusText: Readonly<Record<Extraction['status'], string>> = {
   queued: 'Извлечение в очереди',

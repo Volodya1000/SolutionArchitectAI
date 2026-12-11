@@ -4,11 +4,11 @@ import {
   acceptDraftBase,
   baseCommandSchema,
   reviewDraftBase,
-} from '../../shared/api/publication-review';
-import { publicationError, publicationUnknown } from '../../shared/api/publications';
-import { taskKeys } from '../../shared/api/query-keys';
-import type { RepositoryHistory } from '../../shared/api/repository';
-import { useTaskScope } from '../../shared/api/task-context';
+} from '../../shared/api/resources/publication-review';
+import { publicationError, publicationUnknown } from '../../shared/api/resources/publications';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import type { RepositoryHistory } from '../../shared/api/resources/repository';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { readStoredCommand, saveStoredCommand } from '../../shared/storage/stored-command';
 import { Button } from '../../shared/ui/button';
 import { RepositoryModelDiff } from './model-diff';

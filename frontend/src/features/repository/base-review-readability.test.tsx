@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import type { RepositoryHistory } from '../../shared/api/repository';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
-import { TaskContext, createTaskScope } from '../../shared/api/task-context';
+import type { RepositoryHistory } from '../../shared/api/resources/repository';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
+import { TaskContext, createTaskScope } from '../../shared/api/scope/task-context';
 import { DraftBaseReview } from './base-review';
 
 const task = fixtureId('base-review-readability');

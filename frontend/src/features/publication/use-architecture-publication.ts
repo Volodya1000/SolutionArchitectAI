@@ -1,4 +1,4 @@
-import { refreshArchitecture } from '../../shared/api/architecture-cache';
+import { refreshArchitecture } from '../../shared/api/queries/architecture-cache';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect } from 'react';
 import {
@@ -14,9 +14,9 @@ import {
   verifyPublicationResponse,
   type PublicationCommand,
   type PublicationResponse,
-} from '../../shared/api/publications';
-import { taskKeys } from '../../shared/api/query-keys';
-import { useTaskScope } from '../../shared/api/task-context';
+} from '../../shared/api/resources/publications';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { useStoredCommand } from '../../shared/hooks/use-stored-command';
 import { saveStoredCommand } from '../../shared/storage/stored-command';
 

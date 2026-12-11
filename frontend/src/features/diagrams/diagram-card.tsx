@@ -5,10 +5,10 @@ import {
   diagramFile,
   readDiagram,
   type DiagramView,
-} from '../../shared/api/diagrams';
-import { useTaskScope } from '../../shared/api/task-context';
+} from '../../shared/api/resources/diagrams';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
-import { DiagramViewer } from '../../shared/ui/diagram-viewer';
+import { DiagramViewer } from '../../shared/ui/diagrams/diagram-viewer';
 
 export function DiagramCard({ taskId, messageId }: { taskId: string; messageId: string }) {
   const { key: scopeKey } = useTaskScope();

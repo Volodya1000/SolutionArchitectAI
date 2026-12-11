@@ -5,16 +5,16 @@ import {
   snapshotSchema,
   terminal,
   type Snapshot,
-} from '../../shared/api/chat-contracts';
-import { mergeChatMetadata } from '../../shared/api/chat-metadata';
-import { taskKeys } from '../../shared/api/query-keys';
-import { useTaskScope } from '../../shared/api/task-context';
+} from '../../shared/api/contracts/chat-contracts';
+import { mergeChatMetadata } from '../../shared/api/contracts/chat-metadata';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import {
   InputValidationError,
   MESSAGE_LIMIT,
   MESSAGE_LIMIT_HINT,
   messageLength,
-} from '../../shared/api/validation';
+} from '../../shared/api/errors/validation';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { chatDraftKey, readPending, savePending } from './pending-command';
 import { subscribeToRun } from './run-events';

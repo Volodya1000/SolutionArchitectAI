@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { DiscussionBinding } from '../../../shared/api/discussions';
-import { startProposalSchema } from '../../../shared/api/proposals';
+import type { DiscussionBinding } from '../../../shared/api/resources/discussions';
+import { startProposalSchema } from '../../../shared/api/resources/proposals';
 import { readStoredCommand } from '../../../shared/storage/stored-command';
 import { Button } from '../../../shared/ui/button';
 import { discussionProposalContext } from './proposal-draft';

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { z } from 'zod';
-import { scopeKey } from '../../shared/api/task-address';
-import { useTaskScope } from '../../shared/api/task-context';
+import { scopeKey } from '../../shared/api/scope/task-address';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { commandStore } from '../../shared/storage/command-store';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { readStoredCommand } from '../../shared/storage/stored-command';

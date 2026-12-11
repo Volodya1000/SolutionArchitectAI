@@ -1,4 +1,4 @@
-import { savedAddendumCommandSchema } from '../../../shared/api/brd-addendums';
+import { savedAddendumCommandSchema } from '../../../shared/api/resources/brd-addendums';
 
 export const addendumCommandKey = (taskId: string, versionId: string) =>
   `brd-addendum:${taskId}:${versionId}`;

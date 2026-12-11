@@ -1,6 +1,6 @@
 import { attributeName, kindName, formatValue } from './model-format';
-import { displayText } from '../../shared/ui/display-text';
-import type { ModelView } from '../../shared/api/diagrams';
+import { displayText } from '../../shared/ui/content/display-text';
+import type { ModelView } from '../../shared/api/resources/diagrams';
 import { Button } from '../../shared/ui/button';
 
 type ModelTableProps = { view: ModelView; openObject: (id: string) => void };

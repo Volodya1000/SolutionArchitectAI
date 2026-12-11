@@ -1,21 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { commandOutcomeUnknown } from '../../../shared/api/errors/command-errors';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   confirmApplicability,
   confirmApplicabilitySchema,
   proposalError,
-  proposalOutcomeUnknown,
   proposalSource,
   readApplicability,
   type ApplicabilityView,
   type ConfirmApplicability,
   type ProposalView,
-} from '../../../shared/api/proposals';
-import { useTaskScope } from '../../../shared/api/task-context';
-import { readStoredCommand, saveStoredCommand } from '../../../shared/storage/stored-command';
+} from '../../../shared/api/resources/proposals';
+import { useTaskScope } from '../../../shared/api/scope/task-context';
+import { useCommandMutation } from '../../../shared/hooks/use-command-mutation';
+import { taskKeys } from '../../../shared/api/queries/query-keys';
 import { Button } from '../../../shared/ui/button';
-import { displayText, sameDisplayText } from '../../../shared/ui/display-text';
-import { OriginalText, ReadableContent } from '../../../shared/ui/readable-content';
+import { displayText, sameDisplayText } from '../../../shared/ui/content/display-text';
+import { OriginalText, ReadableContent } from '../../../shared/ui/content/readable-content';
 import { proposalProgressKey } from '../hooks/use-proposal-queries';
 
 type Choice = ApplicabilityView['rows'][number]['choice'];
@@ -77,32 +78,19 @@ function useApplicabilityCommand(taskId: string, review: ApplicabilityView) {
   const { key: scopeKey } = useTaskScope();
   const client = useQueryClient();
   const key = `pending-applicability:${taskId}:${review.proposal_id}`;
-  const [pending, setPending] = useState(() => readStoredCommand(key, confirmApplicabilitySchema));
-  const mutation = useMutation({
-    retry: false,
-    mutationFn: async (command: ConfirmApplicability) => {
-      saveStoredCommand(key, command);
-      setPending(command);
-      try {
-        const value = await confirmApplicability(taskId, review.proposal_id, command);
-        saveStoredCommand(key, null);
-        setPending(null);
-        return value;
-      } catch (error) {
-        if (!proposalOutcomeUnknown(error)) {
-          saveStoredCommand(key, null);
-          setPending(null);
-        }
-        throw error;
-      }
-    },
+  const { pending, mutation } = useCommandMutation({
+    key,
+    schema: confirmApplicabilitySchema,
+    execute: (command: ConfirmApplicability) =>
+      confirmApplicability(taskId, review.proposal_id, command),
+    outcomeUnknown: commandOutcomeUnknown,
     onSuccess: async () => {
       await Promise.all([
         client.invalidateQueries({
           queryKey: proposalProgressKey(taskId, review.proposal_id, scopeKey),
         }),
         client.invalidateQueries({
-          queryKey: [...scopeKey, 'proposal', taskId, review.proposal_id],
+          queryKey: taskKeys(scopeKey).proposal(taskId, review.proposal_id),
         }),
         client.invalidateQueries({
           queryKey: [...scopeKey, 'applicability', taskId, review.proposal_id],

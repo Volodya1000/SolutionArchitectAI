@@ -1,10 +1,10 @@
 import { ArrowLeft, Clock3, Layers3 } from 'lucide-react';
 import { useState } from 'react';
-import { ApiError } from '../../shared/api/api-error';
-import type { MemoryEntry } from '../../shared/api/decision-memory';
+import { ApiError } from '../../shared/api/errors/api-error';
+import type { MemoryEntry } from '../../shared/api/resources/decision-memory';
 import { Button } from '../../shared/ui/button';
-import { ReadableContent } from '../../shared/ui/readable-content';
-import { TaskLink } from '../../shared/ui/task-link';
+import { ReadableContent } from '../../shared/ui/content/readable-content';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { DecisionCard } from './decision-card';
 import { decisionDisplay } from './decision-display';
 import { memoryAddress } from './memory-address';

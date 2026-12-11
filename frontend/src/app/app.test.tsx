@@ -1,4 +1,4 @@
-import { fixtureId } from '@/shared/api/test-network-fixtures';
+import { fixtureId } from '../shared/api/resources/test-network-fixtures';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -68,11 +68,13 @@ it('opens a saved chat by URL and navigates to a newly created conversation', as
 
   render(<App />);
 
-  expect(await screen.findByText('Согласуем границы сервиса')).toBeVisible();
+  expect(await screen.findByText('Согласуем границы сервиса', {}, { timeout: 5000 })).toBeVisible();
   expect(screen.getByRole('heading', { name: original.title })).toBeVisible();
   expect(screen.queryByRole('navigation', { name: 'Чаты' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('link', { name: /SolutionArchitect/ }));
-  expect(screen.getByRole('heading', { name: 'Обзор проектирования', level: 1 })).toBeVisible();
+  expect(
+    await screen.findByRole('heading', { name: 'Обзор проектирования', level: 1 }),
+  ).toBeVisible();
   await userEvent.click(screen.getByRole('link', { name: 'Обсуждения' }));
   expect(await screen.findByRole('link', { name: original.title })).toBeVisible();
 

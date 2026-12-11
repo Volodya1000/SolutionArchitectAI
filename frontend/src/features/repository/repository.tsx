@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { GitBranch, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
-import { type RepositoryHistory } from '../../shared/api/repository';
-import { useTaskScope } from '../../shared/api/task-context';
-import { repositoryHistoryOptions } from '../../shared/api/workspace-queries';
+import { type RepositoryHistory } from '../../shared/api/resources/repository';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { repositoryHistoryOptions } from '../../shared/api/queries/workspace-queries';
 import { Button } from '../../shared/ui/button';
-import { TaskLink } from '../../shared/ui/task-link';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { PublicationHistory } from './history';
 import { RepositoryPublication } from './publication';
 import { RepositorySnapshot, type SnapshotSelection } from './snapshot';

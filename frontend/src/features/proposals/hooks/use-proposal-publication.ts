@@ -1,4 +1,4 @@
-import { verifySelectedDraft } from '../../../shared/api/publications';
+import { verifySelectedDraft } from '../../../shared/api/resources/publications';
 import { useArchitecturePublication } from '../../publication';
 
 export function useProposalPublication(taskId: string, proposalId: string, acceptedDigest: string) {

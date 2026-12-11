@@ -1,8 +1,8 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
-import { chatSchema, runSchema, type Snapshot } from '../../shared/api/chat-contracts';
-import { scopeKey } from '../../shared/api/task-address';
-import { createTaskScope } from '../../shared/api/task-context';
+import { chatSchema, runSchema, type Snapshot } from '../../shared/api/contracts/chat-contracts';
+import { scopeKey } from '../../shared/api/scope/task-address';
+import { createTaskScope } from '../../shared/api/scope/task-context';
 import { subscribeToRun } from './run-events';
 
 const sources: ControlledSource[] = [];

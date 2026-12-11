@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { ProposalView } from '../../../shared/api/proposals';
+import type { ProposalView } from '../../../shared/api/resources/proposals';
 import {
   publicationBlock,
   publicationError,
@@ -8,9 +8,9 @@ import {
   publicationReceipt,
   terminalPublication,
   type ArchitectureStatus,
-} from '../../../shared/api/publications';
-import { useTaskScope } from '../../../shared/api/task-context';
-import { architectureStatusOptions } from '../../../shared/api/workspace-queries';
+} from '../../../shared/api/resources/publications';
+import { useTaskScope } from '../../../shared/api/scope/task-context';
+import { architectureStatusOptions } from '../../../shared/api/queries/workspace-queries';
 import { sessionStore } from '../../../shared/storage/session-storage';
 import { Button } from '../../../shared/ui/button';
 import { PinnedDiagramAction } from '../../diagrams';

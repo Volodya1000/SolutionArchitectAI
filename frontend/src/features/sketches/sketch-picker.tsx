@@ -1,18 +1,22 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
-import { diagramSourcesOptions } from '../../shared/api/diagram-queries';
-import { diagramSourceKey, diagramSources, type DiagramSource } from '../../shared/api/diagrams';
+import { diagramSourcesOptions } from '../../shared/api/queries/diagram-queries';
+import {
+  diagramSourceKey,
+  diagramSources,
+  type DiagramSource,
+} from '../../shared/api/resources/diagrams';
 import {
   sketchError,
   sketchKinds,
   type SketchKind,
   type SketchView,
-} from '../../shared/api/sketches';
-import { useTaskScope } from '../../shared/api/task-context';
+} from '../../shared/api/resources/sketches';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { Button } from '../../shared/ui/button';
-import { FormFields } from '../../shared/ui/form-fields';
-import { revisionLabel } from '../../shared/ui/revision-label';
+import { FormFields } from '../../shared/ui/forms/form-fields';
+import { revisionLabel } from '../../shared/ui/labels/revision-label';
 import { useSketchCommand } from './use-sketch-command';
 
 type SketchCommandState = ReturnType<typeof useSketchCommand>;

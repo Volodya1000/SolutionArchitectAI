@@ -1,12 +1,12 @@
-import { fixtureId } from '@/shared/api/test-network-fixtures';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import type { ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { type Snapshot } from '../../shared/api/chat-contracts';
-import { scopeKey } from '../../shared/api/task-address';
+import { type Snapshot } from '../../shared/api/contracts/chat-contracts';
+import { scopeKey } from '../../shared/api/scope/task-address';
 import { useChat } from './use-chat';
 
 const active: Snapshot = {

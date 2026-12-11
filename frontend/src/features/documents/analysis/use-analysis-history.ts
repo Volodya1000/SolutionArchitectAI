@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import type { matchingExtractions } from '../../../shared/api/extractions';
-import { extractionActive, useExtractionApi } from '../../../shared/api/extractions';
-import { useTaskScope } from '../../../shared/api/task-context';
+import type { matchingExtractions } from '../../../shared/api/resources/extractions';
+import { extractionActive, useExtractionApi } from '../../../shared/api/resources/extractions';
+import { useTaskScope } from '../../../shared/api/scope/task-context';
 
 export function useAnalysisHistory(
   selected: ReadonlySet<string>,

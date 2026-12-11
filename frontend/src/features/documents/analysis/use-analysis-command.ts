@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { commandOutcomeUnknown } from '../../../shared/api/command-errors';
+import { commandOutcomeUnknown } from '../../../shared/api/errors/command-errors';
 import {
   type Extraction,
   type ExtractionCommand,
   useExtractionApi,
-} from '../../../shared/api/extractions';
-import { useTaskScope } from '../../../shared/api/task-context';
+} from '../../../shared/api/resources/extractions';
+import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { useCommandMutation } from '../../../shared/hooks/use-command-mutation';
 import { extractionCommandSchema } from '../saved-work';
 

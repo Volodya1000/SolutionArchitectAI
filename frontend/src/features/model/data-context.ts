@@ -1,5 +1,5 @@
-import type { DiagramSource } from '../../shared/api/diagrams';
-import type { DataSetRow, DataFlowRow } from '../../shared/api/model-data';
+import type { DiagramSource } from '../../shared/api/resources/diagrams';
+import type { DataSetRow, DataFlowRow } from '../../shared/api/resources/model-data';
 import type { DataChangeContext } from './data-discussion';
 import { modelName } from './model-format';
 

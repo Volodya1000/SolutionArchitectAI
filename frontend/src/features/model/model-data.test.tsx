@@ -5,8 +5,8 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { createTaskScope, TaskContext } from '../../shared/api/task-context';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
+import { createTaskScope, TaskContext } from '../../shared/api/scope/task-context';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { sessionStore } from '../../shared/storage/session-storage';
 import {
   dataModelView,

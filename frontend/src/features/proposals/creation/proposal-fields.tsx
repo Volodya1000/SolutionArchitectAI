@@ -1,6 +1,6 @@
-import { type ProposalChoices, type ProposalView } from '../../../shared/api/proposals';
+import { type ProposalChoices, type ProposalView } from '../../../shared/api/resources/proposals';
 import { sessionStore } from '../../../shared/storage/session-storage';
-import { displayTitle } from '../../../shared/ui/display-text';
+import { displayTitle } from '../../../shared/ui/content/display-text';
 import { ProposalEvidence } from '../evidence/proposal-evidence';
 import { proposalEvidenceKey, type DraftFields } from './proposal-draft';
 export function ProposalSketchChoice({

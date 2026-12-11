@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router';
-import { useClarifications } from '../../../shared/api/use-clarifications';
+import { useClarifications } from '../../../shared/api/queries/use-clarifications';
 export function useAnalysisContext(newHistory: boolean) {
   const [search] = useSearchParams();
   const runId = search.get('historyRun') ?? search.get('run');

@@ -1,18 +1,22 @@
+import { parsedDocumentOptions } from '../../../shared/api/queries/document-queries';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   locatorText,
   parserWarningText,
-  useDocumentApi,
   type ParsedDocument,
-} from '../../../shared/api/documents';
-import { useTaskScope } from '../../../shared/api/task-context';
-import { isMarkdownSeparator, parseCodedRow, sourceLabel } from '../../../shared/ui/display-text';
-import { QueryError } from '../../../shared/ui/query-error';
-import { OriginalText, ReadableContent } from '../../../shared/ui/readable-content';
-import { TaskLink } from '../../../shared/ui/task-link';
-import { useDocumentVersionLabel } from '../../../shared/ui/use-document-version-label';
+} from '../../../shared/api/resources/documents';
+import { useTaskScope } from '../../../shared/api/scope/task-context';
+import {
+  isMarkdownSeparator,
+  parseCodedRow,
+  sourceLabel,
+} from '../../../shared/ui/content/display-text';
+import { QueryError } from '../../../shared/ui/feedback/query-error';
+import { OriginalText, ReadableContent } from '../../../shared/ui/content/readable-content';
+import { TaskLink } from '../../../shared/ui/navigation/task-link';
+import { useDocumentVersionLabel } from '../../../shared/ui/labels/use-document-version-label';
 import { DiscussButton } from '../../clarifications';
 import { BrdAddendums } from '../addendums/brd-addendums';
 import { SourceTables } from './source-tables';
@@ -24,13 +28,12 @@ export function VersionViewer({
   versionId: string;
   fragmentId: string | null;
 }) {
-  const { key: scopeKey, url } = useTaskScope();
+  const scope = useTaskScope();
+  const { url } = scope;
   const [search] = useSearchParams();
-  const { parsedVersion } = useDocumentApi();
   const { version, label } = useDocumentVersionLabel(versionId);
   const parsed = useQuery({
-    queryKey: [...scopeKey, 'parsed', versionId],
-    queryFn: () => parsedVersion(versionId),
+    ...parsedDocumentOptions(scope, versionId),
   });
   return (
     <section className="surface-card source-viewer" aria-label={label}>

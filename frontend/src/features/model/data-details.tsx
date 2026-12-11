@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
-import type { DataSetRow, DataFlowRow, ModelData } from '../../shared/api/model-data';
-import { useTaskScope } from '../../shared/api/task-context';
+import type { DataSetRow, DataFlowRow, ModelData } from '../../shared/api/resources/model-data';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
-import { displayText } from '../../shared/ui/display-text';
-import { OriginalText, ReadableContent } from '../../shared/ui/readable-content';
+import { displayText } from '../../shared/ui/content/display-text';
+import { OriginalText, ReadableContent } from '../../shared/ui/content/readable-content';
 import { accessName, attributeName, formatValue, modelName } from './model-format';
 import { DataDiscussButton, DataProposal } from './data-discussion';
 import { dataChangeContext, isTechnicalBasis } from './data-context';

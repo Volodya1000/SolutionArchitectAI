@@ -1,7 +1,7 @@
-import type { AddendumBasis } from '../../../shared/api/brd-addendums';
-import { displayText, sameDisplayText, sourceLabel } from '../../../shared/ui/display-text';
-import { OriginalText, ReadableContent } from '../../../shared/ui/readable-content';
-import { TaskLink } from '../../../shared/ui/task-link';
+import type { AddendumBasis } from '../../../shared/api/resources/brd-addendums';
+import { displayText, sameDisplayText, sourceLabel } from '../../../shared/ui/content/display-text';
+import { OriginalText, ReadableContent } from '../../../shared/ui/content/readable-content';
+import { TaskLink } from '../../../shared/ui/navigation/task-link';
 
 export function AddendumEvidence({
   basis,

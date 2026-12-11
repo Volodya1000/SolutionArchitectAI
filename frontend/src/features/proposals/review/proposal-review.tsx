@@ -1,8 +1,8 @@
-import { type ProposalView } from '../../../shared/api/proposals';
-import { useSavedSketch } from '../../../shared/api/sketch-queries';
+import { type ProposalView } from '../../../shared/api/resources/proposals';
+import { useSavedSketch } from '../../../shared/api/queries/sketch-queries';
 import { Button } from '../../../shared/ui/button';
-import { displayText, distinctDisplayTexts } from '../../../shared/ui/display-text';
-import { ReadableContent } from '../../../shared/ui/readable-content';
+import { displayText, distinctDisplayTexts } from '../../../shared/ui/content/display-text';
+import { ReadableContent } from '../../../shared/ui/content/readable-content';
 import { ProposalApplicability } from '../applicability/proposal-applicability';
 import { ProposalClaims, ProposalEvidence } from '../evidence/proposal-evidence';
 import { ProposalDecisionAudit, ProposalTechnical } from './proposal-decision-details';

@@ -2,8 +2,8 @@
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './shared/ui/styles.css';
-@import './shared/ui/form-fields.css';
-@import './pages/workspace.css';
+@import './shared/ui/forms/form-fields.css';
+@import './pages/workspace/workspace.css';
 @import './features/chat/styles.css';
 @import './features/proposals/styles.css';
 @import './features/proposals/review.css';
@@ -16,7 +16,7 @@
 @import './features/requirements/styles.css';
 @import './features/clarifications/styles.css';
 @import './features/model/styles.css';
-@import './shared/ui/diagram-viewer.css';
+@import './shared/ui/diagrams/diagram-viewer.css';
 /* Feedback colors follow feature text defaults. */
-@import './shared/ui/feedback.css';
+@import './shared/ui/feedback/feedback.css';
 @custom-variant dark (&:where(.dark, .dark *));

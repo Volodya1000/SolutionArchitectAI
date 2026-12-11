@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { useTaskScope } from '../../shared/api/task-context';
-import { proposalIndexOptions } from '../../shared/api/workspace-queries';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { proposalIndexOptions } from '../../shared/api/queries/workspace-queries';
 import { Button } from '../../shared/ui/button';
-import { TaskLink } from '../../shared/ui/task-link';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { ArchitectureEntry } from './architecture-entry';
 import { ProposalHistory, ProposalOrigin, type ProposalIndexQuery } from './proposal-history';
 import { ProposalCard } from './review/proposal-card';

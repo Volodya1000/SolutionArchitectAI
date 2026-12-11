@@ -1,9 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
-import { proposalFixture } from '../../../shared/api/proposal-test-fixtures';
-import type { ProposalView } from '../../../shared/api/proposals';
-import { fixtureId } from '../../../shared/api/test-network-fixtures';
+import { proposalFixture } from '../../../shared/api/resources/proposal-test-fixtures';
+import type { ProposalView } from '../../../shared/api/resources/proposals';
+import { fixtureId } from '../../../shared/api/resources/test-network-fixtures';
 import { ProposalClaims, ProposalEvidence } from '../evidence/proposal-evidence';
 
 const wording = 'Получать справочник ежедневно в 06:00; завершать до 06:15.';

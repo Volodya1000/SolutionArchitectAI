@@ -1,5 +1,8 @@
-import { PublicationPreflightError, verifySelectedDraft } from '../../shared/api/publications';
-import type { RepositoryHistory } from '../../shared/api/repository';
+import {
+  PublicationPreflightError,
+  verifySelectedDraft,
+} from '../../shared/api/resources/publications';
+import type { RepositoryHistory } from '../../shared/api/resources/repository';
 import { useArchitecturePublication } from '../publication';
 
 export function usePublication(taskId: string, drafts: RepositoryHistory['drafts']) {

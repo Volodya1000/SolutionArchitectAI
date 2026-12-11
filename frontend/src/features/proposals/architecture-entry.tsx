@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { entryError, type DraftView } from '../../shared/api/architecture-entry';
-import { useTaskScope } from '../../shared/api/task-context';
-import { architectureDraftOptions } from '../../shared/api/workspace-queries';
+import { entryError, type DraftView } from '../../shared/api/resources/architecture-entry';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { architectureDraftOptions } from '../../shared/api/queries/workspace-queries';
 import { Button } from '../../shared/ui/button';
-import { QueryError } from '../../shared/ui/query-error';
+import { QueryError } from '../../shared/ui/feedback/query-error';
 import { AnalysisBasis } from './analysis-basis';
 import { CatalogImport } from './catalog-import';
 import { ProposalDiscussion } from './proposal-discussion';

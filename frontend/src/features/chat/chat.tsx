@@ -1,3 +1,4 @@
+import { discussionOptions } from '../../shared/api/queries/discussion-queries';
 import {
   AssistantRuntimeProvider,
   ThreadPrimitive,
@@ -6,14 +7,13 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
-import { type Message, type Snapshot } from '../../shared/api/chat-contracts';
-import { diagramMessages } from '../../shared/api/diagrams';
-import { useDiscussionApi } from '../../shared/api/discussions';
-import { proposalMessages } from '../../shared/api/proposals';
-import { taskKeys } from '../../shared/api/query-keys';
-import { useTaskScope } from '../../shared/api/task-context';
+import { type Message, type Snapshot } from '../../shared/api/contracts/chat-contracts';
+import { diagramMessages } from '../../shared/api/resources/diagrams';
+import { proposalMessages } from '../../shared/api/resources/proposals';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
-import { QueryStatus } from '../../shared/ui/query-status';
+import { QueryStatus } from '../../shared/ui/feedback/query-status';
 import { DiscussionHeader } from '../clarifications';
 import { TaskMemoryLink } from '../decision-memory';
 import { DiagramPicker } from '../diagrams';
@@ -214,11 +214,9 @@ function Conversation({
 }
 
 function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: string }) {
-  const { key } = useTaskScope();
-  const { readDiscussion } = useDiscussionApi();
+  const scope = useTaskScope();
   const discussion = useQuery({
-    queryKey: [...key, 'discussion', chatId],
-    queryFn: () => readDiscussion(chatId),
+    ...discussionOptions(scope, chatId),
     enabled: Boolean(data),
     retry: false,
   });

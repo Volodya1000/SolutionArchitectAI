@@ -2,7 +2,7 @@ import {
   type ProposalChoices,
   type ProposalView,
   type StartProposal,
-} from '../../../shared/api/proposals';
+} from '../../../shared/api/resources/proposals';
 import { Button } from '../../../shared/ui/button';
 import { useProposalCommand } from '../hooks/use-proposal-command';
 import { proposalEvidenceKey, type ProposalDraft } from './proposal-draft';

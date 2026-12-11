@@ -1,0 +1,27 @@
+{
+  "initialJavaScript": {
+    "bytes": 1416744,
+    "gzip": 406224
+  },
+  "coldRouteJavaScript:overview": {
+    "bytes": 1416744,
+    "gzip": 406224
+  },
+  "allJavaScript": {
+    "bytes": 1416744,
+    "gzip": 406224
+  },
+  "entireBuild": {
+    "bytes": 1498625,
+    "gzip": 422856
+  },
+  "chunkCount": 1,
+  "chunks": [
+    {
+      "file": "assets/index-BYB3Ldpj.js",
+      "bytes": 1416744,
+      "gzip": 406224,
+      "initial": true
+    }
+  ]
+}

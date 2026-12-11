@@ -1,12 +1,13 @@
+import { documentVersionsOptions } from '../../shared/api/queries/document-queries';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { type Document, type DocumentVersion, useDocumentApi } from '../../shared/api/documents';
-import { useTaskScope } from '../../shared/api/task-context';
+import { type Document, type DocumentVersion } from '../../shared/api/resources/documents';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
-import { QueryError } from '../../shared/ui/query-error';
-import { documentVersionLabel } from '../../shared/ui/resource-labels';
-import { TaskLink as Link } from '../../shared/ui/task-link';
+import { QueryError } from '../../shared/ui/feedback/query-error';
+import { documentVersionLabel } from '../../shared/ui/labels/resource-labels';
+import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
 import { UploadForm } from './upload/upload-form';
 import { LatestVersionChoice } from './versions/latest-version-choice';
 
@@ -19,12 +20,10 @@ export function DocumentCard({
   selected: ReadonlySet<string>;
   toggle: (id: string) => void;
 }) {
-  const { key: scopeKey } = useTaskScope();
-  const { documentVersions } = useDocumentApi();
+  const scope = useTaskScope();
   const [expanded, setExpanded] = useState(false);
   const versions = useQuery({
-    queryKey: [...scopeKey, 'documents', document.file_id, 'versions'],
-    queryFn: () => documentVersions(document.file_id),
+    ...documentVersionsOptions(scope, document.file_id),
     enabled: expanded,
   });
   return (

@@ -9,8 +9,8 @@ import {
   publicationCommandSchema,
   publicationReceipt,
   PublicationPreflightError,
-} from '../../shared/api/publications';
-import { defaultTaskId } from '../../shared/api/task-address';
+} from '../../shared/api/resources/publications';
+import { defaultTaskId } from '../../shared/api/scope/task-address';
 import { commandStore } from '../../shared/storage/command-store';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { useArchitecturePublication } from './use-architecture-publication';

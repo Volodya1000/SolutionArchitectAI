@@ -10,6 +10,7 @@ export function useCommandMutation<C extends StoredCommand, R>(options: {
   outcomeUnknown: (error: unknown) => boolean;
   onSuccess: (result: R) => Promise<unknown> | void;
   onError?: (error: Error) => Promise<unknown> | void;
+  onSettled?: () => Promise<unknown> | void;
 }) {
   const { pending, store } = useStoredCommand(options.key, options.schema);
   const mutation = useMutation({
@@ -28,6 +29,7 @@ export function useCommandMutation<C extends StoredCommand, R>(options: {
       }
     },
     onSuccess: options.onSuccess,
+    onSettled: () => options.onSettled?.(),
     onError: (error) => options.onError?.(error),
   });
   return { pending, store, mutation };

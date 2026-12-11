@@ -1,7 +1,10 @@
-import { extractionActive, type ExtractionSummary } from '../../../shared/api/extractions';
+import {
+  extractionActive,
+  type ExtractionSummary,
+} from '../../../shared/api/resources/extractions';
 import { Button } from '../../../shared/ui/button';
-import { PipelineChanges } from '../../../shared/ui/pipeline-changes';
-import { TaskLink as Link } from '../../../shared/ui/task-link';
+import { PipelineChanges } from '../../../shared/ui/content/pipeline-changes';
+import { TaskLink as Link } from '../../../shared/ui/navigation/task-link';
 
 export function AnalysisActions({
   previous,

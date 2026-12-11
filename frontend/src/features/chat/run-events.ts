@@ -1,11 +1,16 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
-import type { chatSchema } from '../../shared/api/chat-contracts';
-import { envelopeSchema, terminal, type Run, type Snapshot } from '../../shared/api/chat-contracts';
-import { applyChatMetadata, mergeChatMetadata } from '../../shared/api/chat-metadata';
+import type { chatSchema } from '../../shared/api/contracts/chat-contracts';
+import {
+  envelopeSchema,
+  terminal,
+  type Run,
+  type Snapshot,
+} from '../../shared/api/contracts/chat-contracts';
+import { applyChatMetadata, mergeChatMetadata } from '../../shared/api/contracts/chat-metadata';
 import { zChatTitleEvent } from '../../shared/api/generated/zod.gen';
-import { taskKeys } from '../../shared/api/query-keys';
-import { legacyTaskScope, type TaskScope } from '../../shared/api/task-context';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { legacyTaskScope, type TaskScope } from '../../shared/api/scope/task-context';
 import { mergeSnapshot } from './stream';
 
 export function subscribeToRun(

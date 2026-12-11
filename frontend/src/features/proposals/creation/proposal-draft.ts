@@ -1,9 +1,9 @@
 import { type Dispatch, type SetStateAction } from 'react';
-import type { DiscussionBinding } from '../../../shared/api/discussions';
-import { type ProposalChoices, type ProposalView } from '../../../shared/api/proposals';
-import type { SketchView } from '../../../shared/api/sketches';
+import type { DiscussionBinding } from '../../../shared/api/resources/discussions';
+import { type ProposalChoices, type ProposalView } from '../../../shared/api/resources/proposals';
+import type { SketchView } from '../../../shared/api/resources/sketches';
 import { sessionStore } from '../../../shared/storage/session-storage';
-import { displayTitle } from '../../../shared/ui/display-text';
+import { displayTitle } from '../../../shared/ui/content/display-text';
 export type ProposalContext = {
   subjectId: string;
   targetId?: string;

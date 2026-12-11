@@ -1,4 +1,4 @@
-import { useDocumentVersionLabel } from '../../shared/ui/use-document-version-label';
+import { useDocumentVersionLabel } from '../../shared/ui/labels/use-document-version-label';
 import type { MemorySource } from './decision-display';
 import { sourceName, sourceLocation } from './source-label';
 

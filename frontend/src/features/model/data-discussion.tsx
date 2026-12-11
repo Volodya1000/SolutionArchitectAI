@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { chatSchema } from '../../shared/api/chat-contracts';
-import type { DiagramSource } from '../../shared/api/diagrams';
-import { taskKeys } from '../../shared/api/query-keys';
-import { useTaskScope } from '../../shared/api/task-context';
-import { chatListOptions } from '../../shared/api/workspace-queries';
+import { chatSchema } from '../../shared/api/contracts/chat-contracts';
+import type { DiagramSource } from '../../shared/api/resources/diagrams';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { chatListOptions } from '../../shared/api/queries/workspace-queries';
 import { Button } from '../../shared/ui/button';
-import { QueryError } from '../../shared/ui/query-error';
+import { QueryError } from '../../shared/ui/feedback/query-error';
 import { DiscussButton } from '../clarifications';
 import { ProposalForm } from '../proposals';
 

@@ -16,8 +16,8 @@ import type {
   RevisionFiles,
 } from '../../shared/api/generated/types.gen';
 import { zPublishDraft } from '../../shared/api/generated/zod.gen';
-import { createTaskScope, TaskContext } from '../../shared/api/task-context';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
+import { createTaskScope, TaskContext } from '../../shared/api/scope/task-context';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { Repository } from './repository';
 

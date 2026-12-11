@@ -2,7 +2,7 @@ import {
   fixtureHash,
   fixtureId,
   storedModelProfileFixture,
-} from '@/shared/api/test-network-fixtures';
+} from '../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

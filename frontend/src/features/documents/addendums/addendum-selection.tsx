@@ -4,11 +4,11 @@ import {
   useBrdAddendumApi,
   type AddendumBasis,
   type DecisionPin,
-} from '../../../shared/api/brd-addendums';
-import { useTaskScope } from '../../../shared/api/task-context';
+} from '../../../shared/api/resources/brd-addendums';
+import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { Button } from '../../../shared/ui/button';
-import { displayText } from '../../../shared/ui/display-text';
-import { QueryError } from '../../../shared/ui/query-error';
+import { displayText } from '../../../shared/ui/content/display-text';
+import { QueryError } from '../../../shared/ui/feedback/query-error';
 import { addendumCommandKey, readAddendumCommand } from './addendum-command';
 import { AddendumEditor } from './addendum-editor';
 

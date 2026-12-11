@@ -1,8 +1,12 @@
 import { ComposerPrimitive, useAui, useAuiState } from '@assistant-ui/react';
 import { ArrowUp, Square } from 'lucide-react';
 import { useEffect } from 'react';
-import { useTaskScope } from '../../shared/api/task-context';
-import { MESSAGE_LIMIT, MESSAGE_LIMIT_HINT, messageLength } from '../../shared/api/validation';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import {
+  MESSAGE_LIMIT,
+  MESSAGE_LIMIT_HINT,
+  messageLength,
+} from '../../shared/api/errors/validation';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { Button } from '../../shared/ui/button';
 import { chatDraftKey } from './pending-command';

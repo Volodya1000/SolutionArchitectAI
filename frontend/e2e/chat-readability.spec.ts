@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { snapshotSchema } from '../src/shared/api/chat-contracts';
+import { snapshotSchema } from '../src/shared/api/contracts/chat-contracts';
 import { zProjectSummary, zTaskSummary } from '../src/shared/api/generated/zod.gen';
-import { defaultTaskId } from '../src/shared/api/task-address';
-import { fixtureId } from '../src/shared/api/test-network-fixtures';
+import { defaultTaskId } from '../src/shared/api/scope/task-address';
+import { fixtureId } from '../src/shared/api/resources/test-network-fixtures';
 
 const text =
   '| Требование | Время загрузки | Готовность | Источник | Формат |\n' +

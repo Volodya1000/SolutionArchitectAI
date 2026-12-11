@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useBrdAddendumApi } from '../../../shared/api/brd-addendums';
-import { useTaskScope } from '../../../shared/api/task-context';
-import { QueryError } from '../../../shared/ui/query-error';
-import { OriginalText, ReadableContent } from '../../../shared/ui/readable-content';
+import { useBrdAddendumApi } from '../../../shared/api/resources/brd-addendums';
+import { useTaskScope } from '../../../shared/api/scope/task-context';
+import { QueryError } from '../../../shared/ui/feedback/query-error';
+import { OriginalText, ReadableContent } from '../../../shared/ui/content/readable-content';
 import { AddendumEvidence } from './addendum-basis';
 import { AddendumSelection } from './addendum-selection';
 

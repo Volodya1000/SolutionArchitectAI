@@ -1,4 +1,4 @@
-import { requirementLabel } from '../../shared/ui/resource-labels';
+import { requirementLabel } from '../../shared/ui/labels/resource-labels';
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import {
@@ -6,9 +6,9 @@ import {
   categorySchema,
   type Category,
   type Requirement,
-} from '../../shared/api/extractions';
+} from '../../shared/api/resources/extractions';
 import { RequirementTable } from './requirement-table';
-import type { Decision, Question } from '../../shared/api/clarifications';
+import type { Decision, Question } from '../../shared/api/resources/clarifications';
 
 export function ExtractionResult({
   candidates,

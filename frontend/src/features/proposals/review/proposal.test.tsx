@@ -4,16 +4,16 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import type { DiscussionBinding } from '../../../shared/api/discussions';
+import type { DiscussionBinding } from '../../../shared/api/resources/discussions';
 import {
   proposalChoicesFixture,
   proposalFixture,
   proposalProgressFixture,
   proposalReceiptFixture,
-} from '../../../shared/api/proposal-test-fixtures';
-import type { ProposalProgress } from '../../../shared/api/proposals';
-import { scopeKey } from '../../../shared/api/task-address';
-import { fixtureId } from '../../../shared/api/test-network-fixtures';
+} from '../../../shared/api/resources/proposal-test-fixtures';
+import type { ProposalProgress } from '../../../shared/api/resources/proposals';
+import { scopeKey } from '../../../shared/api/scope/task-address';
+import { fixtureId } from '../../../shared/api/resources/test-network-fixtures';
 import { sessionStore } from '../../../shared/storage/session-storage';
 import { ProposalForm } from '../creation/proposal-form';
 import { ProposalPicker } from '../creation/proposal-picker';

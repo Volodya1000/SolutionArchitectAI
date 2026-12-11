@@ -1,8 +1,8 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import type { DataFlowRow, DataSetRow, ModelData } from '../../shared/api/model-data';
+import type { DataFlowRow, DataSetRow, ModelData } from '../../shared/api/resources/model-data';
 import { accessName, modelName } from './model-format';
 import { Button } from '../../shared/ui/button';
-import { displayText } from '../../shared/ui/display-text';
+import { displayText } from '../../shared/ui/content/display-text';
 
 type DataTableProps = {
   data: ModelData;

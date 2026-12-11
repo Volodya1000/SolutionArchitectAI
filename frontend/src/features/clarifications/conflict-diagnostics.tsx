@@ -1,5 +1,5 @@
-import type { ClarificationView } from '../../shared/api/clarifications';
-import { PinnedSource } from './discussion-subject';
+import type { ClarificationView } from '../../shared/api/resources/clarifications';
+import { PinnedSource } from './discussion/discussion-subject';
 
 const statuses = {
   candidate: 'Недостаточно оснований',

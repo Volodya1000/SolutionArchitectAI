@@ -1,7 +1,7 @@
-import type { ModelView } from '../../shared/api/diagrams';
-import type { DataFlowRow, ModelData } from '../../shared/api/model-data';
+import type { ModelView } from '../../shared/api/resources/diagrams';
+import type { DataFlowRow, ModelData } from '../../shared/api/resources/model-data';
 import { Button } from '../../shared/ui/button';
-import { DiagramViewer } from '../../shared/ui/diagram-viewer';
+import { DiagramViewer } from '../../shared/ui/diagrams/diagram-viewer';
 import { ObjectDetails } from './object-details';
 import { ModelCatalog, ModelRelations } from './model-tables';
 import { DataCatalog, FlowMatrix } from './data-tables';

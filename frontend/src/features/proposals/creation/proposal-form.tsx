@@ -1,11 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { proposalChoices, proposalError, type ProposalView } from '../../../shared/api/proposals';
-import { taskKeys } from '../../../shared/api/query-keys';
-import type { SketchView } from '../../../shared/api/sketches';
-import { useTaskScope } from '../../../shared/api/task-context';
+import {
+  proposalChoices,
+  proposalError,
+  type ProposalView,
+} from '../../../shared/api/resources/proposals';
+import { taskKeys } from '../../../shared/api/queries/query-keys';
+import type { SketchView } from '../../../shared/api/resources/sketches';
+import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { Button } from '../../../shared/ui/button';
-import { FormFields } from '../../../shared/ui/form-fields';
+import { FormFields } from '../../../shared/ui/forms/form-fields';
 import { useProposalCommand } from '../hooks/use-proposal-command';
 import { initialDraft, proposalDraftKey, type ProposalContext } from './proposal-draft';
 import { ProposalChoiceFields, ProposalRequest, ProposalSketchChoice } from './proposal-fields';

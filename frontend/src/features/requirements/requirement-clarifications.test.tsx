@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expect, it } from 'vitest';
-import { questionSchema, type Decision } from '../../shared/api/clarifications';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
+import { questionSchema, type Decision } from '../../shared/api/resources/clarifications';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { RequirementClarifications } from './requirement-clarifications';
 
 it('shows only the current question revision as an active requirement condition', () => {

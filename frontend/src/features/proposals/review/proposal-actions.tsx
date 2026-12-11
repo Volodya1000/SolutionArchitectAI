@@ -5,7 +5,7 @@ import {
   type PendingProposalDecision,
   type ProposalProgress,
   type ProposalView,
-} from '../../../shared/api/proposals';
+} from '../../../shared/api/resources/proposals';
 import { sessionStore } from '../../../shared/storage/session-storage';
 import { readStoredCommand } from '../../../shared/storage/stored-command';
 import { Button } from '../../../shared/ui/button';

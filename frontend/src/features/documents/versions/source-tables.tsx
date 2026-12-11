@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router';
-import type { ParsedDocument } from '../../../shared/api/documents';
-import { markdownCells as cells } from '../../../shared/ui/display-text';
-import { TaskLink } from '../../../shared/ui/task-link';
+import type { ParsedDocument } from '../../../shared/api/resources/documents';
+import { markdownCells as cells } from '../../../shared/ui/content/display-text';
+import { TaskLink } from '../../../shared/ui/navigation/task-link';
 
 export function SourceTables({ parsed }: { parsed: ParsedDocument }) {
   const tables = parsed.structure?.tables ?? [];

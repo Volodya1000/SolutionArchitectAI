@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { publicationReview } from '../../shared/api/publication-review';
-import { publicationBlock } from '../../shared/api/publications';
-import type { RepositoryHistory } from '../../shared/api/repository';
-import { useTaskScope } from '../../shared/api/task-context';
+import { publicationReview } from '../../shared/api/resources/publication-review';
+import { publicationBlock } from '../../shared/api/resources/publications';
+import type { RepositoryHistory } from '../../shared/api/resources/repository';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { usePublication } from './use-publication';
 

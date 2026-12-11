@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { readProposal, readProposalProgress } from '../../../shared/api/proposals';
-import { taskKeys } from '../../../shared/api/query-keys';
-import { scopeKey } from '../../../shared/api/task-address';
-import { useTaskScope } from '../../../shared/api/task-context';
+import { readProposal, readProposalProgress } from '../../../shared/api/resources/proposals';
+import { taskKeys } from '../../../shared/api/queries/query-keys';
+import { scopeKey } from '../../../shared/api/scope/task-address';
+import { useTaskScope } from '../../../shared/api/scope/task-context';
 
 export const proposalProgressKey = (
   taskId: string,

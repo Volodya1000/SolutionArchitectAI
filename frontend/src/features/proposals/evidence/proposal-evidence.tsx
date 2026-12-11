@@ -1,5 +1,5 @@
-import { proposalSource, type ProposalView } from '../../../shared/api/proposals';
-import { useTaskScope } from '../../../shared/api/task-context';
+import { proposalSource, type ProposalView } from '../../../shared/api/resources/proposals';
+import { useTaskScope } from '../../../shared/api/scope/task-context';
 import {
   displayText,
   displayTitle,
@@ -7,8 +7,8 @@ import {
   markdownCells,
   parseCodedRow,
   sameDisplayText,
-} from '../../../shared/ui/display-text';
-import { OriginalText, ReadableContent } from '../../../shared/ui/readable-content';
+} from '../../../shared/ui/content/display-text';
+import { OriginalText, ReadableContent } from '../../../shared/ui/content/readable-content';
 
 function distinctRequirementTitle(requirement: ProposalView['requirement']): string | null {
   const cells = requirement.title.trim().startsWith('|') ? markdownCells(requirement.title) : [];

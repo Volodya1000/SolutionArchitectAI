@@ -1,4 +1,4 @@
-import { type ProposalView } from '../../../shared/api/proposals';
+import { type ProposalView } from '../../../shared/api/resources/proposals';
 export function ProposalDiff({ proposal }: { proposal: ProposalView }) {
   if (proposal.diff.length === 0) return null;
   return (

@@ -1,6 +1,6 @@
-import { displayText, sameDisplayText } from '../../shared/ui/display-text';
-import { TaskLink as Link } from '../../shared/ui/task-link';
-import type { Decision, Question } from '../../shared/api/clarifications';
+import { displayText, sameDisplayText } from '../../shared/ui/content/display-text';
+import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
+import type { Decision, Question } from '../../shared/api/resources/clarifications';
 
 export function RequirementClarifications({
   runId,

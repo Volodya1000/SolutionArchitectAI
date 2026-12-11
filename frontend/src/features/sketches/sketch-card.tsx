@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import { startProposalSchema } from '../../shared/api/proposals';
-import { useSavedSketch } from '../../shared/api/sketch-queries';
+import { startProposalSchema } from '../../shared/api/resources/proposals';
+import { useSavedSketch } from '../../shared/api/queries/sketch-queries';
 import {
   sketchCommandSchema,
   sketchError,
   sketchFile,
   sketchKinds,
   type SketchView,
-} from '../../shared/api/sketches';
+} from '../../shared/api/resources/sketches';
 import { readStoredCommand } from '../../shared/storage/stored-command';
 import { Button } from '../../shared/ui/button';
-import { DiagramComparison } from '../../shared/ui/diagram-comparison';
-import { DiagramViewer } from '../../shared/ui/diagram-viewer';
+import { DiagramComparison } from '../../shared/ui/diagrams/diagram-comparison';
+import { DiagramViewer } from '../../shared/ui/diagrams/diagram-viewer';
 import { proposalCommandKey, ProposalForm } from '../proposals';
 import { SketchForm } from './sketch-picker';
 import { sketchCommandKey } from './use-sketch-command';
