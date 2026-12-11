@@ -15,6 +15,15 @@ export const decisionTitle = 'Загрузка справочника';
 
 export function memoryEntry(version = 1): MemoryEntry {
   const source = {
+    alias: null,
+    evidence_reason: null,
+    external_document_id: null,
+    external_version_id: null,
+    locator: null,
+    media_type: null,
+    parse_digest: null,
+    parser_version: null,
+    size_bytes: null,
     id: '80000000-0000-4000-8000-000000000002',
     document_id: '90000000-0000-4000-8000-000000000001',
     version_id: documentVersionId,

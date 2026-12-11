@@ -32,7 +32,8 @@ export function ProposalSubmit({
     selected.blockers.length === 0 &&
     view &&
     draft.confirmed === proposalEvidenceKey(choices, draft) &&
-    validText;
+    validText &&
+    proposalContextCurrent(context, choices);
   const submit = () => {
     if (!selected) return;
     command.mutation.mutate({
@@ -54,15 +55,62 @@ export function ProposalSubmit({
   };
   return (
     <>
-      <ProposalBaseNotice
-        selectedVersion={context?.version}
-        baseVersion={choices.base_version}
-        contextual={Boolean(context)}
-      />
+      <ProposalContextNotice context={context} choices={choices} />
       <Button disabled={!canSubmit || refreshing} onClick={submit}>
         {parent ? 'Получить исправленное предложение' : 'Получить предложение'}
       </Button>
     </>
+  );
+}
+
+function proposalContextCurrent(
+  context: ProposalContext | undefined,
+  choices: ProposalChoices,
+): boolean {
+  if (!context?.check) return true;
+  if (context.check.source.kind !== 'draft') return false;
+  return (
+    context.check.source.version === choices.base_version &&
+    context.check.source.digest === choices.base_digest &&
+    requirementContextCurrent(context, choices) &&
+    choices.views.some((view) => view.id === context.viewId)
+  );
+}
+
+function requirementContextCurrent(context: ProposalContext, choices: ProposalChoices): boolean {
+  const requirement = context.check?.requirement;
+  return Boolean(
+    requirement &&
+    choices.requirements.some(
+      (item) => item.id === requirement.id && item.revision === requirement.revision,
+    ),
+  );
+}
+
+function ProposalContextNotice({
+  context,
+  choices,
+}: {
+  context: ProposalContext | undefined;
+  choices: ProposalChoices;
+}) {
+  if (context?.check)
+    return proposalContextCurrent(context, choices) ? (
+      <p className="notice">
+        Основание закреплено за проверкой: требование, вид и точная редакция модели.
+      </p>
+    ) : (
+      <p className="notice error-text" role="alert">
+        Основание этой проверки не совпадает с текущим черновиком. Подготовка исправления
+        остановлена. Откройте текущую редакцию и повторите проверки.
+      </p>
+    );
+  return (
+    <ProposalBaseNotice
+      selectedVersion={context?.version}
+      baseVersion={choices.base_version}
+      contextual={Boolean(context)}
+    />
   );
 }
 

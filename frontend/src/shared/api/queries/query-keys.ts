@@ -2,6 +2,13 @@ import type { DiagramSource } from '../resources/diagrams';
 import { scopeKey } from '../scope/task-address';
 
 export const taskKeys = (scope: readonly unknown[] = scopeKey) => ({
+  formalCheckRuns: () => [...scope, 'formal-check-runs'] as const,
+  formalCheckRun: (id: string | null) => [...scope, 'formal-check-run', id] as const,
+  formalCheckJournals: () => [...scope, 'formal-check-journal'] as const,
+  formalCheckJournal: (source: DiagramSource | undefined, runId: string | null) =>
+    [...scope, 'formal-check-journal', source, runId] as const,
+  checkEvidenceSources: (versionId: string) =>
+    [...scope, 'check-evidence-sources', versionId] as const,
   documents: () => [...scope, 'documents'] as const,
   documentVersions: (fileId: string | undefined) =>
     [...scope, 'documents', fileId, 'versions'] as const,

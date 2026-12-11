@@ -64,6 +64,7 @@ export function ProposalForm({
               draft={draft}
               setDraft={setDraft}
               taskId={taskId}
+              context={context}
             />
             <ProposalSubmit
               choices={choices.data}

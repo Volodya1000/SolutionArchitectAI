@@ -2,7 +2,7 @@ import { z } from 'zod';
 import {
   zDocumentVersionView,
   zDocumentView,
-  zSourceLocator,
+  zSourceLocatorOutput,
   zDocumentFragment,
   zParsedDocument,
   zUploadOperationView,
@@ -13,7 +13,7 @@ import { ApiError } from '../errors/api-error';
 
 export const versionSchema = zDocumentVersionView;
 export const documentSchema = zDocumentView;
-export const locatorSchema = zSourceLocator;
+export const locatorSchema = zSourceLocatorOutput;
 export const fragmentSchema = zDocumentFragment;
 export const parsedSchema = zParsedDocument.transform((data) => ({
   ...data,

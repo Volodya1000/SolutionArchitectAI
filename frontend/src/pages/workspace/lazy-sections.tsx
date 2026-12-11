@@ -25,3 +25,7 @@ export const DecisionMemoryPage = lazy(() =>
     default: module.DecisionMemoryPage,
   })),
 );
+
+export const FormalChecksPage = lazy(() =>
+  import('../../features/formal-checks').then((module) => ({ default: module.FormalChecksPage })),
+);

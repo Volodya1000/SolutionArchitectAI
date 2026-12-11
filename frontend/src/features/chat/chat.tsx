@@ -7,6 +7,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
+import { useSearchParams } from 'react-router';
 import { type Message, type Snapshot } from '../../shared/api/contracts/chat-contracts';
 import { diagramMessages } from '../../shared/api/resources/diagrams';
 import { proposalMessages } from '../../shared/api/resources/proposals';
@@ -214,6 +215,7 @@ function Conversation({
 }
 
 function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: string }) {
+  const [search] = useSearchParams();
   const scope = useTaskScope();
   const discussion = useQuery({
     ...discussionOptions(scope, chatId),
@@ -229,6 +231,7 @@ function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: strin
         taskId={data.chat.task_id}
         chatId={chatId}
         discussion={discussion.data}
+        initiallyOpen={search.get('proposal') === 'new'}
         disabled={!discussion.isSuccess}
       />
       <SketchPicker key={`sketch:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />

@@ -16,6 +16,7 @@
 @import './features/requirements/styles.css';
 @import './features/clarifications/styles.css';
 @import './features/model/styles.css';
+@import './features/formal-checks/styles.css';
 @import './shared/ui/diagrams/diagram-viewer.css';
 /* Feedback colors follow feature text defaults. */
 @import './shared/ui/feedback/feedback.css';

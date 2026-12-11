@@ -1,3 +1,4 @@
+import type { DiagramSource } from '../../../shared/api/resources/diagrams';
 import { type Dispatch, type SetStateAction } from 'react';
 import type { DiscussionBinding } from '../../../shared/api/resources/discussions';
 import { type ProposalChoices, type ProposalView } from '../../../shared/api/resources/proposals';
@@ -10,7 +11,8 @@ export type ProposalContext = {
   request: string;
   viewId: string;
   version?: number;
-  designScope: 'data_flows' | 'interactions';
+  designScope: 'component_responsibility' | 'data_flows' | 'interactions';
+  check?: { source: DiagramSource; requirement: { id: string; revision: number } };
 };
 
 export type ProposalDraft = {
@@ -30,12 +32,13 @@ export type DraftFields = {
 export function discussionProposalContext(
   subject: DiscussionBinding | null | undefined,
 ): ProposalContext | undefined {
-  if (
-    subject?.kind !== 'model_data' ||
-    !subject.model_source ||
-    !subject.model_subject_id ||
-    !subject.model_view_id
-  )
+  if (!subject) return undefined;
+  if (subject.kind === 'architecture_check') return checkProposalContext(subject);
+  return subject.kind === 'model_data' ? dataProposalContext(subject) : undefined;
+}
+
+function dataProposalContext(subject: DiscussionBinding): ProposalContext | undefined {
+  if (!subject.model_source || !subject.model_subject_id || !subject.model_view_id)
     return undefined;
   return {
     subjectId: subject.model_subject_id,
@@ -46,6 +49,23 @@ export function discussionProposalContext(
     viewId: subject.model_view_id,
     ...(subject.model_source.kind === 'draft' ? { version: subject.model_source.version } : {}),
     designScope: subject.model_design_scope ?? 'data_flows',
+  };
+}
+
+function checkProposalContext(subject: DiscussionBinding): ProposalContext | undefined {
+  if (!subject.architecture_check) return undefined;
+  const check = subject.architecture_check.check;
+  const context = check.fix_context;
+  if (!context.eligible || !context.requirement || !context.view_id || !context.design_scope)
+    return undefined;
+  return {
+    subjectId: check.id,
+    ...(context.subject_id ? { targetId: context.subject_id } : {}),
+    check: { source: context.source, requirement: context.requirement },
+    viewId: context.view_id,
+    designScope: context.design_scope,
+    ...(context.source.kind === 'draft' ? { version: context.source.version } : {}),
+    request: `Предложи исправление формального замечания «${displayTitle(check.title)}». ${check.details} Основание: ${check.basis} Покажи альтернативу и точное сравнение. Сохрани остальные принятые свойства.`,
   };
 }
 
@@ -61,13 +81,13 @@ export function proposalDraftKey(
 export function initialDraft(
   key: string,
   parent: ProposalView | undefined,
-  context: { request: string; viewId: string } | undefined,
+  context: ProposalContext | undefined,
   sketch: SketchView | undefined,
 ): ProposalDraft {
   return {
     request: initialRequest(key, parent, context, sketch),
     feedback: sessionStore.get(`${key}:feedback`) ?? '',
-    requirementId: '',
+    requirementId: context?.check?.requirement.id ?? '',
     viewId: context?.viewId ?? '',
     confirmed: null,
     includeParentSketch: sessionStore.get(`${key}:source-sketch`) !== 'omit',

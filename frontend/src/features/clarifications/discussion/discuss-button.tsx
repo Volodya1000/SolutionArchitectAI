@@ -10,11 +10,20 @@ import { useInvalidateClarifications } from '../../../shared/api/queries/use-cla
 import { Button } from '../../../shared/ui/button';
 import { usePersistedCommand } from '../commands/use-persisted-command';
 
-export function DiscussButton({ subject }: { subject: DiscussionSubject }) {
-  return <DiscussionCommandButton key={JSON.stringify(subject)} subject={subject} />;
+type DiscussProps = { subject: DiscussionSubject; label?: string; openProposal?: boolean };
+
+export function DiscussButton({ subject, label = 'Обсудить', openProposal = false }: DiscussProps) {
+  return (
+    <DiscussionCommandButton
+      key={JSON.stringify(subject)}
+      subject={subject}
+      label={label}
+      openProposal={openProposal}
+    />
+  );
 }
 
-function DiscussionCommandButton({ subject }: { subject: DiscussionSubject }) {
+function DiscussionCommandButton({ subject, label, openProposal }: DiscussProps) {
   const { recoverDiscussion, startDiscussion } = useDiscussionApi();
   const navigate = useTaskNavigate();
   const invalidate = useInvalidateClarifications();
@@ -25,7 +34,7 @@ function DiscussionCommandButton({ subject }: { subject: DiscussionSubject }) {
     execute: startDiscussion,
     onSuccess: async (chat) => {
       await invalidate();
-      await navigate(`/chats/${encodeURIComponent(chat.id)}`);
+      await navigate(`/chats/${encodeURIComponent(chat.id)}${openProposal ? '?proposal=new' : ''}`);
     },
   });
   return (
@@ -37,7 +46,7 @@ function DiscussionCommandButton({ subject }: { subject: DiscussionSubject }) {
         onClick={() => state.submit({ operation_id: crypto.randomUUID(), subject })}
       >
         <MessageSquare size={14} aria-hidden="true" />
-        {state.pending ? 'Повторить обсуждение' : 'Обсудить'}
+        {state.pending ? 'Повторить обсуждение' : label}
       </Button>
       {state.mutation.isError && (
         <p className="notice error-text" role="alert">

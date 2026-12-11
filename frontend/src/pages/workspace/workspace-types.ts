@@ -8,6 +8,7 @@ export type WorkspaceSection =
   | 'questions'
   | 'proposals'
   | 'model'
+  | 'checks'
   | 'decisions';
 
 export type WorkspaceChatContext = {

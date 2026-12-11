@@ -11,6 +11,7 @@ import {
   GitPullRequest,
   MessageSquare,
   CircleHelp,
+  ShieldCheck,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -144,6 +145,14 @@ function WorkspaceLinks({
         onNavigate={onNavigate}
       >
         Модель и схемы
+      </NavigationLink>
+      <NavigationLink
+        to="/checks"
+        icon={ShieldCheck}
+        active={section === 'checks'}
+        onNavigate={onNavigate}
+      >
+        Проверки
       </NavigationLink>
       <NavigationLink
         to={`/repository${query}`}

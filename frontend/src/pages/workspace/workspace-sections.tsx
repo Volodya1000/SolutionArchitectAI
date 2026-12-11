@@ -1,5 +1,6 @@
 import {
   TaskOverview,
+  FormalChecksPage,
   WorkspaceChat,
   WorkspaceDocuments,
   Requirements,
@@ -20,6 +21,7 @@ export const workspaceSections = [
   { path: 'questions', element: <Requirements questionsPage />, handle: { section: 'questions' } },
   { path: 'repository', element: <Repository />, handle: { section: 'repository' } },
   { path: 'proposals/:proposalId?', element: <Proposals />, handle: { section: 'proposals' } },
+  { path: 'checks', element: <FormalChecksPage />, handle: { section: 'checks' } },
   { path: 'model', element: <ModelWorkspace />, handle: { section: 'model' } },
   {
     path: 'decisions/:decisionId?',

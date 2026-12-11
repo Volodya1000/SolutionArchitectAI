@@ -300,6 +300,7 @@ it.each(['data_flows', 'interactions'] as const)(
       model_source: { kind: 'draft', version: 6, digest: 'a'.repeat(64) },
       model_subject_id: target,
       model_design_scope: designScope,
+      architecture_check: null,
       model_view_id: fixtureId('view'),
     };
     show(<ProposalPicker taskId="task" chatId="chat" discussion={discussion} />);

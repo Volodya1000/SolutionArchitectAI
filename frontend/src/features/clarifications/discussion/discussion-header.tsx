@@ -13,6 +13,7 @@ import { ClarificationContent } from '../clarifications';
 import { RequirementSubject, SourceSubject } from './discussion-subject';
 import { DiscussionVersion } from './discussion-version';
 import { displayText } from '../../../shared/ui/content/display-text';
+import { ReadableContent } from '../../../shared/ui/content/readable-content';
 
 export function DiscussionHeader({ chatId }: { chatId: string }) {
   const scope = useTaskScope();
@@ -31,8 +32,8 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
     );
   const subject = query.data;
   if (!subject) return null;
-  if (subject.kind === 'decision') return <DecisionDiscussion subject={subject} />;
-  if (subject.kind === 'model_data') return <ModelDataDiscussion subject={subject} />;
+  if (['decision', 'model_data', 'architecture_check'].includes(subject.kind))
+    return <SpecialDiscussion subject={subject} />;
   const singleSource = duplicatedSourceBacklink(subject, href);
   return (
     <aside className="discussion-context" aria-label="Предмет и источники обсуждения">
@@ -79,6 +80,79 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
           <ScopedDiscussion subject={subject} />
         </div>
       </details>
+    </aside>
+  );
+}
+
+function SpecialDiscussion({ subject }: { subject: DiscussionBinding }) {
+  if (subject.kind === 'decision') return <DecisionDiscussion subject={subject} />;
+  return subject.kind === 'model_data' ? (
+    <ModelDataDiscussion subject={subject} />
+  ) : (
+    <FormalCheckDiscussion subject={subject} />
+  );
+}
+
+function FormalCheckDiscussion({ subject }: { subject: DiscussionBinding }) {
+  const scope = useTaskScope();
+  const context = subject.architecture_check;
+  if (!context) return <p role="alert">Закреплённый контекст проверки недоступен.</p>;
+  const outcomes: Readonly<Record<string, string>> = {
+    passed: 'Пройдено',
+    violation: 'Нарушение',
+    not_applicable: 'Не применимо',
+    not_checked: 'Не проверено',
+  };
+  return (
+    <aside className="discussion-context" aria-label="Предмет и источники обсуждения">
+      <header className="surface-card discussion-subject">
+        <strong>Обсуждение формальной проверки</strong>
+        <p>{displayText(context.check.title)}</p>
+        <p>
+          {context.source.kind === 'draft'
+            ? `Черновик №${context.source.version}`
+            : 'Закреплённая опубликованная редакция'}{' '}
+          · {outcomes[context.check.outcome]}
+        </p>
+        <p className="notice">
+          Замечание и предмет закреплены за выбранным снимком. Сообщения не изменяют результат
+          проверки или модель.
+        </p>
+        <Link className="text-link" to={subject.backlink}>
+          Вернуться к проверке выбранной редакции
+        </Link>
+        <details>
+          <summary>Основание и источники проверки</summary>
+          <ReadableContent text={context.check.basis} />
+          <ReadableContent text={context.check.details} />
+          {context.check.subjects.map((item) =>
+            item.model_href ? (
+              <p key={`${item.kind}:${item.id}`}>
+                <Link to={item.model_href}>{displayText(item.name)}</Link>
+              </p>
+            ) : (
+              <p key={`${item.kind}:${item.id}`}>{displayText(item.name)} · Не включён в вид</p>
+            ),
+          )}
+          {context.check.sources.map((source) => (
+            <div key={source.id}>
+              {source.quote && <ReadableContent text={source.quote} />}
+              {source.view_url && (
+                <a href={scope.href(source.view_url)} target="_blank" rel="noreferrer">
+                  Открыть источник · {displayText(source.locator)}
+                </a>
+              )}
+            </div>
+          ))}
+        </details>
+        <details>
+          <summary>Технические сведения обсуждения</summary>
+          <p>Запуск: {context.run_id}</p>
+          <p>Проверка: {context.check.id}</p>
+          <p>SHA-256 модели: {context.model_digest}</p>
+          <pre>{JSON.stringify(context.source, null, 2)}</pre>
+        </details>
+      </header>
     </aside>
   );
 }

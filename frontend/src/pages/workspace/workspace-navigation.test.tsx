@@ -177,3 +177,9 @@ it('marks the model workspace as a separate page with the same analysis context'
     'aria-current',
   );
 });
+
+it('opens the formal-check workspace without treating an analysis run as a check run', () => {
+  const run = fixtureId('requirements-analysis');
+  showNavigation(`/requirements?run=${run}`, 'requirements');
+  expect(screen.getByRole('link', { name: 'Проверки' })).toHaveAttribute('href', '/checks');
+});
