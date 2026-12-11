@@ -457,16 +457,16 @@ SOLID применяется к реальным границам, KISS/YAGNI о
 Новые модули и вложенные наборы тестов автоматически попадают под контракт.
 Отрицательные проверки самого правила — `backend/tests/quality/test_test_import_boundaries.py`.
 
-[import-linter](https://import-linter.readthedocs.io/en/stable/contract_types/) дополняет Ruff/Mypy: проверяет граф импортов, а не форматирование/типы. Конфигурация — `backend/.importlinter`, команда CI `uv run --locked lint-imports .importlinter` из `backend` с установленным backend package.
+[import-linter](https://import-linter.readthedocs.io/en/stable/contract_types/) дополняет Ruff/Mypy: проверяет граф импортов, а не форматирование/типы. Конфигурация — `backend/.importlinter`, команда CI из корня репозитория — `uv run --locked --project backend lint-imports backend/.importlinter`.
 
 | Contract          | Конкретное ограничение                                                                                                                                                                          |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Layers            | `di` → `presentation \| infrastructure \| persistence \| config` → `application` → `domain`; порядок сверху вниз. Pipe означает независимые siblings, не последовательную зависимость адаптеров |
 | Forbidden imports | domain запрещены application/adapters/presentation/config/di и внешние sqlalchemy, fastapi, langchain_core, langchain_openai, langgraph, dishka; application запрещены реализации/SDK/config/di |
 | Independence      | presentation, infrastructure, persistence независимы; не применять ко всем фичам без различия, если между ними есть законные application-контракты                                              |
-| Acyclic siblings  | Для внутренних feature-пакетов domain/application — запрет циклов при разрешённых однонаправленных зависимостях; на выбранной версии проверить поддержку соответствующего contract              |
+| Acyclic siblings  | Запрет циклов в DI, Config, Domain, Presentation, Infrastructure, inbound DTO и ошибках. Application/Persistence целиком не включены: взаимные зависимости групп требуют отдельного разбора |
 
-Минимальный пример синтаксиса layers (фрагмент будущего файла, не установленная проверка):
+Минимальный пример синтаксиса действующего layers-контракта:
 
 ```ini
 [importlinter]
@@ -486,6 +486,16 @@ layers =
 [Layers](https://import-linter.readthedocs.io/en/stable/contract_types/layers/) запрещает обратные и косвенные зависимости, но разрешает верхнему слою импортировать любой нижний: отдельно [forbidden](https://import-linter.readthedocs.io/en/stable/contract_types/forbidden/) запрещает application/domain внешние SDK (с include_external_packages=True) и инфраструктурные пакеты. Для списка внешних пакетов указываются реальные import names, не distribution names. [Independence](https://import-linter.readthedocs.io/en/stable/contract_types/independence/) выражает peer isolation; не смешиваем pipe и colon на одной строке. DI исключается из peer independence и законно импортирует реализации.
 
 Нет blanket ignore_imports. Composition/bootstrap не реэкспортируется из корневого **init**, иначе косвенная связь создаст ложные циклы; TYPE_CHECKING imports не используются для обхода границ. Конфигурация проверяется на разрешённом примере и на искусственном forbidden import, а не только зелёным запуском пустого пакета. Acyclic contract/ручное ревью также нужны внутри слоя: один layers contract сам по себе не запрещает все циклы одного пакета.
+
+Границы провайдеров, Config, inbound DTO/ошибок и запрет продуктовых импортов
+тестов/инструментов описаны в [архитектуре backend](backend-architecture.md).
+В `backend-static` дополнительно запускается `tools.check_resource_construction`:
+создание SQL-ресурсов, HTTP-клиентов, пулов psycopg и Dishka-контейнеров
+разрешено только явно назначенным владельцам в Composition Root. AST-проверка
+различает импорты типов и вызовы, учитывает import aliases и generic-конструкторы.
+Отрицательные и разрешённые примеры находятся в
+`backend/tests/quality/test_resource_construction.py`; продуктовый скан входит
+также в backend-unit.
 
 ## Async, хранилища и контрактные испытания
 
