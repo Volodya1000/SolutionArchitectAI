@@ -5,7 +5,7 @@
 Принятое решение по документам: [ADR 0001 — сохранить парсеры и адаптивные бюджеты](adr/0001-document-context.md).
 Исследование закрыто; Docling и PR #72 в production не внедряются.
 
-Этапы 1–4B реализованы в `main`, включая уточнение требований, версионные черновики Domain и Git-публикацию. В предполагаемом рабочем процессе архитектор получает обоснованный diff на основе требований и прошлых решений, принимает или отклоняет изменения и видит схему соответствующей редакции. BRD и порядок следующих поставок представлены для согласования. [Обоснование](architecture-workflow-decision.md) · [Roadmap и приёмка](pull-request-roadmap.md)
+Поставлены обзор и область задачи, работа от BRD к предложению, память, эскизы, данные и взаимодействия. Следующий функциональный PR — 13a: формальные проверки и ручное покрытие. [Единый roadmap и статусы 23 этапов](pull-request-roadmap.md) · [Актуальный UX-реестр](mockup-parity.md).
 
 Историческая оценка LLM-стека от 12 ноября 2026 года опиралась на [ChatOpenAI](https://docs.langchain.com/oss/python/integrations/chat/openai), [LangGraph](https://docs.langchain.com/oss/python/langgraph/graph-api) и [PostgreSQL checkpointer](https://github.com/langchain-ai/langgraph/tree/main/libs/checkpoint-postgres). Установленные версии определяют [backend lock](../../backend/uv.lock) и [frontend lock](../../frontend/pnpm-lock.yaml).
 
@@ -40,11 +40,11 @@ flowchart TD
 | LLM и граф | langchain-core, langchain-openai, Pydantic, StructuredOutputGenerator; LangGraph + PostgreSQL checkpoints для многоэтапного проектирования | [Генерация](structured-output.md), [граф](agent-pipeline.md) |
 | Модель | Python Domain Model с валидаторами; JSON для сохранения/восстановления | [Модель и хранение](domain-model.md) |
 | Состояние | PostgreSQL / Git / local или S3; журнал и восстановление вместо общей транзакции | [Согласованность](persistence.md#согласованность-хранилищ) |
-| Frontend | React, TypeScript, Vite, React Router, TanStack Query; shadcn/ui + Tailwind CSS, assistant-ui. Предложен просмотр проверенных видов через PlantUML | [Рабочее место](frontend.md), [выбор библиотек](frontend-library-evaluation.md) |
+| Frontend | React, TypeScript, Vite, React Router, TanStack Query; shadcn/ui + Tailwind CSS, assistant-ui. Поставлен просмотр проверенных видов через PlantUML | [Рабочее место](frontend.md), [выбор библиотек](frontend-library-evaluation.md) |
 | Конфигурация | Pydantic Settings, несекретный YAML приложения, environment overrides и secret files | [Настройки](configuration.md) |
 | Поставка | `docker-compose.yml` для frontend/backend/PostgreSQL/PlantUML Server и durable Git/files; `docker-compose.vllm.yml` для локального vLLM; production — OpenShift с одним пишущим backend | [Развёртывание](deployment.md) |
 | Качество | Ruff, Mypy, Pylint, Bandit, import-linter, WPS231, pytest; ESLint, Prettier, TypeScript strict, Vitest, Playwright | [Проверки](quality-and-testing.md) |
-| Следующий результат | Архитектор рассматривает предложение по конкретному требованию, проверяет diff и принимает изменение в черновик | [Техническое задание PR 6](pr6-architecture-proposals.md), [промпт для Codex](pr6-codex-task.md) |
+| Следующий результат | Формальные проверки и отдельные ручные подтверждения по точному снимку | [Критерии 13a](pull-request-roadmap.md#ближайший-функциональный-pr-13a) |
 
 ## Что взято из Archi
 
