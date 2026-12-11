@@ -195,10 +195,6 @@ def mandatory_review_answer(payload: dict[str, object]) -> str | None:
 
 
 def structured_answer(body: object) -> str:
-    for payload_item in request_payloads(body):
-        sketch: str | None = sketch_answer(payload_item)
-        if sketch is not None:
-            return sketch
     design: str | None = design_answer(body)
     if design is not None:
         return design
@@ -363,6 +359,10 @@ def discussion_citation(fragment: object, analysis_id: object) -> str | None:
 def task_answer(body: dict[str, object], prompt: str) -> str:
     if title_request(body):
         return json.dumps(title_answer(prompt), ensure_ascii=False)
+    for payload in request_payloads(body):
+        sketch: str | None = sketch_answer(payload)
+        if sketch is not None:
+            return sketch
     return structured_answer(body)
 
 

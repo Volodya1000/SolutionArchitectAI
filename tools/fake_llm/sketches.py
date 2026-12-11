@@ -14,13 +14,8 @@ class Participant(TypedDict):
     evidence: list[Citation]
 
 
-def sketch_answer(payload: dict[str, object]) -> str | None:
-    operation: object = payload.get("operation")
-    if operation not in ("create_sketch", "revise_sketch"):
-        return None
-    sources: object = payload.get("sources")
-    kind: object = payload.get("kind")
-    if not isinstance(sources, list) or not sources or kind not in ("data_flow", "intersystem"):
+def first_citation(sources: object) -> Citation | None:
+    if not isinstance(sources, list) or not sources:
         return None
     source: object = sources[0]
     if not isinstance(source, dict):
@@ -29,7 +24,21 @@ def sketch_answer(payload: dict[str, object]) -> str | None:
     text: object = source.get("text")
     if not isinstance(reference, str) or not isinstance(text, str) or not text.strip():
         return None
-    evidence: list[Citation] = [{"ref": reference, "quote": text.strip()[:120]}]
+    return {"ref": reference, "quote": text.strip()[:120]}
+
+
+def sketch_answer(payload: dict[str, object]) -> str | None:
+    operation: object = payload.get("operation")
+    kind: object = payload.get("kind")
+    if operation not in ("create_sketch", "revise_sketch") or kind not in (
+        "data_flow",
+        "intersystem",
+    ):
+        return None
+    citation: Citation | None = first_citation(payload.get("sources"))
+    if citation is None:
+        return None
+    evidence: list[Citation] = [citation]
     nodes: list[Participant] = [
         Participant(id=key, label=label, kind="system", description=label, evidence=evidence)
         for key, label in (
