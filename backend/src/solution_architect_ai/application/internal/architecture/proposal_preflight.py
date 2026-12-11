@@ -2,6 +2,7 @@ from dataclasses import dataclass, replace
 from hashlib import sha256
 from uuid import UUID
 
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.proposal_errors import (
     DraftVersionConflict,
@@ -29,12 +30,17 @@ from solution_architect_ai.application.internal.architecture.source_pin_service 
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
+from solution_architect_ai.application.models.inbound.sketch_models import SketchView
 from solution_architect_ai.application.models.inbound.task_models import TaskArchitectureStatus
 from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
     ArchitectureRepository,
     ArchitectureStore,
+)
+from solution_architect_ai.application.protocols.outbound.sketch_store_protocols import SketchStore
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
 )
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
@@ -96,11 +102,22 @@ class ProposalPreflight:
         codec: ArchitectureCodec,
         repository: ArchitectureRepository,
         sources: SourcePinService,
+        sketches: StoreContext[SketchStore] | None = None,
     ) -> None:
         self._task: ArchitectureTaskContext = task
         self._codec: ArchitectureCodec = codec
         self._repository: ArchitectureRepository = repository
         self._sources: SourcePinService = sources
+        self._sketches: StoreContext[SketchStore] | None = sketches
+
+    async def load_sketch(self, sketch_id: UUID) -> SketchView:
+        if self._sketches is None:
+            raise ArchitectureFailure("sketch_unavailable", "Эскизы недоступны")
+        store: SketchStore
+        async with self._sketches.open() as store:
+            sketch: SketchView
+            sketch, _ = await store.get(sketch_id)
+        return sketch
 
     async def _status(self, store: ArchitectureStore) -> TaskArchitectureStatus:
         status: TaskArchitectureStatus = await store.publication.architecture_status(

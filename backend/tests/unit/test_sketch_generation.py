@@ -1,0 +1,420 @@
+from collections import deque
+from dataclasses import replace
+from typing import Final
+from uuid import UUID, uuid5
+
+import pytest
+from pydantic import BaseModel, ValidationError
+
+from solution_architect_ai.application.errors.structured_errors import (
+    StructuredErrorCode,
+    StructuredGenerationFailure,
+)
+from solution_architect_ai.application.internal.agents.sketch_generation_agent import (
+    SketchGenerationAgent,
+)
+from solution_architect_ai.application.internal.context.context_models import ContextFragment
+from solution_architect_ai.application.internal.context.sketch_context import sketch_sources
+from solution_architect_ai.application.internal.models.sketch_agent_models import SketchResponse
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.inbound.diagram_models import DraftDiagramSource
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
+)
+from solution_architect_ai.application.models.inbound.sketch_graph_models import (
+    SketchEdge,
+    SketchEdgeKind,
+    SketchEvidence,
+    SketchGraph,
+    SketchKind,
+    SketchNode,
+    SketchNodeKind,
+    SketchSource,
+)
+from solution_architect_ai.application.models.outbound.sketch_models import (
+    GeneratedSketch,
+    SketchGenerationContext,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredRequest,
+    StructuredResponse,
+)
+from solution_architect_ai.domain.architecture.model import ArchitectureModel
+from solution_architect_ai.domain.architecture.requirements import SourcePin
+from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.rendering.sketch_diagram_generator import (
+    SketchDiagramGenerator,
+    project_sketch,
+)
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
+
+NAMESPACE: Final[UUID] = UUID("4703f2dd-0e5a-44c6-b55f-ccac39756204")
+SOURCE_TEXT: Final[str] = "Система Север передаёт складские остатки системе Юг каждый час по HTTPS."
+
+
+class CharacterCounter:
+    def count(self, messages: list[MessageView]) -> int:
+        return sum(len(message.content) for message in messages)
+
+
+class ScriptedModel:
+    def __init__(self, responses: list[str]) -> None:
+        self.responses: deque[str] = deque(responses)
+        self.requests: list[StructuredRequest] = []
+
+    async def invoke[T: BaseModel](
+        self, request: StructuredRequest, _schema: type[T]
+    ) -> StructuredResponse[T]:
+        self.requests.append(request)
+        return StructuredResponse(text=self.responses.popleft(), finish_reason="stop")
+
+
+class CapturingRenderer:
+    def __init__(self) -> None:
+        self.requests: list[str] = []
+
+    async def render(self, puml: str) -> bytes:
+        self.requests.append(puml)
+        return (
+            b'<svg xmlns="http://www.w3.org/2000/svg"><script>bad()</script><text>safe</text></svg>'
+        )
+
+
+def context_fixture(text: str = SOURCE_TEXT) -> SketchGenerationContext:
+    return SketchGenerationContext(
+        task_id=NAMESPACE,
+        source=DraftDiagramSource(version=1, digest="a" * 64),
+        revision_label="Черновик 1",
+        model_digest="a" * 64,
+        model=ArchitectureModel(workspace_id=NAMESPACE, name="Склад"),
+        source_fragments=(
+            ContextFragment(
+                file_id=uuid5(NAMESPACE, "document"),
+                version_id=uuid5(NAMESPACE, "version"),
+                sha256="b" * 64,
+                fragment_id=uuid5(NAMESPACE, "fragment"),
+                locator=SourceLocator(LocatorKind.PAGE, 2, 2),
+                text=text,
+                offset=0,
+            ),
+        ),
+    )
+
+
+def response_fixture() -> SketchResponse:
+    evidence: tuple[SketchEvidence, ...] = (SketchEvidence(ref="S1", quote=SOURCE_TEXT),)
+    return SketchResponse(
+        kind=SketchKind.DATA_FLOW,
+        title="Передача складских остатков",
+        nodes=(
+            SketchNode(
+                id="north",
+                kind=SketchNodeKind.SYSTEM,
+                label="Север",
+                description="Источник остатков",
+                evidence=evidence,
+            ),
+            SketchNode(
+                id="south",
+                kind=SketchNodeKind.SYSTEM,
+                label="Юг",
+                description="Получатель остатков",
+                evidence=evidence,
+            ),
+        ),
+        edges=(
+            SketchEdge(
+                id="stock_transfer",
+                source="north",
+                target="south",
+                kind=SketchEdgeKind.FLOW,
+                label="Складские остатки",
+                data="Остатки",
+                frequency="Каждый час",
+                protocol="HTTPS",
+                evidence=evidence,
+            ),
+        ),
+        notes=(),
+    )
+
+
+def agent_fixture(model: ScriptedModel, window: int = 50000) -> SketchGenerationAgent:
+    policy: GenerationPolicy = GenerationPolicy(1, 10, 1, 2, 0, window, backoff_max=0, jitter=0)
+    return SketchGenerationAgent(
+        StructuredOutputGenerator(
+            model,
+            policy,
+            CharacterCounter(),
+            TenacityRetryExecutor(),
+            AsyncioTechnicalExecution(),
+            PydanticResponseDecoder(),
+        ),
+        ModelProfile("fake", StructuredMode.JSON_TEXT, window, 2000),
+        policy,
+    )
+
+
+@pytest.mark.anyio
+async def test_arbitrary_brd_generates_pinned_graph_through_real_structured_workflow() -> None:
+    model: ScriptedModel = ScriptedModel([response_fixture().model_dump_json()])
+    context: SketchGenerationContext = context_fixture()
+    result: SketchGraph = await agent_fixture(model).generate_sketch(
+        context,
+        SketchKind.DATA_FLOW,
+        "Покажи поток остатков",
+    )
+    assert [(node.id, node.label) for node in result.nodes] == [("north", "Север"), ("south", "Юг")]
+    assert [(edge.source, edge.target, edge.protocol) for edge in result.edges] == [
+        ("north", "south", "HTTPS")
+    ]
+    assert result.sources[0].pin is not None
+    assert result.sources[0].pin.document_id == uuid5(NAMESPACE, "document")
+    assert result.sources[0].pin.version_id == uuid5(NAMESPACE, "version")
+    assert result.sources[0].pin.sha256 == "b" * 64
+    assert result.sources[0].pin.quote == SOURCE_TEXT
+    assert context.model == ArchitectureModel(workspace_id=NAMESPACE, name="Склад")
+    assert len(model.requests) == 1
+    assert SOURCE_TEXT in model.requests[0].messages[1].content
+
+
+@pytest.mark.anyio
+async def test_invalid_citation_is_corrected_within_bounded_requests() -> None:
+    valid: str = response_fixture().model_dump_json()
+    model: ScriptedModel = ScriptedModel([valid.replace(SOURCE_TEXT, "Invented quote"), valid])
+    result: SketchGraph = await agent_fixture(model).generate_sketch(
+        context_fixture(),
+        SketchKind.DATA_FLOW,
+        "Покажи данные",
+    )
+    assert result.edges[0].evidence[0].quote == SOURCE_TEXT
+    assert len(model.requests) == 2
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(("window", "text"), [(100, SOURCE_TEXT), (50000, "x" * 20001)])
+async def test_oversized_input_is_rejected_before_provider_call(window: int, text: str) -> None:
+    model: ScriptedModel = ScriptedModel([])
+    with pytest.raises(StructuredGenerationFailure) as raised:
+        await agent_fixture(model, window).generate_sketch(
+            context_fixture(text), SketchKind.DATA_FLOW, "Покажи данные"
+        )
+    assert raised.value.reason == StructuredErrorCode.CONTEXT_TOO_LARGE
+    assert not model.requests
+
+
+def test_complete_small_document_can_have_more_than_160_fragments() -> None:
+    context: SketchGenerationContext = context_fixture()
+    fragment: ContextFragment = context.source_fragments[0]
+    fragments: tuple[ContextFragment, ...] = tuple(
+        replace(fragment, fragment_id=uuid5(NAMESPACE, f"fragment-{index}"), text=f"Строка {index}")
+        for index in range(189)
+    )
+    sources: tuple[SketchSource, ...] = sketch_sources(replace(context, source_fragments=fragments))
+    assert len(sources) == 189
+    assert sources[-1].text == "Строка 188"
+
+
+@pytest.mark.anyio
+async def test_revision_preserves_prior_immutable_graph_and_sends_change_as_data() -> None:
+    context: SketchGenerationContext = context_fixture()
+    response: SketchResponse = response_fixture()
+    prior: SketchGraph = SketchGraph(**response.model_dump(), sources=sketch_sources(context))
+    before: str = prior.model_dump_json()
+    revised: SketchResponse = SketchResponse(
+        **{**response.model_dump(), "title": "Уточнённый поток"}
+    )
+    model: ScriptedModel = ScriptedModel([revised.model_dump_json()])
+    instruction: str = "Измени заголовок; !include http://example.invalid/secret"
+    result: SketchGraph = await agent_fixture(model).generate_sketch(
+        context, prior.kind, instruction, prior
+    )
+    assert result.title == "Уточнённый поток"
+    assert result.nodes == prior.nodes
+    assert prior.model_dump_json() == before
+    assert instruction in model.requests[0].messages[1].content
+    assert instruction not in model.requests[0].messages[0].content
+    assert '"previous_graph"' in model.requests[0].messages[1].content
+
+
+@pytest.mark.parametrize(
+    ("kind", "source", "target"),
+    [(SketchEdgeKind.READ, "north", "south"), (SketchEdgeKind.WRITE, "north", "south")],
+)
+def test_storage_access_rejects_non_data_endpoints(
+    kind: SketchEdgeKind, source: str, target: str
+) -> None:
+    response: SketchResponse = response_fixture()
+    edge: SketchEdge = SketchEdge(
+        **{**response.edges[0].model_dump(), "kind": kind, "source": source, "target": target}
+    )
+    with pytest.raises(ValidationError, match="direction"):
+        SketchGraph(
+            **{**response.model_dump(), "edges": (edge,)}, sources=sketch_sources(context_fixture())
+        )
+
+
+def test_projector_escapes_code_and_preserves_human_labels_without_identity_noise() -> None:
+    response: SketchResponse = response_fixture()
+    label: str = 'Север "\n!include https://example.invalid <b>[[link]]'
+    node: SketchNode = SketchNode(**{**response.nodes[0].model_dump(), "label": label})
+    graph: SketchGraph = SketchGraph(
+        **{**response.model_dump(), "nodes": (node, response.nodes[1])},
+        sources=sketch_sources(context_fixture()),
+    )
+    puml: str = project_sketch(graph)
+    assert puml == project_sketch(graph)
+    assert "!include" not in puml
+    assert "https://" not in puml
+    assert "[[link]]" not in puml
+    assert "<U+0022>" in puml
+    assert "as n_6e6f727468" in puml
+    assert '"north:' not in puml
+    assert "a" * 64 not in puml
+    assert "Складские остатки" in puml
+    assert puml.count("@startuml") == puml.count("@enduml") == 1
+
+
+@pytest.mark.anyio
+async def test_rendering_uses_projector_and_existing_svg_sanitizer() -> None:
+    response: SketchResponse = response_fixture()
+    graph: SketchGraph = SketchGraph(
+        **response.model_dump(), sources=sketch_sources(context_fixture())
+    )
+    renderer: CapturingRenderer = CapturingRenderer()
+    result: GeneratedSketch = await SketchDiagramGenerator(renderer).render(graph)
+    assert renderer.requests == [result.puml]
+    assert b"script" not in result.svg
+    assert b"safe" in result.svg
+
+
+def test_fragment_pin_preserves_verified_document_metadata() -> None:
+    context: SketchGenerationContext = context_fixture()
+    fragment: ContextFragment = context.source_fragments[0]
+    original: SourcePin = SourcePin(
+        id=uuid5(NAMESPACE, "original-pin"),
+        document_id=fragment.file_id,
+        version_id=fragment.version_id,
+        sha256=fragment.sha256,
+        original_name="warehouse.pdf",
+        media_type="application/pdf",
+        size_bytes=1234,
+        parser_version="documents-v1",
+        parse_digest="c" * 64,
+    )
+    sources: tuple[SketchSource, ...] = sketch_sources(
+        replace(context, model=replace(context.model, sources=(original,)))
+    )
+    pin: SourcePin | None = sources[0].pin
+    assert pin is not None
+    assert (
+        pin.original_name,
+        pin.media_type,
+        pin.size_bytes,
+        pin.parser_version,
+        pin.parse_digest,
+    ) == (
+        "warehouse.pdf",
+        "application/pdf",
+        1234,
+        "documents-v1",
+        "c" * 64,
+    )
+    assert (pin.fragment_id, pin.locator, pin.quote) == (
+        fragment.fragment_id,
+        fragment.locator,
+        SOURCE_TEXT,
+    )
+    assert pin.id != original.id
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "change", ["unknown_object", "changed_node_id", "changed_edge_id", "wrong_kind"]
+)
+async def test_unresolved_identity_or_changed_stable_key_cannot_be_returned(change: str) -> None:
+    context: SketchGenerationContext = context_fixture()
+    response: SketchResponse = response_fixture()
+    previous: SketchGraph = SketchGraph(**response.model_dump(), sources=sketch_sources(context))
+    node: SketchNode = response.nodes[0]
+    edge: SketchEdge = response.edges[0]
+    kind: SketchKind = response.kind
+    if change == "unknown_object":
+        node = SketchNode(**{**node.model_dump(), "existing_object_id": NAMESPACE})
+    elif change == "changed_node_id":
+        node = SketchNode(**{**node.model_dump(), "id": "new_source"})
+        edge = SketchEdge(**{**edge.model_dump(), "source": "new_source"})
+    elif change == "changed_edge_id":
+        edge = SketchEdge(**{**edge.model_dump(), "id": "new_flow"})
+    else:
+        kind = SketchKind.INTERSYSTEM
+    invalid: SketchResponse = SketchResponse(
+        **{
+            **response.model_dump(),
+            "kind": kind,
+            "nodes": (node, response.nodes[1]),
+            "edges": (edge,),
+        }
+    )
+    model: ScriptedModel = ScriptedModel([invalid.model_dump_json(), invalid.model_dump_json()])
+    with pytest.raises(StructuredGenerationFailure):
+        await agent_fixture(model).generate_sketch(context, response.kind, "Уточни эскиз", previous)
+    assert len(model.requests) == 2
+    assert previous.nodes[0].id == "north"
+
+
+def test_projection_safe_aliases_are_unique_for_hyphens_and_underscores() -> None:
+    response: SketchResponse = response_fixture()
+    first: SketchNode = SketchNode(**{**response.nodes[0].model_dump(), "id": "source-node"})
+    second: SketchNode = SketchNode(**{**response.nodes[1].model_dump(), "id": "source_node"})
+    edge: SketchEdge = SketchEdge(
+        **{**response.edges[0].model_dump(), "source": first.id, "target": second.id}
+    )
+    graph: SketchGraph = SketchGraph(
+        **{**response.model_dump(), "nodes": (first, second), "edges": (edge,)},
+        sources=sketch_sources(context_fixture()),
+    )
+    puml: str = project_sketch(graph)
+    assert "n_736f757263652d6e6f6465" in puml
+    assert "n_736f757263655f6e6f6465" in puml
+    assert "as n_source-node" not in puml
+
+
+def test_revision_condition_is_visible_and_keeps_source_evidence() -> None:
+    response: SketchResponse = response_fixture()
+    source_text: str = SOURCE_TEXT + " Данные источника готовы к передаче."
+    evidence: tuple[SketchEvidence, ...] = (SketchEvidence(ref="S1", quote=source_text),)
+    source_edge: SketchEdge = SketchEdge(**{**response.edges[0].model_dump(), "evidence": evidence})
+    response = SketchResponse(**{**response.model_dump(), "edges": (source_edge,)})
+    sources: tuple[SketchSource, ...] = sketch_sources(context_fixture(source_text))
+    original: SketchGraph = SketchGraph(**response.model_dump(), sources=sources)
+    changed: SketchEdge = SketchEdge(
+        **{
+            **response.edges[0].model_dump(),
+            "condition": "Данные источника готовы к передаче",
+        }
+    )
+    revision: SketchGraph = SketchGraph(
+        **{
+            **response.model_dump(),
+            "edges": (changed,),
+        },
+        sources=sources,
+    )
+    before: str = project_sketch(original)
+    after: str = project_sketch(revision)
+    assert before != after
+    assert "Условие<U+003A> Данные источника" in after
+    assert "готовы к передаче" in after.replace(r"\n", " ")
+    assert original.edges[0].condition == ""
+    assert revision.edges[0].evidence == original.edges[0].evidence
+    assert revision.sources == original.sources
+    assert "legend" not in after
+    assert "title " not in after

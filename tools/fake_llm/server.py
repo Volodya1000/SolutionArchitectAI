@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Final, Literal, TypedDict
 
 from tools.fake_llm.design import design_answer
+from tools.fake_llm.sketches import sketch_answer
 from tools.fake_llm.titles import TITLE_CONTROLS, title_answer, title_request
 
 LISTEN_HOST: Final[str] = "0.0.0.0"  # nosec B104
@@ -194,6 +195,10 @@ def mandatory_review_answer(payload: dict[str, object]) -> str | None:
 
 
 def structured_answer(body: object) -> str:
+    for payload_item in request_payloads(body):
+        sketch: str | None = sketch_answer(payload_item)
+        if sketch is not None:
+            return sketch
     design: str | None = design_answer(body)
     if design is not None:
         return design

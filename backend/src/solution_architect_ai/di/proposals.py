@@ -52,6 +52,7 @@ from solution_architect_ai.application.protocols.outbound.proposal_protocols imp
     ProposalExecutor,
     ProposalStore,
 )
+from solution_architect_ai.application.protocols.outbound.sketch_store_protocols import SketchStore
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
@@ -65,6 +66,7 @@ from solution_architect_ai.infrastructure.concurrency.proposal_executor import (
     AsyncioProposalExecutor,
 )
 from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
+from solution_architect_ai.persistence.sketches import SqlAlchemySketchStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
 
 
@@ -93,8 +95,11 @@ class ScopedProposalFactory:
                 SqlAlchemyProposalStore, actor=task.actor, workspace_id=task.binding.workspace_id
             ),
         )
+        sketches: StoreContext[SketchStore] = SqlAlchemyStoreContext(
+            self._sessions, partial(SqlAlchemySketchStore, task_id=task.binding.task_id)
+        )
         preflight: ProposalPreflight = ProposalPreflight(
-            task, self._codec, self._publication.repository, self._publication.sources
+            task, self._codec, self._publication.repository, self._publication.sources, sketches
         )
         acceptance: ProposalAcceptance = ProposalAcceptance(
             context, preflight, task, self._codec, self._publication

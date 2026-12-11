@@ -58,6 +58,9 @@ from solution_architect_ai.application.internal.architecture.proposal_runtime im
 from solution_architect_ai.application.internal.architecture.proposal_staleness import (
     verify_stale_view,
 )
+from solution_architect_ai.application.internal.architecture.sketch_proposal_context import (
+    attach_sketch,
+)
 from solution_architect_ai.application.internal.context.actor_context import (
     ActorContext,
     ensure_can_write,
@@ -91,6 +94,7 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalViewChoice,
     StartProposal,
 )
+from solution_architect_ai.application.models.inbound.sketch_models import SketchView
 from solution_architect_ai.application.models.outbound.architecture_models import (
     DecodedModel,
 )
@@ -253,6 +257,9 @@ class ProposalService:
             command.feedback,
         )
         context = await self._revision_context(chat_id, command, context)
+        if command.source_sketch_id is not None:
+            sketch: SketchView = await self.preflight.load_sketch(command.source_sketch_id)
+            context = attach_sketch(context, sketch, chat_id, base.pins.digest)
         record: ProposalRecord = self._record(chat_id, command, base, context)
         result: ProposalReceipt
         created: bool
@@ -309,6 +316,7 @@ class ProposalService:
             author_name=self.actor.name,
             created_at=datetime.now(UTC),
             feedback=command.feedback,
+            source_sketch_id=command.source_sketch_id,
         )
         basis: ProposalBasis = ProposalBasis(
             base_version=base.pins.version,
