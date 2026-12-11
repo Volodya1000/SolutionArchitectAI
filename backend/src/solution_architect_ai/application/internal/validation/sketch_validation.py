@@ -1,5 +1,9 @@
 from uuid import UUID
 
+from pydantic import ValidationError
+from pydantic_core import ErrorDetails
+
+from solution_architect_ai.application.errors.sketch_errors import SketchGraphViolation
 from solution_architect_ai.application.internal.models.sketch_agent_models import SketchResponse
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
@@ -26,7 +30,7 @@ def validated_sketch(
 ) -> SketchGraph:
     if response.kind != kind:
         raise EvidenceValidationFailure("kind", "different_requested_sketch_kind")
-    graph: SketchGraph = SketchGraph(**response.model_dump(), sources=sources)
+    graph: SketchGraph = _validated_graph(response, sources)
     if kind == SketchKind.DATA_FLOW and any(
         edge.kind == SketchEdgeKind.CALL for edge in graph.edges
     ):
@@ -48,9 +52,7 @@ def validated_sketch(
     used: set[str] = {citation.ref for item in items for citation in item.evidence}
     if previous_graph is not None:
         _validate_stable_edges(graph, previous_graph)
-    return SketchGraph(
-        **response.model_dump(), sources=tuple(source for source in sources if source.ref in used)
-    )
+    return _validated_graph(response, tuple(source for source in sources if source.ref in used))
 
 
 def _validate_existing(
@@ -96,3 +98,15 @@ def _validate_stable_edges(graph: SketchGraph, previous: SketchGraph) -> None:
                 old.label,
             ) and edge.id != old.id:
                 raise EvidenceValidationFailure("edges.id", "preserve_existing_relationship_id")
+
+
+def _validated_graph(response: SketchResponse, sources: tuple[SketchSource, ...]) -> SketchGraph:
+    try:
+        return SketchGraph(**response.model_dump(), sources=sources)
+    except ValidationError as error:
+        detail: ErrorDetails
+        for detail in error.errors(include_input=False, include_url=False):
+            cause: object = detail.get("ctx", {}).get("error")
+            if isinstance(cause, SketchGraphViolation):
+                raise EvidenceValidationFailure(cause.field_path, cause.reason.value) from None
+        raise EvidenceValidationFailure("$", "sketch_graph_schema_invalid") from None

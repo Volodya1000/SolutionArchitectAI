@@ -487,7 +487,7 @@ async def test_disabled_validation_retries_stop_after_one_invalid_response() -> 
         await agent_fixture(model, limits=limits).generate_sketch(
             context_fixture(), SketchKind.DATA_FLOW, "Покажи данные"
         )
-    assert raised.value.reason == StructuredErrorCode.SCHEMA_INVALID
+    assert raised.value.reason == StructuredErrorCode.EVIDENCE_INVALID
     assert len(model.requests) == 1
 
 
@@ -529,3 +529,53 @@ async def test_total_deadline_covers_the_whole_validation_retry_sequence() -> No
             context_fixture(), SketchKind.DATA_FLOW, "Покажи данные"
         )
     assert raised.value.reason == StructuredErrorCode.DEADLINE_EXCEEDED
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("defect", "diagnostic"),
+    [
+        ("quote", "nodes.0.evidence.0.quote: quote_not_in_referenced_source"),
+        ("reference", "nodes.0.evidence.0.ref: unknown_source_ref"),
+        ("source", "edges.0.source: edge_source_not_in_nodes"),
+        ("target", "edges.0.target: edge_target_not_in_nodes"),
+        ("read", "edges.0.kind: read_direction_must_be_data_to_consumer"),
+        ("write", "edges.0.kind: write_direction_must_be_producer_to_data"),
+    ],
+)
+async def test_graph_correction_identifies_exact_field_without_echoing_input(
+    defect: str, diagnostic: str
+) -> None:
+    response: SketchResponse = response_fixture()
+    node: SketchNode = response.nodes[0]
+    edge: SketchEdge = response.edges[0]
+    if defect in {"quote", "reference"}:
+        citation: SketchEvidence = SketchEvidence(
+            ref="S999" if defect == "reference" else "S1",
+            quote="UNTRUSTED_MODEL_SECRET" if defect == "quote" else SOURCE_TEXT,
+        )
+        node = SketchNode(**{**node.model_dump(), "evidence": (citation,)})
+    elif defect in {"source", "target"}:
+        edge = SketchEdge(**{**edge.model_dump(), defect: "untrusted_secret_key"})
+    else:
+        edge = SketchEdge(**{**edge.model_dump(), "kind": SketchEdgeKind(defect)})
+    invalid: SketchResponse = SketchResponse(
+        **{
+            **response.model_dump(),
+            "nodes": (node, response.nodes[1]),
+            "edges": (edge,),
+        }
+    )
+    model: ScriptedModel = ScriptedModel([invalid.model_dump_json(), response.model_dump_json()])
+    result: SketchGraph = await agent_fixture(model).generate_sketch(
+        context_fixture(), SketchKind.DATA_FLOW, "Покажи данные"
+    )
+    assert result.edges == response.edges
+    assert len(model.requests) == 2
+    feedback: str = model.requests[1].messages[-1].content
+    assert f"Validation diagnostic: {diagnostic}" in feedback
+    assert "UNTRUSTED_MODEL_SECRET" not in feedback
+    assert "untrusted_secret_key" not in feedback
+    assert SOURCE_TEXT not in feedback
+    with pytest.raises(ValidationError, match=diagnostic.split(": ", 1)[1]):
+        SketchGraph(**invalid.model_dump(), sources=sketch_sources(context_fixture()))

@@ -1,11 +1,15 @@
 """Immutable discussion sketches, deliberately separate from editable architecture models."""
 
 from enum import StrEnum
-from typing import Annotated, ClassVar, Self
+from typing import Annotated, ClassVar, Literal, Self
 from uuid import UUID
 
 from pydantic import ConfigDict, Field, StringConstraints, model_validator
 
+from solution_architect_ai.application.errors.sketch_errors import (
+    SketchGraphIssue,
+    SketchGraphViolation,
+)
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
 from solution_architect_ai.domain.architecture.common import SubjectRef
 from solution_architect_ai.domain.architecture.requirements import SourcePin
@@ -98,41 +102,68 @@ class SketchGraph(SketchRecord):
     def validate_references(self) -> Self:
         nodes: dict[str, SketchNode] = {node.id: node for node in self.nodes}
         sources: dict[str, SketchSource] = {source.ref: source for source in self.sources}
-        if len(nodes) != len(self.nodes) or len(sources) != len(self.sources):
-            raise ValueError("Duplicate node or source key")
+        if len(nodes) != len(self.nodes):
+            raise SketchGraphViolation("nodes.id", SketchGraphIssue.DUPLICATE_NODE_KEY)
+        if len(sources) != len(self.sources):
+            raise SketchGraphViolation("sources.ref", SketchGraphIssue.DUPLICATE_SOURCE_REF)
         if len({edge.id for edge in self.edges}) != len(self.edges):
-            raise ValueError("Duplicate edge key")
-        _validate_evidence((*self.nodes, *self.edges), sources)
+            raise SketchGraphViolation("edges.id", SketchGraphIssue.DUPLICATE_EDGE_KEY)
+        _validate_evidence(self.nodes, sources, "nodes")
+        _validate_evidence(self.edges, sources, "edges")
         _validate_edges(self.edges, nodes)
         return self
 
 
 def _validate_evidence(
-    items: tuple[SketchNode | SketchEdge, ...], sources: dict[str, SketchSource]
+    items: tuple[SketchNode | SketchEdge, ...],
+    sources: dict[str, SketchSource],
+    collection: Literal["nodes", "edges"],
 ) -> None:
     item: SketchNode | SketchEdge
+    index: int
+    for index, item in enumerate(items):
+        _validate_citations(item.evidence, sources, f"{collection}.{index}.evidence")
+
+
+def _validate_citations(
+    citations: tuple[SketchEvidence, ...], sources: dict[str, SketchSource], path: str
+) -> None:
     citation: SketchEvidence
-    for item in items:
-        for citation in item.evidence:
-            source: SketchSource | None = sources.get(citation.ref)
-            if source is None or citation.quote not in source.text:
-                raise ValueError("Sketch citation does not match its source")
+    index: int
+    for index, citation in enumerate(citations):
+        source: SketchSource | None = sources.get(citation.ref)
+        if source is None:
+            raise SketchGraphViolation(f"{path}.{index}.ref", SketchGraphIssue.UNKNOWN_SOURCE_REF)
+        if citation.quote not in source.text:
+            raise SketchGraphViolation(
+                f"{path}.{index}.quote", SketchGraphIssue.QUOTE_NOT_IN_SOURCE
+            )
 
 
 def _validate_edges(edges: tuple[SketchEdge, ...], nodes: dict[str, SketchNode]) -> None:
     edge: SketchEdge
-    for edge in edges:
-        if edge.source not in nodes or edge.target not in nodes or edge.source == edge.target:
-            raise ValueError("Sketch edge has invalid endpoints")
-        _validate_direction(edge, nodes)
+    index: int
+    for index, edge in enumerate(edges):
+        path: str = f"edges.{index}"
+        _validate_endpoints(edge, nodes, path)
+        _validate_direction(edge, nodes, path)
 
 
-def _validate_direction(edge: SketchEdge, nodes: dict[str, SketchNode]) -> None:
+def _validate_endpoints(edge: SketchEdge, nodes: dict[str, SketchNode], path: str) -> None:
+    if edge.source not in nodes:
+        raise SketchGraphViolation(path + ".source", SketchGraphIssue.EDGE_SOURCE_MISSING)
+    if edge.target not in nodes:
+        raise SketchGraphViolation(path + ".target", SketchGraphIssue.EDGE_TARGET_MISSING)
+    if edge.source == edge.target:
+        raise SketchGraphViolation(path + ".target", SketchGraphIssue.SELF_REFERENCE)
+
+
+def _validate_direction(edge: SketchEdge, nodes: dict[str, SketchNode], path: str) -> None:
     source_data: bool = nodes[edge.source].kind == SketchNodeKind.DATA
     target_data: bool = nodes[edge.target].kind == SketchNodeKind.DATA
     if edge.kind == SketchEdgeKind.READ and (not source_data or target_data):
-        raise ValueError("Read direction must be stored data to its consumer")
+        raise SketchGraphViolation(path + ".kind", SketchGraphIssue.READ_DIRECTION)
     if edge.kind == SketchEdgeKind.WRITE and (source_data or not target_data):
-        raise ValueError("Write direction must be producer to stored data")
+        raise SketchGraphViolation(path + ".kind", SketchGraphIssue.WRITE_DIRECTION)
     if edge.kind == SketchEdgeKind.CALL and (source_data or target_data):
-        raise ValueError("A call connects its initiator and receiving participant")
+        raise SketchGraphViolation(path + ".kind", SketchGraphIssue.CALL_DIRECTION)
