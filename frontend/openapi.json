@@ -2738,6 +2738,366 @@
         "title": "CreateTask",
         "type": "object"
       },
+      "DataDiagram": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/DataDiagramEdge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/DataDiagramNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/DiagramViewChoice"
+            },
+            "title": "Views",
+            "type": "array"
+          }
+        },
+        "required": ["nodes", "edges", "views"],
+        "title": "DataDiagram",
+        "type": "object"
+      },
+      "DataDiagramEdge": {
+        "additionalProperties": false,
+        "properties": {
+          "access_mode": {
+            "$ref": "#/components/schemas/AccessMode"
+          },
+          "data_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Data Ids",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "relationship_id": {
+            "format": "uuid",
+            "title": "Relationship Id",
+            "type": "string"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "target_id": {
+            "format": "uuid",
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "relationship_id",
+          "source_id",
+          "target_id",
+          "label",
+          "data_ids",
+          "access_mode"
+        ],
+        "title": "DataDiagramEdge",
+        "type": "object"
+      },
+      "DataDiagramNode": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ObjectKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": ["id", "name", "kind"],
+        "title": "DataDiagramNode",
+        "type": "object"
+      },
+      "DataEntity": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": ["id", "name"],
+        "title": "DataEntity",
+        "type": "object"
+      },
+      "DataFlowRow": {
+        "additionalProperties": false,
+        "properties": {
+          "access_mode": {
+            "$ref": "#/components/schemas/AccessMode"
+          },
+          "attributes": {
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "data_sets": {
+            "items": {
+              "$ref": "#/components/schemas/DataEntity"
+            },
+            "title": "Data Sets",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "periodicity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodicity"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "readiness": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readiness"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DataEntity"
+          },
+          "target": {
+            "$ref": "#/components/schemas/DataEntity"
+          },
+          "transfer_window": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transfer Window"
+          },
+          "usages": {
+            "items": {
+              "$ref": "#/components/schemas/ModelObjectUsage"
+            },
+            "title": "Usages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "revision",
+          "source",
+          "target",
+          "data_sets",
+          "access_mode",
+          "periodicity",
+          "transfer_window",
+          "readiness",
+          "attributes",
+          "provenance",
+          "usages"
+        ],
+        "title": "DataFlowRow",
+        "type": "object"
+      },
+      "DataSetRow": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification"
+          },
+          "composition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Composition"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataEntity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "periodicity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodicity"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataEntity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "readiness": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readiness"
+          },
+          "retention_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Period"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "storage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataEntity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "storage_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Description"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "revision",
+          "owner",
+          "storage",
+          "storage_description",
+          "composition",
+          "platform",
+          "periodicity",
+          "readiness",
+          "classification",
+          "retention_period",
+          "attributes",
+          "provenance"
+        ],
+        "title": "DataSetRow",
+        "type": "object"
+      },
       "Decision": {
         "additionalProperties": false,
         "properties": {
@@ -3526,6 +3886,7 @@
         "discriminator": {
           "mapping": {
             "decision": "#/components/schemas/DecisionSubject",
+            "model_data": "#/components/schemas/ModelDataSubject",
             "requirement": "#/components/schemas/RequirementSubject",
             "source": "#/components/schemas/SourceSubject"
           },
@@ -3540,6 +3901,9 @@
           },
           {
             "$ref": "#/components/schemas/DecisionSubject"
+          },
+          {
+            "$ref": "#/components/schemas/ModelDataSubject"
           }
         ]
       },
@@ -3615,9 +3979,43 @@
             "title": "History Id"
           },
           "kind": {
-            "enum": ["requirement", "source", "decision"],
+            "enum": ["requirement", "source", "decision", "model_data"],
             "title": "Kind",
             "type": "string"
+          },
+          "model_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiagramSource-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_subject_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Subject Id"
+          },
+          "model_view_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model View Id"
           },
           "requirement_id": {
             "anyOf": [
@@ -3668,7 +4066,10 @@
           "history_id",
           "backlink",
           "decision_id",
-          "draft_version"
+          "draft_version",
+          "model_source",
+          "model_subject_id",
+          "model_view_id"
         ],
         "title": "DiscussionView",
         "type": "object"
@@ -5092,6 +5493,89 @@
         },
         "required": ["id", "role", "content", "position", "incomplete"],
         "title": "MessageView",
+        "type": "object"
+      },
+      "ModelData": {
+        "additionalProperties": false,
+        "properties": {
+          "data_sets": {
+            "items": {
+              "$ref": "#/components/schemas/DataSetRow"
+            },
+            "title": "Data Sets",
+            "type": "array"
+          },
+          "diagram": {
+            "$ref": "#/components/schemas/DataDiagram"
+          },
+          "flows": {
+            "items": {
+              "$ref": "#/components/schemas/DataFlowRow"
+            },
+            "title": "Flows",
+            "type": "array"
+          },
+          "model_digest": {
+            "title": "Model Digest",
+            "type": "string"
+          },
+          "revision_label": {
+            "title": "Revision Label",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DiagramSource-Output"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "source",
+          "revision_label",
+          "model_digest",
+          "data_sets",
+          "flows",
+          "diagram",
+          "sources"
+        ],
+        "title": "ModelData",
+        "type": "object"
+      },
+      "ModelDataSubject": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "model_data",
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DiagramSource-Input"
+          },
+          "subject_id": {
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "view_id": {
+            "format": "uuid",
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "source", "subject_id", "view_id"],
+        "title": "ModelDataSubject",
         "type": "object"
       },
       "ModelDiff": {
@@ -6840,6 +7324,18 @@
             "title": "Created At",
             "type": "string"
           },
+          "data_subject_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Subject Id"
+          },
           "decided_at": {
             "anyOf": [
               {
@@ -6885,6 +7381,12 @@
               }
             ],
             "title": "Dependent Decision"
+          },
+          "design_scope": {
+            "default": "component_responsibility",
+            "enum": ["component_responsibility", "data_flows"],
+            "title": "Design Scope",
+            "type": "string"
           },
           "diagnostics": {
             "default": [],
@@ -7070,6 +7572,8 @@
           }
         },
         "required": [
+          "data_subject_id",
+          "design_scope",
           "proposal_id",
           "message_id",
           "task_id",
@@ -9476,6 +9980,24 @@
             "const": true,
             "title": "Confirm Evidence",
             "type": "boolean"
+          },
+          "data_subject_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Subject Id"
+          },
+          "design_scope": {
+            "default": "component_responsibility",
+            "enum": ["component_responsibility", "data_flows"],
+            "title": "Design Scope",
+            "type": "string"
           },
           "expected_base_head": {
             "anyOf": [
@@ -28229,6 +28751,309 @@
           }
         },
         "summary": "Attach Document"
+      }
+    },
+    "/api/tasks/{task_id}/model-data": {
+      "post": {
+        "description": "Read the data catalogue and flow matrix from the selected authorized snapshot.",
+        "operationId": "data_api_tasks__task_id__model_data_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "draft": "#/components/schemas/DraftDiagramSource-Input",
+                    "git": "#/components/schemas/GitDiagramSource-Input"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DraftDiagramSource-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GitDiagramSource-Input"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelData"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Data Api Tasks  Task Id  Model Data Post"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Data",
+        "tags": ["Model diagrams"]
+      }
+    },
+    "/api/tasks/{task_id}/model-data/export": {
+      "post": {
+        "description": "Download an escaped deterministic A-02 report for exactly the selected snapshot.",
+        "operationId": "export_data_api_tasks__task_id__model_data_export_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "draft": "#/components/schemas/DraftDiagramSource-Input",
+                    "git": "#/components/schemas/GitDiagramSource-Input"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DraftDiagramSource-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GitDiagramSource-Input"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Export Data Api Tasks  Task Id  Model Data Export Post"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Export Data",
+        "tags": ["Model diagrams"]
       }
     },
     "/api/tasks/{task_id}/model-view": {

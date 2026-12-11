@@ -13,6 +13,13 @@ export function kindName(kind: string): string {
   );
 }
 
+export function modelName(name: string): string {
+  const readable = displayText(name);
+  if (!readable.includes('_')) return readable;
+  const words = readable.replaceAll('_', ' ');
+  return words.charAt(0).toLocaleUpperCase('ru-RU') + words.slice(1);
+}
+
 export function formatValue(value: string | number | boolean | string[] | null): string {
   if (value === null) return 'Не задано';
   if (typeof value === 'boolean') return value ? 'Да' : 'Нет';
@@ -25,6 +32,13 @@ export function attributeName(name: string): string {
     schedule: 'Расписание',
     role: 'Роль',
     description: 'Описание',
+    composition: 'Состав данных',
+    classification: 'Классификация',
+    retention_period: 'Срок хранения',
+    storage_description: 'Хранение',
+    periodicity: 'Периодичность',
+    readiness: 'Готовность данных',
+    transfer_window: 'Окно передачи',
   };
   return names[name] ?? name.replaceAll('_', ' ');
 }
@@ -56,3 +70,24 @@ export function approvalName(status: string): string {
   );
 }
 import { displayText } from '../../shared/ui/display-text';
+import type { ModelView } from '../../shared/api/diagrams';
+
+export function isInteractionView(view: ModelView): boolean {
+  return (
+    view.projection.edges.some((edge) => edge.kind === 'interaction') &&
+    !view.projection.edges.some((edge) => edge.kind === 'data_flow')
+  );
+}
+
+export function accessName(mode: string): string {
+  return (
+    (
+      {
+        read: 'Чтение',
+        write: 'Запись',
+        read_write: 'Чтение и запись',
+        not_applicable: 'Не применимо',
+      } as Record<string, string>
+    )[mode] ?? displayText(mode)
+  );
+}

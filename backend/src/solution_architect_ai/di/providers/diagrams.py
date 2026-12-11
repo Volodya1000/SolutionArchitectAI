@@ -7,9 +7,12 @@ from dishka import Provider, Scope, provide
 from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
+from solution_architect_ai.application.models.inbound.data_models import ModelDataDiscussion
+from solution_architect_ai.application.models.inbound.discussion_models import ModelDataSubject
 from solution_architect_ai.application.protocols.inbound.diagram_protocols import TaskDiagramFactory
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureCodec,
@@ -19,6 +22,9 @@ from solution_architect_ai.application.protocols.outbound.diagram_protocols impo
     DiagramGenerator,
     DiagramRenderer,
     DiagramStore,
+)
+from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
+    ModelDataReader,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -58,7 +64,23 @@ class ScopedDiagramFactory:
         )
 
 
+class TaskModelDataReader:
+    def __init__(self, factory: TaskDiagramFactory, task_id: UUID) -> None:
+        self.factory: TaskDiagramFactory = factory
+        self.task_id: UUID = task_id
+
+    async def discussion(self, subject: ModelDataSubject) -> ModelDataDiscussion:
+        service: DiagramService = await self.factory.for_task(self.task_id)
+        return await service.discussion(subject)
+
+
 class DiagramProvider(Provider):
+    @provide(scope=Scope.APP, override=True)
+    def discussion_model_data(
+        self, factory: TaskDiagramFactory, actor: ActorContext
+    ) -> ModelDataReader | None:
+        return TaskModelDataReader(factory, actor.task_id)
+
     diagram_factory: CompositeDependencySource = provide(
         ScopedDiagramFactory, provides=TaskDiagramFactory, scope=Scope.APP
     )

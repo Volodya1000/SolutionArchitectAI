@@ -10,6 +10,7 @@ import {
 import type { DiagramChoice } from '../../shared/api/generated/types.gen';
 import { useTaskScope } from '../../shared/api/task-context';
 import { zDiagramSourceOutput } from '../../shared/api/generated/zod.gen';
+import { readModelData } from '../../shared/api/model-data';
 
 function decodeSource(value: string | null): DiagramSource | undefined {
   if (!value) return undefined;
@@ -52,6 +53,12 @@ export function useModelWorkspace() {
     enabled: source !== undefined,
     retry: false,
   });
+  const data = useQuery({
+    queryKey: [...scope.key, 'model-data', source],
+    queryFn: () => readModelData(scope.taskId, source!),
+    enabled: source !== undefined,
+    retry: false,
+  });
   const viewId = search.get('view') ?? views.data?.views[0]?.id;
   const view = useQuery({
     queryKey: [...scope.key, 'model-view', source, viewId],
@@ -70,12 +77,20 @@ export function useModelWorkspace() {
     setSearch(next);
   };
   useEffect(() => {
-    if (pin !== null || !source) return;
+    if (pin !== null || !source || sources.isFetching) return;
     const next = new URLSearchParams(search);
     next.delete('draft');
     next.set('snapshot', JSON.stringify(source));
     setSearch(next, { replace: true });
-  }, [pin, source, search, setSearch]);
-  const changeView = (id: string, object?: string) => select({ view: id, object });
-  return { sources, views, view, source, pin, requested, viewId, search, select, changeView };
+  }, [pin, source, search, setSearch, sources.isFetching]);
+  const changeView = (id: string, object?: string) =>
+    select({
+      view: id,
+      object,
+      data: undefined,
+      relation: undefined,
+      edge: undefined,
+      catalog: undefined,
+    });
+  return { sources, views, view, data, source, pin, requested, viewId, search, select, changeView };
 }

@@ -17,7 +17,10 @@ from solution_architect_ai.application.errors.proposal_errors import (
     ProposalReasonRequired,
 )
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
-from solution_architect_ai.application.internal.architecture.design_context import build_context
+from solution_architect_ai.application.internal.architecture.design_context import (
+    build_context,
+    focus_data_subject,
+)
 from solution_architect_ai.application.internal.architecture.design_preview import preview
 from solution_architect_ai.application.internal.architecture.proposal_applicability import (
     current_readiness_view,
@@ -255,7 +258,9 @@ class ProposalService:
             command.view_id,
             command.request_text,
             command.feedback,
+            command.design_scope,
         )
+        context = focus_data_subject(context, command.data_subject_id)
         context = await self._revision_context(chat_id, command, context)
         if command.source_sketch_id is not None:
             sketch: SketchView = await self.preflight.load_sketch(command.source_sketch_id)
@@ -307,6 +312,8 @@ class ProposalService:
             item for item in base.model.requirements if item.id == command.requirement_id
         )
         identity: ProposalIdentity = ProposalIdentity(
+            design_scope=command.design_scope,
+            data_subject_id=command.data_subject_id,
             proposal_id=proposal_id,
             message_id=proposal_id,
             task_id=self.actor.task_id,

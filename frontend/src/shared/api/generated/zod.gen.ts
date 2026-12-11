@@ -283,6 +283,27 @@ export const zCoverageView = z.object({
 });
 
 /**
+ * DataDiagramEdge
+ */
+export const zDataDiagramEdge = z.object({
+  access_mode: zAccessMode,
+  data_ids: z.array(z.uuid()),
+  id: z.uuid(),
+  label: z.string(),
+  relationship_id: z.uuid(),
+  source_id: z.uuid(),
+  target_id: z.uuid(),
+});
+
+/**
+ * DataEntity
+ */
+export const zDataEntity = z.object({
+  id: z.uuid(),
+  name: z.string(),
+});
+
+/**
  * DecisionOrigin
  */
 export const zDecisionOrigin = z.object({
@@ -370,24 +391,6 @@ export const zDiscussionStateView = z.object({
   chat_id: z.uuid(),
   state: zDiscussionState,
   state_revision: z.int().gte(0),
-});
-
-/**
- * DiscussionView
- */
-export const zDiscussionView = z.object({
-  analysis_id: z.uuid().nullable(),
-  backlink: z.string(),
-  chat_id: z.uuid(),
-  decision_id: z.uuid().nullable(),
-  draft_version: z.int().nullable(),
-  fragment_id: z.uuid().nullable(),
-  history_id: z.uuid().nullable(),
-  kind: z.enum(['requirement', 'source', 'decision']),
-  requirement_id: z.uuid().nullable(),
-  title: z.string(),
-  version_id: z.uuid().nullable(),
-  version_ids: z.array(z.uuid()),
 });
 
 /**
@@ -578,6 +581,27 @@ export const zDiagramChoice = z.object({
   source: zDiagramSourceOutput,
 });
 
+/**
+ * DiscussionView
+ */
+export const zDiscussionView = z.object({
+  analysis_id: z.uuid().nullable(),
+  backlink: z.string(),
+  chat_id: z.uuid(),
+  decision_id: z.uuid().nullable(),
+  draft_version: z.int().nullable(),
+  fragment_id: z.uuid().nullable(),
+  history_id: z.uuid().nullable(),
+  kind: z.enum(['requirement', 'source', 'decision', 'model_data']),
+  model_source: zDiagramSourceOutput.nullable(),
+  model_subject_id: z.uuid().nullable(),
+  model_view_id: z.uuid().nullable(),
+  requirement_id: z.uuid().nullable(),
+  title: z.string(),
+  version_id: z.uuid().nullable(),
+  version_ids: z.array(z.uuid()),
+});
+
 export const zGitSha = z.string().regex(/^[0-9a-f]{40}$/);
 
 /**
@@ -706,6 +730,16 @@ export const zMessageView = z.object({
 });
 
 /**
+ * ModelDataSubject
+ */
+export const zModelDataSubject = z.object({
+  kind: z.literal('model_data'),
+  source: zDiagramSourceInput,
+  subject_id: z.uuid(),
+  view_id: z.uuid(),
+});
+
+/**
  * ModelDiff
  */
 export const zModelDiff = z.object({
@@ -816,6 +850,24 @@ export const zCatalogObject = z.object({
  */
 export const zArchitectureCatalog = z.object({
   objects: z.array(zCatalogObject).min(1).max(200),
+});
+
+/**
+ * DataDiagramNode
+ */
+export const zDataDiagramNode = z.object({
+  id: z.uuid(),
+  kind: zObjectKind,
+  name: z.string(),
+});
+
+/**
+ * DataDiagram
+ */
+export const zDataDiagram = z.object({
+  edges: z.array(zDataDiagramEdge),
+  nodes: z.array(zDataDiagramNode),
+  views: z.array(zDiagramViewChoice),
 });
 
 /**
@@ -1212,10 +1264,14 @@ export const zProposalView = z.object({
   chat_id: z.uuid(),
   coverage: z.array(z.string()).default([]),
   created_at: z.iso.datetime({ offset: true }),
+  data_subject_id: z.uuid().nullable(),
   decided_at: z.iso.datetime({ offset: true }).nullable(),
   decision_actor_id: z.uuid().nullable(),
   decision_actor_name: z.string().nullable(),
   dependent_decision: z.string().nullable(),
+  design_scope: z
+    .enum(['component_responsibility', 'data_flows'])
+    .default('component_responsibility'),
   diagnostics: z.array(z.string()).default([]),
   diff: z.array(zProposalDelta).default([]),
   evidence: z.array(zProposalEvidence).default([]),
@@ -1936,6 +1992,7 @@ export const zDiscussionSubject = z.discriminatedUnion('kind', [
   zRequirementSubject,
   zSourceSubject,
   zDecisionSubject,
+  zModelDataSubject,
 ]);
 
 /**
@@ -1968,6 +2025,11 @@ export const zResumeRun = z.object({
  */
 export const zStartProposal = z.object({
   confirm_evidence: z.literal(true),
+  data_subject_id: z.uuid().nullish(),
+  design_scope: z
+    .enum(['component_responsibility', 'data_flows'])
+    .optional()
+    .default('component_responsibility'),
   expected_base_head: zGitSha.nullish(),
   expected_digest: zProposalDigest,
   expected_observed_head: zGitSha.nullish(),
@@ -2179,6 +2241,45 @@ export const zArchitectureObjectOutput = z.object({
 });
 
 /**
+ * DataFlowRow
+ */
+export const zDataFlowRow = z.object({
+  access_mode: zAccessMode,
+  attributes: z.array(zAttribute),
+  data_sets: z.array(zDataEntity),
+  id: z.uuid(),
+  name: z.string(),
+  periodicity: z.string().nullable(),
+  provenance: zProvenance,
+  readiness: z.string().nullable(),
+  revision: z.int(),
+  source: zDataEntity,
+  target: zDataEntity,
+  transfer_window: z.string().nullable(),
+  usages: z.array(zModelObjectUsage),
+});
+
+/**
+ * DataSetRow
+ */
+export const zDataSetRow = z.object({
+  attributes: z.array(zAttribute),
+  classification: z.string().nullable(),
+  composition: z.string().nullable(),
+  id: z.uuid(),
+  name: z.string(),
+  owner: zDataEntity.nullable(),
+  periodicity: z.string().nullable(),
+  platform: zDataEntity.nullable(),
+  provenance: zProvenance,
+  readiness: z.string().nullable(),
+  retention_period: z.string().nullable(),
+  revision: z.int(),
+  storage: zDataEntity.nullable(),
+  storage_description: z.string().nullable(),
+});
+
+/**
  * Decision
  */
 export const zDecision = z.object({
@@ -2232,6 +2333,20 @@ export const zDecisionMemoryView = z.object({
   model_digest: z.string(),
   task_id: z.uuid(),
   version: z.int(),
+});
+
+/**
+ * ModelData
+ */
+export const zModelData = z.object({
+  data_sets: z.array(zDataSetRow),
+  diagram: zDataDiagram,
+  flows: z.array(zDataFlowRow),
+  model_digest: z.string(),
+  revision_label: z.string(),
+  source: zDiagramSourceOutput,
+  sources: z.array(zProposalSource),
+  task_id: z.uuid(),
 });
 
 /**
@@ -4348,6 +4463,35 @@ export const zAttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostP
  */
 export const zAttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponse =
   zDocumentVersionView;
+
+/**
+ * Body
+ */
+export const zDataApiTasksTaskIdModelDataPostBody = z.discriminatedUnion('kind', [
+  zDraftDiagramSourceInput,
+  zGitDiagramSourceInput,
+]);
+
+export const zDataApiTasksTaskIdModelDataPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDataApiTasksTaskIdModelDataPostResponse = zModelData;
+
+/**
+ * Body
+ */
+export const zExportDataApiTasksTaskIdModelDataExportPostBody = z.discriminatedUnion('kind', [
+  zDraftDiagramSourceInput,
+  zGitDiagramSourceInput,
+]);
+
+export const zExportDataApiTasksTaskIdModelDataExportPostPath = z.object({
+  task_id: z.uuid(),
+});
 
 export const zModelViewApiTasksTaskIdModelViewPostBody = zDiagramSelection;
 

@@ -77,6 +77,26 @@ def test_cleanup_preserves_cached_images(tmp_path: Path, monkeypatch: pytest.Mon
     )
 
 
+def test_acceptance_browser_runs_self_preparing_data_flow_regression(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config: Path = tmp_path / "config/app.yaml"
+    config.parent.mkdir()
+    config.write_text("llm:\n  context_window: 12288\n", encoding="utf-8")
+    directory: Path = tmp_path / "runtime"
+    directory.mkdir()
+    monkeypatch.setattr(quality_runtime, "published_port", Mock(return_value="12345"))
+    runtime: RuntimeEnvironment = quality_runtime.service_environments(
+        tmp_path,
+        compose_command(tmp_path, "saa-quality-data-flows"),
+        {},
+        directory,
+        "saa-quality-data-flows",
+    )
+    assert runtime.browser["STAGE11_SYNTHETIC_WORKFLOW"] == "1"
+    assert "STAGE11_DISPOSABLE_RUNTIME" not in runtime.browser
+
+
 def test_integration_runtime_starts_only_required_external_services(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

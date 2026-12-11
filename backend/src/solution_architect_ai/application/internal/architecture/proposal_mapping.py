@@ -17,6 +17,7 @@ from solution_architect_ai.application.internal.architecture.design_serializatio
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     DesignCitation,
+    DesignDataProposal,
     DesignNeedsInput,
     DesignProposal,
     DesignResponse,
@@ -158,7 +159,7 @@ def preview_view(
     pins_json: str,
     context: DesignContext,
 ) -> ProposalView:
-    result: DesignProposal | DesignNeedsInput = response.result
+    result: DesignProposal | DesignDataProposal | DesignNeedsInput = response.result
     changes: ProposalPreviewFields = {
         "status": ProposalStatus.STALE
         if preview.status == DesignPreviewStatus.CONFLICT
@@ -182,14 +183,18 @@ def preview_view(
         view.model_dump()
         | changes
         | {
-            "applicability_review_available": isinstance(result, DesignProposal)
+            "applicability_review_available": isinstance(
+                result, DesignProposal | DesignDataProposal
+            )
             and bool(ambiguous_obligations(context))
         }
     )
 
 
 def clarification_question(
-    result: DesignProposal | DesignNeedsInput, preview: DesignPreview, context: DesignContext
+    result: DesignProposal | DesignDataProposal | DesignNeedsInput,
+    preview: DesignPreview,
+    context: DesignContext,
 ) -> str | None:
     if isinstance(result, DesignNeedsInput):
         return result.question
@@ -200,7 +205,9 @@ def clarification_question(
             None,
             (
                 *(issue.message for issue in preview.diagnostics),
-                owner_constraint_explanation(context, result.choice),
+                owner_constraint_explanation(context, result.choice)
+                if isinstance(result, DesignProposal)
+                else None,
             ),
         )
     )
@@ -209,17 +216,20 @@ def clarification_question(
 def proposal_evidence(
     response: DesignResponse, context: DesignContext
 ) -> tuple[ProposalEvidence, ...]:
-    result: DesignProposal | DesignNeedsInput = response.result
+    result: DesignProposal | DesignDataProposal | DesignNeedsInput = response.result
     claims: list[tuple[str, list[DesignCitation]]] = []
-    if isinstance(result, DesignProposal):
+    if isinstance(result, DesignProposal | DesignDataProposal):
         claims = [
             (result.rationale.statement, result.rationale.evidence),
             (result.alternative.description, result.alternative.evidence),
         ]
-        claims.extend(
-            (candidate.reason.statement, candidate.reason.evidence)
-            for candidate in result.considered_candidates
-        )
+        if isinstance(result, DesignProposal):
+            claims.extend(
+                (candidate.reason.statement, candidate.reason.evidence)
+                for candidate in result.considered_candidates
+            )
+        else:
+            claims.extend((operation.name, operation.evidence) for operation in result.operations)
     else:
         claims = [(result.question, result.available_evidence)]
     aliases: dict[str, DesignAlias] = {alias.alias: alias for alias in context.aliases}
@@ -324,7 +334,9 @@ def requirement_choice(model: ArchitectureModel, requirement: Requirement) -> Pr
 
 
 def proposal_text_fields(
-    result: DesignProposal | DesignNeedsInput, preview: DesignPreview, context: DesignContext
+    result: DesignProposal | DesignDataProposal | DesignNeedsInput,
+    preview: DesignPreview,
+    context: DesignContext,
 ) -> ProposalTextFields:
     if isinstance(result, DesignNeedsInput):
         return {
@@ -348,7 +360,12 @@ def proposal_text_fields(
         "rationale": "\n".join(
             filter(
                 None,
-                (result.rationale.statement, owner_constraint_explanation(context, result.choice)),
+                (
+                    result.rationale.statement,
+                    owner_constraint_explanation(context, result.choice)
+                    if isinstance(result, DesignProposal)
+                    else None,
+                ),
             )
         ),
         "alternative": "\n".join(

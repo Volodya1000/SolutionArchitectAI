@@ -6,6 +6,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     AssumptionDetails,
     QuestionStatus,
 )
+from solution_architect_ai.application.models.inbound.data_models import ModelDataDiscussion
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 
 
@@ -77,13 +78,14 @@ class DiscussionInputAnalysis(DTO):
 
 
 class DiscussionInputSubject(DTO):
-    kind: Literal["requirement", "source", "decision"]
+    kind: Literal["requirement", "source", "decision", "model_data"]
     title: str
     requirement_id: str | None
     fragment_id: str | None
 
 
 class DiscussionInput(DTO):
+    model_data: ModelDataDiscussion | None = None
     subject: DiscussionInputSubject
     candidate_sources: list[DiscussionInputEvidence]
     source_fragments: list[DiscussionInputSource]

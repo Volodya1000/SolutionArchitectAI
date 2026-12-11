@@ -3,6 +3,7 @@ from uuid import uuid4
 
 import pytest
 
+from backend.test_helpers.data_flows import REFERENCE_FLOW, data_record
 from backend.test_helpers.proposal_acceptance import acceptance_record, sketch_reviewed_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.internal.architecture.design_context import (
@@ -209,3 +210,35 @@ def test_modified_visible_review_cannot_be_accepted(field: str) -> None:
     with pytest.raises(ArchitectureFailure) as error:
         validated_candidate(changed, base, JsonArchitectureCodec())
     assert error.value.code == "proposal_review_conflict"
+
+
+@pytest.mark.parametrize("revised", [False, True])
+def test_data_scope_and_selected_flow_survive_frozen_sketch_handoff_and_acceptance(
+    revised: bool,
+) -> None:
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    record, base, _, _ = data_record()
+    record = replace(
+        record,
+        command=StartProposal.model_validate(
+            record.command.model_dump() | {"data_subject_id": REFERENCE_FLOW}
+        ),
+        view=ProposalView.model_validate(
+            record.view.model_dump() | {"data_subject_id": REFERENCE_FLOW}
+        ),
+    )
+    sketch: SketchView
+    record, sketch = sketch_reviewed_record(record, base, revised=revised)
+    assert record.view.status == "ready"
+    assert record.view.design_scope == "data_flows"
+    assert record.view.data_subject_id == REFERENCE_FLOW
+    assert record.view.source_sketch_id == sketch.sketch_id
+    context: DesignContext = proposal_context(record, base.model)
+    assert context.design_scope == "data_flows"
+    assert context.data_subject_id == REFERENCE_FLOW
+    manifest: DesignContextManifest = MANIFEST_ADAPTER.validate_json(context.manifest_json)
+    assert manifest.source_sketch is not None
+    assert manifest.source_sketch.graph == sketch.graph
+    candidate: ArchitectureModel = validated_candidate(record, base, JsonArchitectureCodec())
+    assert JsonArchitectureCodec().encode(candidate) == record.candidate_json

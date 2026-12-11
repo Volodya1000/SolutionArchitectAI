@@ -25,6 +25,13 @@ const fields: Readonly<Record<string, string>> = {
   responsibility: 'Ответственность',
   schedule: 'Расписание',
   owner_id: 'Владелец',
+  storage_id: 'Хранилище',
+  platform_id: 'Платформа',
+  interface_id: 'Интерфейс',
+  interaction_id: 'Связанное взаимодействие',
+  semantics: 'Состав данных и параметры связи',
+  data_ids: 'Состав данных',
+  access_mode: 'Доступ',
   evidence: 'Основания',
   status: 'Статус',
   nodes: 'Вхождения',
@@ -32,7 +39,42 @@ const fields: Readonly<Record<string, string>> = {
   revision: 'Редакция',
 };
 const changes = { added: 'Добавлено', changed: 'Изменено', deleted: 'Удалено' };
-const technicalFields = new Set(['id', 'revision', 'quality', 'provenance', 'approval']);
+const referenceFields = new Set([
+  'source_id',
+  'target_id',
+  'owner_id',
+  'storage_id',
+  'platform_id',
+  'interface_id',
+  'interaction_id',
+  'data_ids',
+  'semantics',
+  'nodes',
+  'edges',
+  'references',
+]);
+const technicalFields = new Set([
+  'id',
+  'revision',
+  'quality',
+  'provenance',
+  'approval',
+  'sha256',
+  'digest',
+  'model_digest',
+  'file_id',
+  'version_id',
+  'fragment_id',
+  'tree_sha',
+  'commit_sha',
+  'source_versions',
+  'source_ids',
+  'requirement_refs',
+  'rule_refs',
+  'decision_refs',
+  'subject_refs',
+  ...referenceFields,
+]);
 
 function record(content: string | null | undefined): Record<string, unknown> {
   if (!content) return {};
@@ -57,7 +99,9 @@ function display(value: unknown): string {
 }
 function changedFields(entity: EntityDiff) {
   if (entity.change !== 'changed') return changes[entity.change];
-  const visible = entity.fields.filter((field) => !technicalFields.has(field));
+  const visible = entity.fields.filter(
+    (field) => !technicalFields.has(field) || referenceFields.has(field),
+  );
   return [changes[entity.change], ...visible.map((field) => fields[field] ?? field)].join(' · ');
 }
 function entityRecords(diff: ModelDiff, entity: EntityDiff) {
@@ -149,20 +193,27 @@ function EntityChange({ entity, diff }: { entity: EntityDiff; diff: ModelDiff })
         {collections[entity.collection] ?? entity.collection}
         {title ? ` · ${displayText(display(title))}` : ''}
       </h4>
-      <p className="repository-change-label">
-        {changes[entity.change]} · <code>{entity.id}</code>
-      </p>
+      <p className="repository-change-label">{changedFields(entity)}</p>
+      <ReferenceNames entity={entity} diff={diff} before={before} after={after} />
       <ChangedValues
         names={entity.fields.filter((field) => !technicalFields.has(field))}
         before={before}
         after={after}
       />
-      {technical.length > 0 && (
-        <details>
-          <summary>Технические поля объекта</summary>
-          <ChangedValues names={technical} before={before} after={after} />
-        </details>
+      {entity.fields.includes('semantics') && (
+        <ChangedValues
+          names={['access_mode']}
+          before={semanticProperties(before['semantics'])}
+          after={semanticProperties(after['semantics'])}
+        />
       )}
+      <details>
+        <summary>Технические поля объекта</summary>
+        <p>
+          Предметный ID: <code>{entity.id}</code>
+        </p>
+        <ChangedValues names={technical} before={before} after={after} />
+      </details>
     </article>
   );
 }
@@ -181,13 +232,63 @@ function ChangedValues({
       <div className="repository-diff-values">
         <div>
           <span>В HEAD</span>
-          <pre>{display(before[field])}</pre>
+          <pre>{displayField(field, before[field])}</pre>
         </div>
         <div>
           <span>В черновике</span>
-          <pre>{display(after[field])}</pre>
+          <pre>{displayField(field, after[field])}</pre>
         </div>
       </div>
     </div>
   ));
+}
+
+function semanticProperties(value: unknown): Record<string, unknown> {
+  const parsed = recordSchema.safeParse(value);
+  return parsed.success ? parsed.data : {};
+}
+
+function displayField(field: string, value: unknown): string {
+  if (field !== 'access_mode' || typeof value !== 'string') return display(value);
+  const labels: Readonly<Record<string, string>> = {
+    read: 'Чтение',
+    write: 'Запись',
+    read_write: 'Чтение и запись',
+    not_applicable: 'Не применимо',
+  };
+  return labels[value] ?? display(value);
+}
+
+function ReferenceNames({
+  entity,
+  diff,
+  before,
+  after,
+}: {
+  entity: EntityDiff;
+  diff: ModelDiff;
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
+}) {
+  return entity.fields
+    .filter((field) => referenceFields.has(field))
+    .map((field) => {
+      const oldName = referenceName(diff, before[field], 'before');
+      const newName = referenceName(diff, after[field], 'after');
+      return oldName || newName ? (
+        <p key={field}>
+          {fields[field] ?? field}: {oldName ?? 'Связанный объект'} →{' '}
+          {newName ?? 'Связанный объект'}
+        </p>
+      ) : null;
+    });
+}
+
+function referenceName(diff: ModelDiff, id: unknown, snapshot: 'before' | 'after'): string | null {
+  if (typeof id !== 'string') return null;
+  for (const file of diff.files) {
+    const entry = record(file[snapshot]);
+    if (entry['id'] === id && typeof entry['name'] === 'string') return displayText(entry['name']);
+  }
+  return null;
 }

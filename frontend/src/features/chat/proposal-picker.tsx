@@ -7,6 +7,7 @@ import {
   startProposalSchema,
   type ProposalChoices,
   type ProposalView,
+  type StartProposal,
 } from '../../shared/api/proposals';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { Button } from '../../shared/ui/button';
@@ -14,18 +15,49 @@ import { displayTitle } from '../../shared/ui/display-text';
 import { readStoredCommand } from './pending-command';
 import { useProposalCommand } from './use-proposal-command';
 import { ProposalEvidence } from './proposal-evidence';
+import type { DiscussionBinding } from '../../shared/api/discussions';
 import type { SketchView } from '../../shared/api/sketches';
 
-export function ProposalPicker({ taskId, chatId }: { taskId: string; chatId: string }) {
+type ProposalContext = {
+  subjectId: string;
+  targetId?: string;
+  request: string;
+  viewId: string;
+  version?: number;
+  designScope: 'data_flows';
+};
+
+export function ProposalPicker({
+  taskId,
+  chatId,
+  discussion,
+  disabled = false,
+}: {
+  taskId: string;
+  chatId: string;
+  discussion?: DiscussionBinding | null | undefined;
+  disabled?: boolean;
+}) {
   const [open, setOpen] = useState(() =>
     Boolean(readStoredCommand(`pending-proposal:${taskId}:${chatId}:new`, startProposalSchema)),
   );
   return (
     <div className="proposal-picker">
-      <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <Button
+        variant="outline"
+        disabled={disabled}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
         Предложить изменение
       </Button>
-      {open && <ProposalForm taskId={taskId} chatId={chatId} />}
+      {open && !disabled && (
+        <ProposalForm
+          taskId={taskId}
+          chatId={chatId}
+          context={discussionProposalContext(discussion)}
+        />
+      )}
     </div>
   );
 }
@@ -34,17 +66,19 @@ export function ProposalForm({
   taskId,
   chatId,
   parent,
+  context,
   sourceSketch,
 }: {
   taskId: string;
   chatId: string;
   parent?: ProposalView;
+  context?: ProposalContext | undefined;
   sourceSketch?: SketchView;
 }) {
   const { key: scopeKey } = useTaskScope();
-  const key = proposalDraftKey(taskId, chatId, parent, sourceSketch);
+  const key = `${proposalDraftKey(taskId, chatId, parent, sourceSketch)}${context ? `:${context.subjectId}:data` : ''}`;
   const sourceSketchId = sketchIdentity(sourceSketch);
-  const [draft, setDraft] = useState(() => initialDraft(key, parent, sourceSketch));
+  const [draft, setDraft] = useState(() => initialDraft(key, parent, context, sourceSketch));
   const command = useProposalCommand(taskId, chatId, parent?.proposal_id, sourceSketchId);
   const choices = useQuery({
     queryKey: [...scopeKey, 'proposal-choices', key],
@@ -81,6 +115,7 @@ export function ProposalForm({
             parent={parent}
             command={command}
             refreshing={choices.isFetching}
+            context={context}
             sourceSketchId={sourceSketchId}
           />
         )}
@@ -100,6 +135,28 @@ export function ProposalForm({
       <ProposalCommandStatus command={command} taskId={taskId} />
     </div>
   );
+}
+
+function discussionProposalContext(
+  subject: DiscussionBinding | null | undefined,
+): ProposalContext | undefined {
+  if (
+    subject?.kind !== 'model_data' ||
+    !subject.model_source ||
+    !subject.model_subject_id ||
+    !subject.model_view_id
+  )
+    return undefined;
+  return {
+    subjectId: subject.model_subject_id,
+    ...(subject.model_subject_id !== subject.model_view_id
+      ? { targetId: subject.model_subject_id }
+      : {}),
+    request: `Предложи изменение данных и потоков для «${displayTitle(subject.title).replaceAll('_', ' ')}». Покажи основание, альтернативу и сравнение; сохрани остальные принятые свойства.`,
+    viewId: subject.model_view_id,
+    ...(subject.model_source.kind === 'draft' ? { version: subject.model_source.version } : {}),
+    designScope: 'data_flows',
+  };
 }
 
 function sketchIdentity(sketch: SketchView | undefined): string | undefined {
@@ -128,24 +185,34 @@ function proposalDraftKey(
 function initialDraft(
   key: string,
   parent: ProposalView | undefined,
+  context: { request: string; viewId: string } | undefined,
   sketch: SketchView | undefined,
 ): ProposalDraft {
   return {
-    request:
-      sessionStore.get(key) ??
-      parent?.request_text ??
-      (sketch
-        ? `Учесть эскиз «${sketch.graph.title}», вариант ${sketch.version}: ${sketch.instruction}`.slice(
-            0,
-            4000,
-          )
-        : ''),
+    request: initialRequest(key, parent, context, sketch),
     feedback: sessionStore.get(`${key}:feedback`) ?? '',
     requirementId: '',
-    viewId: '',
+    viewId: context?.viewId ?? '',
     confirmed: null,
     includeParentSketch: sessionStore.get(`${key}:source-sketch`) !== 'omit',
   };
+}
+
+function initialRequest(
+  key: string,
+  parent: ProposalView | undefined,
+  context: { request: string } | undefined,
+  sketch: SketchView | undefined,
+): string {
+  return sessionStore.get(key) ?? parent?.request_text ?? context?.request ?? sketchRequest(sketch);
+}
+
+function sketchRequest(sketch: SketchView | undefined): string {
+  if (!sketch) return '';
+  return `Учесть эскиз «${sketch.graph.title}», вариант ${sketch.version}: ${sketch.instruction}`.slice(
+    0,
+    4000,
+  );
 }
 
 function ProposalSketchChoice({
@@ -264,6 +331,7 @@ function ProposalSubmit({
   parent,
   command,
   refreshing,
+  context,
   sourceSketchId,
 }: {
   choices: ProposalChoices;
@@ -271,6 +339,7 @@ function ProposalSubmit({
   parent: ProposalView | undefined;
   command: ReturnType<typeof useProposalCommand>;
   refreshing: boolean;
+  context: { version?: number; targetId?: string; designScope: 'data_flows' } | undefined;
   sourceSketchId: string | undefined;
 }) {
   const selected = choices.requirements.find((item) => item.id === draft.requirementId);
@@ -297,13 +366,49 @@ function ProposalSubmit({
       confirm_evidence: true,
       parent_proposal_id: parent?.proposal_id ?? null,
       feedback: parent ? draft.feedback.trim() : null,
+      ...proposalTarget(context, parent),
       source_sketch_id: proposalSketchSource(sourceSketchId, parent, draft.includeParentSketch),
     });
   };
   return (
-    <Button disabled={!canSubmit || refreshing} onClick={submit}>
-      {parent ? 'Получить исправленное предложение' : 'Получить предложение'}
-    </Button>
+    <>
+      <ProposalBaseNotice
+        selectedVersion={context?.version}
+        baseVersion={choices.base_version}
+        contextual={Boolean(context)}
+      />
+      <Button disabled={!canSubmit || refreshing} onClick={submit}>
+        {parent ? 'Получить исправленное предложение' : 'Получить предложение'}
+      </Button>
+    </>
+  );
+}
+
+function proposalTarget(
+  context: { designScope: 'data_flows'; targetId?: string } | undefined,
+  parent: ProposalView | undefined,
+): Pick<StartProposal, 'design_scope' | 'data_subject_id'> {
+  return {
+    design_scope: context?.designScope ?? parent?.design_scope ?? 'component_responsibility',
+    data_subject_id: context?.targetId ?? parent?.data_subject_id ?? null,
+  };
+}
+
+function ProposalBaseNotice({
+  selectedVersion,
+  baseVersion,
+  contextual,
+}: {
+  selectedVersion: number | undefined;
+  baseVersion: number;
+  contextual: boolean;
+}) {
+  if (!contextual || selectedVersion === baseVersion) return null;
+  return (
+    <p className="notice">
+      Вы просматриваете другую редакцию. Предложение будет подготовлено к текущему черновику №
+      {baseVersion}; проверьте актуальное основание перед отправкой.
+    </p>
   );
 }
 

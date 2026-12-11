@@ -19,6 +19,7 @@ import { proposalMessages } from '../../shared/api/proposals';
 import { ProposalPicker } from './proposal-picker';
 import { DiscussionLifecycle } from './discussion-lifecycle';
 import { TaskMemoryLink } from '../decision-memory';
+import { useDiscussionApi } from '../../shared/api/discussions';
 import { SketchPicker } from './sketch-picker';
 import { useSketchIndex } from './use-sketch-command';
 
@@ -198,11 +199,25 @@ function Conversation({
 }
 
 function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: string }) {
+  const { key } = useTaskScope();
+  const { readDiscussion } = useDiscussionApi();
+  const discussion = useQuery({
+    queryKey: [...key, 'discussion', chatId],
+    queryFn: () => readDiscussion(chatId),
+    enabled: Boolean(data),
+    retry: false,
+  });
   if (!data || data.chat.state === 'closed') return null;
   return (
     <div className="chat-tools" role="group" aria-label="Действия с моделью">
       <DiagramPicker key={`diagram:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
-      <ProposalPicker key={`proposal:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
+      <ProposalPicker
+        key={`proposal:${chatId}`}
+        taskId={data.chat.task_id}
+        chatId={chatId}
+        discussion={discussion.data}
+        disabled={!discussion.isSuccess}
+      />
       <SketchPicker key={`sketch:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
     </div>
   );

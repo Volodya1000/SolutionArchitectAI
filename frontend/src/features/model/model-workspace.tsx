@@ -1,26 +1,24 @@
-import { Boxes, Check } from 'lucide-react';
-import { diagramError, type ModelView } from '../../shared/api/diagrams';
+import { Boxes, Check, Layers3, Network } from 'lucide-react';
+import { diagramError } from '../../shared/api/diagrams';
+import { SelectedModelView } from './selected-model-view';
 import { useModelWorkspace } from './model-state';
 import { TaskLink } from '../../shared/ui/task-link';
 import { Button } from '../../shared/ui/button';
 import { displayText } from '../../shared/ui/display-text';
 import { revisionLabel } from '../../shared/ui/revision-label';
-import { DiagramViewer } from '../../shared/ui/diagram-viewer';
-import { ObjectDetails } from './object-details';
-import { ModelCatalog, ModelRelations } from './model-tables';
 
 export function ModelWorkspace() {
   const state = useModelWorkspace();
-  const { views, view, source, viewId, search, select, changeView } = state;
+  const { views, view, data, source, viewId, search, select, changeView } = state;
   return (
     <section className="workspace-content model-workspace" aria-labelledby="model-title">
       <header className="model-heading">
         <div>
           <h1 id="model-title">Модель и схемы</h1>
-          <p>Общие объекты, связи и представления выбранной редакции.</p>
         </div>
       </header>
       <section className="model-panel model-controls" aria-label="Редакция и представление модели">
+        <h2>Представления модели</h2>
         <SourcePicker state={state} />
         <QueryNotice query={views} pending="Загружаем виды…" />
         <div className="model-view-tiles" role="group" aria-label="Представление модели">
@@ -32,7 +30,21 @@ export function ModelWorkspace() {
               aria-pressed={item.id === viewId}
               onClick={() => changeView(item.id)}
             >
-              <strong>{displayText(item.name)}</strong>
+              <span className="model-view-icon">
+                {data.data?.diagram.views.some((entry) => entry.id === item.id) ? (
+                  <Layers3 size={20} aria-hidden="true" />
+                ) : (
+                  <Network size={20} aria-hidden="true" />
+                )}
+              </span>
+              <span>
+                <strong>{displayText(item.name)}</strong>{' '}
+                <small>
+                  {data.data?.diagram.views.some((entry) => entry.id === item.id)
+                    ? 'Каталог данных и направления потоков'
+                    : 'Общие объекты и связи представления'}
+                </small>
+              </span>
               {item.id === viewId && <Check size={18} aria-hidden="true" />}
             </button>
           ))}
@@ -45,14 +57,16 @@ export function ModelWorkspace() {
         )}
       </section>
       <QueryNotice query={view} pending="Строим проекцию выбранного снимка…" />
+      <QueryNotice query={data} pending="Загружаем данные выбранной редакции…" />
       {view.data && (
-        <SelectedView
+        <SelectedModelView
           key={`${JSON.stringify(source)}:${viewId}`}
           view={view.data}
           tab={search.get('tab') ?? 'diagram'}
-          objectId={search.get('object')}
           select={select}
           changeView={changeView}
+          data={data.data}
+          search={search}
         />
       )}
     </section>
@@ -62,7 +76,8 @@ export function ModelWorkspace() {
 function SourcePicker({ state }: { state: ReturnType<typeof useModelWorkspace> }) {
   const { sources, pin, requested, source, select } = state;
   const choices = sources.data ?? [];
-  const pinned = pin && !choices.some((choice) => JSON.stringify(choice.source) === pin);
+  const pinned =
+    pin && !choices.some((choice) => JSON.stringify(choice.source) === JSON.stringify(source));
   return (
     <>
       <QueryNotice query={sources} pending="Загружаем редакции…" />
@@ -73,10 +88,19 @@ function SourcePicker({ state }: { state: ReturnType<typeof useModelWorkspace> }
           <select
             value={source ? JSON.stringify(source) : ''}
             onChange={(event) =>
-              select({ snapshot: event.target.value, view: undefined, object: undefined })
+              select({
+                snapshot: event.target.value,
+                view: undefined,
+                object: undefined,
+                data: undefined,
+                relation: undefined,
+                edge: undefined,
+              })
             }
           >
-            {pinned && <option value={pin}>Закреплённая редакция</option>}
+            {pinned && (
+              <option value={source ? JSON.stringify(source) : ''}>Закреплённая редакция</option>
+            )}
             {choices.map((choice) => (
               <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
                 {choice.source.kind === 'git'
@@ -171,100 +195,4 @@ function ReadError({ error, retry }: { error: Error; retry: () => void }) {
       </Button>
     </div>
   );
-}
-
-function SelectedView({
-  view,
-  tab,
-  objectId,
-  select,
-  changeView,
-}: {
-  view: ModelView;
-  tab: string;
-  objectId: string | null;
-  select: (values: Record<string, string | undefined>) => void;
-  changeView: (id: string, object?: string) => void;
-}) {
-  const openObject = (id: string) => select({ object: id });
-  const image = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(view.svg)}`;
-  const source = `data:text/plain;charset=utf-8,${encodeURIComponent(view.projection.puml)}`;
-  const object = view.objects.find((item) => item.object.id === objectId);
-  return (
-    <section className="model-panel" aria-label={view.projection.view_name}>
-      <ViewHeading tab={tab} name={view.projection.view_name} />
-      <nav className="model-tabs" aria-label="Содержимое представления">
-        {[
-          ['diagram', 'Диаграмма'],
-          ['matrix', 'Матрица связей'],
-          ['catalog', 'Каталог объектов'],
-        ].map(([id, label]) => (
-          <Button
-            key={id}
-            variant={tab === id ? 'default' : 'ghost'}
-            aria-current={tab === id ? 'page' : undefined}
-            onClick={() => select({ tab: id })}
-          >
-            {label}
-          </Button>
-        ))}
-      </nav>
-      {tab === 'diagram' && (
-        <DiagramViewer
-          title={view.projection.view_name}
-          src={image}
-          puml={view.projection.puml}
-          svgHref={image}
-          pumlHref={source}
-        />
-      )}
-      {tab === 'matrix' && <ModelRelations view={view} openObject={openObject} />}
-      {tab === 'catalog' && <ModelCatalog view={view} openObject={openObject} />}
-      {tab === 'diagram' && <ModelCatalog view={view} openObject={openObject} compact />}
-      {view.references.length > 0 && (
-        <section className="model-includes" aria-label="Переходы Include">
-          <h3>Связанные представления</h3>
-          {view.references.map((reference) => (
-            <Button
-              key={`${reference.direction}:${reference.reference_id}`}
-              variant="outline"
-              onClick={() => changeView(reference.view_id)}
-            >
-              {reference.direction === 'include' ? 'Содержит → ' : 'Включено в → '}
-              {reference.view_name}
-            </Button>
-          ))}
-        </section>
-      )}
-      <details className="model-provenance">
-        <summary>Снимок и профиль проекции</summary>
-        <p>{view.revision_label}</p>
-        {view.source.kind === 'git' && <p>Git SHA: {view.source.sha}</p>}
-        <p>SHA-256 модели: {view.model_digest}</p>
-        <p>SHA-256 SVG: {view.svg_digest}</p>
-        <p>Вид: {view.projection.view_id}</p>
-        <p>
-          Профиль: {view.projection.profile}. Автоматическая компоновка; координаты модели не
-          редактируются.
-        </p>
-      </details>
-      {object && (
-        <ObjectDetails
-          entry={object}
-          close={() => select({ object: undefined })}
-          changeView={changeView}
-          objectName={(id) =>
-            view.objects.find((entry) => entry.object.id === id)?.object.name ?? 'Связанный объект'
-          }
-        />
-      )}
-      {objectId && !object && (
-        <p role="alert">Объект отсутствует в выбранном виде этой редакции.</p>
-      )}
-    </section>
-  );
-}
-
-function ViewHeading({ tab, name }: { tab: string; name: string }) {
-  return tab === 'diagram' ? null : <h2>{name}</h2>;
 }

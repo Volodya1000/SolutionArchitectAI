@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { configure, fireEvent, render, screen, within } from '@testing-library/react';
+import { configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -104,6 +104,18 @@ const server = setupServer(
   http.get('/api/tasks/:task/diagram-sources', () =>
     HttpResponse.json([{ source, label: 'Черновик №1' }]),
   ),
+  http.post('/api/tasks/:task/model-data', () =>
+    HttpResponse.json({
+      task_id: task,
+      source,
+      revision_label: 'Черновик №1',
+      model_digest: source.digest,
+      data_sets: [],
+      flows: [],
+      diagram: { nodes: [], edges: [], views: [] },
+      sources: [],
+    }),
+  ),
   http.post('/api/tasks/:task/diagram-views', () =>
     HttpResponse.json({
       views: [
@@ -143,11 +155,12 @@ afterAll(() => {
   vi.restoreAllMocks();
 });
 
-function mount(path = '/model') {
+function mount(
+  path = '/model',
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <QueryClientProvider client={client}>
       <TaskContext value={createTaskScope(task)}>
         <MemoryRouter initialEntries={[path]}>
           <ModelWorkspace />
@@ -160,9 +173,7 @@ function mount(path = '/model') {
 it('shows shared object properties and navigates occurrences and Include in the same pinned revision', async () => {
   mount();
   const selected = await screen.findByRole('region', { name: 'Потоки данных' });
-  expect(
-    within(selected).queryByRole('heading', { name: 'Потоки данных' }),
-  ).not.toBeInTheDocument();
+  expect(within(selected).queryByRole('heading', { name: 'Потоки данных' })).toBeVisible();
   expect(within(selected).getByRole('img', { name: 'Потоки данных' })).toBeVisible();
   expect(
     within(selected).getByRole('heading', { name: 'Объекты вида (1)', level: 2 }),
@@ -182,7 +193,7 @@ it('shows shared object properties and navigates occurrences and Include in the 
   await screen.findByRole('region', { name: 'Взаимодействия' });
   expect(screen.getByRole('dialog', { name: 'Сервис загрузки данных' })).toHaveTextContent(loader);
   await userEvent.click(screen.getByRole('button', { name: 'Закрыть свойства' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Потоки данных' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Потоки данных/ }));
   await userEvent.click(await screen.findByRole('button', { name: 'Содержит → Взаимодействия' }));
   await screen.findByRole('region', { name: 'Взаимодействия' });
 }, 20000);
@@ -245,6 +256,38 @@ it('refuses an unavailable overview revision instead of opening the latest model
   mount('/model?draft=99');
   expect(await screen.findByRole('alert')).toHaveTextContent('снимок недоступен');
   expect(screen.queryByRole('img')).not.toBeInTheDocument();
+});
+
+it('waits for refreshed revisions before auto-pinning a cached old default after acceptance', async () => {
+  const latest = { kind: 'draft' as const, version: 2, digest: 'c'.repeat(64) };
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(
+    [...createTaskScope(task).key, 'diagram-sources'],
+    [{ source, label: 'Черновик №1' }],
+  );
+  server.use(
+    http.get('/api/tasks/:task/diagram-sources', async () => {
+      await delay(20);
+      return HttpResponse.json([
+        { source: latest, label: 'Черновик №2' },
+        { source, label: 'Черновик №1' },
+      ]);
+    }),
+    http.post('/api/tasks/:task/model-view', () =>
+      HttpResponse.json({
+        ...view(dataView),
+        source: latest,
+        revision_label: 'Черновик №2',
+        model_digest: latest.digest,
+      }),
+    ),
+  );
+  mount('/model', client);
+  await waitFor(
+    () =>
+      expect(screen.getByRole('combobox', { name: 'Редакция' })).toHaveDisplayValue('Черновик №2'),
+    { timeout: 1000 },
+  );
 });
 
 it('shows the first-model entry path when no snapshots exist', async () => {
