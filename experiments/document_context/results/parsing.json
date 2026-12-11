@@ -1,0 +1,189 @@
+{
+  "docling-docx": {
+    "parse_seconds": 8.83300147,
+    "peak_rss_kib": 480836,
+    "text_characters": 5188,
+    "fragments": 37,
+    "gold_word_multiset_recall": 1.0,
+    "requirement_markers": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16"
+    ],
+    "chunks": {
+      "hierarchical": 17,
+      "hybrid_utf8_bytes_128": 147,
+      "hybrid_utf8_bytes_512": 23,
+      "hybrid_utf8_bytes_4096": 4
+    },
+    "tables": [
+      {
+        "rows": 6,
+        "columns": 3,
+        "cells": 16,
+        "column_headers": [
+          "Field contract / Правила полей"
+        ],
+        "merged_cells": 1
+      }
+    ]
+  },
+  "docling-pdf": {
+    "parse_seconds": 19.613810416999968,
+    "peak_rss_kib": 1590420,
+    "text_characters": 5188,
+    "fragments": 26,
+    "gold_word_multiset_recall": 1.0,
+    "requirement_markers": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16"
+    ],
+    "chunks": {
+      "hierarchical": 10,
+      "hybrid_utf8_bytes_128": 83,
+      "hybrid_utf8_bytes_512": 20,
+      "hybrid_utf8_bytes_4096": 3
+    },
+    "tables": [
+      {
+        "rows": 6,
+        "columns": 3,
+        "cells": 16,
+        "column_headers": [
+          "Field contract / Правила полей",
+          "ID",
+          "Rule / Правило",
+          "Scope"
+        ],
+        "merged_cells": 1
+      }
+    ]
+  },
+  "main-docx": {
+    "parse_seconds": 0.05829787600009695,
+    "peak_rss_kib": 105380,
+    "text_characters": 5188,
+    "fragments": 37,
+    "gold_word_multiset_recall": 1.0,
+    "requirement_markers": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16"
+    ]
+  },
+  "main-pdf": {
+    "parse_seconds": 0.021448610000106783,
+    "peak_rss_kib": 64096,
+    "text_characters": 5565,
+    "fragments": 110,
+    "gold_word_multiset_recall": 1.0,
+    "requirement_markers": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16"
+    ]
+  },
+  "pr72-docx": {
+    "parse_seconds": 0.07486385200013501,
+    "peak_rss_kib": 68648,
+    "text_characters": 5188,
+    "fragments": 37,
+    "gold_word_multiset_recall": 1.0,
+    "requirement_markers": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16"
+    ]
+  },
+  "pr72-pdf": {
+    "parse_seconds": 0.021635411000033855,
+    "peak_rss_kib": 63528,
+    "text_characters": 5565,
+    "fragments": 110,
+    "gold_word_multiset_recall": 1.0,
+    "requirement_markers": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16"
+    ]
+  }
+}

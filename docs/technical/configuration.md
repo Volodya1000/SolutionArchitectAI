@@ -25,6 +25,81 @@ Bootstrap до создания Settings явно выбирает режим и
 
 Для локального MVP: явные init overrides → process env → выбранный dotenv → один YAML → defaults. Раньше переданный source имеет больший приоритет. `SAA_` — префикс, `__` — разделитель вложенных полей. Это политика корневого Settings, а не нескольких загрузчиков.
 
+## Действующие бюджеты LLM
+
+Реализованный контракт `LLMSettings` различает входной cap, максимальный выход и
+общее окно. `shared_context=true` резервирует выход внутри `context_window`;
+`false` оставляет независимые лимиты. `service_tokens` вычитается из доступного
+входа; схема, prompt и повторы дополнительно измеряются перед вызовом.
+`input_limit` может ограничить рабочий вход ниже возможностей провайдера.
+Значения берутся из документации/metadata конкретного endpoint и проверяются
+на выбранной версии модели. По одному имени модели лимиты не угадываются.
+
+| Параметр | Локальный профиль `config/app.yaml` | Проверенная Gemini 3.1 Flash Lite |
+| --- | ---: | ---: |
+| `context_window` | 12288 | 1048576 |
+| `input_limit` | `null` | 131072 (рабочий cap) |
+| `shared_context` | `true` | `false` |
+| `output_limit` | 6912 | 65536 |
+| `service_tokens` | 256 | 512 |
+| `response_expansion` | 2.0 | 2.0 |
+| `structured_mode` | `native_json_schema` | `json_text` |
+| `approximate_chars_per_token` | 2.0 | 2.0 |
+
+Локальный профиль требует соответствующего окна vLLM; настройки малой модели
+не распространяются на облако. При другой модели или ином deployment сначала
+проверяют её лимиты и поддержку схемы. Все потребители используют единый профиль;
+узкие агенты могут дополнительно ограничить свой выход (например, заголовок чата).
+
+Для используемого Gemini endpoint на 2026-12-11 API сообщил вход 1 048 576 и
+выход 65 536. Рекомендуемая начальная эксплуатационная настройка проверена
+на двух документах проекта; при необходимости cap можно повысить в пределах API,
+проверяя полноту результата и расход. Документы использовали около 6K/11K входных
+токенов: качество полностью заполненного окна 128K этим не проверено.
+В действующем `config/app.yaml` заменяют
+раздел `llm` либо задают соответствующие `SAA_LLM__...` overrides:
+
+```yaml
+llm:
+  base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+  model: gemini-3.1-flash-lite
+  context_window: 1048576
+  input_limit: 131072
+  shared_context: false
+  output_limit: 65536
+  service_tokens: 512
+  response_expansion: 2.0
+  structured_mode: json_text
+  temperature: 0.2
+  approximate_chars_per_token: 2.0
+  tokenizer_encoding: null
+  concurrency: 1
+  retry:
+    network_retries: 1
+    validation_retries: 1
+    max_total_requests: 4
+    deadline_seconds: 1800
+    request_timeout_seconds: 600
+```
+
+Ключ передают через `SAA_LLM__API_KEY`, не через Git/YAML. Четыре запроса — лимит
+ограниченного сценария; для задания с несколькими окнами число запросов задают
+по числу частей и разрешённых повторов. Сам выход 65 536 не означает обязательное
+потребление этих токенов. Ответ с `finish_reason=length` не принимается завершённым.
+
+На этом Gemini endpoint native schema текущего extraction получила HTTP 400
+«too many states for serving». JSON text сохраняет полную локальную валидацию
+той же схемы. Это настройка проверенного endpoint, а не запрет native mode
+для других моделей. Gemini counter остаётся приблизительным: `tokenizer_encoding`
+задают только при известной совместимой encoding, не подставляют OpenAI tokenizer.
+Подсчёт текста через encoding точен для текста, framing/schema остаются оценкой.
+`response_expansion` также является оценкой, а не гарантией полного ответа.
+
+[Решение и ограничения](adr/0001-document-context.md) ·
+[Запись двух production-вызовов](../../experiments/document_context/practical/README.md).
+
+## Проект расширенной конфигурации
+
 Ниже небольшой целостный пример будущего контракта; это документация, не реализация конфигурационного модуля. Bootstrap передаёт `_env_file` абсолютным путём или None; YAML-путь ниже задаётся относительно явного рабочего config root.
 
 ```python

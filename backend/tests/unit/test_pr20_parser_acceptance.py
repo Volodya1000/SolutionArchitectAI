@@ -155,7 +155,7 @@ def test_table_row_keeps_escaped_pipe_and_empty_header_context_across_windows() 
     document: ParsedDocument = DocumentParser().parse(
         uuid4(), uuid4(), f"{header}\n|---|---|---|\n{rows}".encode(), "rules.md", "text/markdown"
     )
-    pack: ContextPack = context(document, 1200)
+    pack: ContextPack = context(document, 700)
     assert len(pack.parts) > 1
     part: ContextPart
     for part in pack.parts:

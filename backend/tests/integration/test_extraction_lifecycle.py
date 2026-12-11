@@ -37,6 +37,7 @@ from solution_architect_ai.application.models.inbound.document_dto import Docume
 from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     ExtractionView,
+    StoredModelProfile,
 )
 from solution_architect_ai.application.models.outbound.extraction_models import PartResult
 from solution_architect_ai.application.models.outbound.structured_models import BudgetUsage
@@ -623,3 +624,59 @@ async def test_corrupt_saved_part_is_quarantined_without_cancelling_siblings(
     assert failed.error_code == "stored_result_corrupt"
     assert failed.coverage.complete is False
     assert "stored_result_corrupt" in failed.coverage.warnings
+
+
+async def test_provider_capabilities_round_trip_through_a_fresh_service(
+    resources: ExtractionResources,
+) -> None:
+    version: DocumentVersionView = await upload(resources)
+    profile: StoredModelProfile = StoredModelProfile.model_validate(
+        {
+            **resources.service.model_profile.model_dump(),
+            "context_window": 128000,
+            "input_limit": 120000,
+            "output_limit": 65536,
+            "shared_context": False,
+            "response_expansion": 2.5,
+            "tokenizer_encoding": "o200k_base",
+        }
+    )
+    service: RequirementsExtractionService = RequirementsExtractionService(
+        resources.stores,
+        resources.documents,
+        profile,
+        "adaptive-profile-round-trip",
+    )
+    started: ExtractionView = await service.start(
+        ExtractionStart(
+            operation_id=uuid4(),
+            version_ids=[version.version_id],
+            analysis_scope="capabilities",
+        )
+    )
+    resources.runs.append(started.id)
+    reader: RequirementsExtractionService = RequirementsExtractionService(
+        resources.stores,
+        resources.documents,
+        profile,
+        "adaptive-profile-round-trip",
+    )
+    saved: ExtractionView = await reader.get(started.id)
+    assert saved.model_profile == profile
+    assert saved.model_profile.model_dump(
+        include={
+            "context_window",
+            "input_limit",
+            "output_limit",
+            "shared_context",
+            "response_expansion",
+            "tokenizer_encoding",
+        }
+    ) == {
+        "context_window": 128000,
+        "input_limit": 120000,
+        "output_limit": 65536,
+        "shared_context": False,
+        "response_expansion": 2.5,
+        "tokenizer_encoding": "o200k_base",
+    }

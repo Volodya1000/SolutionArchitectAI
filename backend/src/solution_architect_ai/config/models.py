@@ -62,8 +62,12 @@ class LLMSettings(Section):
     trust_env: bool = Field(default=False, exclude=True)
     context_window: int = Field(default=4096, ge=512)
     output_limit: int = Field(default=512, ge=1)
+    input_limit: int | None = Field(default=None, ge=1)
+    shared_context: bool = True
+    response_expansion: float = Field(default=2.0, gt=0, le=20)
     temperature: float = Field(default=0.2, ge=0, le=2)
     approximate_chars_per_token: float = Field(default=1, gt=0, le=4)
+    tokenizer_encoding: str | None = Field(default=None, min_length=1, max_length=100)
     concurrency: int = Field(default=1, ge=1, le=4)
     structured_mode: Literal["native_json_schema", "json_text"] = "json_text"
     service_tokens: int = Field(default=256, ge=0, le=4096)
@@ -76,7 +80,8 @@ class LLMSettings(Section):
             raise ValueError("LLM endpoint must be an HTTP URL")
         if url.username or url.password or url.query or url.fragment:
             raise ValueError("LLM URL cannot contain credentials, query or fragment")
-        if self.output_limit >= self.context_window:
+        available: int = self.context_window - (self.output_limit if self.shared_context else 0)
+        if min(available, self.input_limit or available) <= self.service_tokens:
             raise ValueError("output limit leaves no input budget")
         return self
 

@@ -218,7 +218,7 @@ async def test_invalid_citation_is_corrected_within_bounded_requests() -> None:
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize(("window", "text"), [(100, SOURCE_TEXT), (50000, "x" * 20001)])
+@pytest.mark.parametrize(("window", "text"), [(2300, SOURCE_TEXT), (50000, "x" * 20001)])
 async def test_oversized_input_is_rejected_before_provider_call(window: int, text: str) -> None:
     model: ScriptedModel = ScriptedModel([])
     with pytest.raises(StructuredGenerationFailure) as raised:

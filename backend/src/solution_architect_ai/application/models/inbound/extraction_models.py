@@ -82,6 +82,10 @@ class StoredModelProfile(DTO):
     model: str
     context_window: int
     output_limit: int
+    input_limit: int | None = None
+    shared_context: bool = True
+    response_expansion: float | None = None
+    tokenizer_encoding: str | None = None
     temperature: float
     approximate_chars_per_token: float
     concurrency: int

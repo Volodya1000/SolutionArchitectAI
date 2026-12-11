@@ -51,6 +51,7 @@ from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.database import database_url
+from solution_architect_ai.di.model_profiles import generation_profile
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
@@ -126,7 +127,9 @@ class AppProvider(Provider):
 
     @provide(scope=Scope.APP)
     def chat_token_counter(self, settings: Settings) -> TokenCounter:
-        return LangChainTokenCounter(settings.llm.approximate_chars_per_token)
+        return LangChainTokenCounter(
+            settings.llm.approximate_chars_per_token, encoding_name=settings.llm.tokenizer_encoding
+        )
 
     @provide(scope=Scope.APP)
     def chat_generation_workflow(
@@ -146,7 +149,7 @@ class AppProvider(Provider):
             retries=profile.retry.network_retries,
             requests=profile.retry.max_total_requests,
             backoff=profile.retry.backoff_initial,
-            input_budget=profile.context_window - profile.output_limit,
+            input_budget=generation_profile(profile).input_budget,
             backoff_max=profile.retry.backoff_max,
             jitter=profile.retry.jitter,
         )

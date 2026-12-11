@@ -15,8 +15,10 @@ export const storedModelProfileFixture = {
   base_url: 'http://fake-llm:8000/v1',
   concurrency: 1,
   context_window: 16000,
+  input_limit: null,
   model: 'fake-chat',
   output_limit: 2048,
+  response_expansion: 2,
   retry: {
     network_retries: 1,
     validation_retries: 1,
@@ -28,14 +30,18 @@ export const storedModelProfileFixture = {
     jitter: 0,
   },
   service_tokens: 256,
+  shared_context: true,
   structured_mode: 'native_json_schema' as const,
   temperature: 0.2,
+  tokenizer_encoding: null,
 };
 
 export const clarificationModelProfileFixture = {
   name: 'fake-chat',
   mode: 'native_json_schema' as const,
   context_window: 16000,
+  input_limit: null,
   output_limit: 2048,
   service_tokens: 256,
+  shared_context: true,
 };

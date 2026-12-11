@@ -40,10 +40,6 @@ from solution_architect_ai.application.internal.workflows.proposals.generation i
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
-from solution_architect_ai.application.models.inbound.model_profile import (
-    ModelProfile,
-    StructuredMode,
-)
 from solution_architect_ai.application.protocols.inbound.proposal_protocols import (
     TaskProposalFactory,
 )
@@ -65,6 +61,7 @@ from solution_architect_ai.application.services.proposal_service import Proposal
 from solution_architect_ai.application.services.task_service import TaskAccess
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
+from solution_architect_ai.di.model_profiles import generation_profile
 from solution_architect_ai.di.providers.architecture import TaskContextResolver
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.infrastructure.concurrency.proposal_executor import (
@@ -162,13 +159,7 @@ class ProposalProvider(Provider):
         profile: LLMSettings = settings.llm
         return ProposalRuntime(
             ArchitectureDesignAgent(generator),
-            ModelProfile(
-                profile.model,
-                StructuredMode(profile.structured_mode),
-                profile.context_window,
-                profile.output_limit,
-                profile.service_tokens,
-            ),
+            generation_profile(profile),
             profile.model_dump_json(exclude={"api_key"}),
             executor,
             capacity,
