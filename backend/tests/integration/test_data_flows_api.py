@@ -64,7 +64,7 @@ async def test_selected_draft_data_and_export_are_immutable_digest_checked_and_r
         )
         assert exported.status_code == 200, exported.text
         assert exported.headers["content-disposition"] == (
-            'attachment; filename="data.html"; filename*=UTF-8\'\'data.html'
+            "attachment; filename=\"data.html\"; filename*=UTF-8''data.html"
         )
         assert exported.headers["content-type"] == "text/html; charset=utf-8"
         assert exported.headers["cache-control"] == "private, no-store"
