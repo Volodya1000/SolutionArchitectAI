@@ -161,8 +161,18 @@ async def test_public_retry_continues_saved_checkpoint_without_regenerating_its_
             response: httpx.Response = await client.get(path)
             assert response.status_code == 200
             assert response.json()["eligible"] is True
+            assert response.headers["cache-control"] == "private, no-store"
+            assert response.headers["x-content-type-options"] == "nosniff"
+            invalid: httpx.Response = await client.post(
+                path, json={**command, "expected_requests": -1}
+            )
+            assert invalid.status_code == 422
+            assert invalid.headers["cache-control"] == "private, no-store"
+            assert invalid.headers["x-content-type-options"] == "nosniff"
             response = await client.post(path, json=command)
             assert response.status_code == 202, response.text
+            assert response.headers["cache-control"] == "private, no-store"
+            assert response.headers["x-content-type-options"] == "nosniff"
             assert response.json()["retry_number"] == 1
             assert response.json()["run_id"] == str(case.failed.id)
             assert (await resources.view(case.failed.id)).status == RunStatus.QUEUED

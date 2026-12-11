@@ -1,2 +1,4 @@
 export FRONTEND_PORT="${FRONTEND_PORT:-8080}"
 export BACKEND_PORT="${BACKEND_PORT:-8000}"
+# Backend generation budgets permit up to 3600s; leave time to serialize the result.
+export API_PROXY_READ_TIMEOUT="${API_PROXY_READ_TIMEOUT:-3660s}"
