@@ -142,7 +142,8 @@ def test_context_copy_preserves_the_design_scope(field: str) -> None:
         record.command.request_text,
     )
     with pytest.raises(ValueError, match="selection requires"):
-        if field == "data_subject_id":
-            replace(context, data_subject_id=UUID(int=9))
-        else:
-            replace(context, interaction_subject_id=UUID(int=9))
+        replace(
+            context,
+            data_subject_id=UUID(int=9) if field == "data_subject_id" else None,
+            interaction_subject_id=UUID(int=9) if field == "interaction_subject_id" else None,
+        )
