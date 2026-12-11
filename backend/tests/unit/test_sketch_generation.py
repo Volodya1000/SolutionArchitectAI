@@ -579,3 +579,60 @@ async def test_graph_correction_identifies_exact_field_without_echoing_input(
     assert SOURCE_TEXT not in feedback
     with pytest.raises(ValidationError, match=diagnostic.split(": ", 1)[1]):
         SketchGraph(**invalid.model_dump(), sources=sketch_sources(context_fixture()))
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("port", ["443", " 8443 "])
+async def test_new_generation_corrects_bare_port_in_security_without_rejecting_history(
+    port: str,
+) -> None:
+    source_text: str = SOURCE_TEXT + " Канал защищён TLS, транспортный порт TCP 8443."
+    evidence: tuple[SketchEvidence, ...] = (SketchEvidence(ref="S1", quote=source_text),)
+    response: SketchResponse = response_fixture()
+    old_edge: SketchEdge = SketchEdge(
+        **{
+            **response.edges[0].model_dump(),
+            "security": port,
+            "evidence": evidence,
+        }
+    )
+    historical: SketchGraph = SketchGraph(
+        **{
+            **response.model_dump(),
+            "edges": (old_edge,),
+        },
+        sources=sketch_sources(context_fixture(source_text)),
+    )
+    assert SketchGraph.model_validate_json(historical.model_dump_json()).edges[0].security == port
+    assert project_sketch(historical)
+    corrected_edge: SketchEdge = SketchEdge(
+        **{
+            **old_edge.model_dump(),
+            "protocol": "HTTPS / TCP 8443",
+            "security": "TLS",
+        }
+    )
+    invalid: SketchResponse = SketchResponse(
+        **{
+            **response.model_dump(),
+            "edges": (old_edge,),
+        }
+    )
+    corrected: SketchResponse = SketchResponse(
+        **{
+            **response.model_dump(),
+            "edges": (corrected_edge,),
+        }
+    )
+    model: ScriptedModel = ScriptedModel([invalid.model_dump_json(), corrected.model_dump_json()])
+    result: SketchGraph = await agent_fixture(model).generate_sketch(
+        context_fixture(source_text), SketchKind.DATA_FLOW, "Уточни защиту канала", historical
+    )
+    assert result.edges[0].security == "TLS"
+    assert result.edges[0].protocol == "HTTPS / TCP 8443"
+    assert result.edges[0].evidence == historical.edges[0].evidence
+    assert historical.edges[0].security == port
+    assert len(model.requests) == 2
+    feedback: str = model.requests[1].messages[-1].content
+    assert "edges.0.security: security_is_bare_port_put_documented_port_in_protocol" in feedback
+    assert source_text not in feedback

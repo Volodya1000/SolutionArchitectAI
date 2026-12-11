@@ -31,6 +31,7 @@ def validated_sketch(
     if response.kind != kind:
         raise EvidenceValidationFailure("kind", "different_requested_sketch_kind")
     graph: SketchGraph = _validated_graph(response, sources)
+    _validate_transport_metadata(graph.edges)
     if kind == SketchKind.DATA_FLOW and any(
         edge.kind == SketchEdgeKind.CALL for edge in graph.edges
     ):
@@ -110,3 +111,15 @@ def _validated_graph(response: SketchResponse, sources: tuple[SketchSource, ...]
             if isinstance(cause, SketchGraphViolation):
                 raise EvidenceValidationFailure(cause.field_path, cause.reason.value) from None
         raise EvidenceValidationFailure("$", "sketch_graph_schema_invalid") from None
+
+
+def _validate_transport_metadata(edges: tuple[SketchEdge, ...]) -> None:
+    edge: SketchEdge
+    index: int
+    for index, edge in enumerate(edges):
+        security: str = edge.security.strip()
+        if security.isascii() and security.isdecimal() and 0 < int(security) <= 65535:
+            raise EvidenceValidationFailure(
+                f"edges.{index}.security",
+                "security_is_bare_port_put_documented_port_in_protocol",
+            )
