@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Компоновка Б · Диалог и контекст</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="altbar">
+      <div class="brand">
+        <img alt="" src="assets/mark.svg" /><span>SolutionArchitect<em>AI</em></span>
+      </div>
+      <span>Система формирования отчётности</span
+      ><a class="btn" href="index.html">Вернуться к проектированию</a>
+    </header>
+    <main class="altwrap">
+      <div class="titleline">
+        <h1>Диалог и контекст</h1>
+        <span class="tag">Компоновка Б · статический экран</span>
+      </div>
+      <p class="pageintro">
+        Сравнение на этапе рассмотрения П-01. Источники слева, обсуждение в центре, решение
+        архитектора справа.
+      </p>
+      <div class="board">
+        <section class="panel">
+          <div class="headrow">
+            <h2>Материалы</h2>
+            <span class="count">BRD v1</span>
+          </div>
+          <h3>Требования</h3>
+          <blockquote><b>R-01</b><br />Получать новые продажи в течение дня.</blockquote>
+          <blockquote>
+            <b>R-02</b><br />Загрузить справочник в 06:00, закончить до 06:15.
+          </blockquote>
+          <details open>
+            <summary>Правило ARCH-01</summary>
+            <p class="desc">
+              Переиспользовать корпоративные сервисы и платформы при соответствии требованиям.
+            </p>
+          </details>
+        </section>
+        <section class="panel">
+          <div class="headrow"><h2>Проектирование отчётности</h2></div>
+          <div class="messages">
+            <article class="msg">
+              <span class="avatar">AI</span>
+              <div>
+                <b class="author">ИИ-ассистент</b>
+                <p>
+                  Предлагаю получать продажи через корпоративный Kafka. Источник уже публикует
+                  каждое событие. Справочник доступен целиком к 05:45 по HTTPS.
+                </p>
+              </div>
+            </article>
+            <article class="msg user">
+              <span class="avatar">Вы</span>
+              <div>
+                <b class="author">Вы · Архитектор</b>
+                <p>Как удержать продажи до готовности справочника?</p>
+              </div>
+            </article>
+            <article class="msg">
+              <span class="avatar">AI</span>
+              <div>
+                <b class="author">ИИ-ассистент</b>
+                <p>
+                  Добавлю условие запуска в предложение. До завершения загрузки события остаются в
+                  брокере.
+                </p>
+              </div>
+            </article>
+          </div>
+          <div class="line"></div>
+          <span class="pill blue">Приложение к П-01</span>
+          <div class="altflow">
+            <b>Система учёта подразделений</b><span>↓ Полный справочник</span
+            ><b>Сервис загрузки данных</b>
+          </div>
+          <p class="desc">Эскиз обсуждения · фрагмент потока</p>
+        </section>
+        <section class="panel">
+          <div class="headrow"><h2>Решение по П-01</h2></div>
+          <div class="badges">
+            <span class="tag">Исходная модель</span><span class="pill">Предложение ИИ</span>
+          </div>
+          <div class="line"></div>
+          <h3>Условие запуска</h3>
+          <div class="diff alt-diff">
+            <div class="pink">− Порядок запуска не определён</div>
+            <div class="green">+ Обрабатывать продажи после готовности справочника</div>
+          </div>
+          <details open>
+            <summary>Альтернатива</summary>
+            <p class="desc">Периодический опрос продаж по HTTP потребует нового интерфейса.</p>
+          </details>
+          <div class="hint">Сравнение и принятие изменений доступны в основном варианте.</div>
+        </section>
+      </div>
+    </main>
+    <script>
+      try {
+        const s = JSON.parse(localStorage.getItem('solutionarchitect.desktop.v1'));
+        const query = new URLSearchParams(location.search).get('theme');
+        const t = ['light', 'dark', 'system'].includes(query) ? query : s?.theme || 'system';
+        document.documentElement.dataset.theme =
+          t === 'system'
+            ? matchMedia('(prefers-color-scheme:dark)').matches
+              ? 'dark'
+              : 'light'
+            : t;
+      } catch {}
+    </script>
+  </body>
+</html>
