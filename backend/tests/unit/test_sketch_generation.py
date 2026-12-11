@@ -1,4 +1,5 @@
 import asyncio
+import json
 from collections import deque
 from dataclasses import replace
 from pathlib import Path
@@ -20,6 +21,7 @@ from solution_architect_ai.application.internal.context.sketch_context import sk
 from solution_architect_ai.application.internal.models.sketch_agent_models import SketchResponse
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.policies.sketch_policy import SketchGenerationPolicy
+from solution_architect_ai.application.internal.prompts.sketch_prompt import sketch_messages
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
@@ -44,6 +46,7 @@ from solution_architect_ai.application.models.outbound.sketch_models import (
     SketchGenerationContext,
 )
 from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredMessage,
     StructuredRequest,
     StructuredResponse,
 )
@@ -54,6 +57,7 @@ from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
 from solution_architect_ai.infrastructure.rendering.sketch_diagram_generator import (
     SketchDiagramGenerator,
@@ -636,3 +640,70 @@ async def test_new_generation_corrects_bare_port_in_security_without_rejecting_h
     feedback: str = model.requests[1].messages[-1].content
     assert "edges.0.security: security_is_bare_port_put_documented_port_in_protocol" in feedback
     assert source_text not in feedback
+
+
+@pytest.mark.anyio
+async def test_eight_k_context_revision_omits_redundant_origins_and_preserves_history() -> None:
+    context: SketchGenerationContext = context_fixture(SOURCE_TEXT + "\n" + "Дополнение. " * 250)
+    response: SketchResponse = response_fixture()
+    revised: SketchResponse = SketchResponse(
+        **{**response.model_dump(), "title": "Уточнённый поток"}
+    )
+    model: ScriptedModel = ScriptedModel([response.model_dump_json(), revised.model_dump_json()])
+    agent: SketchGenerationAgent = SketchGenerationAgent(
+        StructuredOutputGenerator(
+            model,
+            GenerationPolicy(1, 10, 1, 2, 0, 6000),
+            LangChainTokenCounter(2, chat_prompt=False),
+            TenacityRetryExecutor(),
+            AsyncioTechnicalExecution(),
+            PydanticResponseDecoder(),
+        ),
+        ModelProfile("fake", StructuredMode.JSON_TEXT, 8192, 2000, 256),
+        SketchGenerationPolicy(2, 10, 5, 0, 1),
+    )
+    historical: SketchGraph = await agent.generate_sketch(context, response.kind, "Покажи поток")
+    before: str = historical.model_dump_json()
+    result: SketchGraph = await agent.generate_sketch(
+        context, historical.kind, "Уточни заголовок", historical
+    )
+    assert result.title == "Уточнённый поток"
+    assert result.nodes == historical.nodes
+    assert result.edges == historical.edges
+    assert historical.model_dump_json() == before
+    assert historical.sources[0].pin is not None
+    assert historical.sources[0].pin.quote == context.source_fragments[0].text
+    assert len(model.requests) == 2
+    payload: dict[str, object] = json.loads(model.requests[1].messages[1].content)
+    assert payload["previous_graph"] == historical.model_dump(mode="json", exclude={"sources"})
+    assert payload["previous_source_refs"] == {"S1": "S1"}
+    assert payload["sources"] == [
+        {"ref": "S1", "text": context.source_fragments[0].text, "subject": None}
+    ]
+    assert str(historical.sources[0].pin.document_id) not in model.requests[1].messages[1].content
+
+
+@pytest.mark.parametrize("same_origin", [True, False])
+def test_revision_source_alias_map_uses_identity_instead_of_historical_alias(
+    same_origin: bool,
+) -> None:
+    context: SketchGenerationContext = context_fixture()
+    response: SketchResponse = response_fixture()
+    original: SketchSource = sketch_sources(context)[0]
+    historical: SketchGraph = SketchGraph(**response.model_dump(), sources=(original,))
+    before: str = historical.model_dump_json()
+    assert original.pin is not None
+    current: SketchSource = SketchSource(
+        **{
+            **original.model_dump(),
+            "ref": "S7",
+            "pin": original.pin if same_origin else replace(original.pin, id=NAMESPACE),
+        }
+    )
+    messages: tuple[StructuredMessage, ...] = sketch_messages(
+        context, historical.kind, "Уточни поток", (current,), historical
+    )
+    payload: dict[str, object] = json.loads(messages[1].content)
+    assert payload["previous_source_refs"] == {"S1": "S7" if same_origin else None}
+    assert payload["previous_graph"] == historical.model_dump(mode="json", exclude={"sources"})
+    assert historical.model_dump_json() == before

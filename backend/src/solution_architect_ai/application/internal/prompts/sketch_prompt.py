@@ -10,7 +10,7 @@ from solution_architect_ai.application.models.outbound.sketch_models import Sket
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.messages import MessageRole
 
-PROMPT_VERSION: Final[str] = "discussion-sketch-2"
+PROMPT_VERSION: Final[str] = "discussion-sketch-3"
 SYSTEM_PROMPT: Final[str] = (
     "You are an architecture assistant producing a preliminary editable discussion sketch. "
     "Return only the requested SketchResponse JSON. No diagram code, tools, commands, model "
@@ -51,7 +51,9 @@ SYSTEM_PROMPT: Final[str] = (
     "scope, without duplicating the same participant. Cover required end-to-end paths "
     "before incidental catalog details. Every evidence quote must be copied exactly from its "
     "referenced source text, including whitespace. Historical citations must be revalidated "
-    "against current sources. An earlier suggestion is not an accepted decision. "
+    "against current sources. previous_source_refs maps historical citation aliases to current "
+    "source aliases; null means the historical source is unavailable as current evidence. "
+    "Use current aliases for new citations. An earlier suggestion is not an accepted decision. "
     "For revision, implement the requested change while preserving unrelated meaningful paths; "
     "explain consequences or conflicts with mandatory rules in notes. The sketch is provisional "
     "and never changes the draft or Git."
@@ -79,9 +81,30 @@ def sketch_messages(
             }
             for source in sources
         ],
-        "previous_graph": previous_graph.model_dump(mode="json") if previous_graph else None,
+        "previous_graph": (
+            previous_graph.model_dump(mode="json", exclude={"sources"}) if previous_graph else None
+        ),
+        "previous_source_refs": (
+            {source.ref: _current_source_ref(source, sources) for source in previous_graph.sources}
+            if previous_graph
+            else {}
+        ),
     }
     return (
         StructuredMessage(MessageRole.SYSTEM, SYSTEM_PROMPT),
         StructuredMessage(MessageRole.USER, json.dumps(payload, ensure_ascii=False)),
     )
+
+
+def _current_source_ref(previous: SketchSource, sources: tuple[SketchSource, ...]) -> str | None:
+    source: SketchSource
+    for source in sources:
+        if source.text != previous.text:
+            continue
+        same_pin: bool = (
+            source.pin is not None and previous.pin is not None and source.pin.id == previous.pin.id
+        )
+        same_subject: bool = source.subject is not None and source.subject == previous.subject
+        if same_pin or same_subject:
+            return source.ref
+    return None
