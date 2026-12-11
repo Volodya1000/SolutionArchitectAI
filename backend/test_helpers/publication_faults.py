@@ -18,8 +18,8 @@ from solution_architect_ai.application.models.inbound.task_models import CreateT
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )
-from solution_architect_ai.di.architecture import ScopedArchitectureFactory
 from solution_architect_ai.di.main import create_app
+from solution_architect_ai.di.providers.architecture import ScopedArchitectureFactory
 from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
     ArchitectureRecoveryWorker,
 )

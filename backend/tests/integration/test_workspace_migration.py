@@ -13,8 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, c
 
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
+from solution_architect_ai.di.database import database_url
 from solution_architect_ai.di.main import bootstrap
-from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.domain.architecture.diagnostics import ValidationResult
 from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
 

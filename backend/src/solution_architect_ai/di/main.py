@@ -16,17 +16,17 @@ from solution_architect_ai.application.protocols.outbound.publication_events imp
 )
 from solution_architect_ai.config.models import Mode
 from solution_architect_ai.config.settings import Settings, load_settings
-from solution_architect_ai.di.architecture import ArchitectureProvider
-from solution_architect_ai.di.chat_titles import ChatTitleProvider
-from solution_architect_ai.di.diagrams import DiagramProvider
-from solution_architect_ai.di.discussions import DiscussionProvider
-from solution_architect_ai.di.documents import DocumentProvider
-from solution_architect_ai.di.extraction import ExtractionProvider
-from solution_architect_ai.di.overview import OverviewProvider
-from solution_architect_ai.di.proposals import ProposalProvider
-from solution_architect_ai.di.providers import AppProvider
-from solution_architect_ai.di.sketches import SketchProvider
-from solution_architect_ai.di.task_scope import TaskScopeProvider
+from solution_architect_ai.di.providers.app import AppProvider
+from solution_architect_ai.di.providers.architecture import ArchitectureProvider
+from solution_architect_ai.di.providers.chat_titles import ChatTitleProvider
+from solution_architect_ai.di.providers.diagrams import DiagramProvider
+from solution_architect_ai.di.providers.discussions import DiscussionProvider
+from solution_architect_ai.di.providers.documents import DocumentProvider
+from solution_architect_ai.di.providers.extraction import ExtractionProvider
+from solution_architect_ai.di.providers.overview import OverviewProvider
+from solution_architect_ai.di.providers.proposals import ProposalProvider
+from solution_architect_ai.di.providers.sketches import SketchProvider
+from solution_architect_ai.di.providers.task_scope import TaskScopeProvider
 from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
     ArchitectureRecoveryWorker,
 )

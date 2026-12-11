@@ -63,10 +63,11 @@ from solution_architect_ai.config.models import (
     StorageSettings,
 )
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.documents import DocumentProvider
-from solution_architect_ai.di.extraction import ExtractionProvider
+from solution_architect_ai.di.database import database_url
 from solution_architect_ai.di.main import bootstrap, create_app
-from solution_architect_ai.di.providers import AppProvider, database_url
+from solution_architect_ai.di.providers.app import AppProvider
+from solution_architect_ai.di.providers.documents import DocumentProvider
+from solution_architect_ai.di.providers.extraction import ExtractionProvider
 from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser

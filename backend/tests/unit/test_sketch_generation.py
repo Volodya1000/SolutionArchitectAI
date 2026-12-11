@@ -56,7 +56,7 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 )
 from solution_architect_ai.config.models import LLMSettings, RetryConfig
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.sketches import SketchProvider
+from solution_architect_ai.di.providers.sketches import SketchProvider
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.documents import LocatorKind, SourceLocator

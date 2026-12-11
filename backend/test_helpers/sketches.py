@@ -24,7 +24,7 @@ from solution_architect_ai.application.protocols.outbound.sketch_protocols impor
     SketchDiagramRenderer,
     SketchGenerationAgent,
 )
-from solution_architect_ai.di.sketches import SketchProvider
+from solution_architect_ai.di.providers.sketches import SketchProvider
 from solution_architect_ai.domain.architecture.common import Provenance, SubjectKind, SubjectRef
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,

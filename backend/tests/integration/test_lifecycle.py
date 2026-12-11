@@ -22,7 +22,7 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
 )
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.main import bootstrap
-from solution_architect_ai.di.providers import AppProvider
+from solution_architect_ai.di.providers.app import AppProvider
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]

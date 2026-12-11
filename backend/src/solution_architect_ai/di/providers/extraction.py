@@ -80,11 +80,11 @@ from solution_architect_ai.application.services.requirements_extraction_service 
 )
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.clarifications import ClarificationProvider
-from solution_architect_ai.di.llm_transport import LLMHttpClients
-from solution_architect_ai.di.providers import database_url
+from solution_architect_ai.di.database import database_url
+from solution_architect_ai.di.providers.clarifications import ClarificationProvider
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
+from solution_architect_ai.infrastructure.llm.http_clients import LLMHttpClients
 from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
 from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.infrastructure.workers.heartbeat import AsyncioHeartbeatScheduler

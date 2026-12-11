@@ -15,7 +15,7 @@ from solution_architect_ai.application.models.outbound.structured_models import 
     StructuredResponse,
 )
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.llm_transport import LLMHttpClients
+from solution_architect_ai.infrastructure.llm.http_clients import LLMHttpClients
 from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
 from tools.llm_smoke import Answer, diagnostic_settings, minimal, streaming, structured
 

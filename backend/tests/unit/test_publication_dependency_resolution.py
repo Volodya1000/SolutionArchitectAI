@@ -49,9 +49,12 @@ from solution_architect_ai.application.services.architecture_publication_service
 )
 from solution_architect_ai.application.services.draft_base_service import DraftBaseService
 from solution_architect_ai.application.services.task_service import TaskService
-from solution_architect_ai.di.architecture import ScopedArchitectureFactory, TaskContextResolver
 from solution_architect_ai.di.main import create_app
-from solution_architect_ai.di.proposals import ScopedProposalFactory
+from solution_architect_ai.di.providers.architecture import (
+    ScopedArchitectureFactory,
+    TaskContextResolver,
+)
+from solution_architect_ai.di.providers.proposals import ScopedProposalFactory
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio]

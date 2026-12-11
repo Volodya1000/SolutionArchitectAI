@@ -7,7 +7,6 @@ import httpx
 from dishka import Provider, Scope, alias, from_context, provide
 from dishka.dependency_source import CompositeDependencySource
 from langchain_openai import ChatOpenAI
-from sqlalchemy import URL
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -49,32 +48,21 @@ from solution_architect_ai.application.protocols.outbound.transaction_protocols 
     TransactionRunner,
 )
 from solution_architect_ai.application.services.chat_service import ChatService
-from solution_architect_ai.config.models import DatabaseSettings, LLMSettings
+from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.llm_transport import LLMHttpClients
+from solution_architect_ai.di.database import database_url
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.health import LocalResourceProbe
 from solution_architect_ai.infrastructure.llm.chat import LangChainLLM
+from solution_architect_ai.infrastructure.llm.http_clients import LLMHttpClients
 from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
 from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
 from solution_architect_ai.infrastructure.resilience.transaction_retry import SqlTransactionRunner
 from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
-
-
-def database_url(settings: Settings) -> URL:
-    db: DatabaseSettings = settings.database
-    return URL.create(
-        "postgresql+psycopg",
-        username=db.user,
-        password=db.credentials.password.get_secret_value(),
-        host=db.host,
-        port=db.port,
-        database=db.database,
-    )
 
 
 class AppProvider(Provider):
