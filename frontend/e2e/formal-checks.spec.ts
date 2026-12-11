@@ -9,6 +9,14 @@ import {
   zDiscussionView,
   zFormalCheckReceipt,
   zFormalCheckRun,
+  zProposalReceipt,
+  zProposalView,
+  zStartProposal,
+  zManualCoverageView,
+  zConfirmManualCoverage,
+  zDocumentVersionView,
+  zRiskVerificationView,
+  zConfirmRiskVerification,
 } from '../src/shared/api/generated/zod.gen';
 
 type Journal = z.infer<typeof zCheckJournal>;
@@ -60,6 +68,23 @@ test('formal journal retains exact snapshot and all outcomes across layouts and 
       await capture(page, `summary-${width}-${theme}`);
       const full = page.getByRole('region', { name: 'Полный журнал формальных проверок' });
       await expect(full.getByRole('row')).toHaveCount(journal.results.length + 1);
+      await activate(
+        page,
+        page.getByText(`Полный журнал проверок (${journal.results.length})`, { exact: true }),
+      );
+      await expect(full).toBeHidden();
+      expect(new URL(page.url()).searchParams.has('journal')).toBe(false);
+      await activate(
+        page,
+        page.getByText(`Полный журнал проверок (${journal.results.length})`, { exact: true }),
+      );
+      await expect(full).toBeVisible();
+      await page.getByRole('combobox', { name: 'Результат', exact: true }).selectOption('passed');
+      expect(new URL(page.url()).searchParams.get('journal')).toBe('1');
+      await expect(full.getByRole('row')).toHaveCount(
+        journal.results.filter((row) => row.outcome === 'passed').length + 1,
+      );
+      await page.getByRole('combobox', { name: 'Результат', exact: true }).selectOption('all');
       await full.scrollIntoViewIfNeeded();
       await verifyLayout(page, width);
       await capture(page, `full-journal-${width}-${theme}`);
@@ -141,6 +166,7 @@ async function verifyPinnedNavigation(page: Page, row: Check) {
   const dialog = page.getByRole('dialog', { name: row.title, exact: true });
   const subject = row.subjects.find((item) => item.model_href);
   if (!subject?.model_href) throw new Error('Violation requires a placed subject');
+  await verifyCheckSource(page, row);
   const modelLink = dialog.getByRole('link', { name: subject.name, exact: true });
   const href = await modelLink.getAttribute('href');
   if (!href) throw new Error('Pinned model link is missing');
@@ -169,7 +195,7 @@ async function verifyPinnedNavigation(page: Page, row: Check) {
     .getByRole('link', { name: 'Вернуться к проверке выбранной редакции', exact: true })
     .click();
   await expect(page.getByRole('dialog', { name: row.title, exact: true })).toBeVisible();
-  expect(new URL(page.url()).searchParams.get('run')).toBe(row.run_id);
+  expect(new URL(page.url()).searchParams.get('checkRun')).toBe(row.run_id);
 }
 
 async function verifyFixForm(page: Page, row: Check) {
@@ -187,6 +213,7 @@ async function verifyFixForm(page: Page, row: Check) {
     page.getByRole('button', { name: 'Получить предложение', exact: true }),
   ).toBeDisabled();
   await capture(page, 'bound-fix-request-390-dark');
+  await verifyGeneratedFix(page, row);
 }
 
 function checkAddress(
@@ -194,7 +221,7 @@ function checkAddress(
   runId?: string,
   extra: Record<string, string> = {},
 ) {
-  return `${root}/checks?${new URLSearchParams({ snapshot: JSON.stringify(source), ...(runId ? { run: runId } : {}), ...extra }).toString()}`;
+  return `${root}/checks?${new URLSearchParams({ snapshot: JSON.stringify(source), ...(runId ? { checkRun: runId } : {}), ...extra }).toString()}`;
 }
 
 async function draftState(page: Page): Promise<unknown> {
@@ -228,4 +255,319 @@ async function verifyLayout(page: Page, width: number) {
 
 async function capture(page: Page, name: string) {
   await page.screenshot({ path: resolve(output, `${name}.png`), animations: 'disabled' });
+}
+
+test('persists explicit human scope and server identity independently from formal violations and open analysis risk', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const source = await initialSource(page);
+  const before = await draftState(page);
+  const journal = await readJournal(page, source);
+  const requirement = journal.requirements[0];
+  const object = journal.available_subjects.find((subject) => subject.kind === 'object');
+  const relationship = journal.available_subjects.find(
+    (subject) => subject.kind === 'relationship',
+  );
+  const evidence = journal.available_evidence_sources[0];
+  if (!requirement || !object || !relationship || !evidence)
+    throw new Error(
+      'Prepared journal requires a manual requirement, object, relationship and verified source',
+    );
+  const subjects = [object, relationship];
+  const basis =
+    'Учебный инженерный сценарий: архитектор явно выбрал область покрытия и источник. Качество реальной модели не оценивалось.';
+  await page.goto(checkAddress(source, undefined, { coverage: requirement.id }));
+  const dialog = page.getByRole('dialog', { name: 'Ручное покрытие требования', exact: true });
+  const save = dialog.getByRole('button', { name: 'Сохранить ручное покрытие', exact: true });
+  await expect(save).toBeDisabled();
+  await dialog.getByRole('textbox', { name: 'Основание подтверждения', exact: true }).fill(basis);
+  for (const subject of subjects)
+    await dialog.getByRole('checkbox', { name: subjectLabel(subject), exact: true }).check();
+  await dialog.getByRole('checkbox', { name: sourceLabel(evidence), exact: true }).check();
+  await expect(save).toBeDisabled();
+  await captureEvidenceLayouts(
+    page,
+    dialog,
+    page
+      .getByRole('article', {
+        name: `${requirement.code ?? 'Требование'} · ${requirement.text}`,
+        exact: true,
+      })
+      .getByRole('button', { name: 'Указать ручное покрытие', exact: true }),
+    'manual-coverage',
+  );
+  const confirmation = dialog.getByRole('checkbox', {
+    name: /Подтверждаю покрытие этого требования/,
+  });
+  await confirmation.focus();
+  await page.keyboard.press('Space');
+  await expect(confirmation).toBeChecked();
+  const responsePromise = page.waitForResponse(
+    (response) =>
+      response.url().endsWith(`${api}/manual-coverage`) && response.request().method() === 'POST',
+  );
+  await save.click();
+  const response = await responsePromise;
+  expect(response.ok()).toBe(true);
+  const command = zConfirmManualCoverage.parse(response.request().postDataJSON());
+  const record = zManualCoverageView.parse(await response.json());
+  expect(command).toMatchObject({
+    source,
+    requirement: { id: requirement.id, revision: requirement.revision },
+    basis,
+    source_ids: [evidence.pin.id],
+    confirm_coverage: true,
+  });
+  expect(command.subjects).toHaveLength(2);
+  expect(command.subjects).toEqual(
+    expect.arrayContaining(subjects.map(({ kind, id, revision }) => ({ kind, id, revision }))),
+  );
+  expect(command).not.toHaveProperty('actor_id');
+  expect(record.actor_name.trim()).not.toBe('');
+  expect(record.created_at).not.toBe('');
+  expect(record.status).toBe('human_confirmed');
+  await expect(dialog.getByRole('status')).toContainText(record.actor_name);
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(page.getByText(basis, { exact: true }).first()).toBeVisible();
+  const saved = await readJournal(page, source);
+  expect(saved.manual_coverage.find((item) => item.id === record.id)).toEqual(record);
+  expect(saved.results.filter((item) => item.outcome === 'violation')).toEqual(
+    journal.results.filter((item) => item.outcome === 'violation'),
+  );
+  expect(saved.risks).toEqual(journal.risks);
+  expect(saved.risk_verifications).toEqual(journal.risk_verifications);
+  expect(await draftState(page)).toEqual(before);
+  await capture(page, 'saved-human-coverage');
+});
+
+test('pins an uploaded engineering protocol for separate human risk verification without rewriting the accepted risk', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const protocolVersion = process.env['STAGE13A_PROTOCOL_VERSION'];
+  if (!protocolVersion)
+    throw new Error('The separate scenario must provide an uploaded engineering protocol version');
+  const source = await initialSource(page);
+  const before = await draftState(page);
+  const journal = await readJournal(page, source);
+  const risk = journal.risks.find((item) => item.status === 'open');
+  const subject = journal.available_subjects.find((item) => item.kind === 'relationship');
+  if (!risk || !subject)
+    throw new Error(
+      'Prepared engineering scenario requires an open analysis risk and a relationship scope',
+    );
+  const version = zDocumentVersionView.parse(
+    await (await page.request.get(`/api${root}/document-versions/${protocolVersion}`)).json(),
+  );
+  await page.goto(checkAddress(source, undefined, { riskVerification: risk.id }));
+  const dialog = page.getByRole('dialog', { name: 'Проверка допущения по протоколу', exact: true });
+  await dialog
+    .getByRole('combobox', { name: 'Документ с основанием', exact: true })
+    .selectOption(version.file_id);
+  await dialog
+    .getByRole('combobox', { name: 'Версия протокола', exact: true })
+    .selectOption(version.version_id);
+  const protocolResponse = await page.request.get(
+    `${api}/evidence-sources?version_id=${protocolVersion}`,
+  );
+  expect(protocolResponse.ok()).toBe(true);
+  const basis =
+    'Учебный инженерный протокол проверен человеком. Это synthetic measurement demo, без утверждения о фактическом измерении N01 реального примера.';
+  await dialog.getByRole('textbox', { name: 'Основание подтверждения', exact: true }).fill(basis);
+  await dialog.getByRole('checkbox', { name: subjectLabel(subject), exact: true }).check();
+  await dialog
+    .getByRole('checkbox', { name: new RegExp(escapePattern(version.original_name)) })
+    .first()
+    .check();
+  const save = dialog.getByRole('button', { name: 'Сохранить проверку допущения', exact: true });
+  await expect(save).toBeDisabled();
+  await captureEvidenceLayouts(
+    page,
+    dialog,
+    page
+      .getByRole('article', {
+        name: `Риск допущения ${journal.risks.indexOf(risk) + 1}`,
+        exact: true,
+      })
+      .getByRole('button', { name: 'Проверить допущение по протоколу', exact: true }),
+    'risk-verification',
+  );
+  const confirmation = dialog.getByRole('checkbox', {
+    name: /Подтверждаю проверку этого допущения/,
+  });
+  await confirmation.focus();
+  await page.keyboard.press('Space');
+  await expect(confirmation).toBeChecked();
+  const responsePromise = page.waitForResponse(
+    (response) =>
+      response.url().endsWith(`${api}/risk-verifications`) &&
+      response.request().method() === 'POST',
+  );
+  await save.click();
+  const response = await responsePromise;
+  expect(response.ok()).toBe(true);
+  const command = zConfirmRiskVerification.parse(response.request().postDataJSON());
+  const record = zRiskVerificationView.parse(await response.json());
+  expect(command.source).toEqual(source);
+  expect(command.risk).toEqual({
+    id: risk.id,
+    decision_id: risk.decision_id,
+    analysis_run_id: risk.analysis_run_id,
+    cycle: risk.cycle,
+    analysis_digest: risk.analysis_digest,
+  });
+  expect(command.evidence.subjects).toEqual([
+    { kind: subject.kind, id: subject.id, revision: subject.revision },
+  ]);
+  expect(command.evidence.source_pins).toHaveLength(1);
+  expect(command.evidence.source_pins[0]).toMatchObject({
+    version_id: version.version_id,
+    document_id: version.file_id,
+    sha256: version.sha256,
+  });
+  expect(command).not.toHaveProperty('actor_id');
+  expect(record.status).toBe('human_verified');
+  await expect(dialog.getByRole('status')).toContainText(record.evidence.actor_name);
+  await page.keyboard.press('Escape');
+  await page.reload();
+  const saved = await readJournal(page, source);
+  expect(saved.risk_verifications.find((item) => item.id === record.id)).toEqual(record);
+  expect(saved.risks).toEqual(journal.risks);
+  expect(saved.manual_coverage).toEqual(journal.manual_coverage);
+  await expect(page.getByText('В принятом анализе: Открыт').first()).toBeVisible();
+  await expect(page.getByText(basis, { exact: true }).first()).toBeVisible();
+  expect(await draftState(page)).toEqual(before);
+  await capture(page, 'separate-human-risk-verification');
+});
+
+async function readJournal(page: Page, source: Journal['source']) {
+  const response = await page.request.post(`${api}/journal`, { data: { source } });
+  expect(response.ok()).toBe(true);
+  return zCheckJournal.parse(await response.json());
+}
+
+function subjectLabel(subject: Journal['available_subjects'][number]) {
+  return `${subject.kind === 'object' ? 'Объект' : 'Связь'} · ${subject.name} · редакция ${subject.revision}`;
+}
+
+function sourceLabel(source: Journal['available_evidence_sources'][number]) {
+  return `${source.pin.original_name ?? source.source.locator} · ${source.source.locator}`;
+}
+
+function escapePattern(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+async function verifyCheckSource(page: Page, row: Check) {
+  const proof = row.sources.find((source) => source.view_url);
+  const pin = row.source_pins.find((source) => source.id === proof?.id);
+  if (!proof?.view_url || !pin?.version_id)
+    throw new Error('The synthetic scenario requires a real uploaded source pin');
+  const popup = await page.context().newPage();
+  await popup.goto(
+    new URL(
+      proof.view_url.startsWith('/tasks/') ? proof.view_url : `${root}${proof.view_url}`,
+      page.url(),
+    ).toString(),
+  );
+  await expect(popup.getByRole('link', { name: 'Скачать оригинал', exact: true })).toHaveAttribute(
+    'href',
+    `/api${root}/document-versions/${pin.version_id}/content`,
+  );
+  expect(new URL(popup.url()).searchParams.get('version')).toBe(pin.version_id);
+  if (pin.fragment_id)
+    await expect(popup.locator(`[id="source-fragment-${pin.fragment_id}"]`)).toBeVisible();
+  await capture(popup, 'pinned-real-uploaded-source');
+  await popup.close();
+}
+
+async function captureEvidenceLayouts(page: Page, dialog: Locator, open: Locator, prefix: string) {
+  await mkdir(output, { recursive: true });
+  await page.keyboard.press('Escape');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ['light', 'dark']) {
+      await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(theme);
+      await activate(page, open);
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole('button', { name: /^Сохранить/ })).toBeDisabled();
+      await verifyLayout(page, width);
+      await capture(page, `${prefix}-${width}-${theme}`);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+    }
+  }
+  await activate(page, open);
+  await expect(dialog).toBeVisible();
+}
+
+async function verifyGeneratedFix(page: Page, row: Check) {
+  const source = row.evaluated_source;
+  if (source.kind !== 'draft') throw new Error('A correction requires the exact current draft');
+  const chatId = new URL(page.url()).pathname.split('/').at(-1)!;
+  await page
+    .getByRole('checkbox', {
+      name: 'Использовать как основание для этого предложения',
+      exact: true,
+    })
+    .check();
+  const responsePromise = page.waitForResponse(
+    (response) =>
+      response.url().endsWith(`/api${root}/chats/${chatId}/proposals`) &&
+      response.request().method() === 'POST',
+  );
+  await activate(page, page.getByRole('button', { name: 'Получить предложение', exact: true }));
+  const response = await responsePromise;
+  expect(response.status()).toBe(202);
+  const command = zStartProposal.parse(response.request().postDataJSON());
+  expect(command).toMatchObject({
+    expected_version: source.version,
+    expected_digest: source.digest,
+    requirement_id: row.fix_context.requirement?.id,
+    requirement_revision: row.fix_context.requirement?.revision,
+    view_id: row.fix_context.view_id,
+    design_scope: row.fix_context.design_scope,
+    interaction_subject_id: row.fix_context.subject_id,
+  });
+  const receipt = zProposalReceipt.parse(await response.json());
+  const endpoint = `/api${root}/proposals/${receipt.proposal_id}`;
+  await expect
+    .poll(async () => zProposalView.parse(await (await page.request.get(endpoint)).json()).status, {
+      timeout: 30_000,
+    })
+    .toBe('ready');
+  const proposal = zProposalView.parse(await (await page.request.get(endpoint)).json());
+  expect(proposal).toMatchObject({
+    base_version: source.version,
+    base_digest: source.digest,
+    requirement: row.fix_context.requirement,
+    view_id: row.fix_context.view_id,
+    design_scope: row.fix_context.design_scope,
+    interaction_subject_id: row.fix_context.subject_id,
+  });
+  expect(proposal.diff.length).toBeGreaterThan(0);
+  expect(
+    proposal.diff.some(
+      (change) => change.before?.includes('HTTP') && change.after?.includes('HTTPS'),
+    ),
+  ).toBe(true);
+  await page.goto(`${root}/proposals/${receipt.proposal_id}`);
+  const card = page.getByRole('article', { name: 'Предложение изменения модели', exact: true });
+  await expect(card.getByRole('status')).toHaveText('Готово к рассмотрению');
+  await card.scrollIntoViewIfNeeded();
+  await capture(page, 'saved-bound-fix-review-390-dark');
+  await card.getByRole('button', { name: 'Отклонить', exact: true }).click();
+  await card
+    .getByRole('textbox', { name: 'Причина отклонения', exact: true })
+    .fill(
+      'Учебный инженерный сценарий: diff рассмотрен на закреплённом основании, изменение не принимается автоматически.',
+    );
+  await card.getByRole('button', { name: 'Подтвердить отклонение', exact: true }).click();
+  await expect(card.getByRole('status')).toHaveText('Отклонено');
+  expect(zProposalView.parse(await (await page.request.get(endpoint)).json()).status).toBe(
+    'rejected',
+  );
 }
