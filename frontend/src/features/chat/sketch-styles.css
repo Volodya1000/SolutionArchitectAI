@@ -93,6 +93,19 @@
   padding-left: 12px;
 }
 @media (max-width: 520px) {
+  .chat-tools {
+    gap: 4px;
+    padding-block: 4px;
+  }
+  .chat-tools:not(:has(button[aria-expanded='true'])) .button {
+    min-height: 36px;
+    padding: 5px 6px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .sketch-picker .sketch-type-actions {
+    gap: 4px;
+  }
   .chat-tools > .sketch-picker {
     flex-basis: 100%;
   }

@@ -150,6 +150,29 @@ it('aborts an in-flight request and retains its command for reconciliation', asy
   expect(commands[1]).toEqual(commands[0]);
 });
 
+it('keeps the editable instruction after server validation rejects a command', async () => {
+  server.use(
+    http.post('/api/tasks/:task/chats/:chat/sketches', () =>
+      HttpResponse.json(
+        { detail: [{ loc: ['body', 'instruction'], type: 'string_too_long' }] },
+        { status: 422 },
+      ),
+    ),
+  );
+  show(<SketchPicker taskId="task" chatId="chat" />);
+  await fillSketch();
+  await userEvent.click(screen.getByRole('button', { name: 'Подготовить эскиз' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Проверьте запрос и выбранную редакцию.',
+  );
+  const input = screen.getByRole('textbox', { name: 'Что показать на эскизе' });
+  expect(input).toBeEnabled();
+  expect(input).toHaveValue('Покажи загрузку справочника.');
+  expect(
+    screen.queryByRole('button', { name: 'Проверить / повторить эскиз' }),
+  ).not.toBeInTheDocument();
+});
+
 it('edits a saved sketch as a child of that exact version and retains the original artifact links', async () => {
   const commands: SketchCommand[] = [];
   server.use(

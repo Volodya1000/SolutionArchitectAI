@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { request } from './client';
+import { resourceRequest as request } from './resource-client';
 import { ApiError } from './api-error';
 import { zSketchCommand, zSketchView } from './generated/zod.gen';
 
@@ -59,6 +59,8 @@ const errors: Readonly<Record<string, string>> = {
 export function sketchError(error: unknown): string {
   if (!(error instanceof ApiError))
     return 'Не удалось подтвердить результат. Проверьте подключение и повторите исходную команду.';
+  if (error.status === 422)
+    return 'Проверьте запрос и выбранную редакцию. Запрос должен содержать от 1 до 4 000 символов.';
   return errors[error.code ?? ''] ?? 'Не удалось получить эскиз. Запрос сохранён для повтора.';
 }
 
