@@ -3,6 +3,7 @@ root_packages =
     solution_architect_ai
     backend.tests
     backend.test_helpers
+    tools
 include_external_packages = True
 exclude_type_checking_imports = False
 contract_types =
@@ -36,12 +37,14 @@ layers =
     solution_architect_ai.domain
 
 [importlinter:contract:no_test_support_in_app]
-name = Product code does not depend on pytest or test helpers
+name = Product code does not depend on tests or tools
 type = forbidden
 source_modules =
     solution_architect_ai
 forbidden_modules =
     backend.test_helpers
+    backend.tests
+    tools
     pytest
 
 [importlinter:contract:domain]
@@ -82,3 +85,60 @@ forbidden_modules =
     markdown_it
     lxml
     tenacity
+
+[importlinter:contract:providers_boundary]
+name = Providers do not depend on entrypoints or Presentation
+type = forbidden
+source_modules = solution_architect_ai.di.providers
+forbidden_modules =
+    solution_architect_ai.di.main
+    solution_architect_ai.di.server
+    solution_architect_ai.di.container
+    solution_architect_ai.di.migrate
+    solution_architect_ai.presentation
+
+[importlinter:contract:config_boundary]
+name = Config is independent of business code
+type = forbidden
+source_modules = solution_architect_ai.config
+forbidden_modules =
+    solution_architect_ai.application
+    solution_architect_ai.domain
+
+[importlinter:contract:inbound_data_boundary]
+name = Inbound DTOs and errors do not depend on execution or outbound DTOs
+type = forbidden
+source_modules =
+    solution_architect_ai.application.models.inbound
+    solution_architect_ai.application.errors
+forbidden_modules =
+    solution_architect_ai.application.services
+    solution_architect_ai.application.internal
+    solution_architect_ai.application.protocols
+    solution_architect_ai.application.models.outbound
+
+[importlinter:contract:adapter_sdk_boundary]
+name = Domain and Application do not import adapter SDKs
+type = forbidden
+source_modules =
+    solution_architect_ai.application
+    solution_architect_ai.domain
+forbidden_modules =
+    httpx
+    openai
+    uvicorn
+    starlette
+    alembic
+    pydantic_settings
+
+[importlinter:contract:acyclic_packages]
+name = Selected packages are acyclic
+type = acyclic_siblings
+ancestors =
+    solution_architect_ai.di
+    solution_architect_ai.domain
+    solution_architect_ai.config
+    solution_architect_ai.presentation
+    solution_architect_ai.infrastructure
+    solution_architect_ai.application.models.inbound
+    solution_architect_ai.application.errors

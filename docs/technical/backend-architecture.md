@@ -104,6 +104,33 @@ scoped-фабрики остаются в `di/providers`: они связыва�
 
 ## Автоматический контроль
 
+Дополнительные контракты закрепляют границы внутри слоёв:
+
+| Область | Ограничение |
+| --- | --- |
+| `di/providers` | Не зависит от `di.main`, `di.server`, `di.container`, `di.migrate` или Presentation. |
+| `config` | Не зависит от Application и Domain; независимость от остальных адаптеров уже задаёт контракт слоёв. |
+| `application/models/inbound`, `application/errors` | Не зависят от services, internal, protocols и outbound DTO. |
+| Весь продуктовый backend | Не зависит от `backend.tests`, `backend.test_helpers`, `pytest` и `tools`. Инструменты включены в граф как отдельный корневой пакет. |
+| Application и Domain | Помимо прежних SDK запрещены `httpx`, `openai`, `uvicorn`, `starlette`, `alembic`, `pydantic_settings`. Pydantic разрешён в Application. |
+| DI, Config, Domain, Presentation, Infrastructure, inbound DTO и ошибки | `acyclic_siblings` запрещает циклы между модулями и подпакетами этих областей, включая `TYPE_CHECKING`-импорты. |
+
+Глобальный запрет циклов пакетов не применяется к Application и Persistence:
+там остаются взаимные зависимости групп с направленным графом отдельных
+модулей, в том числе протоколы фабрик, возвращающие прикладные сервисы.
+Все новые границы проверяются разрешёнными и запрещёнными синтетическими
+импортами в `backend/tests/quality/test_application_public_boundary.py`.
+
+`tools.check_resource_construction` отдельно проверяет вызовы конструкторов
+SQL-ресурсов, HTTP-клиентов, пулов psycopg и Dishka-контейнеров. Для каждого
+конструктора явно перечислены разрешённые модули; разрешение создания контейнера
+в `di/main.py` не разрешает там создавать HTTP-клиенты. Анализ распознаёт
+обычные и переименованные импорты, квалифицированные имена и generic-вызовы
+вида `AsyncConnectionPool[Connection]()`. Импорты типов и аннотации допустимы.
+Динамические импорты, присваивания конструкторов переменным и цепочки реэкспортов
+остаются предметом ревью. Проверка входит в `tools.quality backend-static`,
+а сканирование продуктового дерева также выполняется в backend-unit.
+
 `backend/.importlinter` сохраняет контракт слоёв и запрет SDK для Domain/Application, включая Tenacity. Универсальный `AllowedImportsContract` в `tools/allowed_imports_contract.py` перебирает **все прямые рёбра** Grimp. Конфигурация задаёт несколько `source_modules`, `target_modules` и `allowed_modules`; второй независимый контракт требует только новой секции `.importlinter`, без изменения Python. Имена слоёв в реализации отсутствуют. Проверяются обязательные непустые списки литеральных имён, уникальность, существование пакетов в графе, принадлежность разрешений целям, отсутствие пересечения источников/целей и неизвестные параметры. Граница имени — точное совпадение либо точка: разрешение `models.inbound` не разрешает `models.inbound_extra`. Новый закрытый пакет запрещён по умолчанию.
 
 ```ini
