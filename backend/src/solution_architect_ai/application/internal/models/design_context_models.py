@@ -92,7 +92,8 @@ class PreviousProposal:
 
 
 @dataclass(frozen=True)
-class DesignContext:
+# Frozen manifest keeps the compatible per-scope subject pins explicit.
+class DesignContext:  # pylint: disable=too-many-instance-attributes
     model: ArchitectureModel
     requirement_ref: EntityRevision
     view_id: UUID
@@ -103,8 +104,11 @@ class DesignContext:
     input_digest: str
     coverage: tuple[str, ...]
     previous_proposal: PreviousProposal | None = None
-    design_scope: Literal["component_responsibility", "data_flows"] = "component_responsibility"
+    design_scope: Literal["component_responsibility", "data_flows", "interactions"] = (
+        "component_responsibility"
+    )
     data_subject_id: UUID | None = None
+    interaction_subject_id: UUID | None = None
 
 
 @dataclass(frozen=True)

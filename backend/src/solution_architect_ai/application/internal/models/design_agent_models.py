@@ -1,6 +1,8 @@
 from typing import Annotated, ClassVar, Literal
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, field_validator
+from pydantic.json_schema import GenerateJsonSchema, JsonSchemaMode
 
 type DesignText = Annotated[str, Field(min_length=1, max_length=2000)]
 type DesignRef = Annotated[str, Field(min_length=1, max_length=32, pattern=r"^[A-Z][1-9][0-9]*$")]
@@ -124,9 +126,89 @@ class DesignDataProposal(DesignRecord):
     unknown_conditions: Annotated[list[DesignText], Field(max_length=10)]
 
 
+class InterfaceOperation(DesignRecord):
+    tag: Literal["upsert_interface"]
+    local_key: Annotated[str, Field(min_length=1, max_length=48, pattern=r"^[a-z][a-z0-9_-]*$")]
+    existing_ref: DesignRef | None = None
+    name: Annotated[str, Field(min_length=1, max_length=200)]
+    owner_ref: DesignRef
+    protocol: Annotated[str, Field(min_length=1, max_length=100)]
+    port: Annotated[int, Field(ge=1, le=65535)] | None
+    security: DesignText
+    evidence: Annotated[list[DesignCitation], Field(min_length=1, max_length=16)]
+
+
+class InteractionOperation(DesignRecord):
+    tag: Literal["upsert_interaction"]
+    local_key: Annotated[str, Field(min_length=1, max_length=48, pattern=r"^[a-z][a-z0-9_-]*$")]
+    existing_ref: DesignRef | None = None
+    name: Annotated[str, Field(min_length=1, max_length=200)]
+    initiator_ref: DesignRef
+    receiver_ref: DesignRef
+    interface_ref: Annotated[str, Field(min_length=1, max_length=48)]
+    mode: DesignText
+    flow_refs: Annotated[
+        list[DesignRef],
+        Field(
+            max_length=16,
+            description="Additional existing data flows to link; prior linked flows are retained.",
+        ),
+    ]
+    evidence: Annotated[list[DesignCitation], Field(min_length=1, max_length=16)]
+
+
+type InteractionOperationChoice = Annotated[
+    InterfaceOperation | InteractionOperation, Field(discriminator="tag")
+]
+
+
+class DesignExceptionUse(DesignRecord):
+    rule_ref: DesignRef
+    exception_id: UUID
+    scope_refs: Annotated[list[DesignRef], Field(min_length=1, max_length=8)]
+    source_ref: DesignRef
+    quote: DesignText
+
+
+class DesignInteractionProposal(DesignRecord):
+    tag: Literal["propose_interactions"]
+    exception_uses: Annotated[list[DesignExceptionUse], Field(max_length=8)] = Field(
+        default_factory=list
+    )
+    requirement_ref: DesignRef
+    operations: Annotated[list[InteractionOperationChoice], Field(min_length=1, max_length=4)]
+    rationale: DesignClaim
+    alternative: DesignAlternative
+    unknown_conditions: Annotated[list[DesignText], Field(max_length=10)]
+
+
+class InteractionDesignResponse(DesignRecord):
+    @classmethod
+    def model_json_schema(
+        cls,
+        by_alias: bool | None = None,
+        ref_template: str = "#/$defs/{model}",
+        schema_generator: type[GenerateJsonSchema] = GenerateJsonSchema,
+        mode: JsonSchemaMode = "validation",
+        *,
+        union_format: Literal["any_of", "primitive_type_array"] = "any_of",
+    ) -> dict[str, JsonValue]:
+        schema: dict[str, JsonValue] = TypeAdapter(dict[str, JsonValue]).validate_python(
+            super().model_json_schema(
+                by_alias, ref_template, schema_generator, mode, union_format=union_format
+            )
+        )
+        definitions: JsonValue = schema.get("$defs")
+        omit_schema_titles(definitions)
+        return schema
+
+    result: Annotated[DesignInteractionProposal | DesignNeedsInput, Field(discriminator="tag")]
+
+
 class DesignResponse(DesignRecord):
     result: Annotated[
-        DesignProposal | DesignDataProposal | DesignNeedsInput, Field(discriminator="tag")
+        DesignProposal | DesignDataProposal | DesignInteractionProposal | DesignNeedsInput,
+        Field(discriminator="tag"),
     ]
 
 
@@ -136,3 +218,15 @@ class ComponentDesignResponse(DesignRecord):
 
 class DataDesignResponse(DesignRecord):
     result: Annotated[DesignDataProposal | DesignNeedsInput, Field(discriminator="tag")]
+
+
+def omit_schema_titles(value: JsonValue) -> None:
+    """Display-only titles are unnecessary in this bounded native response schema."""
+    if isinstance(value, dict):
+        value.pop("title", None)
+        value.pop("default", None)
+        for item in value.values():
+            omit_schema_titles(item)
+    elif isinstance(value, list):
+        for item in value:
+            omit_schema_titles(item)

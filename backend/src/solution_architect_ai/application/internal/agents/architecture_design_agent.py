@@ -1,5 +1,9 @@
 from functools import partial
 
+from solution_architect_ai.application.errors.structured_errors import (
+    StructuredErrorCode,
+    StructuredGenerationFailure,
+)
 from solution_architect_ai.application.internal.architecture.design_decisions import (
     decision_question,
 )
@@ -8,11 +12,14 @@ from solution_architect_ai.application.internal.architecture.design_rules import
 from solution_architect_ai.application.internal.architecture.design_validation import (
     validate_component_response,
     validate_data_response,
+    validate_interaction_response,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     ComponentDesignResponse,
     DataDesignResponse,
+    DesignNeedsInput,
     DesignResponse,
+    InteractionDesignResponse,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
@@ -48,6 +55,29 @@ class ArchitectureDesignAgent:
             correction_guidance="Preserve all other correct fields and their types. Return the corrected full object.",
             retain_last_response=True,
         )
+        if context.design_scope == "interactions":
+            try:
+                interaction_response: InteractionDesignResponse = (
+                    await self.structured_output_generator.generate(
+                        request,
+                        InteractionDesignResponse,
+                        budget,
+                        validator=partial(validate_interaction_response, context=context),
+                    )
+                )
+            except StructuredGenerationFailure as error:
+                if error.reason != StructuredErrorCode.CONTEXT_TOO_LARGE:
+                    raise
+                return DesignResponse(
+                    result=DesignNeedsInput(
+                        tag="needs_input",
+                        question="Выберите подходящий профиль модели или отдельную задачу нужной архитектурной области.",
+                        gap="Полный контекст взаимодействий, включая обязательные основания, не помещается в окно выбранной модели; источники не исключены.",
+                        dependent_decision="Подготовка изменения интерфейсов и вызовов приостановлена до выбора подходящей области и ёмкости контекста.",
+                        available_evidence=[],
+                    )
+                )
+            return DesignResponse(result=interaction_response.result)
         if context.design_scope == "data_flows":
             data_response: DataDesignResponse = await self.structured_output_generator.generate(
                 request,

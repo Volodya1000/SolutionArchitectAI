@@ -10,6 +10,6 @@ DATA_OUTPUT_LIMIT: Final[int] = 3072
 
 
 def design_profile(context: DesignContext, profile: ModelProfile) -> ModelProfile:
-    if context.design_scope == "data_flows":
+    if context.design_scope != "component_responsibility":
         return replace(profile, output_limit=min(profile.output_limit, DATA_OUTPUT_LIMIT))
     return profile

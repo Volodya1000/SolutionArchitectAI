@@ -52,10 +52,24 @@ def interaction_discussion(
         item for item in catalog.data_sets if item.id in data_ids
     )
     source_ids: set[UUID] = {
-        identifier
-        for item in (*interactions, *interfaces, *flows, *data_sets)
-        for identifier in item.provenance.source_ids
+        identifier for item in interactions for identifier in item.provenance.source_ids
     }
+    source_ids.update(
+        identifier for interface in interfaces for identifier in interface.provenance.source_ids
+    )
+    source_ids.update(identifier for flow in flows for identifier in flow.provenance.source_ids)
+    source_ids.update(
+        identifier for data_set in data_sets for identifier in data_set.provenance.source_ids
+    )
+    endpoint_ids: set[UUID] = {
+        identifier for row in interactions for identifier in (row.initiator.id, row.receiver.id)
+    } | {item.owner.id for item in interfaces if item.owner is not None}
+    source_ids.update(
+        identifier
+        for item in data.systems
+        if item.id in endpoint_ids
+        for identifier in item.provenance.source_ids
+    )
     title: str = (
         view.name
         if subject.subject_id == view.id

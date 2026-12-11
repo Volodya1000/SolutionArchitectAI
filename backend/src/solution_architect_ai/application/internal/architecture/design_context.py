@@ -10,9 +10,15 @@ from solution_architect_ai.application.internal.architecture.design_analysis_con
     analysis_aliases,
 )
 from solution_architect_ai.application.internal.architecture.design_serialization import (
+    JSON_ADAPTER,
+    canonical_json,
     canonical_payload,
     digest_text,
     model_payload,
+)
+from solution_architect_ai.application.internal.architecture.interaction_context import (
+    interaction_aliases,
+    interaction_model_input,
 )
 from solution_architect_ai.application.internal.models.design_context_models import (
     DesignAlias,
@@ -51,9 +57,13 @@ type CatalogRecord = (
 
 
 @dataclass(frozen=True)
-class DesignContextManifest:
+# Frozen manifest keeps the compatible per-scope subject pins explicit.
+class DesignContextManifest:  # pylint: disable=too-many-instance-attributes
     context_version: Literal[
-        "design-context-1", "design-context-revision-1", "design-context-data-1"
+        "design-context-1",
+        "design-context-revision-1",
+        "design-context-data-1",
+        "design-context-interactions-1",
     ]
     request_text: str
     feedback: str | None
@@ -63,10 +73,13 @@ class DesignContextManifest:
     aliases: tuple[DesignAlias, ...]
     coverage: tuple[str, ...]
     design_scope: Annotated[
-        Literal["component_responsibility", "data_flows"],
+        Literal["component_responsibility", "data_flows", "interactions"],
         Field(exclude_if=lambda value: value == "component_responsibility"),
     ] = "component_responsibility"
     data_subject_id: Annotated[UUID | None, Field(exclude_if=lambda value: value is None)] = None
+    interaction_subject_id: Annotated[
+        UUID | None, Field(exclude_if=lambda value: value is None)
+    ] = None
     previous_proposal: Annotated[
         PreviousProposal | None, Field(exclude_if=lambda value: value is None)
     ] = None
@@ -84,7 +97,9 @@ def build_context(
     view_id: UUID,
     request_text: str,
     feedback: str | None = None,
-    design_scope: Literal["component_responsibility", "data_flows"] = "component_responsibility",
+    design_scope: Literal[
+        "component_responsibility", "data_flows", "interactions"
+    ] = "component_responsibility",
 ) -> DesignContext:
     validate_context_selection(model, requirement_ref, view_id, request_text, feedback)
     aliases: tuple[DesignAlias, ...] = (
@@ -92,17 +107,28 @@ def build_context(
         *analysis_aliases(model, requirement_ref),
     )
     manifest: DesignContextManifest = DesignContextManifest(
-        "design-context-data-1" if design_scope == "data_flows" else "design-context-1",
+        "design-context-interactions-1"
+        if design_scope == "interactions"
+        else "design-context-data-1"
+        if design_scope == "data_flows"
+        else "design-context-1",
         request_text,
         feedback,
         requirement_ref,
         view_id,
-        data_model_input(model) if design_scope == "data_flows" else model_payload(model),
-        manifest_aliases(aliases, design_scope),
-        COVERAGE,
+        interaction_model_input(model, aliases)
+        if design_scope == "interactions"
+        else data_model_input(model)
+        if design_scope == "data_flows"
+        else model_payload(model),
+        manifest_aliases(
+            interaction_aliases(model, aliases) if design_scope == "interactions" else aliases,
+            design_scope,
+        ),
+        interaction_coverage() if design_scope == "interactions" else COVERAGE,
         design_scope=design_scope,
     )
-    manifest_json: str = canonical_payload(manifest, MANIFEST_ADAPTER)
+    manifest_json: str = serialize_manifest(manifest)
     return DesignContext(
         model,
         requirement_ref,
@@ -239,7 +265,7 @@ def focus_data_subject(context: DesignContext, identifier: UUID | None) -> Desig
         )
     manifest: DesignContextManifest = MANIFEST_ADAPTER.validate_json(context.manifest_json)
     manifest = replace(manifest, data_subject_id=identifier)
-    encoded: str = canonical_payload(manifest, MANIFEST_ADAPTER)
+    encoded: str = serialize_manifest(manifest)
     return replace(
         context,
         data_subject_id=identifier,
@@ -249,12 +275,18 @@ def focus_data_subject(context: DesignContext, identifier: UUID | None) -> Desig
 
 
 def manifest_aliases(
-    aliases: tuple[DesignAlias, ...], scope: Literal["component_responsibility", "data_flows"]
+    aliases: tuple[DesignAlias, ...],
+    scope: Literal["component_responsibility", "data_flows", "interactions"],
 ) -> tuple[DesignAlias, ...]:
-    if scope != "data_flows":
+    if scope == "component_responsibility":
         return aliases
     return tuple(
-        replace(alias, pins=(), source_ids=tuple(pin.id for pin in alias.pins)) for alias in aliases
+        replace(
+            alias,
+            pins=(),
+            source_ids=tuple(pin.id for pin in alias.pins),
+        )
+        for alias in aliases
     )
 
 
@@ -275,3 +307,56 @@ def validate_context_selection(
         raise ValueError("Selected requirement revision is not in the frozen model")
     if not any(item.id == view_id and item.name.strip() for item in model.views):
         raise ValueError("Selected named view is not in the frozen model")
+
+
+def focus_interaction_subject(context: DesignContext, identifier: UUID | None) -> DesignContext:
+    if identifier is None:
+        return context
+    if context.design_scope != "interactions" or not (
+        any(
+            item.id == identifier and item.kind == ObjectKind.INTERFACE
+            for item in context.model.objects
+        )
+        or any(
+            item.id == identifier and item.kind == RelationshipKind.INTERACTION
+            for item in context.model.relationships
+        )
+    ):
+        raise ArchitectureFailure(
+            "interaction_subject_missing",
+            "Выбранный интерфейс или вызов отсутствует в закреплённой версии",
+        )
+    manifest: DesignContextManifest = replace(
+        MANIFEST_ADAPTER.validate_json(context.manifest_json), interaction_subject_id=identifier
+    )
+    encoded: str = serialize_manifest(manifest)
+    return replace(
+        context,
+        interaction_subject_id=identifier,
+        manifest_json=encoded,
+        input_digest=digest_text(encoded),
+    )
+
+
+def serialize_manifest(manifest: DesignContextManifest) -> str:
+    encoded: str = canonical_payload(manifest, MANIFEST_ADAPTER)
+    if manifest.design_scope != "interactions":
+        return encoded
+    payload: JsonValue = JSON_ADAPTER.validate_json(encoded)
+    if not isinstance(payload, dict):
+        raise ValueError("A design manifest must remain an object")
+    aliases: JsonValue = payload.get("aliases")
+    if isinstance(aliases, list):
+        payload["aliases"] = [
+            {key: value for key, value in alias.items() if value is not None and value != []}
+            for alias in aliases
+            if isinstance(alias, dict)
+        ]
+    return canonical_json(payload)
+
+
+def interaction_coverage() -> tuple[str, ...]:
+    return (
+        "Complete frozen catalogue and view memberships; source bytes and accepted analysis verified by caller.",
+        "No external assets or inferred roles. Untyped rule scope and legacy evidence require architect review; historical answers keep status.",
+    )

@@ -8,6 +8,7 @@ from solution_architect_ai.application.internal.architecture.design_context impo
     DesignContextManifest,
     build_context,
     focus_data_subject,
+    focus_interaction_subject,
 )
 from solution_architect_ai.application.internal.architecture.proposal_revision import (
     attach_previous_proposal,
@@ -36,6 +37,7 @@ def proposal_context(record: ProposalRecord, model: ArchitectureModel) -> Design
         record.command.design_scope,
     )
     context = focus_data_subject(context, record.command.data_subject_id)
+    context = focus_interaction_subject(context, record.command.interaction_subject_id)
     if manifest.previous_proposal is not None:
         context = attach_previous_proposal(context, manifest.previous_proposal)
     # The proposal journal freezes the task/chat-authorized sketch at admission.

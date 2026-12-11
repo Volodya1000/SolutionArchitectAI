@@ -4,7 +4,11 @@ from html import escape
 from uuid import UUID
 
 from solution_architect_ai.application.internal.architecture.data_attributes import attribute_text
-from solution_architect_ai.application.internal.architecture.data_projection import entity, flow_row
+from solution_architect_ai.application.internal.architecture.data_projection import (
+    entity,
+    flow_row,
+    snapshot_label,
+)
 from solution_architect_ai.application.internal.architecture.proposal_mapping import source_view
 from solution_architect_ai.application.models.inbound.data_models import (
     DataDiagramNode,
@@ -166,5 +170,5 @@ def interactions_html(data: ModelInteractions) -> str:
     )
     return (
         '<!doctype html><html lang="ru"><meta charset="utf-8"><title>A-04 · Взаимодействия</title><body>'
-        + f"<h1>A-04 · Системы, интерфейсы и матрица вызовов</h1><p>{escape(data.revision_label)}</p><h2>Системы</h2><ul>{systems}</ul><h2>Интерфейсы</h2><table><thead><tr><th>Интерфейс</th><th>Владелец</th><th>Протокол</th><th>Порт</th><th>Защита</th></tr></thead><tbody>{interfaces}</tbody></table><h2>Вызовы A-05</h2><table><thead><tr><th>Вызов</th><th>Инициатор</th><th>Получатель</th><th>Интерфейс</th><th>Протокол</th><th>Порт</th><th>Защита</th><th>Режим</th><th>Потоки данных</th></tr></thead><tbody>{rows}</tbody></table><details><summary>Технические сведения</summary><p>{escape(data.model_digest)}</p></details></body></html>"
+        + f"<h1>A-04 · Системы, интерфейсы и матрица вызовов</h1><p>{escape(snapshot_label(data.source))}</p><h2>Системы</h2><ul>{systems}</ul><h2>Интерфейсы</h2><table><thead><tr><th>Интерфейс</th><th>Владелец</th><th>Протокол</th><th>Порт</th><th>Защита</th></tr></thead><tbody>{interfaces}</tbody></table><h2>Вызовы A-05</h2><table><thead><tr><th>Вызов</th><th>Инициатор</th><th>Получатель</th><th>Интерфейс</th><th>Протокол</th><th>Порт</th><th>Защита</th><th>Режим</th><th>Потоки данных</th></tr></thead><tbody>{rows}</tbody></table><details><summary>Технические сведения</summary><p>{escape(data.model_digest)}</p></details></body></html>"
     )
