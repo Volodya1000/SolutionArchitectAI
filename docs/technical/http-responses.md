@@ -15,7 +15,7 @@
 | `proposals`, JSON эскизов | Семь ручных установок Cache-Control, разные значения и неполное покрытие эндпоинтов | Общая политика всего API |
 | `chat` | SSE `no-cache` разрешает хранение с последующей перепроверкой | `private, no-store`, сохранён `X-Accel-Buffering: no` |
 | Остальные роутеры, ошибки и валидация | JSON содержит корпоративные данные, но явная политика кеширования отсутствует | Общая политика применяется к ошибкам, включая неожиданные 500 и 422 |
-| Nginx | Серверный nosniff добавляется к уже существующему backend-заголовку | Nginx заменяет upstream nosniff своим единственным значением, защищая также ошибки proxy |
+| Nginx | Дублирование nosniff, HTML-ошибки proxy и idle timeout 180s при более длинном бюджете backend | Единственный nosniff; JSON и no-store для API-ошибок proxy; настраиваемый timeout 3660s |
 
 Добавленный в актуальную `main` HTML-экспорт каталога данных использует ту же
 `file_response`; его существующие CSP, кеширование, имя и содержимое сохранены.
@@ -48,6 +48,7 @@
 | Ответ | MIME | Content-Disposition | CSP | ETag / дополнительные заголовки |
 | --- | --- | --- | --- | --- |
 | JSON, изменяемые ресурсы, ошибки | `application/json` | Нет | Нет | Нет |
+| Ошибки самого Nginx для API | `application/json`, исходный HTTP-статус, `{"code":"..."}` | Нет | Нет | Нет |
 | Неизменяемые версионные данные в JSON | `application/json` | Нет | Нет | Нет |
 | SVG вида или эскиза | `image/svg+xml` | По умолчанию inline; `download=true` — attachment | `default-src 'none'; style-src 'unsafe-inline'; sandbox` | Нет |
 | PlantUML | `text/plain; charset=utf-8` | По умолчанию inline; `download=true` — attachment | `default-src 'none'; sandbox` | Нет |
@@ -94,6 +95,38 @@ Nginx скрывает upstream nosniff и устанавливает один �
 Так защита сохраняется для статики и ошибок самого proxy, а дублирования
 HTTP-заголовка нет. Backend задаёт тот же заголовок для прямого обращения к API.
 Referrer-Policy остаётся общей политикой Nginx без изменений.
+
+### Ошибки proxy и длительные операции
+
+Server-level `error_page` работает и для ошибок до выбора location, например
+некорректного Content-Length. `map` классифицирует нормализованный `$uri` по
+границе `/api`; query и percent-encoded пути не меняют политику. Named handlers
+сохраняют URI и исходный HTTP-статус. JSON содержит только фиксированный code,
+без отражения URI, заголовков или внутренних сообщений Nginx. Для остальных
+запросов сохраняется HTML-тип ошибки.
+
+`proxy_intercept_errors off` не позволяет заменять прикладные ошибки FastAPI.
+Server-level Cache-Control добавляется только к API-ответам без upstream
+Cache-Control: собственные ошибки proxy защищены, дублирования заголовка нет.
+Все обработчики наследуют nosniff и Referrer-Policy. CSP и Content-Disposition
+для JSON-ошибок не добавляются.
+
+Основные коды proxy: `400/bad_request`, `408/request_timeout`,
+`413/document_too_large`, `414/uri_too_long`, `431/request_headers_too_large`,
+`502/backend_unavailable`, `503/service_unavailable`, `504/backend_timeout`.
+Основные транспортные статусы дополнены в OpenAPI общим контрактом ApiFailure.
+
+`API_PROXY_READ_TIMEOUT` по умолчанию `3660s`, выше максимально допустимого
+бюджета генерации backend `3600s` с запасом на отправку результата. Это покрывает
+и текущий профиль `1800s`/`600s`. Переменная доступна и в Compose, и при отдельном
+запуске frontend-образа. SSE не ограничен этим значением по общей длительности:
+важны интервалы между событиями/heartbeat. `proxy_buffering off` сохраняется.
+
+В `backend/tests/infrastructure/test_nginx_proxy.py` закреплённый production Nginx
+запускается с настоящими template/entrypoint и синтетическим HTTP upstream.
+Проверяются default/custom timeout, ранний 400, превышение 20 МиБ, 502/504,
+сохранение backend 413/503, единичные заголовки, API-границы и SSE дольше idle timeout.
+Тесты входят в существующий backend-integration CI; БД и LLM этим проверкам не нужны.
 
 ## Пример рефакторинга
 

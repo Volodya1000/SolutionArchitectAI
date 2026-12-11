@@ -219,3 +219,26 @@ async def test_unhandled_errors_also_receive_the_common_api_policy(
     assert response.text == "Internal Server Error"
     assert response.headers["cache-control"] == "private, no-store"
     assert response.headers["x-content-type-options"] == "nosniff"
+
+
+async def test_openapi_documents_gateway_errors_with_the_common_json_contract(
+    chat_http: tuple[httpx.AsyncClient, Mock],
+) -> None:
+    client: httpx.AsyncClient
+    client, _ = chat_http
+    response: httpx.Response = await client.get("/openapi.json")
+    responses: dict[str, dict[str, object]] = response.json()["paths"]["/api/chats"]["get"][
+        "responses"
+    ]
+
+    for status in ("408", "414", "431", "502", "504"):
+        content: object = responses[status]["content"]
+        assert isinstance(content, dict)
+        json_content: object = content["application/json"]
+        assert isinstance(json_content, dict)
+        assert json_content["schema"] == {"$ref": "#/components/schemas/ApiFailure"}
+        headers: object = responses[status]["headers"]
+        assert isinstance(headers, dict)
+        assert headers["Cache-Control"] == {
+            "schema": {"type": "string", "const": "private, no-store"}
+        }
