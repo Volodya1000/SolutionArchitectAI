@@ -1,8 +1,9 @@
 # От требования до публикации. План ручной приёмки
 
 > Исторический материал PR #37 от 7 декабря 2026 года, сохранён при консолидации.
-> Приведённые наблюдения относятся к указанным в тексте SHA и стендам; варианты
-> компоновки и пункты «что согласовать» не объявлены согласованными. Старый порядок
+> Приведённые наблюдения относятся к указанным в тексте SHA и стендам.
+> Кодовые ссылки закреплены за исходным SHA #37 до последующих рефакторингов.
+> Варианты компоновки и пункты «что согласовать» не объявлены согласованными. Старый порядок
 > PR не используется. Актуальные статусы всех 13 замечаний — в
 > [UX-реестре](mockup-parity.md), порядок реализации — в [roadmap](pull-request-roadmap.md).
 
@@ -66,7 +67,7 @@
    HTTP-ответ после записи принятия. После перезагрузки повтор исходной команды
    вернул то же решение. Отдельная публикация с причиной создала один дочерний
    коммит. В закреплённых схемах до изменения, после принятия и после публикации
-   соответственно 2, 3 и 3 узла. После reload все три SVG доступны. [Сценарий Playwright](../../frontend/e2e/proposal-acceptance.spec.ts).
+   соответственно 2, 3 и 3 узла. После reload все три SVG доступны. [Сценарий Playwright](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/e2e/proposal-acceptance.spec.ts).
 4. **Возврат к первому кандидату.** После публикации другого предложения по той же
    базе снова открыл первый чат. Защищённое чтение вернуло stale,
    draft_version_conflict и единственное действие revise. В UI видны
@@ -93,17 +94,17 @@ Digest опубликованного снимка начинается с ca04a
 проверок в diagram.test.tsx и proposal-applicability.test.tsx. В отдельной тестовой
 БД прошли 5 параметризованных проверок старой формы, одинакового решения, A→B→A
 и конкурирующих решений двух архитекторов (25 других случаев файла исключены
-фильтром). [HTTP-тесты конкурентного сохранения](../../backend/tests/integration/test_proposal_applicability_api.py).
+фильтром). [HTTP-тесты конкурентного сохранения](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/backend/tests/integration/test_proposal_applicability_api.py).
 Геометрия новой компоновки, удобство для Володи и качество реальной LLM здесь
 не измерялись. Новый макет ещё предстоит реализовать. Размещение сообщений по сторонам и отдельный экран сравнения предложены для
 следующего прохода.
 
-Проверяемые участки текущей реализации — [маршруты](../../frontend/src/app/app.tsx),
-[шапка](../../frontend/src/pages/workspace-content.tsx), [предмет обсуждения](../../frontend/src/features/clarifications/discussion-header.tsx),
-[форма схемы](../../frontend/src/features/chat/diagram-picker.tsx), [диалог схемы](../../frontend/src/features/chat/diagram-card.tsx),
-[сообщения и прокрутка](../../frontend/src/features/chat/styles.css), [карточка и diff](../../frontend/src/features/chat/proposal-card.tsx),
-[парсер таблиц](../../backend/src/solution_architect_ai/infrastructure/parsers/document_parser.py)
-и [представление закреплённого фрагмента](../../frontend/src/features/documents/version-viewer.tsx).
+Проверяемые участки текущей реализации — [маршруты](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/app/app.tsx),
+[шапка](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/pages/workspace-content.tsx), [предмет обсуждения](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/features/clarifications/discussion-header.tsx),
+[форма схемы](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/features/chat/diagram-picker.tsx), [диалог схемы](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/features/chat/diagram-card.tsx),
+[сообщения и прокрутка](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/features/chat/styles.css), [карточка и diff](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/features/chat/proposal-card.tsx),
+[парсер таблиц](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/backend/src/solution_architect_ai/infrastructure/parsers/document_parser.py)
+и [представление закреплённого фрагмента](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/features/documents/version-viewer.tsx).
 
 ## Что человек должен видеть
 
@@ -317,8 +318,8 @@ IDE-историю или внутренние вкладки имеет смы�
   требование и его редакция, вид, версия и digest базы, базовый и наблюдаемый HEAD
   образуют подтверждаемое основание. Смена любого из них сбрасывает отметку.
   Сервер определяет доступность команды и разрешённые действия. Повтор чтения ничего
-  не принимает. [Форма выбора](../../frontend/src/features/chat/proposal-picker.tsx)
-  и [контракт предложения](../../backend/src/solution_architect_ai/application/models/inbound/proposal_models.py).
+  не принимает. [Форма выбора](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/features/chat/proposal-picker.tsx)
+  и [контракт предложения](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/backend/src/solution_architect_ai/application/models/inbound/proposal_models.py).
 - **Требуется уточнение.** Показываем вопрос, недостающий источник или проверку
   применимости перед действием принятия. Архитектор рассматривает весь каталог,
   указывает причину по каждому разрешённому условию, подтверждает достаточность
@@ -327,7 +328,7 @@ IDE-историю или внутренние вкладки имеет смы�
   предварительных отметок. Две формы одного состояния → одна запись, вторая получает
   конфликт. Даже одинаковые выборы или A→B→A меняют токен сохранённой проверки;
   перечитать снимок и сбросить старые выборы и согласия. Токен проверки применимости
-  отличен от digest предметного review. [Контракт формы](../../backend/src/solution_architect_ai/application/models/inbound/applicability_models.py)
+  отличен от digest предметного review. [Контракт формы](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/backend/src/solution_architect_ai/application/models/inbound/applicability_models.py)
   и [существующие проверки конкуренции](evidence/review-concurrency-publication-2026-12-03.md).
 - **Принятие.** Человек видит фактический diff и явную кнопку только при разрешении
   сервера. Проверяются expected_version и expected_review_digest, актуальность
@@ -335,8 +336,8 @@ IDE-историю или внутренние вкладки имеет смы�
   какой снимок рассматривали, что изменилось с тех пор либо почему сравнение
   недоступно. Предлагаем обновить основания и заново рассмотреть изменение.
   Нельзя незаметно перебазировать кандидата. Временная занятость ref с тем же HEAD
-  допускает повтор по прежней команде. [Проверка кандидата](../../backend/src/solution_architect_ai/application/internal/architecture/proposal_acceptance_validation.py)
-  и [атомарная запись](../../backend/src/solution_architect_ai/application/internal/architecture/proposal_acceptance.py).
+  допускает повтор по прежней команде. [Проверка кандидата](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/backend/src/solution_architect_ai/application/internal/architecture/proposal_acceptance_validation.py)
+  и [атомарная запись](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/backend/src/solution_architect_ai/application/internal/architecture/proposal_acceptance.py).
 - **Результат и восстановление.** В состоянии «Принято в черновик №3» выделяем
   автора решения, время и то, какую редакцию можно опубликовать. Публикация сверяет
   исторический digest, целевую версию, expected_head и разрешение. У операции есть
@@ -345,14 +346,14 @@ IDE-историю или внутренние вкладки имеет смы�
   неподтверждённом исходе не выдаём сообщение об успехе. Принятый digest и digest
   опубликованной модели с результатами проверок могут отличаться. В квитанции
   доступны оба. Изменённые, неподтверждённые и зависимые основания проверяются
-  существующим серверным протоколом. [Форма и квитанция](../../frontend/src/features/chat/proposal-publication.tsx)
-  и [клиент восстановления](../../frontend/src/features/chat/use-proposal-publication.ts).
+  существующим серверным протоколом. [Форма и квитанция](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/features/chat/proposal-publication.tsx)
+  и [клиент восстановления](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/features/chat/use-proposal-publication.ts).
 - **История.** Отклонение с причиной сохраняется в чате. Исправление создаёт
   связанное предложение со своим основанием. При смене задачи, недоступности
   закреплённой редакции или отозванном доступе не подставляем «последнюю»
   версию и не выдаём кэшированный отчёт за проверенный. Безопасный выход —
-  перечитать тот же объект либо вернуться в свой чат. [Чтение review](../../frontend/src/features/chat/use-proposal-queries.ts)
-  и [выбор разрешённых источников схемы](../../backend/src/solution_architect_ai/application/services/diagram_service.py).
+  перечитать тот же объект либо вернуться в свой чат. [Чтение review](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/frontend/src/features/chat/use-proposal-queries.ts)
+  и [выбор разрешённых источников схемы](https://github.com/Volodya1000/SolutionArchitectAI/blob/c6a564aaf253568c79f019bd31b70a7b6c4e1f1f/backend/src/solution_architect_ai/application/services/diagram_service.py).
 
 ## Что получает Володя для ручной приёмки
 
