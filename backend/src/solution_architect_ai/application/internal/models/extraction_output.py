@@ -24,17 +24,12 @@ type StatementCategory = Literal[
 class ExtractedRequirement(DTO):
     category: StatementCategory
     original_text: Content = Field(
-        description=(
-            "Complete wording of the source statement, including its conditions and scope. "
-            "Use neighboring source fragments for a wrapped continuation; never summarize it."
-        )
+        description="Complete source wording, including all clauses and scope."
     )
     normalized_text: Content = Field(
         description=(
-            "Standalone lossless restatement in the cited source language. Preserve every "
-            "obligation, condition, exception, negation and scope qualifier from original_text. "
-            "Split independent statements instead of dropping clauses. Never translate or "
-            "replace the complete statement with a summary."
+            "Lossless standalone source-language statement: retain every condition, "
+            "exception, negation and scope."
         )
     )
     evidence: Annotated[list[Evidence], Field(min_length=1, max_length=20)]
