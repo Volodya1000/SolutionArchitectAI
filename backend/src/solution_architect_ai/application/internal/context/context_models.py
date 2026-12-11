@@ -1,9 +1,13 @@
 from dataclasses import dataclass, field
+from enum import StrEnum
+from typing import Final
 from uuid import UUID
 
 from solution_architect_ai.application.models.inbound.model_profile import StructuredMode
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.documents import SourceLocator
+
+SOURCE_UNIT_POLICY_VERSION: Final[str] = "source-units-1"
 
 
 @dataclass(frozen=True)
@@ -37,6 +41,37 @@ class ContextFragment:
     table_header: str = ""
 
 
+class SourceUnitKind(StrEnum):
+    FRAGMENT = "fragment"
+    LAYOUT_BLOCK = "layout_block"
+    TABLE_ROW = "table_row"
+
+
+@dataclass(frozen=True)
+class SourceUnit:
+    id: str
+    kind: SourceUnitKind
+    fragments: tuple[ContextFragment, ...]
+    diagnostic: str | None = None
+    oversized: bool = False
+
+
+@dataclass(frozen=True)
+class ContextSourceUnit:
+    kind: SourceUnitKind
+    fragment_ids: tuple[str, ...]
+    complete: bool
+    missing_fragments: int
+    truncated_fragments: int
+    partial_reason: str | None = None
+
+
+@dataclass(frozen=True)
+class SourceSelection:
+    primary_fragment_ids: frozenset[str]
+    context_fragment_ids: frozenset[str] = frozenset()
+
+
 @dataclass(frozen=True)
 class ContextPart:
     id: str
@@ -45,6 +80,7 @@ class ContextPart:
     token_estimate: int
     structural_fragment_ids: frozenset[str] = field(default_factory=frozenset)
     primary_fragment_ids: frozenset[str] | None = None
+    source_units: tuple[ContextSourceUnit, ...] = ()
 
     def resolve_source_label(self, identifier: str) -> str:
         labels: dict[str, str] = {
@@ -81,3 +117,4 @@ class ContextPack:
     parts: tuple[ContextPart, ...]
     total_fragments: int
     warnings: tuple[str, ...]
+    source_units: tuple[SourceUnit, ...] = ()
