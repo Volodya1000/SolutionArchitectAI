@@ -266,8 +266,8 @@
   "deterministic_and_manual_reference": "43 retry tests use deterministic provider failures/fake endpoint with real PostgreSQL/LangGraph. UI gallery is separately labeled component/fake API. No manual architecture reference was used for this real continuation.",
   "files": {
     "README.md": {
-      "sha256": "a1b80a9894618daee923b149940e9297452336c2419efaf00bff9e0aa9a39a52",
-      "bytes": 11285
+      "sha256": "24080fb9f64b7a8fe3b356c49cec06babae053490bb178026caa32e535eb8499",
+      "bytes": 13255
     },
     "after-availability.json": {
       "sha256": "b001ce12f7158401c50ce0142f848a7f2454c993bd0f43db3c670f3aefa821e7",
@@ -296,6 +296,22 @@
     "executed-commands.json": {
       "sha256": "4da05ec9a00b624c2e458723675aef2b7e7448764b944c51453d385acdb10796",
       "bytes": 200
+    },
+    "real-after-retry-1440-dark.png": {
+      "sha256": "06b62aae626c5729347195eb9613f9490d142cbafd124586e1be13d911baa5c5",
+      "bytes": 117552
+    },
+    "real-after-retry-1440-light.png": {
+      "sha256": "c1f608e77301a5a561a91788f890fe629f69a2877a78f4e4ce985f6e4f2e2384",
+      "bytes": 116095
+    },
+    "real-after-retry-390-dark.png": {
+      "sha256": "51e1705ba94257058a804dcea3601120c8d3a78f005bfb2ec95cde6b289b9364",
+      "bytes": 71973
+    },
+    "real-after-retry-390-light.png": {
+      "sha256": "f246ab88db3e3cd68ecc9e8521c4d44e9e17e5160b66c075c9b7e6fa24150ef9",
+      "bytes": 70271
     },
     "requirements-evaluation.json": {
       "sha256": "d2f7b8a9b7d92f96eb3e7450eeec2632dc4e968393b1e458deca4aab0a153843",
@@ -344,6 +360,10 @@
     "trace.jsonl": {
       "sha256": "39108c0d06d8582805d3fdceaae7d0b5b4f658ff491aa000532247c523092749",
       "bytes": 265784
+    },
+    "ui-observations.json": {
+      "sha256": "78636e3427c2a8b6d55afc8ed637a8ebf02c0e68f39dbb2b51f4ed8c260813a8",
+      "bytes": 998
     }
   },
   "independent_evaluation": {
@@ -384,5 +404,32 @@
       "architecture_success_claim": false
     },
     "combined_quality_percentage_claimed": false
+  },
+  "ui": {
+    "application_code_revision": "404579f4c28b44bfef58c5fde4ad3fb90d48f35e",
+    "evidence_kind": "actual persisted original task and real-model outputs; read-only browser acceptance",
+    "observations": "ui-observations.json",
+    "viewports": [
+      [
+        1440,
+        900
+      ],
+      [
+        390,
+        900
+      ]
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "document_height": 900,
+    "document_width_equals_viewport": true,
+    "window_scroll_y": 0,
+    "loaded_candidate_count": 53,
+    "keyboard_end_and_home": true,
+    "last_candidate_action_reachable": true,
+    "new_llm_calls": 0,
+    "new_distinct_retry_commands": 0
   }
 }
