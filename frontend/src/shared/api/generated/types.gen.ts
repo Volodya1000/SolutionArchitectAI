@@ -1580,6 +1580,11 @@ export type DataFlowRow = {
    */
   id: string;
   /**
+   * Interaction Id
+   */
+  interaction_id: string | null;
+  interface: DataEntity | null;
+  /**
    * Name
    */
   name: string;
@@ -2186,6 +2191,10 @@ export type DiscussionView = {
    * Kind
    */
   kind: 'requirement' | 'source' | 'decision' | 'model_data';
+  /**
+   * Model Design Scope
+   */
+  model_design_scope: 'data_flows' | 'interactions' | null;
   model_source: DiagramSourceOutput | null;
   /**
    * Model Subject Id
@@ -2972,6 +2981,144 @@ export type InitializeArchitecture = {
   operation_id: string;
 };
 
+/**
+ * InteractionDiagram
+ */
+export type InteractionDiagram = {
+  /**
+   * Edges
+   */
+  edges: Array<InteractionDiagramEdge>;
+  /**
+   * Nodes
+   */
+  nodes: Array<DataDiagramNode>;
+  /**
+   * Views
+   */
+  views: Array<DiagramViewChoice>;
+};
+
+/**
+ * InteractionDiagramEdge
+ */
+export type InteractionDiagramEdge = {
+  /**
+   * Flow Ids
+   */
+  flow_ids: Array<string>;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Interface Id
+   */
+  interface_id: string | null;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Relationship Id
+   */
+  relationship_id: string;
+  /**
+   * Source Id
+   */
+  source_id: string;
+  /**
+   * Target Id
+   */
+  target_id: string;
+};
+
+/**
+ * InteractionRow
+ */
+export type InteractionRow = {
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Flows
+   */
+  flows: Array<DataFlowRow>;
+  /**
+   * Id
+   */
+  id: string;
+  initiator: DataEntity;
+  interface: InterfaceRow | null;
+  /**
+   * Mode
+   */
+  mode: string | null;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Port
+   */
+  port: string | null;
+  /**
+   * Protocol
+   */
+  protocol: string | null;
+  provenance: Provenance;
+  receiver: DataEntity;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Security
+   */
+  security: string | null;
+  /**
+   * Usages
+   */
+  usages: Array<ModelObjectUsage>;
+};
+
+/**
+ * InterfaceRow
+ */
+export type InterfaceRow = {
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  owner: DataEntity | null;
+  /**
+   * Port
+   */
+  port: string | null;
+  /**
+   * Protocol
+   */
+  protocol: string | null;
+  provenance: Provenance;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Security
+   */
+  security: string | null;
+};
+
 export type JsonValue = unknown;
 
 /**
@@ -3092,6 +3239,10 @@ export type ModelData = {
  */
 export type ModelDataSubject = {
   /**
+   * Design Scope
+   */
+  design_scope?: 'data_flows' | 'interactions';
+  /**
    * Kind
    */
   kind: 'model_data';
@@ -3126,6 +3277,42 @@ export type ModelDiff = {
    * To Sha
    */
   to_sha: string;
+};
+
+/**
+ * ModelInteractions
+ */
+export type ModelInteractions = {
+  diagram: InteractionDiagram;
+  /**
+   * Interactions
+   */
+  interactions: Array<InteractionRow>;
+  /**
+   * Interfaces
+   */
+  interfaces: Array<InterfaceRow>;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Revision Label
+   */
+  revision_label: string;
+  source: DiagramSourceOutput;
+  /**
+   * Sources
+   */
+  sources: Array<ProposalSource>;
+  /**
+   * Systems
+   */
+  systems: Array<SystemRow>;
+  /**
+   * Task Id
+   */
+  task_id: string;
 };
 
 /**
@@ -4241,7 +4428,7 @@ export type ProposalView = {
   /**
    * Design Scope
    */
-  design_scope: 'component_responsibility' | 'data_flows';
+  design_scope: 'component_responsibility' | 'data_flows' | 'interactions';
   /**
    * Diagnostics
    */
@@ -4266,6 +4453,10 @@ export type ProposalView = {
    * Input Digest
    */
   input_digest: string | null;
+  /**
+   * Interaction Subject Id
+   */
+  interaction_subject_id: string | null;
   /**
    * Message Id
    */
@@ -5719,7 +5910,7 @@ export type StartProposal = {
   /**
    * Design Scope
    */
-  design_scope?: 'component_responsibility' | 'data_flows';
+  design_scope?: 'component_responsibility' | 'data_flows' | 'interactions';
   expected_base_head?: GitSha | null;
   expected_digest: ProposalDigest;
   expected_observed_head?: GitSha | null;
@@ -5728,6 +5919,10 @@ export type StartProposal = {
    */
   expected_version: number;
   feedback?: ProposalText | null;
+  /**
+   * Interaction Subject Id
+   */
+  interaction_subject_id?: string | null;
   /**
    * Operation Id
    */
@@ -5888,6 +6083,31 @@ export type SubjectRef = {
    * Revision
    */
   revision?: number;
+};
+
+/**
+ * SystemRow
+ */
+export type SystemRow = {
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Id
+   */
+  id: string;
+  kind: ObjectKind;
+  /**
+   * Name
+   */
+  name: string;
+  owner: DataEntity | null;
+  provenance: Provenance;
+  /**
+   * Revision
+   */
+  revision: number;
 };
 
 /**
@@ -15147,6 +15367,153 @@ export type ExportDataApiTasksTaskIdModelDataExportPostError =
   ExportDataApiTasksTaskIdModelDataExportPostErrors[keyof ExportDataApiTasksTaskIdModelDataExportPostErrors];
 
 export type ExportDataApiTasksTaskIdModelDataExportPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: unknown;
+};
+
+export type InteractionsApiTasksTaskIdModelInteractionsPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        kind: 'draft';
+      } & DraftDiagramSourceInput)
+    | ({
+        kind: 'git';
+      } & GitDiagramSourceInput);
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/model-interactions';
+};
+
+export type InteractionsApiTasksTaskIdModelInteractionsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Interactions Api Tasks  Task Id  Model Interactions Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type InteractionsApiTasksTaskIdModelInteractionsPostError =
+  InteractionsApiTasksTaskIdModelInteractionsPostErrors[keyof InteractionsApiTasksTaskIdModelInteractionsPostErrors];
+
+export type InteractionsApiTasksTaskIdModelInteractionsPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ModelInteractions;
+};
+
+export type InteractionsApiTasksTaskIdModelInteractionsPostResponse =
+  InteractionsApiTasksTaskIdModelInteractionsPostResponses[keyof InteractionsApiTasksTaskIdModelInteractionsPostResponses];
+
+export type ExportInteractionsApiTasksTaskIdModelInteractionsExportPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        kind: 'draft';
+      } & DraftDiagramSourceInput)
+    | ({
+        kind: 'git';
+      } & GitDiagramSourceInput);
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/model-interactions/export';
+};
+
+export type ExportInteractionsApiTasksTaskIdModelInteractionsExportPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Export Interactions Api Tasks  Task Id  Model Interactions Export Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ExportInteractionsApiTasksTaskIdModelInteractionsExportPostError =
+  ExportInteractionsApiTasksTaskIdModelInteractionsExportPostErrors[keyof ExportInteractionsApiTasksTaskIdModelInteractionsExportPostErrors];
+
+export type ExportInteractionsApiTasksTaskIdModelInteractionsExportPostResponses = {
   /**
    * Successful Response
    */

@@ -93,6 +93,7 @@ class DiscussionService:
                 source=view.model_source,
                 subject_id=view.model_subject_id,
                 view_id=view.model_view_id,
+                design_scope=view.model_design_scope or "data_flows",
             )
         )
 
@@ -111,7 +112,15 @@ class DiscussionService:
             "view": str(subject.view_id),
             "tab": "matrix",
         }
-        if subject.subject_id != subject.view_id:
+        if subject.design_scope == "interactions":
+            query["section"] = "interactions"
+            if subject.subject_id != subject.view_id:
+                query[
+                    "interface"
+                    if any(item.id == subject.subject_id for item in context.interfaces)
+                    else "interaction"
+                ] = str(subject.subject_id)
+        elif subject.subject_id != subject.view_id:
             if any(item.id == subject.subject_id for item in context.data_sets):
                 query.update(tab="catalog", data=str(subject.subject_id))
             else:
@@ -135,6 +144,7 @@ class DiscussionService:
                 model_source=subject.source,
                 model_subject_id=subject.subject_id,
                 model_view_id=subject.view_id,
+                model_design_scope=subject.design_scope,
                 draft_version=subject.source.version
                 if isinstance(subject.source, DraftDiagramSource)
                 else None,

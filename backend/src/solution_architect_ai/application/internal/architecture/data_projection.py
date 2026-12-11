@@ -71,6 +71,8 @@ def flow_row(value: Relationship, model: ArchitectureModel) -> DataFlowRow:
         readiness=attribute_text(value.attributes, "readiness"),
         attributes=value.attributes,
         provenance=value.provenance,
+        interaction_id=value.semantics.interaction_id,
+        interface=entity(objects, value.semantics.interface_id),
         usages=tuple(
             ModelObjectUsage(
                 view_id=view.id,

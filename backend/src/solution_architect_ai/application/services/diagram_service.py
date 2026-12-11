@@ -10,6 +10,13 @@ from solution_architect_ai.application.internal.architecture.data_projection imp
 from solution_architect_ai.application.internal.architecture.diagram_snapshot import (
     DiagramSnapshotReader,
 )
+from solution_architect_ai.application.internal.architecture.interaction_discussion import (
+    interaction_discussion,
+)
+from solution_architect_ai.application.internal.architecture.interaction_projection import (
+    interactions_html,
+    model_interactions,
+)
 from solution_architect_ai.application.internal.architecture.model_workspace import (
     view_objects,
     view_references,
@@ -35,6 +42,7 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
     PlantUMLProjection,
 )
 from solution_architect_ai.application.models.inbound.discussion_models import ModelDataSubject
+from solution_architect_ai.application.models.inbound.interaction_models import ModelInteractions
 from solution_architect_ai.application.models.outbound.diagram_models import (
     DiagramArtifact,
     DiagramSourceIdentity,
@@ -101,6 +109,16 @@ class DiagramService:
         model, digest, label = await self._snapshot(source)
         return model_data(model, source, self.task_id, digest, label)
 
+    async def interactions(self, source: DiagramSource) -> ModelInteractions:
+        model: ArchitectureModel
+        digest: str
+        label: str
+        model, digest, label = await self._snapshot(source)
+        return model_interactions(model, source, self.task_id, digest, label)
+
+    async def export_interactions(self, source: DiagramSource) -> str:
+        return interactions_html(await self.interactions(source))
+
     async def discussion(self, subject: ModelDataSubject) -> ModelDataDiscussion:
         model: ArchitectureModel
         digest: str
@@ -110,6 +128,14 @@ class DiagramService:
         view: View | None = next((item for item in model.views if item.id == subject.view_id), None)
         if view is None:
             raise Missing("model_data_view")
+        if subject.design_scope == "interactions":
+            return interaction_discussion(
+                model_interactions(model, subject.source, self.task_id, digest, label),
+                data,
+                subject,
+                tuple(pin for pin in model.sources if isinstance(pin, SourcePin)),
+                view,
+            )
         return data_discussion(
             data, subject, tuple(pin for pin in model.sources if isinstance(pin, SourcePin)), view
         )

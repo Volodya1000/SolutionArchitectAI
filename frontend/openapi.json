@@ -2880,6 +2880,28 @@
             "title": "Id",
             "type": "string"
           },
+          "interaction_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interaction Id"
+          },
+          "interface": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataEntity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -2951,7 +2973,9 @@
           "readiness",
           "attributes",
           "provenance",
-          "usages"
+          "usages",
+          "interaction_id",
+          "interface"
         ],
         "title": "DataFlowRow",
         "type": "object"
@@ -3983,6 +4007,18 @@
             "title": "Kind",
             "type": "string"
           },
+          "model_design_scope": {
+            "anyOf": [
+              {
+                "enum": ["data_flows", "interactions"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Design Scope"
+          },
           "model_source": {
             "anyOf": [
               {
@@ -4069,7 +4105,8 @@
           "draft_version",
           "model_source",
           "model_subject_id",
-          "model_view_id"
+          "model_view_id",
+          "model_design_scope"
         ],
         "title": "DiscussionView",
         "type": "object"
@@ -5403,6 +5440,299 @@
         "title": "InitializeArchitecture",
         "type": "object"
       },
+      "InteractionDiagram": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/InteractionDiagramEdge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/DataDiagramNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/DiagramViewChoice"
+            },
+            "title": "Views",
+            "type": "array"
+          }
+        },
+        "required": ["nodes", "edges", "views"],
+        "title": "InteractionDiagram",
+        "type": "object"
+      },
+      "InteractionDiagramEdge": {
+        "additionalProperties": false,
+        "properties": {
+          "flow_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Flow Ids",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "interface_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interface Id"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "relationship_id": {
+            "format": "uuid",
+            "title": "Relationship Id",
+            "type": "string"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "target_id": {
+            "format": "uuid",
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "relationship_id",
+          "source_id",
+          "target_id",
+          "label",
+          "interface_id",
+          "flow_ids"
+        ],
+        "title": "InteractionDiagramEdge",
+        "type": "object"
+      },
+      "InteractionRow": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "flows": {
+            "items": {
+              "$ref": "#/components/schemas/DataFlowRow"
+            },
+            "title": "Flows",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "initiator": {
+            "$ref": "#/components/schemas/DataEntity"
+          },
+          "interface": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterfaceRow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protocol"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "receiver": {
+            "$ref": "#/components/schemas/DataEntity"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "security": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Security"
+          },
+          "usages": {
+            "items": {
+              "$ref": "#/components/schemas/ModelObjectUsage"
+            },
+            "title": "Usages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "revision",
+          "initiator",
+          "receiver",
+          "interface",
+          "protocol",
+          "port",
+          "security",
+          "mode",
+          "attributes",
+          "provenance",
+          "flows",
+          "usages"
+        ],
+        "title": "InteractionRow",
+        "type": "object"
+      },
+      "InterfaceRow": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataEntity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protocol"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "security": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Security"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "revision",
+          "owner",
+          "protocol",
+          "port",
+          "security",
+          "attributes",
+          "provenance"
+        ],
+        "title": "InterfaceRow",
+        "type": "object"
+      },
       "JsonValue": {},
       "LocatorKind": {
         "enum": ["lines", "page", "paragraph", "table_cell"],
@@ -5555,6 +5885,12 @@
       "ModelDataSubject": {
         "additionalProperties": false,
         "properties": {
+          "design_scope": {
+            "default": "data_flows",
+            "enum": ["data_flows", "interactions"],
+            "title": "Design Scope",
+            "type": "string"
+          },
           "kind": {
             "const": "model_data",
             "title": "Kind",
@@ -5606,6 +5942,71 @@
         },
         "required": ["from_sha", "to_sha", "files", "entities"],
         "title": "ModelDiff",
+        "type": "object"
+      },
+      "ModelInteractions": {
+        "additionalProperties": false,
+        "properties": {
+          "diagram": {
+            "$ref": "#/components/schemas/InteractionDiagram"
+          },
+          "interactions": {
+            "items": {
+              "$ref": "#/components/schemas/InteractionRow"
+            },
+            "title": "Interactions",
+            "type": "array"
+          },
+          "interfaces": {
+            "items": {
+              "$ref": "#/components/schemas/InterfaceRow"
+            },
+            "title": "Interfaces",
+            "type": "array"
+          },
+          "model_digest": {
+            "title": "Model Digest",
+            "type": "string"
+          },
+          "revision_label": {
+            "title": "Revision Label",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DiagramSource-Output"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "systems": {
+            "items": {
+              "$ref": "#/components/schemas/SystemRow"
+            },
+            "title": "Systems",
+            "type": "array"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "source",
+          "revision_label",
+          "model_digest",
+          "systems",
+          "interfaces",
+          "interactions",
+          "diagram",
+          "sources"
+        ],
+        "title": "ModelInteractions",
         "type": "object"
       },
       "ModelObjectUsage": {
@@ -7384,7 +7785,7 @@
           },
           "design_scope": {
             "default": "component_responsibility",
-            "enum": ["component_responsibility", "data_flows"],
+            "enum": ["component_responsibility", "data_flows", "interactions"],
             "title": "Design Scope",
             "type": "string"
           },
@@ -7444,6 +7845,18 @@
               }
             ],
             "title": "Input Digest"
+          },
+          "interaction_subject_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interaction Subject Id"
           },
           "message_id": {
             "format": "uuid",
@@ -7573,6 +7986,7 @@
         },
         "required": [
           "data_subject_id",
+          "interaction_subject_id",
           "design_scope",
           "proposal_id",
           "message_id",
@@ -9995,7 +10409,7 @@
           },
           "design_scope": {
             "default": "component_responsibility",
-            "enum": ["component_responsibility", "data_flows"],
+            "enum": ["component_responsibility", "data_flows", "interactions"],
             "title": "Design Scope",
             "type": "string"
           },
@@ -10036,6 +10450,18 @@
                 "type": "null"
               }
             ]
+          },
+          "interaction_subject_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interaction Subject Id"
           },
           "operation_id": {
             "format": "uuid",
@@ -10275,6 +10701,50 @@
         },
         "required": ["kind", "id"],
         "title": "SubjectRef",
+        "type": "object"
+      },
+      "SystemRow": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ObjectKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataEntity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": ["id", "name", "kind", "revision", "owner", "attributes", "provenance"],
+        "title": "SystemRow",
         "type": "object"
       },
       "TaskArchitectureScope": {
@@ -29053,6 +29523,308 @@
           }
         },
         "summary": "Export Data",
+        "tags": ["Model diagrams"]
+      }
+    },
+    "/api/tasks/{task_id}/model-interactions": {
+      "post": {
+        "description": "Read systems, interfaces and calls from the selected authorized snapshot.",
+        "operationId": "interactions_api_tasks__task_id__model_interactions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "draft": "#/components/schemas/DraftDiagramSource-Input",
+                    "git": "#/components/schemas/GitDiagramSource-Input"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DraftDiagramSource-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GitDiagramSource-Input"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInteractions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Interactions Api Tasks  Task Id  Model Interactions Post"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Interactions",
+        "tags": ["Model diagrams"]
+      }
+    },
+    "/api/tasks/{task_id}/model-interactions/export": {
+      "post": {
+        "operationId": "export_interactions_api_tasks__task_id__model_interactions_export_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "draft": "#/components/schemas/DraftDiagramSource-Input",
+                    "git": "#/components/schemas/GitDiagramSource-Input"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DraftDiagramSource-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GitDiagramSource-Input"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Export Interactions Api Tasks  Task Id  Model Interactions Export Post"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Export Interactions",
         "tags": ["Model diagrams"]
       }
     },
