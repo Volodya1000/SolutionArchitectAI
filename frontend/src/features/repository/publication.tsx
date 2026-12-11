@@ -232,9 +232,17 @@ function PublicationFeedback({ state }: { state: PublicationState }) {
         </p>
       )}
       {receipt && (
-        <p role="status" className="repository-success">
-          Подтверждена публикация №{receipt.draft_version}: <code>{receipt.commit_sha}</code>
-        </p>
+        <>
+          <p role="status" className="repository-success">
+            Подтверждена публикация №{receipt.draft_version} в рабочей ветке.
+          </p>
+          <details>
+            <summary>Технические сведения публикации</summary>
+            <p>
+              Подтверждённый commit: <code>{receipt.commit_sha}</code>
+            </p>
+          </details>
+        </>
       )}
       <PublicationOutcome state={state} />
       <PublicationRetry state={state} />
@@ -248,8 +256,14 @@ function PublicationOutcome({ state }: { state: PublicationState }) {
     <>
       {outcome.error && (
         <p role="alert" className="repository-warning">
-          {publicationFailure(outcome.error.code)} {outcome.diagnostic}
+          {publicationFailure(outcome.error.code)}
         </p>
+      )}
+      {outcome.diagnostic && (
+        <details>
+          <summary>Техническая диагностика публикации</summary>
+          <p>{outcome.diagnostic}</p>
+        </details>
       )}
       {outcome.outcome === 'pending' && (
         <p role="status">

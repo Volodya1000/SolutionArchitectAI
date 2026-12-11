@@ -190,8 +190,17 @@ async function publishWithLostResponse(page: Page, root: string, version: number
   const receipt = receipts[0];
   if (!command || !receipt) throw new Error('The original durable publication must be captured');
   await expect(
-    page.getByText(`Подтверждена публикация №${version}:`, { exact: false }),
-  ).toContainText(receipt.commit_sha);
+    page.getByText(`Подтверждена публикация №${version} в рабочей ветке.`, { exact: true }),
+  ).toBeVisible();
+  const publication = page.getByRole('region', {
+    name: 'Публикация рабочей редакции',
+    exact: true,
+  });
+  const details = publication.getByText('Технические сведения публикации', { exact: true });
+  await expect(publication.getByText(receipt.commit_sha, { exact: true })).toBeHidden();
+  await details.focus();
+  await page.keyboard.press('Enter');
+  await expect(publication.getByText(receipt.commit_sha, { exact: true })).toBeVisible();
   expect(commands).toHaveLength(1);
   expect(command.draft_version).toBe(version);
   const replay = await page.request.post(`${root}/architecture/publications`, { data: command });
