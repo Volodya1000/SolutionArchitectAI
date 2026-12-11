@@ -1,14 +1,14 @@
 {
-  "baseline_commit": "70c6d187bb5d6f2319779d8e5e7dfc688c201932",
+  "baseline_commit": "1c6bb90f1132b6beee4067f613a3719e0f1c9409",
   "method": "AST line spans (including decorators/imports in file counts), McCabe PathGraphingAstVisitor, absolute module import SCCs including TYPE_CHECKING. Class/function counts include protocols and methods. Empty __init__ modules included.",
   "before": {
     "summary": {
-      "files": 490,
-      "lines": 44027,
-      "functions": 2072,
+      "files": 491,
+      "lines": 44339,
+      "functions": 2084,
       "classes": 757,
       "max_file_lines": 670,
-      "max_function_lines": 103,
+      "max_function_lines": 100,
       "max_cc": 9,
       "cc_over_10": 0,
       "functions_over_6_args": 0,
@@ -295,11 +295,11 @@
         "max_class_lines": 0
       },
       "solution_architect_ai.application.internal.architecture.data_context": {
-        "lines": 90,
+        "lines": 92,
         "definitions": 3,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 37,
+        "max_function_lines": 35,
         "max_cc": 6,
         "max_class_lines": 0
       },
@@ -826,22 +826,22 @@
         "max_class_lines": 0
       },
       "solution_architect_ai.application.internal.context.clarification_context_builder": {
-        "lines": 165,
-        "definitions": 1,
+        "lines": 192,
+        "definitions": 2,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 103,
-        "max_cc": 1,
-        "max_class_lines": 131
+        "max_function_lines": 98,
+        "max_cc": 2,
+        "max_class_lines": 126
       },
       "solution_architect_ai.application.internal.context.clarification_context_planner": {
-        "lines": 190,
+        "lines": 371,
         "definitions": 1,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 44,
+        "max_function_lines": 62,
         "max_cc": 6,
-        "max_class_lines": 153
+        "max_class_lines": 330
       },
       "solution_architect_ai.application.internal.context.clarification_decision_selector": {
         "lines": 41,
@@ -886,6 +886,15 @@
         "pylint_disable": 0,
         "max_function_lines": 29,
         "max_cc": 2,
+        "max_class_lines": 0
+      },
+      "solution_architect_ai.application.internal.context.clarification_sources": {
+        "lines": 96,
+        "definitions": 5,
+        "noqa": 0,
+        "pylint_disable": 0,
+        "max_function_lines": 18,
+        "max_cc": 3,
         "max_class_lines": 0
       },
       "solution_architect_ai.application.internal.context.context_errors": {
@@ -1105,7 +1114,7 @@
         "max_class_lines": 9
       },
       "solution_architect_ai.application.internal.models.clarification_context_models": {
-        "lines": 117,
+        "lines": 120,
         "definitions": 9,
         "noqa": 0,
         "pylint_disable": 0,
@@ -1294,7 +1303,7 @@
         "max_class_lines": 0
       },
       "solution_architect_ai.application.internal.prompts.clarification_prompt": {
-        "lines": 32,
+        "lines": 34,
         "definitions": 0,
         "noqa": 0,
         "pylint_disable": 0,
@@ -1546,13 +1555,13 @@
         "max_class_lines": 44
       },
       "solution_architect_ai.application.internal.workflows.clarification_review_progress": {
-        "lines": 62,
+        "lines": 63,
         "definitions": 1,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 17,
+        "max_function_lines": 18,
         "max_cc": 2,
-        "max_class_lines": 48
+        "max_class_lines": 49
       },
       "solution_architect_ai.application.internal.workflows.clarification_workflow": {
         "lines": 223,
@@ -4428,26 +4437,26 @@
     },
     "largest_functions": [
       {
-        "module": "solution_architect_ai.application.internal.context.clarification_context_builder",
-        "name": "build_fragments",
-        "line": 63,
-        "lines": 103,
-        "args": [
-          "fragments",
-          "requirements",
-          "history",
-          "decisions",
-          "profile"
-        ],
-        "cc": 1
-      },
-      {
         "module": "solution_architect_ai.persistence.architecture.canonical",
         "name": "canonical_model",
         "line": 126,
         "lines": 100,
         "args": [
           "model"
+        ],
+        "cc": 1
+      },
+      {
+        "module": "solution_architect_ai.application.internal.context.clarification_context_builder",
+        "name": "build_fragments",
+        "line": 95,
+        "lines": 98,
+        "args": [
+          "fragments",
+          "requirements",
+          "history",
+          "decisions",
+          "profile"
         ],
         "cc": 1
       },
@@ -4621,6 +4630,20 @@
         "cc": 1
       },
       {
+        "module": "solution_architect_ai.application.internal.context.clarification_context_planner",
+        "name": "build",
+        "line": 67,
+        "lines": 62,
+        "args": [
+          "original",
+          "fragments",
+          "requirements",
+          "history",
+          "primary_ids"
+        ],
+        "cc": 2
+      },
+      {
         "module": "solution_architect_ai.application.services.sketch_service",
         "name": "create",
         "line": 52,
@@ -4652,19 +4675,6 @@
           "can_write"
         ],
         "cc": 1
-      },
-      {
-        "module": "solution_architect_ai.application.services.draft_base_service",
-        "name": "_append_accepted_base",
-        "line": 133,
-        "lines": 59,
-        "args": [
-          "command",
-          "digest",
-          "review",
-          "head"
-        ],
-        "cc": 4
       }
     ],
     "largest_classes": [
@@ -4721,6 +4731,12 @@
         "name": "SqlAlchemyDocumentStore",
         "lines": 334,
         "methods": 17
+      },
+      {
+        "module": "solution_architect_ai.application.internal.context.clarification_context_planner",
+        "name": "ClarificationContextPlanner",
+        "lines": 330,
+        "methods": 12
       },
       {
         "module": "solution_architect_ai.persistence.architecture.operation_store",
@@ -4781,24 +4797,18 @@
         "name": "ProposalAcceptance",
         "lines": 192,
         "methods": 9
-      },
-      {
-        "module": "solution_architect_ai.application.services.document_service",
-        "name": "DocumentService",
-        "lines": 188,
-        "methods": 15
       }
     ],
     "cycles": []
   },
   "after": {
     "summary": {
-      "files": 545,
-      "lines": 45281,
-      "functions": 2112,
+      "files": 546,
+      "lines": 45593,
+      "functions": 2124,
       "classes": 779,
       "max_file_lines": 528,
-      "max_function_lines": 103,
+      "max_function_lines": 100,
       "max_cc": 9,
       "cc_over_10": 0,
       "functions_over_6_args": 0,
@@ -5067,11 +5077,11 @@
         "max_class_lines": 0
       },
       "solution_architect_ai.application.internal.architecture.data.data_context": {
-        "lines": 90,
+        "lines": 92,
         "definitions": 3,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 37,
+        "max_function_lines": 35,
         "max_cc": 6,
         "max_class_lines": 0
       },
@@ -5895,22 +5905,22 @@
         "max_class_lines": 0
       },
       "solution_architect_ai.application.internal.context.clarifications.clarification_context_builder": {
-        "lines": 165,
-        "definitions": 1,
+        "lines": 192,
+        "definitions": 2,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 103,
-        "max_cc": 1,
-        "max_class_lines": 131
+        "max_function_lines": 98,
+        "max_cc": 2,
+        "max_class_lines": 126
       },
       "solution_architect_ai.application.internal.context.clarifications.clarification_context_planner": {
-        "lines": 190,
+        "lines": 371,
         "definitions": 1,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 44,
+        "max_function_lines": 62,
         "max_cc": 6,
-        "max_class_lines": 153
+        "max_class_lines": 330
       },
       "solution_architect_ai.application.internal.context.clarifications.clarification_decision_selector": {
         "lines": 41,
@@ -5955,6 +5965,15 @@
         "pylint_disable": 0,
         "max_function_lines": 29,
         "max_cc": 2,
+        "max_class_lines": 0
+      },
+      "solution_architect_ai.application.internal.context.clarifications.clarification_sources": {
+        "lines": 96,
+        "definitions": 5,
+        "noqa": 0,
+        "pylint_disable": 0,
+        "max_function_lines": 18,
+        "max_cc": 3,
         "max_class_lines": 0
       },
       "solution_architect_ai.application.internal.context.clarifications.mandatory_conflict_questions": {
@@ -6192,7 +6211,7 @@
         "max_class_lines": 9
       },
       "solution_architect_ai.application.internal.models.clarification_context_models": {
-        "lines": 117,
+        "lines": 120,
         "definitions": 9,
         "noqa": 0,
         "pylint_disable": 0,
@@ -6381,7 +6400,7 @@
         "max_class_lines": 0
       },
       "solution_architect_ai.application.internal.prompts.clarification_prompt": {
-        "lines": 32,
+        "lines": 34,
         "definitions": 0,
         "noqa": 0,
         "pylint_disable": 0,
@@ -6651,13 +6670,13 @@
         "max_class_lines": 44
       },
       "solution_architect_ai.application.internal.workflows.clarifications.clarification_review_progress": {
-        "lines": 62,
+        "lines": 63,
         "definitions": 1,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 17,
+        "max_function_lines": 18,
         "max_cc": 2,
-        "max_class_lines": 48
+        "max_class_lines": 49
       },
       "solution_architect_ai.application.internal.workflows.clarifications.clarification_workflow": {
         "lines": 223,
@@ -9713,26 +9732,26 @@
     },
     "largest_functions": [
       {
-        "module": "solution_architect_ai.application.internal.context.clarifications.clarification_context_builder",
-        "name": "build_fragments",
-        "line": 63,
-        "lines": 103,
-        "args": [
-          "fragments",
-          "requirements",
-          "history",
-          "decisions",
-          "profile"
-        ],
-        "cc": 1
-      },
-      {
         "module": "solution_architect_ai.persistence.architecture.canonical",
         "name": "canonical_model",
         "line": 126,
         "lines": 100,
         "args": [
           "model"
+        ],
+        "cc": 1
+      },
+      {
+        "module": "solution_architect_ai.application.internal.context.clarifications.clarification_context_builder",
+        "name": "build_fragments",
+        "line": 95,
+        "lines": 98,
+        "args": [
+          "fragments",
+          "requirements",
+          "history",
+          "decisions",
+          "profile"
         ],
         "cc": 1
       },
@@ -9896,6 +9915,20 @@
         "cc": 1
       },
       {
+        "module": "solution_architect_ai.application.internal.context.clarifications.clarification_context_planner",
+        "name": "build",
+        "line": 67,
+        "lines": 62,
+        "args": [
+          "original",
+          "fragments",
+          "requirements",
+          "history",
+          "primary_ids"
+        ],
+        "cc": 2
+      },
+      {
         "module": "solution_architect_ai.application.services.sketch_service",
         "name": "create",
         "line": 54,
@@ -9940,19 +9973,6 @@
           "question"
         ],
         "cc": 4
-      },
-      {
-        "module": "solution_architect_ai.application.services.draft_base_service",
-        "name": "_append_accepted_base",
-        "line": 135,
-        "lines": 59,
-        "args": [
-          "command",
-          "digest",
-          "review",
-          "head"
-        ],
-        "cc": 4
       }
     ],
     "largest_classes": [
@@ -9991,6 +10011,12 @@
         "name": "SqlAlchemyDocumentStore",
         "lines": 334,
         "methods": 17
+      },
+      {
+        "module": "solution_architect_ai.application.internal.context.clarifications.clarification_context_planner",
+        "name": "ClarificationContextPlanner",
+        "lines": 330,
+        "methods": 12
       },
       {
         "module": "solution_architect_ai.persistence.architecture.operation_store",
@@ -10069,12 +10095,6 @@
         "name": "DocumentService",
         "lines": 188,
         "methods": 15
-      },
-      {
-        "module": "solution_architect_ai.application.internal.architecture.proposals.proposal_applicability",
-        "name": "ProposalApplicability",
-        "lines": 187,
-        "methods": 8
       }
     ],
     "cycles": []
@@ -10316,5 +10336,18 @@
       "normalized_analysis",
       "normalized_provenance"
     ]
+  },
+  "initial_baseline_commit": "70c6d187bb5d6f2319779d8e5e7dfc688c201932",
+  "initial_baseline_summary": {
+    "files": 490,
+    "lines": 44027,
+    "functions": 2072,
+    "classes": 757,
+    "max_file_lines": 670,
+    "max_function_lines": 103,
+    "max_cc": 9,
+    "cc_over_10": 0,
+    "functions_over_6_args": 0,
+    "module_cycles": 0
   }
 }
