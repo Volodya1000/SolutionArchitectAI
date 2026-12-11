@@ -71,7 +71,7 @@ INTERACTION_SYSTEM_PROMPT: Final[str] = (
     "text_parts concatenate full_source alias texts/inline text; text_source is an exact [start,end) source slice. "
     "Cite the selected requirement and exact facts per operation/alternative. Invent no assets or transport/security facts. "
     "Use active endpoints; interface owner equals call receiver. A→B call may return B→A data. "
-    "existing_ref preserves IDs/properties/independent flows/schedules; flow_refs adds links and retains prior links. "
+    "existing_ref preserves IDs/properties/independent flows/schedules; flow_refs adds direct/reverse endpoint-pair links and retains prior mediated links. "
     "Exception use requires exact rule/exception, declared relevant scope and one pinned quote containing text+basis. "
     "Missing evidence/ownership/security requires needs_input. Disclose unknowns, give a substantive alternative. "
     "Explain in Russian; preserve quotes. Acceptance and publication are separate human actions."

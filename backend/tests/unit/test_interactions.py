@@ -7,6 +7,7 @@ from pydantic import JsonValue
 
 from backend.test_helpers.data_flows import DAILY_FLOW, REFERENCE_FLOW, alias
 from backend.test_helpers.interactions import interaction_record
+from solution_architect_ai.application.internal.architecture.data_design import put_flow_in_views
 from solution_architect_ai.application.internal.architecture.data_projection import model_data
 from solution_architect_ai.application.internal.architecture.design_context import (
     build_context,
@@ -492,3 +493,74 @@ def test_data_upsert_cannot_leave_a_call_link_with_incompatible_endpoints() -> N
     assert stopped.status == "invalid"
     assert stopped.candidate is not None
     assert "interaction_endpoints_mismatch" in {item.code for item in stopped.diagnostics}
+
+
+@pytest.mark.parametrize("repeat_link", [False, True])
+def test_existing_mediated_call_can_rebind_interface_without_changing_endpoints(
+    repeat_link: bool,
+) -> None:
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    response: DesignResponse
+    record, base, _, response = interaction_record()
+    assert isinstance(response.result, DesignInteractionProposal)
+    model: ArchitectureModel = validated_candidate(record, base, JsonArchitectureCodec())
+    call: Relationship = next(
+        item for item in model.relationships if item.kind == RelationshipKind.INTERACTION
+    )
+    third: ArchitectureObject = ArchitectureObject(
+        uuid4(), "Intermediate consumer", ObjectKind.SYSTEM, Provenance("manual", "architect")
+    )
+    contract: ArchitectureObject = replace(
+        next(item for item in model.objects if item.id == call.semantics.interface_id),
+        id=uuid4(),
+        name="Alternative source interface",
+    )
+    model = replace(model, objects=(*model.objects, third, contract))
+    mediated: Relationship = replace(
+        next(item for item in model.relationships if item.id == REFERENCE_FLOW), target_id=third.id
+    )
+    model = put_flow_in_views(model, mediated, base.model.views[0].id, uuid4())
+    context: DesignContext = focus_interaction_subject(
+        build_context(
+            model,
+            base.pins.requirement_refs[0],
+            base.model.views[0].id,
+            "Rebind only the call interface.",
+            design_scope="interactions",
+        ),
+        call.id,
+    )
+    operation: InteractionOperation = InteractionOperation(
+        tag="upsert_interaction",
+        local_key="existing-call",
+        existing_ref=alias(context, call.id),
+        name=call.name,
+        initiator_ref=alias(context, call.source_id),
+        receiver_ref=alias(context, call.target_id),
+        interface_ref=alias(context, contract.id),
+        mode="Synchronous",
+        flow_refs=[alias(context, mediated.id)] if repeat_link else [],
+        evidence=response.result.rationale.evidence,
+    )
+    result: DesignPreview = preview(
+        context,
+        DesignResponse(
+            result=DesignInteractionProposal.model_validate(
+                response.result.model_dump() | {"operations": [operation.model_dump()]}
+            )
+        ),
+        uuid4(),
+        JsonArchitectureCodec(),
+    )
+    assert result.status == "ready", result.diagnostics
+    assert result.candidate is not None
+    assert (
+        next(item for item in result.candidate.relationships if item.id == mediated.id) == mediated
+    )
+    assert (
+        next(
+            item for item in result.candidate.relationships if item.id == call.id
+        ).semantics.interface_id
+        == contract.id
+    )

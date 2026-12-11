@@ -151,7 +151,7 @@ class InteractionOperation(DesignRecord):
         list[DesignRef],
         Field(
             max_length=16,
-            description="Additional existing data flows to link; prior linked flows are retained.",
+            description="Add direct/reverse endpoint-pair links; retain existing links.",
         ),
     ]
     evidence: Annotated[list[DesignCitation], Field(min_length=1, max_length=16)]

@@ -420,6 +420,17 @@ def validate_interaction(
         raise EvidenceValidationFailure(
             "operations.interface_ref", "interface_owner_must_be_call_receiver"
         )
+    validate_call_flow_links(context, operation, previous, initiator.id, receiver.id, flow_refs)
+
+
+def validate_call_flow_links(
+    context: DesignContext,
+    operation: InteractionOperation,
+    previous: Relationship | None,
+    initiator_id: UUID,
+    receiver_id: UUID,
+    flow_refs: set[str],
+) -> None:
     if len(set(operation.flow_refs)) != len(operation.flow_refs) or flow_refs.intersection(
         operation.flow_refs
     ):
@@ -432,14 +443,21 @@ def validate_interaction(
         and flow.kind == RelationshipKind.DATA_FLOW
         and flow.semantics.interaction_id == previous.id
     )
+    unchanged_ends: bool = previous is not None and (previous.source_id, previous.target_id) == (
+        initiator_id,
+        receiver_id,
+    )
     for flow in linked:
-        if {flow.source_id, flow.target_id} != {initiator.id, receiver.id}:
+        if not unchanged_ends and {flow.source_id, flow.target_id} != {initiator_id, receiver_id}:
             raise EvidenceValidationFailure(
                 "operations.receiver_ref", "retained_flow_endpoints_do_not_match_call"
             )
     for ref in operation.flow_refs:
         flow = resolve_flow(context, ref)
-        if {flow.source_id, flow.target_id} != {initiator.id, receiver.id}:
+        retained: bool = (
+            unchanged_ends and previous is not None and flow.semantics.interaction_id == previous.id
+        )
+        if not retained and {flow.source_id, flow.target_id} != {initiator_id, receiver_id}:
             raise EvidenceValidationFailure(
                 "operations.flow_refs", "flow_endpoints_do_not_match_call"
             )
