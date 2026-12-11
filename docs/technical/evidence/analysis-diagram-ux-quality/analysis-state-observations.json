@@ -1,0 +1,89 @@
+{
+  "blocked": [],
+  "observations": [
+    {
+      "section": "requirements",
+      "width": 1440,
+      "theme": "light",
+      "url": "http://127.0.0.1:18125/tasks/e5b49828-e786-4939-a09e-27658ecdf65e/requirements?run=a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+      "docHeight": 900,
+      "docWidth": 1440,
+      "windowY": 0,
+      "violations": []
+    },
+    {
+      "section": "requirements",
+      "width": 1440,
+      "theme": "dark",
+      "url": "http://127.0.0.1:18125/tasks/e5b49828-e786-4939-a09e-27658ecdf65e/requirements?run=a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+      "docHeight": 900,
+      "docWidth": 1440,
+      "windowY": 0,
+      "violations": []
+    },
+    {
+      "section": "requirements",
+      "width": 390,
+      "theme": "light",
+      "url": "http://127.0.0.1:18125/tasks/e5b49828-e786-4939-a09e-27658ecdf65e/requirements?run=a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+      "docHeight": 900,
+      "docWidth": 390,
+      "windowY": 0,
+      "violations": []
+    },
+    {
+      "section": "requirements",
+      "width": 390,
+      "theme": "dark",
+      "url": "http://127.0.0.1:18125/tasks/e5b49828-e786-4939-a09e-27658ecdf65e/requirements?run=a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+      "docHeight": 900,
+      "docWidth": 390,
+      "windowY": 0,
+      "violations": []
+    },
+    {
+      "section": "questions",
+      "width": 1440,
+      "theme": "light",
+      "url": "http://127.0.0.1:18125/tasks/e5b49828-e786-4939-a09e-27658ecdf65e/questions?run=a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+      "docHeight": 900,
+      "docWidth": 1440,
+      "windowY": 0,
+      "violations": []
+    },
+    {
+      "section": "questions",
+      "width": 1440,
+      "theme": "dark",
+      "url": "http://127.0.0.1:18125/tasks/e5b49828-e786-4939-a09e-27658ecdf65e/questions?run=a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+      "docHeight": 900,
+      "docWidth": 1440,
+      "windowY": 0,
+      "violations": []
+    },
+    {
+      "section": "questions",
+      "width": 390,
+      "theme": "light",
+      "url": "http://127.0.0.1:18125/tasks/e5b49828-e786-4939-a09e-27658ecdf65e/questions?run=a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+      "docHeight": 900,
+      "docWidth": 390,
+      "windowY": 0,
+      "violations": []
+    },
+    {
+      "section": "questions",
+      "width": 390,
+      "theme": "dark",
+      "url": "http://127.0.0.1:18125/tasks/e5b49828-e786-4939-a09e-27658ecdf65e/questions?run=a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+      "docHeight": 900,
+      "docWidth": 390,
+      "windowY": 0,
+      "violations": []
+    }
+  ],
+  "runtime": "http://127.0.0.1:18125",
+  "task_id": "e5b49828-e786-4939-a09e-27658ecdf65e",
+  "run_id": "a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+  "mutation_policy": "GET/HEAD and PUT /api/preferences only; no generation, retry, acceptance or conversation write"
+}

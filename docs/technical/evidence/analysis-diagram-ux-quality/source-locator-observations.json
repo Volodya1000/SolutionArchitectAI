@@ -1,0 +1,56 @@
+{
+  "task_id": "e5b49828-e786-4939-a09e-27658ecdf65e",
+  "run_id": "a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+  "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+  "fragment_id": "75727154-508c-5d8f-bcf8-c941987bb66f",
+  "backend": "http://127.0.0.1:18120",
+  "frontend_base_revision": "d0b4b02eb576fb63005a60b8bcd314140f718360",
+  "source_fix_parent": "29ef2752b6723ebdc27b2382a68d56918f1e556a",
+  "fixture": false,
+  "live_llm_calls": false,
+  "source_response_sha256_before": "aa967b4fb1a27b01d1ee95174166a2e7ab5647219d6632be516d18caf5820ef9",
+  "source_response_sha256_after": "aa967b4fb1a27b01d1ee95174166a2e7ab5647219d6632be516d18caf5820ef9",
+  "blocked_writes": [],
+  "observations": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "document_height": 900,
+      "document_width": 1440,
+      "window_y": 0,
+      "keyboard_disclosure": true,
+      "keyboard_deep_link_and_back": true,
+      "violations": 0
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "document_height": 900,
+      "document_width": 1440,
+      "window_y": 0,
+      "keyboard_disclosure": true,
+      "keyboard_deep_link_and_back": true,
+      "violations": 0
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "document_height": 900,
+      "document_width": 390,
+      "window_y": 0,
+      "keyboard_disclosure": true,
+      "keyboard_deep_link_and_back": true,
+      "violations": 0
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "document_height": 900,
+      "document_width": 390,
+      "window_y": 0,
+      "keyboard_disclosure": true,
+      "keyboard_deep_link_and_back": true,
+      "violations": 0
+    }
+  ]
+}
