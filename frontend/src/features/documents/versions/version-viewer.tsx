@@ -170,7 +170,7 @@ function SourceFragment({
   selected?: boolean;
 }) {
   const [search] = useSearchParams();
-  const label = sourceLabel({ quote: fragment.text, locator: fragment.locator });
+  const label = fragmentLabel(fragment);
   const address = new URLSearchParams(search);
   address.set('version', parsed.version_id);
   address.set('fragment', fragment.fragment_id);
@@ -202,6 +202,35 @@ function SourceFragment({
           }}
         />
       )}
+      {selected && <FragmentTechnicalDetails fragment={fragment} />}
     </article>
+  );
+}
+
+function fragmentLabel(fragment: ParsedDocument['fragments'][number]): string {
+  if (fragment.locator.kind === 'page' && !parseCodedRow(fragment.text))
+    return locatorText(fragment.locator);
+  return sourceLabel({ quote: fragment.text, locator: fragment.locator });
+}
+
+function FragmentTechnicalDetails({ fragment }: { fragment: ParsedDocument['fragments'][number] }) {
+  return (
+    <details className="notice fragment-identity">
+      <summary>Технические сведения фрагмента</summary>
+      <dl>
+        <dt>Идентификатор</dt>
+        <dd>
+          <code>{fragment.fragment_id}</code>
+        </dd>
+        {fragment.locator.path && (
+          <>
+            <dt>Путь парсера</dt>
+            <dd>
+              <code>{fragment.locator.path}</code>
+            </dd>
+          </>
+        )}
+      </dl>
+    </details>
   );
 }

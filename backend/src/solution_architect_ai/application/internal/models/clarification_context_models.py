@@ -23,6 +23,7 @@ class ContextSource(DTO):
     fragment_id: str
     text: str
     table_header: str = ""
+    context_only: bool = False
 
 
 class RequirementEvidenceContext(DTO):
@@ -30,6 +31,7 @@ class RequirementEvidenceContext(DTO):
     candidate_quote: str
     status: EvidenceStatus
     reason: str | None
+    source_available: bool = True
 
 
 class RequirementContext(DTO):
@@ -92,6 +94,7 @@ class ContextCoverage(DTO):
     selected_versions: list[UUID]
     omitted_fragment_count: int = 0
     omitted_history_records: int = 0
+    omitted_neighbor_fragments: int = 0
 
 
 class ClarificationPayload(DTO):
