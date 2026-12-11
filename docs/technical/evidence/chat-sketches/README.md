@@ -117,7 +117,31 @@ canvas, with 24 px minimum labels. Neither view clips the diagram or exposes a
 UUID or SHA in the visible page or SVG text. No image correction or raw model
 export is included.
 
-The attempted genuine parent-linked readiness edit did not produce a saved
-variant 2. It was canceled after timeout and repeated port-field validation
-failures. The successful variant 2 and proposal acceptance checks above use the
-explicitly labeled local simulator.
+Earlier genuine readiness-edit attempts produced no child after timeout and
+repeated port-field validation failures. A later normal request saved the real
+linked variant 2 described below. Proposal acceptance above remains explicitly
+labeled simulator coverage.
+
+## Genuine readiness variant 2
+
+The normal source-pinned edit returned HTTP 201 and saved variant 2 with the
+original variant 1 as its parent. Source metadata, model digest, participant
+identities and labels match the original. The green condition area adds the
+requested readiness gate while retaining the documented schedule. Documented
+port 443 is stored with the protocol after evidence-backed formatting
+normalization; it is not stored as a security property.
+
+- [Actual chat card](local-model/data-flow-readiness-v2-card-1440-light.png).
+- [Actual enlarged view](local-model/data-flow-readiness-v2-detail-1440-light.png).
+- [Stored V1/V2 comparison](local-model/data-flow-readiness-v2-comparison-pair-1440-light.png).
+
+The entire card fits the 1440 × 1000 px viewport. Its 529 × 199 px SVG renders
+at 661.25 × 248.75 px, with 15 px minimum labels and no clipping. At 200%, the
+1058 × 398 px diagram fits the enlarged canvas with 24 px minimum labels. The
+page and visible SVG text contain no UUID or SHA.
+
+Both saved images load in comparison; pair/overlay switching, zoom panning and
+keyboard movement of the boundary passed. The paired overview uses fit mode;
+zoom controls and the individual views support closer reading. V1 retains its
+earlier rendering style, so the visual comparison includes formatting changes.
+All images are direct, unmodified screenshots of the running product.
