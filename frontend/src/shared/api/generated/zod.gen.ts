@@ -1219,9 +1219,6 @@ export const zProposalProgress = z.object({
   actions: z.array(zProposalAction),
   base_version: z.int(),
   chat_id: z.uuid(),
-  design_scope: z
-    .enum(['component_responsibility', 'data_flows'])
-    .default('component_responsibility'),
   proposal_id: z.uuid(),
   status: zProposalStatus,
 });

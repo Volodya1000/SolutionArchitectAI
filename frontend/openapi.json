@@ -7014,12 +7014,6 @@
             "title": "Chat Id",
             "type": "string"
           },
-          "design_scope": {
-            "default": "component_responsibility",
-            "enum": ["component_responsibility", "data_flows"],
-            "title": "Design Scope",
-            "type": "string"
-          },
           "proposal_id": {
             "format": "uuid",
             "title": "Proposal Id",
@@ -7029,7 +7023,7 @@
             "$ref": "#/components/schemas/ProposalStatus"
           }
         },
-        "required": ["design_scope", "proposal_id", "chat_id", "status", "base_version", "actions"],
+        "required": ["proposal_id", "chat_id", "status", "base_version", "actions"],
         "title": "ProposalProgress",
         "type": "object"
       },

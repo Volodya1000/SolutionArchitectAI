@@ -91,7 +91,6 @@ export function proposalProgressFixture(
   status: ProposalView['status'] = proposalFixture.status,
 ): ProposalProgress {
   return {
-    design_scope: proposalFixture.design_scope,
     proposal_id: proposalFixture.proposal_id,
     chat_id: proposalFixture.chat_id,
     status,

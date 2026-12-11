@@ -4028,10 +4028,6 @@ export type ProposalProgress = {
    */
   chat_id: string;
   /**
-   * Design Scope
-   */
-  design_scope: 'component_responsibility' | 'data_flows';
-  /**
    * Proposal Id
    */
   proposal_id: string;
