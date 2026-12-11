@@ -7,7 +7,10 @@ from solution_architect_ai.application.errors.structured_errors import (
 )
 from solution_architect_ai.application.internal.context.sketch_context import sketch_sources
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
-from solution_architect_ai.application.internal.models.sketch_agent_models import SketchResponse
+from solution_architect_ai.application.internal.models.sketch_agent_models import (
+    ColdStartSketchResponse,
+    SketchResponse,
+)
 from solution_architect_ai.application.internal.policies.sketch_policy import SketchGenerationPolicy
 from solution_architect_ai.application.internal.prompts.sketch_prompt import sketch_messages
 from solution_architect_ai.application.internal.validation.sketch_validation import validated_sketch
@@ -54,6 +57,9 @@ class SketchGenerationAgent:
             network_retries=self.sketch_policy.network_retries,
             correction_retries=self.sketch_policy.validation_retries,
         )
+        schema: type[SketchResponse] = (
+            SketchResponse if context.model.objects else ColdStartSketchResponse
+        )
         response: SketchResponse = await self.structured_output_generator.generate(
             StructuredRequest(
                 sketch_messages(context, kind, instruction, sources, previous_graph),
@@ -64,7 +70,7 @@ class SketchGenerationAgent:
                 ),
                 retain_last_response=True,
             ),
-            SketchResponse,
+            schema,
             budget,
             validator=partial(
                 self._validate_response,
