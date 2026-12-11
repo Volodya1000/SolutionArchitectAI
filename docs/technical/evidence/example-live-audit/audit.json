@@ -204,7 +204,10 @@
           "page/2/line/28"
         ]
       }
-    ]
+    ],
+    "observed_provider_503_count": 2,
+    "observed_successful_response_count": 2,
+    "network_failures_counter_semantics": "Persisted network_failures=1 counts the network failure for which can_retry authorized a retry. The terminal second HTTP503 does not increment the exhausted retry counter. Observed provider503 count is2; the snapshot is retained unchanged."
   },
   "independent_evaluation": {
     "snapshot_sha256": "070439387ae55bf7bade5b539cb8828542abfe565e63ba597d96cb619fd13223",
@@ -243,8 +246,8 @@
   "manual_reference_model_used": false,
   "files": {
     "README.md": {
-      "bytes": 15498,
-      "sha256": "39b2272e443875a9383f9e8ed3e32e164d25d7b953b66c1680d33282941a28bd"
+      "bytes": 15848,
+      "sha256": "48024a544417acd94169e9afdcdb804cdef4ea3a918e20dedba09d841ba71b2a"
     },
     "acceptance-criteria.json": {
       "bytes": 18415,
