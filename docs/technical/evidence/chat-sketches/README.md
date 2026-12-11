@@ -82,3 +82,18 @@ render at 22 px. The dialog is centered within the 1440 × 1000 px viewport.
 The visible UI contains no UUID or SHA, and the page has no horizontal overflow.
 The image is an unmodified browser screenshot. Raw records, model output files
 and provider traces remain private and are not included here.
+
+## Current renderer · local simulator
+
+[Readiness variant 2 in the chat card](simulator-current/readiness-v2-card-1440-light.png)
+shows a fresh synthetic V1 → V2 sequence submitted through ordinary UI controls
+in the named thread “Локальный симулятор · готовность справочника”. The source is
+simulator draft 3 and the provider is **fake-chat**. The readiness condition is
+deliberately declared synthetic input; this image demonstrates the final UI and
+renderer, with a compact arrow and a separate green condition area.
+
+The entire card, both participants, the arrow and the full condition are visible
+at 1440 × 1000 px. Its 541 × 176 px SVG renders at 676.25 × 220 px, with 15 px
+minimum labels. The page and visible SVG text contain no UUID or SHA. This is an
+unmodified screenshot of the running product. The four earlier simulator images
+are preserved as historical evidence.
