@@ -5,6 +5,9 @@ from pydantic import Field
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
 from solution_architect_ai.application.models.inbound.diagram_models import DiagramSource
+from solution_architect_ai.application.models.inbound.formal_check_models import (
+    CheckDiscussionContext,
+)
 
 
 class RequirementSubject(DTO):
@@ -34,8 +37,19 @@ class ModelDataSubject(DTO):
     design_scope: Literal["data_flows", "interactions"] = "data_flows"
 
 
+class ArchitectureCheckSubject(DTO):
+    kind: Literal["architecture_check"]
+    source: DiagramSource
+    run_id: UUID
+    check_id: UUID
+
+
 type DiscussionSubject = Annotated[
-    RequirementSubject | SourceSubject | DecisionSubject | ModelDataSubject,
+    RequirementSubject
+    | SourceSubject
+    | DecisionSubject
+    | ModelDataSubject
+    | ArchitectureCheckSubject,
     Field(discriminator="kind"),
 ]
 
@@ -47,7 +61,7 @@ class CreateDiscussion(DTO):
 
 class DiscussionView(DTO):
     chat_id: UUID
-    kind: Literal["requirement", "source", "decision", "model_data"]
+    kind: Literal["requirement", "source", "decision", "model_data", "architecture_check"]
     title: str
     analysis_id: UUID | None
     requirement_id: UUID | None
@@ -63,3 +77,4 @@ class DiscussionView(DTO):
     model_subject_id: UUID | None = None
     model_view_id: UUID | None = None
     model_design_scope: Literal["data_flows", "interactions"] | None = None
+    architecture_check: CheckDiscussionContext | None = None

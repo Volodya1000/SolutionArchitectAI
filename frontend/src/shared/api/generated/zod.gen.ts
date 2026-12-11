@@ -230,15 +230,14 @@ export const zChatUpdate = z.object({
   title: zChatTitle.nullish(),
 });
 
+export const zCheckDigest = z.string().regex(/^[0-9a-f]{64}$/);
+
+export const zCheckFreshness = z.enum(['current', 'stale']);
+
 /**
  * CheckOrigin
  */
 export const zCheckOrigin = z.enum(['runtime', 'documentary_manual', 'analysis']);
-
-/**
- * CheckOutcome
- */
-export const zCheckOutcome = z.enum(['passed', 'violation', 'not_applicable', 'not_run']);
 
 /**
  * CheckReport
@@ -248,6 +247,45 @@ export const zCheckReport = z.object({
   check_ids: z.array(z.uuid()).default([]),
   method: z.string().default('not_run'),
 });
+
+/**
+ * CheckRisk
+ */
+export const zCheckRisk = z.object({
+  analysis_run_id: z.uuid(),
+  consequences: z.string(),
+  decision_id: z.uuid(),
+  id: z.uuid(),
+  mitigation: z.string(),
+  resolution_reason: z.string().nullable(),
+  status: z.string(),
+});
+
+/**
+ * CheckSubject
+ */
+export const zCheckSubject = z.object({
+  id: z.uuid(),
+  kind: z.enum(['object', 'relationship']),
+  model_href: z.string().nullable(),
+  name: z.string(),
+  revision: z.int().gte(1),
+});
+
+/**
+ * CheckSummary
+ */
+export const zCheckSummary = z.object({
+  blocking: z.int(),
+  needs_manual: z.int(),
+  not_applicable: z.int(),
+  not_checked: z.int(),
+  passed: z.int(),
+  stale: z.int(),
+  violations: z.int(),
+});
+
+export const zCheckText = z.string().min(1).max(4000);
 
 /**
  * ClarificationReviewCoverage
@@ -263,6 +301,8 @@ export const zClarificationReviewCoverage = z.object({
   unreviewed_question_ids: z.array(z.uuid()),
 });
 
+export const zClockTime = z.string().regex(/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/);
+
 /**
  * CommandResult
  */
@@ -270,6 +310,25 @@ export const zCommandResult = z.object({
   cycle: z.int(),
   operation_id: z.uuid(),
   run_id: z.uuid(),
+});
+
+/**
+ * CoverageSubject
+ */
+export const zCoverageSubject = z.object({
+  id: z.uuid(),
+  kind: z.enum(['object', 'relationship']),
+  revision: z.int().gte(1),
+});
+
+/**
+ * AttributeEquals
+ */
+export const zAttributeEquals = z.object({
+  attribute: z.enum(['protocol', 'port', 'security', 'access_mode', 'mode', 'classification']),
+  kind: z.literal('attribute_equals'),
+  subject: zCoverageSubject,
+  value: z.union([z.string(), z.int(), z.boolean()]),
 });
 
 /**
@@ -588,6 +647,38 @@ export const zDiagramSourceInput = z.discriminatedUnion('kind', [
 ]);
 
 /**
+ * ArchitectureCheckSubject
+ */
+export const zArchitectureCheckSubject = z.object({
+  check_id: z.uuid(),
+  kind: z.literal('architecture_check'),
+  run_id: z.uuid(),
+  source: zDiagramSourceInput,
+});
+
+/**
+ * CheckJournalSelection
+ */
+export const zCheckJournalSelection = z.object({
+  run_id: z.uuid().nullish(),
+  source: zDiagramSourceInput,
+});
+
+/**
+ * ConfirmManualCoverage
+ */
+export const zConfirmManualCoverage = z.object({
+  assumption_decision_id: z.uuid().nullish(),
+  basis: zCheckText,
+  confirm_coverage: z.literal(true),
+  operation_id: z.uuid(),
+  requirement: zEntityRevision,
+  source: zDiagramSourceInput,
+  source_ids: z.array(z.uuid()).min(1).max(100),
+  subjects: z.array(zCoverageSubject).min(1).max(100),
+});
+
+/**
  * DiagramCommand
  */
 export const zDiagramCommand = z.object({
@@ -620,6 +711,19 @@ export const zDiagramSourceOutput = z.discriminatedUnion('kind', [
 ]);
 
 /**
+ * CheckFixContext
+ */
+export const zCheckFixContext = z.object({
+  blocked_reason: z.string().nullable(),
+  design_scope: z.enum(['component_responsibility', 'data_flows', 'interactions']).nullable(),
+  eligible: z.boolean(),
+  requirement: zEntityRevision.nullable(),
+  source: zDiagramSourceOutput,
+  subject_id: z.uuid().nullable(),
+  view_id: z.uuid().nullable(),
+});
+
+/**
  * DiagramChoice
  */
 export const zDiagramChoice = z.object({
@@ -628,25 +732,14 @@ export const zDiagramChoice = z.object({
 });
 
 /**
- * DiscussionView
+ * FormalCheckReceipt
  */
-export const zDiscussionView = z.object({
-  analysis_id: z.uuid().nullable(),
-  backlink: z.string(),
-  chat_id: z.uuid(),
-  decision_id: z.uuid().nullable(),
-  draft_version: z.int().nullable(),
-  fragment_id: z.uuid().nullable(),
-  history_id: z.uuid().nullable(),
-  kind: z.enum(['requirement', 'source', 'decision', 'model_data']),
-  model_design_scope: z.enum(['data_flows', 'interactions']).nullable(),
-  model_source: zDiagramSourceOutput.nullable(),
-  model_subject_id: z.uuid().nullable(),
-  model_view_id: z.uuid().nullable(),
-  requirement_id: z.uuid().nullable(),
-  title: z.string(),
-  version_id: z.uuid().nullable(),
-  version_ids: z.array(z.uuid()),
+export const zFormalCheckReceipt = z.object({
+  created_at: z.iso.datetime({ offset: true }),
+  model_digest: zCheckDigest,
+  operation_id: z.uuid(),
+  run_id: z.uuid(),
+  source: zDiagramSourceOutput,
 });
 
 export const zGitSha = z.string().regex(/^[0-9a-f]{40}$/);
@@ -1210,6 +1303,18 @@ export const zApplicabilityView = z.object({
 });
 
 /**
+ * CheckRequirement
+ */
+export const zCheckRequirement = z.object({
+  code: z.string().nullable(),
+  coverage_status: z.enum(['needs_manual', 'human_confirmed', 'stale']),
+  id: z.uuid(),
+  revision: z.int(),
+  sources: z.array(zProposalSource),
+  text: z.string(),
+});
+
+/**
  * ProposalEvidence
  */
 export const zProposalEvidence = z.object({
@@ -1449,6 +1554,16 @@ export const zDiagramEdge = z.object({
 });
 
 /**
+ * ForbiddenRelationship
+ */
+export const zForbiddenRelationship = z.object({
+  kind: z.literal('forbidden_relationship'),
+  relationship_kind: zRelationshipKind,
+  source_id: z.uuid(),
+  target_id: z.uuid(),
+});
+
+/**
  * PlantUMLProjection
  */
 export const zPlantUmlProjection = z.object({
@@ -1542,6 +1657,16 @@ export const zRendererProfileOutput = z.object({
   layout: z.string().nullable(),
   scale: z.number().default(1),
   source: z.string().nullable(),
+});
+
+/**
+ * RequiredReachability
+ */
+export const zRequiredReachability = z.object({
+  data_id: z.uuid(),
+  kind: z.literal('required_reachability'),
+  source_id: z.uuid(),
+  target_id: z.uuid(),
 });
 
 /**
@@ -1943,24 +2068,24 @@ export const zParsedDocument = z.object({
  * Complete evidence IDs bind document/version/SHA, fragment, locator and quote.
  */
 export const zSourcePin = z.object({
-  alias: z.string().nullish(),
+  alias: z.string().nullable(),
   document_id: z.uuid(),
-  evidence_reason: z.string().nullish(),
-  evidence_status: zEvidenceStatus.optional().default('unverified'),
-  external_document_id: z.string().nullish(),
-  external_version_id: z.string().nullish(),
-  fragment_id: z.uuid().nullish(),
+  evidence_reason: z.string().nullable(),
+  evidence_status: zEvidenceStatus.default('unverified'),
+  external_document_id: z.string().nullable(),
+  external_version_id: z.string().nullable(),
+  fragment_id: z.uuid().nullable(),
   id: z.uuid(),
-  locator: zSourceLocator.nullish(),
-  media_type: z.string().nullish(),
-  original_name: z.string().nullish(),
-  parse_digest: z.string().nullish(),
-  parser_version: z.string().nullish(),
-  path: z.string().optional().default(''),
-  quote: z.string().nullish(),
-  section: z.string().optional().default(''),
+  locator: zSourceLocator.nullable(),
+  media_type: z.string().nullable(),
+  original_name: z.string().nullable(),
+  parse_digest: z.string().nullable(),
+  parser_version: z.string().nullable(),
+  path: z.string().default(''),
+  quote: z.string().nullable(),
+  section: z.string().default(''),
   sha256: z.string(),
-  size_bytes: z.int().nullish(),
+  size_bytes: z.int().nullable(),
   version_id: z.uuid(),
 });
 
@@ -1996,6 +2121,28 @@ export const zArchitectureRule = z.object({
   revision: z.int(),
   summary: z.string(),
   text: z.string(),
+});
+
+/**
+ * ManualCoverageView
+ */
+export const zManualCoverageView = z.object({
+  actor_id: z.uuid(),
+  actor_name: z.string(),
+  assumption_decision_id: z.uuid().nullable(),
+  basis: z.string(),
+  created_at: z.iso.datetime({ offset: true }),
+  evaluated_source: zDiagramSourceOutput,
+  freshness: zCheckFreshness,
+  id: z.uuid(),
+  input_digest: zCheckDigest,
+  operation_id: z.uuid(),
+  requirement: zEntityRevision,
+  source_pins: z.array(zSourcePin),
+  sources: z.array(zProposalSource),
+  status: z.literal('human_confirmed').default('human_confirmed'),
+  subjects: z.array(zCheckSubject),
+  task_id: z.uuid(),
 });
 
 /**
@@ -2064,6 +2211,7 @@ export const zDiscussionSubject = z.discriminatedUnion('kind', [
   zSourceSubject,
   zDecisionSubject,
   zModelDataSubject,
+  zArchitectureCheckSubject,
 ]);
 
 /**
@@ -2089,6 +2237,14 @@ export const zResumeRun = z.object({
   operation_id: z.uuid(),
   question_revisions: z.record(z.string(), z.int()),
   source_versions: z.array(zSourceVersion).max(20),
+});
+
+/**
+ * StartFormalChecks
+ */
+export const zStartFormalChecks = z.object({
+  operation_id: z.uuid(),
+  source: zDiagramSourceInput,
 });
 
 /**
@@ -2234,31 +2390,6 @@ export const zSubjectRef = z.object({
   id: z.uuid(),
   kind: zSubjectKind,
   revision: z.int().optional().default(1),
-});
-
-/**
- * CheckResult
- *
- * Source checks bind their source IDs and evaluated scope through a versioned input digest.
- */
-export const zCheckResult = z.object({
-  basis: z.string(),
-  details: z.string().default(''),
-  evaluated_scope: z.array(z.uuid()).default([]),
-  freshness: zFreshness.default('stale'),
-  id: z.uuid(),
-  input_digest: z.string().nullable(),
-  layout_dependent: z.boolean().default(false),
-  method: z.string().default('not_run'),
-  origin: zCheckOrigin.default('runtime'),
-  quality: zQuality,
-  result: zCheckOutcome.default('not_run'),
-  rule_refs: z.array(zEntityRevision).default([]),
-  source_ids: z.array(z.uuid()).default([]),
-  subject: z.string(),
-  subject_refs: z.array(zSubjectRef).default([]),
-  validator_id: z.string().nullable(),
-  validator_version: z.string().nullable(),
 });
 
 /**
@@ -2870,6 +3001,25 @@ export const zPreferencesOutput = z.object({
 });
 
 /**
+ * TimeNotAfter
+ */
+export const zTimeNotAfter = z.object({
+  attribute: z.enum(['readiness_time', 'transfer_start']),
+  day_offset: z.int().gte(0).lte(7),
+  kind: z.literal('time_not_after'),
+  latest: zClockTime,
+  subject: zCoverageSubject,
+  time_basis: zCheckText,
+});
+
+export const zDeclaredCheck = z.discriminatedUnion('kind', [
+  zForbiddenRelationship,
+  zRequiredReachability,
+  zAttributeEquals,
+  zTimeNotAfter,
+]);
+
+/**
  * UploadStage
  */
 export const zUploadStage = z.enum(['prepared', 'completed']);
@@ -3108,6 +3258,154 @@ export const zViewOutput = z.object({
 });
 
 /**
+ * ViewProjection
+ */
+export const zViewProjection = z.object({
+  nodes: z.array(zProjectedNode),
+  version: z.int(),
+  view: zViewOutput,
+});
+
+export const zSolutionArchitectAiApplicationModelsInboundFormalCheckModelsCheckOutcome = z.enum([
+  'passed',
+  'violation',
+  'not_applicable',
+  'not_checked',
+]);
+
+/**
+ * FormalCheckRow
+ */
+export const zFormalCheckRow = z.object({
+  basis: z.string(),
+  blocking: z.boolean(),
+  category: z.enum(['structure', 'topology', 'declared_rule', 'requirement', 'source']),
+  checker_id: z.string(),
+  checker_version: z.string(),
+  declaration: zDeclaredCheck.nullable(),
+  details: z.string(),
+  evaluated_source: zDiagramSourceOutput,
+  fix_context: zCheckFixContext,
+  freshness: zCheckFreshness,
+  id: z.uuid(),
+  input_digest: zCheckDigest,
+  outcome: zSolutionArchitectAiApplicationModelsInboundFormalCheckModelsCheckOutcome,
+  requirement: zEntityRevision.nullable(),
+  rule: zEntityRevision.nullable(),
+  source_pins: z.array(zSourcePin),
+  sources: z.array(zProposalSource),
+  subjects: z.array(zCheckSubject),
+  title: z.string(),
+});
+
+/**
+ * CheckDiscussionContext
+ */
+export const zCheckDiscussionContext = z.object({
+  check: zFormalCheckRow,
+  model_digest: zCheckDigest,
+  run_id: z.uuid(),
+  source: zDiagramSourceOutput,
+});
+
+/**
+ * DiscussionView
+ */
+export const zDiscussionView = z.object({
+  analysis_id: z.uuid().nullable(),
+  architecture_check: zCheckDiscussionContext.nullable(),
+  backlink: z.string(),
+  chat_id: z.uuid(),
+  decision_id: z.uuid().nullable(),
+  draft_version: z.int().nullable(),
+  fragment_id: z.uuid().nullable(),
+  history_id: z.uuid().nullable(),
+  kind: z.enum(['requirement', 'source', 'decision', 'model_data', 'architecture_check']),
+  model_design_scope: z.enum(['data_flows', 'interactions']).nullable(),
+  model_source: zDiagramSourceOutput.nullable(),
+  model_subject_id: z.uuid().nullable(),
+  model_view_id: z.uuid().nullable(),
+  requirement_id: z.uuid().nullable(),
+  title: z.string(),
+  version_id: z.uuid().nullable(),
+  version_ids: z.array(z.uuid()),
+});
+
+/**
+ * FormalCheckRun
+ */
+export const zFormalCheckRun = z.object({
+  actor_id: z.uuid(),
+  actor_name: z.string(),
+  checker_version: z.string(),
+  completed_at: z.iso.datetime({ offset: true }).nullable(),
+  created_at: z.iso.datetime({ offset: true }),
+  error_code: z.string().nullable(),
+  id: z.uuid(),
+  model_digest: zCheckDigest,
+  results: z.array(zFormalCheckRow),
+  source: zDiagramSourceOutput,
+  status: z.enum(['queued', 'completed', 'failed']),
+  task_id: z.uuid(),
+  trigger: z.enum(['explicit', 'publication']),
+});
+
+/**
+ * CheckJournal
+ */
+export const zCheckJournal = z.object({
+  available_subjects: z.array(zCheckSubject),
+  is_current_snapshot: z.boolean(),
+  latest_run: zFormalCheckRun.nullable(),
+  manual_coverage: z.array(zManualCoverageView),
+  model_digest: zCheckDigest,
+  requirements: z.array(zCheckRequirement),
+  results: z.array(zFormalCheckRow),
+  revision_label: z.string(),
+  risks: z.array(zCheckRisk),
+  selected_run: zFormalCheckRun.nullable(),
+  semantic_review: z.literal('not_checked').default('not_checked'),
+  source: zDiagramSourceOutput,
+  summary: zCheckSummary,
+  task_id: z.uuid(),
+});
+
+/**
+ * CheckOutcome
+ */
+export const zSolutionArchitectAiDomainArchitectureChecksCheckOutcome = z.enum([
+  'passed',
+  'violation',
+  'not_applicable',
+  'not_run',
+]);
+
+/**
+ * CheckResult
+ *
+ * Source checks bind their source IDs and evaluated scope through a versioned input digest.
+ */
+export const zCheckResult = z.object({
+  basis: z.string(),
+  details: z.string().default(''),
+  evaluated_scope: z.array(z.uuid()).default([]),
+  freshness: zFreshness.default('stale'),
+  id: z.uuid(),
+  input_digest: z.string().nullable(),
+  layout_dependent: z.boolean().default(false),
+  method: z.string().default('not_run'),
+  origin: zCheckOrigin.default('runtime'),
+  quality: zQuality,
+  result: zSolutionArchitectAiDomainArchitectureChecksCheckOutcome.default('not_run'),
+  rule_refs: z.array(zEntityRevision).default([]),
+  source_ids: z.array(z.uuid()).default([]),
+  subject: z.string(),
+  subject_refs: z.array(zSubjectRef).default([]),
+  validator_id: z.string().nullable(),
+  validator_version: z.string().nullable(),
+});
+
+/**
  * ArchitectureModel
  */
 export const zArchitectureModel = z.object({
@@ -3213,15 +3511,6 @@ export const zRevisionView = z.object({
   model: zArchitectureModel,
   parent_shas: z.array(z.string()),
   revision: zGitRevisionEnvelope,
-});
-
-/**
- * ViewProjection
- */
-export const zViewProjection = z.object({
-  nodes: z.array(zProjectedNode),
-  version: z.int(),
-  view: zViewOutput,
 });
 
 export const zResolveApiAssumptionsAssumptionIdResolvePostBody = zResolveAssumption;
@@ -3728,6 +4017,62 @@ export const zStatusApiTasksTaskIdArchitectureGetPath = z.object({
  * Successful Response
  */
 export const zStatusApiTasksTaskIdArchitectureGetResponse = zTaskArchitectureStatus;
+
+export const zJournalApiTasksTaskIdArchitectureChecksJournalPostBody = zCheckJournalSelection;
+
+export const zJournalApiTasksTaskIdArchitectureChecksJournalPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zJournalApiTasksTaskIdArchitectureChecksJournalPostResponse = zCheckJournal;
+
+export const zConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostBody =
+  zConfirmManualCoverage;
+
+export const zConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostResponse =
+  zManualCoverageView;
+
+export const zRunsApiTasksTaskIdArchitectureChecksRunsGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Runs Api Tasks  Task Id  Architecture Checks Runs Get
+ *
+ * Successful Response
+ */
+export const zRunsApiTasksTaskIdArchitectureChecksRunsGetResponse = z.array(zFormalCheckRun);
+
+export const zStartApiTasksTaskIdArchitectureChecksRunsPostBody = zStartFormalChecks;
+
+export const zStartApiTasksTaskIdArchitectureChecksRunsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zStartApiTasksTaskIdArchitectureChecksRunsPostResponse = zFormalCheckReceipt;
+
+export const zRunApiTasksTaskIdArchitectureChecksRunsRunIdGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRunApiTasksTaskIdArchitectureChecksRunsRunIdGetResponse = zFormalCheckRun;
 
 export const zGetDraftApiTasksTaskIdArchitectureDraftGetPath = z.object({
   task_id: z.uuid(),

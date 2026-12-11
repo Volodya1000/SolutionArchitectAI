@@ -34,6 +34,7 @@ from solution_architect_ai.presentation.routers.extraction import router as extr
 from solution_architect_ai.presentation.routers.extraction import (
     scoped_router as scoped_extraction_router,
 )
+from solution_architect_ai.presentation.routers.formal_checks import router as formal_checks_router
 from solution_architect_ai.presentation.routers.proposals import router as proposals_router
 from solution_architect_ai.presentation.routers.sketches import router as sketches_router
 from solution_architect_ai.presentation.routers.task import router as task_router
@@ -71,4 +72,5 @@ def create_http_app(*, lifespan: Lifespan[FastAPI] | None = None) -> FastAPI:
     app.include_router(sketches_router)
     app.include_router(proposals_router)
     app.include_router(decision_memory_router)
+    app.include_router(formal_checks_router)
     return app

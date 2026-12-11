@@ -656,6 +656,25 @@ export type ArchitectureCatalog = {
 };
 
 /**
+ * ArchitectureCheckSubject
+ */
+export type ArchitectureCheckSubject = {
+  /**
+   * Check Id
+   */
+  check_id: string;
+  /**
+   * Kind
+   */
+  kind: 'architecture_check';
+  /**
+   * Run Id
+   */
+  run_id: string;
+  source: DiagramSourceInput;
+};
+
+/**
  * ArchitectureModel
  */
 export type ArchitectureModel = {
@@ -876,6 +895,25 @@ export type Attribute = {
 };
 
 /**
+ * AttributeEquals
+ */
+export type AttributeEquals = {
+  /**
+   * Attribute
+   */
+  attribute: 'protocol' | 'port' | 'security' | 'access_mode' | 'mode' | 'classification';
+  /**
+   * Kind
+   */
+  kind: 'attribute_equals';
+  subject: CoverageSubject;
+  /**
+   * Value
+   */
+  value: string | number | boolean;
+};
+
+/**
  * BrdAddendumView
  */
 export type BrdAddendumView = {
@@ -1075,15 +1113,113 @@ export type ChatView = {
   title_state: ChatTitleState;
 };
 
+export type CheckDigest = string;
+
+/**
+ * CheckDiscussionContext
+ */
+export type CheckDiscussionContext = {
+  check: FormalCheckRow;
+  model_digest: CheckDigest;
+  /**
+   * Run Id
+   */
+  run_id: string;
+  source: DiagramSourceOutput;
+};
+
+/**
+ * CheckFixContext
+ */
+export type CheckFixContext = {
+  /**
+   * Blocked Reason
+   */
+  blocked_reason: string | null;
+  /**
+   * Design Scope
+   */
+  design_scope: 'component_responsibility' | 'data_flows' | 'interactions' | null;
+  /**
+   * Eligible
+   */
+  eligible: boolean;
+  requirement: EntityRevision | null;
+  source: DiagramSourceOutput;
+  /**
+   * Subject Id
+   */
+  subject_id: string | null;
+  /**
+   * View Id
+   */
+  view_id: string | null;
+};
+
+export type CheckFreshness = 'current' | 'stale';
+
+/**
+ * CheckJournal
+ */
+export type CheckJournal = {
+  /**
+   * Available Subjects
+   */
+  available_subjects: Array<CheckSubject>;
+  /**
+   * Is Current Snapshot
+   */
+  is_current_snapshot: boolean;
+  latest_run: FormalCheckRun | null;
+  /**
+   * Manual Coverage
+   */
+  manual_coverage: Array<ManualCoverageView>;
+  model_digest: CheckDigest;
+  /**
+   * Requirements
+   */
+  requirements: Array<CheckRequirement>;
+  /**
+   * Results
+   */
+  results: Array<FormalCheckRow>;
+  /**
+   * Revision Label
+   */
+  revision_label: string;
+  /**
+   * Risks
+   */
+  risks: Array<CheckRisk>;
+  selected_run: FormalCheckRun | null;
+  /**
+   * Semantic Review
+   */
+  semantic_review: 'not_checked';
+  source: DiagramSourceOutput;
+  summary: CheckSummary;
+  /**
+   * Task Id
+   */
+  task_id: string;
+};
+
+/**
+ * CheckJournalSelection
+ */
+export type CheckJournalSelection = {
+  /**
+   * Run Id
+   */
+  run_id?: string | null;
+  source: DiagramSourceInput;
+};
+
 /**
  * CheckOrigin
  */
 export type CheckOrigin = 'runtime' | 'documentary_manual' | 'analysis';
-
-/**
- * CheckOutcome
- */
-export type CheckOutcome = 'passed' | 'violation' | 'not_applicable' | 'not_run';
 
 /**
  * CheckReport
@@ -1098,6 +1234,36 @@ export type CheckReport = {
    * Method
    */
   method: string;
+};
+
+/**
+ * CheckRequirement
+ */
+export type CheckRequirement = {
+  /**
+   * Code
+   */
+  code: string | null;
+  /**
+   * Coverage Status
+   */
+  coverage_status: 'needs_manual' | 'human_confirmed' | 'stale';
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Sources
+   */
+  sources: Array<ProposalSource>;
+  /**
+   * Text
+   */
+  text: string;
 };
 
 /**
@@ -1137,7 +1303,7 @@ export type CheckResult = {
   method: string;
   origin: CheckOrigin;
   quality: Quality;
-  result: CheckOutcome;
+  result: SolutionArchitectAiDomainArchitectureChecksCheckOutcome;
   /**
    * Rule Refs
    */
@@ -1163,6 +1329,102 @@ export type CheckResult = {
    */
   validator_version: string | null;
 };
+
+/**
+ * CheckRisk
+ */
+export type CheckRisk = {
+  /**
+   * Analysis Run Id
+   */
+  analysis_run_id: string;
+  /**
+   * Consequences
+   */
+  consequences: string;
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Mitigation
+   */
+  mitigation: string;
+  /**
+   * Resolution Reason
+   */
+  resolution_reason: string | null;
+  /**
+   * Status
+   */
+  status: string;
+};
+
+/**
+ * CheckSubject
+ */
+export type CheckSubject = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Kind
+   */
+  kind: 'object' | 'relationship';
+  /**
+   * Model Href
+   */
+  model_href: string | null;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Revision
+   */
+  revision: number;
+};
+
+/**
+ * CheckSummary
+ */
+export type CheckSummary = {
+  /**
+   * Blocking
+   */
+  blocking: number;
+  /**
+   * Needs Manual
+   */
+  needs_manual: number;
+  /**
+   * Not Applicable
+   */
+  not_applicable: number;
+  /**
+   * Not Checked
+   */
+  not_checked: number;
+  /**
+   * Passed
+   */
+  passed: number;
+  /**
+   * Stale
+   */
+  stale: number;
+  /**
+   * Violations
+   */
+  violations: number;
+};
+
+export type CheckText = string;
 
 /**
  * ClarificationMetadata
@@ -1354,6 +1616,8 @@ export type ClarificationView = {
   run_id: string;
 };
 
+export type ClockTime = string;
+
 /**
  * CommandResult
  */
@@ -1422,6 +1686,35 @@ export type ConfirmApplicability = {
 };
 
 /**
+ * ConfirmManualCoverage
+ */
+export type ConfirmManualCoverage = {
+  /**
+   * Assumption Decision Id
+   */
+  assumption_decision_id?: string | null;
+  basis: CheckText;
+  /**
+   * Confirm Coverage
+   */
+  confirm_coverage: true;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  requirement: EntityRevision;
+  source: DiagramSourceInput;
+  /**
+   * Source Ids
+   */
+  source_ids: Array<string>;
+  /**
+   * Subjects
+   */
+  subjects: Array<CoverageSubject>;
+};
+
+/**
  * ConflictAssessment
  */
 export type ConflictAssessment = {
@@ -1438,6 +1731,24 @@ export type ConflictAssessment = {
    * Status
    */
   status: 'candidate' | 'confirmed' | 'refuted';
+};
+
+/**
+ * CoverageSubject
+ */
+export type CoverageSubject = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Kind
+   */
+  kind: 'object' | 'relationship';
+  /**
+   * Revision
+   */
+  revision: number;
 };
 
 /**
@@ -1938,6 +2249,20 @@ export type DecisionSubject = {
   version: number;
 };
 
+export type DeclaredCheck =
+  | ({
+      kind: 'forbidden_relationship';
+    } & ForbiddenRelationship)
+  | ({
+      kind: 'required_reachability';
+    } & RequiredReachability)
+  | ({
+      kind: 'attribute_equals';
+    } & AttributeEquals)
+  | ({
+      kind: 'time_not_after';
+    } & TimeNotAfter);
+
 /**
  * DiagramChoice
  */
@@ -2153,7 +2478,10 @@ export type DiscussionSubject =
     } & DecisionSubject)
   | ({
       kind: 'model_data';
-    } & ModelDataSubject);
+    } & ModelDataSubject)
+  | ({
+      kind: 'architecture_check';
+    } & ArchitectureCheckSubject);
 
 /**
  * DiscussionView
@@ -2163,6 +2491,7 @@ export type DiscussionView = {
    * Analysis Id
    */
   analysis_id: string | null;
+  architecture_check: CheckDiscussionContext | null;
   /**
    * Backlink
    */
@@ -2190,7 +2519,7 @@ export type DiscussionView = {
   /**
    * Kind
    */
-  kind: 'requirement' | 'source' | 'decision' | 'model_data';
+  kind: 'requirement' | 'source' | 'decision' | 'model_data' | 'architecture_check';
   /**
    * Model Design Scope
    */
@@ -2903,6 +3232,155 @@ export type FileDiff = {
 };
 
 /**
+ * ForbiddenRelationship
+ */
+export type ForbiddenRelationship = {
+  /**
+   * Kind
+   */
+  kind: 'forbidden_relationship';
+  relationship_kind: RelationshipKind;
+  /**
+   * Source Id
+   */
+  source_id: string;
+  /**
+   * Target Id
+   */
+  target_id: string;
+};
+
+/**
+ * FormalCheckReceipt
+ */
+export type FormalCheckReceipt = {
+  /**
+   * Created At
+   */
+  created_at: string;
+  model_digest: CheckDigest;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Run Id
+   */
+  run_id: string;
+  source: DiagramSourceOutput;
+};
+
+/**
+ * FormalCheckRow
+ */
+export type FormalCheckRow = {
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Blocking
+   */
+  blocking: boolean;
+  /**
+   * Category
+   */
+  category: 'structure' | 'topology' | 'declared_rule' | 'requirement' | 'source';
+  /**
+   * Checker Id
+   */
+  checker_id: string;
+  /**
+   * Checker Version
+   */
+  checker_version: string;
+  declaration: DeclaredCheck | null;
+  /**
+   * Details
+   */
+  details: string;
+  evaluated_source: DiagramSourceOutput;
+  fix_context: CheckFixContext;
+  freshness: CheckFreshness;
+  /**
+   * Id
+   */
+  id: string;
+  input_digest: CheckDigest;
+  outcome: SolutionArchitectAiApplicationModelsInboundFormalCheckModelsCheckOutcome;
+  requirement: EntityRevision | null;
+  rule: EntityRevision | null;
+  /**
+   * Source Pins
+   */
+  source_pins: Array<SourcePin>;
+  /**
+   * Sources
+   */
+  sources: Array<ProposalSource>;
+  /**
+   * Subjects
+   */
+  subjects: Array<CheckSubject>;
+  /**
+   * Title
+   */
+  title: string;
+};
+
+/**
+ * FormalCheckRun
+ */
+export type FormalCheckRun = {
+  /**
+   * Actor Id
+   */
+  actor_id: string;
+  /**
+   * Actor Name
+   */
+  actor_name: string;
+  /**
+   * Checker Version
+   */
+  checker_version: string;
+  /**
+   * Completed At
+   */
+  completed_at: string | null;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Error Code
+   */
+  error_code: string | null;
+  /**
+   * Id
+   */
+  id: string;
+  model_digest: CheckDigest;
+  /**
+   * Results
+   */
+  results: Array<FormalCheckRow>;
+  source: DiagramSourceOutput;
+  /**
+   * Status
+   */
+  status: 'queued' | 'completed' | 'failed';
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Trigger
+   */
+  trigger: 'explicit' | 'publication';
+};
+
+/**
  * Freshness
  */
 export type Freshness = 'current' | 'stale';
@@ -3228,6 +3706,64 @@ export type LocatorView = {
    * Start
    */
   start: number;
+};
+
+/**
+ * ManualCoverageView
+ */
+export type ManualCoverageView = {
+  /**
+   * Actor Id
+   */
+  actor_id: string;
+  /**
+   * Actor Name
+   */
+  actor_name: string;
+  /**
+   * Assumption Decision Id
+   */
+  assumption_decision_id: string | null;
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  evaluated_source: DiagramSourceOutput;
+  freshness: CheckFreshness;
+  /**
+   * Id
+   */
+  id: string;
+  input_digest: CheckDigest;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  requirement: EntityRevision;
+  /**
+   * Source Pins
+   */
+  source_pins: Array<SourcePin>;
+  /**
+   * Sources
+   */
+  sources: Array<ProposalSource>;
+  /**
+   * Status
+   */
+  status: 'human_confirmed';
+  /**
+   * Subjects
+   */
+  subjects: Array<CheckSubject>;
+  /**
+   * Task Id
+   */
+  task_id: string;
 };
 
 /**
@@ -5043,6 +5579,28 @@ export type RepositoryHistory = {
 };
 
 /**
+ * RequiredReachability
+ */
+export type RequiredReachability = {
+  /**
+   * Data Id
+   */
+  data_id: string;
+  /**
+   * Kind
+   */
+  kind: 'required_reachability';
+  /**
+   * Source Id
+   */
+  source_id: string;
+  /**
+   * Target Id
+   */
+  target_id: string;
+};
+
+/**
  * Requirement
  */
 export type Requirement = {
@@ -5836,7 +6394,7 @@ export type SourcePin = {
   /**
    * Alias
    */
-  alias?: string | null;
+  alias: string | null;
   /**
    * Document Id
    */
@@ -5844,53 +6402,53 @@ export type SourcePin = {
   /**
    * Evidence Reason
    */
-  evidence_reason?: string | null;
-  evidence_status?: EvidenceStatus;
+  evidence_reason: string | null;
+  evidence_status: EvidenceStatus;
   /**
    * External Document Id
    */
-  external_document_id?: string | null;
+  external_document_id: string | null;
   /**
    * External Version Id
    */
-  external_version_id?: string | null;
+  external_version_id: string | null;
   /**
    * Fragment Id
    */
-  fragment_id?: string | null;
+  fragment_id: string | null;
   /**
    * Id
    */
   id: string;
-  locator?: SourceLocator | null;
+  locator: SourceLocator | null;
   /**
    * Media Type
    */
-  media_type?: string | null;
+  media_type: string | null;
   /**
    * Original Name
    */
-  original_name?: string | null;
+  original_name: string | null;
   /**
    * Parse Digest
    */
-  parse_digest?: string | null;
+  parse_digest: string | null;
   /**
    * Parser Version
    */
-  parser_version?: string | null;
+  parser_version: string | null;
   /**
    * Path
    */
-  path?: string;
+  path: string;
   /**
    * Quote
    */
-  quote?: string | null;
+  quote: string | null;
   /**
    * Section
    */
-  section?: string;
+  section: string;
   /**
    * Sha256
    */
@@ -5898,7 +6456,7 @@ export type SourcePin = {
   /**
    * Size Bytes
    */
-  size_bytes?: number | null;
+  size_bytes: number | null;
   /**
    * Version Id
    */
@@ -5971,6 +6529,17 @@ export type SourceVersion = {
    * Version Id
    */
   version_id: string;
+};
+
+/**
+ * StartFormalChecks
+ */
+export type StartFormalChecks = {
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  source: DiagramSourceInput;
 };
 
 /**
@@ -6313,6 +6882,27 @@ export type TaskSummary = {
 export type Text = string;
 
 export type Theme = 'light' | 'dark' | 'system';
+
+/**
+ * TimeNotAfter
+ */
+export type TimeNotAfter = {
+  /**
+   * Attribute
+   */
+  attribute: 'readiness_time' | 'transfer_start';
+  /**
+   * Day Offset
+   */
+  day_offset: number;
+  /**
+   * Kind
+   */
+  kind: 'time_not_after';
+  latest: ClockTime;
+  subject: CoverageSubject;
+  time_basis: CheckText;
+};
 
 /**
  * UploadOperationView
@@ -6777,6 +7367,15 @@ export type ViewReferenceOutput = {
    */
   y: number;
 };
+
+export type SolutionArchitectAiApplicationModelsInboundFormalCheckModelsCheckOutcome =
+  'passed' | 'violation' | 'not_applicable' | 'not_checked';
+
+/**
+ * CheckOutcome
+ */
+export type SolutionArchitectAiDomainArchitectureChecksCheckOutcome =
+  'passed' | 'violation' | 'not_applicable' | 'not_run';
 
 export type ResolveApiAssumptionsAssumptionIdResolvePostData = {
   body: ResolveAssumption;
@@ -11326,6 +11925,442 @@ export type StatusApiTasksTaskIdArchitectureGetResponses = {
 
 export type StatusApiTasksTaskIdArchitectureGetResponse =
   StatusApiTasksTaskIdArchitectureGetResponses[keyof StatusApiTasksTaskIdArchitectureGetResponses];
+
+export type JournalApiTasksTaskIdArchitectureChecksJournalPostData = {
+  body: CheckJournalSelection;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-checks/journal';
+};
+
+export type JournalApiTasksTaskIdArchitectureChecksJournalPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Journal Api Tasks  Task Id  Architecture Checks Journal Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type JournalApiTasksTaskIdArchitectureChecksJournalPostError =
+  JournalApiTasksTaskIdArchitectureChecksJournalPostErrors[keyof JournalApiTasksTaskIdArchitectureChecksJournalPostErrors];
+
+export type JournalApiTasksTaskIdArchitectureChecksJournalPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: CheckJournal;
+};
+
+export type JournalApiTasksTaskIdArchitectureChecksJournalPostResponse =
+  JournalApiTasksTaskIdArchitectureChecksJournalPostResponses[keyof JournalApiTasksTaskIdArchitectureChecksJournalPostResponses];
+
+export type ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostData = {
+  body: ConfirmManualCoverage;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-checks/manual-coverage';
+};
+
+export type ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Confirm Api Tasks  Task Id  Architecture Checks Manual Coverage Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostError =
+  ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostErrors[keyof ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostErrors];
+
+export type ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ManualCoverageView;
+};
+
+export type ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostResponse =
+  ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostResponses[keyof ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostResponses];
+
+export type RunsApiTasksTaskIdArchitectureChecksRunsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-checks/runs';
+};
+
+export type RunsApiTasksTaskIdArchitectureChecksRunsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Runs Api Tasks  Task Id  Architecture Checks Runs Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RunsApiTasksTaskIdArchitectureChecksRunsGetError =
+  RunsApiTasksTaskIdArchitectureChecksRunsGetErrors[keyof RunsApiTasksTaskIdArchitectureChecksRunsGetErrors];
+
+export type RunsApiTasksTaskIdArchitectureChecksRunsGetResponses = {
+  /**
+   * Response Runs Api Tasks  Task Id  Architecture Checks Runs Get
+   *
+   * Successful Response
+   */
+  200: Array<FormalCheckRun>;
+};
+
+export type RunsApiTasksTaskIdArchitectureChecksRunsGetResponse =
+  RunsApiTasksTaskIdArchitectureChecksRunsGetResponses[keyof RunsApiTasksTaskIdArchitectureChecksRunsGetResponses];
+
+export type StartApiTasksTaskIdArchitectureChecksRunsPostData = {
+  body: StartFormalChecks;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-checks/runs';
+};
+
+export type StartApiTasksTaskIdArchitectureChecksRunsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Start Api Tasks  Task Id  Architecture Checks Runs Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type StartApiTasksTaskIdArchitectureChecksRunsPostError =
+  StartApiTasksTaskIdArchitectureChecksRunsPostErrors[keyof StartApiTasksTaskIdArchitectureChecksRunsPostErrors];
+
+export type StartApiTasksTaskIdArchitectureChecksRunsPostResponses = {
+  /**
+   * Successful Response
+   */
+  202: FormalCheckReceipt;
+};
+
+export type StartApiTasksTaskIdArchitectureChecksRunsPostResponse =
+  StartApiTasksTaskIdArchitectureChecksRunsPostResponses[keyof StartApiTasksTaskIdArchitectureChecksRunsPostResponses];
+
+export type RunApiTasksTaskIdArchitectureChecksRunsRunIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-checks/runs/{run_id}';
+};
+
+export type RunApiTasksTaskIdArchitectureChecksRunsRunIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Run Api Tasks  Task Id  Architecture Checks Runs  Run Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RunApiTasksTaskIdArchitectureChecksRunsRunIdGetError =
+  RunApiTasksTaskIdArchitectureChecksRunsRunIdGetErrors[keyof RunApiTasksTaskIdArchitectureChecksRunsRunIdGetErrors];
+
+export type RunApiTasksTaskIdArchitectureChecksRunsRunIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: FormalCheckRun;
+};
+
+export type RunApiTasksTaskIdArchitectureChecksRunsRunIdGetResponse =
+  RunApiTasksTaskIdArchitectureChecksRunsRunIdGetResponses[keyof RunApiTasksTaskIdArchitectureChecksRunsRunIdGetResponses];
 
 export type GetDraftApiTasksTaskIdArchitectureDraftGetData = {
   body?: never;
