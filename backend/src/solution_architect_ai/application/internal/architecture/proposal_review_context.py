@@ -12,6 +12,9 @@ from solution_architect_ai.application.internal.architecture.design_context impo
 from solution_architect_ai.application.internal.architecture.proposal_revision import (
     attach_previous_proposal,
 )
+from solution_architect_ai.application.internal.architecture.sketch_proposal_context import (
+    attach_sketch_snapshot,
+)
 from solution_architect_ai.application.internal.models.applicability_models import (
     REVIEW,
     ApplicabilityReview,
@@ -35,6 +38,20 @@ def proposal_context(record: ProposalRecord, model: ArchitectureModel) -> Design
     context = focus_data_subject(context, record.command.data_subject_id)
     if manifest.previous_proposal is not None:
         context = attach_previous_proposal(context, manifest.previous_proposal)
+    # The proposal journal freezes the task/chat-authorized sketch at admission.
+    # Reuse that immutable snapshot rather than resolving a later chat selection.
+    if (
+        record.command.source_sketch_id != record.view.source_sketch_id
+        or record.command.source_sketch_id
+        != (manifest.source_sketch.sketch_id if manifest.source_sketch else None)
+        or (
+            manifest.source_sketch is not None
+            and manifest.source_sketch.model_digest != record.view.base_digest
+        )
+    ):
+        raise ArchitectureFailure("proposal_review_conflict", "Основание эскиза изменилось")
+    if manifest.source_sketch is not None:
+        context = attach_sketch_snapshot(context, manifest.source_sketch)
     if (
         context.manifest_json != record.context_json
         or context.input_digest != record.view.input_digest

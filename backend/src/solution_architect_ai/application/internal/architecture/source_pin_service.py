@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from pydantic import ValidationError
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
@@ -100,6 +102,40 @@ def quote_matches(pin: SourcePin, fragment: DocumentFragment) -> bool:
 class SourcePinService:
     def __init__(self, document_service: DocumentService) -> None:
         self.document_service: DocumentService = document_service
+
+    async def read_pinned_parses(
+        self, scope: RepositoryScope, pins: tuple[SourcePin, ...]
+    ) -> tuple[StoredParse, ...]:
+        """Verify every claim, reproducing each immutable document version once."""
+        metadata: dict[UUID, DocumentVersionView] = {}
+        parses: dict[UUID, StoredParse] = {}
+        pin: SourcePin
+        for pin in pins:
+            if pin.version_id not in metadata:
+                metadata[pin.version_id] = await self.document_service.get_version_in_workspace(
+                    pin.version_id, scope.workspace_id
+                )
+            if pin.version_id not in parses:
+                parses[pin.version_id] = await self.document_service.get_parse_in_workspace(
+                    pin.version_id, scope.workspace_id
+                )
+            if (
+                not metadata_matches(pin, metadata[pin.version_id])
+                or pin.id
+                != evidence_identity(
+                    pin.document_id,
+                    pin.version_id,
+                    pin.sha256,
+                    pin.fragment_id,
+                    pin.locator,
+                    pin.quote,
+                )
+                or not evidence_matches(pin, parses[pin.version_id])
+            ):
+                raise ArchitectureFailure(
+                    "source_pin_unverifiable", "Pinned evidence cannot be verified"
+                )
+        return tuple(parses.values())
 
     async def verify_source_pins(
         self, scope: RepositoryScope, pins: tuple[SourcePin, ...]

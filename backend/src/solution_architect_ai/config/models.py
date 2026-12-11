@@ -41,7 +41,7 @@ class RetryConfig(Section):
     validation_retries: int = Field(default=1, ge=0, le=3)
     max_total_requests: int = Field(default=2, ge=1, le=256)
     deadline_seconds: float = Field(default=120, gt=0, le=3600)
-    request_timeout_seconds: float = Field(default=60, gt=0, le=600)
+    request_timeout_seconds: float = Field(default=60, gt=0, le=3600)
     backoff_initial: float = Field(default=0.25, ge=0)
     backoff_max: float = Field(default=2, ge=0)
     jitter: float = Field(default=0.1, ge=0, le=1)

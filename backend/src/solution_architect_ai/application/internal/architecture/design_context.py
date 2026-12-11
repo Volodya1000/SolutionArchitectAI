@@ -19,6 +19,7 @@ from solution_architect_ai.application.internal.models.design_context_models imp
     DesignAliasPrefix,
     DesignContext,
     PreviousProposal,
+    ProposalSketchContext,
 )
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectKind, SubjectRef
 from solution_architect_ai.domain.architecture.model import (
@@ -68,6 +69,9 @@ class DesignContextManifest:
     data_subject_id: Annotated[UUID | None, Field(exclude_if=lambda value: value is None)] = None
     previous_proposal: Annotated[
         PreviousProposal | None, Field(exclude_if=lambda value: value is None)
+    ] = None
+    source_sketch: Annotated[
+        ProposalSketchContext | None, Field(exclude_if=lambda value: value is None)
     ] = None
 
 

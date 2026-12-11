@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Final, Literal, TypedDict
 
 from tools.fake_llm.design import design_answer
+from tools.fake_llm.sketches import sketch_answer
 from tools.fake_llm.titles import TITLE_CONTROLS, title_answer, title_request
 
 LISTEN_HOST: Final[str] = "0.0.0.0"  # nosec B104
@@ -358,6 +359,10 @@ def discussion_citation(fragment: object, analysis_id: object) -> str | None:
 def task_answer(body: dict[str, object], prompt: str) -> str:
     if title_request(body):
         return json.dumps(title_answer(prompt), ensure_ascii=False)
+    for payload in request_payloads(body):
+        sketch: str | None = sketch_answer(payload)
+        if sketch is not None:
+            return sketch
     return structured_answer(body)
 
 

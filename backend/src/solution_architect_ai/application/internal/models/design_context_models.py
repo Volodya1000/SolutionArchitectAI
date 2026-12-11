@@ -5,7 +5,9 @@ from uuid import UUID
 
 from pydantic import Field
 
+from solution_architect_ai.application.models.inbound.diagram_models import DiagramSource
 from solution_architect_ai.application.models.inbound.proposal_models import ProposalStatus
+from solution_architect_ai.application.models.inbound.sketch_graph_models import SketchGraph
 from solution_architect_ai.domain.architecture.analysis import AnalysisSourceVersion
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectRef
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -103,3 +105,13 @@ class DesignContext:
     previous_proposal: PreviousProposal | None = None
     design_scope: Literal["component_responsibility", "data_flows"] = "component_responsibility"
     data_subject_id: UUID | None = None
+
+
+@dataclass(frozen=True)
+class ProposalSketchContext:
+    sketch_id: UUID
+    parent_sketch_id: UUID | None
+    version: int
+    source: DiagramSource
+    model_digest: str
+    graph: SketchGraph

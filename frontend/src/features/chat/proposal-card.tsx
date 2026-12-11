@@ -18,6 +18,7 @@ import { ProposalActions } from './proposal-actions';
 import { useProposalQueries } from './use-proposal-queries';
 import { ProposalPublication } from './proposal-publication';
 import { ProposalApplicability } from './proposal-applicability';
+import { useSavedSketch } from './use-sketch-command';
 
 const statuses: Readonly<Record<ProposalView['status'], string>> = {
   running: 'Готовим предложение…',
@@ -150,6 +151,9 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
           <ReadableContent className="proposal-text" text={proposal.feedback} />
         </>
       )}
+      {proposal.source_sketch_id && (
+        <ProposalSketchSource taskId={taskId} sketchId={proposal.source_sketch_id} />
+      )}
       <ProposalExplanation proposal={proposal} />
       <ProposalEvidence
         requirement={proposal.requirement}
@@ -183,6 +187,32 @@ function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: 
       <ProposalTechnical proposal={proposal} />
       <ProposalPublication proposal={proposal} taskId={taskId} />
     </>
+  );
+}
+
+function ProposalSketchSource({ taskId, sketchId }: { taskId: string; sketchId: string }) {
+  const sketch = useSavedSketch(taskId, sketchId);
+  if (sketch.isPending) return <p role="status">Открываем исходный эскиз…</p>;
+  if (sketch.isError)
+    return (
+      <p role="alert">
+        Не удалось открыть исходный эскиз.{' '}
+        <Button
+          variant="ghost"
+          onClick={() => {
+            void sketch.refetch();
+          }}
+        >
+          Повторить загрузку эскиза
+        </Button>
+      </p>
+    );
+  return (
+    <p>
+      <a href={`/tasks/${taskId}/chats/${sketch.data.chat_id}#message-${sketch.data.message_id}`}>
+        Эскиз «{sketch.data.graph.title}» · вариант {sketch.data.version}
+      </a>
+    </p>
   );
 }
 

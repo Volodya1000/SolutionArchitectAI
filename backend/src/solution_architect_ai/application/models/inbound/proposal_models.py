@@ -52,6 +52,7 @@ class StartProposal(DTO):
     feedback: ProposalText | None = None
     expected_base_head: GitSha | None = None
     expected_observed_head: GitSha | None = None
+    source_sketch_id: UUID | None = None
 
     @field_validator("confirm_evidence", mode="before")
     @classmethod
@@ -193,6 +194,7 @@ class ProposalIdentity(DTO):
     author_name: str
     created_at: datetime
     feedback: str | None = None
+    source_sketch_id: UUID | None = None
 
 
 class ProposalBasis(DTO):
@@ -256,6 +258,7 @@ class ProposalView(DTO):
     decision_actor_name: str | None = None
     decided_at: datetime | None = None
     applicability_review_available: bool = False
+    source_sketch_id: UUID | None = None
 
     @classmethod
     def started(

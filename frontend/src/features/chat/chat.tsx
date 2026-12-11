@@ -20,6 +20,8 @@ import { ProposalPicker } from './proposal-picker';
 import { DiscussionLifecycle } from './discussion-lifecycle';
 import { TaskMemoryLink } from '../decision-memory';
 import { useDiscussionApi } from '../../shared/api/discussions';
+import { SketchPicker } from './sketch-picker';
+import { useSketchIndex } from './use-sketch-command';
 
 type ChatState = ReturnType<typeof useChat>;
 
@@ -48,6 +50,10 @@ export function Chat({ chatId }: { chatId: string }) {
   const taskId = state.query.data?.chat.task_id ?? '';
   const diagramIndex = useDiagramIndex(state.query.data, chatId);
   const proposalIndex = useProposalIndex(state.query.data, chatId);
+  const sketchIndex = useSketchIndex(taskId, chatId, Boolean(state.query.data));
+  const sketchesByMessage = new Map(
+    sketchIndex.data?.map((sketch) => [sketch.message_id, sketch.sketch_id]),
+  );
   const runsByMessage = useMemo(
     () => new Map(state.query.data?.runs.map((run) => [run.assistant_message_id, run])),
     [state.query.data?.runs],
@@ -65,6 +71,8 @@ export function Chat({ chatId }: { chatId: string }) {
           run: runsByMessage.get(message.id),
           diagram: diagramIndex.data?.includes(message.id) ?? false,
           proposal: proposalIndex.data?.includes(message.id) ?? false,
+          sketchId: sketchesByMessage.get(message.id),
+          readOnly: state.query.data?.chat.state === 'closed',
           taskId,
           messageId: message.id,
         },
@@ -105,6 +113,7 @@ export function Chat({ chatId }: { chatId: string }) {
         chatId={chatId}
         diagramIndex={diagramIndex}
         proposalIndex={proposalIndex}
+        sketchIndex={sketchIndex}
       />
     </AssistantRuntimeProvider>
   );
@@ -136,11 +145,13 @@ function Conversation({
   chatId,
   diagramIndex,
   proposalIndex,
+  sketchIndex,
 }: {
   state: ChatState;
   chatId: string;
   diagramIndex: ReturnType<typeof useDiagramIndex>;
   proposalIndex: ReturnType<typeof useProposalIndex>;
+  sketchIndex: ReturnType<typeof useSketchIndex>;
 }) {
   const data = state.query.data;
   const closed = data?.chat.state === 'closed';
@@ -154,6 +165,7 @@ function Conversation({
         </div>
         <DiagramHistoryStatus query={diagramIndex} />
         <ProposalHistoryStatus query={proposalIndex} />
+        <SketchHistoryStatus query={sketchIndex} />
         <ChatTools data={data} chatId={chatId} />
         <ThreadPrimitive.Root className="thread">
           {state.query.isError && (
@@ -206,6 +218,24 @@ function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: strin
         discussion={discussion.data}
         disabled={!discussion.isSuccess}
       />
+      <SketchPicker key={`sketch:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
+    </div>
+  );
+}
+
+function SketchHistoryStatus({ query }: { query: ReturnType<typeof useSketchIndex> }) {
+  if (!query.isError) return null;
+  return (
+    <div role="alert" className="notice">
+      Не удалось открыть сохранённые эскизы.{' '}
+      <Button
+        variant="ghost"
+        onClick={() => {
+          void query.refetch();
+        }}
+      >
+        Повторить загрузку эскизов
+      </Button>
     </div>
   );
 }

@@ -1292,6 +1292,7 @@ export const zProposalView = z.object({
   request_text: z.string(),
   requirement: zProposalRequirement,
   review_digest: z.string().nullable(),
+  source_sketch_id: z.uuid().nullable(),
   stale_base: zProposalStaleBase.nullable(),
   status: zProposalStatus,
   task_id: z.uuid(),
@@ -1746,6 +1747,83 @@ export const zSetRelationshipTargetCommand = z.object({
 });
 
 /**
+ * SketchEdgeKind
+ */
+export const zSketchEdgeKind = z.enum(['flow', 'call', 'read', 'write']);
+
+/**
+ * SketchEvidence
+ */
+export const zSketchEvidence = z.object({
+  quote: z.string().min(1).max(2000),
+  ref: z.string().regex(/^S[1-9][0-9]*$/),
+});
+
+export const zSketchKey = z.string().regex(/^[a-z][a-z0-9_-]{0,47}$/);
+
+/**
+ * SketchKind
+ */
+export const zSketchKind = z.enum(['data_flow', 'intersystem']);
+
+/**
+ * SketchCommand
+ */
+export const zSketchCommand = z.object({
+  instruction: z.string().min(1).max(4000),
+  kind: zSketchKind,
+  operation_id: z.uuid(),
+  parent_sketch_id: z.uuid().nullish(),
+  source: zDiagramSourceInput,
+});
+
+export const zSketchLabel = z.string().min(1).max(180);
+
+/**
+ * SketchEdge
+ */
+export const zSketchEdge = z.object({
+  condition: z.string().max(300).default(''),
+  data: z.string().max(300).default(''),
+  evidence: z.array(zSketchEvidence).min(1).max(8),
+  frequency: z.string().max(180).default(''),
+  id: zSketchKey,
+  kind: zSketchEdgeKind,
+  label: zSketchLabel,
+  protocol: z.string().max(180).default(''),
+  purpose: z.string().max(500).default(''),
+  security: z.string().max(300).default(''),
+  source: zSketchKey,
+  target: zSketchKey,
+});
+
+/**
+ * SketchNodeKind
+ */
+export const zSketchNodeKind = z.enum([
+  'system',
+  'component',
+  'platform',
+  'actor',
+  'data',
+  'interface',
+]);
+
+export const zSketchText = z.string().min(1).max(2000);
+
+/**
+ * SketchNode
+ */
+export const zSketchNode = z.object({
+  description: zSketchText,
+  evidence: z.array(zSketchEvidence).min(1).max(8),
+  existing_object_id: z.uuid().nullable(),
+  id: zSketchKey,
+  kind: zSketchNodeKind,
+  label: zSketchLabel,
+});
+
+/**
  * Source
  */
 export const zSource = z.object({
@@ -1965,6 +2043,7 @@ export const zStartProposal = z.object({
   request_text: zProposalText,
   requirement_id: z.uuid(),
   requirement_revision: z.int().gte(1),
+  source_sketch_id: z.uuid().nullish(),
   view_id: z.uuid(),
 });
 
@@ -2345,6 +2424,49 @@ export const zRelationshipOutput = z.object({
   semantics: zRelationshipSemanticsOutput,
   source_id: z.uuid(),
   target_id: z.uuid(),
+});
+
+/**
+ * SketchSource
+ */
+export const zSketchSource = z.object({
+  pin: zSourcePin.nullable(),
+  ref: z.string().regex(/^S[1-9][0-9]*$/),
+  subject: zSubjectRef.nullable(),
+  text: z.string().min(1).max(20000),
+});
+
+/**
+ * SketchGraph
+ */
+export const zSketchGraph = z.object({
+  edges: z.array(zSketchEdge).min(1).max(80),
+  kind: zSketchKind,
+  nodes: z.array(zSketchNode).min(2).max(40),
+  notes: z.array(zSketchText).max(16).default([]),
+  sources: z.array(zSketchSource).min(1).max(512),
+  title: zSketchLabel,
+});
+
+/**
+ * SketchView
+ */
+export const zSketchView = z.object({
+  chat_id: z.uuid(),
+  created_at: z.iso.datetime({ offset: true }),
+  graph: zSketchGraph,
+  instruction: z.string(),
+  kind: zSketchKind,
+  message_id: z.uuid(),
+  model_digest: z.string(),
+  parent_sketch_id: z.uuid().nullable(),
+  puml: z.string(),
+  revision_label: z.string(),
+  sketch_id: z.uuid(),
+  source: zDiagramSourceOutput,
+  svg_digest: z.string(),
+  task_id: z.uuid(),
+  version: z.int().gte(1),
 });
 
 /**
@@ -3872,6 +3994,30 @@ export const zStartApiTasksTaskIdChatsChatIdRunsPostPath = z.object({
  */
 export const zStartApiTasksTaskIdChatsChatIdRunsPostResponse = zRunView;
 
+export const zHistoryApiTasksTaskIdChatsChatIdSketchesGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response History Api Tasks  Task Id  Chats  Chat Id  Sketches Get
+ *
+ * Successful Response
+ */
+export const zHistoryApiTasksTaskIdChatsChatIdSketchesGetResponse = z.array(zSketchView);
+
+export const zCreateApiTasksTaskIdChatsChatIdSketchesPostBody = zSketchCommand;
+
+export const zCreateApiTasksTaskIdChatsChatIdSketchesPostPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateApiTasksTaskIdChatsChatIdSketchesPostResponse = zSketchView;
+
 export const zChangeStateApiTasksTaskIdChatsChatIdStatePostBody = zChangeDiscussionState;
 
 export const zChangeStateApiTasksTaskIdChatsChatIdStatePostPath = z.object({
@@ -4497,3 +4643,19 @@ export const zStreamApiTasksTaskIdRunsRunIdEventsGetPath = z.object({
  * Successful Response
  */
 export const zStreamApiTasksTaskIdRunsRunIdEventsGetResponse = z.string();
+
+export const zGetApiTasksTaskIdSketchesSketchIdGetPath = z.object({
+  sketch_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetApiTasksTaskIdSketchesSketchIdGetResponse = zSketchView;
+
+export const zDownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetPath = z.object({
+  sketch_id: z.uuid(),
+  file_format: z.enum(['svg', 'puml']),
+  task_id: z.uuid(),
+});

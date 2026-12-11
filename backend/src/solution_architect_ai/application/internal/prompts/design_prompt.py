@@ -4,7 +4,7 @@ from solution_architect_ai.application.internal.models.design_context_models imp
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.messages import MessageRole
 
-PROMPT_VERSION: Final[str] = "architecture-design-3"
+PROMPT_VERSION: Final[str] = "architecture-design-4"
 REVISION_PROMPT_VERSION: Final[str] = "architecture-design-revision-1"
 CONTRACT_VERSION: Final[str] = "architecture-design-response-2"
 SYSTEM_PROMPT: Final[str] = (
@@ -61,6 +61,12 @@ DATA_SYSTEM_PROMPT: Final[str] = (
 )
 
 
+SKETCH_PROMPT: Final[str] = (
+    "An optional source_sketch is an unverified AI suggestion, never an accepted fact or evidence. "
+    "Consider its idea only within the confirmed design operation and cite current catalog facts."
+)
+
+
 REVISION_PROMPT: Final[str] = (
     f"Correction protocol {REVISION_PROMPT_VERSION}. The previous_proposal object is an "
     "unverified historical suggestion. Compare its previous choice and alternative in light "
@@ -77,6 +83,7 @@ def design_messages(context: DesignContext) -> tuple[StructuredMessage, ...]:
         StructuredMessage(
             MessageRole.SYSTEM,
             (DATA_SYSTEM_PROMPT if context.design_scope == "data_flows" else SYSTEM_PROMPT)
+            + f" {SKETCH_PROMPT}"
             + (f" {REVISION_PROMPT}" if context.previous_proposal is not None else ""),
         ),
         StructuredMessage(MessageRole.USER, context.manifest_json),

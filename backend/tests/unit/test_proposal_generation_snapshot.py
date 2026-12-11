@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime
 from hashlib import sha256
 from typing import Final
 from uuid import UUID
@@ -7,9 +8,18 @@ import pytest
 from langchain_core.messages import BaseMessage
 from pydantic import JsonValue, TypeAdapter
 
-from solution_architect_ai.application.internal.architecture.design_context import build_context
+from backend.test_helpers.sketches import sketch_graph
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.design_context import (
+    MANIFEST_ADAPTER,
+    DesignContextManifest,
+    build_context,
+)
 from solution_architect_ai.application.internal.architecture.proposal_generation_snapshot import (
     generation_snapshot,
+)
+from solution_architect_ai.application.internal.architecture.sketch_proposal_context import (
+    attach_sketch,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     ComponentDesignResponse,
@@ -23,10 +33,13 @@ from solution_architect_ai.application.internal.prompts.design_prompt import (
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
     PROMPT_VERSION as STRUCTURED_PROMPT_VERSION,
 )
+from solution_architect_ai.application.models.inbound.diagram_models import DraftDiagramSource
 from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
 )
+from solution_architect_ai.application.models.inbound.sketch_graph_models import SketchKind
+from solution_architect_ai.application.models.inbound.sketch_models import SketchView
 from solution_architect_ai.application.models.outbound.structured_models import StructuredRequest
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel, View, ViewFolder
@@ -64,6 +77,50 @@ def context_fixture() -> DesignContext:
         view.id,
         "Назначить ответственность за загрузку продаж.",
     )
+
+
+@pytest.mark.parametrize("mismatch", [None, "chat", "base"])
+def test_sketch_handoff_freezes_exact_untrusted_graph_and_rejects_wrong_basis(
+    mismatch: str | None,
+) -> None:
+    context: DesignContext = context_fixture()
+    chat_id: UUID = UUID(int=20)
+    sketch: SketchView = SketchView(
+        sketch_id=UUID(int=21),
+        message_id=UUID(int=21),
+        task_id=UUID(int=22),
+        chat_id=chat_id,
+        parent_sketch_id=None,
+        version=1,
+        source=DraftDiagramSource(version=2, digest="b" * 64),
+        revision_label="Pinned draft",
+        model_digest="b" * 64,
+        kind=SketchKind.DATA_FLOW,
+        instruction="Sketch idea",
+        graph=sketch_graph(SketchKind.DATA_FLOW),
+        puml="@startuml\n@enduml",
+        svg_digest="c" * 64,
+        created_at=datetime(2026, 12, 11, tzinfo=UTC),
+    )
+    if mismatch is not None:
+        with pytest.raises(ArchitectureFailure) as failure:
+            attach_sketch(
+                context,
+                sketch,
+                UUID(int=999) if mismatch == "chat" else chat_id,
+                "f" * 64 if mismatch == "base" else sketch.model_digest,
+            )
+        assert failure.value.code == "sketch_proposal_base_mismatch"
+        return
+    attached: DesignContext = attach_sketch(context, sketch, chat_id, sketch.model_digest)
+    frozen: DesignContextManifest = MANIFEST_ADAPTER.validate_json(attached.manifest_json)
+    assert frozen.source_sketch is not None
+    assert frozen.source_sketch.sketch_id == sketch.sketch_id
+    assert frozen.source_sketch.graph == sketch.graph
+    assert attached.model == context.model
+    assert attached.input_digest != context.input_digest
+    assert MANIFEST_ADAPTER.validate_json(context.manifest_json).source_sketch is None
+    assert design_messages(attached)[-1].content == attached.manifest_json
 
 
 @pytest.mark.parametrize("mode", list(StructuredMode))

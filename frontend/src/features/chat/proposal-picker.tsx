@@ -16,6 +16,7 @@ import { readStoredCommand } from './pending-command';
 import { useProposalCommand } from './use-proposal-command';
 import { ProposalEvidence } from './proposal-evidence';
 import type { DiscussionBinding } from '../../shared/api/discussions';
+import type { SketchView } from '../../shared/api/sketches';
 
 type ProposalContext = {
   subjectId: string;
@@ -66,16 +67,19 @@ export function ProposalForm({
   chatId,
   parent,
   context,
+  sourceSketch,
 }: {
   taskId: string;
   chatId: string;
   parent?: ProposalView;
   context?: ProposalContext | undefined;
+  sourceSketch?: SketchView;
 }) {
   const { key: scopeKey } = useTaskScope();
-  const key = `${proposalDraftKey(taskId, chatId, parent)}${context ? `:${context.subjectId}:data` : ''}`;
-  const [draft, setDraft] = useState(() => initialDraft(key, parent, context));
-  const command = useProposalCommand(taskId, chatId, parent?.proposal_id);
+  const key = `${proposalDraftKey(taskId, chatId, parent, sourceSketch)}${context ? `:${context.subjectId}:data` : ''}`;
+  const sourceSketchId = sketchIdentity(sourceSketch);
+  const [draft, setDraft] = useState(() => initialDraft(key, parent, context, sourceSketch));
+  const command = useProposalCommand(taskId, chatId, parent?.proposal_id, sourceSketchId);
   const choices = useQuery({
     queryKey: [...scopeKey, 'proposal-choices', key],
     queryFn: () => proposalChoices(taskId, chatId),
@@ -95,6 +99,7 @@ export function ProposalForm({
           storageKey={key}
           revising={Boolean(parent)}
         />
+        <ProposalSketchChoice parent={parent} draft={draft} setDraft={setDraft} storageKey={key} />
         {choices.isSuccess && (
           <ProposalChoiceFields
             choices={choices.data}
@@ -111,6 +116,7 @@ export function ProposalForm({
             command={command}
             refreshing={choices.isFetching}
             context={context}
+            sourceSketchId={sourceSketchId}
           />
         )}
       </fieldset>
@@ -153,31 +159,88 @@ function discussionProposalContext(
   };
 }
 
+function sketchIdentity(sketch: SketchView | undefined): string | undefined {
+  return sketch?.sketch_id;
+}
+
 type ProposalDraft = {
   request: string;
   feedback: string;
   requirementId: string;
   viewId: string;
   confirmed: string | null;
+  includeParentSketch: boolean;
 };
 type DraftFields = { draft: ProposalDraft; setDraft: Dispatch<SetStateAction<ProposalDraft>> };
 
-function proposalDraftKey(taskId: string, chatId: string, parent: ProposalView | undefined) {
-  return `proposal-draft:${taskId}:${chatId}:${parent?.proposal_id ?? 'new'}`;
+function proposalDraftKey(
+  taskId: string,
+  chatId: string,
+  parent: ProposalView | undefined,
+  sketch: SketchView | undefined,
+) {
+  return `proposal-draft:${taskId}:${chatId}:${parent?.proposal_id ?? sketch?.sketch_id ?? 'new'}`;
 }
 
 function initialDraft(
   key: string,
   parent: ProposalView | undefined,
   context: { request: string; viewId: string } | undefined,
+  sketch: SketchView | undefined,
 ): ProposalDraft {
   return {
-    request: sessionStore.get(key) ?? parent?.request_text ?? context?.request ?? '',
+    request: initialRequest(key, parent, context, sketch),
     feedback: sessionStore.get(`${key}:feedback`) ?? '',
     requirementId: '',
     viewId: context?.viewId ?? '',
     confirmed: null,
+    includeParentSketch: sessionStore.get(`${key}:source-sketch`) !== 'omit',
   };
+}
+
+function initialRequest(
+  key: string,
+  parent: ProposalView | undefined,
+  context: { request: string } | undefined,
+  sketch: SketchView | undefined,
+): string {
+  return sessionStore.get(key) ?? parent?.request_text ?? context?.request ?? sketchRequest(sketch);
+}
+
+function sketchRequest(sketch: SketchView | undefined): string {
+  if (!sketch) return '';
+  return `Учесть эскиз «${sketch.graph.title}», вариант ${sketch.version}: ${sketch.instruction}`.slice(
+    0,
+    4000,
+  );
+}
+
+function ProposalSketchChoice({
+  parent,
+  draft,
+  setDraft,
+  storageKey,
+}: DraftFields & { parent: ProposalView | undefined; storageKey: string }) {
+  if (!parent?.source_sketch_id) return null;
+  return (
+    <div>
+      <label className="proposal-confirm">
+        <input
+          type="checkbox"
+          checked={draft.includeParentSketch}
+          onChange={(event) => {
+            setDraft({ ...draft, includeParentSketch: event.target.checked, confirmed: null });
+            sessionStore.set(
+              `${storageKey}:source-sketch`,
+              event.target.checked ? 'include' : 'omit',
+            );
+          }}
+        />
+        Использовать исходный эскиз предложения
+      </label>
+      <p>Если база изменилась, можно подготовить исправление без прежнего эскиза.</p>
+    </div>
+  );
 }
 
 function ProposalRequest({
@@ -269,6 +332,7 @@ function ProposalSubmit({
   command,
   refreshing,
   context,
+  sourceSketchId,
 }: {
   choices: ProposalChoices;
   draft: ProposalDraft;
@@ -276,6 +340,7 @@ function ProposalSubmit({
   command: ReturnType<typeof useProposalCommand>;
   refreshing: boolean;
   context: { version?: number; targetId?: string; designScope: 'data_flows' } | undefined;
+  sourceSketchId: string | undefined;
 }) {
   const selected = choices.requirements.find((item) => item.id === draft.requirementId);
   const view = choices.views.find((item) => item.id === draft.viewId);
@@ -302,6 +367,7 @@ function ProposalSubmit({
       parent_proposal_id: parent?.proposal_id ?? null,
       feedback: parent ? draft.feedback.trim() : null,
       ...proposalTarget(context, parent),
+      source_sketch_id: proposalSketchSource(sourceSketchId, parent, draft.includeParentSketch),
     });
   };
   return (
@@ -344,6 +410,16 @@ function ProposalBaseNotice({
       {baseVersion}; проверьте актуальное основание перед отправкой.
     </p>
   );
+}
+
+function proposalSketchSource(
+  selected: string | undefined,
+  parent: ProposalView | undefined,
+  includeParent: boolean,
+): string | null | undefined {
+  if (selected) return selected;
+  if (!parent?.source_sketch_id) return undefined;
+  return includeParent ? parent.source_sketch_id : null;
 }
 
 function proposalEvidenceKey(choices: ProposalChoices, draft: ProposalDraft): string {

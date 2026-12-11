@@ -6,6 +6,8 @@ import { ApiError } from './api-error';
 
 export type DiagramSource = DiagramSourceOutput;
 export type { DiagramView };
+export const diagramSourceKey = (source: DiagramSource) =>
+  source.kind === 'git' ? `git:${source.sha}` : `draft:${source.version}:${source.digest}`;
 export type ModelView = z.infer<typeof zModelView>;
 export const diagramRoot = (taskId: string) => `/tasks/${taskId}`;
 export const diagramSources = (taskId: string) =>
