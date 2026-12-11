@@ -7,6 +7,7 @@ class PromptFragment:
     text: str
     section: str
     path: str
+    context_only: bool = False
 
 
 @dataclass(frozen=True)

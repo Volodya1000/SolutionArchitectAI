@@ -174,7 +174,6 @@ class ProposalReceipt(DTO):
 
 
 class ProposalProgress(DTO):
-    design_scope: Literal["component_responsibility", "data_flows"] = "component_responsibility"
     proposal_id: UUID
     chat_id: UUID
     status: ProposalStatus

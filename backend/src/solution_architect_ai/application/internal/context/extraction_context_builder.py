@@ -14,6 +14,7 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPack,
     ContextPart,
     ContextPolicy,
+    ExtractionWindow,
 )
 from solution_architect_ai.application.internal.context.context_payload import (
     ContextPayload,
@@ -62,7 +63,10 @@ class ExtractionContextBuilder:
         )
 
     def messages(
-        self, fragments: tuple[ContextFragment, ...], scope: str
+        self,
+        fragments: tuple[ContextFragment, ...],
+        scope: str,
+        primary_fragment_ids: frozenset[str] | None = None,
     ) -> tuple[StructuredMessage, ...]:
         payload: ContextPayload = ContextPayload(
             scope,
@@ -74,6 +78,8 @@ class ExtractionContextBuilder:
                         value for value in (item.locator.section, item.table_header) if value
                     ),
                     item.locator.path,
+                    primary_fragment_ids is not None
+                    and str(item.fragment_id) not in primary_fragment_ids,
                 )
                 for index, item in enumerate(fragments)
             ],
@@ -83,13 +89,25 @@ class ExtractionContextBuilder:
             StructuredMessage(MessageRole.USER, json.dumps(asdict(payload), ensure_ascii=False)),
         )
 
-    def estimate(self, fragments: tuple[ContextFragment, ...], scope: str) -> int:
-        return self.token_counter.count(token_messages(self.rendered(fragments, scope)))
+    def estimate(
+        self,
+        fragments: tuple[ContextFragment, ...],
+        scope: str,
+        primary_fragment_ids: frozenset[str] | None = None,
+    ) -> int:
+        return self.token_counter.count(
+            token_messages(self.rendered(fragments, scope, primary_fragment_ids))
+        )
 
     def rendered(
-        self, fragments: tuple[ContextFragment, ...], scope: str
+        self,
+        fragments: tuple[ContextFragment, ...],
+        scope: str,
+        primary_fragment_ids: frozenset[str] | None = None,
     ) -> tuple[StructuredMessage, ...]:
-        messages: tuple[StructuredMessage, ...] = self.messages(fragments, scope)
+        messages: tuple[StructuredMessage, ...] = self.messages(
+            fragments, scope, primary_fragment_ids
+        )
         return render_messages(
             StructuredRequest(messages, self.profile),
             RequirementsExtraction,
@@ -100,9 +118,14 @@ class ExtractionContextBuilder:
     def response_estimate(self, fragments: tuple[ContextFragment, ...]) -> int:
         return estimate_response_tokens(fragments, self.token_counter)
 
-    def fits(self, fragments: tuple[ContextFragment, ...], scope: str) -> bool:
+    def fits(
+        self,
+        fragments: tuple[ContextFragment, ...],
+        scope: str,
+        primary_fragment_ids: frozenset[str] | None = None,
+    ) -> bool:
         return (
-            self.estimate(fragments, scope)
+            self.estimate(fragments, scope, primary_fragment_ids)
             <= self.context_policy.context_window
             - self.context_policy.output_limit
             - self.context_policy.service_tokens
@@ -169,14 +192,15 @@ class ExtractionContextBuilder:
         if not documents or not self.fits((), scope):
             raise ContextTooLarge("schema_prompt_output_exceed_context")
         pieces: list[ContextFragment] = self.pieces(documents, scope)
-        groups: list[tuple[ContextFragment, ...]] = self.groups(pieces, scope)
+        groups: list[ExtractionWindow] = self.groups(pieces, scope)
         if not groups:
             raise ContextTooLarge("no_text_fragments")
         structural_ids: frozenset[str] = frozenset(
             identifier for document in documents for identifier in structural_fragment_ids(document)
         )
         parts: tuple[ContextPart, ...] = tuple(
-            self.part(group, scope, structural_ids) for group in groups
+            self.part(group.fragments, scope, structural_ids, group.primary_fragment_ids)
+            for group in groups
         )
         identity: str = context_digest(
             documents, parts, scope, self.schema, self.context_policy, self.rendered((), scope)
@@ -216,10 +240,8 @@ class ExtractionContextBuilder:
                 )
         return pieces
 
-    def groups(
-        self, pieces: list[ContextFragment], scope: str
-    ) -> list[tuple[ContextFragment, ...]]:
-        groups: list[tuple[ContextFragment, ...]] = []
+    def groups(self, pieces: list[ContextFragment], scope: str) -> list[ExtractionWindow]:
+        groups: list[ExtractionWindow] = []
         _version_id: UUID
         document_pieces: Iterator[ContextFragment]
         for _version_id, document_pieces in groupby(pieces, key=lambda item: item.version_id):
@@ -227,9 +249,31 @@ class ExtractionContextBuilder:
             offset: int = 0
             while offset < len(remaining):
                 length: int = self.group_length(remaining, offset, scope)
-                groups.append(remaining[offset : offset + length])
-                offset += length
+                window: ExtractionWindow = self.boundary_window(remaining, offset, length, scope)
+                groups.append(window)
+                offset += len(window.primary_fragments)
         return groups
+
+    def boundary_window(
+        self, pieces: tuple[ContextFragment, ...], offset: int, maximum: int, scope: str
+    ) -> ExtractionWindow:
+        # Neighboring original fragments complete wrapped statements without
+        # assigning their candidates or coverage to this window. Slices of the
+        # same original retain the existing non-overlapping handling.
+        length: int
+        for length in range(maximum, 0, -1):
+            primary: tuple[ContextFragment, ...] = pieces[offset : offset + length]
+            start: int = offset - int(
+                offset > 0 and pieces[offset - 1].fragment_id != primary[0].fragment_id
+            )
+            end: int = offset + length
+            end += int(end < len(pieces) and pieces[end].fragment_id != primary[-1].fragment_id)
+            expanded: tuple[ContextFragment, ...] = pieces[start:end]
+            if self.fits(expanded, scope, frozenset(str(item.fragment_id) for item in primary)):
+                return ExtractionWindow(expanded, primary)
+        # A source that fills the budget alone must still make forward progress.
+        primary = pieces[offset : offset + maximum]
+        return ExtractionWindow(primary, primary)
 
     def group_length(self, pieces: tuple[ContextFragment, ...], offset: int, scope: str) -> int:
         # Grow geometrically rather than tokenize every growing prefix. The final
@@ -257,11 +301,13 @@ class ExtractionContextBuilder:
         fragments: tuple[ContextFragment, ...],
         scope: str,
         structural_ids: frozenset[str] = frozenset(),
+        primary_fragment_ids: frozenset[str] | None = None,
     ) -> ContextPart:
         return ContextPart(
-            part_digest(fragments),
+            part_digest(fragments, primary_fragment_ids),
             fragments,
-            self.messages(fragments, scope),
-            self.estimate(fragments, scope),
+            self.messages(fragments, scope, primary_fragment_ids),
+            self.estimate(fragments, scope, primary_fragment_ids),
             structural_ids.intersection(str(fragment.fragment_id) for fragment in fragments),
+            primary_fragment_ids,
         )
