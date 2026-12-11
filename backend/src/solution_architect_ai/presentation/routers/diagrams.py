@@ -14,6 +14,7 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramViews,
     ModelView,
 )
+from solution_architect_ai.application.models.inbound.interaction_models import ModelInteractions
 from solution_architect_ai.application.protocols.inbound.diagram_protocols import TaskDiagramFactory
 from solution_architect_ai.application.services.diagram_service import DiagramService
 
@@ -55,6 +56,26 @@ async def export_data(body: DiagramSource, service: ReadDiagram) -> Response:
         media_type="text/html; charset=utf-8",
         headers={
             "Content-Disposition": 'attachment; filename="data.html"',
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )
+
+
+@router.post("/model-interactions")
+async def interactions(body: DiagramSource, service: ReadDiagram) -> ModelInteractions:
+    """Read systems, interfaces and calls from the selected authorized snapshot."""
+    return await service.interactions(body)
+
+
+@router.post("/model-interactions/export", response_class=Response)
+async def export_interactions(body: DiagramSource, service: ReadDiagram) -> Response:
+    return Response(
+        content=await service.export_interactions(body),
+        media_type="text/html; charset=utf-8",
+        headers={
+            "Content-Disposition": 'attachment; filename="interactions.html"',
             "Content-Security-Policy": "default-src 'none'; sandbox",
             "X-Content-Type-Options": "nosniff",
             "Cache-Control": "private, no-store",

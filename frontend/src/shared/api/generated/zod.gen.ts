@@ -593,6 +593,7 @@ export const zDiscussionView = z.object({
   fragment_id: z.uuid().nullable(),
   history_id: z.uuid().nullable(),
   kind: z.enum(['requirement', 'source', 'decision', 'model_data']),
+  model_design_scope: z.enum(['data_flows', 'interactions']).nullable(),
   model_source: zDiagramSourceOutput.nullable(),
   model_subject_id: z.uuid().nullable(),
   model_view_id: z.uuid().nullable(),
@@ -658,6 +659,19 @@ export const zImportDraft = z.object({
  */
 export const zInitializeArchitecture = z.object({
   operation_id: z.uuid(),
+});
+
+/**
+ * InteractionDiagramEdge
+ */
+export const zInteractionDiagramEdge = z.object({
+  flow_ids: z.array(z.uuid()),
+  id: z.uuid(),
+  interface_id: z.uuid().nullable(),
+  label: z.string(),
+  relationship_id: z.uuid(),
+  source_id: z.uuid(),
+  target_id: z.uuid(),
 });
 
 export const zJsonValue = z.unknown();
@@ -733,6 +747,7 @@ export const zMessageView = z.object({
  * ModelDataSubject
  */
 export const zModelDataSubject = z.object({
+  design_scope: z.enum(['data_flows', 'interactions']).optional().default('data_flows'),
   kind: z.literal('model_data'),
   source: zDiagramSourceInput,
   subject_id: z.uuid(),
@@ -894,6 +909,15 @@ export const zImportCatalog = z.object({
   object_ids: z.array(z.uuid()).min(1).max(200),
   operation_id: z.uuid(),
   view_name: zCatalogName,
+});
+
+/**
+ * InteractionDiagram
+ */
+export const zInteractionDiagram = z.object({
+  edges: z.array(zInteractionDiagramEdge),
+  nodes: z.array(zDataDiagramNode),
+  views: z.array(zDiagramViewChoice),
 });
 
 /**
@@ -1270,7 +1294,7 @@ export const zProposalView = z.object({
   decision_actor_name: z.string().nullable(),
   dependent_decision: z.string().nullable(),
   design_scope: z
-    .enum(['component_responsibility', 'data_flows'])
+    .enum(['component_responsibility', 'data_flows', 'interactions'])
     .default('component_responsibility'),
   diagnostics: z.array(z.string()).default([]),
   diff: z.array(zProposalDelta).default([]),
@@ -1278,6 +1302,7 @@ export const zProposalView = z.object({
   feedback: z.string().nullable(),
   gap: z.string().nullable(),
   input_digest: z.string().nullable(),
+  interaction_subject_id: z.uuid().nullable(),
   message_id: z.uuid(),
   model_profile: z.string().default(''),
   observed_head: z.string(),
@@ -2027,7 +2052,7 @@ export const zStartProposal = z.object({
   confirm_evidence: z.literal(true),
   data_subject_id: z.uuid().nullish(),
   design_scope: z
-    .enum(['component_responsibility', 'data_flows'])
+    .enum(['component_responsibility', 'data_flows', 'interactions'])
     .optional()
     .default('component_responsibility'),
   expected_base_head: zGitSha.nullish(),
@@ -2035,6 +2060,7 @@ export const zStartProposal = z.object({
   expected_observed_head: zGitSha.nullish(),
   expected_version: z.int().gte(1),
   feedback: zProposalText.nullish(),
+  interaction_subject_id: z.uuid().nullish(),
   operation_id: z.uuid(),
   parent_proposal_id: z.uuid().nullish(),
   request_text: zProposalText,
@@ -2248,6 +2274,8 @@ export const zDataFlowRow = z.object({
   attributes: z.array(zAttribute),
   data_sets: z.array(zDataEntity),
   id: z.uuid(),
+  interaction_id: z.uuid().nullable(),
+  interface: zDataEntity.nullable(),
   name: z.string(),
   periodicity: z.string().nullable(),
   provenance: zProvenance,
@@ -2333,6 +2361,41 @@ export const zDecisionMemoryView = z.object({
   model_digest: z.string(),
   task_id: z.uuid(),
   version: z.int(),
+});
+
+/**
+ * InterfaceRow
+ */
+export const zInterfaceRow = z.object({
+  attributes: z.array(zAttribute),
+  id: z.uuid(),
+  name: z.string(),
+  owner: zDataEntity.nullable(),
+  port: z.string().nullable(),
+  protocol: z.string().nullable(),
+  provenance: zProvenance,
+  revision: z.int(),
+  security: z.string().nullable(),
+});
+
+/**
+ * InteractionRow
+ */
+export const zInteractionRow = z.object({
+  attributes: z.array(zAttribute),
+  flows: z.array(zDataFlowRow),
+  id: z.uuid(),
+  initiator: zDataEntity,
+  interface: zInterfaceRow.nullable(),
+  mode: z.string().nullable(),
+  name: z.string(),
+  port: z.string().nullable(),
+  protocol: z.string().nullable(),
+  provenance: zProvenance,
+  receiver: zDataEntity,
+  revision: z.int(),
+  security: z.string().nullable(),
+  usages: z.array(zModelObjectUsage),
 });
 
 /**
@@ -2464,6 +2527,34 @@ export const zSketchView = z.object({
   svg_digest: z.string(),
   task_id: z.uuid(),
   version: z.int().gte(1),
+});
+
+/**
+ * SystemRow
+ */
+export const zSystemRow = z.object({
+  attributes: z.array(zAttribute),
+  id: z.uuid(),
+  kind: zObjectKind,
+  name: z.string(),
+  owner: zDataEntity.nullable(),
+  provenance: zProvenance,
+  revision: z.int(),
+});
+
+/**
+ * ModelInteractions
+ */
+export const zModelInteractions = z.object({
+  diagram: zInteractionDiagram,
+  interactions: z.array(zInteractionRow),
+  interfaces: z.array(zInterfaceRow),
+  model_digest: z.string(),
+  revision_label: z.string(),
+  source: zDiagramSourceOutput,
+  sources: z.array(zProposalSource),
+  systems: z.array(zSystemRow),
+  task_id: z.uuid(),
 });
 
 /**
@@ -4490,6 +4581,33 @@ export const zExportDataApiTasksTaskIdModelDataExportPostBody = z.discriminatedU
 ]);
 
 export const zExportDataApiTasksTaskIdModelDataExportPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Body
+ */
+export const zInteractionsApiTasksTaskIdModelInteractionsPostBody = z.discriminatedUnion('kind', [
+  zDraftDiagramSourceInput,
+  zGitDiagramSourceInput,
+]);
+
+export const zInteractionsApiTasksTaskIdModelInteractionsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zInteractionsApiTasksTaskIdModelInteractionsPostResponse = zModelInteractions;
+
+/**
+ * Body
+ */
+export const zExportInteractionsApiTasksTaskIdModelInteractionsExportPostBody =
+  z.discriminatedUnion('kind', [zDraftDiagramSourceInput, zGitDiagramSourceInput]);
+
+export const zExportInteractionsApiTasksTaskIdModelInteractionsExportPostPath = z.object({
   task_id: z.uuid(),
 });
 
