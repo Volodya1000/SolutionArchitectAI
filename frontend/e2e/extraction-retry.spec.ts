@@ -2,7 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { preferencesSchema } from '../src/shared/api/transport/client';
+import { preferencesSchema } from '../src/shared/api/contracts/preferences';
 import {
   extractionRetrySchema,
   type ExtractionRetryCommand,
