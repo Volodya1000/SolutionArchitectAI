@@ -86,6 +86,7 @@ it('opens a bound correction request with the check requirement and view fixed t
   show();
   expect(await screen.findByRole('combobox', { name: 'Требование' })).toBeDisabled();
   expect(screen.getByRole('combobox', { name: 'Логический вид' })).toBeDisabled();
+  expect(screen.getByRole('region', { name: 'Основание нового предложения' })).toBeVisible();
   expect(screen.getByRole('textbox', { name: 'Запрос изменения' })).toHaveDisplayValue(
     /У вызова справочника указан HTTP/,
   );
@@ -236,6 +237,7 @@ it('keeps a child correction bound to the original check instead of exposing gen
   expect(await screen.findByRole('combobox', { name: 'Требование' })).toBeDisabled();
   expect(screen.getByRole('combobox', { name: 'Требование' })).toHaveValue(formalRequirementId);
   expect(screen.getByRole('combobox', { name: 'Логический вид' })).toBeDisabled();
+  expect(screen.getByRole('region', { name: 'Основание исправления' })).toBeVisible();
   await userEvent.type(
     screen.getByRole('textbox', { name: 'Что исправить' }),
     'Уточнить исправление по исходному замечанию.',

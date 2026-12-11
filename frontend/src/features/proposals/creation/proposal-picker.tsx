@@ -64,6 +64,14 @@ function ProposalPickerContent({
   if (restriction) return <p className="notice">{restriction}</p>;
   if (!open || disabled) return null;
   return (
-    <ProposalForm taskId={taskId} chatId={chatId} context={discussionProposalContext(discussion)} />
+    <>
+      <h2 className="sr-only">Подготовка предложения</h2>
+      <h3 className="sr-only">Основание и запрос изменения</h3>
+      <ProposalForm
+        taskId={taskId}
+        chatId={chatId}
+        context={discussionProposalContext(discussion)}
+      />
+    </>
   );
 }

@@ -65,6 +65,7 @@ export function ProposalForm({
               setDraft={setDraft}
               taskId={taskId}
               context={context}
+              evidenceLabel={parent ? 'Основание исправления' : 'Основание нового предложения'}
             />
             <ProposalSubmit
               choices={choices.data}

@@ -26,16 +26,18 @@ export function ProposalEvidence({
   taskId,
   version,
   compact = false,
+  label = 'Основание предложения',
 }: {
   requirement: ProposalView['requirement'];
   taskId: string;
   version: number;
   compact?: boolean;
+  label?: string;
 }) {
   const scope = useTaskScope();
   const title = distinctRequirementTitle(requirement);
   return (
-    <section className="proposal-evidence" aria-label="Основание предложения">
+    <section className="proposal-evidence" aria-label={label}>
       {compact ? (
         <details>
           <summary>

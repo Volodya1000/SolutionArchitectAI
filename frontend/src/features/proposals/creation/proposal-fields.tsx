@@ -71,10 +71,12 @@ export function ProposalChoiceFields({
   setDraft,
   taskId,
   context,
+  evidenceLabel,
 }: DraftFields & {
   choices: ProposalChoices;
   taskId: string;
   context: ProposalContext | undefined;
+  evidenceLabel: string;
 }) {
   const selected = choices.requirements.find((item) => item.id === draft.requirementId);
   return (
@@ -89,7 +91,12 @@ export function ProposalChoiceFields({
         locked={Boolean(context?.check)}
       />
       {selected && (
-        <ProposalEvidence requirement={selected} taskId={taskId} version={choices.base_version} />
+        <ProposalEvidence
+          requirement={selected}
+          taskId={taskId}
+          version={choices.base_version}
+          label={evidenceLabel}
+        />
       )}
       {selected && selected.blockers.length > 0 && (
         <div role="alert">

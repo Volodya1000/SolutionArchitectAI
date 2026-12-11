@@ -80,14 +80,16 @@ async function submitProposal(
   await form
     .getByRole('combobox', { name: 'Логический вид' })
     .selectOption({ label: 'Компоненты отчётности' });
-  await expect(form.getByRole('region', { name: 'Основание предложения' })).toContainText('минут');
+  await expect(form.getByRole('region', { name: 'Основание нового предложения' })).toContainText(
+    'минут',
+  );
   const choicesResponse = await page.request.get(`${root}/chats/${chatId}/proposal-choices`);
   expect(choicesResponse.ok()).toBe(true);
   const choices = zProposalChoices.parse(await choicesResponse.json());
   const selectedRequirement = await requirements.inputValue();
   const requirement = choices.requirements.find((item) => item.id === selectedRequirement);
   if (!requirement) throw new Error('Selected requirement is missing from the pinned choices');
-  const basis = form.getByRole('region', { name: 'Основание предложения', exact: true });
+  const basis = form.getByRole('region', { name: 'Основание нового предложения', exact: true });
   await expect(
     basis.getByRole('heading', { name: `Требование ${requirement.code}`, exact: true }),
   ).toBeVisible();

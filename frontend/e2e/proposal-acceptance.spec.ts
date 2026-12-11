@@ -81,7 +81,7 @@ async function generateProposal(page: Page, root: string, chatId: string) {
   const selectedRequirement = await requirements.inputValue();
   const requirement = choices.requirements.find((item) => item.id === selectedRequirement);
   if (!requirement) throw new Error('Selected requirement is missing from the pinned choices');
-  const basis = form.getByRole('region', { name: 'Основание предложения', exact: true });
+  const basis = form.getByRole('region', { name: 'Основание нового предложения', exact: true });
   await expect(
     basis.getByRole('heading', { name: `Требование ${requirement.code}`, exact: true }),
   ).toBeVisible();

@@ -34,6 +34,7 @@ export function Proposals() {
       {proposalId ? (
         <>
           <TaskLink to="/proposals">Все предложения задачи</TaskLink>
+          <h2 className="sr-only">Рассмотрение выбранного предложения</h2>
           <ProposalOrigin items={index.data} proposalId={proposalId} />
           <ProposalCard key={proposalId} taskId={taskId} messageId={proposalId} standalone />
         </>
