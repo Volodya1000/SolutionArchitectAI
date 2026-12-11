@@ -7,8 +7,9 @@
 
 Использованы два существующих примера проекта: `docs/examples/reporting-system.md`
 и `docs/technical/evidence/example-live-audit/parts-i-ii.pdf`. Часть III с ожидаемой
-архитектурой не является входом PDF-проверки. Копии исходных байтов находятся в
-[sources](sources/), SHA-256 — в [manifest.json](manifest.json). Суффикс `.md.source`
+архитектурой не является входом PDF-проверки. Копии исходных байтов:
+[Markdown](sources/reporting-system.md.source) и [PDF](sources/parts-i-ii.pdf),
+SHA-256 — в [manifest.json](manifest.json). Суффикс `.md.source`
 сохраняет raw Markdown без применения правил оформления технической документации.
 
 Запросы прошли через production `DocumentParser`, DI extraction context/policy,
