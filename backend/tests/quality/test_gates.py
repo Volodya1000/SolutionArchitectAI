@@ -124,13 +124,13 @@ def constructor_calls(tree: ast.AST, names: set[str]) -> Iterator[ast.Call]:
 def test_resource_construction_stays_in_composition_and_scoped_factories() -> None:
     source: Path = Path(__file__).parents[2] / "src/solution_architect_ai"
     owners: set[str] = {
-        "di/providers.py",
+        "di/providers/app.py",
         "di/migrate.py",
-        "di/documents.py",
-        "di/extraction.py",
-        "di/clarifications.py",
-        "di/discussions.py",
-        "di/diagrams.py",
+        "di/providers/documents.py",
+        "di/providers/extraction.py",
+        "di/providers/clarifications.py",
+        "di/providers/discussions.py",
+        "di/providers/diagrams.py",
     }
     constructors: set[str] = {
         "AsyncSession",

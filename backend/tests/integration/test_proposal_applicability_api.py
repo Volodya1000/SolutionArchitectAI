@@ -62,7 +62,7 @@ from solution_architect_ai.application.models.inbound.publication_models import 
 from solution_architect_ai.application.models.outbound.git_models import Revision
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.application.services.task_service import TaskAccess
-from solution_architect_ai.di.architecture import TaskContextResolver
+from solution_architect_ai.di.providers.architecture import TaskContextResolver
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectKind
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import (

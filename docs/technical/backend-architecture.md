@@ -89,6 +89,23 @@ Application задаёт этапы extraction, фиксированные пе�
 Роутеры находятся в `presentation/routers`; HTTP-обработчики ошибок — в Presentation. Контроллер получает прикладной сервис и адаптирует HTTP/SSE/поток файла, без прямого доступа к store или LLM. Architecture Depends разрешают сервис в task scope, сохраняя различие чтения и записи и валидацию HTTP-запроса. Application не знает FastAPI или Dishka.
 
 DI связывает исходящие порты с адаптерами, задаёт scopes и lifecycle workers.
+Провайдеры Dishka и конкретные scoped-фабрики находятся в `di/providers`;
+общий `AppProvider` — в `di/providers/app.py`. Остальные модули DI разделены
+по назначению:
+
+| Модуль | Ответственность и основание расположения |
+| --- | --- |
+| `di/main.py` | Composition Root: связывает провайдеры, HTTP-приложение и lifecycle фоновых workers. |
+| `di/server.py`, `di/container.py` | Точки запуска того же Composition Root через Uvicorn и контейнерный runtime. |
+| `di/migrate.py` | Отдельная точка сборки ресурсов для Alembic и LangGraph checkpoint migrations. Сами миграции остаются в Persistence. |
+| `di/database.py` | Преобразует типизированные настройки Config в URL SQLAlchemy для провайдеров и миграций. Эта связь относится к Composition Root; Persistence не импортирует Config. |
+
+`LLMHttpClients` описывает пару HTTP-клиентов адаптеров LLM и находится в
+`infrastructure/llm/http_clients.py`. Их создание и закрытие по-прежнему
+принадлежат APP-провайдеру. `SharedTaskRuntime`, `TaskContextResolver` и
+scoped-фабрики остаются в `di/providers`: они связывают ресурсы и прикладные
+сервисы с авторизованной задачей, делегируя проверку прав в Application.
+
 `TaskService` проверяет право доступа и состояние задачи. `TaskContextResolver`
 один раз связывает авторизованные `TaskBinding`, `ActorContext` и
 `StoreContext[ArchitectureStore]` для каждой операции. Открытие короткой

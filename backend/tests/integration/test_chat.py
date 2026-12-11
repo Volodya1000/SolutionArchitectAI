@@ -20,8 +20,8 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
 )
 from solution_architect_ai.application.models.inbound.discussion_models import DiscussionView
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.di.database import database_url
 from solution_architect_ai.di.main import bootstrap, create_app
-from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.models import TaskRow

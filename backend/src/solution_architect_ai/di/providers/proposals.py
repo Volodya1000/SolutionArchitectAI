@@ -59,7 +59,7 @@ from solution_architect_ai.application.services.proposal_service import Proposal
 from solution_architect_ai.application.services.task_service import TaskAccess
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.architecture import TaskContextResolver
+from solution_architect_ai.di.providers.architecture import TaskContextResolver
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
 from solution_architect_ai.infrastructure.concurrency.proposal_executor import (
     AsyncioProposalExecutor,
