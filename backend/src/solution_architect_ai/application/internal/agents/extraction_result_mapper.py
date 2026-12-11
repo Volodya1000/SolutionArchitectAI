@@ -78,13 +78,21 @@ def verify_result(result: RequirementsExtraction, part: ContextPart) -> PartResu
     requirements: list[RequirementView] = [
         requirement_view(item, part)
         for item in result.requirements
+        if any(not part.is_context_only_source(evidence.fragment_id) for evidence in item.evidence)
         if not all(
             part.resolve_source_label(evidence.fragment_id) in part.structural_fragment_ids
             for evidence in item.evidence
         )
     ]
-    requirements.extend(issue_view(item, part) for item in result.gaps)
-    requirements.extend(issue_view(item, part) for item in result.contradictions)
+    issues: tuple[ExtractedGap | ExtractedContradiction, ...] = (
+        *result.gaps,
+        *result.contradictions,
+    )
+    requirements.extend(
+        issue_view(item, part)
+        for item in issues
+        if any(not part.is_context_only_source(evidence.fragment_id) for evidence in item.evidence)
+    )
     return PartResult(
         part_id=part.id,
         requirements=requirements,
@@ -92,6 +100,7 @@ def verify_result(result: RequirementsExtraction, part: ContextPart) -> PartResu
             {
                 str(item.fragment_id)
                 for item in part.fragments
+                if part.owns_source(str(item.fragment_id))
                 if item.offset + len(item.text) >= item.total_length
             }
         ),

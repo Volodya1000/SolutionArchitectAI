@@ -1,0 +1,2078 @@
+{
+  "input": {
+    "original_pdf": "docs/pdf/example.pdf",
+    "original_sha256": "2d6ab39f527b9667bf0a999389472baf317b5073e708a71edeeb18094ae21724",
+    "selected_physical_pages": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "selected_pdf_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+    "parsed_fragment_count": 189,
+    "expected_architecture_supplied_to_model": false
+  },
+  "runs": [
+    {
+      "revision": "54329df",
+      "run_id": "16a3cb9f-84de-4da3-8751-0ea3339d1a32",
+      "version_ids": [
+        "db26cdb1-2d16-4ffb-be93-668ccdcfe259"
+      ],
+      "model_profile": {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "model": "gemini-3.1-flash-lite",
+        "context_window": 12288,
+        "output_limit": 6912,
+        "temperature": 0.2,
+        "approximate_chars_per_token": 2.0,
+        "concurrency": 1,
+        "structured_mode": "json_text",
+        "service_tokens": 256,
+        "retry": {
+          "network_retries": 1,
+          "validation_retries": 2,
+          "max_total_requests": 128,
+          "deadline_seconds": 1800.0,
+          "request_timeout_seconds": 600.0,
+          "backoff_initial": 0.25,
+          "backoff_max": 2.0,
+          "jitter": 0.1
+        }
+      },
+      "status": "failed",
+      "error_code": "unavailable",
+      "progress": {
+        "completed_parts": 4,
+        "total_parts": 6
+      },
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 129,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requests": 6,
+      "network_failures": 1,
+      "corrections": 0,
+      "candidate_count": 38,
+      "citation_count": 84,
+      "exact_citation_count": 84,
+      "citation_errors": [],
+      "source_prefix_sent_exact": true,
+      "fragment_occurrences_sent": 162,
+      "unique_request_windows": 5,
+      "attempts": [
+        {
+          "outcome": "response",
+          "schema": "RequirementsExtraction",
+          "seconds": 2.6626511520000804,
+          "input_tokens": 2311,
+          "output_tokens": 1200
+        },
+        {
+          "outcome": "response",
+          "schema": "RequirementsExtraction",
+          "seconds": 23.14400371499994,
+          "input_tokens": 2225,
+          "output_tokens": 2127
+        },
+        {
+          "outcome": "response",
+          "schema": "RequirementsExtraction",
+          "seconds": 10.468544497999915,
+          "input_tokens": 2343,
+          "output_tokens": 1020
+        },
+        {
+          "outcome": "response",
+          "schema": "RequirementsExtraction",
+          "seconds": 76.71594949400003,
+          "input_tokens": 2255,
+          "output_tokens": 2129
+        },
+        {
+          "event": "provider_failure",
+          "status": 503,
+          "body": [
+            {
+              "error": {
+                "code": 503,
+                "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+                "status": "UNAVAILABLE"
+              }
+            }
+          ]
+        },
+        {
+          "event": "provider_failure",
+          "status": 503,
+          "body": [
+            {
+              "error": {
+                "code": 503,
+                "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+                "status": "UNAVAILABLE"
+              }
+            }
+          ]
+        }
+      ],
+      "independent_requirement_mapping": {
+        "R-01": [
+          "a90afc4d-efb7-4f26-a6e3-1d68d1edb92b"
+        ],
+        "R-02": [
+          "9f7d8295-582e-48db-ba49-a41c5d1d363a"
+        ],
+        "R-03": [
+          "452f66fa-a90b-4ca0-802f-7e169cb4a333"
+        ],
+        "R-04": [
+          "795fac9a-c3c3-45c8-924f-6e0752f38236",
+          "703e491d-e1c0-44d3-821a-b2f5b6fe87ee",
+          "495ea80d-7ce2-4f0d-890c-12e2075b3ab8"
+        ],
+        "R-05": [
+          "6c9518dd-b14d-4e33-be96-f15228dbf4da"
+        ],
+        "R-06": [
+          "000af860-0172-4e1f-8b81-86589603b11a",
+          "913e95c2-d9dd-47b9-900d-1381a92661d2",
+          "85c4c71d-3738-4396-a90e-ad23570e03aa"
+        ],
+        "R-07": [
+          "05c7cf35-958b-47ac-8be5-5baa8b31a61f"
+        ],
+        "N-01": [
+          "be7e37a2-5a02-483a-947a-61e8b4663512"
+        ],
+        "N-02": [
+          "d8ba2855-f9f0-456f-af9b-20de6692bf76"
+        ],
+        "N-03": [
+          "dab96eea-6690-4fb5-9d19-14ac73b8bef5"
+        ]
+      },
+      "candidates": [
+        {
+          "id": "d15a6ee8-9c54-4474-babd-9f65c221304f",
+          "category": "functional",
+          "normalized_text": "Система учёта подразделений должна предоставлять полный справочник подразделений всех передаваемых продаж к 05:45.",
+          "sources": [
+            {
+              "fragment_id": "9b83c248-eaca-51dc-9755-965e6bcff4a6",
+              "path": "page/3/line/24",
+              "quote": "Предоставляет полный справочник к",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "6d60b837-9527-523d-9b6e-40e8707d5ad4",
+              "path": "page/3/line/25",
+              "quote": "05:45, содержащий подразделения всех",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "b7a8c56f-5b15-5b0f-8f9d-f47d150a54af",
+              "path": "page/3/line/26",
+              "quote": "передаваемых продаж",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "11f0f7ee-6335-47e8-b61d-d95bbba344a9",
+          "category": "non_functional",
+          "normalized_text": "Система учёта подразделений использует протокол HTTPS на порту 443.",
+          "sources": [
+            {
+              "fragment_id": "9b83c248-eaca-51dc-9755-965e6bcff4a6",
+              "path": "page/3/line/24",
+              "quote": "HTTPS                            443",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "d21d5f00-8e04-4a6f-a4fd-54f9689bda24",
+          "category": "functional",
+          "normalized_text": "Система корпоративного доступа выполняет 2FA, проверку сессии, проверку второго фактора и проверку роли пользователя.",
+          "sources": [
+            {
+              "fragment_id": "9d7c5788-70bd-5f43-bda5-b267cb2d1587",
+              "path": "page/3/line/27",
+              "quote": "Выполняет двухфакторную",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "332779e8-91b7-529c-8d30-17deb4635bcf",
+              "path": "page/3/line/28",
+              "quote": "аутентификацию (2FA), проверяет",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "b7458264-caa7-5358-a8a7-2af5cfcd09c4",
+              "path": "page/3/line/29",
+              "quote": "пользовательскую сессию, факт второго",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "81278249-1c6a-50ce-b930-cb49d8f18f09",
+              "path": "page/3/line/30",
+              "quote": "фактора и роль.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "9c1559c7-b9ea-4442-987c-0d3906e9e920",
+          "category": "functional",
+          "normalized_text": "При недоступности проверки аутентификации запрос должен быть отклонен.",
+          "sources": [
+            {
+              "fragment_id": "3cd89503-95fc-5c26-8539-95732d3733d4",
+              "path": "page/3/line/32",
+              "quote": "При недоступности проверки запрос",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "ee8ce04a-cc22-51e6-a9af-2a78c6819f01",
+              "path": "page/3/line/33",
+              "quote": "отклоняется",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "16f93af1-3e2c-4b2f-b185-a6ae501f7f84",
+          "category": "functional",
+          "normalized_text": "Платформа PostgreSQL позволяет создавать отдельные логические БД для приложений и разграничивать права доступа для сервисных учётных записей.",
+          "sources": [
+            {
+              "fragment_id": "ec09bb3f-cfaf-575f-a9d5-f5cfe3246643",
+              "path": "page/3/line/34",
+              "quote": "Позволяет создать отдельную логическую",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "38e8f4f2-4860-5775-a18a-e41424fd14d0",
+              "path": "page/3/line/35",
+              "quote": "БД для нового приложения и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "59ac8b34-ac57-5c46-bee0-33c602b06e11",
+              "path": "page/3/line/36",
+              "quote": "разграничить права чтения и записи",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "ce419996-04b4-597b-ace6-0efa28ad809b",
+              "path": "page/3/line/37",
+              "quote": "сервисных учётных записей.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "f9230999-7d11-4f09-a190-9ebe8007b914",
+          "category": "non_functional",
+          "normalized_text": "Платформа PostgreSQL поддерживает заданный объём данных, ежедневное резервное копирование и восстановление в рамках регламента N-02.",
+          "sources": [
+            {
+              "fragment_id": "f8cf3c68-bcad-5bb5-b338-67b348ac2be9",
+              "path": "page/3/line/38",
+              "quote": "Поддерживает заданный объём,",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "0e0cb83e-5a9e-592a-b22a-38dc44a494f1",
+              "path": "page/3/line/39",
+              "quote": "ежедневные резервные копии и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "230d91a0-b890-5381-8407-0f5ea5bcbcbf",
+              "path": "page/3/line/40",
+              "quote": "восстановление в рамках N-02",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "f014b99c-fc94-464c-9064-500a53dbc602",
+          "category": "functional",
+          "normalized_text": "Система передачи отчётов принимает данные в формате CSV и возвращает подтверждение приёма.",
+          "sources": [
+            {
+              "fragment_id": "50c6fe85-06e1-5342-96e9-8c66481df1b0",
+              "path": "page/3/line/41",
+              "quote": "Принимает CSV и возвращает",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "0a9a415e-4164-5d65-8e59-b01805c7a88e",
+              "path": "page/3/line/42",
+              "quote": "подтверждение внешнего приёма.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "3bd012f9-dcdd-4931-9eef-b3963e2df826",
+          "category": "functional",
+          "normalized_text": "Система передачи отчётов использует обычный канал для общедоступных данных и защищённый канал (клиентский сертификат + проверка получателя) для конфиденциальных данных.",
+          "sources": [
+            {
+              "fragment_id": "0a9a415e-4164-5d65-8e59-b01805c7a88e",
+              "path": "page/3/line/42",
+              "quote": "Имеет",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "4e810382-8d33-5156-a936-6818963e2113",
+              "path": "page/3/line/43",
+              "quote": "обычный канал для общедоступных",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "847d9888-864e-503a-b940-a28d9a96ea32",
+              "path": "page/3/line/44",
+              "quote": "данных и защищённый канал для",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "884ee93f-a911-58d9-acbf-73cc267b01ee",
+              "path": "page/3/line/45",
+              "quote": "конфиденциальных данных: клиентский",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "0e44c698-dd34-50dc-ac72-3afdf75ba39f",
+              "path": "page/3/line/46",
+              "quote": "сертификат и проверка разрешённого",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "bc9c4480-8ebf-5a5b-b6d2-630eb733da49",
+              "path": "page/3/line/47",
+              "quote": "получателя.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "a316444d-7689-4265-a8c6-bfb92797c4b9",
+          "category": "functional",
+          "normalized_text": "Внешняя система-получатель принимает отчёты только от корпоративной системы передачи через согласованный защищённый интерфейс.",
+          "sources": [
+            {
+              "fragment_id": "d0125a45-5d76-5608-810b-1cffc4fb8f9a",
+              "path": "page/3/line/49",
+              "quote": "Принимает отчёт только от корпоративной",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "cd3fcd83-af16-5853-b532-98bd1a9e3b97",
+              "path": "page/3/line/50",
+              "quote": "системы передачи по согласованному",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "72e138f6-21ea-59d6-9cfa-4c5234ec4393",
+              "path": "page/3/line/51",
+              "quote": "защищённому интерфейсу",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "27677cbd-8b76-45e8-95d5-103a28b1cdf0",
+          "category": "functional",
+          "normalized_text": "Технологический прокси обеспечивает выход из контура для внутренних приложений, используя HTTPS на порту 443.",
+          "sources": [
+            {
+              "fragment_id": "2ce2a76b-c847-5c63-a5f4-f872bf196a73",
+              "path": "page/3/line/52",
+              "quote": "Обязательный выход из контура для",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "b28663e7-0a8b-5ada-9a4e-37311ad03035",
+              "path": "page/3/line/53",
+              "quote": "внутренних приложений с рабочими",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "2784f392-4c7b-5b89-a8c3-5443a59d3734",
+              "path": "page/3/line/54",
+              "quote": "часами; HTTPS (HTTP поверх TLS) до",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "cee2fc9d-3a79-5ab0-8637-6b417ec76e08",
+              "path": "page/3/line/55",
+              "quote": "прокси на порту 443; метод HTTP",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "af0ee7d9-0856-4177-bc76-5a4b5ffe8455",
+          "category": "gap",
+          "normalized_text": "Не определено значение параметра 'не менее 7 суток' в контексте повторной доставки.",
+          "sources": [
+            {
+              "fragment_id": "0e21d0b0-646c-5363-a187-39f6acaa1628",
+              "path": "page/3/line/22",
+              "quote": "не менее 7 суток; повторная доставка",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "12d08330-5ef1-4335-81ab-d36047b5505c",
+          "category": "gap",
+          "normalized_text": "Не определено, что именно означает 'возможна' в контексте повторной доставки.",
+          "sources": [
+            {
+              "fragment_id": "b3b5f50d-a0e5-5969-a1cf-a6d1bb252a09",
+              "path": "page/3/line/23",
+              "quote": "возможна",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "eb5cead9-e196-4e74-8b66-150badf27eae",
+          "category": "gap",
+          "normalized_text": "Не указан конкретный метод HTTP, используемый технологическим прокси.",
+          "sources": [
+            {
+              "fragment_id": "cee2fc9d-3a79-5ab0-8637-6b417ec76e08",
+              "path": "page/3/line/55",
+              "quote": "метод HTTP",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "84dc6a84-3925-4bbd-8dde-6347932ad62a",
+          "category": "functional",
+          "normalized_text": "Система должна обеспечивать просмотр продаж по подразделениям за выбранный день, скачивание сводки в формате CSV и передачу её внешнему получателю.",
+          "sources": [
+            {
+              "fragment_id": "ba2bb6e1-abcd-55b6-9243-f4a9d558fad3",
+              "path": "page/1/line/15",
+              "quote": "Аналитик просматривает продажи по подразделениям за выбранный день, скачивает",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "2ac4034b-2b63-522f-96cb-cd8837bf8d44",
+              "path": "page/1/line/16",
+              "quote": "сводку в CSV и передаёт её назначенному внешнему получателю.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "fe11d324-60af-4dc2-ac98-a03d779bd8d7",
+          "category": "non_functional",
+          "normalized_text": "Система развертывается во внутреннем тестовом контуре, имеет обычную критичность и не обрабатывает персональные данные.",
+          "sources": [
+            {
+              "fragment_id": "2ac4034b-2b63-522f-96cb-cd8837bf8d44",
+              "path": "page/1/line/16",
+              "quote": "Система работает во",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "357035e3-cab8-57c6-9012-4d27d02e6f9a",
+              "path": "page/1/line/17",
+              "quote": "внутреннем тестовом контуре и имеет обычную критичность; персональных данных нет.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "a90afc4d-efb7-4f26-a6e3-1d68d1edb92b",
+          "category": "functional",
+          "normalized_text": "Система должна получать новые продажи в течение дня с задержкой появления в отчётности не более одной минуты при штатной работе.",
+          "sources": [
+            {
+              "fragment_id": "561581b2-9493-5658-9874-68d8f95696ae",
+              "path": "page/1/line/27",
+              "quote": "R-01                                      Получать новые продажи в течение дня. Целевая задержка появления",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "9a9b2c59-7ded-5c23-876a-8be8efd8e98a",
+              "path": "page/1/line/28",
+              "quote": "продажи в отчётности — не более минуты при штатной работе",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "9f7d8295-582e-48db-ba49-a41c5d1d363a",
+          "category": "functional",
+          "normalized_text": "Система должна получать полный справочник подразделений ежедневно в 06:00 и завершать обновление до 06:15. Справочник должен быть доступен до начала обработки продаж.",
+          "sources": [
+            {
+              "fragment_id": "5512bd69-a74f-5cc9-b14c-0aa26cbd9ea2",
+              "path": "page/1/line/31",
+              "quote": "R-02                                      Получать полный справочник подразделений каждый день в 06:00;",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "62a61b52-94a4-5c54-be5d-a1bc4ff362b7",
+              "path": "page/1/line/32",
+              "quote": "закончить обновление до 06:15. Справочник должен быть доступен до",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "b43307ab-4d27-5fc5-82ff-67ee815d6446",
+              "path": "page/1/line/33",
+              "quote": "начала обработки продаж",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "452f66fa-a90b-4ca0-802f-7e169cb4a333",
+          "category": "functional",
+          "normalized_text": "Система должна хранить продажи за последние 30 календарных дней, включая текущий день, по UTC.",
+          "sources": [
+            {
+              "fragment_id": "263642e5-2b4c-5aea-b189-7061fe82217f",
+              "path": "page/1/line/34",
+              "quote": "R-03                                      Хранить продажи за последние 30 календарных дней, включая текущий",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "11173fec-4699-50c6-8b6b-c25934a5b9a6",
+              "path": "page/1/line/35",
+              "quote": "день, по UTC.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "795fac9a-c3c3-45c8-924f-6e0752f38236",
+          "category": "functional",
+          "normalized_text": "Система должна позволять аналитику выбирать день в пределах 30-дневного окна хранения и отображать подразделения с продажами (наименование, количество продаж, общая сумма).",
+          "sources": [
+            {
+              "fragment_id": "3e13994f-1b23-53af-bca4-0c8c90450df5",
+              "path": "page/1/line/41",
+              "quote": "R-04                                      Аналитик выбирает день в пределах 30-дневного окна хранения и видит",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "a05afadd-9977-5c44-b21d-a2948e68826e",
+              "path": "page/1/line/42",
+              "quote": "подразделения с продажами: наименование, количество продаж и общую",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "703e491d-e1c0-44d3-821a-b2f5b6fe87ee",
+          "category": "functional",
+          "normalized_text": "При отсутствии продаж система должна выводить пустую сводку.",
+          "sources": [
+            {
+              "fragment_id": "2a98e2db-7ee9-529d-b5af-21fac24c7af9",
+              "path": "page/1/line/43",
+              "quote": "При отсутствии продаж выводится пустая сводка.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "495ea80d-7ce2-4f0d-890c-12e2075b3ab8",
+          "category": "functional",
+          "normalized_text": "Запрос данных за дату вне допустимого диапазона должен отклоняться с выводом сообщения об ошибке.",
+          "sources": [
+            {
+              "fragment_id": "2a98e2db-7ee9-529d-b5af-21fac24c7af9",
+              "path": "page/1/line/43",
+              "quote": "Запрос даты вне",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "df33d41d-1043-5acf-b7f3-a0a5f76bc1d6",
+              "path": "page/1/line/44",
+              "quote": "окна отклоняется с сообщением о допустимом диапазоне",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "6c9518dd-b14d-4e33-be96-f15228dbf4da",
+          "category": "functional",
+          "normalized_text": "Система должна обеспечивать скачивание сводки в формате CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл должен формироваться на момент запроса и содержать только заголовок при отсутствии данных.",
+          "sources": [
+            {
+              "fragment_id": "0ed0e644-d76e-5073-ad32-88f52f042603",
+              "path": "page/1/line/45",
+              "quote": "Скачивать сводку в CSV с колонками «Дата», «Подразделение»,",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "dc095b7c-f23b-5350-af15-4a53e1c7e463",
+              "path": "page/1/line/46",
+              "quote": "«Количество продаж», «Сумма». Файл рассчитывается на момент запроса и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "fc41bbe7-5695-53c1-aff2-4bab562ae488",
+              "path": "page/1/line/47",
+              "quote": "при пустой сводке содержит только заголовок",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "000af860-0172-4e1f-8b81-86589603b11a",
+          "category": "functional",
+          "normalized_text": "При сбое получения продаж система должна сохранять уже полученные данные, отображать текущее состояние обработки и время последней успешной обработки.",
+          "sources": [
+            {
+              "fragment_id": "2a8a512a-867b-5e8f-a99d-c91837864f46",
+              "path": "page/1/line/48",
+              "quote": "При сбое получения продаж сохранять уже полученные данные и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "7a094d0e-4508-52bb-87be-d4f689cbb19c",
+              "path": "page/1/line/49",
+              "quote": "показывать состояние обработки и время последней успешной обработки.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "913e95c2-d9dd-47b9-900d-1381a92661d2",
+          "category": "functional",
+          "normalized_text": "Система должна сохранять продажи, ожидающие обработки. При обнаружении неизвестного подразделения обработка должна быть приостановлена с уведомлением эксплуатации и указанием причины.",
+          "sources": [
+            {
+              "fragment_id": "c93c817d-63d7-548b-ab57-69ef8a51e2e3",
+              "path": "page/1/line/50",
+              "quote": "Не терять продажи, ожидающие обработки; при неизвестном",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "be66c016-6048-5351-b6c4-b1e780db6d7a",
+              "path": "page/1/line/51",
+              "quote": "подразделении приостановить обработку, показать причину и уведомить",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "ccc6d96e-08ba-5ed9-98bb-4b6b0c9798b8",
+              "path": "page/1/line/52",
+              "quote": "эксплуатацию.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "85c4c71d-3738-4396-a90e-ad23570e03aa",
+          "category": "functional",
+          "normalized_text": "Исправление справочника и обработка накопившихся продаж должны быть завершены в течение 4 часов с момента возникновения сбоя.",
+          "sources": [
+            {
+              "fragment_id": "ba6e5967-0b6d-5339-8f4d-06c6c752d8e7",
+              "path": "page/1/line/53",
+              "quote": "Исправление и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "ec92fd0b-8caf-513e-b50a-ffed0e178bb7",
+              "path": "page/1/line/54",
+              "quote": "обработка накопившихся продаж завершаются не позднее 4 часов с начала",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "dc91032b-ae40-571e-b21a-bb35667f05c2",
+              "path": "page/1/line/55",
+              "quote": "сбоя",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "05c7cf35-958b-47ac-8be5-5baa8b31a61f",
+          "category": "functional",
+          "normalized_text": "Система должна поддерживать передачу сводки в CSV внешней системе с отображением статуса подтверждения приёма. Автоматические повторы передачи не требуются.",
+          "sources": [
+            {
+              "fragment_id": "d7c101b4-bbc3-5b31-85b4-b5c01c360f6f",
+              "path": "page/1/line/56",
+              "quote": "Аналитик передаёт сводку в CSV назначенной внешней системе.",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "e24554de-36f0-58f4-bd95-829ec458926f",
+              "path": "page/1/line/57",
+              "quote": "Пользователь видит подтверждение приёма внешним получателем или",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "32c444f8-2efe-5221-80dc-603b9966422a",
+              "path": "page/1/line/58",
+              "quote": "статус «Передача не подтверждена»; автоматические повторы не",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "5c62ec60-9198-5ed4-9166-1a58efb75885",
+              "path": "page/1/line/59",
+              "quote": "требуются",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "be7e37a2-5a02-483a-947a-61e8b4663512",
+          "category": "non_functional",
+          "normalized_text": "Система должна поддерживать нагрузку до 5 000 продаж в день, 20 подразделений и 10 одновременных пользователей-аналитиков. Целевое время ответа при запросе сводки или CSV — не более 5 секунд.",
+          "sources": [
+            {
+              "fragment_id": "64b83912-65c2-510f-81fd-2f4a02c3ff70",
+              "path": "page/1/line/60",
+              "quote": "До 5 000 продаж за день, 20 подразделений и 10 одновременных",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "4c1dd386-0523-573f-94ab-24b29205bd64",
+              "path": "page/1/line/61",
+              "quote": "аналитиков. Целевое время ответа сводки или CSV — не более 5 секунд",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "d8ba2855-f9f0-456f-af9b-20de6692bf76",
+          "category": "non_functional",
+          "normalized_text": "Доступность сервиса в рабочие дни (08:00–18:00) должна составлять 99,5%. Целевое время восстановления (RTO) — 4 часа, допустимая потеря данных (RPO) — 24 часа.",
+          "sources": [
+            {
+              "fragment_id": "03ed39d5-1801-5eb4-ba15-d6c7a4a7a012",
+              "path": "page/1/line/62",
+              "quote": "Пользовательский сервис доступен в рабочие дни с 08:00 до 18:00 на",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "8ccf99c1-b56a-5ef1-8752-86e0ed2ccc14",
+              "path": "page/1/line/63",
+              "quote": "уровне 99,5%. Целевое восстановление — до 4 часов, допустимая потеря",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "437590ba-03a4-575e-bf58-5cb01cbabb5f",
+              "path": "page/1/line/64",
+              "quote": "данных — до 24 часов",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "dab96eea-6690-4fb5-9d19-14ac73b8bef5",
+          "category": "constraint",
+          "normalized_text": "Доступ к пользовательским запросам ограничен сотрудниками с ролью «Аналитик».",
+          "sources": [
+            {
+              "fragment_id": "cedc4382-b9d8-5b34-ad5f-60b88e72c61e",
+              "path": "page/2/line/9",
+              "quote": "Каждый пользовательский запрос разрешён только",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "a85bd040-8bbd-5448-a653-14eb884b0b0c",
+              "path": "page/2/line/10",
+              "quote": "сотруднику с подтверждённой ролью «Аналитик»",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "e804254a-55be-4843-b7d0-22e6d1ca2747",
+          "category": "data",
+          "normalized_text": "Данные о продажах являются неизменяемыми после передачи в систему.",
+          "sources": [
+            {
+              "fragment_id": "65bf9a79-aa9b-50de-9a56-b1d4e8964e19",
+              "path": "page/2/line/13",
+              "quote": "Продажи неизменяемы после передачи; исправления и возвраты в примере не",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "eadf4ca1-4cbf-4fbe-b91d-6d581cbc7d27",
+          "category": "non_functional",
+          "normalized_text": "Историческая загрузка данных до первого запуска системы не является обязательной.",
+          "sources": [
+            {
+              "fragment_id": "cbe7274f-1a62-5ff8-a6ed-2c2e31d9ca40",
+              "path": "page/2/line/14",
+              "quote": "Историческая загрузка до первого запуска не требуется.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "4cd1b171-5e0b-4b9f-ab74-8b6b79607b22",
+          "category": "constraint",
+          "normalized_text": "Все финансовые суммы должны быть представлены в единой условной валюте.",
+          "sources": [
+            {
+              "fragment_id": "5065c795-d5f1-5578-b55a-c955f5fb9e0f",
+              "path": "page/2/line/16",
+              "quote": "Все суммы заданы в одной условной валюте.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "47ce4688-33b0-48c1-8b93-0fcba67fdae5",
+          "category": "constraint",
+          "normalized_text": "Все временные метки и расписания должны использовать часовой пояс UTC.",
+          "sources": [
+            {
+              "fragment_id": "5065c795-d5f1-5578-b55a-c955f5fb9e0f",
+              "path": "page/2/line/16",
+              "quote": "Даты и расписания заданы по UTC.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "1ad2cdde-83e2-457e-adb3-3b12c1d58ecc",
+          "category": "non_functional",
+          "normalized_text": "Система должна обеспечивать возможность восстановления данных с использованием резервных копий глубиной 7 суток.",
+          "sources": [
+            {
+              "fragment_id": "6cd273cc-b14c-5bf9-8cfb-57266c6512a9",
+              "path": "page/2/line/17",
+              "quote": "Для восстановления требуются резервные копии сроком на 7 суток",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "c50f9180-608e-414e-bf36-e8d21b596aa4",
+          "category": "functional",
+          "normalized_text": "После процедуры восстановления данных пользователь не должен иметь доступ к продажам, выходящим за пределы текущего временного окна.",
+          "sources": [
+            {
+              "fragment_id": "6dbf3b1b-a89a-5e74-9db1-d76920adf617",
+              "path": "page/2/line/18",
+              "quote": "После восстановления пользователь не должен",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "1bd80b28-4ce5-57ba-a133-addbbd3f0f04",
+              "path": "page/2/line/19",
+              "quote": "видеть продажи вне текущего окна.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "772c9b85-3d2a-43e2-9163-3616c55ad63e",
+          "category": "data",
+          "normalized_text": "Данные о продажах должны содержать: уникальный номер продажи, дату, код подразделения и сумму.",
+          "sources": [
+            {
+              "fragment_id": "063248ca-d357-5349-87a0-3ecc5e4bf8e9",
+              "path": "page/2/line/26",
+              "quote": "Данные о продажах            Уникальный номер продажи, дата, код подразделения и сумма",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "47d2e54e-ba33-47e8-936d-c2a6720daf1b",
+          "category": "data",
+          "normalized_text": "Справочник подразделений должен содержать код и наименование подразделения; данные должны быть стабильны в течение 30-дневного окна.",
+          "sources": [
+            {
+              "fragment_id": "bbb33740-656d-5b58-b906-f3b1907d76b8",
+              "path": "page/2/line/27",
+              "quote": "Справочник                     Код и наименование подразделения; коды и названия стабильны в",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "da7054bd-b4a4-5fe8-a6dd-79b7d949bd16",
+              "path": "page/2/line/28",
+              "quote": "подразделений                  пределах 30-дневного окна",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "9ac40dd6-ac23-4104-a436-23020b2bb49e",
+          "category": "constraint",
+          "normalized_text": "Система продаж должна публиковать завершенные продажи в корпоративный брокер сообщений по протоколу Kafka поверх TLS на порт 9093.",
+          "sources": [
+            {
+              "fragment_id": "bad14705-7972-55c0-b050-eafc96a93108",
+              "path": "page/3/line/18",
+              "quote": "Система продаж                Публикует каждую завершённую продажу                Kafka поверх TLS          9093",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "b838afe (four existing PR55 backend diagnostic files)",
+      "run_id": "183ed39b-e3f7-4d84-bd4b-e7a37eea579c",
+      "version_ids": [
+        "4caa4b8f-beca-4765-8a77-54aae4b01120"
+      ],
+      "model_profile": {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "model": "gemini-3.1-flash-lite",
+        "context_window": 12288,
+        "output_limit": 6912,
+        "temperature": 0.2,
+        "approximate_chars_per_token": 2.0,
+        "concurrency": 1,
+        "structured_mode": "json_text",
+        "service_tokens": 256,
+        "retry": {
+          "network_retries": 1,
+          "validation_retries": 2,
+          "max_total_requests": 128,
+          "deadline_seconds": 1800.0,
+          "request_timeout_seconds": 600.0,
+          "backoff_initial": 0.25,
+          "backoff_max": 2.0,
+          "jitter": 0.1
+        }
+      },
+      "status": "failed",
+      "error_code": "unavailable",
+      "progress": {
+        "completed_parts": 4,
+        "total_parts": 6
+      },
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 129,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requests": 6,
+      "network_failures": 1,
+      "corrections": 0,
+      "candidate_count": 35,
+      "citation_count": 88,
+      "exact_citation_count": 86,
+      "citation_errors": [
+        {
+          "file_id": "ef910140-7bea-4b7e-b613-24c295c172c9",
+          "version_id": "4caa4b8f-beca-4765-8a77-54aae4b01120",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "8ba52865-c25d-52ba-8a4e-d6631d994ab9",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/38"
+          },
+          "quote": "После\n                               восстановления устаревшие продажи удаляются до открытия",
+          "status": "unverified",
+          "reason": "quote_not_in_context"
+        },
+        {
+          "file_id": "ef910140-7bea-4b7e-b613-24c295c172c9",
+          "version_id": "4caa4b8f-beca-4765-8a77-54aae4b01120",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "3f878500-bd3f-5409-b5cb-42b1b3c92306",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/59"
+          },
+          "quote": "треуются",
+          "status": "unverified",
+          "reason": "quote_not_in_context"
+        }
+      ],
+      "source_prefix_sent_exact": true,
+      "fragment_occurrences_sent": 162,
+      "unique_request_windows": 5,
+      "attempts": [
+        {
+          "event": "provider_failure",
+          "status": 503,
+          "body": [
+            {
+              "error": {
+                "code": 503,
+                "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+                "status": "UNAVAILABLE"
+              }
+            }
+          ]
+        },
+        {
+          "outcome": "response",
+          "schema": "RequirementsExtraction",
+          "seconds": 35.483330034999994,
+          "input_tokens": 2311,
+          "output_tokens": 1848
+        },
+        {
+          "outcome": "response",
+          "schema": "RequirementsExtraction",
+          "seconds": 6.83361601699994,
+          "input_tokens": 2225,
+          "output_tokens": 2332
+        },
+        {
+          "outcome": "response",
+          "schema": "RequirementsExtraction",
+          "seconds": 24.758448294000004,
+          "input_tokens": 2343,
+          "output_tokens": 1044
+        },
+        {
+          "outcome": "response",
+          "schema": "RequirementsExtraction",
+          "seconds": 26.46431951000011,
+          "input_tokens": 2255,
+          "output_tokens": 1671
+        },
+        {
+          "event": "provider_failure",
+          "status": 503,
+          "body": [
+            {
+              "error": {
+                "code": 503,
+                "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+                "status": "UNAVAILABLE"
+              }
+            }
+          ]
+        }
+      ],
+      "independent_requirement_mapping": {
+        "R-01": [
+          "3e5e2872-80d9-4f46-9b35-d51a9f4d4e94"
+        ],
+        "R-02": [
+          "c867cffa-6d00-46c0-a268-a4d3f8adc261"
+        ],
+        "R-03": [
+          "9a3fc1b4-00e9-4479-a849-7d8378b21734"
+        ],
+        "R-04": [
+          "aabf0dfe-bde6-4264-8c51-cc04b1d200b0",
+          "d40d51fe-3f46-4fb5-886f-6345dbe5d90b",
+          "e6883a42-609f-482c-93cb-252fe2b854b3"
+        ],
+        "R-05": [
+          "24088487-c01e-4741-a1b3-1dc35e7cdad6"
+        ],
+        "R-06": [
+          "9b610cbd-ecde-4323-9951-fbc9d1b99c37"
+        ],
+        "R-07": [
+          "c79f8fe2-f690-40dc-b798-aa4853beb62d"
+        ],
+        "N-01": [
+          "6ecbb10f-92ea-4deb-96e4-78559d1b3548"
+        ],
+        "N-02": [
+          "dc56e708-889a-4d92-a151-2e7b0d4d684d"
+        ],
+        "N-03": [
+          "d9775b4f-f969-4885-96b2-a1db826856ee"
+        ]
+      },
+      "candidates": [
+        {
+          "id": "3e5e2872-80d9-4f46-9b35-d51a9f4d4e94",
+          "category": "functional",
+          "normalized_text": "Система должна получать новые продажи в течение дня с целевой задержкой появления в отчётности не более одной минуты при штатной работе. При сбое или паузе по R-06 минутная задержка не применяется.",
+          "sources": [
+            {
+              "fragment_id": "ccd5914e-8821-5c45-9521-23f48c3e9b6a",
+              "path": "page/1/line/27",
+              "quote": "R-01                                      Получать новые продажи в течение дня. Целевая задержка появления",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "cd428b7c-dbca-571e-8778-c701dab54500",
+              "path": "page/1/line/28",
+              "quote": "продажи в отчётности — не более минуты при штатной работе; при сбое",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "35838178-03a2-53be-834c-70a73459c5cd",
+              "path": "page/1/line/29",
+              "quote": "или паузе по R-06 действует порядок восстановления, а минутная",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "f2e552cb-6216-5196-920e-53a09f78ed1b",
+              "path": "page/1/line/30",
+              "quote": "задержка временно не применяется",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "c867cffa-6d00-46c0-a268-a4d3f8adc261",
+          "category": "functional",
+          "normalized_text": "Система должна получать полный справочник подразделений ежедневно в 06:00 и завершать обновление до 06:15. Справочник должен быть доступен до начала обработки продаж.",
+          "sources": [
+            {
+              "fragment_id": "1116a76c-348f-51a6-a6d4-935c8dd985d0",
+              "path": "page/1/line/31",
+              "quote": "R-02                                      Получать полный справочник подразделений каждый день в 06:00;",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "2f5f31b4-021c-5853-ad5c-d71cf93a1529",
+              "path": "page/1/line/32",
+              "quote": "закончить обновление до 06:15. Справочник должен быть доступен до",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "ead994c7-7953-5bcf-b436-1cb6040a9b43",
+              "path": "page/1/line/33",
+              "quote": "начала обработки продаж",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "9a3fc1b4-00e9-4479-a849-7d8378b21734",
+          "category": "functional",
+          "normalized_text": "Система должна хранить продажи за последние 30 календарных дней по UTC. Продажи вне окна хранения удаляются из рабочего хранилища до 00:05 UTC. Повторно доставленные продажи старше окна не сохраняются. Повторная доставка продажи с тем же номером не создает дубль. Дату продажи задает источник.",
+          "sources": [
+            {
+              "fragment_id": "1247f2dd-19ba-5bac-89c7-f260f6301b5e",
+              "path": "page/1/line/34",
+              "quote": "R-03                                      Хранить продажи за последние 30 календарных дней, включая текущий",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "2f8aceb9-ab50-56cd-97b6-7776ea15af04",
+              "path": "page/1/line/35",
+              "quote": "день, по UTC. С начала нового дня продажи вне окна не попадают в отчёты;",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "503c85e1-a4ac-539c-b1cc-7149ea06ef71",
+              "path": "page/1/line/36",
+              "quote": "из рабочего хранилища они удаляются до 00:05 UTC. Повторно",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "43e8cd0e-05b8-5e08-8c1e-3e9e4b5b1030",
+              "path": "page/1/line/37",
+              "quote": "доставленные продажи старше окна не сохраняются. После",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "8ba52865-c25d-52ba-8a4e-d6631d994ab9",
+              "path": "page/1/line/38",
+              "quote": "восстановления устаревшие продажи удаляются до открытия",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "f06555bc-f2db-5153-aaa9-754938d40caa",
+              "path": "page/1/line/39",
+              "quote": "пользовательского доступа. Повторная доставка продажи с тем же",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "cb0e81a0-ade3-538e-8d3a-f36dcc94acbe",
+              "path": "page/1/line/40",
+              "quote": "номером не создаёт дубль. Дату продажи задаёт источник",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "aabf0dfe-bde6-4264-8c51-cc04b1d200b0",
+          "category": "functional",
+          "normalized_text": "Система должна позволять аналитику выбирать день в пределах 30-дневного окна и просматривать список подразделений с продажами (наименование, количество продаж, общая сумма).",
+          "sources": [
+            {
+              "fragment_id": "03442a14-2b5d-59e3-ab9d-eebe2b8ac594",
+              "path": "page/1/line/41",
+              "quote": "R-04                                      Аналитик выбирает день в пределах 30-дневного окна хранения и видит",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "62213296-1586-54d9-9fa8-b9838b7715ea",
+              "path": "page/1/line/42",
+              "quote": "подразделения с продажами: наименование, количество продаж и общую",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "741892fb-a6bc-48ef-b40a-cb3bb3c44207",
+          "category": "system_boundary",
+          "normalized_text": "В проект входят получение и хранение данных, формирование сводки и её передача.",
+          "sources": [
+            {
+              "fragment_id": "1286b5c8-1594-598c-8e13-122497bd4fd0",
+              "path": "page/1/line/18",
+              "quote": "В проект входят получение и хранение данных, формирование сводки и её передача.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "2a4c9c74-730c-47ed-87bd-6c58878bd3fb",
+          "category": "constraint",
+          "normalized_text": "Система работает во внутреннем тестовом контуре, имеет обычную критичность, персональные данные отсутствуют.",
+          "sources": [
+            {
+              "fragment_id": "c86022f9-fa18-5eda-bb24-ecbde7df2f0d",
+              "path": "page/1/line/16",
+              "quote": "Система работает во",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "d63f0cef-ffee-5e32-94bd-9bcb153fd3c0",
+              "path": "page/1/line/17",
+              "quote": "внутреннем тестовом контуре и имеет обычную критичность; персональных данных нет.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "1f8ec618-1bd5-491c-b9f3-4de0753d623d",
+          "category": "gap",
+          "normalized_text": "Не определен порядок восстановления (упомянутый в R-01 и R-03) и не описано требование R-06, на которое ссылаются R-01 и R-03.",
+          "sources": [
+            {
+              "fragment_id": "35838178-03a2-53be-834c-70a73459c5cd",
+              "path": "page/1/line/29",
+              "quote": "или паузе по R-06 действует порядок восстановления",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "8ba52865-c25d-52ba-8a4e-d6631d994ab9",
+              "path": "page/1/line/38",
+              "quote": "После\n                               восстановления устаревшие продажи удаляются до открытия",
+              "status": "unverified",
+              "reason": "quote_not_in_context"
+            }
+          ]
+        },
+        {
+          "id": "2c90cefc-1323-474d-8b70-dead984ef1ab",
+          "category": "gap",
+          "normalized_text": "Не определен формат и состав данных для 'общей суммы' продаж в R-04.",
+          "sources": [
+            {
+              "fragment_id": "62213296-1586-54d9-9fa8-b9838b7715ea",
+              "path": "page/1/line/42",
+              "quote": "подразделения с продажами: наименование, количество продаж и общую",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "eb617d6a-311a-4170-9d55-273e10c1dca0",
+          "category": "non_functional",
+          "normalized_text": "Историческая загрузка данных до первого запуска системы не требуется.",
+          "sources": [
+            {
+              "fragment_id": "2065f804-380f-581f-ae69-37617fdede0b",
+              "path": "page/2/line/14",
+              "quote": "Историческая загрузка до первого запуска не требуется.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "5cd7458c-15eb-4d8e-99c3-1e0924641ab3",
+          "category": "constraint",
+          "normalized_text": "Все финансовые суммы должны быть представлены в единой условной валюте.",
+          "sources": [
+            {
+              "fragment_id": "451d754b-05c0-5ba1-a43a-36d5c53b69bc",
+              "path": "page/2/line/16",
+              "quote": "Все суммы заданы в одной условной валюте.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "331f593a-8e4c-4fc2-8902-5a0abdac51e7",
+          "category": "constraint",
+          "normalized_text": "Все даты и расписания должны использовать часовой пояс UTC.",
+          "sources": [
+            {
+              "fragment_id": "451d754b-05c0-5ba1-a43a-36d5c53b69bc",
+              "path": "page/2/line/16",
+              "quote": "Даты и расписания заданы по UTC.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "ae50fba1-d6b9-4967-a9c9-aa1210507f64",
+          "category": "non_functional",
+          "normalized_text": "Система должна обеспечивать возможность восстановления данных из резервных копий глубиной 7 суток.",
+          "sources": [
+            {
+              "fragment_id": "f39db766-766c-57c0-934f-a025b5b793dc",
+              "path": "page/2/line/17",
+              "quote": "Для восстановления требуются резервные копии сроком на 7 суток",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "fd5eda48-8487-4b9c-aa53-7e9614e95390",
+          "category": "functional",
+          "normalized_text": "После восстановления данных пользователь не должен иметь доступ к продажам, выходящим за пределы текущего временного окна.",
+          "sources": [
+            {
+              "fragment_id": "b3f1be97-ecd0-5dea-adba-1406d5bb435d",
+              "path": "page/2/line/18",
+              "quote": "ограничение относится к рабочему набору. После восстановления пользователь не должен",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "5f24b2b2-f7b4-53e7-9d2e-9f6dfa5a2a57",
+              "path": "page/2/line/19",
+              "quote": "видеть продажи вне текущего окна.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "4ad3bc96-28e4-4a66-87ec-6c0613c054e0",
+          "category": "data",
+          "normalized_text": "Данные о продажах должны содержать: уникальный номер продажи, дату, код подразделения и сумму.",
+          "sources": [
+            {
+              "fragment_id": "ed7cd7a9-4e1a-54fe-bdee-8f18029a43a5",
+              "path": "page/2/line/26",
+              "quote": "Данные о продажах            Уникальный номер продажи, дата, код подразделения и сумма",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "46998796-3879-4668-90e4-071f80da8bb5",
+          "category": "data",
+          "normalized_text": "Справочник подразделений должен содержать код и наименование подразделения, которые должны оставаться стабильными в течение 30-дневного окна.",
+          "sources": [
+            {
+              "fragment_id": "fc8af4e7-deb3-55e1-a033-98d464412559",
+              "path": "page/2/line/27",
+              "quote": "Справочник                     Код и наименование подразделения; коды и названия стабильны в",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "8f06812b-076f-5a7c-a2d4-4a50890c5b47",
+              "path": "page/2/line/28",
+              "quote": "подразделений                  пределах 30-дневного окна",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "6e0fed48-6558-40f3-93e4-7bea8ae62ead",
+          "category": "functional",
+          "normalized_text": "Система продаж должна публиковать каждую завершенную продажу в корпоративный брокер сообщений с использованием протокола Kafka поверх TLS на порту 9093.",
+          "sources": [
+            {
+              "fragment_id": "7deb26f1-1455-560a-a147-5bc7f0780a44",
+              "path": "page/3/line/18",
+              "quote": "Система продаж                Публикует каждую завершённую продажу                Kafka поверх TLS          9093",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "3706808e-0f81-4fd3-bee6-75dae64315a7",
+          "category": "functional",
+          "normalized_text": "Система учёта подразделений предоставляет справочник подразделений всех передаваемых продаж по состоянию на 05:45.",
+          "sources": [
+            {
+              "fragment_id": "2d3e457e-b290-5e5c-b986-50a18a967212",
+              "path": "page/3/line/24",
+              "quote": "Предоставляет полный справочник к",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "ca60bb49-1b22-5db8-b879-dd8b3b6dba5c",
+              "path": "page/3/line/25",
+              "quote": "05:45, содержащий подразделения всех",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "399b4cb0-635d-5723-bce0-7e817b25bf85",
+              "path": "page/3/line/26",
+              "quote": "передаваемых продаж",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "b3c3afc2-0128-4946-85b4-a8150a08f069",
+          "category": "functional",
+          "normalized_text": "Система корпоративного доступа выполняет 2FA, проверяет сессию, факт второго фактора и роль пользователя.",
+          "sources": [
+            {
+              "fragment_id": "e2669e96-574b-5275-904a-ee61ae0666b6",
+              "path": "page/3/line/27",
+              "quote": "Выполняет двухфакторную",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "6b9902e4-30e0-5659-a70e-f3bad14f0521",
+              "path": "page/3/line/28",
+              "quote": "аутентификацию (2FA), проверяет",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "33460596-b949-5042-b60c-0845d42bf9de",
+              "path": "page/3/line/29",
+              "quote": "пользовательскую сессию, факт второго",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "8fe1c4f8-cdba-579d-a1a3-eafe16d53cb8",
+              "path": "page/3/line/30",
+              "quote": "фактора и роль.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "014421e1-cbae-4bc3-adb6-9f7ce74aae9e",
+          "category": "functional",
+          "normalized_text": "При недоступности проверки аутентификации запрос отклоняется.",
+          "sources": [
+            {
+              "fragment_id": "9f3abe7d-e99b-5964-9b85-4d50b6e68dea",
+              "path": "page/3/line/32",
+              "quote": "При недоступности проверки запрос",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "a57dd118-07ea-5f52-a941-f7f122ceb743",
+              "path": "page/3/line/33",
+              "quote": "отклоняется",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "442b668d-c481-426a-94a3-02533c9c89cd",
+          "category": "functional",
+          "normalized_text": "Платформа PostgreSQL позволяет создавать логические БД для приложений и разграничивать права доступа для сервисных учётных записей.",
+          "sources": [
+            {
+              "fragment_id": "9a4ad255-efab-5e0f-aac1-d094116b80a9",
+              "path": "page/3/line/34",
+              "quote": "Позволяет создать отдельную логическую",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "0947ef42-4830-58ed-8e79-f7426013d2fb",
+              "path": "page/3/line/35",
+              "quote": "БД для нового приложения и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "e406e28f-e4e4-51c6-8e8e-6d4c47321674",
+              "path": "page/3/line/36",
+              "quote": "разграничить права чтения и записи",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "d2ce2c99-e9fd-59fb-aba5-6722e8b3d2ef",
+              "path": "page/3/line/37",
+              "quote": "сервисных учётных записей.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "a49a4416-c298-49dd-9f57-90cb91cbe8d4",
+          "category": "functional",
+          "normalized_text": "Платформа PostgreSQL обеспечивает ежедневное резервное копирование и восстановление в рамках N-02.",
+          "sources": [
+            {
+              "fragment_id": "2c4613ef-804f-5d38-870b-a0678d067281",
+              "path": "page/3/line/39",
+              "quote": "ежедневные резервные копии и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "f642539b-cf09-5627-8d8d-04b540403519",
+              "path": "page/3/line/40",
+              "quote": "восстановление в рамках N-02",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "872eae5d-c7d1-4c4a-8bee-d1d0af8b072d",
+          "category": "functional",
+          "normalized_text": "Система передачи отчётов принимает данные в формате CSV и возвращает подтверждение приёма.",
+          "sources": [
+            {
+              "fragment_id": "8221e375-5715-5f27-ac7d-3f3dce67ba82",
+              "path": "page/3/line/41",
+              "quote": "Принимает CSV и возвращает",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "63618d52-849a-57ea-a5db-b5800cbb9983",
+              "path": "page/3/line/42",
+              "quote": "подтверждение внешнего приёма.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "b4aab7f4-4eab-4322-8c38-b3280100d8fd",
+          "category": "non_functional",
+          "normalized_text": "Система передачи отчётов разделяет каналы передачи на общедоступные и защищённые (с использованием клиентского сертификата и проверки получателя).",
+          "sources": [
+            {
+              "fragment_id": "fc0847a7-60f7-508e-a558-eea4f9afd527",
+              "path": "page/3/line/43",
+              "quote": "обычный канал для общедоступных",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "85dcba6e-e8f4-5958-934e-8edc1827ce77",
+              "path": "page/3/line/44",
+              "quote": "данных и защищённый канал для",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "afa753be-bc36-5395-bd52-74a290177fe4",
+              "path": "page/3/line/45",
+              "quote": "конфиденциальных данных: клиентский",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "2614e348-0fd1-5f28-a62b-5618295b8fbe",
+              "path": "page/3/line/46",
+              "quote": "сертификат и проверка разрешённого",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "13ebe1ca-b90b-5bfe-9713-3513a1c75213",
+              "path": "page/3/line/47",
+              "quote": "получателя.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "62928745-30ce-4609-bb5a-781eac79dbe4",
+          "category": "functional",
+          "normalized_text": "Внешняя система-получатель принимает отчёты только от корпоративной системы передачи через защищённый интерфейс.",
+          "sources": [
+            {
+              "fragment_id": "66494137-cc7f-55f0-875f-13bc6cce4e93",
+              "path": "page/3/line/49",
+              "quote": "Принимает отчёт только от корпоративной",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "c040ec86-576c-587e-a0d5-54f6001c6627",
+              "path": "page/3/line/50",
+              "quote": "системы передачи по согласованному",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "b9d66f87-b46b-5be5-ab92-adc4722fec0d",
+              "path": "page/3/line/51",
+              "quote": "защищённому интерфейсу",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "30f37c62-77dc-4e74-b5f2-6f63f2736cfa",
+          "category": "gap",
+          "normalized_text": "Не определено значение параметра N-02 для восстановления данных.",
+          "sources": [
+            {
+              "fragment_id": "f642539b-cf09-5627-8d8d-04b540403519",
+              "path": "page/3/line/40",
+              "quote": "восстановление в рамках N-02",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "982c7281-1a36-489d-94f4-87f1816a4d52",
+          "category": "gap",
+          "normalized_text": "Не определено содержание требования 'не менее 7 суток; повторная доставка возможна'.",
+          "sources": [
+            {
+              "fragment_id": "c9d16fce-5a83-5a63-aed6-3684a690cc85",
+              "path": "page/3/line/22",
+              "quote": "не менее 7 суток; повторная доставка",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "41a9b75e-a5a9-5834-99fd-5623def8c278",
+              "path": "page/3/line/23",
+              "quote": "возможна",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "d40d51fe-3f46-4fb5-886f-6345dbe5d90b",
+          "category": "functional",
+          "normalized_text": "При отсутствии продаж система должна выводить пустую сводку.",
+          "sources": [
+            {
+              "fragment_id": "e0d73293-37fc-5bca-ac1d-62fb5ffd8fc7",
+              "path": "page/1/line/43",
+              "quote": "При отсутствии продаж выводится пустая сводка.",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "e6883a42-609f-482c-93cb-252fe2b854b3",
+          "category": "functional",
+          "normalized_text": "Запрос данных за дату вне допустимого диапазона должен отклоняться с выводом сообщения об ошибке.",
+          "sources": [
+            {
+              "fragment_id": "e0d73293-37fc-5bca-ac1d-62fb5ffd8fc7",
+              "path": "page/1/line/43",
+              "quote": "Запрос даты вне",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "5066cf14-bcee-5bee-bd43-59214e0ce727",
+              "path": "page/1/line/44",
+              "quote": "окна отклоняется с сообщением о допустимом диапазоне",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "24088487-c01e-4741-a1b3-1dc35e7cdad6",
+          "category": "functional",
+          "normalized_text": "Система должна обеспечивать скачивание сводки в формате CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл должен формироваться на момент запроса; при отсутствии данных файл должен содержать только заголовок.",
+          "sources": [
+            {
+              "fragment_id": "932759d2-a155-5645-b330-79f09b1c3efd",
+              "path": "page/1/line/45",
+              "quote": "R-05                                      Скачивать сводку в CSV с колонками «Дата», «Подразделение»,",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "13ba9bfb-35dc-59da-aa44-0547d74f8ff5",
+              "path": "page/1/line/46",
+              "quote": "«Количество продаж», «Сумма». Файл рассчитывается на момент запроса и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "44a3e608-d04c-5454-b8e2-963388ccd433",
+              "path": "page/1/line/47",
+              "quote": "при пустой сводке содержит только заголовок",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "9b610cbd-ecde-4323-9951-fbc9d1b99c37",
+          "category": "functional",
+          "normalized_text": "При сбое получения продаж система должна сохранять полученные данные, отображать статус обработки и время последней успешной операции. Продажи, ожидающие обработки, не должны теряться. При обнаружении неизвестного подразделения обработка должна приостанавливаться с уведомлением эксплуатации. После исправления справочника эксплуатацией обработка должна возобновляться. Накопившиеся продажи должны быть обработаны в течение 4 часов с момента сбоя.",
+          "sources": [
+            {
+              "fragment_id": "2c376d64-7273-558f-ab2a-32fe3e57d2c7",
+              "path": "page/1/line/48",
+              "quote": "R-06                                      При сбое получения продаж сохранять уже полученные данные и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "1edd786e-982f-5725-9d50-c24d698e784b",
+              "path": "page/1/line/49",
+              "quote": "показывать состояние обработки и время последней успешной обработки.",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "0e18969a-f7c6-5299-af37-8a0b15b18f75",
+              "path": "page/1/line/50",
+              "quote": "Не терять продажи, ожидающие обработки; при неизвестном",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "02106848-fef7-588c-a610-083ac296e57b",
+              "path": "page/1/line/51",
+              "quote": "подразделении приостановить обработку, показать причину и уведомить",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "8b693653-866d-55fe-a45e-1b69f1fffbb6",
+              "path": "page/1/line/52",
+              "quote": "эксплуатацию. Эксплуатация исправляет справочник; после этого",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "45e8da68-9c14-5d08-bde9-71ef89c17a01",
+              "path": "page/1/line/53",
+              "quote": "обработка продолжается с ранее не обработанной продажи. Исправление и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "ef2740bf-8466-5098-9364-bb6280faad01",
+              "path": "page/1/line/54",
+              "quote": "обработка накопившихся продаж завершаются не позднее 4 часов с начала",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "314e6519-b7d3-5b45-aa74-937eccecf18e",
+              "path": "page/1/line/55",
+              "quote": "сбоя",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "c79f8fe2-f690-40dc-b798-aa4853beb62d",
+          "category": "functional",
+          "normalized_text": "Система должна позволять аналитику передавать сводку в формате CSV во внешнюю систему и отображать статус подтверждения приёма или статус «Передача не подтверждена». Автоматические повторы передачи не требуются.",
+          "sources": [
+            {
+              "fragment_id": "343989c5-03c4-5806-bab5-8f755a8649c7",
+              "path": "page/1/line/56",
+              "quote": "R-07                                      Аналитик передаёт сводку в CSV назначенной внешней системе.",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "bbc3178a-5c40-5dd3-881a-ccab369e0cee",
+              "path": "page/1/line/57",
+              "quote": "Пользователь видит подтверждение приёма внешним получателем или",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "b8d15100-88d5-57fa-8c83-7ee31d320d75",
+              "path": "page/1/line/58",
+              "quote": "статус «Передача не подтверждена»; автоматические повторы не",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "3f878500-bd3f-5409-b5cb-42b1b3c92306",
+              "path": "page/1/line/59",
+              "quote": "треуются",
+              "status": "unverified",
+              "reason": "quote_not_in_context"
+            }
+          ]
+        },
+        {
+          "id": "6ecbb10f-92ea-4deb-96e4-78559d1b3548",
+          "category": "non_functional",
+          "normalized_text": "Система должна поддерживать нагрузку до 5 000 продаж в день, 20 подразделений и 10 одновременных аналитиков. Целевое время ответа при запросе сводки или CSV — не более 5 секунд.",
+          "sources": [
+            {
+              "fragment_id": "ab70530f-b8c2-5b3a-ad4e-a7d40e7dd43b",
+              "path": "page/1/line/60",
+              "quote": "N-01                                      До 5 000 продаж за день, 20 подразделений и 10 одновременных",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "fd401dda-856f-5326-ab2c-affb1ac9d033",
+              "path": "page/1/line/61",
+              "quote": "аналитиков. Целевое время ответа сводки или CSV — не более 5 секунд",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "dc56e708-889a-4d92-a151-2e7b0d4d684d",
+          "category": "non_functional",
+          "normalized_text": "Доступность пользовательского сервиса в рабочие дни с 08:00 до 18:00 должна составлять 99,5%. Целевое время восстановления — до 4 часов, допустимая потеря данных — до 24 часов.",
+          "sources": [
+            {
+              "fragment_id": "111f1468-2713-5ef2-aa8f-f3ee57a5b18f",
+              "path": "page/1/line/62",
+              "quote": "N-02                                      Пользовательский сервис доступен в рабочие дни с 08:00 до 18:00 на",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "1f66e502-4052-5e1f-8239-f873b6e664dc",
+              "path": "page/1/line/63",
+              "quote": "уровне 99,5%. Целевое восстановление — до 4 часов, допустимая потеря",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "959fb251-eb53-5661-90a6-fac25a084508",
+              "path": "page/1/line/64",
+              "quote": "данных — до 24 часов",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "d9775b4f-f969-4885-96b2-a1db826856ee",
+          "category": "constraint",
+          "normalized_text": "Доступ к системе разрешен только сотрудникам с ролью «Аналитик». Продажи и сводки содержат конфиденциальные финансовые данные (без персональных сведений), справочник и состояние загрузки являются внутренними служебными данными.",
+          "sources": [
+            {
+              "fragment_id": "cbce211b-cf06-5e44-acd2-e092b1d43d0a",
+              "path": "page/2/line/7",
+              "quote": "N-03                                      Продажи и сводка содержат конфиденциальные финансовые данные без",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "3547df21-c09d-50a7-b924-806ac94e7e50",
+              "path": "page/2/line/8",
+              "quote": "персональных сведений; справочник и состояние загрузки — внутренние",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "acb9c1d6-06b9-51c4-8df4-58748f5fbe85",
+              "path": "page/2/line/9",
+              "quote": "служебные данные. Каждый пользовательский запрос разрешён только",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "fragment_id": "7ed24e5f-9357-5d13-8834-1a765279be6d",
+              "path": "page/2/line/10",
+              "quote": "сотруднику с подтверждённой ролью «Аналитик»",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "id": "5feee979-20c6-4546-a2e3-83f30852a675",
+          "category": "constraint",
+          "normalized_text": "Данные о продажах являются неизменяемыми после передачи в систему.",
+          "sources": [
+            {
+              "fragment_id": "1259bbff-c5ca-568d-9160-a42048d1a3df",
+              "path": "page/2/line/13",
+              "quote": "Продажи неизменяемы после передачи; исправления и возвраты в примере не",
+              "status": "verified",
+              "reason": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "offline_boundary_replay_after_fix": {
+    "windows": 8,
+    "owned_fragment_count": 189,
+    "unique_owned_fragment_count": 189,
+    "all_exact_input_and_output_budgets_fit": true,
+    "source_path_before_boundary": "page/3/line/55",
+    "source_path_continuation": "page/3/line/56",
+    "continuation_available_to_owner": true
+  },
+  "native_schema_probe": {
+    "synthetic_only": true,
+    "attempts": 2,
+    "outcome": "provider_http_503_UNAVAILABLE",
+    "schema_compatibility": "not established"
+  },
+  "limitations": [
+    "Both live runs stopped before full input coverage, merge, clarification and conflict assessment.",
+    "The boundary fix was evaluated offline and deterministically; no live semantic success is claimed.",
+    "Requirement ID mapping proves citation association, not clause completeness.",
+    "No result was imported into an architecture draft."
+  ]
+}
