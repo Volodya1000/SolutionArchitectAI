@@ -3,7 +3,7 @@ import json
 from collections import deque
 from dataclasses import replace
 from pathlib import Path
-from typing import Final
+from typing import Final, Literal
 from uuid import UUID, uuid5
 
 import pytest
@@ -22,6 +22,10 @@ from solution_architect_ai.application.internal.models.sketch_agent_models impor
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.policies.sketch_policy import SketchGenerationPolicy
 from solution_architect_ai.application.internal.prompts.sketch_prompt import sketch_messages
+from solution_architect_ai.application.internal.validation.sketch_validation import validated_sketch
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
+)
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
@@ -606,7 +610,7 @@ async def test_graph_correction_identifies_exact_field_without_echoing_input(
 async def test_new_generation_corrects_bare_port_in_security_without_rejecting_history(
     port: str,
 ) -> None:
-    source_text: str = SOURCE_TEXT + " Канал защищён TLS, транспортный порт TCP 8443."
+    source_text: str = SOURCE_TEXT + " Канал защищён TLS; транспортный порт не указан."
     evidence: tuple[SketchEvidence, ...] = (SketchEvidence(ref="S1", quote=source_text),)
     response: SketchResponse = response_fixture()
     old_edge: SketchEdge = SketchEdge(
@@ -628,7 +632,7 @@ async def test_new_generation_corrects_bare_port_in_security_without_rejecting_h
     corrected_edge: SketchEdge = SketchEdge(
         **{
             **old_edge.model_dump(),
-            "protocol": "HTTPS / TCP 8443",
+            "protocol": "HTTPS",
             "security": "TLS",
         }
     )
@@ -649,7 +653,7 @@ async def test_new_generation_corrects_bare_port_in_security_without_rejecting_h
         context_fixture(source_text), SketchKind.DATA_FLOW, "Уточни защиту канала", historical
     )
     assert result.edges[0].security == "TLS"
-    assert result.edges[0].protocol == "HTTPS / TCP 8443"
+    assert result.edges[0].protocol == "HTTPS"
     assert result.edges[0].evidence == historical.edges[0].evidence
     assert historical.edges[0].security == port
     assert len(model.requests) == 2
@@ -749,3 +753,174 @@ async def test_generation_preserves_protection_text_containing_transport_details
     )
     assert result.edges[0].security == security
     assert len(model.requests) == 1
+
+
+def transport_context_response(
+    quote: str, owner: Literal["edge", "source", "target", "unrelated", "wrong_ref"]
+) -> tuple[SketchGenerationContext, SketchResponse]:
+    context: SketchGenerationContext = context_fixture()
+    fragment: ContextFragment = replace(
+        context.source_fragments[0], fragment_id=uuid5(NAMESPACE, "transport-pair"), text=quote
+    )
+    context = replace(context, source_fragments=(*context.source_fragments, fragment))
+    response: SketchResponse = response_fixture()
+    evidence: tuple[SketchEvidence, ...] = (SketchEvidence(ref="S2", quote=quote),)
+    nodes: list[SketchNode] = list(response.nodes)
+    if owner in {"source", "target"}:
+        index: int = 0 if owner == "source" else 1
+        nodes[index] = SketchNode(**{**nodes[index].model_dump(), "evidence": evidence})
+    elif owner == "unrelated":
+        nodes.append(
+            SketchNode(
+                **{
+                    **nodes[0].model_dump(),
+                    "id": "unrelated",
+                    "label": "Other participant",
+                    "evidence": evidence,
+                }
+            )
+        )
+    elif owner == "wrong_ref":
+        evidence = (SketchEvidence(ref="S1", quote=quote),)
+    edge: SketchEdge = SketchEdge(
+        **{
+            **response.edges[0].model_dump(),
+            "security": "8443",
+            "evidence": evidence if owner in {"edge", "wrong_ref"} else response.edges[0].evidence,
+        }
+    )
+    return context, SketchResponse(
+        **{**response.model_dump(), "nodes": tuple(nodes), "edges": (edge,)}
+    )
+
+
+@pytest.mark.parametrize("owner", ["edge", "source", "target"])
+@pytest.mark.parametrize(
+    ("protocol", "security"),
+    [("HTTPS", "порт 8443"), ("HTTPS/8443", "8443"), ("HTTPS/8443/8443", "port 8443/8443")],
+)
+def test_transport_representation_uses_one_verified_local_pair_without_mutating_inputs(
+    owner: Literal["edge", "source", "target"], protocol: str, security: str
+) -> None:
+    context: SketchGenerationContext
+    response: SketchResponse
+    context, response = transport_context_response("Interface: HTTPS/8443.", owner)
+    edge: SketchEdge = SketchEdge(
+        **{**response.edges[0].model_dump(), "protocol": protocol, "security": security}
+    )
+    response = SketchResponse(**{**response.model_dump(), "edges": (edge,)})
+    sources: tuple[SketchSource, ...] = sketch_sources(context)
+    historical: SketchGraph = SketchGraph(**response.model_dump(), sources=sources)
+    before_history: str = historical.model_dump_json()
+    before_response: str = response.model_dump_json()
+    result: SketchGraph = validated_sketch(response, context, response.kind, sources, historical)
+    assert result.edges[0].protocol == "HTTPS/8443"
+    assert result.edges[0].security == ""
+    assert result.edges[0].evidence == response.edges[0].evidence
+    assert result.nodes == response.nodes
+    assert historical.model_dump_json() == before_history
+    assert response.model_dump_json() == before_response
+
+
+@pytest.mark.anyio
+async def test_structured_generation_stores_canonical_transport_without_an_extra_model_call() -> (
+    None
+):
+    context: SketchGenerationContext
+    response: SketchResponse
+    context, response = transport_context_response("Interface HTTPS port 8443.", "target")
+    model: ScriptedModel = ScriptedModel([response.model_dump_json()])
+    result: SketchGraph = await agent_fixture(model).generate_sketch(
+        context, response.kind, "Покажи поток"
+    )
+    assert result.edges[0].protocol == "HTTPS/8443"
+    assert result.edges[0].security == ""
+    assert len(model.requests) == 1
+    assert SketchGraph.model_validate_json(result.model_dump_json()) == result
+
+
+@pytest.mark.parametrize(
+    ("quote", "owner"),
+    [
+        ("Interface HTTPS.", "edge"),
+        ("Port 8443.", "edge"),
+        ("Interface AMQP/8443.", "edge"),
+        ("Interface HTTPS/9443.", "edge"),
+        ("Interfaces HTTPS/9443 and AMQP/8443.", "edge"),
+        ("Interface HTTPS/8443.", "unrelated"),
+        ("Interface HTTPS/8443.", "wrong_ref"),
+    ],
+)
+def test_unsubstantiated_transport_still_requires_indexed_correction(
+    quote: str, owner: Literal["edge", "unrelated", "wrong_ref"]
+) -> None:
+    context: SketchGenerationContext
+    response: SketchResponse
+    context, response = transport_context_response(quote, owner)
+    with pytest.raises(EvidenceValidationFailure) as raised:
+        validated_sketch(response, context, response.kind, sketch_sources(context), None)
+    assert raised.value.field_path == (
+        "edges.0.evidence.0.quote" if owner == "wrong_ref" else "edges.0.security"
+    )
+
+
+@pytest.mark.parametrize(
+    ("protocol", "security"),
+    [("", "8443"), ("HTTPS/9443", "8443"), ("HTTPS", "8443/443"), ("HTTPS", "-8443")],
+)
+def test_canonicalization_never_infers_missing_or_conflicting_transport(
+    protocol: str, security: str
+) -> None:
+    context: SketchGenerationContext
+    response: SketchResponse
+    context, response = transport_context_response("Interface HTTPS/8443.", "edge")
+    edge: SketchEdge = SketchEdge(
+        **{**response.edges[0].model_dump(), "protocol": protocol, "security": security}
+    )
+    response = SketchResponse(**{**response.model_dump(), "edges": (edge,)})
+    with pytest.raises(EvidenceValidationFailure) as raised:
+        validated_sketch(response, context, response.kind, sketch_sources(context), None)
+    assert raised.value.field_path == "edges.0.security"
+
+
+def test_protocol_and_port_in_different_quotes_cannot_be_combined() -> None:
+    context: SketchGenerationContext
+    response: SketchResponse
+    context, response = transport_context_response("Interface HTTPS.", "edge")
+    fragment: ContextFragment = replace(
+        context.source_fragments[0], fragment_id=uuid5(NAMESPACE, "port-only"), text="Port 8443."
+    )
+    context = replace(context, source_fragments=(*context.source_fragments, fragment))
+    node: SketchNode = SketchNode(
+        **{
+            **response.nodes[0].model_dump(),
+            "evidence": (SketchEvidence(ref="S3", quote="Port 8443."),),
+        }
+    )
+    response = SketchResponse(**{**response.model_dump(), "nodes": (node, response.nodes[1])})
+    with pytest.raises(EvidenceValidationFailure) as raised:
+        validated_sketch(response, context, response.kind, sketch_sources(context), None)
+    assert raised.value.field_path == "edges.0.security"
+
+
+def test_competing_protocol_pairs_cannot_supply_another_protocols_port() -> None:
+    context: SketchGenerationContext
+    response: SketchResponse
+    context, response = transport_context_response("Interfaces HTTPS/8443 and AMQP/443.", "edge")
+    edge: SketchEdge = SketchEdge(**{**response.edges[0].model_dump(), "security": "443"})
+    response = SketchResponse(**{**response.model_dump(), "edges": (edge,)})
+    with pytest.raises(EvidenceValidationFailure) as raised:
+        validated_sketch(response, context, response.kind, sketch_sources(context), None)
+    assert raised.value.field_path == "edges.0.security"
+
+
+def test_uncited_part_of_source_cannot_corroborate_transport_pair() -> None:
+    context: SketchGenerationContext
+    response: SketchResponse
+    context, response = transport_context_response("Interface HTTPS/8443.", "edge")
+    evidence: tuple[SketchEvidence, ...] = (SketchEvidence(ref="S2", quote="Interface HTTPS"),)
+    edge: SketchEdge = SketchEdge(**{**response.edges[0].model_dump(), "evidence": evidence})
+    response = SketchResponse(**{**response.model_dump(), "edges": (edge,)})
+    with pytest.raises(EvidenceValidationFailure) as raised:
+        validated_sketch(response, context, response.kind, sketch_sources(context), None)
+    assert raised.value.field_path == "edges.0.security"

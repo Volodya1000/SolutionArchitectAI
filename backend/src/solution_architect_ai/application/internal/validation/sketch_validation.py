@@ -1,5 +1,3 @@
-import re
-from typing import Final
 from uuid import UUID
 
 from pydantic import ValidationError
@@ -7,6 +5,10 @@ from pydantic_core import ErrorDetails
 
 from solution_architect_ai.application.errors.sketch_errors import SketchGraphViolation
 from solution_architect_ai.application.internal.models.sketch_agent_models import SketchResponse
+from solution_architect_ai.application.internal.validation.sketch_transport import (
+    canonicalize_transport,
+    is_port_only_security,
+)
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
 )
@@ -22,11 +24,6 @@ from solution_architect_ai.application.models.outbound.sketch_models import Sket
 from solution_architect_ai.domain.architecture.common import SubjectKind, SubjectRef
 from solution_architect_ai.domain.architecture.model import ArchitectureObject
 
-_PORT_ONLY_SECURITY: Final[re.Pattern[str]] = re.compile(
-    r"(?:(?:tcp|udp|ports?|порт|порта|порты|портов|порту)|[0-9]|[\s:=/#(),;.\-])+",
-    re.IGNORECASE,
-)
-
 
 def validated_sketch(
     response: SketchResponse,
@@ -37,7 +34,7 @@ def validated_sketch(
 ) -> SketchGraph:
     if response.kind != kind:
         raise EvidenceValidationFailure("kind", "different_requested_sketch_kind")
-    graph: SketchGraph = _validated_graph(response, sources)
+    graph: SketchGraph = canonicalize_transport(_validated_graph(response, sources))
     _validate_transport_metadata(graph.edges)
     if kind == SketchKind.DATA_FLOW and any(
         edge.kind == SketchEdgeKind.CALL for edge in graph.edges
@@ -60,7 +57,7 @@ def validated_sketch(
     used: set[str] = {citation.ref for item in items for citation in item.evidence}
     if previous_graph is not None:
         _validate_stable_edges(graph, previous_graph)
-    return _validated_graph(response, tuple(source for source in sources if source.ref in used))
+    return _validated_graph(graph, tuple(source for source in sources if source.ref in used))
 
 
 def _validate_existing(
@@ -108,9 +105,11 @@ def _validate_stable_edges(graph: SketchGraph, previous: SketchGraph) -> None:
                 raise EvidenceValidationFailure("edges.id", "preserve_existing_relationship_id")
 
 
-def _validated_graph(response: SketchResponse, sources: tuple[SketchSource, ...]) -> SketchGraph:
+def _validated_graph(
+    response: SketchResponse | SketchGraph, sources: tuple[SketchSource, ...]
+) -> SketchGraph:
     try:
-        return SketchGraph(**response.model_dump(), sources=sources)
+        return SketchGraph(**response.model_dump(exclude={"sources"}), sources=sources)
     except ValidationError as error:
         detail: ErrorDetails
         for detail in error.errors(include_input=False, include_url=False):
@@ -125,15 +124,8 @@ def _validate_transport_metadata(edges: tuple[SketchEdge, ...]) -> None:
     index: int
     for index, edge in enumerate(edges):
         security: str = edge.security.strip()
-        if _is_port_only_security(security):
+        if is_port_only_security(security):
             raise EvidenceValidationFailure(
                 f"edges.{index}.security",
                 "security_is_bare_port_put_documented_port_in_protocol",
             )
-
-
-def _is_port_only_security(value: str) -> bool:
-    if _PORT_ONLY_SECURITY.fullmatch(value) is None:
-        return False
-    numbers: list[str] = re.findall(r"[0-9]+", value)
-    return bool(numbers) and all(0 < int(number) <= 65535 for number in numbers)
