@@ -123,6 +123,8 @@ def test_integration_runtime_starts_only_required_external_services(
     monkeypatch.setattr(quality_runtime, "compose", docker)
     with quality_runtime.isolated_runtime(tmp_path, integration_only=True) as runtime:
         assert runtime.backend["SAA_DATABASE__DATABASE"] == "solution_architect_test"
+        assert runtime.backend["SAA_PLANTUML__BASE_URL"] == "http://127.0.0.1:12345"
+        assert runtime.backend["PLANTUML_TEST_URL"] == "http://127.0.0.1:12345"
         assert "SAA_APP_URL" not in runtime.browser
     started: list[list[str]] = [command for command in commands if "up" in command]
     assert len(started) == 1
