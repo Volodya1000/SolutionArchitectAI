@@ -72,6 +72,7 @@ function SavedSketch({ sketch, readOnly }: { sketch: SketchView; readOnly: boole
       <DiagramViewer
         compact
         toolsInDialog
+        readablePreview
         title={sketch.graph.title}
         src={src}
         puml={sketch.puml}

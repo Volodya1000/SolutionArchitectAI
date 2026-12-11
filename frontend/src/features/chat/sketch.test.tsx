@@ -269,6 +269,10 @@ it('hands off the selected child only after confirming the current requirement a
 it('keeps completed discussions readable while hiding sketch edit and proposal actions', async () => {
   show(<SketchCard taskId={sketchFixture.task_id} sketchId={sketchFixture.sketch_id} readOnly />);
   await screen.findByRole('heading', { name: sketchFixture.graph.title });
+  await userEvent.tab();
+  expect(
+    screen.getByRole('region', { name: `Прокрутка эскиза: ${sketchFixture.graph.title}` }),
+  ).toHaveFocus();
   expect(screen.getByRole('link', { name: 'Скачать SVG', hidden: true })).not.toBeVisible();
   expect(screen.getByRole('button', { name: 'Рассмотреть схему' })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Изменить эскиз' })).not.toBeInTheDocument();

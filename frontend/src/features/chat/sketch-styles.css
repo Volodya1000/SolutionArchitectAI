@@ -60,6 +60,11 @@
   min-width: 0;
   margin: 10px 0 0;
 }
+.sketch-card > figcaption h3 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
 .sketch-card .diagram-actions,
 .sketch-card .sketch-type-actions {
   align-items: stretch;

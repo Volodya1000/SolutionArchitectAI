@@ -10,6 +10,7 @@ type DiagramViewerProps = {
   pumlHref: string;
   compact?: boolean;
   toolsInDialog?: boolean;
+  readablePreview?: boolean;
 };
 
 export function DiagramViewer(props: DiagramViewerProps) {
@@ -20,13 +21,12 @@ export function DiagramViewer(props: DiagramViewerProps) {
   return (
     <>
       {props.compact ? (
-        <div className="diagram-canvas">
-          <img
-            src={props.src}
-            alt={`Схема «${props.title}». Объекты и отношения перечислены ниже.`}
-            onError={() => setImageError(true)}
-          />
-        </div>
+        <CompactDiagram
+          src={props.src}
+          title={props.title}
+          readable={props.readablePreview ?? false}
+          onError={() => setImageError(true)}
+        />
       ) : (
         <DiagramSurface src={props.src} title={props.title} />
       )}
@@ -74,6 +74,45 @@ export function DiagramViewer(props: DiagramViewerProps) {
           </>
         )}
       </dialog>
+    </>
+  );
+}
+
+function CompactDiagram({
+  src,
+  title,
+  readable,
+  onError,
+}: {
+  src: string;
+  title: string;
+  readable: boolean;
+  onError: () => void;
+}) {
+  const [width, setWidth] = useState<number>();
+  return (
+    <>
+      <div
+        className={`diagram-canvas${readable ? ' diagram-readable-preview' : ''}`}
+        role={readable ? 'region' : undefined}
+        aria-label={readable ? `Прокрутка эскиза: ${title}` : undefined}
+        // Wide sketch previews preserve readable labels and need keyboard scrolling.
+        tabIndex={readable ? 0 : undefined}
+      >
+        <img
+          src={src}
+          alt={`Схема «${title}». Объекты и отношения перечислены ниже.`}
+          style={{ width: readable && width ? width * 1.25 : undefined }}
+          onLoad={(event) => setWidth(event.currentTarget.naturalWidth)}
+          onError={onError}
+        />
+      </div>
+      {readable && (
+        <p className="diagram-hint">
+          Прокрутите схему свайпом или стрелками. Кнопка «Рассмотреть схему» откроет большой
+          просмотр.
+        </p>
+      )}
     </>
   );
 }
