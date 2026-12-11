@@ -1,26 +1,26 @@
 {
   "initialJavaScript": {
-    "bytes": 1428923,
-    "gzip": 409172
+    "bytes": 1451169,
+    "gzip": 412835
   },
   "coldRouteJavaScript:overview": {
-    "bytes": 1428923,
-    "gzip": 409172
+    "bytes": 1451169,
+    "gzip": 412835
   },
   "allJavaScript": {
-    "bytes": 1428923,
-    "gzip": 409172
+    "bytes": 1451169,
+    "gzip": 412835
   },
   "entireBuild": {
-    "bytes": 1511204,
-    "gzip": 425875
+    "bytes": 1534212,
+    "gzip": 429638
   },
   "chunkCount": 1,
   "chunks": [
     {
-      "file": "assets/index-BIJNHiHx.js",
-      "bytes": 1428923,
-      "gzip": 409172,
+      "file": "assets/index-EHGn3gCU.js",
+      "bytes": 1451169,
+      "gzip": 412835,
       "initial": true
     }
   ]

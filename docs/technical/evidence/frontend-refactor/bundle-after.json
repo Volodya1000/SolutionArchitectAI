@@ -1,152 +1,152 @@
 {
   "initialJavaScript": {
-    "bytes": 524500,
-    "gzip": 159162
+    "bytes": 525703,
+    "gzip": 159311
   },
   "coldRouteJavaScript:overview": {
-    "bytes": 550190,
-    "gzip": 168723
+    "bytes": 551388,
+    "gzip": 168870
   },
   "allJavaScript": {
-    "bytes": 1440945,
-    "gzip": 430331
+    "bytes": 1463163,
+    "gzip": 433870
   },
   "entireBuild": {
-    "bytes": 1523330,
-    "gzip": 447068
+    "bytes": 1546310,
+    "gzip": 450708
   },
   "chunkCount": 22,
   "chunks": [
     {
-      "file": "assets/chat-u2sihPsd.js",
-      "bytes": 591092,
-      "gzip": 174450,
+      "file": "assets/chat-BGW_zGU9.js",
+      "bytes": 591102,
+      "gzip": 174456,
       "initial": false
     },
     {
-      "file": "assets/index-BDsO_-us.js",
-      "bytes": 267986,
-      "gzip": 83005,
+      "file": "assets/index-CR8o-5wm.js",
+      "bytes": 268011,
+      "gzip": 82985,
       "initial": true
     },
     {
-      "file": "assets/task-link-CNRoRemb.js",
-      "bytes": 256514,
-      "gzip": 76157,
+      "file": "assets/task-link-T16Lo333.js",
+      "bytes": 257692,
+      "gzip": 76326,
       "initial": true
     },
     {
-      "file": "assets/proposals-DiIUarnU.js",
-      "bytes": 89545,
-      "gzip": 23120,
+      "file": "assets/proposals-DQU0qw9K.js",
+      "bytes": 89943,
+      "gzip": 23206,
       "initial": false
     },
     {
-      "file": "assets/repository-TJRvUfV_.js",
-      "bytes": 37436,
-      "gzip": 10412,
+      "file": "assets/model-kDExEMxV.js",
+      "bytes": 54667,
+      "gzip": 12718,
       "initial": false
     },
     {
-      "file": "assets/model-8XASFS84.js",
-      "bytes": 34267,
-      "gzip": 9457,
+      "file": "assets/repository-8a_k1Hyp.js",
+      "bytes": 37431,
+      "gzip": 10404,
       "initial": false
     },
     {
-      "file": "assets/documents-DY9whT_L.js",
-      "bytes": 34235,
-      "gzip": 10232,
+      "file": "assets/documents-Cu3k9GXx.js",
+      "bytes": 34233,
+      "gzip": 10226,
       "initial": false
     },
     {
-      "file": "assets/requirements-CY2hXh5X.js",
+      "file": "assets/requirements-CHrYne6h.js",
       "bytes": 33904,
-      "gzip": 9965,
+      "gzip": 9969,
       "initial": false
     },
     {
-      "file": "assets/clarifications-Dm3QSBJq.js",
-      "bytes": 28898,
-      "gzip": 8037,
+      "file": "assets/clarifications-0r2jxuzk.js",
+      "bytes": 29117,
+      "gzip": 8090,
       "initial": false
     },
     {
-      "file": "assets/overview-rruFsF6V.js",
+      "file": "assets/overview-C87lfjnI.js",
       "bytes": 22196,
-      "gzip": 7814,
+      "gzip": 7816,
       "initial": false
     },
     {
-      "file": "assets/decision-memory-C5Uy7bDv.js",
+      "file": "assets/decision-memory-DFLOjo4P.js",
       "bytes": 20666,
       "gzip": 6433,
       "initial": false
     },
     {
-      "file": "assets/workspace-chat-BRXe1qns.js",
+      "file": "assets/workspace-chat-qa98Jynx.js",
       "bytes": 7848,
-      "gzip": 3117,
+      "gzip": 3112,
       "initial": false
     },
     {
-      "file": "assets/use-document-version-label-pQwXIlsh.js",
+      "file": "assets/use-document-version-label-C4_5rfaF.js",
       "bytes": 5782,
-      "gzip": 2737,
+      "gzip": 2738,
       "initial": false
     },
     {
-      "file": "assets/use-extraction-history-DxOldb4i.js",
+      "file": "assets/use-extraction-history-PXwQrdWe.js",
       "bytes": 4364,
-      "gzip": 2019,
+      "gzip": 2018,
       "initial": false
     },
     {
-      "file": "assets/readable-content-t7Zl9zCa.js",
-      "bytes": 2387,
-      "gzip": 976,
+      "file": "assets/readable-content-C6kmyvue.js",
+      "bytes": 2382,
+      "gzip": 973,
       "initial": false
     },
     {
-      "file": "assets/publication-CX_lFfuS.js",
+      "file": "assets/publication-BeESqDdU.js",
       "bytes": 1903,
-      "gzip": 982,
+      "gzip": 985,
       "initial": false
     },
     {
-      "file": "assets/file-text-BY3qIGjP.js",
+      "file": "assets/file-text-DT7fHO0S.js",
       "bytes": 418,
-      "gzip": 273,
+      "gzip": 271,
       "initial": false
     },
     {
-      "file": "assets/network-Cv_46e0f.js",
+      "file": "assets/network-Ifmo75U-.js",
       "bytes": 417,
-      "gzip": 259,
+      "gzip": 257,
       "initial": false
     },
     {
-      "file": "assets/rotate-ccw-clock-CxggkSoG.js",
+      "file": "assets/rotate-ccw-clock-CP9zQPgx.js",
       "bytes": 299,
-      "gzip": 241,
+      "gzip": 238,
       "initial": false
     },
     {
-      "file": "assets/query-error-CzJDA_7p.js",
+      "file": "assets/query-error-CbBv_09g.js",
       "bytes": 272,
-      "gzip": 239,
+      "gzip": 242,
       "initial": false
     },
     {
-      "file": "assets/workspace-documents-BRDsESt8.js",
+      "file": "assets/workspace-documents-BBIPq8hH.js",
       "bytes": 263,
       "gzip": 210,
       "initial": false
     },
     {
-      "file": "assets/extraction-queries-CtZxzEVQ.js",
+      "file": "assets/extraction-queries-CWaVz0ES.js",
       "bytes": 253,
-      "gzip": 196,
+      "gzip": 197,
       "initial": false
     }
   ]
