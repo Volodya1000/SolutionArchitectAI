@@ -63,7 +63,12 @@ async def test_selected_draft_data_and_export_are_immutable_digest_checked_and_r
             root + "/model-data/export", json=source.model_dump(mode="json")
         )
         assert exported.status_code == 200, exported.text
-        assert exported.headers["content-disposition"] == 'attachment; filename="data.html"'
+        assert exported.headers["content-disposition"] == (
+            'attachment; filename="data.html"; filename*=UTF-8\'\'data.html'
+        )
+        assert exported.headers["content-type"] == "text/html; charset=utf-8"
+        assert exported.headers["cache-control"] == "private, no-store"
+        assert exported.headers["x-content-type-options"] == "nosniff"
         assert "sandbox" in exported.headers["content-security-policy"]
         assert f'data-relation-id="{REFERENCE_FLOW}"' in exported.text
         assert (await client.get(root + "/architecture")).json() == before
