@@ -170,7 +170,7 @@ class Acceptance:
                 status: str = string_field(run, "status")
                 if status == "completed":
                     break
-                if status not in ("queued", "running"):
+                if status not in ("queued", "running", "cancelling"):
                     raise RuntimeError(f"Real analysis stopped: {status}; review saved evidence")
                 await asyncio.sleep(1)
         clarification: dict[str, JsonValue] = await self.request(
