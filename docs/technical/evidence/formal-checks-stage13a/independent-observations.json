@@ -1,0 +1,150 @@
+{
+  "frontendHead": "0c7b818dbd302f04071baa36ac08db0cf06e9314",
+  "backendHead": "3f6dfa8-with-author-runtime-budget-delta",
+  "observations": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "metrics": {
+        "width": 1440,
+        "height": 900,
+        "docW": 1440,
+        "docH": 900,
+        "y": 0
+      },
+      "unexpectedMutationAttempts": [],
+      "source": {
+        "kind": "draft",
+        "version": 3,
+        "digest": "71099ce7d3bc4bbac9ee01014a9970460b56d521b1965466d9e82731aae81c6f"
+      },
+      "runId": "c530a2a6-7e19-57e9-9a0e-cc233ff52fb7",
+      "outcomes": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "not_applicable",
+        "not_applicable",
+        "violation",
+        "passed",
+        "not_checked",
+        "not_checked",
+        "not_checked"
+      ],
+      "axeViolations": 0,
+      "semantic_model_evaluation": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "metrics": {
+        "width": 1440,
+        "height": 900,
+        "docW": 1440,
+        "docH": 900,
+        "y": 0
+      },
+      "unexpectedMutationAttempts": [],
+      "source": {
+        "kind": "draft",
+        "version": 3,
+        "digest": "71099ce7d3bc4bbac9ee01014a9970460b56d521b1965466d9e82731aae81c6f"
+      },
+      "runId": "c530a2a6-7e19-57e9-9a0e-cc233ff52fb7",
+      "outcomes": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "not_applicable",
+        "not_applicable",
+        "violation",
+        "passed",
+        "not_checked",
+        "not_checked",
+        "not_checked"
+      ],
+      "axeViolations": 0,
+      "semantic_model_evaluation": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "metrics": {
+        "width": 390,
+        "height": 900,
+        "docW": 390,
+        "docH": 900,
+        "y": 0
+      },
+      "unexpectedMutationAttempts": [],
+      "source": {
+        "kind": "draft",
+        "version": 3,
+        "digest": "71099ce7d3bc4bbac9ee01014a9970460b56d521b1965466d9e82731aae81c6f"
+      },
+      "runId": "c530a2a6-7e19-57e9-9a0e-cc233ff52fb7",
+      "outcomes": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "not_applicable",
+        "not_applicable",
+        "violation",
+        "passed",
+        "not_checked",
+        "not_checked",
+        "not_checked"
+      ],
+      "axeViolations": 0,
+      "semantic_model_evaluation": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "metrics": {
+        "width": 390,
+        "height": 900,
+        "docW": 390,
+        "docH": 900,
+        "y": 0
+      },
+      "unexpectedMutationAttempts": [],
+      "source": {
+        "kind": "draft",
+        "version": 3,
+        "digest": "71099ce7d3bc4bbac9ee01014a9970460b56d521b1965466d9e82731aae81c6f"
+      },
+      "runId": "c530a2a6-7e19-57e9-9a0e-cc233ff52fb7",
+      "outcomes": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "not_applicable",
+        "not_applicable",
+        "violation",
+        "passed",
+        "not_checked",
+        "not_checked",
+        "not_checked"
+      ],
+      "axeViolations": 0,
+      "semantic_model_evaluation": false
+    }
+  ]
+}

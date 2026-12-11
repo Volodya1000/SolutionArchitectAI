@@ -1,0 +1,33 @@
+{
+  "proposal_id": "86ec0fef-66d2-4077-be19-a52a9f3afa56",
+  "task_id": "09874537-00fe-41ec-a49f-b1dc2364f02a",
+  "chat_id": "eeee48ef-0fc0-4548-8a56-563c9578648b",
+  "parent_proposal_id": null,
+  "status": "rejected",
+  "base_version": 3,
+  "base_digest": "71099ce7d3bc4bbac9ee01014a9970460b56d521b1965466d9e82731aae81c6f",
+  "base_head": "ff70038cb05f519763358af37ca6f609f056bfbc",
+  "observed_head": "ff70038cb05f519763358af37ca6f609f056bfbc",
+  "input_digest": "ad058255225e034893ba13cf0c40879d174d1b48e943d80abe88b814f67ef516",
+  "candidate_digest": "bbef44f5a78c8860679b3e77742d1ef40220bd4e60c17acaf2343c5c2a852a07",
+  "review_digest": "a42d75f73e29f7cd96248bf4d17fe7e26d5ce70bb8efd72bb8c4a44ab50a3c82",
+  "design_scope": "data_flows",
+  "view_id": "5917dd56-92c7-56e7-ab68-8482708f8c07",
+  "data_subject_id": "97341dcc-261b-5409-9c5e-052937ed2e7d",
+  "interaction_subject_id": null,
+  "created_at": "2026-12-11T16:04:40.929102Z",
+  "decided_at": "2026-12-11T16:04:43.456196Z",
+  "requirement": {
+    "id": "b3762a54-21b7-48c7-99e1-efe817f0fa8f",
+    "revision": 1
+  },
+  "diff_entries": 2,
+  "rationale_present": true,
+  "alternative_present": true,
+  "request_characters": 519,
+  "source_ids": ["d8f1a79a-ca04-5ce6-83e2-645a3b462b09"],
+  "diagnostic_codes": [],
+  "diagnostics_count": 0,
+  "decision_actor_recorded": true,
+  "server_projection_only": true
+}

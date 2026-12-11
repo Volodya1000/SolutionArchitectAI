@@ -1,0 +1,63 @@
+{
+  "scenario": "synthetic_explicit_human_coverage",
+  "semantic_model_evaluation": false,
+  "record": {
+    "id": "091cde27-4dfd-5d1f-90e8-e1bf60c20775",
+    "operation_id": "24646257-86a1-4f49-ab3b-555555b1bd26",
+    "task_id": "09874537-00fe-41ec-a49f-b1dc2364f02a",
+    "status": "human_confirmed",
+    "requirement": {
+      "id": "419d83de-22dc-5e8d-bb42-5cfc921003ae",
+      "revision": 1
+    },
+    "subjects": [
+      {
+        "kind": "object",
+        "id": "6110ef58-0363-5cf8-a349-f75ead5e7103",
+        "revision": 1
+      },
+      {
+        "kind": "relationship",
+        "id": "97341dcc-261b-5409-9c5e-052937ed2e7d",
+        "revision": 2
+      }
+    ],
+    "basis_provided": true,
+    "basis_characters": 121,
+    "source_ids": ["c3f020ac-2221-57c2-af9e-ea065d84bb78"],
+    "source_pins": [
+      {
+        "id": "c3f020ac-2221-57c2-af9e-ea065d84bb78",
+        "document_id": "10ed6673-9a80-4b2a-9197-883f0925d2a9",
+        "version_id": "94acc1a8-789d-4e8e-8e02-41bab79f8c59",
+        "sha256": "51ffc5d2a0cbc574094623496f0e37b9029f61c8bc9066ff1df06584c850fc9b",
+        "media_type": "text/markdown",
+        "size_bytes": 341,
+        "fragment_id": "28a53768-d5d4-5363-9842-73259de6378b",
+        "parser_version": "documents-v1",
+        "parse_digest": "b0c522cd95c63ccec42210926af49224f1b98c0464aa5fe8394047fe00eaec9a",
+        "evidence_status": "verified",
+        "locator": {
+          "kind": "lines",
+          "start": 1,
+          "end": 1
+        }
+      }
+    ],
+    "actor_recorded": true,
+    "created_at": "2026-12-11T15:42:59.885911Z",
+    "evaluated_source": {
+      "digest": "71099ce7d3bc4bbac9ee01014a9970460b56d521b1965466d9e82731aae81c6f",
+      "kind": "draft",
+      "version": 3
+    },
+    "input_digest": "149c8852aaec6581748429a4a1f17de4c8c9949ae695d07f17e83871d6cdbd34",
+    "freshness": "current"
+  },
+  "request_checks": {
+    "explicit_confirmation": true,
+    "client_actor_fields": false,
+    "exact_subject_revisions": true,
+    "selected_source_preserved": true
+  }
+}

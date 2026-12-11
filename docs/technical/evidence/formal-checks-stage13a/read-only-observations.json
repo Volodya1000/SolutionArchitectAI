@@ -1,0 +1,34 @@
+{
+  "profile": "actual API, PostgreSQL/Git/PlantUML, controlled fake provider; no architecture writes in this capture",
+  "task_id": "09874537-00fe-41ec-a49f-b1dc2364f02a",
+  "observations": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "axe_violations": 0,
+      "origin_requirement": "b3762a54-21b7-48c7-99e1-efe817f0fa8f",
+      "origin_view": "5917dd56-92c7-56e7-ab68-8482708f8c07"
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "axe_violations": 0,
+      "origin_requirement": "b3762a54-21b7-48c7-99e1-efe817f0fa8f",
+      "origin_view": "5917dd56-92c7-56e7-ab68-8482708f8c07"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "axe_violations": 0,
+      "origin_requirement": "b3762a54-21b7-48c7-99e1-efe817f0fa8f",
+      "origin_view": "5917dd56-92c7-56e7-ab68-8482708f8c07"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "axe_violations": 0,
+      "origin_requirement": "b3762a54-21b7-48c7-99e1-efe817f0fa8f",
+      "origin_view": "5917dd56-92c7-56e7-ab68-8482708f8c07"
+    }
+  ]
+}

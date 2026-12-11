@@ -1,0 +1,28 @@
+{
+  "task_id": "09874537-00fe-41ec-a49f-b1dc2364f02a",
+  "source": {
+    "kind": "draft",
+    "version": 3,
+    "digest": "71099ce7d3bc4bbac9ee01014a9970460b56d521b1965466d9e82731aae81c6f"
+  },
+  "historical_source": {
+    "kind": "draft",
+    "version": 2,
+    "digest": "d647b2572a1ddf11d9d58e0d010951812cde1467f505ca898c6819d03280a0e3"
+  },
+  "historical_run_id": "c81e4c85-a2dc-58ba-8297-bfea310924f2",
+  "flow_id": "97341dcc-261b-5409-9c5e-052937ed2e7d",
+  "manual_requirement_id": "419d83de-22dc-5e8d-bb42-5cfc921003ae",
+  "proposal_requirement_id": "b3762a54-21b7-48c7-99e1-efe817f0fa8f",
+  "view_id": "5917dd56-92c7-56e7-ab68-8482708f8c07",
+  "protocol_version_id": "c46f6be1-6b2c-4851-bd5d-f98a4863b1a1",
+  "risk": {
+    "id": "8f2edd59-99ee-4aa8-9640-c55a71dd9ac4",
+    "decision_id": "97a8bb96-e40b-4606-a098-53ee4134cacb",
+    "analysis_run_id": "b762d421-70ce-4947-8c02-f14e54180e4f",
+    "cycle": 0,
+    "analysis_digest": "9031999c0421c1d75336d8cb7eafd34048e4cea7d2056a4fb0318fb066b4354f"
+  },
+  "semantic_model_evaluation": false,
+  "fixture": "manual synthetic architecture with fixed fake intention"
+}

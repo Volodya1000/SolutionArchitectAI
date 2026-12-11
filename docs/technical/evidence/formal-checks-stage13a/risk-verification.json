@@ -1,0 +1,71 @@
+{
+  "scenario": "synthetic_engineering_protocol",
+  "real_product_measurement": false,
+  "record": {
+    "id": "0b8109a9-ee97-581b-83cd-3a4fae89a365",
+    "operation_id": "33755c92-131e-4c61-9514-3b074aaa8a73",
+    "task_id": "09874537-00fe-41ec-a49f-b1dc2364f02a",
+    "status": "human_verified",
+    "risk": {
+      "analysis_digest": "9031999c0421c1d75336d8cb7eafd34048e4cea7d2056a4fb0318fb066b4354f",
+      "analysis_run_id": "b762d421-70ce-4947-8c02-f14e54180e4f",
+      "cycle": 0,
+      "decision_id": "97a8bb96-e40b-4606-a098-53ee4134cacb",
+      "id": "8f2edd59-99ee-4aa8-9640-c55a71dd9ac4"
+    },
+    "evidence": {
+      "subjects": [
+        {
+          "kind": "relationship",
+          "id": "97341dcc-261b-5409-9c5e-052937ed2e7d",
+          "revision": 2
+        }
+      ],
+      "basis_provided": true,
+      "basis_characters": 142,
+      "source_ids": ["6906ff6c-fe47-5466-bf21-d7ddd9870f6a"],
+      "source_pins": [
+        {
+          "id": "6906ff6c-fe47-5466-bf21-d7ddd9870f6a",
+          "document_id": "ca097d86-0bff-403e-9dac-c0d897cd0f2b",
+          "version_id": "c46f6be1-6b2c-4851-bd5d-f98a4863b1a1",
+          "sha256": "79e750ae094e96a50e8a84098cf50dba13122cb611d4858303282892ce123e68",
+          "media_type": "text/markdown",
+          "size_bytes": 131,
+          "fragment_id": "1fa01e9a-7b55-5c06-b45d-fb7b46cc89bf",
+          "parser_version": "documents-v1",
+          "parse_digest": "0fd0272d143c134e32feb80262b18bafd7d07624c6b1da048c16899f49456bea",
+          "evidence_status": "verified",
+          "locator": {
+            "kind": "lines",
+            "start": 1,
+            "end": 1
+          }
+        }
+      ],
+      "actor_recorded": true,
+      "created_at": "2026-12-11T15:43:10.205108Z",
+      "evaluated_source": {
+        "digest": "71099ce7d3bc4bbac9ee01014a9970460b56d521b1965466d9e82731aae81c6f",
+        "kind": "draft",
+        "version": 3
+      },
+      "input_digest": "f7f3b8ffdfdf4d31d34840e1fc7f2e43a8d3292f7b1207728ab20eaf6f0acce6",
+      "freshness": "current"
+    }
+  },
+  "original_risk": {
+    "id": "8f2edd59-99ee-4aa8-9640-c55a71dd9ac4",
+    "decision_id": "97a8bb96-e40b-4606-a098-53ee4134cacb",
+    "analysis_run_id": "b762d421-70ce-4947-8c02-f14e54180e4f",
+    "cycle": 0,
+    "analysis_digest": "9031999c0421c1d75336d8cb7eafd34048e4cea7d2056a4fb0318fb066b4354f",
+    "status": "open"
+  },
+  "request_checks": {
+    "explicit_confirmation": true,
+    "client_actor_fields": false,
+    "external_protocol_pin": true,
+    "original_risk_unchanged": true
+  }
+}

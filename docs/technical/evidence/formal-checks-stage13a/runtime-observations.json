@@ -1,0 +1,38 @@
+{
+  "profile": "manual synthetic public workflow; actual PostgreSQL, Git, FileStorage and PlantUML; controlled fake provider",
+  "semantic_model_evaluation": false,
+  "real_product_measurement": false,
+  "frontend_product_commit": "61c7339",
+  "official_contract_commit": "3905703da3a025d37d49124f2f4ecc7283ed280a",
+  "backend_runtime_head": "3f6dfa81260a6cfd806c5e5f46641266a92f61c1",
+  "backend_runtime_working_tree": "author-owned data wire / empty metadata / fake response selector deltas; not an immutable final composition",
+  "final_backend_composition_verified": false,
+  "capture_started_at": "2026-12-11T15:42:15.866288+00:00",
+  "capture_completed_at": "2026-12-11T16:12:05.895407+00:00",
+  "frontend_origin": "http://127.0.0.1:18151",
+  "backend_origin": "http://127.0.0.1:18150",
+  "fake_origin": "http://127.0.0.1:18152",
+  "paid_calls": 0,
+  "scoped_playwright_passes": [
+    "current stale evidence and exact historical origin",
+    "four-outcome journal and responsive keyboard/filter layout",
+    "pinned source/model/discussion and bound fix diff/rejection",
+    "durable explicit manual coverage",
+    "uploaded protocol and separate human risk verification",
+    "missing-snapshot retry without fallback"
+  ],
+  "observed_formal_results": {
+    "passed": 8,
+    "violation": 1,
+    "not_applicable": 2,
+    "not_checked": 3
+  },
+  "widths": [1440, 390],
+  "height": 900,
+  "themes": ["light", "dark"],
+  "architecture_mutation_after_fix_rejection": false,
+  "original_analysis_risk_status": "open",
+  "scope_boundary": "does not establish the representative 11-rule/35-clause budget gate or real HITL wire quality; captures precede the subsequent backend refactor composition",
+  "source_bytes_verified_locally_against_saved_sha256": true,
+  "publication": "user-requested screenshots and aggregate metadata only; full source/model/request texts and transport traces excluded"
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "public_persisted_synthetic_formal_checks",
+  "semantic_model_evaluation": false,
+  "task_id": "09874537-00fe-41ec-a49f-b1dc2364f02a",
+  "source": {
+    "digest": "71099ce7d3bc4bbac9ee01014a9970460b56d521b1965466d9e82731aae81c6f",
+    "kind": "draft",
+    "version": 3
+  },
+  "run_id": "c530a2a6-7e19-57e9-9a0e-cc233ff52fb7",
+  "check_id": "6a2a1d41-0142-5da6-90f7-ac83a93ee14c",
+  "outcomes": ["passed", "violation", "not_applicable", "not_checked"],
+  "widths": [1440, 390],
+  "height": 900,
+  "themes": ["light", "dark"]
+}

@@ -1,0 +1,33 @@
+{
+  "proposal_id": "a969baf0-2d8b-4401-94e4-7fbd9b940b10",
+  "task_id": "09874537-00fe-41ec-a49f-b1dc2364f02a",
+  "chat_id": "aec09cc1-2e13-4aa8-bc21-5d48dc8588a4",
+  "parent_proposal_id": null,
+  "status": "failed",
+  "base_version": 3,
+  "base_digest": "71099ce7d3bc4bbac9ee01014a9970460b56d521b1965466d9e82731aae81c6f",
+  "base_head": "ff70038cb05f519763358af37ca6f609f056bfbc",
+  "observed_head": "ff70038cb05f519763358af37ca6f609f056bfbc",
+  "input_digest": "ad058255225e034893ba13cf0c40879d174d1b48e943d80abe88b814f67ef516",
+  "candidate_digest": null,
+  "review_digest": null,
+  "design_scope": "data_flows",
+  "view_id": "5917dd56-92c7-56e7-ab68-8482708f8c07",
+  "data_subject_id": "97341dcc-261b-5409-9c5e-052937ed2e7d",
+  "interaction_subject_id": null,
+  "created_at": "2026-12-11T15:47:08.424227Z",
+  "decided_at": null,
+  "requirement": {
+    "id": "b3762a54-21b7-48c7-99e1-efe817f0fa8f",
+    "revision": 1
+  },
+  "diff_entries": 0,
+  "rationale_present": false,
+  "alternative_present": false,
+  "request_characters": 519,
+  "source_ids": ["d8f1a79a-ca04-5ce6-83e2-645a3b462b09"],
+  "diagnostic_codes": ["context_too_large"],
+  "diagnostics_count": 1,
+  "decision_actor_recorded": false,
+  "server_projection_only": true
+}

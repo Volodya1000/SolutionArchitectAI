@@ -1,0 +1,11 @@
+{
+  "task_id": "09874537-00fe-41ec-a49f-b1dc2364f02a",
+  "proposal_id": "86ec0fef-66d2-4077-be19-a52a9f3afa56",
+  "proposal_status": "rejected",
+  "git_before": "ff70038cb05f519763358af37ca6f609f056bfbc",
+  "git_after": "ff70038cb05f519763358af37ca6f609f056bfbc",
+  "draft_version": 3,
+  "canonical_digest": "71099ce7d3bc4bbac9ee01014a9970460b56d521b1965466d9e82731aae81c6f",
+  "git_unchanged": true,
+  "model_unchanged": true
+}

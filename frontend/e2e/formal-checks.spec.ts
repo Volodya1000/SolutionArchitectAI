@@ -1,10 +1,14 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { z } from 'zod';
 import {
   zCheckJournal,
+  zDiagramSourceOutput,
+  zRiskVerificationPin,
+  zModelData,
   zDiagramChoice,
   zDiscussionView,
   zFormalCheckReceipt,
@@ -22,7 +26,25 @@ import {
 
 type Journal = z.infer<typeof zCheckJournal>;
 type Check = Journal['results'][number];
-const taskId = process.env['STAGE13A_TASK_ID'] ?? 'unconfigured';
+const scenarioSchema = z.object({
+  task_id: z.uuid(),
+  source: zDiagramSourceOutput,
+  historical_source: zDiagramSourceOutput,
+  historical_run_id: z.uuid(),
+  flow_id: z.uuid(),
+  manual_requirement_id: z.uuid(),
+  proposal_requirement_id: z.uuid(),
+  view_id: z.uuid(),
+  protocol_version_id: z.uuid(),
+  risk: zRiskVerificationPin,
+  semantic_model_evaluation: z.literal(false),
+  fixture: z.string(),
+});
+const manifestFile = process.env['STAGE13A_SCENARIO_MANIFEST'];
+const scenario = manifestFile
+  ? scenarioSchema.parse(JSON.parse(readFileSync(manifestFile, 'utf8')))
+  : null;
+const taskId = scenario?.task_id ?? 'unconfigured';
 const root = `/tasks/${taskId}`;
 const api = `/api${root}/architecture-checks`;
 const output = resolve(
@@ -34,6 +56,14 @@ test.skip(
   process.env['STAGE13A_DISPOSABLE_RUNTIME'] !== '1',
   'Requires the separate stage13a PostgreSQL/Git/PlantUML runtime and a public synthetic scenario; does not evaluate real model quality.',
 );
+
+test('current stale evidence and exact historical origin remain distinguishable', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const source = await initialSource(page);
+  await captureInitialHistory(page, source);
+});
 
 test('formal journal retains exact snapshot and all outcomes across layouts and pinned navigation', async ({
   page,
@@ -48,13 +78,7 @@ test('formal journal retains exact snapshot and all outcomes across layouts and 
   expect(new Set(journal.results.map((row) => row.outcome))).toEqual(
     new Set(['passed', 'violation', 'not_applicable', 'not_checked']),
   );
-  const violation = journal.results.find(
-    (row) => row.category === 'declared_rule' && row.outcome === 'violation',
-  );
-  if (!violation || !violation.fix_context.eligible)
-    throw new Error(
-      'Synthetic oracle requires an actionable declared-rule violation on the current draft',
-    );
+  const violation = currentViolation(journal);
   await mkdir(output, { recursive: true });
   const address = checkAddress(source, run.id, { journal: '1' });
   for (const width of [1440, 390]) {
@@ -116,8 +140,6 @@ test('formal journal retains exact snapshot and all outcomes across layouts and 
       await expect(dialog).toBeHidden();
     }
   }
-  await verifyPinnedNavigation(page, violation);
-  await verifyFixForm(page, violation);
   expect(await draftState(page)).toEqual(before);
   await writeFile(
     resolve(output, 'manifest.json'),
@@ -144,11 +166,8 @@ async function initialSource(page: Page) {
   const response = await page.request.get(`/api${root}/diagram-sources`);
   expect(response.ok()).toBe(true);
   const choices = z.array(zDiagramChoice).parse(await response.json());
-  const requested = process.env['STAGE13A_DRAFT_VERSION'];
-  const choice = choices.find(
-    (item) =>
-      item.source.kind === 'draft' && (!requested || item.source.version === Number(requested)),
-  );
+  const expected = preparedScenario().source;
+  const choice = choices.find((item) => JSON.stringify(item.source) === JSON.stringify(expected));
   if (!choice) throw new Error('Prepared stage13a draft snapshot is missing');
   return choice.source;
 }
@@ -275,6 +294,21 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: resolve(output, `${name}.png`), animations: 'disabled' });
 }
 
+test('opens a violation on its pinned source and model and reviews a bound fix without rebasing', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const source = await initialSource(page);
+  const before = await draftState(page);
+  const violation = currentViolation(await readJournal(page, source));
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(checkAddress(source));
+  await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption('dark');
+  await verifyPinnedNavigation(page, violation);
+  await verifyFixForm(page, violation);
+  expect(await draftState(page)).toEqual(before);
+});
+
 test('persists explicit human scope and server identity independently from formal violations and open analysis risk', async ({
   page,
 }) => {
@@ -282,10 +316,19 @@ test('persists explicit human scope and server identity independently from forma
   const source = await initialSource(page);
   const before = await draftState(page);
   const journal = await readJournal(page, source);
-  const requirement = journal.requirements[0];
-  const object = journal.available_subjects.find((subject) => subject.kind === 'object');
+  const prepared = preparedScenario();
+  const requirement = journal.requirements.find(
+    (entry) => entry.id === prepared.manual_requirement_id,
+  );
+  const model = zModelData.parse(
+    await (await page.request.post(`/api${root}/model-data`, { data: source })).json(),
+  );
+  const flow = model.flows.find((entry) => entry.id === prepared.flow_id);
+  const object = journal.available_subjects.find(
+    (subject) => subject.kind === 'object' && subject.id === flow?.target.id,
+  );
   const relationship = journal.available_subjects.find(
-    (subject) => subject.kind === 'relationship',
+    (subject) => subject.kind === 'relationship' && subject.id === prepared.flow_id,
   );
   const evidence = journal.available_evidence_sources[0];
   if (!requirement || !object || !relationship || !evidence)
@@ -357,6 +400,11 @@ test('persists explicit human scope and server identity independently from forma
   expect(saved.risks).toEqual(journal.risks);
   expect(saved.risk_verifications).toEqual(journal.risk_verifications);
   expect(await draftState(page)).toEqual(before);
+  await page
+    .getByRole('region', { name: 'Сохранённое решение человека', exact: true })
+    .filter({ hasText: basis })
+    .last()
+    .scrollIntoViewIfNeeded();
   await capture(page, 'saved-human-coverage');
   await writeFile(
     resolve(output, 'manual-coverage.json'),
@@ -372,14 +420,16 @@ test('pins an uploaded engineering protocol for separate human risk verification
   page,
 }) => {
   test.setTimeout(120_000);
-  const protocolVersion = process.env['STAGE13A_PROTOCOL_VERSION'];
-  if (!protocolVersion)
-    throw new Error('The separate scenario must provide an uploaded engineering protocol version');
+  const protocolVersion = preparedScenario().protocol_version_id;
   const source = await initialSource(page);
   const before = await draftState(page);
   const journal = await readJournal(page, source);
-  const risk = journal.risks.find((item) => item.status === 'open');
-  const subject = journal.available_subjects.find((item) => item.kind === 'relationship');
+  const risk = journal.risks.find(
+    (item) => item.id === preparedScenario().risk.id && item.status === 'open',
+  );
+  const subject = journal.available_subjects.find(
+    (item) => item.kind === 'relationship' && item.id === preparedScenario().flow_id,
+  );
   if (!risk || !subject)
     throw new Error(
       'Prepared engineering scenario requires an open analysis risk and a relationship scope',
@@ -465,6 +515,11 @@ test('pins an uploaded engineering protocol for separate human risk verification
   await expect(page.getByText('В принятом анализе: Открыт').first()).toBeVisible();
   await expect(page.getByText(basis, { exact: true }).first()).toBeVisible();
   expect(await draftState(page)).toEqual(before);
+  await page
+    .getByRole('region', { name: 'Сохранённое решение человека', exact: true })
+    .filter({ hasText: basis })
+    .last()
+    .scrollIntoViewIfNeeded();
   await capture(page, 'separate-human-risk-verification');
   await writeFile(
     resolve(output, 'risk-verification.json'),
@@ -574,7 +629,10 @@ async function verifyGeneratedFix(page: Page, row: Check) {
     requirement_revision: row.fix_context.requirement?.revision,
     view_id: row.fix_context.view_id,
     design_scope: row.fix_context.design_scope,
-    interaction_subject_id: row.fix_context.subject_id,
+    data_subject_id:
+      row.fix_context.design_scope === 'data_flows' ? row.fix_context.subject_id : null,
+    interaction_subject_id:
+      row.fix_context.design_scope === 'interactions' ? row.fix_context.subject_id : null,
   });
   const receipt = zProposalReceipt.parse(await response.json());
   const endpoint = `/api${root}/proposals/${receipt.proposal_id}`;
@@ -582,20 +640,24 @@ async function verifyGeneratedFix(page: Page, row: Check) {
     .poll(async () => zProposalView.parse(await (await page.request.get(endpoint)).json()).status, {
       timeout: 30_000,
     })
-    .toBe('ready');
+    .not.toBe('running');
   const proposal = zProposalView.parse(await (await page.request.get(endpoint)).json());
+  expect(proposal.status, `Proposal diagnostics: ${proposal.diagnostics.join(', ')}`).toBe('ready');
   expect(proposal).toMatchObject({
     base_version: source.version,
     base_digest: source.digest,
     requirement: row.fix_context.requirement,
     view_id: row.fix_context.view_id,
     design_scope: row.fix_context.design_scope,
-    interaction_subject_id: row.fix_context.subject_id,
+    data_subject_id:
+      row.fix_context.design_scope === 'data_flows' ? row.fix_context.subject_id : null,
+    interaction_subject_id:
+      row.fix_context.design_scope === 'interactions' ? row.fix_context.subject_id : null,
   });
   expect(proposal.diff.length).toBeGreaterThan(0);
   expect(
     proposal.diff.some(
-      (change) => change.before?.includes('HTTP') && change.after?.includes('HTTPS'),
+      (change) => change.after?.includes('06:15') && change.before !== change.after,
     ),
   ).toBe(true);
   await page.goto(`${root}/proposals/${receipt.proposal_id}`);
@@ -610,7 +672,7 @@ async function verifyGeneratedFix(page: Page, row: Check) {
       'Учебный инженерный сценарий: diff рассмотрен на закреплённом основании, изменение не принимается автоматически.',
     );
   await card.getByRole('button', { name: 'Подтвердить отклонение', exact: true }).click();
-  await expect(card.getByRole('status')).toHaveText('Отклонено');
+  await expect(card.getByRole('status').filter({ hasText: /^Отклонено$/ })).toBeVisible();
   expect(zProposalView.parse(await (await page.request.get(endpoint)).json()).status).toBe(
     'rejected',
   );
@@ -627,15 +689,167 @@ async function verifyPinnedModel(page: Page, row: Check) {
     ).json(),
   );
   expect(rendered.source).toEqual(row.evaluated_source);
-  expect(rendered.svg).toContain('<svg');
+  const svg = await page.evaluate((text) => {
+    const document = new DOMParser().parseFromString(text, 'image/svg+xml');
+    return {
+      root: document.documentElement.localName,
+      namespace: document.documentElement.namespaceURI,
+      errors: document.querySelectorAll('parsererror').length,
+    };
+  }, rendered.svg);
+  expect(svg).toEqual({ root: 'svg', namespace: 'http://www.w3.org/2000/svg', errors: 0 });
   await expect
     .poll(() =>
       page
-        .getByRole('img', { includeHidden: true })
-        .first()
+        .getByRole('img', { name: rendered.projection.view_name, exact: true })
         .evaluate((element: HTMLImageElement) => element.naturalWidth),
     )
     .toBeGreaterThan(0);
   await verifyLayout(page, 390);
   await capture(page, 'pinned-model-subject-390-dark');
 }
+
+function preparedScenario() {
+  if (!scenario)
+    throw new Error('Set STAGE13A_SCENARIO_MANIFEST to the public synthetic runtime manifest');
+  return scenario;
+}
+
+async function captureInitialHistory(page: Page, source: Journal['source']) {
+  const prepared = preparedScenario();
+  const current = await readJournal(page, source);
+  expect(current.is_current_snapshot).toBe(true);
+  expect(current.run_required).toBe(true);
+  const inherited = current.results.find(
+    (row) =>
+      row.freshness === 'stale' &&
+      row.run_id === prepared.historical_run_id &&
+      row.category === 'declared_rule' &&
+      row.outcome === 'violation' &&
+      row.fix_context.subject_id === prepared.flow_id,
+  );
+  const coverage = current.manual_coverage.find((record) => record.freshness === 'stale');
+  if (!inherited || !coverage)
+    throw new Error(
+      'Prepared V3 requires inherited stale results and a stale manual decision from V2',
+    );
+  const oldResponse = await page.request.post(`${api}/journal`, {
+    data: { source: prepared.historical_source, run_id: prepared.historical_run_id },
+  });
+  expect(oldResponse.ok()).toBe(true);
+  const historical = zCheckJournal.parse(await oldResponse.json());
+  expect(historical.is_current_snapshot).toBe(false);
+  const row = historical.results.find((entry) => entry.id === inherited.id);
+  if (!row) throw new Error('The inherited row must remain available on its exact original run');
+  expect(row.run_id).toBe(prepared.historical_run_id);
+  expect(row.evaluated_source).toEqual(prepared.historical_source);
+  expect(row.fix_context.eligible).toBe(false);
+  await mkdir(output, { recursive: true });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ['light', 'dark']) {
+      await page.goto(checkAddress(source, undefined, { journal: '1' }));
+      await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(theme);
+      await expect(
+        page.getByText(
+          'Полный результат для плана этой редакции ещё не получен. Запустите формальные проверки.',
+          { exact: true },
+        ),
+      ).toBeVisible();
+      await verifyLayout(page, width);
+      await capture(page, `current-stale-plan-${width}-${theme}`);
+      const decision = page
+        .getByRole('region', { name: 'Сохранённое решение человека', exact: true })
+        .filter({ hasText: coverage.basis })
+        .first();
+      await expect(decision.getByText('Основание устарело', { exact: true })).toBeVisible();
+      await decision.scrollIntoViewIfNeeded();
+      await capture(page, `current-stale-manual-${width}-${theme}`);
+      await page
+        .getByRole('combobox', { name: 'История запусков', exact: true })
+        .selectOption(prepared.historical_run_id);
+      await expect(page.getByText(/Вы просматриваете историческую редакцию/)).toBeVisible();
+      expect(new URL(page.url()).searchParams.get('checkRun')).toBe(prepared.historical_run_id);
+      expect(JSON.parse(new URL(page.url()).searchParams.get('snapshot')!) as unknown).toEqual(
+        prepared.historical_source,
+      );
+      const full = page.getByRole('region', {
+        name: 'Полный журнал формальных проверок',
+        exact: true,
+      });
+      await activate(page, full.getByRole('button', { name: row.title, exact: true }));
+      const dialog = page.getByRole('dialog', { name: row.title, exact: true });
+      await expect(
+        dialog.getByRole('button', { name: 'Подготовить исправление', exact: true }),
+      ).toBeDisabled();
+      await verifyLayout(page, width);
+      await capture(page, `historical-origin-check-${width}-${theme}`);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      await page.keyboard.press('Escape');
+    }
+  }
+  await writeFile(
+    resolve(output, 'history.json'),
+    JSON.stringify(
+      {
+        scenario: prepared.fixture,
+        semantic_model_evaluation: false,
+        current_source: source,
+        historical_source: prepared.historical_source,
+        origin_run_id: prepared.historical_run_id,
+        inherited_check_id: row.id,
+        old_manual_decision: coverage,
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+function currentViolation(journal: Journal): Check {
+  const prepared = preparedScenario();
+  const row = journal.results.find(
+    (entry) =>
+      entry.category === 'declared_rule' &&
+      entry.outcome === 'violation' &&
+      entry.fix_context.subject_id === prepared.flow_id &&
+      entry.fix_context.requirement?.id === prepared.proposal_requirement_id,
+  );
+  if (!row || !row.fix_context.eligible)
+    throw new Error(
+      'Synthetic oracle requires a completed current run and an actionable OUTPUT deadline violation',
+    );
+  expect(row.fix_context.design_scope).toBe('data_flows');
+  expect(row.fix_context.view_id).toBe(prepared.view_id);
+  expect(row.evaluated_source).toEqual(prepared.source);
+  return row;
+}
+
+test('retries an unavailable pinned snapshot without substituting current results', async ({
+  page,
+}) => {
+  const source = await initialSource(page);
+  if (source.kind !== 'draft') throw new Error('The engineering scenario requires a draft source');
+  const unavailable = { ...source, version: 999_999 };
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ['light', 'dark']) {
+      await page.goto(checkAddress(unavailable));
+      await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(theme);
+      const alert = page.getByRole('alert');
+      await expect(alert).toContainText('Проверка или снимок недоступны в этой задаче');
+      await expect(
+        page.getByRole('heading', { name: 'Проверка выбранной редакции', exact: true }),
+      ).toHaveCount(0);
+      const repeated = page.waitForRequest(
+        (request) => request.url().endsWith(`${api}/journal`) && request.method() === 'POST',
+      );
+      await alert.getByRole('button', { name: 'Повторить', exact: true }).click();
+      expect((await repeated).postDataJSON() as unknown).toMatchObject({ source: unavailable });
+      await expect(page.getByRole('alert')).toContainText('Текущая редакция не подставляется');
+      await verifyLayout(page, width);
+      await capture(page, `unavailable-snapshot-${width}-${theme}`);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    }
+  }
+});
