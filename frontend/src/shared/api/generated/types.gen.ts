@@ -2658,6 +2658,84 @@ export type ExtractionProgress = {
 };
 
 /**
+ * ExtractionRetry
+ */
+export type ExtractionRetry = {
+  /**
+   * Expected Requests
+   */
+  expected_requests: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+};
+
+/**
+ * ExtractionRetryAvailability
+ */
+export type ExtractionRetryAvailability = {
+  /**
+   * Attempts Used
+   */
+  attempts_used: number;
+  /**
+   * Eligible
+   */
+  eligible: boolean;
+  /**
+   * Expected Requests
+   */
+  expected_requests: number;
+  /**
+   * Max Attempts
+   */
+  max_attempts: 2;
+  reason: ExtractionRetryReason | null;
+};
+
+/**
+ * ExtractionRetryReason
+ */
+export type ExtractionRetryReason =
+  | 'status_not_retryable'
+  | 'error_not_retryable'
+  | 'attempt_limit'
+  | 'request_budget_exhausted'
+  | 'deadline_exhausted'
+  | 'configuration_changed'
+  | 'source_changed'
+  | 'context_changed'
+  | 'execution_active'
+  | 'permission_denied';
+
+/**
+ * ExtractionRetryReceipt
+ */
+export type ExtractionRetryReceipt = {
+  /**
+   * Expected Requests
+   */
+  expected_requests: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Retry Number
+   */
+  retry_number: number;
+  /**
+   * Run Id
+   */
+  run_id: string;
+  /**
+   * Status
+   */
+  status: 'queued';
+};
+
+/**
  * ExtractionStart
  */
 export type ExtractionStart = {
@@ -8806,6 +8884,138 @@ export type ResumeApiExtractionsRunIdResumePostResponses = {
 export type ResumeApiExtractionsRunIdResumePostResponse =
   ResumeApiExtractionsRunIdResumePostResponses[keyof ResumeApiExtractionsRunIdResumePostResponses];
 
+export type RetryAvailabilityApiExtractionsRunIdRetryGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+  };
+  query?: never;
+  url: '/api/extractions/{run_id}/retry';
+};
+
+export type RetryAvailabilityApiExtractionsRunIdRetryGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Retry Availability Api Extractions  Run Id  Retry Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type RetryAvailabilityApiExtractionsRunIdRetryGetError =
+  RetryAvailabilityApiExtractionsRunIdRetryGetErrors[keyof RetryAvailabilityApiExtractionsRunIdRetryGetErrors];
+
+export type RetryAvailabilityApiExtractionsRunIdRetryGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ExtractionRetryAvailability;
+};
+
+export type RetryAvailabilityApiExtractionsRunIdRetryGetResponse =
+  RetryAvailabilityApiExtractionsRunIdRetryGetResponses[keyof RetryAvailabilityApiExtractionsRunIdRetryGetResponses];
+
+export type RetryExtractionApiExtractionsRunIdRetryPostData = {
+  body: ExtractionRetry;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+  };
+  query?: never;
+  url: '/api/extractions/{run_id}/retry';
+};
+
+export type RetryExtractionApiExtractionsRunIdRetryPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Retry Extraction Api Extractions  Run Id  Retry Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type RetryExtractionApiExtractionsRunIdRetryPostError =
+  RetryExtractionApiExtractionsRunIdRetryPostErrors[keyof RetryExtractionApiExtractionsRunIdRetryPostErrors];
+
+export type RetryExtractionApiExtractionsRunIdRetryPostResponses = {
+  /**
+   * Successful Response
+   */
+  202: ExtractionRetryReceipt;
+};
+
+export type RetryExtractionApiExtractionsRunIdRetryPostResponse =
+  RetryExtractionApiExtractionsRunIdRetryPostResponses[keyof RetryExtractionApiExtractionsRunIdRetryPostResponses];
+
 export type GetStatusApiExtractionsRunIdStatusGetData = {
   body?: never;
   path: {
@@ -14793,6 +15003,146 @@ export type ResumeApiTasksTaskIdExtractionsRunIdResumePostResponses = {
 
 export type ResumeApiTasksTaskIdExtractionsRunIdResumePostResponse =
   ResumeApiTasksTaskIdExtractionsRunIdResumePostResponses[keyof ResumeApiTasksTaskIdExtractionsRunIdResumePostResponses];
+
+export type RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/retry';
+};
+
+export type RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Retry Availability Api Tasks  Task Id  Extractions  Run Id  Retry Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetError =
+  RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetErrors[keyof RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetErrors];
+
+export type RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ExtractionRetryAvailability;
+};
+
+export type RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetResponse =
+  RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetResponses[keyof RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetResponses];
+
+export type RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostData = {
+  body: ExtractionRetry;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/retry';
+};
+
+export type RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Retry Extraction Api Tasks  Task Id  Extractions  Run Id  Retry Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostError =
+  RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostErrors[keyof RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostErrors];
+
+export type RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostResponses = {
+  /**
+   * Successful Response
+   */
+  202: ExtractionRetryReceipt;
+};
+
+export type RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostResponse =
+  RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostResponses[keyof RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostResponses];
 
 export type GetStatusApiTasksTaskIdExtractionsRunIdStatusGetData = {
   body?: never;
