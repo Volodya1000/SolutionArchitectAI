@@ -28,6 +28,7 @@ export const proposalChoicesFixture: ProposalChoices = {
 };
 
 export const proposalFixture: ProposalView = {
+  source_sketch_id: null,
   applicability_review_available: false,
   proposal_id: fixtureId('proposal'),
   message_id: fixtureId('proposal'),

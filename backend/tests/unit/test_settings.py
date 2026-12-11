@@ -3,12 +3,44 @@ from pathlib import Path
 from typing import Final
 
 import pytest
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
-from solution_architect_ai.config.models import LLMSettings
+from solution_architect_ai.config.models import LLMSettings, RetryConfig
 from solution_architect_ai.config.settings import Settings, load_settings
 
 BIND_ALL_HOST: Final[str] = "0.0.0.0"  # nosec B104
+
+
+@pytest.mark.parametrize("timeout", [1200, 3600])
+def test_single_local_request_can_use_the_bounded_operation_deadline(timeout: int) -> None:
+    retry: RetryConfig = RetryConfig(deadline_seconds=3600, request_timeout_seconds=timeout)
+    assert retry.request_timeout_seconds == timeout
+    assert retry.deadline_seconds == 3600
+
+
+@pytest.mark.parametrize(
+    ("deadline", "timeout", "location", "error_type"),
+    [
+        (1200, 1201, (), "value_error"),
+        (3600, 3601, ("request_timeout_seconds",), "less_than_equal"),
+    ],
+)
+def test_request_timeout_must_fit_the_operation_and_absolute_bound(
+    deadline: int,
+    timeout: int,
+    location: tuple[str, ...],
+    error_type: str,
+) -> None:
+    with pytest.raises(ValidationError) as error:
+        RetryConfig(deadline_seconds=deadline, request_timeout_seconds=timeout)
+    assert [(item["loc"], item["type"]) for item in error.value.errors()] == [
+        (location, error_type)
+    ]
+
+
+def test_retry_timeout_defaults_remain_shorter_than_the_operation_deadline() -> None:
+    retry: RetryConfig = RetryConfig()
+    assert (retry.request_timeout_seconds, retry.deadline_seconds) == (60, 120)
 
 
 def test_llm_ignores_ambient_transport_by_default() -> None:

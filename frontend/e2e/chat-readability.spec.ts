@@ -86,6 +86,7 @@ for (const width of [1440, 390, 360]) {
       [`/api/chats/${chatId}/discussion`]: null,
       [`/api/tasks/${defaultTaskId}/chats/${chatId}/diagrams`]: [],
       [`/api/tasks/${defaultTaskId}/chats/${chatId}/proposals`]: [],
+      [`/api/tasks/${defaultTaskId}/chats/${chatId}/sketches`]: [],
     };
     await page.route(
       (url) => url.pathname.startsWith('/api/'),

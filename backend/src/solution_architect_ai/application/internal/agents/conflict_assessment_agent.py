@@ -14,13 +14,20 @@ from solution_architect_ai.application.internal.validation.clarification_validat
     resolve_evidence,
 )
 from solution_architect_ai.application.internal.validation.evidence import verify_evidence
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
+)
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
-from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.extraction_models import (
+    RequirementView,
+    SourceRef,
+)
 from solution_architect_ai.application.models.outbound.conflict_assessment_models import (
     ConflictAssessmentVerdict,
 )
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredMessage,
     StructuredRequest,
@@ -32,12 +39,14 @@ from solution_architect_ai.domain.requirements import EvidenceStatus
 def validate_conflict_assessment(
     verdict: ConflictAssessmentVerdict, context: ClarificationContext
 ) -> None:
-    if any(
-        verify_evidence(resolve_evidence(item, context), context.part).status
-        != EvidenceStatus.VERIFIED
-        for item in verdict.evidence
-    ):
-        raise ValueError("Conflict assessment evidence is not authentic to this source window")
+    index: int
+    evidence: Evidence
+    for index, evidence in enumerate(verdict.evidence):
+        source: SourceRef = verify_evidence(resolve_evidence(evidence, context), context.part)
+        if source.status != EvidenceStatus.VERIFIED:
+            raise EvidenceValidationFailure(
+                f"evidence.{index}", source.reason or "unverified evidence"
+            )
 
 
 class ConflictAssessmentAgent:
