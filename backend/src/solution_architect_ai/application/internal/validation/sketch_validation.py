@@ -5,6 +5,9 @@ from pydantic_core import ErrorDetails
 
 from solution_architect_ai.application.errors.sketch_errors import SketchGraphViolation
 from solution_architect_ai.application.internal.models.sketch_agent_models import SketchResponse
+from solution_architect_ai.application.internal.validation.sketch_catalog_roles import (
+    validate_catalog_roles,
+)
 from solution_architect_ai.application.internal.validation.sketch_transport import (
     canonicalize_transport,
     is_port_only_security,
@@ -53,6 +56,7 @@ def validated_sketch(
         _validate_existing(node, objects, aliases)
         if previous_graph is not None:
             _validate_stable_node(node, previous_graph)
+    validate_catalog_roles(graph, context.model)
     items: tuple[SketchNode | SketchEdge, ...] = (*graph.nodes, *graph.edges)
     used: set[str] = {citation.ref for item in items for citation in item.evidence}
     if previous_graph is not None:
