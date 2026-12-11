@@ -266,8 +266,8 @@
   "deterministic_and_manual_reference": "43 retry tests use deterministic provider failures/fake endpoint with real PostgreSQL/LangGraph. UI gallery is separately labeled component/fake API. No manual architecture reference was used for this real continuation.",
   "files": {
     "README.md": {
-      "sha256": "24080fb9f64b7a8fe3b356c49cec06babae053490bb178026caa32e535eb8499",
-      "bytes": 13255
+      "sha256": "e91970b2a12f507d686eecab19713e35095287a538e31d87cf2f44559b9c69ae",
+      "bytes": 14996
     },
     "after-availability.json": {
       "sha256": "b001ce12f7158401c50ce0142f848a7f2454c993bd0f43db3c670f3aefa821e7",
@@ -431,5 +431,18 @@
     "last_candidate_action_reachable": true,
     "new_llm_calls": 0,
     "new_distinct_retry_commands": 0
+  },
+  "uncommitted_question_cause_triage": {
+    "layers": [
+      "clarification_context_selection_boundary",
+      "generation_despite_supplied_fact"
+    ],
+    "trace_request_lines_1_based": {
+      "missing_completion_at_window_boundary": 25,
+      "complete_no_retry_clause_but_confirmation_requested": 27,
+      "R03_requirements_present_raw_evidence_incomplete": 17,
+      "CSV_requirements_present_raw_evidence_incomplete": 21
+    },
+    "follow_up": "Bounded exact evidence closure and adjacent context for selected clarification requirements, preserving budgets and non-duplicated primary coverage; no planner or validation change in this PR."
   }
 }
