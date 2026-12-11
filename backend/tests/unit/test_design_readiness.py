@@ -10,12 +10,14 @@ import pytest
 
 from backend.test_helpers.proposal_acceptance import acceptance_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.design_context import build_context
-from solution_architect_ai.application.internal.architecture.design_preview import preview
-from solution_architect_ai.application.internal.architecture.proposal_acceptance_validation import (
+from solution_architect_ai.application.internal.architecture.design.design_context import (
+    build_context,
+)
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     validated_candidate,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     VerifiedProposalBase,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (

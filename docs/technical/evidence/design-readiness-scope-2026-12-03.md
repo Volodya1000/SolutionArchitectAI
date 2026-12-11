@@ -73,8 +73,8 @@ CONSTRAINT/NON_FUNCTIONAL; `readiness_issues` обходит весь frozen cat
 `rule_readiness_issue` аналогично блокирует mandatory rule, если существующий
 role validator не определил применимость. Это не проверка связи с выбранным
 requirement/component/view. Полная цитата не меняет ветвление.
-Ветви находятся в [design_readiness.py](../../../backend/src/solution_architect_ai/application/internal/architecture/design_readiness.py),
-существующая role policy — в [design_rules.py](../../../backend/src/solution_architect_ai/application/internal/architecture/design_rules.py).
+Ветви находятся в [design_readiness.py](../../../backend/src/solution_architect_ai/application/internal/architecture/design/design_readiness.py),
+существующая role policy — в [design_rules.py](../../../backend/src/solution_architect_ai/application/internal/architecture/design/design_rules.py).
 
 В текущем Domain у Requirement нет зависимости от другого requirement и
 applicability scope. `RequirementCoverage.subject_ids` не имеет реализованного

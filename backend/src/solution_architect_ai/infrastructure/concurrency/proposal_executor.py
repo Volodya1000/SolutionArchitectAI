@@ -8,7 +8,7 @@ from uuid import UUID
 from tenacity import AsyncRetrying, retry_if_exception, wait_fixed
 
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
-from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     log_proposal_failure,
 )
 from solution_architect_ai.infrastructure.resilience.transaction_retry import transaction_conflict

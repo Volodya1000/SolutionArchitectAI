@@ -4,7 +4,7 @@ from dataclasses import replace
 from typing import Final
 from uuid import UUID, uuid5
 
-from solution_architect_ai.application.internal.architecture.design_rules import (
+from solution_architect_ai.application.internal.architecture.design.design_rules import (
     ROLE_VALIDATOR,
 )
 from solution_architect_ai.domain.architecture.common import (

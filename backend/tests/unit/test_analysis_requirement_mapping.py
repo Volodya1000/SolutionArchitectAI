@@ -4,7 +4,7 @@ from uuid import UUID
 
 import pytest
 
-from solution_architect_ai.application.internal.architecture.analysis_mapping import (
+from solution_architect_ai.application.internal.architecture.analysis.analysis_mapping import (
     requirement_input,
     snapshot_model,
     source_catalogue,

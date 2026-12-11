@@ -13,10 +13,10 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredGenerationFailure,
 )
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.internal.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.internal.context.clarification_context_planner import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_planner import (
     ClarificationContextPlanner,
 )
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
@@ -31,7 +31,7 @@ from solution_architect_ai.application.internal.models.clarification_review_mode
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
-from solution_architect_ai.application.internal.workflows.clarification_review import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_review import (
     ClarificationReview,
 )
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (

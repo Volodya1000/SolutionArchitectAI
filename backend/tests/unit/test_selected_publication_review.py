@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 import pytest
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.publication_review import (
+from solution_architect_ai.application.internal.architecture.publication.publication_review import (
     publication_command_json,
     verify_publication_review,
 )

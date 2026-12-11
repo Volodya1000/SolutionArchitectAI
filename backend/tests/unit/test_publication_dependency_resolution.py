@@ -12,11 +12,13 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
-from solution_architect_ai.application.internal.architecture.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_runtime import (
+    ProposalRuntime,
+)
+from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
     PublicationRuntime,
 )
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext

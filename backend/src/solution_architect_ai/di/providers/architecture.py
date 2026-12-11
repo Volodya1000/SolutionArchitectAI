@@ -7,10 +7,10 @@ from dishka import Provider, Scope, alias, provide
 from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from solution_architect_ai.application.internal.architecture.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
     PublicationRuntime,
 )
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
 )
 from solution_architect_ai.application.internal.context.actor_context import (
@@ -32,8 +32,10 @@ from solution_architect_ai.application.protocols.inbound.architecture_protocols 
     TaskArchitecturePublicationFactory,
     TaskDecisionMemoryFactory,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
 )
 from solution_architect_ai.application.protocols.outbound.architecture_recovery_protocols import (

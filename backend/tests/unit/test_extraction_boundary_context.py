@@ -13,7 +13,7 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPart,
     ContextPolicy,
 )
-from solution_architect_ai.application.internal.context.extraction_context_builder import (
+from solution_architect_ai.application.internal.context.extraction.extraction_context_builder import (
     ExtractionContextBuilder,
 )
 from solution_architect_ai.application.internal.models.extraction_output import (
@@ -21,7 +21,7 @@ from solution_architect_ai.application.internal.models.extraction_output import 
     ExtractedRequirement,
     RequirementsExtraction,
 )
-from solution_architect_ai.application.internal.workflows.extraction_context_assembler import (
+from solution_architect_ai.application.internal.workflows.extraction.extraction_context_assembler import (
     ExtractionContextAssembler,
 )
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView

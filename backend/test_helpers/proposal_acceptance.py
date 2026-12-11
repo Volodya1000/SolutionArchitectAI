@@ -7,23 +7,25 @@ from uuid import UUID, uuid4
 
 from pydantic import TypeAdapter
 
-from solution_architect_ai.application.internal.architecture.design_context import (
+from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
+)
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.design.design_selection import (
     focus_data_subject,
 )
-from solution_architect_ai.application.internal.architecture.design_preview import preview
-from solution_architect_ai.application.internal.architecture.proposal_mapping import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
     preview_view,
     requirement_view,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalBasePins,
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.proposal_revision import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_revision import (
     attach_previous_proposal,
 )
-from solution_architect_ai.application.internal.architecture.sketch_proposal_context import (
+from solution_architect_ai.application.internal.architecture.sketches.sketch_proposal_context import (
     attach_sketch,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (

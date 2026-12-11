@@ -30,7 +30,9 @@ from solution_architect_ai.application.internal.models.extraction_agent_models i
     AgentRequest,
     AgentResult,
 )
-from solution_architect_ai.application.internal.workflows.extraction_steps import ExtractionSteps
+from solution_architect_ai.application.internal.workflows.extraction.extraction_steps import (
+    ExtractionSteps,
+)
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,

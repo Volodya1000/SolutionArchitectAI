@@ -15,34 +15,40 @@ from backend.test_helpers.data_flows import (
     data_response,
 )
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.applicability_review import (
-    applicability_snapshot,
-    checked_review,
-)
-from solution_architect_ai.application.internal.architecture.data_attributes import (
+from solution_architect_ai.application.internal.architecture.data.data_attributes import (
     attribute_text,
     merged_attributes,
 )
-from solution_architect_ai.application.internal.architecture.data_discussion import data_discussion
-from solution_architect_ai.application.internal.architecture.data_projection import (
+from solution_architect_ai.application.internal.architecture.data.data_discussion import (
+    data_discussion,
+)
+from solution_architect_ai.application.internal.architecture.data.data_projection import (
     data_html,
     model_data,
 )
-from solution_architect_ai.application.internal.architecture.design_context import (
+from solution_architect_ai.application.internal.architecture.design.design_context import (
+    build_context,
+)
+from solution_architect_ai.application.internal.architecture.design.design_manifest import (
     MANIFEST_ADAPTER,
     DesignContextManifest,
-    build_context,
+)
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.design.design_selection import (
     focus_data_subject,
 )
-from solution_architect_ai.application.internal.architecture.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design_serialization import (
+from solution_architect_ai.application.internal.architecture.design.design_serialization import (
     JSON_ADAPTER,
 )
-from solution_architect_ai.application.internal.architecture.proposal_acceptance_validation import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     validated_candidate,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     VerifiedProposalBase,
+)
+from solution_architect_ai.application.internal.architecture.publication.applicability_review import (
+    applicability_snapshot,
+    checked_review,
 )
 from solution_architect_ai.application.internal.models.applicability_models import (
     ApplicabilityAudit,
@@ -76,7 +82,7 @@ from solution_architect_ai.domain.architecture.analysis import (
     AnalysisSnapshot,
 )
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectKind, SubjectRef
-from solution_architect_ai.domain.architecture.invalidation import dependent_subjects
+from solution_architect_ai.domain.architecture.dependency_graph import dependent_subjects
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
     ArchitectureObject,

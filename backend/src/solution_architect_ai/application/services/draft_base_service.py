@@ -3,22 +3,22 @@ from datetime import UTC, datetime
 from hashlib import sha256
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.architecture_reads import (
+from solution_architect_ai.application.internal.architecture.publication.publication_journal import (
+    lookup_publication,
+    request_digest,
+)
+from solution_architect_ai.application.internal.architecture.workspace.architecture_reads import (
     read_authorized_revision,
     read_draft,
 )
-from solution_architect_ai.application.internal.architecture.draft_base_candidate import (
+from solution_architect_ai.application.internal.architecture.workspace.draft_base_candidate import (
     base_candidate,
 )
-from solution_architect_ai.application.internal.architecture.draft_mapping import draft_view
-from solution_architect_ai.application.internal.architecture.draft_validation import (
+from solution_architect_ai.application.internal.architecture.workspace.draft_mapping import (
+    draft_view,
+)
+from solution_architect_ai.application.internal.architecture.workspace.draft_validation import (
     validate_draft_for_save,
-)
-from solution_architect_ai.application.internal.architecture.publication_identity import (
-    request_digest,
-)
-from solution_architect_ai.application.internal.architecture.publication_lookup import (
-    lookup_publication,
 )
 from solution_architect_ai.application.internal.context.actor_context import ensure_can_write
 from solution_architect_ai.application.internal.context.architecture_task_context import (
@@ -42,8 +42,10 @@ from solution_architect_ai.application.models.outbound.publication_models import
     CommandKind,
     PublicationIntent,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
     ArchitectureStore,
     RepositoryLock,

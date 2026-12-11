@@ -17,8 +17,10 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.architecture.source_models import SourceVerification
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_models import (
+    SourceVerification,
+)
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext

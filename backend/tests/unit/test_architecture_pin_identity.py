@@ -7,7 +7,9 @@ from backend.test_helpers.architecture_pin_boundaries import (
     changed_inline_pin,
     pinned_boundary_model,
 )
-from solution_architect_ai.application.internal.architecture.analysis_mapping import source_pin_id
+from solution_architect_ai.application.internal.architecture.analysis.analysis_mapping import (
+    source_pin_id,
+)
 from solution_architect_ai.application.models.inbound.extraction_models import (
     LocatorView,
     SourceRef,

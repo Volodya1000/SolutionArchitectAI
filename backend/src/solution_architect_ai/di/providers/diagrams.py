@@ -14,8 +14,10 @@ from solution_architect_ai.application.internal.context.architecture_task_contex
 from solution_architect_ai.application.models.inbound.data_models import ModelDataDiscussion
 from solution_architect_ai.application.models.inbound.discussion_models import ModelDataSubject
 from solution_architect_ai.application.protocols.inbound.diagram_protocols import TaskDiagramFactory
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
 )
 from solution_architect_ai.application.protocols.outbound.diagram_protocols import (

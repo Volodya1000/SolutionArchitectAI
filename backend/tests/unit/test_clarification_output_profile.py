@@ -3,10 +3,10 @@ from uuid import uuid4
 import pytest
 from pydantic import BaseModel
 
-from solution_architect_ai.application.internal.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.internal.context.clarification_context_planner import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_planner import (
     ClarificationContextPlanner,
 )
 from solution_architect_ai.application.internal.models.clarification_agent_models import (

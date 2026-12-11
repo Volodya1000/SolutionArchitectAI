@@ -7,28 +7,34 @@ from pydantic import JsonValue
 
 from backend.test_helpers.data_flows import DAILY_FLOW, REFERENCE_FLOW, alias
 from backend.test_helpers.interactions import interaction_record
-from solution_architect_ai.application.internal.architecture.data_design import put_flow_in_views
-from solution_architect_ai.application.internal.architecture.data_projection import model_data
-from solution_architect_ai.application.internal.architecture.design_context import (
+from solution_architect_ai.application.internal.architecture.data.data_design import (
+    put_flow_in_views,
+)
+from solution_architect_ai.application.internal.architecture.data.data_projection import model_data
+from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
+)
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.design.design_profile import (
+    design_profile,
+)
+from solution_architect_ai.application.internal.architecture.design.design_selection import (
     focus_interaction_subject,
 )
-from solution_architect_ai.application.internal.architecture.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design_profile import design_profile
-from solution_architect_ai.application.internal.architecture.design_validation import (
+from solution_architect_ai.application.internal.architecture.design.design_validation import (
     validate_design,
 )
-from solution_architect_ai.application.internal.architecture.interaction_discussion import (
+from solution_architect_ai.application.internal.architecture.interactions.interaction_discussion import (
     interaction_discussion,
 )
-from solution_architect_ai.application.internal.architecture.interaction_projection import (
+from solution_architect_ai.application.internal.architecture.interactions.interaction_projection import (
     interactions_html,
     model_interactions,
 )
-from solution_architect_ai.application.internal.architecture.proposal_acceptance_validation import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     validated_candidate,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     VerifiedProposalBase,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (

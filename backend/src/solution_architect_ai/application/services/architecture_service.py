@@ -3,13 +3,17 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.architecture.architecture_reads import read_draft
-from solution_architect_ai.application.internal.architecture.catalog_import import (
+from solution_architect_ai.application.internal.architecture.workspace.architecture_reads import (
+    read_draft,
+)
+from solution_architect_ai.application.internal.architecture.workspace.catalog_import import (
     catalog_candidate,
     catalog_payload_digest,
 )
-from solution_architect_ai.application.internal.architecture.draft_mapping import draft_view
-from solution_architect_ai.application.internal.architecture.draft_validation import (
+from solution_architect_ai.application.internal.architecture.workspace.draft_mapping import (
+    draft_view,
+)
+from solution_architect_ai.application.internal.architecture.workspace.draft_validation import (
     validate_draft_for_save,
 )
 from solution_architect_ai.application.internal.context.actor_context import (
@@ -28,8 +32,10 @@ from solution_architect_ai.application.models.outbound.architecture_models impor
     DecodedModel,
     DraftRevision,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
