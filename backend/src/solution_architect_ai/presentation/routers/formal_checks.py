@@ -5,12 +5,15 @@ from dishka.integrations.fastapi import DishkaRoute, FromDishka, inject
 from fastapi import APIRouter, Depends, Request
 
 from solution_architect_ai.application.models.inbound.formal_check_models import (
+    CheckEvidenceSource,
     CheckJournal,
     CheckJournalSelection,
     ConfirmManualCoverage,
+    ConfirmRiskVerification,
     FormalCheckReceipt,
     FormalCheckRun,
     ManualCoverageView,
+    RiskVerificationView,
     StartFormalChecks,
 )
 from solution_architect_ai.application.protocols.inbound.formal_check_protocols import (
@@ -25,7 +28,8 @@ async def checks_service(
 ) -> ArchitectureChecks:
     return await factory.for_task(
         task_id,
-        write=request.url.path.endswith(("/runs", "/manual-coverage")) and request.method == "POST",
+        write=request.url.path.endswith(("/runs", "/manual-coverage", "/risk-verifications"))
+        and request.method == "POST",
     )
 
 
@@ -60,3 +64,13 @@ async def journal(body: CheckJournalSelection, service: Checks) -> CheckJournal:
 @router.post("/manual-coverage")
 async def confirm(body: ConfirmManualCoverage, service: Checks) -> ManualCoverageView:
     return await service.confirm(body)
+
+
+@router.post("/risk-verifications")
+async def verify_risk(body: ConfirmRiskVerification, service: Checks) -> RiskVerificationView:
+    return await service.verify_risk(body)
+
+
+@router.get("/evidence-sources")
+async def evidence_sources(version_id: UUID, service: Checks) -> tuple[CheckEvidenceSource, ...]:
+    return await service.evidence_sources(version_id)

@@ -733,7 +733,7 @@
           "sources": {
             "default": [],
             "items": {
-              "$ref": "#/components/schemas/SourcePin"
+              "$ref": "#/components/schemas/SourcePin-Output"
             },
             "title": "Sources",
             "type": "array"
@@ -1297,7 +1297,7 @@
             "items": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/SourcePin"
+                  "$ref": "#/components/schemas/SourcePin-Output"
                 },
                 {
                   "$ref": "#/components/schemas/Source"
@@ -1559,7 +1559,7 @@
           "evidence": {
             "default": [],
             "items": {
-              "$ref": "#/components/schemas/SourcePin"
+              "$ref": "#/components/schemas/SourcePin-Output"
             },
             "title": "Evidence",
             "type": "array"
@@ -1697,7 +1697,7 @@
             "type": "string"
           },
           "subject": {
-            "$ref": "#/components/schemas/CoverageSubject"
+            "$ref": "#/components/schemas/CheckTarget"
           },
           "value": {
             "anyOf": [
@@ -2088,6 +2088,20 @@
         "title": "CheckDiscussionContext",
         "type": "object"
       },
+      "CheckEvidenceSource": {
+        "additionalProperties": false,
+        "properties": {
+          "pin": {
+            "$ref": "#/components/schemas/SourcePin-Output"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ProposalSource"
+          }
+        },
+        "required": ["source", "pin"],
+        "title": "CheckEvidenceSource",
+        "type": "object"
+      },
       "CheckFixContext": {
         "additionalProperties": false,
         "properties": {
@@ -2175,6 +2189,13 @@
       "CheckJournal": {
         "additionalProperties": false,
         "properties": {
+          "available_evidence_sources": {
+            "items": {
+              "$ref": "#/components/schemas/CheckEvidenceSource"
+            },
+            "title": "Available Evidence Sources",
+            "type": "array"
+          },
           "available_subjects": {
             "items": {
               "$ref": "#/components/schemas/CheckSubject"
@@ -2224,6 +2245,13 @@
             "title": "Revision Label",
             "type": "string"
           },
+          "risk_verifications": {
+            "items": {
+              "$ref": "#/components/schemas/RiskVerificationView"
+            },
+            "title": "Risk Verifications",
+            "type": "array"
+          },
           "risks": {
             "items": {
               "$ref": "#/components/schemas/CheckRisk"
@@ -2269,8 +2297,10 @@
           "selected_run",
           "results",
           "manual_coverage",
+          "risk_verifications",
           "requirements",
           "risks",
+          "available_evidence_sources",
           "available_subjects",
           "summary",
           "semantic_review"
@@ -2515,6 +2545,9 @@
       "CheckRisk": {
         "additionalProperties": false,
         "properties": {
+          "analysis_digest": {
+            "$ref": "#/components/schemas/CheckDigest"
+          },
           "analysis_run_id": {
             "format": "uuid",
             "title": "Analysis Run Id",
@@ -2523,6 +2556,10 @@
           "consequences": {
             "title": "Consequences",
             "type": "string"
+          },
+          "cycle": {
+            "title": "Cycle",
+            "type": "integer"
           },
           "decision_id": {
             "format": "uuid",
@@ -2558,6 +2595,8 @@
           "id",
           "decision_id",
           "analysis_run_id",
+          "cycle",
+          "analysis_digest",
           "status",
           "consequences",
           "mitigation",
@@ -2646,6 +2685,24 @@
           "blocking"
         ],
         "title": "CheckSummary",
+        "type": "object"
+      },
+      "CheckTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": ["object", "relationship"],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "id"],
+        "title": "CheckTarget",
         "type": "object"
       },
       "CheckText": {
@@ -3196,6 +3253,33 @@
           "confirm_coverage"
         ],
         "title": "ConfirmManualCoverage",
+        "type": "object"
+      },
+      "ConfirmRiskVerification": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_verification": {
+            "const": true,
+            "title": "Confirm Verification",
+            "type": "boolean"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/RiskEvidenceSelection"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/RiskVerificationPin"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DiagramSource-Input"
+          }
+        },
+        "required": ["operation_id", "source", "risk", "evidence", "confirm_verification"],
+        "title": "ConfirmRiskVerification",
         "type": "object"
       },
       "ConflictAssessment": {
@@ -3863,7 +3947,7 @@
           },
           "sources": {
             "items": {
-              "$ref": "#/components/schemas/SourcePin"
+              "$ref": "#/components/schemas/SourcePin-Output"
             },
             "title": "Sources",
             "type": "array"
@@ -4732,7 +4816,7 @@
             "type": "string"
           },
           "locator": {
-            "$ref": "#/components/schemas/SourceLocator"
+            "$ref": "#/components/schemas/SourceLocator-Output"
           },
           "text": {
             "title": "Text",
@@ -6049,9 +6133,14 @@
               }
             ]
           },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
           "source_pins": {
             "items": {
-              "$ref": "#/components/schemas/SourcePin"
+              "$ref": "#/components/schemas/SourcePin-Output"
             },
             "title": "Source Pins",
             "type": "array"
@@ -6077,6 +6166,7 @@
         },
         "required": [
           "id",
+          "run_id",
           "category",
           "title",
           "outcome",
@@ -6312,6 +6402,73 @@
         },
         "required": ["status"],
         "title": "HealthStatus",
+        "type": "object"
+      },
+      "HumanVerificationEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evaluated_source": {
+            "$ref": "#/components/schemas/DiagramSource-Output"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/CheckFreshness"
+          },
+          "input_digest": {
+            "$ref": "#/components/schemas/CheckDigest"
+          },
+          "source_pins": {
+            "items": {
+              "$ref": "#/components/schemas/SourcePin-Output"
+            },
+            "title": "Source Pins",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/CheckSubject"
+            },
+            "title": "Subjects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "subjects",
+          "basis",
+          "sources",
+          "source_pins",
+          "actor_id",
+          "actor_name",
+          "created_at",
+          "evaluated_source",
+          "input_digest",
+          "freshness"
+        ],
+        "title": "HumanVerificationEvidence",
         "type": "object"
       },
       "ImportAnalysis": {
@@ -6825,7 +6982,7 @@
           },
           "source_pins": {
             "items": {
-              "$ref": "#/components/schemas/SourcePin"
+              "$ref": "#/components/schemas/SourcePin-Output"
             },
             "title": "Source Pins",
             "type": "array"
@@ -9998,7 +10155,7 @@
           "evidence": {
             "default": [],
             "items": {
-              "$ref": "#/components/schemas/SourcePin"
+              "$ref": "#/components/schemas/SourcePin-Output"
             },
             "title": "Evidence",
             "type": "array"
@@ -10324,6 +10481,101 @@
         },
         "required": ["revision", "parent_shas", "commit_bytes", "model"],
         "title": "RevisionView",
+        "type": "object"
+      },
+      "RiskEvidenceSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "$ref": "#/components/schemas/CheckText"
+          },
+          "source_pins": {
+            "items": {
+              "$ref": "#/components/schemas/SourcePin-Input"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Source Pins",
+            "type": "array"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageSubject"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Subjects",
+            "type": "array"
+          }
+        },
+        "required": ["subjects", "basis", "source_pins"],
+        "title": "RiskEvidenceSelection",
+        "type": "object"
+      },
+      "RiskVerificationPin": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis_digest": {
+            "$ref": "#/components/schemas/CheckDigest"
+          },
+          "analysis_run_id": {
+            "format": "uuid",
+            "title": "Analysis Run Id",
+            "type": "string"
+          },
+          "cycle": {
+            "minimum": 0.0,
+            "title": "Cycle",
+            "type": "integer"
+          },
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": ["id", "decision_id", "analysis_run_id", "cycle", "analysis_digest"],
+        "title": "RiskVerificationPin",
+        "type": "object"
+      },
+      "RiskVerificationView": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/HumanVerificationEvidence"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/RiskVerificationPin"
+          },
+          "status": {
+            "const": "human_verified",
+            "default": "human_verified",
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": ["id", "operation_id", "task_id", "risk", "evidence", "status"],
+        "title": "RiskVerificationView",
         "type": "object"
       },
       "RiskView": {
@@ -11019,7 +11271,7 @@
           "pin": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/SourcePin"
+                "$ref": "#/components/schemas/SourcePin-Output"
               },
               {
                 "type": "null"
@@ -11185,7 +11437,8 @@
         "title": "Source",
         "type": "object"
       },
-      "SourceLocator": {
+      "SourceLocator-Input": {
+        "additionalProperties": false,
         "properties": {
           "end": {
             "title": "End",
@@ -11213,7 +11466,35 @@
         "title": "SourceLocator",
         "type": "object"
       },
-      "SourcePin": {
+      "SourceLocator-Output": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LocatorKind"
+          },
+          "path": {
+            "default": "",
+            "title": "Path",
+            "type": "string"
+          },
+          "section": {
+            "default": "",
+            "title": "Section",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": ["kind", "start", "end"],
+        "title": "SourceLocator",
+        "type": "object"
+      },
+      "SourcePin-Input": {
         "additionalProperties": false,
         "description": "Complete evidence IDs bind document/version/SHA, fragment, locator and quote.",
         "properties": {
@@ -11290,7 +11571,181 @@
           "locator": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/SourceLocator"
+                "$ref": "#/components/schemas/SourceLocator-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "original_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Name"
+          },
+          "parse_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parse Digest"
+          },
+          "parser_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parser Version"
+          },
+          "path": {
+            "default": "",
+            "title": "Path",
+            "type": "string"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "section": {
+            "default": "",
+            "title": "Section",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": ["id", "document_id", "version_id", "sha256"],
+        "title": "SourcePin",
+        "type": "object"
+      },
+      "SourcePin-Output": {
+        "additionalProperties": false,
+        "description": "Complete evidence IDs bind document/version/SHA, fragment, locator and quote.",
+        "properties": {
+          "alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alias"
+          },
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "evidence_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Reason"
+          },
+          "evidence_status": {
+            "$ref": "#/components/schemas/EvidenceStatus",
+            "default": "unverified"
+          },
+          "external_document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Document Id"
+          },
+          "external_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Version Id"
+          },
+          "fragment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fragment Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceLocator-Output"
               },
               {
                 "type": "null"
@@ -12232,7 +12687,7 @@
             "$ref": "#/components/schemas/ClockTime"
           },
           "subject": {
-            "$ref": "#/components/schemas/CoverageSubject"
+            "$ref": "#/components/schemas/CheckTarget"
           },
           "time_basis": {
             "$ref": "#/components/schemas/CheckText"
@@ -33894,6 +34349,409 @@
         "tags": ["Architecture publication"]
       }
     },
+    "/api/tasks/{task_id}/architecture-checks/evidence-sources": {
+      "get": {
+        "operationId": "evidence_sources_api_tasks__task_id__architecture_checks_evidence_sources_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CheckEvidenceSource"
+                  },
+                  "title": "Response Evidence Sources Api Tasks  Task Id  Architecture Checks Evidence Sources Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Request Timeout",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Conflict",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "414": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "URI Too Long",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Evidence Sources Api Tasks  Task Id  Architecture Checks Evidence Sources Get"
+                }
+              }
+            },
+            "description": "Unprocessable Content",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "431": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Request Header Fields Too Large",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Gateway",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Gateway Timeout",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Evidence Sources",
+        "tags": ["Architecture checks"]
+      }
+    },
     "/api/tasks/{task_id}/architecture-checks/journal": {
       "post": {
         "operationId": "journal_api_tasks__task_id__architecture_checks_journal_post",
@@ -34689,6 +35547,405 @@
           }
         },
         "summary": "Confirm",
+        "tags": ["Architecture checks"]
+      }
+    },
+    "/api/tasks/{task_id}/architecture-checks/risk-verifications": {
+      "post": {
+        "operationId": "verify_risk_api_tasks__task_id__architecture_checks_risk_verifications_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRiskVerification"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskVerificationView"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Request",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Forbidden",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Not Found",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Request Timeout",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Conflict",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Content Too Large",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "414": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "URI Too Long",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiFailure"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiValidationFailure"
+                    }
+                  ],
+                  "title": "Response 422 Verify Risk Api Tasks  Task Id  Architecture Checks Risk Verifications Post"
+                }
+              }
+            },
+            "description": "Unprocessable Content",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "431": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Request Header Fields Too Large",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Internal Server Error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Bad Gateway",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Service Unavailable",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description": "Gateway Timeout",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Verify Risk",
         "tags": ["Architecture checks"]
       }
     },

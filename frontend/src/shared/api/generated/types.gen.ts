@@ -399,7 +399,7 @@ export type AnalysisSnapshot = {
   /**
    * Sources
    */
-  sources: Array<SourcePin>;
+  sources: Array<SourcePinOutput>;
 };
 
 /**
@@ -720,7 +720,7 @@ export type ArchitectureModel = {
   /**
    * Sources
    */
-  sources: Array<SourcePin | Source>;
+  sources: Array<SourcePinOutput | Source>;
   /**
    * Tree Order
    */
@@ -830,7 +830,7 @@ export type ArchitectureRule = {
   /**
    * Evidence
    */
-  evidence: Array<SourcePin>;
+  evidence: Array<SourcePinOutput>;
   /**
    * Exceptions
    */
@@ -906,7 +906,7 @@ export type AttributeEquals = {
    * Kind
    */
   kind: 'attribute_equals';
-  subject: CoverageSubject;
+  subject: CheckTarget;
   /**
    * Value
    */
@@ -1129,6 +1129,14 @@ export type CheckDiscussionContext = {
 };
 
 /**
+ * CheckEvidenceSource
+ */
+export type CheckEvidenceSource = {
+  pin: SourcePinOutput;
+  source: ProposalSource;
+};
+
+/**
  * CheckFixContext
  */
 export type CheckFixContext = {
@@ -1163,6 +1171,10 @@ export type CheckFreshness = 'current' | 'stale';
  */
 export type CheckJournal = {
   /**
+   * Available Evidence Sources
+   */
+  available_evidence_sources: Array<CheckEvidenceSource>;
+  /**
    * Available Subjects
    */
   available_subjects: Array<CheckSubject>;
@@ -1188,6 +1200,10 @@ export type CheckJournal = {
    * Revision Label
    */
   revision_label: string;
+  /**
+   * Risk Verifications
+   */
+  risk_verifications: Array<RiskVerificationView>;
   /**
    * Risks
    */
@@ -1334,6 +1350,7 @@ export type CheckResult = {
  * CheckRisk
  */
 export type CheckRisk = {
+  analysis_digest: CheckDigest;
   /**
    * Analysis Run Id
    */
@@ -1342,6 +1359,10 @@ export type CheckRisk = {
    * Consequences
    */
   consequences: string;
+  /**
+   * Cycle
+   */
+  cycle: number;
   /**
    * Decision Id
    */
@@ -1422,6 +1443,20 @@ export type CheckSummary = {
    * Violations
    */
   violations: number;
+};
+
+/**
+ * CheckTarget
+ */
+export type CheckTarget = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Kind
+   */
+  kind: 'object' | 'relationship';
 };
 
 export type CheckText = string;
@@ -1712,6 +1747,23 @@ export type ConfirmManualCoverage = {
    * Subjects
    */
   subjects: Array<CoverageSubject>;
+};
+
+/**
+ * ConfirmRiskVerification
+ */
+export type ConfirmRiskVerification = {
+  /**
+   * Confirm Verification
+   */
+  confirm_verification: true;
+  evidence: RiskEvidenceSelection;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  risk: RiskVerificationPin;
+  source: DiagramSourceInput;
 };
 
 /**
@@ -2072,7 +2124,7 @@ export type DecisionMemoryEntry = {
   /**
    * Sources
    */
-  sources: Array<SourcePin>;
+  sources: Array<SourcePinOutput>;
 };
 
 /**
@@ -2559,7 +2611,7 @@ export type DocumentFragment = {
    * Fragment Id
    */
   fragment_id: string;
-  locator: SourceLocator;
+  locator: SourceLocatorOutput;
   /**
    * Text
    */
@@ -3311,9 +3363,13 @@ export type FormalCheckRow = {
   requirement: EntityRevision | null;
   rule: EntityRevision | null;
   /**
+   * Run Id
+   */
+  run_id: string;
+  /**
    * Source Pins
    */
-  source_pins: Array<SourcePin>;
+  source_pins: Array<SourcePinOutput>;
   /**
    * Sources
    */
@@ -3456,6 +3512,43 @@ export type HealthStatus = {
    * Status
    */
   status: 'alive' | 'ready';
+};
+
+/**
+ * HumanVerificationEvidence
+ */
+export type HumanVerificationEvidence = {
+  /**
+   * Actor Id
+   */
+  actor_id: string;
+  /**
+   * Actor Name
+   */
+  actor_name: string;
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  evaluated_source: DiagramSourceOutput;
+  freshness: CheckFreshness;
+  input_digest: CheckDigest;
+  /**
+   * Source Pins
+   */
+  source_pins: Array<SourcePinOutput>;
+  /**
+   * Sources
+   */
+  sources: Array<ProposalSource>;
+  /**
+   * Subjects
+   */
+  subjects: Array<CheckSubject>;
 };
 
 /**
@@ -3747,7 +3840,7 @@ export type ManualCoverageView = {
   /**
    * Source Pins
    */
-  source_pins: Array<SourcePin>;
+  source_pins: Array<SourcePinOutput>;
   /**
    * Sources
    */
@@ -5613,7 +5706,7 @@ export type Requirement = {
   /**
    * Evidence
    */
-  evidence: Array<SourcePin>;
+  evidence: Array<SourcePinOutput>;
   /**
    * Id
    */
@@ -5833,6 +5926,68 @@ export type RevisionView = {
    */
   parent_shas: Array<string>;
   revision: GitRevisionEnvelope;
+};
+
+/**
+ * RiskEvidenceSelection
+ */
+export type RiskEvidenceSelection = {
+  basis: CheckText;
+  /**
+   * Source Pins
+   */
+  source_pins: Array<SourcePinInput>;
+  /**
+   * Subjects
+   */
+  subjects: Array<CoverageSubject>;
+};
+
+/**
+ * RiskVerificationPin
+ */
+export type RiskVerificationPin = {
+  analysis_digest: CheckDigest;
+  /**
+   * Analysis Run Id
+   */
+  analysis_run_id: string;
+  /**
+   * Cycle
+   */
+  cycle: number;
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Id
+   */
+  id: string;
+};
+
+/**
+ * RiskVerificationView
+ */
+export type RiskVerificationView = {
+  evidence: HumanVerificationEvidence;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  risk: RiskVerificationPin;
+  /**
+   * Status
+   */
+  status: 'human_verified';
+  /**
+   * Task Id
+   */
+  task_id: string;
 };
 
 /**
@@ -6261,7 +6416,7 @@ export type SketchNodeKind = 'system' | 'component' | 'platform' | 'actor' | 'da
  * SketchSource
  */
 export type SketchSource = {
-  pin: SourcePin | null;
+  pin: SourcePinOutput | null;
   /**
    * Ref
    */
@@ -6365,7 +6520,30 @@ export type Source = {
 /**
  * SourceLocator
  */
-export type SourceLocator = {
+export type SourceLocatorInput = {
+  /**
+   * End
+   */
+  end: number;
+  kind: LocatorKind;
+  /**
+   * Path
+   */
+  path?: string;
+  /**
+   * Section
+   */
+  section?: string;
+  /**
+   * Start
+   */
+  start: number;
+};
+
+/**
+ * SourceLocator
+ */
+export type SourceLocatorOutput = {
   /**
    * End
    */
@@ -6390,7 +6568,85 @@ export type SourceLocator = {
  *
  * Complete evidence IDs bind document/version/SHA, fragment, locator and quote.
  */
-export type SourcePin = {
+export type SourcePinInput = {
+  /**
+   * Alias
+   */
+  alias?: string | null;
+  /**
+   * Document Id
+   */
+  document_id: string;
+  /**
+   * Evidence Reason
+   */
+  evidence_reason?: string | null;
+  evidence_status?: EvidenceStatus;
+  /**
+   * External Document Id
+   */
+  external_document_id?: string | null;
+  /**
+   * External Version Id
+   */
+  external_version_id?: string | null;
+  /**
+   * Fragment Id
+   */
+  fragment_id?: string | null;
+  /**
+   * Id
+   */
+  id: string;
+  locator?: SourceLocatorInput | null;
+  /**
+   * Media Type
+   */
+  media_type?: string | null;
+  /**
+   * Original Name
+   */
+  original_name?: string | null;
+  /**
+   * Parse Digest
+   */
+  parse_digest?: string | null;
+  /**
+   * Parser Version
+   */
+  parser_version?: string | null;
+  /**
+   * Path
+   */
+  path?: string;
+  /**
+   * Quote
+   */
+  quote?: string | null;
+  /**
+   * Section
+   */
+  section?: string;
+  /**
+   * Sha256
+   */
+  sha256: string;
+  /**
+   * Size Bytes
+   */
+  size_bytes?: number | null;
+  /**
+   * Version Id
+   */
+  version_id: string;
+};
+
+/**
+ * SourcePin
+ *
+ * Complete evidence IDs bind document/version/SHA, fragment, locator and quote.
+ */
+export type SourcePinOutput = {
   /**
    * Alias
    */
@@ -6420,7 +6676,7 @@ export type SourcePin = {
    * Id
    */
   id: string;
-  locator: SourceLocator | null;
+  locator: SourceLocatorOutput | null;
   /**
    * Media Type
    */
@@ -6900,7 +7156,7 @@ export type TimeNotAfter = {
    */
   kind: 'time_not_after';
   latest: ClockTime;
-  subject: CoverageSubject;
+  subject: CheckTarget;
   time_basis: CheckText;
 };
 
@@ -11926,6 +12182,99 @@ export type StatusApiTasksTaskIdArchitectureGetResponses = {
 export type StatusApiTasksTaskIdArchitectureGetResponse =
   StatusApiTasksTaskIdArchitectureGetResponses[keyof StatusApiTasksTaskIdArchitectureGetResponses];
 
+export type EvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+  };
+  url: '/api/tasks/{task_id}/architecture-checks/evidence-sources';
+};
+
+export type EvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Evidence Sources Api Tasks  Task Id  Architecture Checks Evidence Sources Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type EvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetError =
+  EvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetErrors[keyof EvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetErrors];
+
+export type EvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetResponses = {
+  /**
+   * Response Evidence Sources Api Tasks  Task Id  Architecture Checks Evidence Sources Get
+   *
+   * Successful Response
+   */
+  200: Array<CheckEvidenceSource>;
+};
+
+export type EvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetResponse =
+  EvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetResponses[keyof EvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetResponses];
+
 export type JournalApiTasksTaskIdArchitectureChecksJournalPostData = {
   body: CheckJournalSelection;
   path: {
@@ -12097,6 +12446,92 @@ export type ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostResponses =
 
 export type ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostResponse =
   ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostResponses[keyof ConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostResponses];
+
+export type VerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostData = {
+  body: ConfirmRiskVerification;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-checks/risk-verifications';
+};
+
+export type VerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Verify Risk Api Tasks  Task Id  Architecture Checks Risk Verifications Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type VerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostError =
+  VerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostErrors[keyof VerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostErrors];
+
+export type VerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: RiskVerificationView;
+};
+
+export type VerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostResponse =
+  VerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostResponses[keyof VerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostResponses];
 
 export type RunsApiTasksTaskIdArchitectureChecksRunsGetData = {
   body?: never;

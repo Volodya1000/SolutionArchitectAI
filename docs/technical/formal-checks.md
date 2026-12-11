@@ -29,13 +29,21 @@
 Человек берётся из серверного ActorContext. История доступна только для чтения.
 Ручная запись не снимает формальное нарушение и не присваивает Quality/Approval.
 
-Покрытие N-01 само по себе не закрывает риск. При наличии допущения запись
-может ссылаться на assumption_decision_id из закреплённого анализа и точный
-загруженный протокол как source pin. Закрытие использует существующий
-ResolveAssumption с причиной, затем явный import-analysis. Новый снимок отражает
-новое состояние риска; старый анализ, снимок и отчёт не переписываются.
+Покрытие N-01 само по себе не закрывает риск. Завершённый цикл анализа нельзя
+переписать поздним ResolveAssumption: прежняя защита импорта сохраняется.
+Отдельная команда `POST /risk-verifications` хранит source, точный risk pin
+(risk/decision/run/cycle/analysis digest), evidence и confirm_verification=true.
+Evidence содержит конкретные subject revisions, basis и полные source_pins.
+Результат human_verified с серверными человеком/временем и актуальностью —
+отдельная запись A-07; исходный frozen AnalysisRisk.status остаётся видимым.
 В actual example.pdf риск остаётся открытым без настоящего замера продукта;
 синтетический протокол в тесте помечается как инженерный вход.
+
+`GET /evidence-sources?version_id=...` материализует точные source pins фрагментов
+реально загруженного документа задачи. Новый протокол не обязан входить в старую
+модель. При записи его байты, версия, SHA, локатор, цитата и принадлежность задаче
+проверяются повторно. `available_evidence_sources` показывает модельные и уже
+сохранённые ручные основания. Непроверенный клиентский pin не даёт подтверждения.
 
 ## Запуск и восстановление
 
@@ -60,10 +68,12 @@ validator_version=`1`. expression — JSON одного типа `DeclaredCheck`
 - forbidden_relationship: направленные source_id/target_id и relationship_kind;
 - required_reachability: source_id/target_id/data_id, достижимость по направленным
   DATA_FLOW с этим набором данных;
-- attribute_equals: точный subject и одно поле из protocol/port/security/
+- attribute_equals: стабильный subject kind/id и одно поле из protocol/port/security/
   access_mode/mode/classification; сравниваются значения совместимых типов;
 - time_not_after: readiness_time либо transfer_start, latest в HH:MM,
-  явные time_basis и day_offset. Сравнение допустимо только при совпадающих
+  явные time_basis и day_offset. Цель правила — стабильный kind/id; текущая
+  revision связывается с результатом, а не зашивается в нормативное условие.
+  Сравнение допустимо только при совпадающих
   объявленных time_basis/day_offset объекта или связи.
 
 Это конечный список предикатов. Произвольные выражения не исполняются;

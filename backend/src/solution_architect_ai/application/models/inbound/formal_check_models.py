@@ -22,9 +22,12 @@ type CheckOutcome = Literal["passed", "violation", "not_applicable", "not_checke
 type CheckFreshness = Literal["current", "stale"]
 
 
-class CoverageSubject(DTO):
+class CheckTarget(DTO):
     kind: Literal["object", "relationship"]
     id: UUID
+
+
+class CoverageSubject(CheckTarget):
     revision: Annotated[int, Field(ge=1)]
 
 
@@ -44,14 +47,14 @@ class RequiredReachability(DTO):
 
 class AttributeEquals(DTO):
     kind: Literal["attribute_equals"]
-    subject: CoverageSubject
+    subject: CheckTarget
     attribute: Literal["protocol", "port", "security", "access_mode", "mode", "classification"]
     value: str | int | bool
 
 
 class TimeNotAfter(DTO):
     kind: Literal["time_not_after"]
-    subject: CoverageSubject
+    subject: CheckTarget
     attribute: Literal["readiness_time", "transfer_start"]
     latest: ClockTime
     time_basis: CheckText
@@ -99,6 +102,7 @@ class CheckFixContext(DTO):
 
 class FormalCheckRow(DTO):
     id: UUID
+    run_id: UUID
     category: Literal["structure", "topology", "declared_rule", "requirement", "source"]
     title: str
     outcome: CheckOutcome
@@ -195,10 +199,68 @@ class CheckRisk(DTO):
     id: UUID
     decision_id: UUID
     analysis_run_id: UUID
+    cycle: int
+    analysis_digest: CheckDigest
     status: str
     consequences: str
     mitigation: str
     resolution_reason: str | None
+
+
+class CheckEvidenceSource(DTO):
+    source: ProposalSource
+    pin: SourcePin
+
+
+class RiskVerificationPin(DTO):
+    id: UUID
+    decision_id: UUID
+    analysis_run_id: UUID
+    cycle: Annotated[int, Field(ge=0)]
+    analysis_digest: CheckDigest
+
+
+class RiskEvidenceSelection(DTO):
+    subjects: Annotated[tuple[CoverageSubject, ...], Field(min_length=1, max_length=100)]
+    basis: CheckText
+    source_pins: Annotated[tuple[SourcePin, ...], Field(min_length=1, max_length=100)]
+
+
+class ConfirmRiskVerification(DTO):
+    operation_id: UUID
+    source: DiagramSource
+    risk: RiskVerificationPin
+    evidence: RiskEvidenceSelection
+    confirm_verification: Literal[True]
+
+    @field_validator("confirm_verification", mode="before")
+    @classmethod
+    def explicit_confirmation(cls, value: object) -> object:
+        if value is not True:
+            raise ValueError("Explicit human risk verification must be true")
+        return value
+
+
+class HumanVerificationEvidence(DTO):
+    subjects: tuple[CheckSubject, ...]
+    basis: str
+    sources: tuple[ProposalSource, ...]
+    source_pins: tuple[SourcePin, ...]
+    actor_id: UUID
+    actor_name: str
+    created_at: datetime
+    evaluated_source: DiagramSource
+    input_digest: CheckDigest
+    freshness: CheckFreshness
+
+
+class RiskVerificationView(DTO):
+    id: UUID
+    operation_id: UUID
+    task_id: UUID
+    risk: RiskVerificationPin
+    evidence: HumanVerificationEvidence
+    status: Literal["human_verified"] = "human_verified"
 
 
 class CheckJournal(DTO):
@@ -211,8 +273,10 @@ class CheckJournal(DTO):
     selected_run: FormalCheckRun | None
     results: tuple[FormalCheckRow, ...]
     manual_coverage: tuple[ManualCoverageView, ...]
+    risk_verifications: tuple[RiskVerificationView, ...]
     requirements: tuple[CheckRequirement, ...]
     risks: tuple[CheckRisk, ...]
+    available_evidence_sources: tuple[CheckEvidenceSource, ...]
     available_subjects: tuple[CheckSubject, ...]
     summary: CheckSummary
     semantic_review: Literal["not_checked"] = "not_checked"

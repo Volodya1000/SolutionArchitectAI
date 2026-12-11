@@ -252,8 +252,10 @@ export const zCheckReport = z.object({
  * CheckRisk
  */
 export const zCheckRisk = z.object({
+  analysis_digest: zCheckDigest,
   analysis_run_id: z.uuid(),
   consequences: z.string(),
+  cycle: z.int(),
   decision_id: z.uuid(),
   id: z.uuid(),
   mitigation: z.string(),
@@ -283,6 +285,24 @@ export const zCheckSummary = z.object({
   passed: z.int(),
   stale: z.int(),
   violations: z.int(),
+});
+
+/**
+ * CheckTarget
+ */
+export const zCheckTarget = z.object({
+  id: z.uuid(),
+  kind: z.enum(['object', 'relationship']),
+});
+
+/**
+ * AttributeEquals
+ */
+export const zAttributeEquals = z.object({
+  attribute: z.enum(['protocol', 'port', 'security', 'access_mode', 'mode', 'classification']),
+  kind: z.literal('attribute_equals'),
+  subject: zCheckTarget,
+  value: z.union([z.string(), z.int(), z.boolean()]),
 });
 
 export const zCheckText = z.string().min(1).max(4000);
@@ -319,16 +339,6 @@ export const zCoverageSubject = z.object({
   id: z.uuid(),
   kind: z.enum(['object', 'relationship']),
   revision: z.int().gte(1),
-});
-
-/**
- * AttributeEquals
- */
-export const zAttributeEquals = z.object({
-  attribute: z.enum(['protocol', 'port', 'security', 'access_mode', 'mode', 'classification']),
-  kind: z.literal('attribute_equals'),
-  subject: zCoverageSubject,
-  value: z.union([z.string(), z.int(), z.boolean()]),
 });
 
 /**
@@ -1734,6 +1744,17 @@ export const zRevisionFiles = z.object({
 });
 
 /**
+ * RiskVerificationPin
+ */
+export const zRiskVerificationPin = z.object({
+  analysis_digest: zCheckDigest,
+  analysis_run_id: z.uuid(),
+  cycle: z.int().gte(0),
+  decision_id: z.uuid(),
+  id: z.uuid(),
+});
+
+/**
  * RiskView
  */
 export const zRiskView = z.object({
@@ -2031,7 +2052,18 @@ export const zSource = z.object({
 /**
  * SourceLocator
  */
-export const zSourceLocator = z.object({
+export const zSourceLocatorInput = z.object({
+  end: z.int(),
+  kind: zLocatorKind,
+  path: z.string().optional().default(''),
+  section: z.string().optional().default(''),
+  start: z.int(),
+});
+
+/**
+ * SourceLocator
+ */
+export const zSourceLocatorOutput = z.object({
   end: z.int(),
   kind: zLocatorKind,
   path: z.string().optional().default(''),
@@ -2044,7 +2076,7 @@ export const zSourceLocator = z.object({
  */
 export const zDocumentFragment = z.object({
   fragment_id: z.uuid(),
-  locator: zSourceLocator,
+  locator: zSourceLocatorOutput,
   text: z.string(),
 });
 
@@ -2067,7 +2099,54 @@ export const zParsedDocument = z.object({
  *
  * Complete evidence IDs bind document/version/SHA, fragment, locator and quote.
  */
-export const zSourcePin = z.object({
+export const zSourcePinInput = z.object({
+  alias: z.string().nullish(),
+  document_id: z.uuid(),
+  evidence_reason: z.string().nullish(),
+  evidence_status: zEvidenceStatus.optional().default('unverified'),
+  external_document_id: z.string().nullish(),
+  external_version_id: z.string().nullish(),
+  fragment_id: z.uuid().nullish(),
+  id: z.uuid(),
+  locator: zSourceLocatorInput.nullish(),
+  media_type: z.string().nullish(),
+  original_name: z.string().nullish(),
+  parse_digest: z.string().nullish(),
+  parser_version: z.string().nullish(),
+  path: z.string().optional().default(''),
+  quote: z.string().nullish(),
+  section: z.string().optional().default(''),
+  sha256: z.string(),
+  size_bytes: z.int().nullish(),
+  version_id: z.uuid(),
+});
+
+/**
+ * RiskEvidenceSelection
+ */
+export const zRiskEvidenceSelection = z.object({
+  basis: zCheckText,
+  source_pins: z.array(zSourcePinInput).min(1).max(100),
+  subjects: z.array(zCoverageSubject).min(1).max(100),
+});
+
+/**
+ * ConfirmRiskVerification
+ */
+export const zConfirmRiskVerification = z.object({
+  confirm_verification: z.literal(true),
+  evidence: zRiskEvidenceSelection,
+  operation_id: z.uuid(),
+  risk: zRiskVerificationPin,
+  source: zDiagramSourceInput,
+});
+
+/**
+ * SourcePin
+ *
+ * Complete evidence IDs bind document/version/SHA, fragment, locator and quote.
+ */
+export const zSourcePinOutput = z.object({
   alias: z.string().nullable(),
   document_id: z.uuid(),
   evidence_reason: z.string().nullable(),
@@ -2076,7 +2155,7 @@ export const zSourcePin = z.object({
   external_version_id: z.string().nullable(),
   fragment_id: z.uuid().nullable(),
   id: z.uuid(),
-  locator: zSourceLocator.nullable(),
+  locator: zSourceLocatorOutput.nullable(),
   media_type: z.string().nullable(),
   original_name: z.string().nullable(),
   parse_digest: z.string().nullable(),
@@ -2105,7 +2184,7 @@ export const zAnalysisSnapshot = z.object({
   risks: z.array(zAnalysisRisk).default([]),
   run_id: z.uuid(),
   source_check_ids: z.array(z.uuid()).default([]),
-  sources: z.array(zSourcePin).default([]),
+  sources: z.array(zSourcePinOutput).default([]),
 });
 
 /**
@@ -2113,7 +2192,7 @@ export const zAnalysisSnapshot = z.object({
  */
 export const zArchitectureRule = z.object({
   code: z.string().nullable(),
-  evidence: z.array(zSourcePin).default([]),
+  evidence: z.array(zSourcePinOutput).default([]),
   exceptions: z.array(zRuleException).default([]),
   formalization: zRuleFormalization,
   id: z.uuid(),
@@ -2121,6 +2200,30 @@ export const zArchitectureRule = z.object({
   revision: z.int(),
   summary: z.string(),
   text: z.string(),
+});
+
+/**
+ * CheckEvidenceSource
+ */
+export const zCheckEvidenceSource = z.object({
+  pin: zSourcePinOutput,
+  source: zProposalSource,
+});
+
+/**
+ * HumanVerificationEvidence
+ */
+export const zHumanVerificationEvidence = z.object({
+  actor_id: z.uuid(),
+  actor_name: z.string(),
+  basis: z.string(),
+  created_at: z.iso.datetime({ offset: true }),
+  evaluated_source: zDiagramSourceOutput,
+  freshness: zCheckFreshness,
+  input_digest: zCheckDigest,
+  source_pins: z.array(zSourcePinOutput),
+  sources: z.array(zProposalSource),
+  subjects: z.array(zCheckSubject),
 });
 
 /**
@@ -2138,7 +2241,7 @@ export const zManualCoverageView = z.object({
   input_digest: zCheckDigest,
   operation_id: z.uuid(),
   requirement: zEntityRevision,
-  source_pins: z.array(zSourcePin),
+  source_pins: z.array(zSourcePinOutput),
   sources: z.array(zProposalSource),
   status: z.literal('human_confirmed').default('human_confirmed'),
   subjects: z.array(zCheckSubject),
@@ -2152,12 +2255,24 @@ export const zRequirement = z.object({
   category: zRequirementCategory,
   code: z.string().nullable(),
   coverage: zRequirementCoverage,
-  evidence: z.array(zSourcePin).default([]),
+  evidence: z.array(zSourcePinOutput).default([]),
   id: z.uuid(),
   normalized_text: z.string(),
   original_text: z.string(),
   revision: z.int(),
   status: z.string(),
+});
+
+/**
+ * RiskVerificationView
+ */
+export const zRiskVerificationView = z.object({
+  evidence: zHumanVerificationEvidence,
+  id: z.uuid(),
+  operation_id: z.uuid(),
+  risk: zRiskVerificationPin,
+  status: z.literal('human_verified').default('human_verified'),
+  task_id: z.uuid(),
 });
 
 /**
@@ -2514,7 +2629,7 @@ export const zDecisionMemoryEntry = z.object({
   rationale: z.string(),
   requirements: z.array(zRequirement),
   rules: z.array(zArchitectureRule),
-  sources: z.array(zSourcePin),
+  sources: z.array(zSourcePinOutput),
 });
 
 /**
@@ -2667,7 +2782,7 @@ export const zRelationshipOutput = z.object({
  * SketchSource
  */
 export const zSketchSource = z.object({
-  pin: zSourcePin.nullable(),
+  pin: zSourcePinOutput.nullable(),
   ref: z.string().regex(/^S[1-9][0-9]*$/),
   subject: zSubjectRef.nullable(),
   text: z.string().min(1).max(20000),
@@ -3008,7 +3123,7 @@ export const zTimeNotAfter = z.object({
   day_offset: z.int().gte(0).lte(7),
   kind: z.literal('time_not_after'),
   latest: zClockTime,
-  subject: zCoverageSubject,
+  subject: zCheckTarget,
   time_basis: zCheckText,
 });
 
@@ -3292,7 +3407,8 @@ export const zFormalCheckRow = z.object({
   outcome: zSolutionArchitectAiApplicationModelsInboundFormalCheckModelsCheckOutcome,
   requirement: zEntityRevision.nullable(),
   rule: zEntityRevision.nullable(),
-  source_pins: z.array(zSourcePin),
+  run_id: z.uuid(),
+  source_pins: z.array(zSourcePinOutput),
   sources: z.array(zProposalSource),
   subjects: z.array(zCheckSubject),
   title: z.string(),
@@ -3354,6 +3470,7 @@ export const zFormalCheckRun = z.object({
  * CheckJournal
  */
 export const zCheckJournal = z.object({
+  available_evidence_sources: z.array(zCheckEvidenceSource),
   available_subjects: z.array(zCheckSubject),
   is_current_snapshot: z.boolean(),
   latest_run: zFormalCheckRun.nullable(),
@@ -3362,6 +3479,7 @@ export const zCheckJournal = z.object({
   requirements: z.array(zCheckRequirement),
   results: z.array(zFormalCheckRow),
   revision_label: z.string(),
+  risk_verifications: z.array(zRiskVerificationView),
   risks: z.array(zCheckRisk),
   selected_run: zFormalCheckRun.nullable(),
   semantic_review: z.literal('not_checked').default('not_checked'),
@@ -3421,7 +3539,7 @@ export const zArchitectureModel = z.object({
   rules: z.array(zArchitectureRule).default([]),
   scope: zTaskArchitectureScope.nullable(),
   selected_object_ids: z.array(z.uuid()).default([]),
-  sources: z.array(z.union([zSourcePin, zSource])).default([]),
+  sources: z.array(z.union([zSourcePinOutput, zSource])).default([]),
   tree_order: z.array(z.uuid()).default([]),
   views: z.array(zViewOutput).default([]),
   workspace_id: z.uuid(),
@@ -4018,6 +4136,22 @@ export const zStatusApiTasksTaskIdArchitectureGetPath = z.object({
  */
 export const zStatusApiTasksTaskIdArchitectureGetResponse = zTaskArchitectureStatus;
 
+export const zEvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zEvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetQuery = z.object({
+  version_id: z.uuid(),
+});
+
+/**
+ * Response Evidence Sources Api Tasks  Task Id  Architecture Checks Evidence Sources Get
+ *
+ * Successful Response
+ */
+export const zEvidenceSourcesApiTasksTaskIdArchitectureChecksEvidenceSourcesGetResponse =
+  z.array(zCheckEvidenceSource);
+
 export const zJournalApiTasksTaskIdArchitectureChecksJournalPostBody = zCheckJournalSelection;
 
 export const zJournalApiTasksTaskIdArchitectureChecksJournalPostPath = z.object({
@@ -4041,6 +4175,19 @@ export const zConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostPath = z.
  */
 export const zConfirmApiTasksTaskIdArchitectureChecksManualCoveragePostResponse =
   zManualCoverageView;
+
+export const zVerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostBody =
+  zConfirmRiskVerification;
+
+export const zVerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zVerifyRiskApiTasksTaskIdArchitectureChecksRiskVerificationsPostResponse =
+  zRiskVerificationView;
 
 export const zRunsApiTasksTaskIdArchitectureChecksRunsGetPath = z.object({
   task_id: z.uuid(),
