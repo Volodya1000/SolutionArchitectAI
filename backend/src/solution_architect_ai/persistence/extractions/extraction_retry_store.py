@@ -62,7 +62,11 @@ class SqlAlchemyExtractionRetryStore:
         if row is None:
             raise Missing("extraction")
         view: ExtractionView = extraction_view(row)
-        state: ClarificationRunRow | None = await self.session.get(ClarificationRunRow, run_id)
+        if view.id != run_id or view.status.value != row.status:
+            raise StoredExtractionCorrupt("stored_extraction_corrupt")
+        state: ClarificationRunRow | None = await self.session.get(
+            ClarificationRunRow, run_id, with_for_update=lock
+        )
         active: bool = False
         if state is not None:
             view.elapsed_seconds = max(view.elapsed_seconds, active_elapsed(state))
@@ -104,14 +108,24 @@ class SqlAlchemyExtractionRetryStore:
         return None
 
     async def enqueue(
-        self, command: ExtractionRetry, previous: ExtractionRetrySnapshot, queued: ExtractionView
+        self,
+        run_id: UUID,
+        command: ExtractionRetry,
+        previous: ExtractionRetrySnapshot,
+        queued: ExtractionView,
     ) -> ExtractionRetryReceipt:
-        row: ExtractionRow | None = await self.session.get(ExtractionRow, queued.id)
+        if queued.id != run_id or previous.view.id != run_id:
+            raise StoredExtractionCorrupt("stored_extraction_corrupt")
+        row: ExtractionRow | None = await self.session.scalar(
+            select(ExtractionRow)
+            .where(ExtractionRow.id == run_id, ExtractionRow.task_id == self.task_id)
+            .with_for_update()
+        )
         if row is None:
             raise Missing("extraction")
         receipt: ExtractionRetryReceipt = ExtractionRetryReceipt(
             operation_id=command.operation_id,
-            run_id=queued.id,
+            run_id=run_id,
             retry_number=previous.attempts_used + 1,
             expected_requests=command.expected_requests,
         )
@@ -119,13 +133,19 @@ class SqlAlchemyExtractionRetryStore:
             ExtractionRetryRow(
                 task_id=self.task_id,
                 operation_id=command.operation_id,
-                run_id=queued.id,
+                run_id=run_id,
                 retry_number=receipt.retry_number,
-                digest=retry_digest(queued.id, command),
+                digest=retry_digest(run_id, command),
                 previous_snapshot_json=row.snapshot_json,
                 receipt_json=receipt.model_dump_json(),
             )
         )
+        budget: ClarificationRunRow | None = await self.session.get(ClarificationRunRow, run_id)
+        if budget is not None:
+            # Account for the bounded heartbeat tail of an interrupted segment before
+            # begin_segment starts measuring another one from active_seconds.
+            budget.active_seconds = max(budget.active_seconds, queued.elapsed_seconds)
+            budget.active_started, budget.heartbeat_at = None, None
         row.status, row.snapshot_json = queued.status.value, queued.model_dump_json()
         await self.session.flush()
         return receipt

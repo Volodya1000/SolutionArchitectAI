@@ -1,3 +1,4 @@
+from dataclasses import dataclass, field
 from typing import Final, Protocol
 from uuid import UUID, uuid4
 
@@ -46,8 +47,21 @@ pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.
 
 class ModelInvocation(Protocol):
     async def __call__[T: BaseModel](
-        self, model: LangChainStructuredModel, request: StructuredRequest, schema: type[T]
+        self, model: LangChainStructuredModel, request: StructuredRequest, schema: type[T], /
     ) -> StructuredResponse[T]: ...
+
+
+@dataclass
+class ModelControl:
+    inputs: list[str] = field(default_factory=list)
+    available: bool = False
+
+
+@dataclass(frozen=True)
+class RetryCase:
+    failed: ExtractionView
+    parts: list[PartResult]
+    model: ModelControl
 
 
 async def restore_resources(resources: ExtractionResources) -> AsyncContainer:
@@ -86,9 +100,9 @@ async def verify_completion(
     return completed
 
 
-async def test_public_retry_continues_saved_checkpoint_without_regenerating_its_first_part(
+async def partial_checkpoint(
     resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
-) -> None:
+) -> RetryCase:
     # Removing retry registration or replaying a saved part must break this scenario.
     large: str = "\n\n".join(
         f"## Section {index}\nThe system shall retain report {index}. "
@@ -98,15 +112,14 @@ async def test_public_retry_continues_saved_checkpoint_without_regenerating_its_
     version: DocumentVersionView = await upload(resources, large)
     run: ExtractionView = await resources.start([version.version_id])
     original: ModelInvocation = LangChainStructuredModel.invoke
-    extraction_inputs: list[str] = []
-    available: bool = False
+    control: ModelControl = ModelControl()
 
     async def transient[T: BaseModel](
         model: LangChainStructuredModel, request: StructuredRequest, schema: type[T]
     ) -> StructuredResponse[T]:
         if schema.__name__ == "RequirementsExtraction":
-            extraction_inputs.append(request.messages[-1].content)
-            if len(extraction_inputs) > 1 and not available:
+            control.inputs.append(request.messages[-1].content)
+            if len(control.inputs) > 1 and not control.available:
                 raise StructuredGenerationFailure(StructuredErrorCode.UNAVAILABLE, retryable=True)
         return await original(model, request, schema)
 
@@ -120,38 +133,46 @@ async def test_public_retry_continues_saved_checkpoint_without_regenerating_its_
     assert failed.progress.completed_parts == len(before) == 1
     assert failed.progress.total_parts > 1
     assert failed.network_failures == 1
-    first_input: str = extraction_inputs[0]
+    return RetryCase(failed, before, control)
+
+
+async def test_public_retry_continues_saved_checkpoint_without_regenerating_its_first_part(
+    resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case: RetryCase = await partial_checkpoint(resources, monkeypatch)
     command: dict[str, str | int] = {
         "operation_id": str(uuid4()),
-        "expected_requests": failed.requests,
+        "expected_requests": case.failed.requests,
     }
 
     restored: AsyncContainer = await restore_resources(resources)
     app: FastAPI = create_app()
-    service: ExtractionRetryService = await restored.get(ExtractionRetryService)
 
-    def provider() -> ExtractionRetryService:
-        return service
+    async def provider() -> ExtractionRetryService:
+        return await restored.get(ExtractionRetryService)
 
     app.dependency_overrides[extraction_retry_service] = provider
-    available = True
-    path: str = f"/api/extractions/{run.id}/retry"
+    case.model.available = True
+    path: str = f"/api/extractions/{case.failed.id}/retry"
     try:
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://test"
         ) as client:
-            response: httpx.Response = await client.post(path, json=command)
+            response: httpx.Response = await client.get(path)
+            assert response.status_code == 200
+            assert response.json()["eligible"] is True
+            response = await client.post(path, json=command)
             assert response.status_code == 202, response.text
             assert response.json()["retry_number"] == 1
-            assert response.json()["run_id"] == str(run.id)
-            assert (await resources.view(run.id)).status == RunStatus.QUEUED
+            assert response.json()["run_id"] == str(case.failed.id)
+            assert (await resources.view(case.failed.id)).status == RunStatus.QUEUED
             resumed: ExtractionWorker = await restored.get(ExtractionWorker)
-            await resumed.execute(run.id)
-            completed: ExtractionView = await verify_completion(resources, failed, before)
-            assert extraction_inputs.count(first_input) == 1
+            await resumed.execute(case.failed.id)
+            completed: ExtractionView = await verify_completion(resources, case.failed, case.parts)
+            assert case.model.inputs.count(case.model.inputs[0]) == 1
             replay: httpx.Response = await client.post(path, json=command)
             assert replay.status_code == 202
             assert replay.json() == response.json()
-            assert (await resources.view(run.id)).model_dump() == completed.model_dump()
+            assert (await resources.view(case.failed.id)).model_dump() == completed.model_dump()
     finally:
         await app.state.dishka_container.close()

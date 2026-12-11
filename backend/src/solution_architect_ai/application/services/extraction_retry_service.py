@@ -1,7 +1,10 @@
 from uuid import UUID
 
 from solution_architect_ai.application.errors.chat_errors import Conflict
-from solution_architect_ai.application.errors.document_errors import DocumentFailure
+from solution_architect_ai.application.errors.document_errors import (
+    DocumentErrorCode,
+    DocumentFailure,
+)
 from solution_architect_ai.application.errors.extraction_retry_errors import ExtractionRetryConflict
 from solution_architect_ai.application.internal.context.actor_context import (
     ActorContext,
@@ -68,7 +71,7 @@ class ExtractionRetryService:
             receipt: ExtractionRetryReceipt | None = await store.replay(run_id, command)
             if receipt is not None:
                 return receipt
-            snapshot: ExtractionRetrySnapshot = await store.snapshot(run_id)
+            snapshot: ExtractionRetrySnapshot = await store.snapshot(run_id, lock=True)
             if snapshot.view.requests != command.expected_requests:
                 raise ExtractionRetryConflict("expected_requests_changed")
             reason: ExtractionRetryReason | None = await self._reason(snapshot)
@@ -77,7 +80,7 @@ class ExtractionRetryService:
             queued: ExtractionView = ExtractionView.model_validate(
                 {**snapshot.view.model_dump(), "status": RunStatus.QUEUED, "error_code": None}
             )
-            return await store.enqueue(command, snapshot, queued)
+            return await store.enqueue(run_id, command, snapshot, queued)
 
     async def _reason(self, snapshot: ExtractionRetrySnapshot) -> ExtractionRetryReason | None:
         reason: ExtractionRetryReason | None = retry_block_reason(snapshot)
@@ -87,7 +90,9 @@ class ExtractionRetryService:
         self._context.release_context(run_id)
         try:
             await self._context.context(run_id)
-        except DocumentFailure:
+        except DocumentFailure as error:
+            if error.code == DocumentErrorCode.STORAGE_UNAVAILABLE:
+                raise
             return ExtractionRetryReason.SOURCE_CHANGED
         except Conflict as error:
             return (

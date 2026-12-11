@@ -20,6 +20,7 @@ class ExtractionRetryStore(Protocol):
     ) -> ExtractionRetryReceipt | None: ...
     async def enqueue(
         self,
+        run_id: UUID,
         command: ExtractionRetry,
         previous: ExtractionRetrySnapshot,
         queued: ExtractionView,

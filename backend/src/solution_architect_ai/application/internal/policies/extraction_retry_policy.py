@@ -20,20 +20,23 @@ _TRANSIENT_ERRORS: Final[frozenset[str]] = frozenset(
 
 def retry_block_reason(snapshot: ExtractionRetrySnapshot) -> ExtractionRetryReason | None:
     view: ExtractionView = snapshot.view
-    if view.status != RunStatus.FAILED:
-        return ExtractionRetryReason.STATUS_NOT_RETRYABLE
-    if view.error_code not in _TRANSIENT_ERRORS:
-        return ExtractionRetryReason.ERROR_NOT_RETRYABLE
-    if snapshot.attempts_used >= 2:
-        return ExtractionRetryReason.ATTEMPT_LIMIT
-    if snapshot.execution_active:
-        return ExtractionRetryReason.EXECUTION_ACTIVE
-    if view.requests >= view.model_profile.retry.max_total_requests:
-        return ExtractionRetryReason.REQUEST_BUDGET_EXHAUSTED
-    if view.elapsed_seconds >= view.model_profile.retry.deadline_seconds:
-        return ExtractionRetryReason.DEADLINE_EXHAUSTED
-    if view.pipeline_versions != current_extraction_pipeline_versions():
-        return ExtractionRetryReason.CONFIGURATION_CHANGED
-    if snapshot.context_digest is None:
-        return ExtractionRetryReason.CONTEXT_CHANGED
-    return None
+    checks: tuple[tuple[bool, ExtractionRetryReason], ...] = (
+        (view.status != RunStatus.FAILED, ExtractionRetryReason.STATUS_NOT_RETRYABLE),
+        (view.error_code not in _TRANSIENT_ERRORS, ExtractionRetryReason.ERROR_NOT_RETRYABLE),
+        (snapshot.attempts_used >= 2, ExtractionRetryReason.ATTEMPT_LIMIT),
+        (snapshot.execution_active, ExtractionRetryReason.EXECUTION_ACTIVE),
+        (
+            view.requests >= view.model_profile.retry.max_total_requests,
+            ExtractionRetryReason.REQUEST_BUDGET_EXHAUSTED,
+        ),
+        (
+            view.elapsed_seconds >= view.model_profile.retry.deadline_seconds,
+            ExtractionRetryReason.DEADLINE_EXHAUSTED,
+        ),
+        (
+            view.pipeline_versions != current_extraction_pipeline_versions(),
+            ExtractionRetryReason.CONFIGURATION_CHANGED,
+        ),
+        (snapshot.context_digest is None, ExtractionRetryReason.CONTEXT_CHANGED),
+    )
+    return next((reason for blocked, reason in checks if blocked), None)
