@@ -1,9 +1,11 @@
-import { taskKeys } from '../../shared/api/queries/query-keys';
+import {
+  documentListOptions,
+  documentVersionsOptions,
+} from '../../shared/api/queries/document-queries';
 import { useQuery } from '@tanstack/react-query';
-import { useDocumentApi } from '../../shared/api/resources/documents';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
-import { QueryError } from '../../shared/ui/feedback/query-error';
+import { QueryStatus } from '../../shared/ui/feedback/query-status';
 import type { EvidenceDraft } from './evidence-state';
 
 export function ProtocolPicker({
@@ -14,16 +16,12 @@ export function ProtocolPicker({
   update: (values: Partial<EvidenceDraft>) => void;
 }) {
   const scope = useTaskScope();
-  const { documentList, documentVersions } = useDocumentApi();
   const documents = useQuery({
-    queryKey: taskKeys(scope.key).documents(),
-    queryFn: documentList,
+    ...documentListOptions(scope),
     retry: false,
   });
   const versions = useQuery({
-    queryKey: taskKeys(scope.key).documentVersions(draft.fileId),
-    queryFn: () => documentVersions(draft.fileId),
-    enabled: draft.fileId !== '',
+    ...documentVersionsOptions(scope, draft.fileId || undefined),
     retry: false,
   });
   return (
@@ -72,12 +70,18 @@ export function ProtocolPicker({
           </select>
         </label>
       )}
-      {documents.isError && (
-        <QueryError error={documents.error} retry={() => void documents.refetch()} />
-      )}
-      {versions.isError && (
-        <QueryError error={versions.error} retry={() => void versions.refetch()} />
-      )}
+      <QueryStatus
+        query={documents}
+        loading="Загружаем документы задачи…"
+        failure="Не удалось загрузить документы задачи."
+        retryLabel="Повторить загрузку документов"
+      />
+      <QueryStatus
+        query={versions}
+        loading="Загружаем версии протокола…"
+        failure="Не удалось загрузить версии протокола."
+        retryLabel="Повторить загрузку версий"
+      />
     </section>
   );
 }

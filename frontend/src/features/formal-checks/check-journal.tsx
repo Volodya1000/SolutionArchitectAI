@@ -58,15 +58,15 @@ export function FullCheckJournal({ journal, state }: Props) {
   );
   const open = state.search.get('journal') === '1';
   return (
-    <details
-      className="formal-card formal-full-journal"
-      open={open}
-      onToggle={(event) => {
-        if (event.currentTarget.open !== open)
-          state.select({ journal: event.currentTarget.open ? '1' : undefined });
-      }}
-    >
-      <summary>Полный журнал проверок ({journal.results.length})</summary>
+    <details className="formal-card formal-full-journal" open={open}>
+      <summary
+        onClick={(event) => {
+          event.preventDefault();
+          state.select({ journal: open ? undefined : '1' });
+        }}
+      >
+        Полный журнал проверок ({journal.results.length})
+      </summary>
       <div className="formal-filter-bar">
         <label className="formal-filter">
           Результат

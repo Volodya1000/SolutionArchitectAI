@@ -99,6 +99,12 @@ it('opens the complete journal including passed, not applicable and not checked 
     expect(within(journal).getByText(label)).toBeVisible();
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Результат' }), 'passed');
   expect(within(journal).getAllByRole('row')).toHaveLength(2);
+  expect(
+    new URLSearchParams(screen.getByRole('status', { name: 'Адрес' }).textContent).get('journal'),
+  ).toBe('1');
+  expect(
+    new URLSearchParams(screen.getByRole('status', { name: 'Адрес' }).textContent).get('outcome'),
+  ).toBe('passed');
   expect(within(journal).getByText('Уникальность объектов и существование ссылок')).toBeVisible();
   await userEvent.selectOptions(
     screen.getByRole('combobox', { name: 'Область проверки' }),

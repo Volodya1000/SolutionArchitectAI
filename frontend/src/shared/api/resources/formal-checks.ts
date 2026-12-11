@@ -50,9 +50,9 @@ export async function readCheckJournal(
   if (journal.task_id !== taskId)
     throw new ApiError(409, 'check_scope_mismatch', 'Журнал относится к другой задаче.');
   if (diagramSourceKey(journal.source) !== diagramSourceKey(selection.source))
-    throw new ApiError(409, 'snapshot_mismatch', 'Журнал относится к другому снимку.');
+    throw new ApiError(409, 'check_snapshot_mismatch', 'Журнал относится к другому снимку.');
   if (selection.run_id && journal.selected_run?.id !== selection.run_id)
-    throw new ApiError(409, 'snapshot_mismatch', 'Запуск относится к другому снимку.');
+    throw new ApiError(409, 'check_snapshot_mismatch', 'Запуск относится к другому снимку.');
   return journal;
 }
 export const startFormalChecks = (taskId: string, command: StartFormalChecks) =>
@@ -79,12 +79,24 @@ export const readCheckEvidenceSources = (taskId: string, versionId: string) =>
 const errors: Readonly<Record<string, string>> = {
   operation_conflict:
     'Сохранённая команда относится к другому содержимому. Проверьте исходную операцию.',
-  snapshot_mismatch: 'Основание изменилось. Выберите текущую редакцию и повторно проверьте данные.',
+  check_snapshot_mismatch:
+    'Основание изменилось. Выберите текущую редакцию и повторно проверьте данные.',
   check_snapshot_stale:
     'Основание изменилось. Откройте текущую редакцию и повторно проверьте область и источники покрытия.',
   check_scope_mismatch: 'Журнал относится к другой задаче. Результаты не показаны.',
-  manual_scope_invalid: 'Выберите требование и конкретные объекты или связи этой редакции.',
-  source_unavailable:
+  check_subject_invalid:
+    'Объект или связь изменились. Выберите их точную редакцию и подтвердите область заново.',
+  check_requirement_invalid:
+    'Требование изменилось или отсутствует в этом снимке. Откройте его текущую редакцию.',
+  check_scope_invalid: 'Выберите конкретные объекты или связи выбранной редакции.',
+  check_risk_invalid:
+    'Допущение не соответствует принятому анализу этого снимка. Откройте его актуальное основание.',
+  check_not_completed: 'Запуск ещё не завершён. Дождитесь сохранённых результатов этой проверки.',
+  check_fix_unavailable:
+    'По этому результату нельзя подготовить исправление. Откройте актуальную проверку.',
+  check_fix_context_changed:
+    'Основание исправления изменилось. Выполните проверки текущей редакции и рассмотрите новое замечание.',
+  check_source_unavailable:
     'Не удалось подтвердить источник. Восстановите исходную версию и проверьте основание.',
   not_found: 'Проверка или снимок недоступны в этой задаче. Текущая редакция не подставляется.',
   permission_denied: 'Нет права сохранять проверки или ручное покрытие в этой задаче.',
@@ -94,10 +106,9 @@ const errors: Readonly<Record<string, string>> = {
 export function formalCheckError(error: unknown): string {
   if (!(error instanceof ApiError))
     return 'Не удалось получить результат. Проверьте подключение и повторите исходную команду.';
-  if (error.status === 422)
-    return 'Укажите требование, объекты или связи, источник, основание и явное подтверждение покрытия.';
-  return (
-    errors[error.code ?? ''] ??
-    'Не удалось выполнить действие. Обновите журнал выбранной редакции и повторите.'
-  );
+  const known = errors[error.code ?? ''];
+  if (known) return known;
+  return error.status === 422
+    ? 'Проверьте выбранную область, источник, основание и явное подтверждение.'
+    : 'Не удалось выполнить действие. Обновите журнал выбранной редакции и повторите.';
 }
