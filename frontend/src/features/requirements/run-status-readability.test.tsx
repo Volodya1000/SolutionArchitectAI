@@ -69,3 +69,28 @@ it('explains unsupported generation without offering another attempt', () => {
   );
   expect(screen.getByRole('alert')).not.toHaveTextContent('Попробуйте ещё раз');
 });
+
+it('distinguishes all processed fragments from a failed analysis without claiming missing primary coverage', () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RunStatus
+        run={{
+          ...run,
+          progress: { completed_parts: 8, total_parts: 8 },
+          error_code: 'evidence_invalid',
+        }}
+        coverage={{
+          complete: false,
+          processed_fragments: 189,
+          total_fragments: 189,
+          warnings: ['cross_part_semantic_review_required'],
+        }}
+      />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByText(/Все 189 фрагментов источников обработаны/u)).toBeVisible();
+  expect(screen.queryByText(/Неполное покрытие: 189 из 189/)).not.toBeInTheDocument();
+  expect(screen.getByText('Противоречия между частями документа не проверены.')).toBeVisible();
+  expect(screen.getByRole('alert')).toHaveTextContent('Не удалось подтвердить цитаты');
+  expect(screen.getByRole('status')).toHaveTextContent('Извлечение завершилось ошибкой');
+});

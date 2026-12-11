@@ -11,6 +11,7 @@ import { errorText } from '../../shared/api/resource-client';
 import { Button } from '../../shared/ui/button';
 import { PipelineChanges } from '../../shared/ui/pipeline-changes';
 import { ExtractionTechnicalDetails, ExtractionWarnings } from './extraction-status-details';
+import { ExtractionCoverageNotice } from './coverage-notice';
 
 const statusText: Readonly<Record<Extraction['status'], string>> = {
   queued: 'Извлечение в очереди',
@@ -62,13 +63,7 @@ export function RunStatus({
         value={run.progress.completed_parts}
         max={Math.max(run.progress.total_parts, 1)}
       />
-      {coverage && (
-        <p className={coverage.complete ? 'notice' : 'notice evidence-warning'}>
-          {coverage.complete
-            ? 'Весь текст документа обработан.'
-            : `Неполное покрытие: ${coverage.processed_fragments} из ${coverage.total_fragments} фрагментов. Результат может содержать пропуски.`}
-        </p>
-      )}
+      <ExtractionCoverageNotice coverage={coverage} />
       <ExtractionWarnings warnings={warnings} />
       <p className="notice">
         Модель: {run.model} · {new Date(run.created_at).toLocaleString('ru-RU')}
