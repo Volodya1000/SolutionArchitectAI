@@ -1,11 +1,11 @@
 {
-  "baseline_commit": "1c6bb90f1132b6beee4067f613a3719e0f1c9409",
+  "baseline_commit": "3801e23",
   "method": "AST line spans (including decorators/imports in file counts), McCabe PathGraphingAstVisitor, absolute module import SCCs including TYPE_CHECKING. Class/function counts include protocols and methods. Empty __init__ modules included.",
   "before": {
     "summary": {
-      "files": 491,
-      "lines": 44339,
-      "functions": 2084,
+      "files": 492,
+      "lines": 44489,
+      "functions": 2090,
       "classes": 757,
       "max_file_lines": 670,
       "max_function_lines": 100,
@@ -781,13 +781,13 @@
         "max_class_lines": 17
       },
       "solution_architect_ai.application.internal.architecture.source_pin_service": {
-        "lines": 211,
-        "definitions": 4,
+        "lines": 232,
+        "definitions": 5,
         "noqa": 0,
         "pylint_disable": 0,
         "max_function_lines": 33,
         "max_cc": 5,
-        "max_class_lines": 110
+        "max_class_lines": 112
       },
       "solution_architect_ai.application.internal.context.__init__": {
         "lines": 0,
@@ -2284,11 +2284,11 @@
         "max_class_lines": 7
       },
       "solution_architect_ai.application.protocols.outbound.document_protocols": {
-        "lines": 50,
+        "lines": 57,
         "definitions": 3,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 3,
+        "max_function_lines": 10,
         "max_cc": 1,
         "max_class_lines": 20
       },
@@ -2527,13 +2527,13 @@
         "max_class_lines": 254
       },
       "solution_architect_ai.application.services.document_service": {
-        "lines": 222,
+        "lines": 223,
         "definitions": 1,
         "noqa": 0,
         "pylint_disable": 0,
         "max_function_lines": 40,
         "max_cc": 5,
-        "max_class_lines": 188
+        "max_class_lines": 189
       },
       "solution_architect_ai.application.services.draft_base_service": {
         "lines": 191,
@@ -2968,7 +2968,7 @@
         "max_class_lines": 4
       },
       "solution_architect_ai.domain.documents": {
-        "lines": 73,
+        "lines": 76,
         "definitions": 8,
         "noqa": 0,
         "pylint_disable": 0,
@@ -3220,7 +3220,7 @@
         "max_class_lines": 0
       },
       "solution_architect_ai.infrastructure.parsers.document_fragments": {
-        "lines": 34,
+        "lines": 36,
         "definitions": 3,
         "noqa": 0,
         "pylint_disable": 0,
@@ -3229,13 +3229,13 @@
         "max_class_lines": 0
       },
       "solution_architect_ai.infrastructure.parsers.document_parser": {
-        "lines": 101,
-        "definitions": 1,
+        "lines": 124,
+        "definitions": 2,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 34,
+        "max_function_lines": 42,
         "max_cc": 6,
-        "max_class_lines": 68
+        "max_class_lines": 76
       },
       "solution_architect_ai.infrastructure.parsers.document_validator": {
         "lines": 87,
@@ -3246,12 +3246,21 @@
         "max_cc": 5,
         "max_class_lines": 44
       },
+      "solution_architect_ai.infrastructure.parsers.docx_headings": {
+        "lines": 54,
+        "definitions": 4,
+        "noqa": 0,
+        "pylint_disable": 2,
+        "max_function_lines": 19,
+        "max_cc": 4,
+        "max_class_lines": 0
+      },
       "solution_architect_ai.infrastructure.parsers.docx_parser": {
-        "lines": 192,
+        "lines": 231,
         "definitions": 11,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 20,
+        "max_function_lines": 28,
         "max_cc": 5,
         "max_class_lines": 0
       },
@@ -4803,9 +4812,9 @@
   },
   "after": {
     "summary": {
-      "files": 546,
-      "lines": 45593,
-      "functions": 2124,
+      "files": 547,
+      "lines": 45743,
+      "functions": 2130,
       "classes": 779,
       "max_file_lines": 528,
       "max_function_lines": 100,
@@ -5752,13 +5761,13 @@
         "max_class_lines": 17
       },
       "solution_architect_ai.application.internal.architecture.sources.source_pin_service": {
-        "lines": 213,
-        "definitions": 4,
+        "lines": 234,
+        "definitions": 5,
         "noqa": 0,
         "pylint_disable": 0,
         "max_function_lines": 33,
         "max_cc": 5,
-        "max_class_lines": 110
+        "max_class_lines": 112
       },
       "solution_architect_ai.application.internal.architecture.workspace.__init__": {
         "lines": 0,
@@ -7444,11 +7453,11 @@
         "max_class_lines": 7
       },
       "solution_architect_ai.application.protocols.outbound.document_protocols": {
-        "lines": 50,
+        "lines": 57,
         "definitions": 3,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 3,
+        "max_function_lines": 10,
         "max_cc": 1,
         "max_class_lines": 20
       },
@@ -7687,13 +7696,13 @@
         "max_class_lines": 254
       },
       "solution_architect_ai.application.services.document_service": {
-        "lines": 222,
+        "lines": 223,
         "definitions": 1,
         "noqa": 0,
         "pylint_disable": 0,
         "max_function_lines": 40,
         "max_cc": 5,
-        "max_class_lines": 188
+        "max_class_lines": 189
       },
       "solution_architect_ai.application.services.draft_base_service": {
         "lines": 193,
@@ -8209,7 +8218,7 @@
         "max_class_lines": 4
       },
       "solution_architect_ai.domain.documents": {
-        "lines": 73,
+        "lines": 76,
         "definitions": 8,
         "noqa": 0,
         "pylint_disable": 0,
@@ -8470,7 +8479,7 @@
         "max_class_lines": 0
       },
       "solution_architect_ai.infrastructure.parsers.document_fragments": {
-        "lines": 34,
+        "lines": 36,
         "definitions": 3,
         "noqa": 0,
         "pylint_disable": 0,
@@ -8479,13 +8488,13 @@
         "max_class_lines": 0
       },
       "solution_architect_ai.infrastructure.parsers.document_parser": {
-        "lines": 101,
-        "definitions": 1,
+        "lines": 124,
+        "definitions": 2,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 34,
+        "max_function_lines": 42,
         "max_cc": 6,
-        "max_class_lines": 68
+        "max_class_lines": 76
       },
       "solution_architect_ai.infrastructure.parsers.document_validator": {
         "lines": 87,
@@ -8496,12 +8505,21 @@
         "max_cc": 5,
         "max_class_lines": 44
       },
+      "solution_architect_ai.infrastructure.parsers.docx_headings": {
+        "lines": 54,
+        "definitions": 4,
+        "noqa": 0,
+        "pylint_disable": 2,
+        "max_function_lines": 19,
+        "max_cc": 4,
+        "max_class_lines": 0
+      },
       "solution_architect_ai.infrastructure.parsers.docx_parser": {
-        "lines": 192,
+        "lines": 231,
         "definitions": 11,
         "noqa": 0,
         "pylint_disable": 0,
-        "max_function_lines": 20,
+        "max_function_lines": 28,
         "max_cc": 5,
         "max_class_lines": 0
       },
@@ -10093,7 +10111,7 @@
       {
         "module": "solution_architect_ai.application.services.document_service",
         "name": "DocumentService",
-        "lines": 188,
+        "lines": 189,
         "methods": 15
       }
     ],
@@ -10345,6 +10363,19 @@
     "classes": 757,
     "max_file_lines": 670,
     "max_function_lines": 103,
+    "max_cc": 9,
+    "cc_over_10": 0,
+    "functions_over_6_args": 0,
+    "module_cycles": 0
+  },
+  "intermediate_baseline_commit": "1c6bb90f1132b6beee4067f613a3719e0f1c9409",
+  "intermediate_baseline_summary": {
+    "files": 491,
+    "lines": 44339,
+    "functions": 2084,
+    "classes": 757,
+    "max_file_lines": 670,
+    "max_function_lines": 100,
     "max_cc": 9,
     "cc_over_10": 0,
     "functions_over_6_args": 0,
