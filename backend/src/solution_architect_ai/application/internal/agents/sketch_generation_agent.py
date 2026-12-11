@@ -58,7 +58,10 @@ class SketchGenerationAgent:
             StructuredRequest(
                 sketch_messages(context, kind, instruction, sources, previous_graph),
                 self.model_profile,
-                correction_guidance="Correct invalid references and directions. Preserve correct fields; return the complete graph.",
+                correction_guidance=(
+                    "Use a short exact quote from a single cited fragment. If evidence spans fragments, "
+                    "cite each separately. Correct invalid directions, preserve correct fields, and return the complete graph."
+                ),
                 retain_last_response=True,
             ),
             SketchResponse,
