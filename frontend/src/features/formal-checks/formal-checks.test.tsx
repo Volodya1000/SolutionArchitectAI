@@ -19,6 +19,7 @@ import {
   manualCoverage,
   nextFormalSource,
   protocolCheck,
+  riskVerification,
 } from '../../shared/api/resources/formal-check-test-fixtures';
 import { FormalChecksPage } from './formal-checks-page';
 
@@ -393,4 +394,67 @@ it('distinguishes an unfinished run from completed results and leaves semantic r
   );
   expect(screen.getByRole('button', { name: 'Проверка ожидает выполнения' })).toBeDisabled();
   expect(screen.getByText(/Независимое смысловое ревью не проводилось/)).toBeVisible();
+});
+
+it('keeps decisions for removed requirements and risks visible in a separate archive on their original pins', async () => {
+  server.use(
+    http.post(`${api}/journal`, () =>
+      HttpResponse.json({
+        ...formalJournal,
+        source: nextFormalSource,
+        model_digest: nextFormalSource.digest,
+        requirements: [],
+        risks: [],
+        manual_coverage: [{ ...manualCoverage, freshness: 'stale' }],
+        risk_verifications: [
+          { ...riskVerification, evidence: { ...riskVerification.evidence, freshness: 'stale' } },
+        ],
+      }),
+    ),
+  );
+  show({ snapshot: JSON.stringify(nextFormalSource) });
+  const archive = await screen.findByRole('region', { name: 'Архив ручных решений' });
+  expect(
+    within(archive).getAllByRole('region', { name: 'Сохранённое решение человека' }),
+  ).toHaveLength(2);
+  expect(within(archive).getByText('Подтверждено человеком')).toBeVisible();
+  expect(within(archive).getByText('Проверено человеком')).toBeVisible();
+  expect(within(archive).getAllByText('Основание устарело')).toHaveLength(2);
+  expect(within(archive).getByText(/Архитектор ручной проверки/)).toBeVisible();
+  expect(within(archive).getByText(/Архитектор проверки допущения/)).toBeVisible();
+  for (const link of within(archive).getAllByRole('link', { name: 'Открыть редакцию решения' })) {
+    expect(
+      JSON.parse(
+        new URL(link.getAttribute('href')!, 'http://localhost').searchParams.get('snapshot')!,
+      ) as unknown,
+    ).toEqual(formalSource);
+  }
+  expect(screen.queryByRole('button', { name: 'Указать ручное покрытие' })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Проверить допущение по протоколу' }),
+  ).not.toBeInTheDocument();
+});
+
+it('shows a changed-plan warning without inventing origin rows for newly applicable checks', async () => {
+  server.use(
+    http.post(`${api}/journal`, () =>
+      HttpResponse.json({
+        ...formalJournal,
+        run_required: true,
+        latest_run: null,
+        results: [formalRows[0]!],
+      }),
+    ),
+  );
+  show();
+  expect(
+    await screen.findByText(
+      'Полный результат для плана этой редакции ещё не получен. Запустите формальные проверки.',
+    ),
+  ).toHaveAttribute('role', 'status');
+  expect(screen.getByRole('button', { name: 'Запустить формальные проверки' })).toBeEnabled();
+  await userEvent.click(screen.getByText('Полный журнал проверок (1)'));
+  const journal = screen.getByRole('region', { name: 'Полный журнал формальных проверок' });
+  expect(within(journal).getAllByRole('row')).toHaveLength(2);
+  expect(within(journal).getByText('Пройдено')).toBeVisible();
 });

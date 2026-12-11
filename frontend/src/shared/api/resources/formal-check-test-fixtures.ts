@@ -199,6 +199,7 @@ export const formalRun: CheckRun = {
 };
 
 export const formalJournal: CheckJournal = {
+  run_required: false,
   task_id: formalTaskId,
   source: formalSource,
   model_digest: formalSource.digest,

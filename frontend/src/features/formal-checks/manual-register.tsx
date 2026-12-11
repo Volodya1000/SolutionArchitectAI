@@ -1,4 +1,8 @@
-import type { CheckJournal, ManualCoverage } from '../../shared/api/resources/formal-checks';
+import type {
+  CheckJournal,
+  ManualCoverage,
+  RiskVerification,
+} from '../../shared/api/resources/formal-checks';
 import { Button } from '../../shared/ui/button';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { OriginalText, ReadableContent } from '../../shared/ui/content/readable-content';
@@ -72,7 +76,7 @@ export function ManualCoverageRegister({
                 key={record.id}
                 evidence={record}
                 outcome={record.status}
-                requirementRevision={record.requirement.revision}
+                requirement={record.requirement}
               />
             ))}
           </article>
@@ -136,6 +140,7 @@ export function CheckRiskRegister({
                 key={verification.id}
                 evidence={verification.evidence}
                 outcome={verification.status}
+                risk={verification.risk}
               />
             ))}
         </article>
@@ -147,11 +152,13 @@ export function CheckRiskRegister({
 function HumanEvidence({
   evidence,
   outcome,
-  requirementRevision,
+  requirement,
+  risk,
 }: {
   evidence: Evidence;
   outcome: string;
-  requirementRevision?: number;
+  requirement?: ManualCoverage['requirement'];
+  risk?: RiskVerification['risk'];
 }) {
   return (
     <section className="formal-audit" aria-label="Сохранённое решение человека">
@@ -162,9 +169,14 @@ function HumanEvidence({
         {evidence.actor_name} · {checkDate(evidence.created_at)} ·{' '}
         {readableCheckRevision(evidence.evaluated_source)}
       </p>
-      {requirementRevision !== undefined && (
-        <p className="formal-muted">Редакция покрытого требования: {requirementRevision}</p>
+      {requirement !== undefined && (
+        <p className="formal-muted">Редакция покрытого требования: {requirement.revision}</p>
       )}
+      <TaskLink
+        to={`/checks?${new URLSearchParams({ snapshot: JSON.stringify(evidence.evaluated_source) }).toString()}`}
+      >
+        Открыть редакцию решения
+      </TaskLink>
       <ReadableContent text={evidence.basis} />
       <CheckSubjects subjects={evidence.subjects} showRevision />
       <details>
@@ -176,13 +188,53 @@ function HumanEvidence({
         <p>SHA-256 входов: {evidence.input_digest}</p>
         <OriginalText
           text={JSON.stringify(
-            { source: evidence.evaluated_source, source_pins: evidence.source_pins },
+            {
+              source: evidence.evaluated_source,
+              source_pins: evidence.source_pins,
+              requirement,
+              risk,
+            },
             null,
             2,
           )}
           label="Закреплённое основание"
         />
       </details>
+    </section>
+  );
+}
+
+export function OtherHumanDecisions({ journal }: { journal: CheckJournal }) {
+  const requirements = new Set(journal.requirements.map((entry) => entry.id));
+  const risks = new Set(journal.risks.map((entry) => entry.id));
+  const coverage = journal.manual_coverage.filter(
+    (entry) => !requirements.has(entry.requirement.id),
+  );
+  const verifications = journal.risk_verifications.filter((entry) => !risks.has(entry.risk.id));
+  if (coverage.length + verifications.length === 0) return null;
+  return (
+    <section className="formal-card" aria-labelledby="formal-other-decisions-title">
+      <h2 id="formal-other-decisions-title">Архив ручных решений</h2>
+      <p className="formal-muted">
+        Требования или риски этих решений отсутствуют в текущем списке. Исходные области, основания
+        и авторы сохранены. Решения не переносятся на новые условия.
+      </p>
+      {coverage.map((record) => (
+        <article key={record.id} className="formal-check-card">
+          <h3>Покрытие требования другой редакции</h3>
+          <HumanEvidence
+            evidence={record}
+            outcome={record.status}
+            requirement={record.requirement}
+          />
+        </article>
+      ))}
+      {verifications.map((record) => (
+        <article key={record.id} className="formal-check-card">
+          <h3>Проверка допущения другой редакции</h3>
+          <HumanEvidence evidence={record.evidence} outcome={record.status} risk={record.risk} />
+        </article>
+      ))}
     </section>
   );
 }

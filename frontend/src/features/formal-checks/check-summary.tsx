@@ -30,6 +30,7 @@ export function CheckSummaryPanel({
         <CheckRunActions source={journal.source} run={run} started={state.started} />
       </div>
       <CheckRunMetadata run={run} />
+      <CheckPlanNotice required={journal.run_required} queued={run?.status === 'queued'} />
       <div className="formal-summary-grid" aria-label="Сводка формальных результатов">
         {counts.map(([outcome, name, count]) => (
           <button
@@ -95,5 +96,16 @@ function SummaryFlags({ summary }: { summary: CheckJournal['summary'] }) {
         )}
       </div>
     </>
+  );
+}
+
+function CheckPlanNotice({ required, queued }: { required: boolean; queued: boolean }) {
+  if (!required) return null;
+  return (
+    <p className="notice" role="status">
+      {queued
+        ? 'Для плана этой редакции ещё нет полных результатов. Новый запуск сохранён; дождитесь его завершения.'
+        : 'Полный результат для плана этой редакции ещё не получен. Запустите формальные проверки.'}
+    </p>
   );
 }

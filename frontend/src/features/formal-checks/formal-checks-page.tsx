@@ -7,7 +7,7 @@ import { CheckSnapshotPicker, CheckHistoryPicker } from './check-selection';
 import { CheckSummaryPanel } from './check-summary';
 import { FullCheckJournal, SignificantChecks } from './check-journal';
 import { CheckDetails } from './check-details';
-import { ManualCoverageRegister, CheckRiskRegister } from './manual-register';
+import { ManualCoverageRegister, CheckRiskRegister, OtherHumanDecisions } from './manual-register';
 import { CoverageForm } from './coverage-form';
 import { RiskVerificationForm } from './risk-verification-form';
 
@@ -63,6 +63,7 @@ function CheckContents({
       <SignificantChecks journal={journal} state={state} />
       <ManualCoverageRegister journal={journal} open={(id) => state.select({ coverage: id })} />
       <CheckRiskRegister journal={journal} open={(id) => state.select({ riskVerification: id })} />
+      <OtherHumanDecisions journal={journal} />
       <FullCheckJournal journal={journal} state={state} />
       <CheckDialogs journal={journal} state={state} />
       <details className="formal-technical">
