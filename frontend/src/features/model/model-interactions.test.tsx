@@ -362,3 +362,21 @@ it('rejects interaction rows from another task rather than displaying them in th
   expect(await screen.findByRole('alert')).toHaveTextContent('Снимок относится к другой задаче');
   expect(screen.queryByRole('region', { name: 'Матрица вызовов' })).not.toBeInTheDocument();
 });
+
+it('shows the shared interface in A02 and opens its associated call on the same snapshot', async () => {
+  mount('matrix', { view: dataViewId, section: 'data' });
+  const matrix = await screen.findByRole('region', { name: 'Матрица потоков данных' });
+  const call = within(matrix).getByRole('button', {
+    name: 'Вызов для потока: Получение справочника',
+  });
+  expect(call).toHaveTextContent('Интерфейс: API справочника подразделений');
+  await userEvent.click(call);
+  expect(screen.getByRole('dialog', { name: 'Запрос справочника' })).toHaveTextContent('443');
+  expect(
+    JSON.parse(
+      new URLSearchParams(screen.getByRole('status', { name: 'Адрес' }).textContent).get(
+        'snapshot',
+      )!,
+    ) as unknown,
+  ).toEqual(modelSource);
+});

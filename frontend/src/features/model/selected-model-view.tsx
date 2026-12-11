@@ -129,7 +129,12 @@ function ViewContent(props: ContentProps) {
     const open = (kind: 'data' | 'flow', id: string) =>
       select({ [kind === 'data' ? 'data' : 'relation']: id });
     return tab === 'matrix' ? (
-      <FlowMatrix data={data} open={open} showFlow={showFlow} />
+      <FlowMatrix
+        data={data}
+        open={open}
+        showFlow={showFlow}
+        showInteraction={(id) => openRelatedInteraction(select, id)}
+      />
     ) : (
       <DataCatalog data={data} open={open} showFlow={showFlow} />
     );
@@ -347,18 +352,20 @@ function DataDialog({ data, view, search, select, showFlow }: ContentProps & { d
       viewId={view.projection.view_id}
       close={() => select({ data: undefined, relation: undefined })}
       showFlow={showFlow}
-      showInteraction={(id) =>
-        select({
-          section: 'interactions',
-          tab: 'matrix',
-          interaction: id,
-          relation: undefined,
-          data: undefined,
-          edge: undefined,
-        })
-      }
+      showInteraction={(id) => openRelatedInteraction(select, id)}
     />
   );
+}
+
+function openRelatedInteraction(select: Selection, id: string) {
+  select({
+    section: 'interactions',
+    tab: 'matrix',
+    interaction: id,
+    relation: undefined,
+    data: undefined,
+    edge: undefined,
+  });
 }
 
 function InteractionDialog(props: ContentProps & { interactions: ModelInteractions }) {

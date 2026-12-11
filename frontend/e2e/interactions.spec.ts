@@ -70,6 +70,7 @@ test('persisted reference keeps A04 calls separate from response flows across A0
       })
     ).json(),
   );
+  verifyCallLabel(view, call);
   const query = new URLSearchParams({
     snapshot: JSON.stringify(choice.source),
     view: usage.view_id,
@@ -132,6 +133,7 @@ test('persisted reference keeps A04 calls separate from response flows across A0
       await selected.scrollIntoViewIfNeeded();
       await verifyLayout(page, width);
       await capture(page, `reference-call-arrow-${width}-${theme}`);
+      await verifyExpandedDiagram(page, usage.view_name, width, theme);
       expect(
         (await new AxeBuilder({ page }).include('.model-workspace').analyze()).violations,
       ).toEqual([]);
@@ -219,6 +221,18 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: resolve(output, `${name}.png`), animations: 'disabled' });
 }
 
+async function verifyExpandedDiagram(page: Page, name: string, width: number, theme: string) {
+  await page.getByRole('button', { name: 'Развернуть схему', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: `Увеличенная схема: ${name}`, exact: true });
+  await expect(dialog).toBeVisible();
+  if (width === 390)
+    await dialog.getByRole('button', { name: 'Уменьшить масштаб', exact: true }).click();
+  await verifyLayout(page, width);
+  await capture(page, `reference-call-expanded-${width}-${theme}`);
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+}
+
 async function verifyExport(
   page: Page,
   source: z.infer<typeof zDiagramChoice>['source'],
@@ -236,5 +250,21 @@ async function verifyExport(
   expect(download.suggestedFilename()).toBe('A-04.html');
   const filename = resolve(output, 'reference-A-04.html');
   await download.saveAs(filename);
-  expect(await readFile(filename, 'utf-8')).toContain(name);
+  const html = await readFile(filename, 'utf-8');
+  expect(html).toContain(name);
+  const visibleText = await page.evaluate((markup) => {
+    const document = new DOMParser().parseFromString(markup, 'text/html');
+    document.querySelectorAll('details').forEach((entry) => entry.remove());
+    return document.body.textContent;
+  }, html);
+  expect(visibleText).not.toMatch(/\b[a-f0-9]{12,64}\b/i);
+}
+
+function verifyCallLabel(
+  view: z.infer<typeof zModelView>,
+  call: z.infer<typeof zModelInteractions>['interactions'][number],
+) {
+  const renderedCall = view.projection.edges.find((edge) => edge.entity_id === call.id);
+  expect(renderedCall?.label).toContain(call.interface!.name);
+  expect(renderedCall?.label).toContain('HTTPS/443');
 }
