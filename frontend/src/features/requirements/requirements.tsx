@@ -17,6 +17,7 @@ import { Button } from '../../shared/ui/button';
 import { RunStatus } from './run-status';
 import { RunResult } from './run-result';
 import { ReviewCoverage } from './review-coverage';
+import { ExtractionRetry } from './extraction-retry';
 
 export function Requirements({ questionsPage = false }: { questionsPage?: boolean }) {
   const [search, setSearch] = useSearchParams();
@@ -138,6 +139,7 @@ function RunPanel({
         />
       )}
       <AnalysisStatus status={status.data} run={run.data} />
+      <ExtractionRetry run={status.data} runId={id} />
       {status.data && <ReviewCoverage run={status.data} />}
       {run.isFetching && <p role="status">Загружаем результат…</p>}
       {run.isError && (

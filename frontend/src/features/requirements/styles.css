@@ -79,6 +79,32 @@
   height: 7px;
   accent-color: var(--accent);
 }
+.extraction-technical summary {
+  cursor: pointer;
+}
+.extraction-technical code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.extraction-technical dd {
+  margin: 0.3rem 0 0.75rem;
+}
+.extraction-retry {
+  margin-block: 1rem;
+  min-width: 0;
+}
+.extraction-retry h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+.extraction-retry p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.extraction-retry .button {
+  max-width: 100%;
+  margin: 0.3rem 0.5rem 0.3rem 0;
+}
 
 .evidence-list {
   list-style: none;

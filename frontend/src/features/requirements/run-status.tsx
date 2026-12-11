@@ -10,6 +10,7 @@ import { recordExtraction } from '../../shared/api/use-extraction-history';
 import { errorText } from '../../shared/api/resource-client';
 import { Button } from '../../shared/ui/button';
 import { PipelineChanges } from '../../shared/ui/pipeline-changes';
+import { ExtractionTechnicalDetails, ExtractionWarnings } from './extraction-status-details';
 
 const statusText: Readonly<Record<Extraction['status'], string>> = {
   queued: 'Извлечение в очереди',
@@ -30,6 +31,7 @@ export function RunStatus({
 }) {
   const { cancelExtraction } = useExtractionApi();
   const { key: scopeKey } = useTaskScope();
+  const warnings = coverage?.warnings ?? [];
   const client = useQueryClient();
   const cancel = useMutation({
     retry: false,
@@ -67,22 +69,20 @@ export function RunStatus({
             : `Неполное покрытие: ${coverage.processed_fragments} из ${coverage.total_fragments} фрагментов. Результат может содержать пропуски.`}
         </p>
       )}
-      {(coverage?.warnings ?? []).map((warning) => (
-        <p className="notice evidence-warning" key={warning}>
-          {warning === 'cross_part_semantic_review_required'
-            ? 'Противоречия между частями документа не проверены.'
-            : `Ограничение обработки источника: ${warning}`}
-        </p>
-      ))}
+      <ExtractionWarnings warnings={warnings} />
       <p className="notice">
         Модель: {run.model} · {new Date(run.created_at).toLocaleString('ru-RU')}
       </p>
       {run.error_code && (
         <p className="notice error-text" role="alert">
-          {errorText(run.error_code)}
+          {errorText(
+            run.error_code,
+            'Анализ не завершён. Результат остаётся неполным; причина ошибки доступна в технических сведениях.',
+          )}
         </p>
       )}
       <PipelineChanges run={run} />
+      <ExtractionTechnicalDetails run={run} warnings={warnings} />
       {cancel.isError && (
         <p className="notice error-text" role="alert">
           {cancel.error.message}
