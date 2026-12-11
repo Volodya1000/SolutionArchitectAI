@@ -17,25 +17,30 @@ def interaction_link_issues(
     current: dict[UUID, Relationship] = {item.id: item for item in candidate.relationships}
     issues: list[ValidationIssue] = []
     for flow in candidate.relationships:
-        if flow.kind != RelationshipKind.DATA_FLOW or flow.semantics.interaction_id is None:
-            continue
-        call: Relationship | None = current.get(flow.semantics.interaction_id)
-        if call is None or call.kind != RelationshipKind.INTERACTION:
-            continue
-        old: Relationship | None = previous.get(flow.id)
-        old_call: Relationship | None = previous.get(call.id)
-        if retained_link(old, old_call, flow, call):
-            continue
-        if {flow.source_id, flow.target_id} != {call.source_id, call.target_id}:
-            issues.append(
-                ValidationIssue(
-                    "interaction_endpoints_mismatch",
-                    flow.id,
-                    "semantics.interaction_id",
-                    "Новая или изменённая связь данных и вызова должна соединять одну пару участников; ответ может идти обратно",
-                )
-            )
+        issue: ValidationIssue | None = changed_link_issue(flow, previous, current)
+        if issue is not None:
+            issues.append(issue)
     return tuple(issues)
+
+
+def changed_link_issue(
+    flow: Relationship, previous: dict[UUID, Relationship], current: dict[UUID, Relationship]
+) -> ValidationIssue | None:
+    if flow.kind != RelationshipKind.DATA_FLOW or flow.semantics.interaction_id is None:
+        return None
+    call: Relationship | None = current.get(flow.semantics.interaction_id)
+    if call is None or call.kind != RelationshipKind.INTERACTION:
+        return None
+    if retained_link(previous.get(flow.id), previous.get(call.id), flow, call):
+        return None
+    if {flow.source_id, flow.target_id} == {call.source_id, call.target_id}:
+        return None
+    return ValidationIssue(
+        "interaction_endpoints_mismatch",
+        flow.id,
+        "semantics.interaction_id",
+        "Новая или изменённая связь данных и вызова должна соединять одну пару участников; ответ может идти обратно",
+    )
 
 
 def retained_link(

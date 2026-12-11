@@ -21,7 +21,7 @@ from solution_architect_ai.application.internal.models.design_context_models imp
     DesignAlias,
     DesignContext,
 )
-from solution_architect_ai.domain.architecture.common import SubjectKind
+from solution_architect_ai.domain.architecture.common import Provenance, SubjectKind
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
     ArchitectureObject,
@@ -160,35 +160,51 @@ def interaction_aliases(
         *model.decisions,
     )
     technical: dict[UUID, set[str]] = {
-        item.id: {
-            fact
-            for fact in item.provenance.basis
-            if fact.startswith("context:") and len(fact) == 72
-        }
-        for item in records
-        if item.provenance.kind == "ai" and item.provenance.author == "architecture-design"
+        item.id: technical_basis(item.provenance) for item in records
     }
     object_kinds: dict[UUID, str] = {item.id: f"kind: {item.kind.value}" for item in model.objects}
-    result: list[DesignAlias] = []
-    for alias in aliases:
-        texts: tuple[str, ...] = (alias.text,)
-        if alias.ref.kind == SubjectKind.REQUIREMENT and alias.ref.id in requirements:
-            requirement: Requirement = requirements[alias.ref.id]
-            texts = (requirement.original_text, requirement.normalized_text)
-        elif alias.ref.kind == SubjectKind.RULE and alias.ref.id in rules:
-            rule: ArchitectureRule = rules[alias.ref.id]
-            texts = (rule.text, rule.summary, *(item.text for item in rule.exceptions))
-        text: str = "\n".join(dict.fromkeys(texts))
-        if alias.ref.id in object_kinds:
-            text = "\n".join(
-                line for line in text.split("\n") if line != object_kinds[alias.ref.id]
-            )
-        if alias.ref.id in technical:
-            text = "\n".join(
-                line for line in text.split("\n") if line not in technical[alias.ref.id]
-            )
-        result.append(replace(alias, text=text))
-    return tuple(result)
+    return tuple(
+        compact_alias_fact(alias, requirements, rules, technical, object_kinds) for alias in aliases
+    )
+
+
+def technical_basis(provenance: Provenance) -> set[str]:
+    if provenance.kind != "ai" or provenance.author != "architecture-design":
+        return set()
+    return {fact for fact in provenance.basis if fact.startswith("context:") and len(fact) == 72}
+
+
+def compact_alias_fact(
+    alias: DesignAlias,
+    requirements: dict[UUID, Requirement],
+    rules: dict[UUID, ArchitectureRule],
+    technical: dict[UUID, set[str]],
+    object_kinds: dict[UUID, str],
+) -> DesignAlias:
+    text: str = alias_fact_text(alias, requirements, rules)
+    excluded: set[str] = technical.get(alias.ref.id, set())
+    return replace(
+        alias,
+        text="\n".join(
+            line
+            for line in text.split("\n")
+            if line not in excluded and line != object_kinds.get(alias.ref.id)
+        ),
+    )
+
+
+def alias_fact_text(
+    alias: DesignAlias, requirements: dict[UUID, Requirement], rules: dict[UUID, ArchitectureRule]
+) -> str:
+    if alias.ref.kind == SubjectKind.REQUIREMENT and alias.ref.id in requirements:
+        requirement: Requirement = requirements[alias.ref.id]
+        return "\n".join(dict.fromkeys((requirement.original_text, requirement.normalized_text)))
+    if alias.ref.kind == SubjectKind.RULE and alias.ref.id in rules:
+        rule: ArchitectureRule = rules[alias.ref.id]
+        return "\n".join(
+            dict.fromkeys((rule.text, rule.summary, *(item.text for item in rule.exceptions)))
+        )
+    return alias.text
 
 
 def interaction_prompt(context: DesignContext) -> str:
@@ -230,44 +246,68 @@ def prompt_alias(
         key: item for key, item in value.items() if key not in {"ref", "alias"}
     }
     ref: JsonValue = value.get("ref")
-    if isinstance(ref, dict) and ref.get("kind") == "source":
+    kind: JsonValue = ref.get("kind") if isinstance(ref, dict) else None
+    if kind == "source":
         result.pop("source_ids", None)
         return result
     source_ids: JsonValue = value.get("source_ids")
-    text: JsonValue = value.get("text")
     if isinstance(source_ids, list):
         result["source_ids"] = [
             identities.get(item, item) if isinstance(item, str) else item for item in source_ids
         ]
-        if isinstance(text, str):
-            for identifier in source_ids:
-                source: DesignAlias | None = (
-                    sources.get(identifier) if isinstance(identifier, str) else None
-                )
-                if source is not None and text and text in source.text:
-                    result.pop("text", None)
-                    result["text_source"] = {
-                        "ref": source.alias,
-                        "start": source.text.index(text),
-                        "end": source.text.index(text) + len(text),
-                    }
-                    break
-                if source is not None and source.text and source.text in text:
-                    before: str
-                    after: str
-                    before, after = text.split(source.text, 1)
-                    parts: list[JsonValue] = []
-                    if before:
-                        parts.append({"text": before})
-                    parts.append({"full_source": source.alias})
-                    if after:
-                        parts.append({"text": after})
-                    result.pop("text", None)
-                    result["text_parts"] = parts
-                    break
-    if isinstance(ref, dict) and ref.get("kind") in {"requirement", "rule"}:
+    reference: dict[str, JsonValue] | None = referenced_alias_text(value, sources)
+    if reference is not None:
+        result.pop("text", None)
+        result.update(reference)
+    if kind in {"requirement", "rule"}:
         result.pop("source_ids", None)
     return result
+
+
+def referenced_alias_text(
+    value: dict[str, JsonValue], sources: dict[str, DesignAlias]
+) -> dict[str, JsonValue] | None:
+    source_ids: JsonValue = value.get("source_ids")
+    text: JsonValue = value.get("text")
+    if not isinstance(source_ids, list) or not isinstance(text, str):
+        return None
+    for identifier in source_ids:
+        source: DesignAlias | None = (
+            sources.get(identifier) if isinstance(identifier, str) else None
+        )
+        reference: dict[str, JsonValue] | None = source_text_reference(text, source)
+        if reference is not None:
+            return reference
+    return None
+
+
+def source_text_reference(text: str, source: DesignAlias | None) -> dict[str, JsonValue] | None:
+    if source is None:
+        return None
+    if text and text in source.text:
+        return {
+            "text_source": {
+                "ref": source.alias,
+                "start": source.text.index(text),
+                "end": source.text.index(text) + len(text),
+            }
+        }
+    if source.text and source.text in text:
+        return {"text_parts": source_text_parts(text, source)}
+    return None
+
+
+def source_text_parts(text: str, source: DesignAlias) -> list[JsonValue]:
+    before: str
+    after: str
+    before, after = text.split(source.text, 1)
+    parts: list[JsonValue] = []
+    if before:
+        parts.append({"text": before})
+    parts.append({"full_source": source.alias})
+    if after:
+        parts.append({"text": after})
+    return parts
 
 
 def prompt_sources(payload: dict[str, JsonValue]) -> None:
@@ -282,32 +322,43 @@ def prompt_sources(payload: dict[str, JsonValue]) -> None:
     location_ids: dict[str, str] = {}
     locations: list[JsonValue] = []
     for source in sources:
-        if not isinstance(source, dict):
-            continue
-        document: dict[str, JsonValue] = {
-            key: source[key] for key in ("document_id", "version_id", "sha256") if key in source
-        }
-        identity: str = canonical_json(document)
-        if identity not in identities:
-            reference: str = f"P{len(identities) + 1}"
-            identities[identity] = reference
-            documents.append({"ref": reference, **document})
-        for key in document:
-            source.pop(key)
-        location: dict[str, JsonValue] = {
-            "document_ref": identities[identity],
-            "locator": source.get("locator"),
-        }
-        location_key: str = canonical_json(location)
-        if location_key not in location_ids:
-            location_ref: str = f"LOC{len(location_ids) + 1}"
-            location_ids[location_key] = location_ref
-            locations.append({"ref": location_ref, **location})
-        source["location_ref"] = location_ids[location_key]
-        source.pop("fragment_id", None)
-        source.pop("locator", None)
+        if isinstance(source, dict):
+            compact_source_identity(source, identities, documents, location_ids, locations)
     model["documents"] = documents
     model["locations"] = locations
+
+
+def compact_source_identity(
+    source: dict[str, JsonValue],
+    identities: dict[str, str],
+    documents: list[JsonValue],
+    location_ids: dict[str, str],
+    locations: list[JsonValue],
+) -> None:
+    document: dict[str, JsonValue] = {
+        key: source[key] for key in ("document_id", "version_id", "sha256") if key in source
+    }
+    document_ref: str = grouped_reference(document, identities, documents, "P")
+    for key in document:
+        source.pop(key)
+    location: dict[str, JsonValue] = {
+        "document_ref": document_ref,
+        "locator": source.get("locator"),
+    }
+    source["location_ref"] = grouped_reference(location, location_ids, locations, "LOC")
+    source.pop("fragment_id", None)
+    source.pop("locator", None)
+
+
+def grouped_reference(
+    value: dict[str, JsonValue], identities: dict[str, str], records: list[JsonValue], prefix: str
+) -> str:
+    identity: str = canonical_json(value)
+    if identity not in identities:
+        reference: str = f"{prefix}{len(identities) + 1}"
+        identities[identity] = reference
+        records.append({"ref": reference, **value})
+    return identities[identity]
 
 
 def prompt_tables(payload: dict[str, JsonValue]) -> None:
@@ -342,29 +393,38 @@ def prompt_history(
     changes: JsonValue = previous.get("changes")
     if not isinstance(changes, list):
         return
-    current_records: dict[str, str] = model_records(model_payload(model))
+    records: dict[str, str] = model_records(model_payload(model))
     compact_changes: list[JsonValue] = []
     for change in changes:
-        if not isinstance(change, dict):
-            continue
-        decode_history_fields(change, identities)
-        path: JsonValue = change.get("path")
-        before: JsonValue = change.get("before")
-        after: JsonValue = change.get("after")
-        if before == after:
-            continue
-        change["before"], change["after"] = changed_history_values(before, after)
-        if isinstance(path, str):
-            current_alias: str | None = matching_history_alias(
-                path, after, identities, current_records
-            )
-            if current_alias is not None:
-                change["after"] = {"current_alias": current_alias}
-            for identifier, alias in identities.items():
-                path = path.replace(identifier, alias)
-            change["path"] = path
-        compact_changes.append(change)
+        if isinstance(change, dict):
+            compacted: dict[str, JsonValue] | None = prompt_change(change, identities, records)
+            if compacted is not None:
+                compact_changes.append(compacted)
     previous["changes"] = compact_changes
+
+
+def prompt_change(
+    change: dict[str, JsonValue], identities: dict[str, str], records: dict[str, str]
+) -> dict[str, JsonValue] | None:
+    decode_history_fields(change, identities)
+    path: JsonValue = change.get("path")
+    before: JsonValue = change.get("before")
+    after: JsonValue = change.get("after")
+    if before == after:
+        return None
+    change["before"], change["after"] = changed_history_values(before, after)
+    if isinstance(path, str):
+        current_alias: str | None = matching_history_alias(path, after, identities, records)
+        if current_alias is not None:
+            change["after"] = {"current_alias": current_alias}
+        change["path"] = history_alias_path(path, identities)
+    return change
+
+
+def history_alias_path(path: str, identities: dict[str, str]) -> str:
+    for identifier, alias in identities.items():
+        path = path.replace(identifier, alias)
+    return path
 
 
 def changed_history_values(before: JsonValue, after: JsonValue) -> tuple[JsonValue, JsonValue]:

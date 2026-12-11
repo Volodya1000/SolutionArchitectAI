@@ -1,5 +1,7 @@
 """A pinned, bounded discussion selection over the shared A-02/A-03 snapshot."""
 
+import json
+from urllib.parse import urlencode
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
@@ -68,3 +70,25 @@ def discussion_flows(data: ModelData, subject: ModelDataSubject) -> tuple[DataFl
             or any(value.id == subject.subject_id for value in item.data_sets)
         )
     )
+
+
+def discussion_backlink(subject: ModelDataSubject, context: ModelDataDiscussion) -> str:
+    query: dict[str, str] = {
+        "snapshot": json.dumps(subject.source.model_dump(mode="json"), separators=(",", ":")),
+        "view": str(subject.view_id),
+        "tab": "matrix",
+    }
+    if subject.design_scope == "interactions":
+        query["section"] = "interactions"
+        if subject.subject_id != subject.view_id:
+            query[
+                "interface"
+                if any(item.id == subject.subject_id for item in context.interfaces)
+                else "interaction"
+            ] = str(subject.subject_id)
+    elif subject.subject_id != subject.view_id:
+        if any(item.id == subject.subject_id for item in context.data_sets):
+            query.update(tab="catalog", data=str(subject.subject_id))
+        else:
+            query["relation"] = str(subject.subject_id)
+    return f"/model?{urlencode(query)}"

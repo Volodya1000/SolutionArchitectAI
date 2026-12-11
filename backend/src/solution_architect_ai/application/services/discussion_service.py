@@ -1,8 +1,9 @@
-import json
-from urllib.parse import urlencode
 from uuid import UUID, uuid4
 
 from solution_architect_ai.application.errors.chat_errors import Missing
+from solution_architect_ai.application.internal.architecture.data_discussion import (
+    discussion_backlink,
+)
 from solution_architect_ai.application.internal.context.discussion_binding import (
     get_discussion_binding,
     get_discussion_clarifications,
@@ -107,24 +108,6 @@ class DiscussionService:
             if pin.fragment_id is None:
                 raise Missing("model_data_source")
             sources.append(await self._model_source(pin))
-        query: dict[str, str] = {
-            "snapshot": json.dumps(subject.source.model_dump(mode="json"), separators=(",", ":")),
-            "view": str(subject.view_id),
-            "tab": "matrix",
-        }
-        if subject.design_scope == "interactions":
-            query["section"] = "interactions"
-            if subject.subject_id != subject.view_id:
-                query[
-                    "interface"
-                    if any(item.id == subject.subject_id for item in context.interfaces)
-                    else "interaction"
-                ] = str(subject.subject_id)
-        elif subject.subject_id != subject.view_id:
-            if any(item.id == subject.subject_id for item in context.data_sets):
-                query.update(tab="catalog", data=str(subject.subject_id))
-            else:
-                query["relation"] = str(subject.subject_id)
         return DiscussionBinding(
             view=DiscussionView(
                 chat_id=uuid4(),
@@ -140,7 +123,7 @@ class DiscussionService:
                     )
                 ),
                 history_id=None,
-                backlink=f"/model?{urlencode(query)}",
+                backlink=discussion_backlink(subject, context),
                 model_source=subject.source,
                 model_subject_id=subject.subject_id,
                 model_view_id=subject.view_id,

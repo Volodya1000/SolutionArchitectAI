@@ -56,28 +56,7 @@ class ArchitectureDesignAgent:
             retain_last_response=True,
         )
         if context.design_scope == "interactions":
-            try:
-                interaction_response: InteractionDesignResponse = (
-                    await self.structured_output_generator.generate(
-                        request,
-                        InteractionDesignResponse,
-                        budget,
-                        validator=partial(validate_interaction_response, context=context),
-                    )
-                )
-            except StructuredGenerationFailure as error:
-                if error.reason != StructuredErrorCode.CONTEXT_TOO_LARGE:
-                    raise
-                return DesignResponse(
-                    result=DesignNeedsInput(
-                        tag="needs_input",
-                        question="Выберите подходящий профиль модели или отдельную задачу нужной архитектурной области.",
-                        gap="Полный контекст взаимодействий, включая обязательные основания, не помещается в окно выбранной модели; источники не исключены.",
-                        dependent_decision="Подготовка изменения интерфейсов и вызовов приостановлена до выбора подходящей области и ёмкости контекста.",
-                        available_evidence=[],
-                    )
-                )
-            return DesignResponse(result=interaction_response.result)
+            return await self._design_interactions(context, request, budget)
         if context.design_scope == "data_flows":
             data_response: DataDesignResponse = await self.structured_output_generator.generate(
                 request,
@@ -95,3 +74,29 @@ class ArchitectureDesignAgent:
             )
         )
         return DesignResponse(result=component_response.result)
+
+    async def _design_interactions(
+        self, context: DesignContext, request: StructuredRequest, budget: ExecutionBudget
+    ) -> DesignResponse:
+        try:
+            interaction_response: InteractionDesignResponse = (
+                await self.structured_output_generator.generate(
+                    request,
+                    InteractionDesignResponse,
+                    budget,
+                    validator=partial(validate_interaction_response, context=context),
+                )
+            )
+        except StructuredGenerationFailure as error:
+            if error.reason != StructuredErrorCode.CONTEXT_TOO_LARGE:
+                raise
+            return DesignResponse(
+                result=DesignNeedsInput(
+                    tag="needs_input",
+                    question="Выберите подходящий профиль модели или отдельную задачу нужной архитектурной области.",
+                    gap="Полный контекст взаимодействий, включая обязательные основания, не помещается в окно выбранной модели; источники не исключены.",
+                    dependent_decision="Подготовка изменения интерфейсов и вызовов приостановлена до выбора подходящей области и ёмкости контекста.",
+                    available_evidence=[],
+                )
+            )
+        return DesignResponse(result=interaction_response.result)

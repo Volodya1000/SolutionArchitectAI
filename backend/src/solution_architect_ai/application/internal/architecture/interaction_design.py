@@ -164,36 +164,14 @@ def interaction_candidate(
     cited.update(use.rule_ref for use in result.exception_uses)
     provenance: Provenance = cited_provenance(context, result.rationale.statement, cited)
     model: ArchitectureModel = context.model
-    bindings: dict[str, UUID] = {}
-    subjects: list[SubjectRef] = []
-    for operation in result.operations:
-        if isinstance(operation, InterfaceOperation):
-            interface: ArchitectureObject = proposed_interface(
-                context, operation, proposal_id, provenance
-            )
-            model = invalidate_changes(
-                model, replace(model, objects=replace_record(model.objects, interface))
-            )
-            bindings[operation.local_key] = interface.id
-            subjects.append(SubjectRef(SubjectKind.OBJECT, interface.id, interface.revision))
-    interaction_view_id: UUID | None = None
-    for operation in result.operations:
-        if isinstance(operation, InteractionOperation):
-            if interaction_view_id is None:
-                model, interaction_view_id = call_view(model, context, proposal_id)
-            interaction: Relationship = proposed_interaction(
-                context, operation, proposal_id, provenance, bindings
-            )
-            model = invalidate_changes(
-                model,
-                replace(model, relationships=replace_record(model.relationships, interaction)),
-            )
-            model = put_flow_in_views(model, interaction, interaction_view_id, proposal_id)
-            model = link_data_flows(model, context, operation, interaction)
-            bindings[operation.local_key] = interaction.id
-            subjects.append(
-                SubjectRef(SubjectKind.RELATIONSHIP, interaction.id, interaction.revision)
-            )
+    bindings: dict[str, UUID]
+    subjects: list[SubjectRef]
+    model, bindings, subjects = candidate_interfaces(context, result, proposal_id, provenance)
+    call_subjects: list[SubjectRef]
+    model, call_subjects = candidate_calls(
+        model, context, result, proposal_id, provenance, bindings
+    )
+    subjects.extend(call_subjects)
     if applicability is not None:
         if applicability.id in architecture_identifiers(model):
             raise EvidenceValidationFailure("applicability", "generated_identifier_conflict")
@@ -269,3 +247,55 @@ def merged_provenance(previous: Provenance, current: Provenance) -> Provenance:
         rule_refs=tuple(dict.fromkeys((*previous.rule_refs, *current.rule_refs))),
         decision_refs=tuple(dict.fromkeys((*previous.decision_refs, *current.decision_refs))),
     )
+
+
+def candidate_interfaces(
+    context: DesignContext,
+    result: DesignInteractionProposal,
+    proposal_id: UUID,
+    provenance: Provenance,
+) -> tuple[ArchitectureModel, dict[str, UUID], list[SubjectRef]]:
+    model: ArchitectureModel = context.model
+    bindings: dict[str, UUID] = {}
+    subjects: list[SubjectRef] = []
+    for operation in result.operations:
+        if isinstance(operation, InterfaceOperation):
+            interface: ArchitectureObject = proposed_interface(
+                context, operation, proposal_id, provenance
+            )
+            model = invalidate_changes(
+                model, replace(model, objects=replace_record(model.objects, interface))
+            )
+            bindings[operation.local_key] = interface.id
+            subjects.append(SubjectRef(SubjectKind.OBJECT, interface.id, interface.revision))
+    return model, bindings, subjects
+
+
+def candidate_calls(
+    model: ArchitectureModel,
+    context: DesignContext,
+    result: DesignInteractionProposal,
+    proposal_id: UUID,
+    provenance: Provenance,
+    bindings: dict[str, UUID],
+) -> tuple[ArchitectureModel, list[SubjectRef]]:
+    subjects: list[SubjectRef] = []
+    interaction_view_id: UUID | None = None
+    for operation in result.operations:
+        if isinstance(operation, InteractionOperation):
+            if interaction_view_id is None:
+                model, interaction_view_id = call_view(model, context, proposal_id)
+            interaction: Relationship = proposed_interaction(
+                context, operation, proposal_id, provenance, bindings
+            )
+            model = invalidate_changes(
+                model,
+                replace(model, relationships=replace_record(model.relationships, interaction)),
+            )
+            model = put_flow_in_views(model, interaction, interaction_view_id, proposal_id)
+            model = link_data_flows(model, context, operation, interaction)
+            bindings[operation.local_key] = interaction.id
+            subjects.append(
+                SubjectRef(SubjectKind.RELATIONSHIP, interaction.id, interaction.revision)
+            )
+    return model, subjects

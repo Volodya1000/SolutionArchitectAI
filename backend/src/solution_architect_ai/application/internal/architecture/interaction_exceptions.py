@@ -41,16 +41,22 @@ def validate_exception(
     context: DesignContext,
     aliases: dict[str, DesignAlias],
 ) -> None:
+    rule: ArchitectureRule
+    exception: RuleException
+    source: DesignAlias
+    rule, exception, source = exception_binding(use, context, aliases)
+    validate_exception_scope(use, exception, relevant_refs(result), aliases)
+    validate_exception_source(use, rule, exception, source, context)
+
+
+def exception_binding(
+    use: DesignExceptionUse, context: DesignContext, aliases: dict[str, DesignAlias]
+) -> tuple[ArchitectureRule, RuleException, DesignAlias]:
     rule_alias: DesignAlias | None = aliases.get(use.rule_ref)
+    if rule_alias is None or rule_alias.ref.kind != SubjectKind.RULE:
+        raise EvidenceValidationFailure("exception_uses", "unknown_exception_or_source")
     rule: ArchitectureRule | None = next(
-        (
-            item
-            for item in context.model.rules
-            if rule_alias is not None
-            and rule_alias.ref.kind == SubjectKind.RULE
-            and item.id == rule_alias.ref.id
-        ),
-        None,
+        (item for item in context.model.rules if item.id == rule_alias.ref.id), None
     )
     exception: RuleException | None = (
         next((item for item in rule.exceptions if item.id == use.exception_id), None)
@@ -60,9 +66,17 @@ def validate_exception(
     source: DesignAlias | None = aliases.get(use.source_ref)
     if rule is None or exception is None or source is None or source.ref.kind != SubjectKind.SOURCE:
         raise EvidenceValidationFailure("exception_uses", "unknown_exception_or_source")
+    return rule, exception, source
+
+
+def validate_exception_scope(
+    use: DesignExceptionUse,
+    exception: RuleException,
+    relevant: set[str],
+    aliases: dict[str, DesignAlias],
+) -> None:
     if not exception.scope_ids or not exception.basis.strip() or not exception.text.strip():
         raise EvidenceValidationFailure("exception_uses", "exception_scope_or_basis_missing")
-    relevant: set[str] = relevant_refs(result)
     if len(set(use.scope_refs)) != len(use.scope_refs) or any(
         ref not in relevant or ref not in aliases or aliases[ref].ref.id not in exception.scope_ids
         for ref in use.scope_refs
@@ -70,6 +84,15 @@ def validate_exception(
         raise EvidenceValidationFailure(
             "exception_uses.scope_refs", "exception_scope_not_declared_or_unrelated"
         )
+
+
+def validate_exception_source(
+    use: DesignExceptionUse,
+    rule: ArchitectureRule,
+    exception: RuleException,
+    source: DesignAlias,
+    context: DesignContext,
+) -> None:
     pin: SourcePin | None = next((item for item in rule.evidence if item.id == source.ref.id), None)
     verified: bool = (
         pin is not None
