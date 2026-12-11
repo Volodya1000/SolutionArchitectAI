@@ -154,7 +154,10 @@ Property-based testing рассмотрено. Наборы состояний �
 
 Точные команды и итоговые результаты записываются в [verification.md](verification.md).
 Исходная main: **1498 unit/adapters/quality passed, 1 Windows skip; 660 integration passed**.
-Во время реализации пройдены полные backend-unit и целевые PostgreSQL regressions; окончательный полный прогон и CI обязательны перед готовностью PR.
+Финальные локальные результаты: 1662 unit/adapters/quality passed, 1 Windows skip; 660 integration passed.
+После защиты proposal writer отдельно прошли 113 integration cases; последние boundary additions также прошли.
+Совокупное локальное покрытие: 94.22% против 93.94% на базе; строки и ветвления также выросли.
+Полный CI на окончательном head, включая 1676 unit cases: [checks PR #74](https://github.com/Volodya1000/SolutionArchitectAI/pull/74/checks).
 
 Сравнения OpenAPI и четырёх native LLM schemas побайтовые.
 Существующий `test_backend_refactor_compatibility.py` сравнивает storage JSON, manifest, context, preview,

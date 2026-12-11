@@ -22,6 +22,7 @@ from solution_architect_ai.application.models.inbound.architecture_dto import (
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AssumptionDetails,
     DecisionResult,
+    RiskView,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAcceptanceReceipt,
@@ -37,7 +38,11 @@ from solution_architect_ai.application.models.inbound.publication_models import 
     PublicationResult,
     RecoveryStatus,
 )
-from solution_architect_ai.application.models.inbound.task_models import TaskBinding, TaskGitState
+from solution_architect_ai.application.models.inbound.task_models import (
+    ReadyGitBinding,
+    TaskBinding,
+    TaskGitState,
+)
 from solution_architect_ai.application.models.outbound.git_models import (
     FrozenCommit,
     PublicationEvidence,
@@ -787,3 +792,54 @@ def test_base_acceptance_preserves_an_invalid_editable_draft_and_checks_its_revi
     assert operation.succeed(result).result == result
     with pytest.raises(ValueError, match="differs from intent"):
         operation.succeed(result.model_copy(update={"version": 3}))
+
+
+@pytest.mark.parametrize("sha", ["short", "A" * 40])
+def test_task_binding_rejects_malformed_git_object_identity(sha: str) -> None:
+    operation: ArchitectureOperation = branch_operation()
+    with pytest.raises(ValueError, match="40 character hex"):
+        replace(operation.intent.binding, head_sha=sha)
+
+
+def test_ready_git_value_rejects_a_non_task_branch() -> None:
+    with pytest.raises(ValueError, match="Invalid ready Git binding"):
+        ReadyGitBinding("refs/heads/main", "a" * 40, "b" * 40)
+
+
+@pytest.mark.parametrize("has_candidate", [True, False])
+def test_preview_keeps_candidate_and_digest_together(has_candidate: bool) -> None:
+    with pytest.raises(ValueError, match="present together"):
+        DesignPreview(
+            DesignPreviewStatus.INVALID,
+            candidate=ArchitectureModel(UUID(int=1), "Candidate") if has_candidate else None,
+            candidate_digest=None if has_candidate else "a" * 64,
+        )
+
+
+@pytest.mark.parametrize("status", [DesignPreviewStatus.CONFLICT, DesignPreviewStatus.NEEDS_INPUT])
+def test_unresolved_preview_cannot_present_a_candidate(status: DesignPreviewStatus) -> None:
+    with pytest.raises(ValueError, match="unresolved preview"):
+        DesignPreview(
+            status,
+            candidate=ArchitectureModel(UUID(int=1), "Candidate"),
+            candidate_digest="a" * 64,
+        )
+
+
+def test_risk_resolution_requires_a_resolved_assumption_and_matching_identity() -> None:
+    pending: DecisionResult = pending_assumption()
+    risk: RiskView = RiskView(
+        id=UUID(int=7), decision_id=pending.decision_id, consequences="Risk", mitigation="Review"
+    )
+    with pytest.raises(ValueError, match="resolved assumption"):
+        pending.resolved_risk(risk)
+    audit: ResolutionAudit = ResolutionAudit(
+        "Reviewed", UUID(int=8), "Reviewer", datetime(2026, 12, 2, tzinfo=UTC)
+    )
+    resolved: DecisionResult = pending.resolve("confirmed", audit)
+    with pytest.raises(ValueError, match="identities differ"):
+        resolved.resolved_risk(risk.model_copy(update={"decision_id": UUID(int=99)}))
+    closed: RiskView = resolved.resolved_risk(risk)
+    assert closed.status == "closed"
+    assert closed.resolution_reason == audit.reason
+    assert risk.status == "open"

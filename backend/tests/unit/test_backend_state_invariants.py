@@ -128,3 +128,21 @@ def test_context_rejects_mutable_aliases_in_a_completed_snapshot() -> None:
     )
     with pytest.raises(ValueError, match="mutable values"):
         replace(context, aliases=cast(tuple[DesignAlias, ...], []))
+
+
+@pytest.mark.parametrize("field", ["data_subject_id", "interaction_subject_id"])
+def test_context_copy_preserves_the_design_scope(field: str) -> None:
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    record, base = acceptance_record(UUID(int=1), UUID(int=2), UUID(int=3), "a" * 40)
+    context: DesignContext = build_context(
+        base.model,
+        base.pins.requirement_refs[0],
+        record.command.view_id,
+        record.command.request_text,
+    )
+    with pytest.raises(ValueError, match="selection requires"):
+        if field == "data_subject_id":
+            replace(context, data_subject_id=UUID(int=9))
+        else:
+            replace(context, interaction_subject_id=UUID(int=9))

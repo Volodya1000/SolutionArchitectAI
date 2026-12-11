@@ -96,3 +96,53 @@ def test_historical_validation_does_not_certify_a_current_checked_snapshot() -> 
     assert not decoded.validation.valid
     assert decoded.validated is None
     assert any(issue.code == "invalid_revision" for issue in decoded.validation.issues)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {
+            "kind": "decision",
+            "decision_id": UUID(int=4),
+            "draft_version": 1,
+            "analysis_id": UUID(int=9),
+        },
+        {
+            "kind": "decision",
+            "decision_id": UUID(int=4),
+            "draft_version": 1,
+            "model_subject_id": UUID(int=9),
+        },
+        {
+            "kind": "source",
+            "version_id": UUID(int=2),
+            "fragment_id": UUID(int=3),
+            "version_ids": [UUID(int=2)],
+            "decision_id": UUID(int=9),
+        },
+        {
+            "kind": "source",
+            "version_id": UUID(int=2),
+            "fragment_id": UUID(int=3),
+            "version_ids": [],
+        },
+    ],
+)
+def test_discussion_cannot_mix_subjects_or_lose_its_source_version(
+    changes: dict[str, object],
+) -> None:
+    payload: dict[str, object] = {
+        "chat_id": UUID(int=1),
+        "title": "Discussion",
+        "analysis_id": None,
+        "requirement_id": None,
+        "version_id": None,
+        "fragment_id": None,
+        "version_ids": [],
+        "history_id": None,
+        "backlink": "/discussion",
+    }
+    with pytest.raises(
+        ValidationError, match=r"identifiers|model data|version list|Only a decision"
+    ):
+        DiscussionView.model_validate(payload | changes)
