@@ -66,3 +66,19 @@ the original command across reload. After the reported index-refresh race was
 fixed, the exact scenario passed: retry reused the same operation, saved exactly
 one result and displayed its sketch card immediately. The proposal's saved link
 also reopened the selected variant. Screenshots were unchanged by this fix.
+
+## Genuine local-model capture · 11 December 2026
+
+[Actual data-flow variant 1](local-model/data-flow-v1-1440-light.png) shows the
+saved output of `local-qwen3-4b-instruct-2507` through the running product. Its
+source is draft 1 containing a verbatim excerpt from parts I–II of the supplied
+document. Coverage is focused on department reference data; full-document
+semantic acceptance remains separate.
+
+The screenshot uses the normal enlarged-view controls at 200%. The entire
+1134 × 486 px diagram fits inside a 1314 × 510 px canvas with no horizontal or
+vertical clipping. The underlying SVG is 567 × 243 px; its smallest 11 px labels
+render at 22 px. The dialog is centered within the 1440 × 1000 px viewport.
+The visible UI contains no UUID or SHA, and the page has no horizontal overflow.
+The image is an unmodified browser screenshot. Raw records, model output files
+and provider traces remain private and are not included here.
