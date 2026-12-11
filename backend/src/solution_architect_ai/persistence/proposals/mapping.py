@@ -73,6 +73,10 @@ def write_view(row: ProposalRow, view: ProposalView) -> None:
         view.parent_proposal_id,
     ):
         raise StoredDataCorrupt("proposal_snapshot_corrupt")
+    try:
+        proposal_record(row).state.validate_successor(ProposalState.from_view(view))
+    except ValueError:
+        raise StoredDataCorrupt("proposal_transition_corrupt") from None
     row.view_json = view.model_dump_json()
     row.state = view.status
 

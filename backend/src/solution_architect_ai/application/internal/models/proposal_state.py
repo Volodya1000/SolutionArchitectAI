@@ -143,6 +143,29 @@ class ProposalState:
             self.identity, self.basis, self.generation.coverage, self.generation.model_profile
         )
 
+    def validate_successor(self, successor: "ProposalState") -> None:
+        if self.identity != successor.identity or self.basis != successor.basis:
+            raise ValueError("Proposal identity and basis are immutable")
+        if self.status in {
+            ProposalStatus.ACCEPTED,
+            ProposalStatus.REJECTED,
+            ProposalStatus.ALREADY_ACCOUNTED,
+            ProposalStatus.SUPERSEDED,
+        } and (self.status, self.generation, self.decision) != (
+            successor.status,
+            successor.generation,
+            successor.decision,
+        ):
+            raise ValueError("A decided proposal and its receipt are immutable")
+        if self.status != ProposalStatus.RUNNING and successor.status == ProposalStatus.RUNNING:
+            raise ValueError("A generated proposal cannot return to running")
+        if (
+            successor.status in {ProposalStatus.ACCEPTED, ProposalStatus.REJECTED}
+            and self.status != successor.status
+            and self.status != ProposalStatus.READY
+        ):
+            raise ValueError("Only READY can complete with a human decision")
+
     def finish_generation(self, result: ProposalView) -> "ProposalState":
         if self.status != ProposalStatus.RUNNING or result.status not in {
             ProposalStatus.READY,

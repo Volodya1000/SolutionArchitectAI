@@ -19,6 +19,7 @@
 | Receipt/base и reason/audit | 2 failures с удалёнными guards: DID NOT RAISE | `test_acceptance_receipt_must_extend_its_reviewed_base`, `test_decision_reason_cannot_be_lost_without_its_audit` |
 | validation flag / issues | 2 failures: flag противоречил списку ошибок | `test_validation_view_cannot_disagree_with_its_issues` |
 | Journal SQL timestamp | 1 failure, остальные 16 projection corruptions уже отклонены | `test_journal_hydration_rejects_conflicting_sql_projections` |
+| Proposal predecessor / copied history | 9 failures, положительный UI-actions control passed при изолированном отключении guard | `test_proposal_writer_*`, `test_unready_proposal_writer_cannot_complete_with_a_human_decision` |
 
 Примеры наблюдённого старого поведения:
 

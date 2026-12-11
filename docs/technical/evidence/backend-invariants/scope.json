@@ -12,7 +12,7 @@
   },
   "after": {
     "python_files": 557,
-    "source_lines": 47057,
+    "source_lines": 47084,
     "classes": 799,
     "dataclasses": 184,
     "frozen_dataclasses": 175,

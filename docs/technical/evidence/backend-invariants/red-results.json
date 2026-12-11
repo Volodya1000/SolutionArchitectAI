@@ -149,6 +149,23 @@
         "backend/tests/unit/test_backend_journal_invariants.py::test_journal_hydration_rejects_conflicting_sql_projections[created_at-value12]"
       ],
       "summary": "========================= 1 failed, 16 passed in 1.29s ========================="
+    },
+    {
+      "log": "red-proposal-history.log",
+      "sha256": "637cb6f001e9c58c394299120312171ad96c1d1fed5bad51661ef0658975a40f",
+      "method": "successor guard disabled only in an isolated pytest process using an external temporary plugin; product source never mutated",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_writer_cannot_reopen_a_decided_state_via_dataclass_replace",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_writer_cannot_rewrite_a_completed_acceptance_receipt",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_unready_proposal_writer_cannot_complete_with_a_human_decision[running-accepted]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_unready_proposal_writer_cannot_complete_with_a_human_decision[running-rejected]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_unready_proposal_writer_cannot_complete_with_a_human_decision[needs_input-accepted]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_unready_proposal_writer_cannot_complete_with_a_human_decision[needs_input-rejected]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_writer_cannot_reset_a_generated_state_to_running",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_writer_preserves_its_original_identity_and_basis[changes0]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_writer_preserves_its_original_identity_and_basis[changes1]"
+      ],
+      "summary": "================== 9 failed, 1 passed, 25 deselected in 2.52s =================="
     }
   ],
   "interpretation": "See reproductions.md: failed test setup or absence of a new API is not counted as a product defect. Receipt/audit tests also use reversible guard removal.",

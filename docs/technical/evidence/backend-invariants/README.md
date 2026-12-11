@@ -53,6 +53,7 @@ Frontend, промпты, CI-конфигурация и dependency lock не и
 7. `ValidationView` допускал противоречие между flag и issues. Теперь они проверяются вместе. При этом диагностика DraftView остаётся закреплённой за сохранённой ревизией; свежий codec/ValidatedArchitectureModel проверяет текущую корректность отдельно.
 8. Внутренние frozen ProposalState/DesignContext могли сохранять переданный Python list вопреки tuple-аннотации. На границе готового значения проверяется фактическая вложенная неизменяемость; два regression-теста сначала воспроизвели обход.
 9. SQL timestamp journal не сравнивался с intent. Добавлены проверка created_at и 17 независимых вариантов повреждения SQL-проекций; до исправления только изменённый timestamp проходил чтение.
+10. Proposal writer принимал новый локально согласованный snapshot без проверки его связи с предыдущим. Теперь под прежними блокировками проверяется преемник: identity/basis неизменны, terminal generation/receipt не переписываются, нет возврата к running и человеческого решения до READY. Девять отрицательных случаев отклоняются, обновление UI actions сохраняется.
 
 Подозрение о NUL в ProposalText исключено: proposal хранит его в JSON, а текст служебного SQL-сообщения постоянный.
 Проверка DB-bound текста не распространена на произвольные JSON-поля.
@@ -81,6 +82,8 @@ ImmutableDTO применяется к завершённым значениям
 сохраняют осмысленную изменяемую фазу сборки. Stateful clients/workers внутри frozen wiring containers не превращены в value objects.
 Проверка immutable graph не копирует произвольные collaborators и не вводит глобальное замораживание приложения.
 Низкоуровневое изменение `__dict__`/`object.__setattr__` не является поддерживаемым API модели.
+Создание другого локально корректного значения через dataclasses.replace не доказывает допустимость перехода сущности.
+ProposalState и ArchitectureOperation проверяют преемника при сохранении; поэтому копирование не обходит историю и receipt.
 
 ## Структура ключевых моделей
 
@@ -172,7 +175,7 @@ configuration_current/current_pipeline_versions и четыре добавлен
 Harness теперь нормализует только DTO defaults и вычисляемые метаданные текущего pipeline;
 raw SQL JSON, все checkpoint values, parts, revisions, operation identity и business data сравниваются точно.
 Архив [checkpoint-comparison.json](checkpoint-comparison.json) фиксирует оба запуска и причину остановки.
-Повтор на чистом commit `9c4859d4def68d89fecf3130c2ac4a8d0476c11c` получил тот же отказ.
+Повторы на чистых commits `9c4859d` и `232471b22a5703142a15af11cf009d478d1685f2` получили тот же отказ.
 Проверка профиля не отключается; старый partial extraction не продолжается молча с другой семантикой LLM.
 
 Это ограничение не закрывается добавлением фиктивной миграции или ослаблением harness.
