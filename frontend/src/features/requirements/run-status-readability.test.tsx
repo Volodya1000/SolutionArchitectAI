@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
-import type { ExtractionSummary } from '../../shared/api/extractions';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
+import type { ExtractionSummary } from '../../shared/api/resources/extractions';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { RunStatus } from './run-status';
 
 const run: ExtractionSummary = {

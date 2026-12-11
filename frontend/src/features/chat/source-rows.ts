@@ -1,4 +1,4 @@
-import { markdownCells, parseCodedRow } from '../../shared/ui/display-text';
+import { markdownCells, parseCodedRow } from '../../shared/ui/content/display-text';
 
 type MarkdownNode = {
   type: string;

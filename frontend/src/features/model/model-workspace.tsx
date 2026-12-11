@@ -1,11 +1,11 @@
 import { Boxes, Check, Layers3, Network } from 'lucide-react';
-import { diagramError } from '../../shared/api/diagrams';
+import { diagramError } from '../../shared/api/resources/diagrams';
 import { SelectedModelView } from './selected-model-view';
 import { useModelWorkspace } from './model-state';
-import { TaskLink } from '../../shared/ui/task-link';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { Button } from '../../shared/ui/button';
-import { displayText } from '../../shared/ui/display-text';
-import { revisionLabel } from '../../shared/ui/revision-label';
+import { displayText } from '../../shared/ui/content/display-text';
+import { revisionLabel } from '../../shared/ui/labels/revision-label';
 
 export function ModelWorkspace() {
   const state = useModelWorkspace();

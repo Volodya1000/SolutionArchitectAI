@@ -1,16 +1,20 @@
-import { fixtureId } from '@/shared/api/test-network-fixtures';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { type Snapshot, scopeKey } from '../../shared/api/client';
-import { Chat } from './chat';
-import { sessionStore } from '../../shared/ui/session-storage';
-import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
 import { MemoryRouter } from 'react-router';
-import { sketchFixture } from '../../shared/api/sketch-test-fixtures';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { type Snapshot } from '../../shared/api/contracts/chat-contracts';
+import {
+  proposalFixture,
+  proposalProgressFixture,
+} from '../../shared/api/resources/proposal-test-fixtures';
+import { sketchFixture } from '../../shared/api/resources/sketch-test-fixtures';
+import { scopeKey } from '../../shared/api/scope/task-address';
+import { sessionStore } from '../../shared/storage/session-storage';
+import { Chat } from './chat';
 
 const empty: Snapshot = {
   chat: {

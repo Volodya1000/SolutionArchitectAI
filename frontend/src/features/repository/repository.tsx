@@ -1,20 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { GitBranch, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
-import { useTaskScope } from '../../shared/api/task-context';
-import { repositoryHistory, type RepositoryHistory } from '../../shared/api/repository';
+import { type RepositoryHistory } from '../../shared/api/resources/repository';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { repositoryHistoryOptions } from '../../shared/api/queries/workspace-queries';
 import { Button } from '../../shared/ui/button';
-import { TaskLink } from '../../shared/ui/task-link';
-import { RepositoryPublication } from './publication';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { PublicationHistory } from './history';
+import { RepositoryPublication } from './publication';
 import { RepositorySnapshot, type SnapshotSelection } from './snapshot';
-import './styles.css';
 
 export function Repository() {
   const scope = useTaskScope();
   const history = useQuery({
-    queryKey: [...scope.key, 'repository-history'],
-    queryFn: () => repositoryHistory(scope.taskId),
+    ...repositoryHistoryOptions(scope),
     retry: false,
     refetchInterval: (query) => (query.state.data?.status.pending_operations.length ? 1500 : false),
   });

@@ -1,18 +1,21 @@
-import { AnalysisOption } from '../../shared/ui/analysis-option';
-import { analysisLabel } from '../../shared/ui/resource-labels';
+import { extractionOptions } from '../../shared/api/queries/extraction-queries';
+import { AnalysisOption } from '../../shared/ui/labels/analysis-option';
+import { analysisLabel } from '../../shared/ui/labels/resource-labels';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
-import { TaskLink as Link } from '../../shared/ui/task-link';
-import { useTaskScope } from '../../shared/api/task-context';
+import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import {
   extractionActive,
   type Extraction,
   type ExtractionSummary,
-  useExtractionApi,
-} from '../../shared/api/extractions';
-import { useExtractionHistory, useExtractionStatus } from '../../shared/api/use-extraction-history';
-import { QueryError } from '../../shared/ui/query-error';
+} from '../../shared/api/resources/extractions';
+import {
+  useExtractionHistory,
+  useExtractionStatus,
+} from '../../shared/api/queries/use-extraction-history';
+import { QueryError } from '../../shared/ui/feedback/query-error';
 import { Button } from '../../shared/ui/button';
 import { RunStatus } from './run-status';
 import { RunResult } from './run-result';
@@ -129,12 +132,10 @@ function RunPanel({
   initial: ExtractionSummary | undefined;
   questionsPage: boolean;
 }) {
-  const { key: scopeKey } = useTaskScope();
-  const { readExtraction } = useExtractionApi();
+  const scope = useTaskScope();
   const status = useExtractionStatus(id, initial);
   const run = useQuery({
-    queryKey: [...scopeKey, 'extraction', id],
-    queryFn: () => readExtraction(id),
+    ...extractionOptions(scope, id),
     enabled: status.data ? !extractionActive(status.data) : false,
     staleTime: 0,
   });

@@ -5,12 +5,12 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter, useLocation } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { TaskContext, createTaskScope } from '../../shared/api/task-context';
-import { sessionStore } from '../../shared/ui/session-storage';
+import { TaskContext, createTaskScope } from '../../shared/api/scope/task-context';
+import { sessionStore } from '../../shared/storage/session-storage';
 import {
   proposalChoicesFixture,
   proposalReceiptFixture,
-} from '../../shared/api/proposal-test-fixtures';
+} from '../../shared/api/resources/proposal-test-fixtures';
 import { ModelWorkspace } from './model-workspace';
 import {
   dataModelView,

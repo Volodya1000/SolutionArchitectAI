@@ -15,6 +15,39 @@ const allow = (from, to) => ({
   allow: { to: { element: { type: to } } },
 });
 
+const productIgnores = [
+  'src/**/*.test.{ts,tsx}',
+  'src/test/**',
+  'src/**/*test-fixtures.ts',
+  'src/**/*test-network-fixtures.ts',
+];
+
+const testInfrastructureImport = {
+  group: [
+    'vitest',
+    'msw',
+    'msw/*',
+    '@testing-library/*',
+    '**/test/**',
+    '**/*test-fixtures*',
+    '**/*test-network-fixtures*',
+    '**/*.test',
+    '**/*.test.*',
+  ],
+  message: 'Product modules must not depend on test infrastructure.',
+};
+const chatFeatureImport = {
+  group: [
+    '../chat',
+    '../chat/*',
+    '../../chat',
+    '../../chat/*',
+    '@/features/chat',
+    '@/features/chat/*',
+  ],
+  message: 'Features expose their own domain contracts; compose the chat from pages.',
+};
+
 export default ts.config(
   { ignores: ['dist/**', 'node_modules/**', 'playwright-report/**', 'test-results/**'] },
   js.configs.recommended,
@@ -103,33 +136,23 @@ export default ts.config(
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: [
-      'src/**/*.test.{ts,tsx}',
-      'src/test/**',
-      'src/**/*test-fixtures.ts',
-      'src/**/*test-network-fixtures.ts',
-    ],
+    ignores: productIgnores,
     rules: {
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            {
-              group: [
-                'vitest',
-                'msw',
-                'msw/*',
-                '@testing-library/*',
-                '**/test/**',
-                '**/*test-fixtures*',
-                '**/*test-network-fixtures*',
-                '**/*.test',
-                '**/*.test.*',
-              ],
-              message: 'Product modules must not depend on test infrastructure.',
-            },
-          ],
+          patterns: [testInfrastructureImport],
         },
+      ],
+    },
+  },
+  {
+    files: ['src/features/**/*.{ts,tsx}'],
+    ignores: productIgnores,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [testInfrastructureImport, chatFeatureImport] },
       ],
     },
   },

@@ -1,0 +1,206 @@
+.task-picker {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.project-picker-trigger {
+  width: calc(100% - 24px);
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+}
+
+.project-picker-trigger > svg:last-child {
+  margin-left: auto;
+  width: 15px;
+}
+
+.project-picker-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.current-task-label {
+  display: block;
+  margin-top: 7px;
+  font-size: 10px;
+  color: #c5bddf;
+  overflow-wrap: anywhere;
+}
+
+/* The desktop project switcher shares the toolbar with the active conversation. */
+.topbar .task-picker {
+  min-width: 0;
+  max-width: min(30vw, 290px);
+}
+
+.topbar .project-picker-trigger {
+  width: 100%;
+  margin: 0;
+  padding: 5px 10px;
+  min-height: 40px;
+  border-color: var(--border);
+  background: var(--wash);
+  color: var(--ink);
+}
+
+.topbar .project-picker-trigger small {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.topbar .project-picker-trigger strong,
+.topbar .current-task-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.topbar .current-task-label {
+  margin: 0;
+  color: var(--muted);
+}
+
+.topbar .task-picker-popup {
+  top: calc(100% + 6px);
+  left: 0;
+}
+
+.project-picker-trigger[aria-expanded='true'] {
+  border-color: #a899d5;
+  box-shadow: 0 0 0 1px #a899d533;
+}
+
+.task-picker-popup {
+  position: absolute;
+  z-index: 20;
+  left: 12px;
+  top: calc(100% - 13px);
+  width: 320px;
+  max-height: min(620px, calc(100dvh - 190px));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 16px 36px #11112433;
+}
+
+.picker-label {
+  margin: 0 0 7px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.project-option,
+.task-option {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.project-option span,
+.task-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-option strong,
+.project-option small {
+  display: block;
+}
+
+.project-option small {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.project-option svg,
+.task-option svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.project-option[aria-pressed='true'],
+.task-option[aria-current] {
+  background: var(--accent-soft);
+}
+
+.project-option:hover,
+.task-option:hover {
+  background: var(--wash);
+}
+
+.picker-tasks {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 9px;
+}
+
+.create-task-button {
+  width: 100%;
+  margin-top: 9px;
+}
+
+.create-task-form {
+  display: grid;
+  gap: 12px;
+}
+
+.create-task-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.create-task-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.mobile-menu .task-picker {
+  margin-bottom: 14px;
+}
+
+.mobile-menu .project-picker-trigger {
+  width: 100%;
+}
+
+.mobile-menu .current-task-label {
+  color: var(--muted);
+}
+
+.mobile-menu .task-picker-popup {
+  position: static;
+  width: 100%;
+  max-height: none;
+  margin-top: 8px;
+  box-shadow: none;
+}
+
+.mobile-menu .project-option,
+.mobile-menu .task-option {
+  min-height: 44px;
+  font-size: 13px;
+}

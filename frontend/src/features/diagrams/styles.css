@@ -1,0 +1,68 @@
+.diagram-picker {
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--border);
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.diagram-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  padding-top: 8px;
+}
+
+.diagram-form label,
+.diagram-manifest label {
+  display: grid;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.diagram-form select {
+  max-width: min(390px, 85vw);
+  padding: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.diagram-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 12px;
+  background: var(--surface);
+}
+
+.diagram-card h3 {
+  margin: 0 0 6px;
+}
+
+.diagram-revision {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.diagram-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.diagram-card summary {
+  cursor: pointer;
+  margin-top: 12px;
+  padding: 4px 0;
+}
+
+.diagram-manifest li {
+  padding: 8px 0;
+}
+
+.diagram-manifest code {
+  font-size: 11px;
+}

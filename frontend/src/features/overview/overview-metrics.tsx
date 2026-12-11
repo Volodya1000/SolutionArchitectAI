@@ -1,6 +1,6 @@
 import { Boxes, ListChecks, MessageCircle, Network, type LucideIcon } from 'lucide-react';
-import { TaskLink as Link } from '../../shared/ui/task-link';
-import type { TaskOverviewData } from '../../shared/api/overview';
+import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
+import type { TaskOverviewData } from '../../shared/api/resources/overview';
 
 type Metric = TaskOverviewData['metrics'][number];
 const presentation: Readonly<

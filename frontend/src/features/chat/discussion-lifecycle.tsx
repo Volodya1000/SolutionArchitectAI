@@ -1,13 +1,14 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { z } from 'zod';
-import { ApiError } from '../../shared/api/api-error';
-import { type Snapshot } from '../../shared/api/client';
+import { useQueryClient } from '@tanstack/react-query';
+import type { z } from 'zod';
+import { ApiError } from '../../shared/api/errors/api-error';
+import { type Snapshot } from '../../shared/api/contracts/chat-contracts';
+import { mergeChatMetadata } from '../../shared/api/contracts/chat-metadata';
 import { zChangeDiscussionState, zDiscussionStateView } from '../../shared/api/generated/zod.gen';
-import { useTaskScope } from '../../shared/api/task-context';
-import { mergeChatMetadata } from '../../shared/api/chat-metadata';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
-import { readStoredCommand, saveStoredCommand } from './pending-command';
+import { useCommandMutation } from '../../shared/hooks/use-command-mutation';
+import { commandOutcomeUnknown } from '../../shared/api/errors/command-errors';
 
 type Command = z.infer<typeof zChangeDiscussionState>;
 type Chat = Snapshot['chat'];
@@ -16,21 +17,15 @@ export function DiscussionLifecycle({ chat, running }: { chat: Chat; running: bo
   const scope = useTaskScope();
   const client = useQueryClient();
   const storageKey = `${scope.key.join(':')}:discussion-state:${chat.id}`;
-  const [pending, setPending] = useState(() =>
-    readStoredCommand(storageKey, zChangeDiscussionState),
-  );
-  const savePending = (command: Command | null) => {
-    saveStoredCommand(storageKey, command);
-    setPending(command);
-  };
-  const change = useMutation({
-    mutationFn: (command: Command) => {
-      savePending(command);
-      return scope.request(`/chats/${chat.id}/state`, zDiscussionStateView, {
+  const { pending, mutation: change } = useCommandMutation({
+    key: storageKey,
+    schema: zChangeDiscussionState,
+    outcomeUnknown: commandOutcomeUnknown,
+    execute: (command: Command) =>
+      scope.request(`/chats/${chat.id}/state`, zDiscussionStateView, {
         method: 'POST',
         body: JSON.stringify(command),
-      });
-    },
+      }),
     onSuccess: (result) => {
       const apply = (saved: Chat) =>
         mergeChatMetadata(saved, {
@@ -38,21 +33,17 @@ export function DiscussionLifecycle({ chat, running }: { chat: Chat; running: bo
           state: result.state,
           state_revision: result.state_revision,
         });
-      client.setQueryData<Snapshot>([...scope.key, 'chat', chat.id], (saved) =>
+      client.setQueryData<Snapshot>(taskKeys(scope.key).chat(chat.id), (saved) =>
         saved ? { ...saved, chat: apply(saved.chat) } : saved,
       );
-      client.setQueryData<Chat[]>([...scope.key, 'chats'], (saved) =>
+      client.setQueryData<Chat[]>(taskKeys(scope.key).chats(), (saved) =>
         saved?.map((item) => (item.id === chat.id ? apply(item) : item)),
       );
-      savePending(null);
-    },
-    onError: (error) => {
-      if (error instanceof ApiError && error.status < 500) savePending(null);
     },
     onSettled: async () => {
       await Promise.all([
-        client.invalidateQueries({ queryKey: [...scope.key, 'chat', chat.id] }),
-        client.invalidateQueries({ queryKey: [...scope.key, 'chats'] }),
+        client.invalidateQueries({ queryKey: taskKeys(scope.key).chat(chat.id) }),
+        client.invalidateQueries({ queryKey: taskKeys(scope.key).chats() }),
       ]);
     },
   });

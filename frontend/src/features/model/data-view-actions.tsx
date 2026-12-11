@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ModelView } from '../../shared/api/diagrams';
-import type { ModelData } from '../../shared/api/model-data';
+import type { ModelView } from '../../shared/api/resources/diagrams';
+import type { ModelData } from '../../shared/api/resources/model-data';
 import { Button } from '../../shared/ui/button';
 import { modelName } from './model-format';
-import { displayText } from '../../shared/ui/display-text';
+import { displayText } from '../../shared/ui/content/display-text';
 import { DataDiscussButton, DataProposal, type DataChangeContext } from './data-discussion';
 import { ModelExportButton } from './model-export';
 

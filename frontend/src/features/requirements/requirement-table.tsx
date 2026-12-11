@@ -1,7 +1,7 @@
-import { parseCodedRow } from '../../shared/ui/display-text';
-import { ReadableContent } from '../../shared/ui/readable-content';
-import { requirementLabel } from '../../shared/ui/resource-labels';
-import { categories, type Requirement } from '../../shared/api/extractions';
+import { parseCodedRow } from '../../shared/ui/content/display-text';
+import { ReadableContent } from '../../shared/ui/content/readable-content';
+import { requirementLabel } from '../../shared/ui/labels/resource-labels';
+import { categories, type Requirement } from '../../shared/api/resources/extractions';
 import { Evidence } from './evidence';
 import { DiscussButton } from '../clarifications';
 import { useSearchParams } from 'react-router';
@@ -10,7 +10,7 @@ import {
   questionBlocksCompletion,
   type Decision,
   type Question,
-} from '../../shared/api/clarifications';
+} from '../../shared/api/resources/clarifications';
 import { RequirementClarifications } from './requirement-clarifications';
 
 export function RequirementTable({

@@ -5,8 +5,8 @@ import {
   zTaskSummary,
   zRepositoryHistory,
 } from '../src/shared/api/generated/zod.gen';
-import { defaultTaskId } from '../src/shared/api/task-address';
-import { fixtureId } from '../src/shared/api/test-network-fixtures';
+import { defaultTaskId } from '../src/shared/api/scope/task-address';
+import { fixtureId } from '../src/shared/api/resources/test-network-fixtures';
 
 const executablePath = process.env['PLAYWRIGHT_EXECUTABLE_PATH'];
 test.use({

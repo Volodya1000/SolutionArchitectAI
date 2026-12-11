@@ -3,7 +3,7 @@ import {
   zProjectSummary,
   zTaskSummary,
 } from '../src/shared/api/generated/zod.gen';
-import { fixtureId } from '../src/shared/api/test-network-fixtures';
+import { fixtureId } from '../src/shared/api/resources/test-network-fixtures';
 import {
   failedExtraction,
   retryAvailable,

@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
 import { z } from 'zod';
-import { clarificationSchema, type Question } from '../src/shared/api/clarifications';
-import { versionSchema } from '../src/shared/api/documents';
+import { clarificationSchema, type Question } from '../src/shared/api/resources/clarifications';
+import { versionSchema } from '../src/shared/api/resources/documents';
 
 export async function readClarifications(page: Page, run: string) {
   const response = await page.request.get(`/api/extractions/${run}/clarifications`);

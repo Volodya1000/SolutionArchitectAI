@@ -1,4 +1,4 @@
-import type { ModelView } from '../../shared/api/diagrams';
+import type { ModelView } from '../../shared/api/resources/diagrams';
 
 export function selectedFlowImage(
   view: ModelView,

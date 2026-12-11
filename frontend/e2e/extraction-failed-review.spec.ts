@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { preferencesSchema } from '../src/shared/api/client';
+import { preferencesSchema } from '../src/shared/api/contracts/preferences';
 import { failedReviewResponses, failedReviewRun } from './extraction-failed-review-fixtures';
 import { retryTaskId } from './extraction-retry-fixtures';
 

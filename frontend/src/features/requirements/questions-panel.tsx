@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
-import { questionBlocksCompletion, type ClarificationView } from '../../shared/api/clarifications';
-import { TaskLink as Link } from '../../shared/ui/task-link';
+import {
+  questionBlocksCompletion,
+  type ClarificationView,
+} from '../../shared/api/resources/clarifications';
+import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
 import { AddendumLinks } from '../documents';
 import { ClarificationQuestions, ClarificationRisks, type QuestionFilter } from '../clarifications';
 

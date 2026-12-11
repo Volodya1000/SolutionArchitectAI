@@ -1,4 +1,4 @@
-import type { Extraction } from '../../shared/api/extractions';
+import type { Extraction } from '../../shared/api/resources/extractions';
 
 export function ExtractionCoverageNotice({
   coverage,

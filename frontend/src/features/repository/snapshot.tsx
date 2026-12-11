@@ -1,8 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { FileJson, LockKeyhole } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useTaskScope } from '../../shared/api/task-context';
-import { repositoryFiles, repositoryDraft, type RevisionFiles } from '../../shared/api/repository';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import {
+  repositoryFiles,
+  repositoryDraft,
+  type RevisionFiles,
+} from '../../shared/api/resources/repository';
 import { Button } from '../../shared/ui/button';
 
 export type SnapshotSelection = { kind: 'git'; sha: string } | { kind: 'draft'; version: number };

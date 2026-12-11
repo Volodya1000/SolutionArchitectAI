@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { EntityDiff, ModelDiff } from '../../shared/api/generated/types.gen';
-import { displayText } from '../../shared/ui/display-text';
+import { displayText } from '../../shared/ui/content/display-text';
 
 const recordSchema = z.record(z.string(), z.unknown());
 const attributesSchema = z.array(z.object({ name: z.string(), value: z.unknown() }));
