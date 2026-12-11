@@ -145,3 +145,27 @@ keyboard movement of the boundary passed. The paired overview uses fit mode;
 zoom controls and the individual views support closer reading. V1 retains its
 earlier rendering style, so the visual comparison includes formatting changes.
 All images are direct, unmodified screenshots of the running product.
+
+## Identical role-query rerun after schema fix · semantic review failed
+
+**Remaining semantic errors:** the hosting platform is an unsupported requester,
+and the visible condition “до 06:00” contradicts R-02's 06:00 start and 06:15
+finish. The arrow now reaches the documented API owner, but this output remains
+an unaccepted discussion sketch.
+
+- [Actual schema-fix rerun card](local-model/intersystem-role-clarified-schema-fix-v1-card-1440-light.png).
+- [Actual schema-fix rerun detail](local-model/intersystem-role-clarified-schema-fix-v1-detail-1440-light.png).
+
+The earlier role-clarified UI operation ended with HTTP 503 and no saved record.
+After the generation schema constrained references to null for a pinned draft
+with no registered architecture objects, the identical UI instruction saved a
+fresh variant 1 with HTTP 201. Source metadata and model digest match the first
+baseline, and the submitted instruction matches the unchanged query. No
+participant or reference was edited manually. Independent review found valid
+quotes, HTTPS/443 and null references, alongside the two semantic errors above.
+
+The entire card and its 525 × 171 px SVG are visible. It renders at
+656.25 × 213.75 px with 15 px minimum labels; the 200% detail view renders at
+1050 × 342 px with 24 px labels. Neither view clips the diagram or exposes a
+UUID or SHA in visible page or SVG text. Both images are unmodified screenshots
+of the saved result. Raw records and provider traces remain private.
