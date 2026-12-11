@@ -1,0 +1,361 @@
+{
+  "application_revision": "58ee9579199d2119bb62a6d8d5b2d8cff7b8a32e",
+  "completed_at_utc": "2026-12-11",
+  "input": {
+    "original": "docs/pdf/example.pdf",
+    "original_sha256": "2d6ab39f527b9667bf0a999389472baf317b5073e708a71edeeb18094ae21724",
+    "selected_physical_pages": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "selection": "PdfReader(...).pages[1:5]",
+    "selected_pdf_bytes": 49425,
+    "selected_pdf_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+    "public_download_round_trip_exact": true,
+    "parsed_fragment_count": 189,
+    "expected_architecture_supplied_to_model": false
+  },
+  "real_model": {
+    "run_id": "a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+    "task_id": "e5b49828-e786-4939-a09e-27658ecdf65e",
+    "profile": {
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+      "model": "gemini-3.1-flash-lite",
+      "context_window": 12288,
+      "output_limit": 6912,
+      "temperature": 0.2,
+      "approximate_chars_per_token": 2.0,
+      "concurrency": 1,
+      "structured_mode": "json_text",
+      "service_tokens": 256,
+      "retry": {
+        "network_retries": 1,
+        "validation_retries": 2,
+        "max_total_requests": 128,
+        "deadline_seconds": 1800.0,
+        "request_timeout_seconds": 600.0,
+        "backoff_initial": 0.25,
+        "backoff_max": 2.0,
+        "jitter": 0.1
+      }
+    },
+    "pipeline_versions": {
+      "extraction_prompt_version": "extract-4",
+      "extraction_contract_version": "requirements-1",
+      "clarification_prompt_version": "clarify-4",
+      "clarification_contract_version": "clarification-1",
+      "clarification_review_prompt_version": "clarify-review-2",
+      "conflict_assessment_prompt_version": "conflict-assessment-1",
+      "structured_prompt_version": "structured-4",
+      "extraction_context_contract_version": "source-aliases-1"
+    },
+    "status": "failed",
+    "error_code": "unavailable",
+    "progress": {
+      "completed_parts": 2,
+      "total_parts": 8
+    },
+    "coverage": {
+      "complete": false,
+      "total_fragments": 189,
+      "processed_fragments": 48,
+      "warnings": [
+        "pdf_layout_and_tables_require_manual_review",
+        "cross_part_semantic_review_required"
+      ]
+    },
+    "requests": 4,
+    "network_failures": 1,
+    "corrections": 0,
+    "requirements": 15,
+    "citations": 32,
+    "exact_citations": 30,
+    "unverified_citations": 2,
+    "windows_sent_by_attempt": [
+      {
+        "owned_fragment_count": 25,
+        "owned_paths": [
+          "page/1/line/1",
+          "page/1/line/4",
+          "page/1/line/5",
+          "page/1/line/6",
+          "page/1/line/7",
+          "page/1/line/8",
+          "page/1/line/11",
+          "page/1/line/13",
+          "page/1/line/15",
+          "page/1/line/16",
+          "page/1/line/17",
+          "page/1/line/18",
+          "page/1/line/19",
+          "page/1/line/20",
+          "page/1/line/22",
+          "page/1/line/25",
+          "page/1/line/27",
+          "page/1/line/28",
+          "page/1/line/29",
+          "page/1/line/30",
+          "page/1/line/31",
+          "page/1/line/32",
+          "page/1/line/33",
+          "page/1/line/34",
+          "page/1/line/35"
+        ],
+        "context_paths": [
+          "page/1/line/36"
+        ]
+      },
+      {
+        "owned_fragment_count": 23,
+        "owned_paths": [
+          "page/1/line/36",
+          "page/1/line/37",
+          "page/1/line/38",
+          "page/1/line/39",
+          "page/1/line/40",
+          "page/1/line/41",
+          "page/1/line/42",
+          "page/1/line/43",
+          "page/1/line/44",
+          "page/1/line/45",
+          "page/1/line/46",
+          "page/1/line/47",
+          "page/1/line/48",
+          "page/1/line/49",
+          "page/1/line/50",
+          "page/1/line/51",
+          "page/1/line/52",
+          "page/1/line/53",
+          "page/1/line/54",
+          "page/1/line/55",
+          "page/1/line/56",
+          "page/1/line/57",
+          "page/1/line/58"
+        ],
+        "context_paths": [
+          "page/1/line/35",
+          "page/1/line/59"
+        ]
+      },
+      {
+        "owned_fragment_count": 23,
+        "owned_paths": [
+          "page/1/line/36",
+          "page/1/line/37",
+          "page/1/line/38",
+          "page/1/line/39",
+          "page/1/line/40",
+          "page/1/line/41",
+          "page/1/line/42",
+          "page/1/line/43",
+          "page/1/line/44",
+          "page/1/line/45",
+          "page/1/line/46",
+          "page/1/line/47",
+          "page/1/line/48",
+          "page/1/line/49",
+          "page/1/line/50",
+          "page/1/line/51",
+          "page/1/line/52",
+          "page/1/line/53",
+          "page/1/line/54",
+          "page/1/line/55",
+          "page/1/line/56",
+          "page/1/line/57",
+          "page/1/line/58"
+        ],
+        "context_paths": [
+          "page/1/line/35",
+          "page/1/line/59"
+        ]
+      },
+      {
+        "owned_fragment_count": 24,
+        "owned_paths": [
+          "page/1/line/59",
+          "page/1/line/60",
+          "page/1/line/61",
+          "page/1/line/62",
+          "page/1/line/63",
+          "page/1/line/64",
+          "page/1/line/69",
+          "page/2/line/1",
+          "page/2/line/5",
+          "page/2/line/7",
+          "page/2/line/8",
+          "page/2/line/9",
+          "page/2/line/10",
+          "page/2/line/13",
+          "page/2/line/14",
+          "page/2/line/15",
+          "page/2/line/16",
+          "page/2/line/17",
+          "page/2/line/18",
+          "page/2/line/19",
+          "page/2/line/21",
+          "page/2/line/24",
+          "page/2/line/26",
+          "page/2/line/27"
+        ],
+        "context_paths": [
+          "page/1/line/58",
+          "page/2/line/28"
+        ]
+      }
+    ]
+  },
+  "independent_evaluation": {
+    "snapshot_sha256": "070439387ae55bf7bade5b539cb8828542abfe565e63ba597d96cb619fd13223",
+    "requirements_condition_count": 45,
+    "context_condition_count": 35,
+    "summary": {
+      "preserved": 17,
+      "omitted": 10,
+      "partial": 5,
+      "preserved_unverified_citation": 2,
+      "not_processed": 11
+    },
+    "after_resume_snapshot_exactly_unchanged": true,
+    "after_restart_snapshot_exactly_unchanged": true
+  },
+  "manual_interventions": [
+    "Standard Alembic and LangGraph setup initialized only infrastructure and the standard local project/actor; WorkspacePublicationService.provision_project created an empty architecture repository. No architecture/analysis SQL seed.",
+    "Created the empty FileStorage directory after local readiness returned503. No provider call occurred during that readiness check.",
+    "The initial diagnostic trace wrapper incorrectly serialized dataclass ModelProfile with model_dump and failed before entering the provider. Corrected to asdict. Restart recovered that preflight run, which then made two native provider calls (503,400); its stored request counter3 includes the failed diagnostic entry.",
+    "Fresh native-profile task made one provider call,400,failed unsupported. The raw native trace combines the recovered preflight and this fresh task; both stored run snapshots are retained. Native failure events recorded the generic application error code; stored snapshots retain unsupported. Provider400 body was not captured, so no schema rejection reason beyond status is asserted.",
+    "Started one fresh json_text task on the same model and unchanged context, output, deadline and retry budgets. Provider response body logging captured only error bodies and status; no headers/credentials.",
+    "Attempted public clarification resume with document pins (409source_versions_changed), then with its actual empty question-source set (409extraction_not_resumable). Neither attempted a model request or changed the snapshot.",
+    "No clarification answers, assumptions, accepted analysis, architecture import, architecture proposal, or proposal acceptance was entered."
+  ],
+  "stage_outcomes": {
+    "all_source_fragments_preserved": true,
+    "all_source_fragments_processed": false,
+    "all_windows_merged_and_finalized": false,
+    "clarification_and_conflict_assessment": false,
+    "accepted_analysis_import": false,
+    "real_sales_and_reference_data_proposals": false,
+    "proposal_acceptance_and_flow_history": false,
+    "A02_A03_real_generation_visual_acceptance": false
+  },
+  "fake_model_used": false,
+  "manual_reference_model_used": false,
+  "files": {
+    "README.md": {
+      "bytes": 15498,
+      "sha256": "39b2272e443875a9383f9e8ed3e32e164d25d7b953b66c1680d33282941a28bd"
+    },
+    "acceptance-criteria.json": {
+      "bytes": 18415,
+      "sha256": "a352ada052a205cd4d918d781abd7f1e7a2fffddb5ada78442ffa136333523f6"
+    },
+    "after-restart-extraction.json": {
+      "bytes": 34170,
+      "sha256": "070439387ae55bf7bade5b539cb8828542abfe565e63ba597d96cb619fd13223"
+    },
+    "after-resume-extraction.json": {
+      "bytes": 34170,
+      "sha256": "070439387ae55bf7bade5b539cb8828542abfe565e63ba597d96cb619fd13223"
+    },
+    "condition-evaluation.json": {
+      "bytes": 46635,
+      "sha256": "1dd9937b5b2bce1d0f26f22992ce9574ff541c3ae809e79a4ae80b06c5b91bbb"
+    },
+    "document-version.json": {
+      "bytes": 483,
+      "sha256": "f529d5ad1936b880eefe9b17f2ccfe012fb26beb2ae9413d9409428041557972"
+    },
+    "native-extraction.json": {
+      "bytes": 2505,
+      "sha256": "48d66cd8e6fd9bb5aa416356bb505048e1a1725ded64a60b845e232908bb28e0"
+    },
+    "parsed-source.json": {
+      "bytes": 91529,
+      "sha256": "657c1b32e5d2660c303a1267d17ca72ba5d17ce2b3b98e6e429f06a796146ea8"
+    },
+    "partial-clarifications.json": {
+      "bytes": 32032,
+      "sha256": "3095fb8d446a193ff81956d40234a7a730846eab574f2dd486605cbe55b08ed1"
+    },
+    "partial-extraction.json": {
+      "bytes": 34170,
+      "sha256": "070439387ae55bf7bade5b539cb8828542abfe565e63ba597d96cb619fd13223"
+    },
+    "parts-i-ii.pdf": {
+      "bytes": 49425,
+      "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6"
+    },
+    "real-partial-1440-dark.png": {
+      "bytes": 129939,
+      "sha256": "d9caf495fe2b9de24ae23818c14a8f58a91cb692d6ff369f0dacf1fe7b25a10d"
+    },
+    "real-partial-1440-light.png": {
+      "bytes": 128109,
+      "sha256": "a649508abdc6bde8a0b6f8ab0bd6a9977dcedee61b10642b449959e4e84d449f"
+    },
+    "real-partial-390-dark.png": {
+      "bytes": 66331,
+      "sha256": "4e2f71c74b56f52d18d8be407d1190e71a50dffacd9db170c72bd44aef7ae533"
+    },
+    "real-partial-390-light.png": {
+      "bytes": 64538,
+      "sha256": "285fa2f055f1e05df44517a77468b9498e995fad52df780786601982e91c570e"
+    },
+    "recovered-preflight-extraction.json": {
+      "bytes": 2494,
+      "sha256": "fb6c2bff11c6f93186952715f7ce781bf54df5b948446b63496790a266a0fbfb"
+    },
+    "resume-source-set-rejected.json": {
+      "bytes": 387,
+      "sha256": "aacce3a01c75f9b438ce1eac31e4ad8f6af13afc785101a35bed3b4f773d218a"
+    },
+    "resume-terminal-rejected.json": {
+      "bytes": 337,
+      "sha256": "f932e3a6a33bf210bc60d0c76d2b19b21905f2af21da498a42c6f6be78397ac7"
+    },
+    "task.json": {
+      "bytes": 446,
+      "sha256": "15be5de92b5a6c7c8d5fb5fb896551eff6fe373c79deaa4ce59ac328b2742a9c"
+    },
+    "trace-json-text.jsonl": {
+      "bytes": 70290,
+      "sha256": "0d8efe8802baad09a2f7c6b61ddb39ac55d3c1500cce6e674a6a98ed80c76747"
+    },
+    "trace-native.jsonl": {
+      "bytes": 32600,
+      "sha256": "e5f071562a65ebc3de42462b030fc8916da8ee7617438662131a8fe91cfe46a0"
+    }
+  },
+  "ui": {
+    "source": "independent orchestrator application test against persisted real task",
+    "viewports": [
+      [
+        1440,
+        900
+      ],
+      [
+        390,
+        900
+      ]
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "candidate_count": 15,
+    "whole_document_scroll_width_equals_viewport": true,
+    "whole_document_height": 900,
+    "semantic_success_claimed": false,
+    "page_http_status": 200,
+    "captured_after_candidates_loaded": 15,
+    "new_model_calls_during_read": 0,
+    "state_path": "/tasks/e5b49828-e786-4939-a09e-27658ecdf65e/requirements?run=a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+    "screenshots": [
+      "real-partial-1440-light.png",
+      "real-partial-1440-dark.png",
+      "real-partial-390-light.png",
+      "real-partial-390-dark.png"
+    ]
+  }
+}

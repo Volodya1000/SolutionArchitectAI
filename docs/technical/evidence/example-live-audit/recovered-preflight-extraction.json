@@ -1,0 +1,74 @@
+{
+  "id": "ea76c0d4-356c-436d-9ecf-bb0730a61c32",
+  "status": "failed",
+  "progress": {
+    "completed_parts": 0,
+    "total_parts": 8
+  },
+  "error_code": "unsupported",
+  "created_at": "2026-12-11T12:05:52.474843Z",
+  "model": "gemini-3.1-flash-lite",
+  "version_ids": [
+    "6a78dc21-c770-4ab0-bff5-a4b6175b51da"
+  ],
+  "analysis_scope": "BRD и корпоративный контекст из загруженного документа",
+  "configuration_current": true,
+  "pipeline_versions": {
+    "extraction_prompt_version": "extract-4",
+    "extraction_contract_version": "requirements-1",
+    "clarification_prompt_version": "clarify-4",
+    "clarification_contract_version": "clarification-1",
+    "clarification_review_prompt_version": "clarify-review-2",
+    "conflict_assessment_prompt_version": "conflict-assessment-1",
+    "structured_prompt_version": "structured-4",
+    "extraction_context_contract_version": "source-aliases-1"
+  },
+  "current_pipeline_versions": {
+    "extraction_prompt_version": "extract-4",
+    "extraction_contract_version": "requirements-1",
+    "clarification_prompt_version": "clarify-4",
+    "clarification_contract_version": "clarification-1",
+    "clarification_review_prompt_version": "clarify-review-2",
+    "conflict_assessment_prompt_version": "conflict-assessment-1",
+    "structured_prompt_version": "structured-4",
+    "extraction_context_contract_version": "source-aliases-1"
+  },
+  "model_profile": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "model": "gemini-3.1-flash-lite",
+    "context_window": 12288,
+    "output_limit": 6912,
+    "temperature": 0.2,
+    "approximate_chars_per_token": 2.0,
+    "concurrency": 1,
+    "structured_mode": "native_json_schema",
+    "service_tokens": 256,
+    "retry": {
+      "network_retries": 1,
+      "validation_retries": 2,
+      "max_total_requests": 128,
+      "deadline_seconds": 1800.0,
+      "request_timeout_seconds": 600.0,
+      "backoff_initial": 0.25,
+      "backoff_max": 2.0,
+      "jitter": 0.1
+    }
+  },
+  "contract_version": "requirements-1",
+  "prompt_version": "extract-4",
+  "coverage": {
+    "complete": false,
+    "total_fragments": 189,
+    "processed_fragments": 0,
+    "warnings": [
+      "pdf_layout_and_tables_require_manual_review",
+      "cross_part_semantic_review_required"
+    ]
+  },
+  "requirements": [],
+  "requests": 3,
+  "network_failures": 1,
+  "corrections": 0,
+  "elapsed_seconds": 6.545973,
+  "candidates_saved": false
+}
