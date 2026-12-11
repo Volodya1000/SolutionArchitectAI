@@ -100,7 +100,15 @@ export function DraftBaseReview({
           </Button>
         </div>
       )}
-      {review && needed && <BaseReviewConfirmation state={state} review={review} />}
+      {review && needed && (
+        <BaseReviewConfirmation
+          state={state}
+          review={review}
+          publishedVersion={
+            status.published_head === review.new_head ? status.published_draft_version : null
+          }
+        />
+      )}
       <BaseReviewOutcome state={state} />
     </section>
   );
@@ -131,8 +139,8 @@ function BaseReviewIntroduction({
   return (
     <>
       <p>
-        Черновик №{version} сохранён на прежней базе. Рассмотрите его изменения относительно
-        опубликованного HEAD. Принятие основания создаст новую редакцию; её публикация потребует
+        Черновик №{version} сохранён на прежней базе. Рассмотрите его изменения относительно текущей
+        редакции рабочей ветки. Принятие основания создаст новую редакцию; её публикация потребует
         отдельной команды.
       </p>
       {!state.opened && (
@@ -146,17 +154,41 @@ function BaseReviewIntroduction({
 function BaseReviewConfirmation({
   state,
   review,
+  publishedVersion,
 }: {
   state: BaseReviewState;
   review: NonNullable<BaseReviewState['review']['data']>;
+  publishedVersion: number | null;
 }) {
   const busy = state.mutation.isPending || Boolean(state.pending);
   const confirmed = state.confirmed === review.reviewed_diff_digest;
   return (
     <>
       <p className="repository-head-label">
-        Новое основание <code>{review.new_head}</code>
+        Новое основание
+        <strong>
+          {publishedVersion === null
+            ? 'Редакция рабочей ветки'
+            : `Опубликованная редакция №${String(publishedVersion)}`}
+        </strong>
       </p>
+      <details>
+        <summary>Технические сведения основания</summary>
+        <dl>
+          <dt>Новое основание · HEAD</dt>
+          <dd>
+            <code>{review.new_head}</code>
+          </dd>
+          <dt>Прежняя база</dt>
+          <dd>
+            <code>{review.old_base ?? 'Не задана'}</code>
+          </dd>
+          <dt>Рассмотренный diff · digest</dt>
+          <dd>
+            <code>{review.reviewed_diff_digest}</code>
+          </dd>
+        </dl>
+      </details>
       <RepositoryModelDiff
         diff={review.diff}
         label={`Исправление черновика №${review.draft_version} на новой базе`}

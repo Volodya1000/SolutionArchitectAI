@@ -13,6 +13,7 @@ import type {
   PublicationResult,
   DraftPublicationReview,
   ModelDiff,
+  OperationView,
 } from '../../shared/api/generated/types.gen';
 import { zPublishDraft } from '../../shared/api/generated/zod.gen';
 import { fixtureId } from '../../shared/api/test-network-fixtures';
@@ -222,7 +223,10 @@ it('recovers a lost publication response with the original operation id and reas
   const retry = await screen.findByRole('button', { name: 'Проверить / повторить публикацию' });
   await waitFor(() => expect(retry).toBeEnabled());
   await user.click(retry);
-  expect(await screen.findByText(/Подтверждена публикация №2:/)).toHaveTextContent(published);
+  expect(await screen.findByText('Подтверждена публикация №2 в рабочей ветке.')).toBeVisible();
+  expect(screen.getByText(published, { exact: true })).not.toBeVisible();
+  await user.click(screen.getByText('Технические сведения публикации'));
+  expect(screen.getByText(published, { exact: true })).toBeVisible();
   expect(commands).toHaveLength(2);
   expect(commands[1]).toEqual(commands[0]);
   expect(commands[0]).toMatchObject({
@@ -337,15 +341,47 @@ it('shows reconciliation evidence without treating the planned SHA as a successf
     ),
   );
   mount();
-  expect(
-    await screen.findByText('Основание сверки: Task branch was moved externally'),
-  ).toBeVisible();
+  expect(await screen.findByText(/Нужна сверка Git с журналом/)).toBeVisible();
+  expect(screen.getByText('Основание сверки: Task branch was moved externally')).not.toBeVisible();
   expect(screen.getByText('Commit не подтверждён')).not.toBeVisible();
   await userEvent.click(screen.getByText('Сведения об операции'));
   expect(screen.getByText('Commit не подтверждён')).toBeVisible();
+  expect(screen.getByText('Основание сверки: Task branch was moved externally')).toBeVisible();
   expect(screen.getByText('Запланированный commit')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Открыть снимок №2' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeDisabled();
+});
+
+it('keeps a restored publication diagnostic available without exposing its technical identifiers', async () => {
+  const operationId = fixtureId('failed-publication');
+  const diagnostic = `Task branch moved to ${published}; operation ${operationId}`;
+  const outcome: OperationView = {
+    operation_id: operationId,
+    task_id: task,
+    draft_version: 2,
+    expected_head: head,
+    stage: 'completed',
+    outcome: 'conflict',
+    recovery_status: 'ready',
+    inputs_ready: true,
+    planned_sha: null,
+    result: null,
+    error: {
+      code: 'publication_head_mismatch',
+      message: diagnostic,
+      operation_id: operationId,
+      status_code: 409,
+      issues: [],
+    },
+    diagnostic,
+    operation_url: `/api/tasks/${task}/architecture/operations/${operationId}`,
+  };
+  sessionStore.set(`repository-publication:${task}:outcome`, JSON.stringify(outcome));
+  mount();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Публикация не завершена');
+  expect(screen.getByText(diagnostic, { exact: true })).not.toBeVisible();
+  await userEvent.click(screen.getByText('Техническая диагностика публикации'));
+  expect(screen.getByText(diagnostic, { exact: true })).toBeVisible();
 });
 
 it('replaces an uncertain network error with the confirmed journal receipt after polling', async () => {
@@ -384,7 +420,7 @@ it('replaces an uncertain network error with the confirmed journal receipt after
     }),
   );
   await user.click(screen.getByRole('button', { name: 'Опубликовать редакцию' }));
-  expect(await screen.findByText(/Подтверждена публикация №2:/)).toHaveTextContent(published);
+  expect(await screen.findByText('Подтверждена публикация №2 в рабочей ветке.')).toBeVisible();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: 'Проверить / повторить публикацию' }),
@@ -427,7 +463,7 @@ it('publishes the explicitly reviewed historical snapshot while preserving the n
     }),
   );
   await user.click(publish);
-  expect(await screen.findByText(/Подтверждена публикация №1:/)).toHaveTextContent(published);
+  expect(await screen.findByText('Подтверждена публикация №1 в рабочей ветке.')).toBeVisible();
   expect(commands).toHaveLength(1);
   expect(commands[0]).toMatchObject({
     draft_version: 1,
@@ -523,7 +559,7 @@ it('recovers the historical command after reopening with a different current dra
   const retry = await screen.findByRole('button', { name: 'Проверить / повторить публикацию' });
   await waitFor(() => expect(retry).toBeEnabled());
   await user.click(retry);
-  expect(await screen.findByText(/Подтверждена публикация №1:/)).toHaveTextContent(published);
+  expect(await screen.findByText('Подтверждена публикация №1 в рабочей ветке.')).toBeVisible();
   expect(commands).toHaveLength(2);
   expect(commands[1]).toEqual(commands[0]);
 });
@@ -656,7 +692,7 @@ it('reviews the preserved draft on the published base and recovers the same base
     'Публикуем рассмотренное исправление',
   );
   await user.click(screen.getByRole('button', { name: 'Опубликовать редакцию' }));
-  expect(await screen.findByText(/Подтверждена публикация №3:/)).toHaveTextContent(correctedHead);
+  expect(await screen.findByText('Подтверждена публикация №3 в рабочей ветке.')).toBeVisible();
   await waitFor(() =>
     expect(
       screen.queryByRole('region', { name: 'Новое основание текущего черновика' }),
