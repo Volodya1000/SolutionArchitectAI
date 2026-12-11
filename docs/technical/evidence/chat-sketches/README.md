@@ -26,7 +26,7 @@ to the backend runtime or ordinary backend CI.
 
 ## Simulator captures · 11 December 2026
 
-The four PNGs in `simulator/` show the actual integrated product running with the
+The four screenshots in `simulator/` show the actual integrated product running with the
 local **fake-chat simulator** and synthetic source data. They establish UI
 behavior and layout; they do not establish model quality on the user's PDF. The
 chat title identifies the synthetic scenario, and the desktop header shows
@@ -55,7 +55,7 @@ different base was rejected (HTTP 409), with the UI explaining how to prepare a
 sketch on the current draft. No architecture proposal was accepted or published.
 
 Cancellation with a controlled 1500 ms browser network-latency window preserved
-the original command across reload. Replay saved one result, but its card did
-not immediately replace the generic message in that session; a fresh open
-restored the card. This live-update issue was reported for correction and is
-not counted as passed acceptance here.
+the original command across reload. After the reported index-refresh race was
+fixed, the exact scenario passed: retry reused the same operation, saved exactly
+one result and displayed its sketch card immediately. The proposal's saved link
+also reopened the selected variant. Screenshots were unchanged by this fix.
