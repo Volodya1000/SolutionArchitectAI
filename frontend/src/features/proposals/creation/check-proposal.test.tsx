@@ -46,7 +46,7 @@ afterEach(() => {
   sessionStore.clear();
 });
 afterAll(() => server.close());
-function show() {
+function show(discussion = formalDiscussion) {
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -56,7 +56,7 @@ function show() {
           <ProposalPicker
             taskId={formalTaskId}
             chatId={formalDiscussion.chat_id}
-            discussion={formalDiscussion}
+            discussion={discussion}
             initiallyOpen
           />
         </MemoryRouter>
@@ -161,3 +161,30 @@ it('keeps the original correction scope when the server detects a snapshot chang
   expect(screen.getByRole('button', { name: 'Получить предложение' })).toBeDisabled();
   expect(commands).toHaveLength(1);
 });
+
+it.each(['missing-requirement', 'different-source'] as const)(
+  'does not fall back to an unbound proposal form for %s check context',
+  async (condition) => {
+    const binding = formalDiscussion.architecture_check!;
+    show({
+      ...formalDiscussion,
+      architecture_check: {
+        ...binding,
+        check: {
+          ...binding.check,
+          fix_context: {
+            ...binding.check.fix_context,
+            ...(condition === 'missing-requirement'
+              ? { requirement: null }
+              : { source: { ...formalSource, version: 3 } }),
+          },
+        },
+      },
+    });
+    expect(screen.getByRole('button', { name: 'Предложить изменение' })).toBeDisabled();
+    expect(screen.queryByRole('textbox', { name: 'Запрос изменения' })).not.toBeInTheDocument();
+    expect(
+      await screen.findByText(/Подготовка исправления по этой проверке недоступна/),
+    ).toBeVisible();
+  },
+);

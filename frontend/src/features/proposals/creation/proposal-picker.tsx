@@ -49,7 +49,7 @@ export function ProposalPicker({
 function checkProposalRestriction(discussion: DiscussionBinding | null | undefined): string | null {
   if (discussion?.kind !== 'architecture_check') return null;
   const context = discussion.architecture_check?.check.fix_context;
-  return context?.eligible
+  return discussionProposalContext(discussion)?.check
     ? null
     : (context?.blocked_reason ??
         'Подготовка исправления по этой проверке недоступна. Откройте текущую редакцию и актуальный отчёт.');

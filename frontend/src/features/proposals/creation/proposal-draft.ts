@@ -1,4 +1,4 @@
-import type { DiagramSource } from '../../../shared/api/resources/diagrams';
+import { diagramSourceKey, type DiagramSource } from '../../../shared/api/resources/diagrams';
 import { type Dispatch, type SetStateAction } from 'react';
 import type { DiscussionBinding } from '../../../shared/api/resources/discussions';
 import { type ProposalChoices, type ProposalView } from '../../../shared/api/resources/proposals';
@@ -56,8 +56,8 @@ function checkProposalContext(subject: DiscussionBinding): ProposalContext | und
   if (!subject.architecture_check) return undefined;
   const check = subject.architecture_check.check;
   const context = check.fix_context;
-  if (!context.eligible || !context.requirement || !context.view_id || !context.design_scope)
-    return undefined;
+  if (!validCheckContext(subject)) return undefined;
+  if (!context.requirement || !context.view_id || !context.design_scope) return undefined;
   return {
     subjectId: check.id,
     ...(context.subject_id ? { targetId: context.subject_id } : {}),
@@ -67,6 +67,16 @@ function checkProposalContext(subject: DiscussionBinding): ProposalContext | und
     ...(context.source.kind === 'draft' ? { version: context.source.version } : {}),
     request: `Предложи исправление формального замечания «${displayTitle(check.title)}». ${check.details} Основание: ${check.basis} Покажи альтернативу и точное сравнение. Сохрани остальные принятые свойства.`,
   };
+}
+
+function validCheckContext(subject: DiscussionBinding): boolean {
+  const binding = subject.architecture_check;
+  if (!binding?.check.fix_context.eligible) return false;
+  const source = diagramSourceKey(binding.source);
+  return (
+    source === diagramSourceKey(binding.check.evaluated_source) &&
+    source === diagramSourceKey(binding.check.fix_context.source)
+  );
 }
 
 export function proposalDraftKey(
