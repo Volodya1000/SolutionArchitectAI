@@ -434,7 +434,12 @@ async def test_unsafe_task_base_blocks_generation_inputs(
         "reconciliation": replace(
             status, binding=replace(BINDING, git_state=TaskGitState.RECONCILIATION_REQUIRED)
         ),
-        "null_main": replace(status, binding=replace(BINDING, base_main_sha=None)),
+        "null_main": replace(
+            status,
+            binding=replace(
+                BINDING, base_main_sha=None, git_state=TaskGitState.RECONCILIATION_REQUIRED
+            ),
+        ),
         "published_without_head": replace(status, published_draft_version=5),
         "scope": replace(status, binding=replace(BINDING, repository_id=UUID(int=999))),
     }

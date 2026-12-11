@@ -1,10 +1,11 @@
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
 from solution_architect_ai.application.models.inbound.diagram_models import DiagramSource
+from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 
 
 class RequirementSubject(DTO):
@@ -45,7 +46,7 @@ class CreateDiscussion(DTO):
     subject: DiscussionSubject
 
 
-class DiscussionView(DTO):
+class DiscussionView(ImmutableDTO):
     chat_id: UUID
     kind: Literal["requirement", "source", "decision", "model_data"]
     title: str
@@ -53,7 +54,7 @@ class DiscussionView(DTO):
     requirement_id: UUID | None
     version_id: UUID | None
     fragment_id: UUID | None
-    version_ids: list[UUID]
+    version_ids: tuple[UUID, ...]
     history_id: UUID | None
     backlink: str
 
@@ -63,3 +64,85 @@ class DiscussionView(DTO):
     model_subject_id: UUID | None = None
     model_view_id: UUID | None = None
     model_design_scope: Literal["data_flows", "interactions"] | None = None
+
+    @property
+    def subject(self) -> DiscussionSubject:
+        match self.kind:
+            case "requirement":
+                return self._requirement_subject()
+            case "source":
+                return self._source_subject()
+            case "decision":
+                return self._decision_subject()
+            case "model_data":
+                return self._model_subject()
+
+    def _requirement_subject(self) -> RequirementSubject:
+        if self.analysis_id is None or self.requirement_id is None:
+            raise ValueError("Requirement discussion requires an analysis and requirement")
+        return RequirementSubject(
+            kind="requirement", run_id=self.analysis_id, requirement_id=self.requirement_id
+        )
+
+    def _source_subject(self) -> SourceSubject:
+        if self.version_id is None or self.fragment_id is None:
+            raise ValueError("Source discussion requires a version and fragment")
+        return SourceSubject(
+            kind="source",
+            version_id=self.version_id,
+            fragment_id=self.fragment_id,
+            analysis_id=self.analysis_id,
+        )
+
+    def _decision_subject(self) -> DecisionSubject:
+        if self.decision_id is None or self.draft_version is None:
+            raise ValueError("Decision discussion requires a decision and version")
+        return DecisionSubject(
+            kind="decision", decision_id=self.decision_id, version=self.draft_version
+        )
+
+    def _model_subject(self) -> ModelDataSubject:
+        if (
+            self.model_source is None
+            or self.model_subject_id is None
+            or self.model_view_id is None
+            or self.model_design_scope is None
+        ):
+            raise ValueError("Model discussion requires its complete model subject")
+        return ModelDataSubject(
+            kind="model_data",
+            source=self.model_source,
+            subject_id=self.model_subject_id,
+            view_id=self.model_view_id,
+            design_scope=self.model_design_scope,
+        )
+
+    @model_validator(mode="after")
+    def validate_subject(self) -> Self:
+        _subject: DiscussionSubject = self.subject
+        if self.kind not in {"requirement", "source"} and any(
+            value is not None
+            for value in (
+                self.analysis_id,
+                self.requirement_id,
+                self.version_id,
+                self.fragment_id,
+                self.history_id,
+            )
+        ):
+            raise ValueError("Discussion contains identifiers from another subject")
+        if self.kind != "decision" and self.decision_id is not None:
+            raise ValueError("Only a decision discussion can identify a decision")
+        if self.kind != "model_data" and any(
+            value is not None
+            for value in (
+                self.model_source,
+                self.model_subject_id,
+                self.model_view_id,
+                self.model_design_scope,
+            )
+        ):
+            raise ValueError("Only a model discussion can identify model data")
+        if self.version_id is not None and self.version_id not in self.version_ids:
+            raise ValueError("Discussion source version is absent from its version list")
+        return self

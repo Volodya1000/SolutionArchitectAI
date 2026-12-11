@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 
 from pydantic import TypeAdapter
 
+from backend.test_helpers.proposals import running_record
 from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
 )
@@ -42,6 +43,7 @@ from solution_architect_ai.application.internal.models.design_context_models imp
     PreviousProposal,
 )
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.diagram_models import DraftDiagramSource
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalStatus,
@@ -196,7 +198,7 @@ def reviewed_record(
         created_at=datetime.now(UTC),
     )
     return ProposalRecord(
-        preview_view(initial, response, candidate, pins_json, context),
+        ProposalState.from_view(preview_view(initial, response, candidate, pins_json, context)),
         command,
         codec.encode(model),
         pins_json,
@@ -213,10 +215,10 @@ def acceptance_response(context: DesignContext, component_id: UUID) -> DesignRes
     target: str = next(a.alias for a in context.aliases if a.ref.id == component_id)
     claim: DesignClaim = DesignClaim(
         statement="The loader owns daily loading.",
-        evidence=[
+        evidence=(
             DesignCitation(ref=selected, quote="Load daily."),
             DesignCitation(ref=target, quote="Load daily."),
-        ],
+        ),
     )
     return DesignResponse(
         result=DesignProposal(
@@ -224,14 +226,14 @@ def acceptance_response(context: DesignContext, component_id: UUID) -> DesignRes
             requirement_ref=selected,
             choice=ReuseComponent(tag="reuse_component", existing_ref=target),
             rationale=claim,
-            considered_candidates=[CandidateAssessment(existing_ref=target, reason=claim)],
+            considered_candidates=(CandidateAssessment(existing_ref=target, reason=claim),),
             alternative=DesignAlternative(
                 description="Create an independent loader.",
                 consequences="Extra maintenance.",
                 boundaries="Internal processing only.",
-                evidence=claim.evidence,
+                evidence=tuple(claim.evidence),
             ),
-            unknown_conditions=[],
+            unknown_conditions=(),
         )
     )
 
@@ -331,7 +333,7 @@ def sketch_reviewed_record(
     context = attach_sketch(context, sketch, record.view.chat_id, base.pins.digest)
     identifier: UUID = uuid4()
     initial: ProposalView = ProposalView.model_validate(
-        record.view.model_dump()
+        running_record(record).view.model_dump()
         | {
             "proposal_id": identifier,
             "message_id": identifier,
@@ -353,7 +355,9 @@ def sketch_reviewed_record(
             if candidate.candidate is not None
             else None
         ),
-        view=preview_view(initial, response, candidate, record.pins_json, context),
+        state=ProposalState.from_view(
+            preview_view(initial, response, candidate, record.pins_json, context)
+        ),
     ), sketch
 
 
@@ -401,7 +405,10 @@ def add_unrelated_obligation(
             record.command.model_dump()
             | {"expected_version": pins.version, "expected_digest": pins.digest}
         ),
-        view=ProposalView.model_validate(
-            record.view.model_dump() | {"base_version": pins.version, "base_digest": pins.digest}
+        state=ProposalState.from_view(
+            ProposalView.model_validate(
+                record.view.model_dump()
+                | {"base_version": pins.version, "base_digest": pins.digest}
+            )
         ),
     ), VerifiedProposalBase(model, pins)

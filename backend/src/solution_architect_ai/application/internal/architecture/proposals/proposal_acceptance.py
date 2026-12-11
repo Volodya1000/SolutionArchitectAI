@@ -36,10 +36,11 @@ from solution_architect_ai.application.internal.context.architecture_task_contex
     ArchitectureTaskContext,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalAcceptanceReceipt,
     ProposalAction,
     ProposalCommand,
+    ProposalDecisionAudit,
     ProposalStaleBase,
-    ProposalStatus,
     ProposalView,
 )
 from solution_architect_ai.application.models.inbound.task_models import TaskArchitectureStatus
@@ -127,7 +128,7 @@ class ProposalAcceptance:
         verified: VerifiedProposalBase,
     ) -> ProposalView:
         scope: RepositoryScope = self.task.scope
-        branch: str = self.task.binding.branch_ref or ""
+        branch: str = self.task.binding.ready_git.branch_ref
         async with self.publication.lock.acquire(scope.repository_id):
             replay: ProposalView | None = await self._replay(command, digest)
             if replay is not None:
@@ -194,17 +195,17 @@ class ProposalAcceptance:
             validation=validation,
             base_head=base.pins.effective_base_head,
         )
-        view: ProposalView = current.view.model_copy(
-            update={
-                "status": ProposalStatus.ACCEPTED,
-                "accepted_version": saved.version,
-                "accepted_digest": current.view.candidate_digest,
-                "reason": command.reason,
-                "decision_actor_id": self.actor.id,
-                "decision_actor_name": self.actor.name,
-                "decided_at": datetime.now(UTC),
-            }
-        )
+        view: ProposalView = current.state.accept(
+            ProposalAcceptanceReceipt(
+                version=saved.version, digest=current.view.candidate_digest or ""
+            ),
+            ProposalDecisionAudit(
+                reason=command.reason,
+                decision_actor_id=self.actor.id,
+                decision_actor_name=self.actor.name,
+                decided_at=datetime.now(UTC),
+            ),
+        ).to_view()
         await store.decision(view, command.operation_id, digest, ProposalAction.ACCEPT)
         return view
 
@@ -244,12 +245,8 @@ class ProposalAcceptance:
             current: ProposalRecord = await store.get(record.view.proposal_id, lock=True)
             require_review(current, command)
             require_transition(current.view.status, ProposalAction.ACCEPT)
-            view: ProposalView = current.view.model_copy(
-                update={
-                    "status": ProposalStatus.STALE,
-                    "stale_base": stale_base,
-                    "diagnostics": (*current.view.diagnostics, error.code),
-                }
+            view: ProposalView = current.view.mark_stale(
+                stale_base, (*current.view.diagnostics, error.code)
             )
             await store.decision(view, command.operation_id, digest, ProposalAction.ACCEPT)
         return view

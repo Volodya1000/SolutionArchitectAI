@@ -62,6 +62,9 @@ from solution_architect_ai.persistence.extractions.extraction_question_guards im
     blocked_question_runs,
 )
 from solution_architect_ai.persistence.extractions.extraction_run_queries import read_extraction_row
+from solution_architect_ai.persistence.extractions.extraction_snapshot import (
+    read_extraction_snapshot,
+)
 from solution_architect_ai.persistence.extractions.extraction_summary_queries import (
     extraction_summary_query,
     get_matching_extractions,
@@ -80,18 +83,7 @@ _DOCUMENT_ERRORS: Final[frozenset[str]] = frozenset(code.value for code in Docum
 
 
 def extraction_view(row: ExtractionRow) -> ExtractionView:
-    view: ExtractionView = read_stored_json(
-        ExtractionView,
-        row.snapshot_json,
-        failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-    )
-    command: ExtractionStart = read_stored_json(
-        ExtractionStart,
-        row.command_json,
-        failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-    )
-    view.version_ids = command.version_ids
-    view.analysis_scope = command.analysis_scope
+    view: ExtractionView = read_extraction_snapshot(row)
     view.requests = row.requests
     view.network_failures = row.network_failures
     view.corrections = row.corrections
@@ -357,11 +349,7 @@ class SqlAlchemyExtractionStore:
         row: ExtractionRow = await read_extraction_row(
             self.session, self.task_id, run_id, lock=True
         )
-        view: ExtractionView = read_stored_json(
-            ExtractionView,
-            row.snapshot_json,
-            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-        )
+        view: ExtractionView = read_extraction_snapshot(row)
         if view.status == RunStatus.CANCELLING and status in {RunStatus.FAILED, RunStatus.RUNNING}:
             status, error = RunStatus.CANCELLED, None
         target: RunStatus = (
@@ -422,11 +410,7 @@ class SqlAlchemyExtractionStore:
         )
         if row.context_digest is not None and row.context_digest != digest:
             raise Conflict("context_changed")
-        view: ExtractionView = read_stored_json(
-            ExtractionView,
-            row.snapshot_json,
-            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-        )
+        view: ExtractionView = read_extraction_snapshot(row)
         view.progress.total_parts = total_parts
         view.coverage.total_fragments = total_fragments
         view.coverage.warnings = list(warnings)
@@ -459,11 +443,7 @@ class SqlAlchemyExtractionStore:
             usage.network_failures,
             usage.corrections,
         )
-        view: ExtractionView = read_stored_json(
-            ExtractionView,
-            row.snapshot_json,
-            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-        )
+        view: ExtractionView = read_extraction_snapshot(row)
         view.requests = usage.requests
         view.network_failures = usage.network_failures
         view.corrections = usage.corrections
@@ -475,11 +455,7 @@ class SqlAlchemyExtractionStore:
         row: ExtractionRow = await read_extraction_row(
             self.session, self.task_id, run_id, lock=True
         )
-        view: ExtractionView = read_stored_json(
-            ExtractionView,
-            row.snapshot_json,
-            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-        )
+        view: ExtractionView = read_extraction_snapshot(row)
         if view.status.terminal or view.status == RunStatus.CANCELLING:
             return view
         if view.candidates_saved:

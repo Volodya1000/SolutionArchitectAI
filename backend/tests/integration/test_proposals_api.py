@@ -13,7 +13,13 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
-from backend.test_helpers.proposals import WORKSPACE, proposal_record, proposal_stores, ready_record
+from backend.test_helpers.proposals import (
+    WORKSPACE,
+    proposal_record,
+    proposal_stores,
+    ready_record,
+    running_record,
+)
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
@@ -27,6 +33,7 @@ from solution_architect_ai.application.internal.architecture.sources.source_pin_
     SourcePinService,
 )
 from solution_architect_ai.application.internal.documents.document_identity import parse_digest
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
@@ -84,7 +91,8 @@ class ProposalHttpCase:
         store: SqlAlchemyProposalStore
         async with proposal_stores(self.resources.sessions).open() as store:
             await store.claim(
-                replace(record, view=record.view.with_status(ProposalStatus.RUNNING)), "1" * 64
+                running_record(record),
+                "1" * 64,
             )
             if record.view.status != "running":
                 assert await store.finish(record)
@@ -217,14 +225,16 @@ async def test_reject_replays_exact_receipt_without_draft_or_git_change(
         saved: ProposalRecord = await store.get(ready.view.proposal_id)
         assert saved == replace(
             ready,
-            view=ready.view.model_copy(
-                update={
-                    "status": ProposalStatus.REJECTED,
-                    "reason": command.reason,
-                    "decision_actor_id": proposal_api.resources.actor.id,
-                    "decision_actor_name": proposal_api.resources.actor.name,
-                    "decided_at": saved.view.decided_at,
-                }
+            state=ProposalState.from_view(
+                ready.view.model_copy(
+                    update={
+                        "status": ProposalStatus.REJECTED,
+                        "reason": command.reason,
+                        "decision_actor_id": proposal_api.resources.actor.id,
+                        "decision_actor_name": proposal_api.resources.actor.name,
+                        "decided_at": saved.view.decided_at,
+                    }
+                )
             ),
         )
     session: AsyncSession
@@ -446,19 +456,21 @@ async def test_read_revalidates_real_historical_source_without_disclosing_paths_
     )
     record = replace(
         record,
-        view=record.view.model_copy(
-            update={
-                "status": ProposalStatus.FAILED,
-                "requirement": record.view.requirement.model_copy(
-                    update={
-                        "sources": (
-                            ProposalSource(
-                                id=pin.id, quote=pin.quote or "", locator=str(pin.locator)
-                            ),
-                        )
-                    }
-                ),
-            }
+        state=ProposalState.from_view(
+            record.view.model_copy(
+                update={
+                    "status": ProposalStatus.FAILED,
+                    "requirement": record.view.requirement.model_copy(
+                        update={
+                            "sources": (
+                                ProposalSource(
+                                    id=pin.id, quote=pin.quote or "", locator=str(pin.locator)
+                                ),
+                            )
+                        }
+                    ),
+                }
+            )
         ),
     )
     await proposal_api.save(record)
@@ -510,18 +522,20 @@ async def test_command_and_replay_do_not_disclose_a_protected_source(
     )
     record = replace(
         record,
-        view=record.view.model_copy(
-            update={
-                "requirement": record.view.requirement.model_copy(
-                    update={
-                        "sources": (
-                            ProposalSource(
-                                id=pin.id, quote=pin.quote or "", locator=str(pin.locator)
-                            ),
-                        )
-                    }
-                )
-            }
+        state=ProposalState.from_view(
+            record.view.model_copy(
+                update={
+                    "requirement": record.view.requirement.model_copy(
+                        update={
+                            "sources": (
+                                ProposalSource(
+                                    id=pin.id, quote=pin.quote or "", locator=str(pin.locator)
+                                ),
+                            )
+                        }
+                    )
+                }
+            )
         ),
     )
     if action == "reject":

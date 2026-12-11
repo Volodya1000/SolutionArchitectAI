@@ -9,10 +9,12 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
     requirements_with_decisions,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
+    AssumptionDetails,
     ClarificationQuestion,
     DecisionResult,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.domain.architecture.analysis import ResolutionAudit
 from solution_architect_ai.domain.documents import ParsedDocument
 
 
@@ -53,11 +55,27 @@ def test_answer_updates_only_the_current_questions_target_without_mutating_input
         requirement_ids=[first.id],
     )
     if decision_state == "stale":
-        decision.question_revision = 1
+        decision = decision.model_copy(update={"question_revision": 1})
     elif decision_state == "rejected":
-        decision.resolution = "rejected"
+        decision = decision.model_copy(
+            update={
+                "kind": "assumption",
+                "assumption": AssumptionDetails(
+                    responsible="Owner",
+                    verification_condition="Review",
+                    consequences="Access risk",
+                    mitigation="Audit",
+                ),
+                "risk_id": UUID(int=6),
+            }
+        ).resolve(
+            "rejected",
+            ResolutionAudit(
+                "Not authorized", UUID(int=5), "Owner", datetime(2026, 11, 30, tzinfo=UTC)
+            ),
+        )
     elif decision_state == "unlinked":
-        decision.question_id = UUID(int=99)
+        decision = decision.model_copy(update={"question_id": UUID(int=99)})
     inputs: list[RequirementView] = [second, first] if reverse else [first, second]
     before: list[RequirementView] = [item.model_copy(deep=True) for item in inputs]
     updated: list[RequirementView] = requirements_with_decisions(inputs, [question], [decision])

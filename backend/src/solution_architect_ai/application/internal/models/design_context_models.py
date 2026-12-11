@@ -1,5 +1,6 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
+from hashlib import sha256
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -12,6 +13,7 @@ from solution_architect_ai.domain.architecture.analysis import AnalysisSourceVer
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectRef
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
+from solution_architect_ai.domain.immutability import require_immutable
 
 
 class DesignAliasPrefix(StrEnum):
@@ -92,6 +94,15 @@ class PreviousProposal:
 
 
 @dataclass(frozen=True)
+class ContextSnapshotIdentity:
+    manifest_json: str
+    digest: str = field(init=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "digest", sha256(self.manifest_json.encode()).hexdigest())
+
+
+@dataclass(frozen=True)
 # Frozen manifest keeps the compatible per-scope subject pins explicit.
 class DesignContext:  # pylint: disable=too-many-instance-attributes
     model: ArchitectureModel
@@ -109,6 +120,15 @@ class DesignContext:  # pylint: disable=too-many-instance-attributes
     )
     data_subject_id: UUID | None = None
     interaction_subject_id: UUID | None = None
+
+    def __post_init__(self) -> None:
+        require_immutable(self)
+        if ContextSnapshotIdentity(self.manifest_json).digest != self.input_digest:
+            raise ValueError("Context digest differs from its immutable manifest")
+        if self.data_subject_id is not None and self.design_scope != "data_flows":
+            raise ValueError("Data selection requires data_flows scope")
+        if self.interaction_subject_id is not None and self.design_scope != "interactions":
+            raise ValueError("Interaction selection requires interactions scope")
 
 
 @dataclass(frozen=True)

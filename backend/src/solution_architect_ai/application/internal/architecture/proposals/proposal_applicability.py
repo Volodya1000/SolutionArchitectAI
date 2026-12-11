@@ -61,6 +61,7 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.applicability_models import (
     Applicability,
     ApplicabilityChoice,
@@ -347,7 +348,9 @@ class ProposalApplicability:
         )
         return replace(
             record,
-            view=preview_view(record.view, response, candidate, record.pins_json, context),
+            state=ProposalState.from_view(
+                preview_view(record.view, response, candidate, record.pins_json, context)
+            ),
             candidate_json=self.codec.encode(candidate.candidate) if candidate.candidate else None,
             applicability_json=REVIEW.dump_json(review).decode(),
         )

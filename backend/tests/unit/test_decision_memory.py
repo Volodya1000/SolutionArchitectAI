@@ -1,6 +1,6 @@
 from dataclasses import replace
 from datetime import UTC, datetime
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -25,6 +25,7 @@ from solution_architect_ai.application.internal.context.discussion.decision_memo
     fit_memory,
     prepare_memory,
 )
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.application.models.inbound.decision_memory_models import (
     DecisionMemoryEntry,
@@ -55,13 +56,17 @@ def accepted_record() -> tuple[ProposalRecord, ArchitectureModel]:
     candidate: ArchitectureModel = validated_candidate(record, base, codec)
     return replace(
         record,
-        view=record.view.model_copy(
-            update={
-                "status": ProposalStatus.ACCEPTED,
-                "accepted_version": 2,
-                "decision_actor_name": "Reviewing architect",
-                "decided_at": datetime.now(UTC),
-            }
+        state=ProposalState.from_view(
+            record.view.model_copy(
+                update={
+                    "status": ProposalStatus.ACCEPTED,
+                    "accepted_version": 2,
+                    "accepted_digest": record.view.candidate_digest,
+                    "decision_actor_id": UUID(int=100),
+                    "decision_actor_name": "Reviewing architect",
+                    "decided_at": datetime.now(UTC),
+                }
+            )
         ),
     ), candidate
 
@@ -136,7 +141,8 @@ def test_hypothesis_and_legacy_records_keep_their_status_and_never_invent_messag
         assert not entry.applicable
     assert not origin_index((record,), 1, JsonArchitectureCodec())
     duplicate: ProposalRecord = replace(
-        record, view=record.view.model_copy(update={"proposal_id": uuid4()})
+        record,
+        state=ProposalState.from_view(record.view.model_copy(update={"proposal_id": uuid4()})),
     )
     index: OriginIndex = origin_index((record, duplicate), 2, JsonArchitectureCodec())
     assert recorded_decision(model.decisions[0], index) is None

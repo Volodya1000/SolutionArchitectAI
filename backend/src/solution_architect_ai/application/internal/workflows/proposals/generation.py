@@ -65,6 +65,7 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
     DesignPreviewStatus,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalBasis,
     ProposalIdentity,
@@ -219,7 +220,7 @@ class ProposalGenerationWorkflow:
             identity, basis, context.coverage, self.runtime.profile_json
         )
         return ProposalRecord(
-            view,
+            ProposalState.from_view(view),
             command,
             self.codec.encode(base.model),
             TypeAdapter(ProposalBasePins).dump_json(base.pins).decode(),
@@ -309,7 +310,7 @@ class ProposalGenerationWorkflow:
                 )
         return replace(
             record,
-            view=view,
+            state=record.state.finish_generation(view),
             candidate_json=self.codec.encode(candidate.candidate)
             if candidate.candidate is not None
             else None,

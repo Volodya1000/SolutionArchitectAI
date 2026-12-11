@@ -77,7 +77,9 @@ def preflight_question(context: DesignContext) -> DesignResponse | None:
                     question="Какую роль выполняет выбранное требование в обязательном разделении?",
                     gap="Область обязательного запрета не подтверждена явным фактом роли требования.",
                     dependent_decision="Выбрать компонент для назначения ответственности без нарушения правила.",
-                    available_evidence=[DesignCitation(ref=alias, quote=quote)] if quote else [],
+                    available_evidence=tuple(
+                        [DesignCitation(ref=alias, quote=quote)] if quote else []
+                    ),
                 )
             )
     return None

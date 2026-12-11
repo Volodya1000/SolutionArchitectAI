@@ -9,10 +9,14 @@ from solution_architect_ai.application.models.outbound.architecture_models impor
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
+from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
 
 
 def draft_view(revision: DraftRevision, codec: ArchitectureCodec) -> DraftView:
     decoded: DecodedModel = codec.decode(revision.canonical_json or revision.raw_json)
+    issues: tuple[ValidationIssue, ...] = tuple(
+        dict.fromkeys((*revision.validation.issues, *decoded.validation.issues))
+    )
     return DraftView(
         task_id=revision.task_id,
         version=revision.version,
@@ -20,9 +24,7 @@ def draft_view(revision: DraftRevision, codec: ArchitectureCodec) -> DraftView:
         raw_json=revision.raw_json,
         canonical_json=revision.canonical_json,
         model=decoded.model,
-        validation=ValidationView(
-            valid=revision.validation.valid, issues=revision.validation.issues
-        ),
+        validation=ValidationView(valid=not issues, issues=issues),
         author_id=revision.author_id,
         author_name=revision.author_name,
         created_at=revision.created_at,

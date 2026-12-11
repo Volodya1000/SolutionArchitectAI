@@ -18,7 +18,6 @@ from solution_architect_ai.application.internal.context.architecture_task_contex
 )
 from solution_architect_ai.application.models.inbound.publication_models import (
     InitializeArchitecture,
-    OperationOutcome,
     OperationStage,
     PublicationResult,
     RecoveryStatus,
@@ -136,12 +135,8 @@ class WorkspaceInitializer:
         binding: TaskBinding = replace(
             intent.binding, base_main_sha=base, head_sha=base, git_state=TaskGitState.READY
         )
-        operation = replace(
-            operation,
-            stage=OperationStage.COMPLETED,
-            outcome=OperationOutcome.SUCCEEDED,
-            inputs_ready=True,
-            result=binding,
+        operation = operation.succeed(
+            binding,
             recovery_status=RecoveryStatus.RECONCILIATION_REQUIRED
             if observed != base
             else RecoveryStatus.READY,

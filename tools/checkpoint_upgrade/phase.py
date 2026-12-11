@@ -90,6 +90,7 @@ class Checkpoint(BaseModel):
 
 
 class Snapshot(BaseModel):
+    extraction_json: str
     extraction: ExtractionView
     clarification: ClarificationView
     checkpoint: Checkpoint
@@ -186,6 +187,11 @@ async def snapshot(resource: ExtractionResources, run_id: UUID) -> dict[str, obj
     )
     session: AsyncSession
     async with sessions() as session:
+        extraction_json: str | None = await session.scalar(
+            text("SELECT snapshot_json FROM requirements_extractions WHERE id=:run"),
+            {"run": run_id},
+        )
+        assert extraction_json is not None
         parts: list[Row[tuple[str, str]]] = list(
             (
                 await session.execute(
@@ -225,6 +231,7 @@ async def snapshot(resource: ExtractionResources, run_id: UUID) -> dict[str, obj
             ).scalar_one()
         )
     return {
+        "extraction_json": extraction_json,
         "extraction": (await resource.view(run_id)).model_dump(mode="json"),
         "clarification": clarification.model_dump(mode="json"),
         "checkpoint": {
@@ -403,7 +410,7 @@ def verify_submitted_answer(
     assert submitted.decision.kind == submitted.command.kind == "answer"
     assert submitted.decision.text == submitted.command.text
     assert submitted.decision.basis == submitted.command.basis
-    assert submitted.decision.source_versions == submitted.command.source_versions
+    assert submitted.decision.source_versions == tuple(submitted.command.source_versions)
     assert submitted.clarification.questions[0].status == "answered"
     assert submitted.clarification.resume_pending
     assert submitted.clarification.cycle == old.clarification.cycle
@@ -462,6 +469,17 @@ async def apply_answer(
     )
 
 
+def _compatible_snapshot(snapshot_value: dict[str, object]) -> dict[str, object]:
+    result: dict[str, object] = dict(snapshot_value)
+    result["extraction"] = ExtractionView.model_validate(snapshot_value["extraction"]).model_dump(
+        mode="json", exclude={"configuration_current", "current_pipeline_versions"}
+    )
+    result["clarification"] = ClarificationView.model_validate(
+        snapshot_value["clarification"]
+    ).model_dump(mode="json")
+    return result
+
+
 async def resume(
     resource: ExtractionResources, scenario: str, previous: dict[str, object]
 ) -> dict[str, object]:
@@ -470,7 +488,13 @@ async def resume(
     service: ClarificationService = await resource.container.get(ClarificationService)
     worker: ExtractionWorker = await resource.container.get(ExtractionWorker)
     before: dict[str, object] = await snapshot(resource, run_id)
-    assert before == {key: value for key, value in previous.items() if key != "start_command"}
+    # Current pipeline metadata is a read projection and legitimately changes
+    # across prompt/context releases. Typed validation also supplies newly added
+    # optional profile defaults. Persisted JSON and every checkpoint value still
+    # compare exactly, before continuation or any new model request.
+    assert _compatible_snapshot(before) == _compatible_snapshot(
+        {key: value for key, value in previous.items() if key != "start_command"}
+    )
     command: ExtractionStart = ExtractionStart.model_validate(previous["start_command"])
     assert (await resource.service.start(command)).id == run_id
     answered: SubmittedAnswer | None = await apply_answer(resource, scenario, run_id)

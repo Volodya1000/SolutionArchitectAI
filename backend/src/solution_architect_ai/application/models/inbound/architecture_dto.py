@@ -2,9 +2,10 @@ from datetime import datetime
 from typing import Annotated, ClassVar, Literal
 from uuid import UUID
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, model_validator
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 from solution_architect_ai.domain.architecture import commands as domain_commands
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
 from solution_architect_ai.domain.architecture.model import (
@@ -15,20 +16,30 @@ from solution_architect_ai.domain.architecture.model import (
     ViewFolder,
 )
 from solution_architect_ai.domain.architecture.operations import ProjectedNode
+from solution_architect_ai.domain.architecture.validated_model import ValidatedArchitectureModel
+from solution_architect_ai.domain.immutability import require_immutable
 
 
 class ArchitectureDTO(DTO):
     model_config: ClassVar[ConfigDict] = ConfigDict(allow_inf_nan=False)
 
 
-class ValidationView(ArchitectureDTO):
+class ValidationView(ImmutableDTO):
+    model_config: ClassVar[ConfigDict] = ConfigDict(allow_inf_nan=False)
     valid: bool
     scope: Literal["structure"] = "structure"
     issues: tuple[ValidationIssue, ...]
     architecture_rules: Literal["not_checked"] = "not_checked"
 
+    @model_validator(mode="after")
+    def consistent_issues(self) -> "ValidationView":
+        if self.valid != (not self.issues):
+            raise ValueError("Validation flag must agree with its issues")
+        return self
 
-class DraftView(ArchitectureDTO):
+
+class DraftView(ImmutableDTO):
+    model_config: ClassVar[ConfigDict] = ConfigDict(allow_inf_nan=False)
     task_id: UUID
     version: int
     last_valid_version: int | None
@@ -40,6 +51,15 @@ class DraftView(ArchitectureDTO):
     author_name: str
     created_at: datetime
     base_head: str | None = None
+
+    @model_validator(mode="after")
+    def immutable_snapshot(self) -> "DraftView":
+        require_immutable(self.model)
+        if self.validation.valid:
+            if self.model is None:
+                raise ValueError("A valid draft requires a restorable model")
+            ValidatedArchitectureModel(self.model)
+        return self
 
 
 class ImportDraft(ArchitectureDTO):

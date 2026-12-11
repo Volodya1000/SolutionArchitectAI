@@ -1,4 +1,3 @@
-from dataclasses import replace
 from functools import partial
 from pathlib import Path
 from typing import Final
@@ -12,7 +11,7 @@ from backend.test_helpers.proposal_acceptance import (
     add_unrelated_obligation,
     sketch_reviewed_record,
 )
-from backend.test_helpers.proposals import proposal_stores
+from backend.test_helpers.proposals import proposal_stores, running_record
 from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
     VerifiedProposalBase,
@@ -68,7 +67,8 @@ async def prepare_sketch_review(
     store: SqlAlchemyProposalStore
     async with proposal_stores(case.resources.sessions).open() as store:
         await store.claim(
-            replace(record, view=record.view.with_status(ProposalStatus.RUNNING)), "3" * 64
+            running_record(record),
+            "3" * 64,
         )
         assert await store.finish(record)
     return record

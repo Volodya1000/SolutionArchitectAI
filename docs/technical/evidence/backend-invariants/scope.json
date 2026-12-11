@@ -1,0 +1,21 @@
+{
+  "baseline_sha": "3f746ffc58e2154d3083b5e0da0ddb7f61972964",
+  "report_sha": "45ec4a8135afa76c052dd1d6a6ed4c0b4252aba9",
+  "pr70_merged": true,
+  "before": {
+    "python_files": 548,
+    "source_lines": 45800,
+    "classes": 776,
+    "dataclasses": 167,
+    "frozen_dataclasses": 158,
+    "pydantic_classes": 277
+  },
+  "after": {
+    "python_files": 557,
+    "source_lines": 47062,
+    "classes": 799,
+    "dataclasses": 184,
+    "frozen_dataclasses": 175,
+    "pydantic_classes": 282
+  }
+}

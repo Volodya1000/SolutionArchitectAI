@@ -81,7 +81,7 @@ class CapturingInteractionModel:
                 question="Подтвердите правило транспорта.",
                 gap="Требуется проверка применимости.",
                 dependent_decision="Изменение интерфейса.",
-                available_evidence=[],
+                available_evidence=(),
             )
         )
         return StructuredResponse(text=response.model_dump_json(), finish_reason="stop")

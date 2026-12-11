@@ -1,0 +1,71 @@
+{
+  "old_sha": "c764ecf44bcffdb587b85058ab0587c2c09ab941",
+  "baseline_sha": "3f746ffc58e2154d3083b5e0da0ddb7f61972964",
+  "executed_on": "2026-12-11",
+  "database": "real PostgreSQL 18 in disposable isolated databases",
+  "historical_product_checkout_clean": true,
+  "status": "pre-existing continuation refusal reproduced in both versions; not an all-scenarios pass",
+  "experiments": [
+    {
+      "subject": "unchanged main product code",
+      "head_at_execution": "3f746ffc58e2154d3083b5e0da0ddb7f61972964",
+      "working_tree_dirty": true,
+      "product_changed": false,
+      "seed_sha256": "09e5dd5155f37f6e0381bceda81d9bd7c0feff902fc44937b46493376098bc30",
+      "seed_harness_sha256": "c3fa2ec3274562735afbc37379e3cc9bf41fa6b50ad1c7286258f133a782be17",
+      "resume_harness_sha256": "a93f801fd820cdf3550251204f2ed33c100ef3402dc0463886844339549a1a6a",
+      "initial_restore_comparison": "passed before continuation",
+      "scenario_A": {
+        "status": "failed",
+        "error_code": "model_profile_changed",
+        "requests": 1,
+        "progress": {
+          "total_parts": 3,
+          "completed_parts": 1
+        },
+        "seed_requests": 1
+      },
+      "scenarios_B_to_E": "seeded historically; not resumed because A stopped the verifier",
+      "log_sha256": "3e89202e43b73940ebfe5b102e23e702cfdb70de41e3a7e537de2841511293c5"
+    },
+    {
+      "subject": "refactor working tree",
+      "head_at_execution": "3f746ffc58e2154d3083b5e0da0ddb7f61972964",
+      "working_tree_dirty": true,
+      "product_changed": true,
+      "seed_sha256": "1468dc47b7968a4e53602cdef97baaf5c7c4f770915353c906c6467297f93ffa",
+      "seed_harness_sha256": "c3fa2ec3274562735afbc37379e3cc9bf41fa6b50ad1c7286258f133a782be17",
+      "resume_harness_sha256": "a93f801fd820cdf3550251204f2ed33c100ef3402dc0463886844339549a1a6a",
+      "initial_restore_comparison": "passed before continuation",
+      "scenario_A": {
+        "status": "failed",
+        "error_code": "model_profile_changed",
+        "requests": 1,
+        "progress": {
+          "total_parts": 3,
+          "completed_parts": 1
+        },
+        "seed_requests": 1
+      },
+      "scenarios_B_to_E": "seeded historically; not resumed because A stopped the verifier",
+      "log_sha256": "f419529ece3de6bd46b3ad44cc543af45f28d2a14ae847a7b5f0139182c6c9db"
+    }
+  ],
+  "comparison": {
+    "exact": [
+      "raw extraction snapshot JSON",
+      "all checkpoint values and next nodes",
+      "parts",
+      "review steps",
+      "revisions",
+      "operation identity",
+      "active-time fields"
+    ],
+    "DTO_defaults": "optional fields materialized with the corresponding current validators",
+    "excluded_read_projections": [
+      "configuration_current",
+      "current_pipeline_versions"
+    ]
+  },
+  "policy": "model_profile_changed guard and continuation assertions remain enabled; no old profile rewritten; no paid LLM calls"
+}

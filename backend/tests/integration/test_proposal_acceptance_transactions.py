@@ -23,7 +23,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from backend.test_helpers.acceptance_case import AcceptanceCase, acceptance_resources
-from backend.test_helpers.proposals import proposal_stores
+from backend.test_helpers.proposals import proposal_stores, running_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.internal.architecture.design.candidate_diff import (
@@ -65,6 +65,7 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
     DesignDelta,
     DesignPreview,
 )
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.applicability_models import (
     Applicability,
     ApplicabilityChoice,
@@ -72,6 +73,7 @@ from solution_architect_ai.application.models.inbound.applicability_models impor
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalCommand,
+    ProposalDecisionAudit,
     ProposalStatus,
     ProposalView,
 )
@@ -185,7 +187,9 @@ def archived_review_for_route(
     )
     return replace(
         record,
-        view=preview_view(initial, response, old_preview, record.pins_json, context),
+        state=ProposalState.from_view(
+            preview_view(initial, response, old_preview, record.pins_json, context)
+        ),
         # Rehosting starts a current attempt rather than reusing the archived, expired lease.
         deadline=case.record.deadline,
     ), VerifiedProposalBase(base.model, PINS.validate_json(record.pins_json))
@@ -208,7 +212,8 @@ async def test_archived_ready_review_cannot_append_through_normal_accept_route(
     store: SqlAlchemyProposalStore
     async with proposal_stores(case.resources.sessions).open() as store:
         await store.claim(
-            replace(record, view=record.view.with_status(ProposalStatus.RUNNING)), "2" * 64
+            running_record(record),
+            "2" * 64,
         )
         assert await store.finish(record)
 
@@ -628,14 +633,16 @@ async def test_accept_races_competing_decision_with_one_winner(
                             "feedback": "Compare the maintenance cost.",
                         }
                     ),
-                    view=current.view.model_copy(
-                        update={
-                            "proposal_id": child_id,
-                            "message_id": child_id,
-                            "status": ProposalStatus.RUNNING,
-                            "parent_proposal_id": current.view.proposal_id,
-                            "feedback": "Compare the maintenance cost.",
-                        }
+                    state=ProposalState.from_view(
+                        running_record(current).view.model_copy(
+                            update={
+                                "proposal_id": child_id,
+                                "message_id": child_id,
+                                "status": ProposalStatus.RUNNING,
+                                "parent_proposal_id": current.view.proposal_id,
+                                "feedback": "Compare the maintenance cost.",
+                            }
+                        )
                     ),
                     candidate_json=None,
                     response_json=None,
@@ -643,7 +650,15 @@ async def test_accept_races_competing_decision_with_one_winner(
                 await store.claim(child, "2" * 64)
                 return (await store.get(current.view.proposal_id)).view
             status: ProposalStatus = require_transition(current.view.status, action)
-            view: ProposalView = current.view.model_copy(update={"status": status})
+            view: ProposalView = current.view.with_decision(
+                status,
+                ProposalDecisionAudit(
+                    reason="Competing rejection",
+                    decision_actor_id=case.resources.actor.id,
+                    decision_actor_name=case.resources.actor.name,
+                    decided_at=datetime.now(UTC),
+                ),
+            )
             await store.decision(view, uuid4(), "2" * 64, action)
             return view
 

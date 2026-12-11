@@ -16,7 +16,6 @@ from solution_architect_ai.application.models.inbound.publication_models import 
 from solution_architect_ai.application.models.inbound.task_models import (
     TaskArchitectureStatus,
     TaskBinding,
-    TaskGitState,
 )
 from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
 from solution_architect_ai.application.models.outbound.git_models import FrozenCommit
@@ -35,6 +34,7 @@ from solution_architect_ai.persistence.architecture.operation_models import Arch
 from solution_architect_ai.persistence.architecture.revision_queries import read_draft_revisions
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow, WorkspaceRepositoryRow
 from solution_architect_ai.persistence.stored_data import read_stored_json_value
+from solution_architect_ai.persistence.tasks.binding_mapping import read_task_binding
 
 
 def operation_value(row: ArchitectureOperationRow) -> ArchitectureOperation:
@@ -44,16 +44,49 @@ def operation_value(row: ArchitectureOperationRow) -> ArchitectureOperation:
         failure=StoredDataCorrupt("architecture_operation_corrupt"),
     )
     if (
-        row.intent_json != TypeAdapter(PublicationIntent).dump_json(value.intent).decode()
-        or row.inputs_ready != value.inputs_ready
-        or row.stage != value.stage
-        or row.outcome != value.outcome
+        row.intent_json,
+        row.inputs_ready,
+        row.stage,
+        row.outcome,
+        row.recovery_status,
+        row.workspace_id,
+        row.operation_id,
+        row.task_id,
+        row.repository_id,
+        row.branch_ref,
+        row.command_kind,
+        row.request_digest,
+        row.payload_digest,
+        row.selected_draft_digest,
+        row.draft_version,
+    ) != (
+        TypeAdapter(PublicationIntent).dump_json(value.intent).decode(),
+        value.inputs_ready,
+        value.stage,
+        value.outcome,
+        value.recovery_status,
+        value.intent.binding.workspace_id,
+        value.intent.operation_id,
+        value.intent.binding.task_id,
+        value.intent.binding.repository_id,
+        value.intent.binding.branch_ref or "",
+        value.intent.command_kind,
+        value.intent.request_digest,
+        value.intent.payload_digest,
+        value.intent.selected_draft_digest,
+        value.intent.draft_version,
     ):
         raise StoredDataCorrupt("architecture_operation_corrupt")
     if value.frozen is not None and (
         row.commit_bytes != value.frozen.commit_bytes.encode()
         or row.planned_sha != value.frozen.planned_sha
         or row.frozen_json != TypeAdapter(FrozenCommit).dump_json(value.frozen).decode()
+        or row.published_model_digest != value.frozen.model_digest
+    ):
+        raise StoredDataCorrupt("architecture_operation_corrupt")
+    if value.frozen is None and any(
+        item is not None
+        for item in (row.commit_bytes, row.planned_sha, row.frozen_json, row.published_model_digest)
     ):
         raise StoredDataCorrupt("architecture_operation_corrupt")
     return value
@@ -132,16 +165,7 @@ class SqlAlchemyPublicationStore:
         )
         if task is None:
             raise Missing("task")
-        return TaskBinding(
-            task.id,
-            task.project_id,
-            workspace_id,
-            task.repository_id,
-            task.branch_ref,
-            task.base_main_sha,
-            task.head_sha,
-            TaskGitState(task.git_state),
-        )
+        return read_task_binding(task, workspace_id, task.repository_id)
 
     async def architecture_status(self, workspace_id: UUID) -> TaskArchitectureStatus:
         binding: TaskBinding = await self.resolve_binding(workspace_id)
@@ -326,6 +350,11 @@ class SqlAlchemyPublicationStore:
                 .with_for_update()
             )
         ).one()
+        previous: ArchitectureOperation = operation_value(row)
+        try:
+            previous.validate_successor(operation)
+        except ValueError:
+            raise StoredDataCorrupt("architecture_operation_corrupt") from None
         row.stage = operation.stage.value
         row.outcome = operation.outcome.value
         row.recovery_status = operation.recovery_status.value

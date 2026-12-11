@@ -14,7 +14,7 @@ from backend.test_helpers.architecture_resources import PublicationResources, pu
 from backend.test_helpers.data_flows import data_record
 from backend.test_helpers.interactions import interaction_record
 from backend.test_helpers.proposal_acceptance import acceptance_record
-from backend.test_helpers.proposals import proposal_stores
+from backend.test_helpers.proposals import proposal_stores, running_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance import (
     ProposalAcceptance,
@@ -29,9 +29,9 @@ from solution_architect_ai.application.internal.architecture.publication.publica
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalCommand,
-    ProposalStatus,
     ProposalView,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
@@ -143,7 +143,8 @@ async def acceptance_resources(
         async with proposal_stores(resources.sessions).open() as store:
             await store.claim(
                 replace(
-                    record, view=record.view.model_copy(update={"status": ProposalStatus.RUNNING})
+                    record,
+                    state=ProposalState.from_view(running_record(record).view),
                 ),
                 "1" * 64,
             )

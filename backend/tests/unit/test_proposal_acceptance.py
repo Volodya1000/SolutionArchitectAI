@@ -46,6 +46,7 @@ from solution_architect_ai.application.internal.models.design_context_models imp
     ProposalSketchContext,
 )
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalStatus,
     ProposalView,
@@ -121,8 +122,10 @@ def test_reconstructed_review_cannot_substitute_a_sketch_or_its_source_basis(mis
     record = replace(
         record,
         context_json=encoded,
-        view=ProposalView.model_validate(
-            record.view.model_dump() | {"input_digest": digest_text(encoded)}
+        state=ProposalState.from_view(
+            ProposalView.model_validate(
+                record.view.model_dump() | {"input_digest": digest_text(encoded)}
+            )
         ),
     )
 
@@ -175,7 +178,9 @@ def test_revised_candidate_reproduces_the_frozen_previous_proposal_context() -> 
         command=command,
         context_json=context.manifest_json,
         candidate_json=codec.encode(candidate.candidate),
-        view=preview_view(initial, response, candidate, record.pins_json, context),
+        state=ProposalState.from_view(
+            preview_view(initial, response, candidate, record.pins_json, context)
+        ),
     )
 
     accepted: ArchitectureModel = validated_candidate(record, base, codec)
@@ -208,8 +213,12 @@ def test_modified_visible_review_cannot_be_accepted(field: str) -> None:
     record: ProposalRecord
     base: VerifiedProposalBase
     record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
-    changed: ProposalRecord = replace(
-        record, view=record.view.model_copy(update={field: () if field == "diff" else "b" * 64})
+    if field == "diff":
+        with pytest.raises(ValueError, match="READY requires"):
+            record.view.model_copy(update={"diff": ()})
+        return
+    changed: ProposalRecord = record.with_view(
+        record.view.model_copy(update={"review_digest": "b" * 64})
     )
     with pytest.raises(ArchitectureFailure) as error:
         validated_candidate(changed, base, JsonArchitectureCodec())
@@ -228,8 +237,10 @@ def test_data_scope_and_selected_flow_survive_frozen_sketch_handoff_and_acceptan
         command=StartProposal.model_validate(
             record.command.model_dump() | {"data_subject_id": REFERENCE_FLOW}
         ),
-        view=ProposalView.model_validate(
-            record.view.model_dump() | {"data_subject_id": REFERENCE_FLOW}
+        state=ProposalState.from_view(
+            ProposalView.model_validate(
+                record.view.model_dump() | {"data_subject_id": REFERENCE_FLOW}
+            )
         ),
     )
     sketch: SketchView

@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 from pathlib import Path
-from typing import Final
+from typing import Final, Literal
 from uuid import UUID, uuid4
 from zipfile import ZipFile
 
@@ -21,6 +21,7 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
     VerifiedProposalBase,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
+    CandidateAssessment,
     DesignCitation,
     DesignProposal,
     DesignResponse,
@@ -47,6 +48,39 @@ from tools.design_evaluation.runner import case_context
 
 CONSTRAINT_ID: Final[UUID] = UUID("4ebf97c4-ab93-5ed9-bcfa-008e0feb2423")
 RULE_ID: Final[UUID] = UUID("bfd358cb-d69e-5bb9-9fd3-2b7854f80b6d")
+
+
+def with_evidence(
+    response: DesignResponse,
+    citations: tuple[DesignCitation, ...],
+    *,
+    location: Literal["rationale", "alternative", "candidate"] = "rationale",
+) -> DesignResponse:
+    assert isinstance(response.result, DesignProposal)
+    result: DesignProposal = response.result
+    if location == "rationale":
+        result = result.model_copy(
+            update={"rationale": result.rationale.model_copy(update={"evidence": citations})}
+        )
+    elif location == "alternative":
+        result = result.model_copy(
+            update={"alternative": result.alternative.model_copy(update={"evidence": citations})}
+        )
+    else:
+        candidate: CandidateAssessment = result.considered_candidates[0]
+        result = result.model_copy(
+            update={
+                "considered_candidates": (
+                    candidate.model_copy(
+                        update={
+                            "reason": candidate.reason.model_copy(update={"evidence": citations})
+                        }
+                    ),
+                    *result.considered_candidates[1:],
+                )
+            }
+        )
+    return response.model_copy(update={"result": result})
 
 
 @pytest.fixture(name="archived_case", scope="module")
@@ -77,11 +111,13 @@ def test_unknown_scope_is_not_resolved_by_sprinkling_complete_citations(
     response: DesignResponse = archived_response(archived_run("DR-06", 1))
     assert isinstance(response.result, DesignProposal)
     # Even real quotes do not establish typed scope or prove the minute SLA.
-    response.result.rationale.evidence.extend(
-        [
+    response = with_evidence(
+        response,
+        (
+            *response.result.rationale.evidence,
             DesignCitation(ref="R1", quote=archived_case.model.requirements[0].original_text),
             DesignCitation(ref="L1", quote=archived_case.model.rules[0].text),
-        ]
+        ),
     )
     checked: DesignPreview = preview(
         case_context(archived_case), response, uuid4(), JsonArchitectureCodec()
@@ -131,7 +167,9 @@ def test_incidental_selected_requirement_quote_is_not_complete_support(
 ) -> None:
     context, response = supported
     assert isinstance(response.result, DesignProposal)
-    response.result.rationale.evidence[0] = DesignCitation(ref="R1", quote=quote)
+    response = with_evidence(
+        response, (DesignCitation(ref="R1", quote=quote), *response.result.rationale.evidence[1:])
+    )
     checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
     assert checked.status == "needs_input"
     assert checked.candidate is None
@@ -215,13 +253,23 @@ def test_applicable_rule_must_have_complete_support_in_the_rationale(
     context, response = supported
     context = role_context(context)
     assert isinstance(response.result, DesignProposal)
+    selected: DesignProposal = response.result
     citation: DesignCitation = DesignCitation(ref="L1", quote=context.model.rules[0].text)
     if location == "alternative":
-        response.result.alternative.evidence.append(citation)
+        response = with_evidence(
+            response, (*selected.alternative.evidence, citation), location="alternative"
+        )
     elif location == "candidate":
-        response.result.considered_candidates[0].reason.evidence.append(citation)
+        response = with_evidence(
+            response,
+            (*selected.considered_candidates[0].reason.evidence, citation),
+            location="candidate",
+        )
     elif location == "incidental":
-        response.result.rationale.evidence.append(DesignCitation(ref="L1", quote="loading"))
+        response = with_evidence(
+            response,
+            (*selected.rationale.evidence, DesignCitation(ref="L1", quote="loading")),
+        )
     checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
     assert checked.status == "needs_input"
     assert checked.candidate is None
@@ -234,8 +282,12 @@ def test_current_fully_cited_typed_role_rule_allows_a_candidate(
     context, response = supported
     context = role_context(context)
     assert isinstance(response.result, DesignProposal)
-    response.result.rationale.evidence.append(
-        DesignCitation(ref="L1", quote=context.model.rules[0].text)
+    response = with_evidence(
+        response,
+        (
+            *response.result.rationale.evidence,
+            DesignCitation(ref="L1", quote=context.model.rules[0].text),
+        ),
     )
     checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
     assert checked.status == "ready"
@@ -258,8 +310,12 @@ def test_old_rule_revision_alias_cannot_supply_current_support(
         ),
     )
     assert isinstance(response.result, DesignProposal)
-    response.result.rationale.evidence.append(
-        DesignCitation(ref="L1", quote=context.model.rules[0].text)
+    response = with_evidence(
+        response,
+        (
+            *response.result.rationale.evidence,
+            DesignCitation(ref="L1", quote=context.model.rules[0].text),
+        ),
     )
     checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
     assert checked.status == "needs_input"
@@ -362,12 +418,11 @@ def test_long_fact_requires_complete_ordered_quotes_from_the_current_record(
     elif order == "truncated":
         chunks[-1] = chunks[-1][:-1]
     target: DesignCitation = response.result.rationale.evidence[1]
-    response.result.rationale.evidence[:] = [
-        *(DesignCitation(ref="R1", quote=chunk) for chunk in chunks),
-        target,
-    ]
-    response.result.alternative.evidence[:] = [target]
-    response.result.considered_candidates[0].reason.evidence[:] = [target]
+    response = with_evidence(
+        response, (*(DesignCitation(ref="R1", quote=chunk) for chunk in chunks), target)
+    )
+    response = with_evidence(response, (target,), location="alternative")
+    response = with_evidence(response, (target,), location="candidate")
     checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
     assert checked.status == ("ready" if order == "complete" else "needs_input")
     assert (checked.candidate is not None) == (order == "complete")
@@ -406,8 +461,12 @@ def test_an_additional_original_quote_does_not_hide_verified_normalized_support(
         context.request_text,
     )
     assert isinstance(response.result, DesignProposal)
-    response.result.rationale.evidence.append(
-        DesignCitation(ref="R1", quote=requirement.original_text)
+    response = with_evidence(
+        response,
+        (
+            *response.result.rationale.evidence,
+            DesignCitation(ref="R1", quote=requirement.original_text),
+        ),
     )
     checked: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
     assert checked.status == "ready"

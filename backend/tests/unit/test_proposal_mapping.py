@@ -17,11 +17,13 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     ReuseComponent,
 )
 from solution_architect_ai.application.internal.models.design_context_models import (
+    ContextSnapshotIdentity,
     DesignAlias,
     DesignAnalysisRef,
     DesignContext,
 )
 from solution_architect_ai.application.internal.models.design_preview_models import (
+    DesignDelta,
     DesignPreview,
     DesignPreviewStatus,
 )
@@ -56,7 +58,7 @@ def test_question_card_retains_gap_and_exact_answer_identity() -> None:
             ),
         ),
         "{}",
-        "a" * 64,
+        ContextSnapshotIdentity("{}").digest,
         (),
     )
     answer: AnalysisAnswer = AnalysisAnswer(
@@ -92,7 +94,7 @@ def test_question_card_retains_gap_and_exact_answer_identity() -> None:
             question="Кто выполняет восстановление?",
             gap="Граница ответственности не указана",
             dependent_decision="Назначить исполнителя",
-            available_evidence=[DesignCitation(ref="A1", quote="Ответ архитектора")],
+            available_evidence=(DesignCitation(ref="A1", quote="Ответ архитектора"),),
         )
     )
     base: ProposalView = ProposalView.model_validate(
@@ -124,21 +126,21 @@ def test_question_card_retains_gap_and_exact_answer_identity() -> None:
 
 def test_ready_card_retains_model_declared_unknown_conditions() -> None:
     citation: DesignCitation = DesignCitation(ref="R1", quote="Обязанность")
-    claim: DesignClaim = DesignClaim(statement="Выбор зависит от владельца", evidence=[citation])
+    claim: DesignClaim = DesignClaim(statement="Выбор зависит от владельца", evidence=(citation,))
     response: DesignResponse = DesignResponse(
         result=DesignProposal(
             tag="propose",
             requirement_ref="R1",
             choice=ReuseComponent(tag="reuse_component", existing_ref="C1"),
             rationale=claim,
-            considered_candidates=[],
+            considered_candidates=(),
             alternative=DesignAlternative(
                 description="Другой обработчик",
                 consequences="Отдельное сопровождение",
                 boundaries="Внутри системы",
-                evidence=[citation],
+                evidence=(citation,),
             ),
-            unknown_conditions=["Владелец пока не проверен"],
+            unknown_conditions=("Владелец пока не проверен",),
         )
     )
     context: DesignContext = DesignContext(
@@ -149,13 +151,19 @@ def test_ready_card_retains_model_declared_unknown_conditions() -> None:
         None,
         (DesignAlias("R1", SubjectRef(SubjectKind.REQUIREMENT, UUID(int=2)), "Обязанность"),),
         "{}",
-        "a" * 64,
+        ContextSnapshotIdentity("{}").digest,
         (),
     )
     card: ProposalView = preview_view(
         proposal_record(UUID(int=4)).view,
         response,
-        DesignPreview(DesignPreviewStatus.READY),
+        DesignPreview(
+            DesignPreviewStatus.READY,
+            candidate=context.model,
+            candidate_digest="b" * 64,
+            review_digest="c" * 64,
+            diff=(DesignDelta("/decision", None, "{}"),),
+        ),
         "{}",
         context,
     )

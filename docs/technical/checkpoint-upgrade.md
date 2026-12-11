@@ -76,6 +76,22 @@ No product compatibility shim or persistence migration was necessary: persisted
 stage names and primitive channel fields remained compatible across the moved
 state type and extracted workflow orchestration.
 
+## Recheck after model and context changes
+
+The December backend-invariants work reran the exact historical SHA against both
+unchanged `main@3f746ff` and the refactor. Both stop scenario A with
+`model_profile_changed`, retaining one of three parts and the original single
+request. Scenarios B–E are not claimed as passed by these interrupted runs.
+See [the comparison](evidence/backend-invariants/checkpoint-comparison.json).
+The November result above applies to its recorded new SHA, not to these versions.
+
+The harness now translates moved DI imports and compares raw extraction snapshot
+JSON in addition to checkpoint values. Initial read comparison materializes
+new optional DTO defaults and excludes only computed current-pipeline metadata;
+raw SQL JSON, checkpoint channels, parts and revisions still compare exactly.
+Profile guards and continuation assertions remain active. Resuming an old partial
+extraction with a different LLM profile is not forced by the harness.
+
 Independent review strengthened the assertions: scenario A compares every saved
 historical requirement, ID and source evidence with the final merged result;
 scenario C requires exactly one actual `clarification_review` request and its

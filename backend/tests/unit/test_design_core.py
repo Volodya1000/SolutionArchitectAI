@@ -174,10 +174,10 @@ def response_fixture(context: DesignContext) -> DesignResponse:
     component: str = alias_for(context, SubjectKind.OBJECT, "component")
     claim: DesignClaim = DesignClaim(
         statement="Existing component has the documented responsibility.",
-        evidence=[
+        evidence=(
             DesignCitation(ref=selected, quote="Load sales daily."),
             DesignCitation(ref=component, quote="Load sales daily."),
-        ],
+        ),
     )
     return DesignResponse(
         result=DesignProposal(
@@ -185,14 +185,14 @@ def response_fixture(context: DesignContext) -> DesignResponse:
             requirement_ref=selected,
             choice=ReuseComponent(tag="reuse_component", existing_ref=component),
             rationale=claim,
-            considered_candidates=[CandidateAssessment(existing_ref=component, reason=claim)],
+            considered_candidates=(CandidateAssessment(existing_ref=component, reason=claim),),
             alternative=DesignAlternative(
                 description="Create a separately operated internal loader.",
                 consequences="Adds an independently deployed component and maintenance cost.",
                 boundaries="No external systems or interfaces are added.",
-                evidence=claim.evidence,
+                evidence=tuple(claim.evidence),
             ),
-            unknown_conditions=[],
+            unknown_conditions=(),
         )
     )
 
@@ -247,7 +247,7 @@ def test_schema_rejects_blank_text_and_unknown_discriminators() -> None:
             question="  ",
             gap="missing responsibility",
             dependent_decision="Choose component",
-            available_evidence=[],
+            available_evidence=(),
         )
     with pytest.raises(ValidationError, match="union_tag_invalid"):
         DesignResponse.model_validate({"result": {"tag": "execute"}})
@@ -287,11 +287,11 @@ def test_reuse_must_cite_the_selected_components_explicit_responsibility_fact() 
     assert isinstance(response.result, DesignProposal)
     requirement_only: DesignClaim = DesignClaim(
         statement="Assignment is suitable.",
-        evidence=[
+        evidence=(
             DesignCitation(
                 ref=alias_for(context, SubjectKind.REQUIREMENT, "req"), quote="Load sales daily."
-            )
-        ],
+            ),
+        ),
     )
     response = response.model_copy(
         update={
@@ -323,7 +323,7 @@ def test_claim_quotes_cannot_be_borrowed_from_a_different_alias() -> None:
         update={
             "result": response.result.model_copy(
                 update={
-                    "rationale": DesignClaim(statement="Incorrect attribution", evidence=[wrong])
+                    "rationale": DesignClaim(statement="Incorrect attribution", evidence=(wrong,))
                 }
             )
         }
@@ -471,11 +471,11 @@ def test_create_with_data_owner_returns_domain_diagnostic_without_modifying_base
     context: DesignContext = context_fixture(base)
     claim: DesignClaim = DesignClaim(
         statement="A new internal loader is needed.",
-        evidence=[
+        evidence=(
             DesignCitation(
                 ref=alias_for(context, SubjectKind.REQUIREMENT, "req"), quote="Load sales daily."
-            )
-        ],
+            ),
+        ),
     )
     response: DesignResponse = DesignResponse(
         result=DesignProposal(
@@ -490,18 +490,18 @@ def test_create_with_data_owner_returns_domain_diagnostic_without_modifying_base
                 necessity="No documented loader exists.",
             ),
             rationale=claim,
-            considered_candidates=[
+            considered_candidates=(
                 CandidateAssessment(
                     existing_ref=alias_for(context, SubjectKind.OBJECT, "other"), reason=claim
-                )
-            ],
+                ),
+            ),
             alternative=DesignAlternative(
                 description="Assign manual ingestion.",
                 consequences="Requires daily operator work.",
                 boundaries="No new component.",
-                evidence=claim.evidence,
+                evidence=tuple(claim.evidence),
             ),
-            unknown_conditions=[],
+            unknown_conditions=(),
         )
     )
     result: DesignPreview = preview(
@@ -524,7 +524,7 @@ def test_needs_input_has_no_candidate_and_no_model_effect() -> None:
             question="Who operates the loader?",
             gap="Responsibility is unknown.",
             dependent_decision="Choose the ingestion owner.",
-            available_evidence=[],
+            available_evidence=(),
         )
     )
     result: DesignPreview = preview(
@@ -724,12 +724,12 @@ def test_create_allocates_stable_ids_and_preserves_existing_records() -> None:
     selected: str = alias_for(context, SubjectKind.REQUIREMENT, "req")
     claim: DesignClaim = DesignClaim(
         statement="No documented ingestion component exists.",
-        evidence=[
+        evidence=(
             DesignCitation(ref=selected, quote="Load sales daily."),
             DesignCitation(
                 ref=alias_for(context, SubjectKind.RULE, "separation"), quote="Separate roles."
             ),
-        ],
+        ),
     )
     response: DesignResponse = DesignResponse(
         result=DesignProposal(
@@ -744,14 +744,14 @@ def test_create_allocates_stable_ids_and_preserves_existing_records() -> None:
                 owner_ref=alias_for(context, SubjectKind.OBJECT, "owner"),
             ),
             rationale=claim,
-            considered_candidates=[],
+            considered_candidates=(),
             alternative=DesignAlternative(
                 description="Manual ingestion",
                 consequences="Daily operator effort.",
                 boundaries="No new component.",
-                evidence=claim.evidence,
+                evidence=tuple(claim.evidence),
             ),
-            unknown_conditions=[],
+            unknown_conditions=(),
         )
     )
     result: DesignPreview = preview(

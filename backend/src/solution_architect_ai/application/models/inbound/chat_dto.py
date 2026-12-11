@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated, ClassVar, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from solution_architect_ai.domain.discussions import DiscussionState
 from solution_architect_ai.domain.messages import MessageRole
@@ -16,7 +16,17 @@ type ChatTitleState = Annotated[
 ]
 
 
-type Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=16000)]
+def database_text(value: str) -> str:
+    if "\0" in value:
+        raise ValueError("Text must not contain U+0000")
+    return value
+
+
+type Text = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=16000),
+    AfterValidator(database_text),
+]
 
 
 class DTO(BaseModel):
@@ -28,7 +38,9 @@ class DTO(BaseModel):
 
 
 type ChatTitle = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=120),
+    AfterValidator(database_text),
 ]
 
 

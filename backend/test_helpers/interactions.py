@@ -7,6 +7,7 @@ from uuid import NAMESPACE_URL, uuid5
 from pydantic import TypeAdapter
 
 from backend.test_helpers.data_flows import REFERENCE_FLOW, alias, data_record
+from backend.test_helpers.proposals import running_record
 from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
 )
@@ -27,6 +28,7 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalView,
     StartProposal,
@@ -70,7 +72,7 @@ def interaction_record(
         result=DesignInteractionProposal(
             tag="propose_interactions",
             requirement_ref=alias(context, context.requirement_ref.id),
-            operations=[
+            operations=(
                 InterfaceOperation(
                     tag="upsert_interface",
                     local_key="reference-api",
@@ -79,7 +81,7 @@ def interaction_record(
                     protocol="HTTPS",
                     port=443,
                     security="TLS",
-                    evidence=data.result.rationale.evidence,
+                    evidence=tuple(data.result.rationale.evidence),
                 ),
                 InteractionOperation(
                     tag="upsert_interaction",
@@ -89,13 +91,13 @@ def interaction_record(
                     receiver_ref=alias(context, model.objects[1].id),
                     interface_ref="reference-api",
                     mode="Синхронный запрос и ответ",
-                    flow_refs=[alias(context, REFERENCE_FLOW)],
-                    evidence=data.result.rationale.evidence,
+                    flow_refs=(alias(context, REFERENCE_FLOW),),
+                    evidence=tuple(data.result.rationale.evidence),
                 ),
-            ],
+            ),
             rationale=data.result.rationale,
             alternative=data.result.alternative,
-            unknown_conditions=[],
+            unknown_conditions=(),
         )
     )
     return frozen_interaction_record(original, verified, context, response)
@@ -121,7 +123,7 @@ def frozen_interaction_record(
         }
     )
     initial: ProposalView = ProposalView.model_validate(
-        original.view.model_dump()
+        running_record(original).view.model_dump()
         | {
             "status": "running",
             "design_scope": "interactions",
@@ -139,7 +141,9 @@ def frozen_interaction_record(
         base_json=codec.encode(model),
         context_json=context.manifest_json,
         pins_json=pins_json,
-        view=preview_view(initial, response, candidate, pins_json, context),
+        state=ProposalState.from_view(
+            preview_view(initial, response, candidate, pins_json, context)
+        ),
         candidate_json=codec.encode(candidate.candidate),
         response_json=response.model_dump_json(),
     )

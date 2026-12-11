@@ -133,7 +133,7 @@ async def execution_case_fixture(
                     question="Who owns reconciliation?",
                     gap="The system owner is unspecified.",
                     dependent_decision="Assign reconciliation to a component.",
-                    available_evidence=[],
+                    available_evidence=(),
                 )
             )
 

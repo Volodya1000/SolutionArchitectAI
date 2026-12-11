@@ -80,7 +80,7 @@ def validated_candidate(
             "proposal_review_conflict", "Контекст или точный diff предложения изменился"
         )
     expected: ProposalView = preview_view(
-        record.view, response, reproduced, record.pins_json, context
+        record.state.generation_input(), response, reproduced, record.pins_json, context
     )
     unchanged: tuple[bool, ...] = (
         pins == base.pins,

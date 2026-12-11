@@ -226,7 +226,7 @@ class PublicationPreparer:
                 "+0000",
             ),
         )
-        operation = replace(operation, inputs_ready=True, frozen=frozen)
+        operation = operation.freeze(frozen)
         await save_publication(self.task.store_context, self.task.scope.workspace_id, operation)
         await self.runtime.events.reached("after_recipe_freeze", intent.operation_id)
         return operation

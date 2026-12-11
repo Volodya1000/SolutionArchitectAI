@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 from pydantic import TypeAdapter
 
 from backend.test_helpers.proposal_acceptance import acceptance_record
+from backend.test_helpers.proposals import running_record
 from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
 )
@@ -30,6 +31,7 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalView,
     StartProposal,
@@ -94,7 +96,7 @@ def data_record(
         }
     )
     initial: ProposalView = ProposalView.model_validate(
-        original.view.model_dump()
+        running_record(original).view.model_dump()
         | {
             "status": "running",
             "design_scope": "data_flows",
@@ -112,7 +114,9 @@ def data_record(
         base_json=codec.encode(model),
         context_json=context.manifest_json,
         pins_json=pins_json,
-        view=preview_view(initial, response, candidate, pins_json, context),
+        state=ProposalState.from_view(
+            preview_view(initial, response, candidate, pins_json, context)
+        ),
         candidate_json=codec.encode(candidate.candidate),
         response_json=response.model_dump_json(),
     )
@@ -212,16 +216,16 @@ def data_response(context: DesignContext) -> DesignResponse:
             tag="propose_data_flow",
             requirement_ref=requirement,
             rationale=DesignClaim(
-                statement="Use the later directory readiness.", evidence=evidence
+                statement="Use the later directory readiness.", evidence=tuple(evidence)
             ),
             alternative=DesignAlternative(
                 description="Keep the current window.",
                 consequences="Directory delivery may be delayed.",
                 boundaries="Daily upload remains unchanged.",
-                evidence=evidence,
+                evidence=tuple(evidence),
             ),
-            unknown_conditions=[],
-            operations=[
+            unknown_conditions=(),
+            operations=(
                 DataSetOperation(
                     tag="upsert_data_set",
                     local_key="directory",
@@ -231,7 +235,7 @@ def data_response(context: DesignContext) -> DesignResponse:
                     storage_ref=alias(context, storage.id),
                     periodicity="On change",
                     readiness="Ready at 08:00",
-                    evidence=evidence,
+                    evidence=tuple(evidence),
                 ),
                 DataFlowOperation(
                     tag="upsert_data_flow",
@@ -240,12 +244,12 @@ def data_response(context: DesignContext) -> DesignResponse:
                     name="Directory delivery",
                     source_ref=alias(context, storage.id),
                     target_ref=alias(context, owner.id),
-                    data_refs=["directory"],
+                    data_refs=("directory",),
                     access_mode="read",
                     periodicity="On change",
                     transfer_window="08:00-09:00",
-                    evidence=evidence,
+                    evidence=tuple(evidence),
                 ),
-            ],
+            ),
         )
     )

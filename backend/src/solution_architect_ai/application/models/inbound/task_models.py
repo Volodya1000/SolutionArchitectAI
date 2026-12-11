@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from enum import StrEnum
+from re import fullmatch
 from typing import Annotated
 from uuid import UUID
 
@@ -30,6 +31,40 @@ class TaskBinding:
     base_main_sha: GitSha | None
     head_sha: GitSha | None
     git_state: TaskGitState
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "git_state", TaskGitState(self.git_state))
+        if self.branch_ref is not None and self.branch_ref != f"refs/heads/task/{self.task_id}":
+            raise ValueError("Git branch must belong to the task")
+        for sha in (self.base_main_sha, self.head_sha):
+            if sha is not None and fullmatch(r"[0-9a-f]{40}", sha) is None:
+                raise ValueError("Git SHA must be a 40 character hex value")
+        if self.git_state == TaskGitState.READY:
+            _git: ReadyGitBinding = self.ready_git
+
+    @property
+    def ready_git(self) -> "ReadyGitBinding":
+        if (
+            self.git_state != TaskGitState.READY
+            or self.branch_ref is None
+            or self.base_main_sha is None
+            or self.head_sha is None
+        ):
+            raise ValueError("READY requires a complete Git binding")
+        return ReadyGitBinding(self.branch_ref, self.base_main_sha, self.head_sha)
+
+
+@dataclass(frozen=True)
+class ReadyGitBinding:
+    branch_ref: str
+    base_main_sha: str
+    head_sha: str
+
+    def __post_init__(self) -> None:
+        if fullmatch(r"refs/heads/task/[0-9a-f-]{36}", self.branch_ref) is None or any(
+            fullmatch(r"[0-9a-f]{40}", sha) is None for sha in (self.base_main_sha, self.head_sha)
+        ):
+            raise ValueError("Invalid ready Git binding")
 
 
 class CreateTask(DTO):

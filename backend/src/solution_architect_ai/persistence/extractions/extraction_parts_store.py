@@ -24,6 +24,9 @@ from solution_architect_ai.persistence.extractions.extraction_progress_queries i
     read_part_progress,
 )
 from solution_architect_ai.persistence.extractions.extraction_run_queries import read_extraction_row
+from solution_architect_ai.persistence.extractions.extraction_snapshot import (
+    read_extraction_snapshot,
+)
 from solution_architect_ai.persistence.stored_data import (
     read_stored_json,
     read_stored_value,
@@ -51,11 +54,7 @@ class ExtractionPartsStore:
             != RunStatus.RUNNING
         ):
             raise Conflict("extraction_not_running")
-        view: ExtractionView = read_stored_json(
-            ExtractionView,
-            row.snapshot_json,
-            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-        )
+        view: ExtractionView = read_extraction_snapshot(row)
         if await self._read_part(run_id, part.part_id) is not None:
             return
         self.session.add(

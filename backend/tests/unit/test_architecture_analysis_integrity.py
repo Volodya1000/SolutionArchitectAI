@@ -6,6 +6,7 @@ import pytest
 
 from solution_architect_ai.domain.architecture.analysis import (
     AnalysisAnswer,
+    AnalysisAssumption,
     AnalysisQuestion,
     AnalysisRisk,
     AnalysisSnapshot,
@@ -43,6 +44,7 @@ def selected_snapshot_model() -> ArchitectureModel:
         "Architect",
         datetime(2026, 11, 29, tzinfo=UTC),
         (requirement.id,),
+        assumption=AnalysisAssumption("Architect", "Review", "Risk", "Mitigation"),
         risk_id=UUID(int=70),
     )
     risk: AnalysisRisk = AnalysisRisk(UUID(int=70), answer.decision_id, "Consequence", "Mitigation")
