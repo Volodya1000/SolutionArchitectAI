@@ -1,9 +1,11 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Annotated, Final, Literal
 from uuid import UUID
 
 from pydantic import Field, JsonValue, TypeAdapter
 
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.data_context import data_model_input
 from solution_architect_ai.application.internal.architecture.design_analysis_context import (
     analysis_aliases,
 )
@@ -24,7 +26,9 @@ from solution_architect_ai.domain.architecture.model import (
     ArchitectureObject,
     Attribute,
     Decision,
+    ObjectKind,
     Relationship,
+    RelationshipKind,
     View,
 )
 from solution_architect_ai.domain.architecture.requirements import (
@@ -47,7 +51,9 @@ type CatalogRecord = (
 
 @dataclass(frozen=True)
 class DesignContextManifest:
-    context_version: Literal["design-context-1", "design-context-revision-1"]
+    context_version: Literal[
+        "design-context-1", "design-context-revision-1", "design-context-data-1"
+    ]
     request_text: str
     feedback: str | None
     requirement_ref: EntityRevision
@@ -55,6 +61,11 @@ class DesignContextManifest:
     model: dict[str, JsonValue]
     aliases: tuple[DesignAlias, ...]
     coverage: tuple[str, ...]
+    design_scope: Annotated[
+        Literal["component_responsibility", "data_flows"],
+        Field(exclude_if=lambda value: value == "component_responsibility"),
+    ] = "component_responsibility"
+    data_subject_id: Annotated[UUID | None, Field(exclude_if=lambda value: value is None)] = None
     previous_proposal: Annotated[
         PreviousProposal | None, Field(exclude_if=lambda value: value is None)
     ] = None
@@ -69,30 +80,23 @@ def build_context(
     view_id: UUID,
     request_text: str,
     feedback: str | None = None,
+    design_scope: Literal["component_responsibility", "data_flows"] = "component_responsibility",
 ) -> DesignContext:
-    if not request_text.strip() or len(request_text) > 8000:
-        raise ValueError("request_text must contain 1 to 8000 characters")
-    if feedback is not None and (not feedback.strip() or len(feedback) > 4000):
-        raise ValueError("feedback must contain 1 to 4000 characters")
-    if not any(
-        EntityRevision(item.id, item.revision) == requirement_ref for item in model.requirements
-    ):
-        raise ValueError("Selected requirement revision is not in the frozen model")
-    if not any(item.id == view_id and item.name.strip() for item in model.views):
-        raise ValueError("Selected named view is not in the frozen model")
+    validate_context_selection(model, requirement_ref, view_id, request_text, feedback)
     aliases: tuple[DesignAlias, ...] = (
         *build_aliases(model),
         *analysis_aliases(model, requirement_ref),
     )
     manifest: DesignContextManifest = DesignContextManifest(
-        "design-context-1",
+        "design-context-data-1" if design_scope == "data_flows" else "design-context-1",
         request_text,
         feedback,
         requirement_ref,
         view_id,
-        model_payload(model),
-        aliases,
+        data_model_input(model) if design_scope == "data_flows" else model_payload(model),
+        manifest_aliases(aliases, design_scope),
         COVERAGE,
+        design_scope=design_scope,
     )
     manifest_json: str = canonical_payload(manifest, MANIFEST_ADAPTER)
     return DesignContext(
@@ -105,6 +109,7 @@ def build_context(
         manifest_json,
         digest_text(manifest_json),
         COVERAGE,
+        design_scope=design_scope,
     )
 
 
@@ -211,3 +216,58 @@ def record_alias(
             referenced_pins(model, value.provenance.source_ids),
         )
     return DesignAlias(alias, ref, f"{value.name}\n{value.viewpoint}")
+
+
+def focus_data_subject(context: DesignContext, identifier: UUID | None) -> DesignContext:
+    if identifier is None:
+        return context
+    if context.design_scope != "data_flows" or not (
+        any(
+            item.id == identifier and item.kind == ObjectKind.DATA for item in context.model.objects
+        )
+        or any(
+            item.id == identifier and item.kind == RelationshipKind.DATA_FLOW
+            for item in context.model.relationships
+        )
+    ):
+        raise ArchitectureFailure(
+            "data_subject_missing", "Выбранные данные или поток отсутствуют в закреплённой версии"
+        )
+    manifest: DesignContextManifest = MANIFEST_ADAPTER.validate_json(context.manifest_json)
+    manifest = replace(manifest, data_subject_id=identifier)
+    encoded: str = canonical_payload(manifest, MANIFEST_ADAPTER)
+    return replace(
+        context,
+        data_subject_id=identifier,
+        manifest_json=encoded,
+        input_digest=digest_text(encoded),
+    )
+
+
+def manifest_aliases(
+    aliases: tuple[DesignAlias, ...], scope: Literal["component_responsibility", "data_flows"]
+) -> tuple[DesignAlias, ...]:
+    if scope != "data_flows":
+        return aliases
+    return tuple(
+        replace(alias, pins=(), source_ids=tuple(pin.id for pin in alias.pins)) for alias in aliases
+    )
+
+
+def validate_context_selection(
+    model: ArchitectureModel,
+    requirement_ref: EntityRevision,
+    view_id: UUID,
+    request_text: str,
+    feedback: str | None,
+) -> None:
+    if not request_text.strip() or len(request_text) > 8000:
+        raise ValueError("request_text must contain 1 to 8000 characters")
+    if feedback is not None and (not feedback.strip() or len(feedback) > 4000):
+        raise ValueError("feedback must contain 1 to 4000 characters")
+    if not any(
+        EntityRevision(item.id, item.revision) == requirement_ref for item in model.requirements
+    ):
+        raise ValueError("Selected requirement revision is not in the frozen model")
+    if not any(item.id == view_id and item.name.strip() for item in model.views):
+        raise ValueError("Selected named view is not in the frozen model")

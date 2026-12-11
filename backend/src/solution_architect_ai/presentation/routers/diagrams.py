@@ -4,6 +4,7 @@ from uuid import UUID
 from dishka.integrations.fastapi import DishkaRoute, FromDishka, inject
 from fastapi import APIRouter, Depends, Response
 
+from solution_architect_ai.application.models.inbound.data_models import ModelData
 from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramChoice,
     DiagramCommand,
@@ -38,6 +39,27 @@ async def sources(service: ReadDiagram) -> tuple[DiagramChoice, ...]:
 @router.post("/diagram-views")
 async def views(body: DiagramSource, service: ReadDiagram) -> DiagramViews:
     return await service.views(body)
+
+
+@router.post("/model-data")
+async def data(body: DiagramSource, service: ReadDiagram) -> ModelData:
+    """Read the data catalogue and flow matrix from the selected authorized snapshot."""
+    return await service.data(body)
+
+
+@router.post("/model-data/export", response_class=Response)
+async def export_data(body: DiagramSource, service: ReadDiagram) -> Response:
+    """Download an escaped deterministic A-02 report for exactly the selected snapshot."""
+    return Response(
+        content=await service.export_data(body),
+        media_type="text/html; charset=utf-8",
+        headers={
+            "Content-Disposition": 'attachment; filename="data.html"',
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 @router.post("/model-view")

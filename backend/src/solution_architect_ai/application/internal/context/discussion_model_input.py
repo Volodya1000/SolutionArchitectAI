@@ -201,7 +201,10 @@ class DiscussionInputBuilder:
         )
 
     def prepare(self) -> PreparedDiscussion:
+        if self.context.model_data is not None:
+            self.references["m0"] = self.context.subject.backlink
         payload: DiscussionInput = DiscussionInput(
+            model_data=self.context.model_data,
             subject=DiscussionInputSubject(
                 kind=self.context.subject.kind,
                 title=self.context.subject.title,

@@ -7,6 +7,11 @@ from solution_architect_ai.application.internal.architecture.architecture_reads 
     read_authorized_revision,
     read_draft,
 )
+from solution_architect_ai.application.internal.architecture.data_discussion import data_discussion
+from solution_architect_ai.application.internal.architecture.data_projection import (
+    data_html,
+    model_data,
+)
 from solution_architect_ai.application.internal.architecture.model_workspace import (
     view_objects,
     view_references,
@@ -16,6 +21,10 @@ from solution_architect_ai.application.internal.context.architecture_task_contex
     ArchitectureTaskContext,
 )
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
+from solution_architect_ai.application.models.inbound.data_models import (
+    ModelData,
+    ModelDataDiscussion,
+)
 from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramChoice,
     DiagramCommand,
@@ -29,6 +38,7 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
     ModelView,
     PlantUMLProjection,
 )
+from solution_architect_ai.application.models.inbound.discussion_models import ModelDataSubject
 from solution_architect_ai.application.models.outbound.diagram_models import (
     DiagramArtifact,
     DiagramSourceIdentity,
@@ -46,7 +56,8 @@ from solution_architect_ai.application.protocols.outbound.diagram_protocols impo
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
-from solution_architect_ai.domain.architecture.model import ArchitectureModel
+from solution_architect_ai.domain.architecture.model import ArchitectureModel, View
+from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.architecture.validation import validate_model
 
 
@@ -125,6 +136,29 @@ class DiagramService:
                 "diagram_digest_mismatch", "Digest сохранённого черновика не совпадает"
             )
         return draft.model, digest, f"Черновик №{source.version} · {digest[:12]}"
+
+    async def data(self, source: DiagramSource) -> ModelData:
+        model: ArchitectureModel
+        digest: str
+        label: str
+        model, digest, label = await self._snapshot(source)
+        return model_data(model, source, self.task_id, digest, label)
+
+    async def discussion(self, subject: ModelDataSubject) -> ModelDataDiscussion:
+        model: ArchitectureModel
+        digest: str
+        label: str
+        model, digest, label = await self._snapshot(subject.source)
+        data: ModelData = model_data(model, subject.source, self.task_id, digest, label)
+        view: View | None = next((item for item in model.views if item.id == subject.view_id), None)
+        if view is None:
+            raise Missing("model_data_view")
+        return data_discussion(
+            data, subject, tuple(pin for pin in model.sources if isinstance(pin, SourcePin)), view
+        )
+
+    async def export_data(self, source: DiagramSource) -> str:
+        return data_html(await self.data(source))
 
     async def views(self, source: DiagramSource) -> DiagramViews:
         model: ArchitectureModel

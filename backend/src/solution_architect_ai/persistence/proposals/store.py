@@ -90,6 +90,7 @@ class SqlAlchemyProposalStore:
                 ProposalRow.chat_id,
                 ProposalRow.state,
                 cast(ProposalRow.command_json, JSONB)["expected_version"].as_integer(),
+                cast(ProposalRow.command_json, JSONB)["design_scope"].as_string(),
             ).where(
                 ProposalRow.id == proposal_id,
                 ProposalRow.task_id == self.actor.task_id,
@@ -102,6 +103,7 @@ class SqlAlchemyProposalStore:
         await self.chat(row.chat_id)
         status: ProposalStatus = ProposalStatus(row.state)
         return ProposalProgress(
+            design_scope=row[3] or "component_responsibility",
             proposal_id=proposal_id,
             chat_id=row.chat_id,
             status=status,

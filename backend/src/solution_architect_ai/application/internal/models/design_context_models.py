@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
+
+from pydantic import Field
 
 from solution_architect_ai.application.models.inbound.proposal_models import ProposalStatus
 from solution_architect_ai.domain.architecture.analysis import AnalysisSourceVersion
@@ -44,6 +46,7 @@ class DesignAlias:
     pins: tuple[SourcePin, ...] = ()
     roles: tuple[str, ...] = ()
     analysis_ref: DesignAnalysisRef | None = None
+    source_ids: Annotated[tuple[UUID, ...], Field(exclude_if=lambda value: not value)] = ()
 
 
 @dataclass(frozen=True)
@@ -98,3 +101,5 @@ class DesignContext:
     input_digest: str
     coverage: tuple[str, ...]
     previous_proposal: PreviousProposal | None = None
+    design_scope: Literal["component_responsibility", "data_flows"] = "component_responsibility"
+    data_subject_id: UUID | None = None

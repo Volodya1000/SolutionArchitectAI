@@ -11,7 +11,9 @@ from solution_architect_ai.application.internal.architecture.design_context impo
 from solution_architect_ai.application.internal.architecture.proposal_generation_snapshot import (
     generation_snapshot,
 )
-from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
+from solution_architect_ai.application.internal.models.design_agent_models import (
+    ComponentDesignResponse,
+)
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.prompts.design_prompt import (
     CONTRACT_VERSION,
@@ -74,7 +76,7 @@ def test_snapshot_preserves_exact_initial_adapter_messages_schema_and_versions(
         generation_snapshot(context, profile, SAFE_PROFILE)
     )
     actual: list[BaseMessage] = messages_for(
-        StructuredRequest(design_messages(context), profile), DesignResponse
+        StructuredRequest(design_messages(context), profile), ComponentDesignResponse
     )
     roles: dict[str, str] = {"system": "system", "human": "user", "ai": "assistant"}
     expected_messages: list[dict[str, JsonValue]] = []
@@ -89,7 +91,7 @@ def test_snapshot_preserves_exact_initial_adapter_messages_schema_and_versions(
     assert snapshot["input_digest"] == context.input_digest
     assert snapshot["mode"] == mode.value
     assert snapshot["messages"] == expected_messages
-    assert snapshot["response_schema"] == DesignResponse.model_json_schema()
+    assert snapshot["response_schema"] == ComponentDesignResponse.model_json_schema()
     assert expected_messages[-1] == {"role": "user", "content": context.manifest_json}
 
 

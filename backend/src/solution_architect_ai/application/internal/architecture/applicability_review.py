@@ -133,11 +133,19 @@ def current_review(
 def review_check(
     context: DesignContext, component: ArchitectureObject, review: ApplicabilityReview
 ) -> CheckResult:
+    return review_subjects_check(
+        context, (SubjectRef(SubjectKind.OBJECT, component.id, component.revision),), review
+    )
+
+
+def review_subjects_check(
+    context: DesignContext, subjects: tuple[SubjectRef, ...], review: ApplicabilityReview
+) -> CheckResult:
     refs: tuple[SubjectRef, ...] = (
         SubjectRef(
             SubjectKind.REQUIREMENT, context.requirement_ref.id, context.requirement_ref.revision
         ),
-        SubjectRef(SubjectKind.OBJECT, component.id, component.revision),
+        *subjects,
         *(SubjectRef(choice.kind, choice.id, choice.revision) for choice in review.choices),
     )
     return CheckResult(

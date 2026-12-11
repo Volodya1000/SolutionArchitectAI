@@ -3,8 +3,13 @@ from solution_architect_ai.application.internal.architecture.design_rules import
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     CandidateAssessment,
+    ComponentDesignResponse,
     CreateInternalComponent,
+    DataDesignResponse,
+    DataFlowOperation,
+    DataSetOperation,
     DesignCitation,
+    DesignDataProposal,
     DesignNeedsInput,
     DesignProposal,
     DesignResponse,
@@ -22,6 +27,8 @@ from solution_architect_ai.domain.architecture.model import (
     ArchitectureObject,
     Attribute,
     ObjectKind,
+    Relationship,
+    RelationshipKind,
 )
 
 
@@ -91,10 +98,12 @@ def validate_citations(
 
 
 def validate_design(response: DesignResponse, context: DesignContext) -> None:
-    result: DesignProposal | DesignNeedsInput = response.result
+    result: DesignProposal | DesignDataProposal | DesignNeedsInput = response.result
     if isinstance(result, DesignNeedsInput):
         validate_citations(result.available_evidence, context, "result.available_evidence")
         return
+    if (isinstance(result, DesignDataProposal)) != (context.design_scope == "data_flows"):
+        raise EvidenceValidationFailure("result.tag", "operation_outside_confirmed_design_scope")
     selected: DesignAlias = resolve_alias(context, result.requirement_ref, SubjectKind.REQUIREMENT)
     if selected.analysis_ref is not None:
         raise EvidenceValidationFailure(
@@ -111,7 +120,10 @@ def validate_design(response: DesignResponse, context: DesignContext) -> None:
             "result.rationale.evidence", "selected_requirement_not_cited"
         )
     validate_citations(result.alternative.evidence, context, "result.alternative.evidence")
-    validate_choice(result, context, validate_candidates(result, context))
+    if isinstance(result, DesignDataProposal):
+        validate_data_operations(result, context)
+    else:
+        validate_choice(result, context, validate_candidates(result, context))
 
 
 def validate_candidates(result: DesignProposal, context: DesignContext) -> set[str]:
@@ -207,3 +219,102 @@ def responsibility_facts(value: ArchitectureObject) -> tuple[str, ...]:
             elif isinstance(attribute.value, tuple):
                 responsibilities.extend(attribute.value)
     return tuple(responsibilities)
+
+
+def active_object(context: DesignContext, ref: str, field: str) -> ArchitectureObject:
+    value: ArchitectureObject = resolve_object(context, ref, field=field)
+    if value.kind in {ObjectKind.DATA, ObjectKind.INTERFACE}:
+        raise EvidenceValidationFailure(field, "expected_active_object")
+    return value
+
+
+def resolve_flow(context: DesignContext, ref: str) -> Relationship:
+    alias: DesignAlias = resolve_alias(context, ref, SubjectKind.RELATIONSHIP)
+    value: Relationship = next(
+        item for item in context.model.relationships if item.id == alias.ref.id
+    )
+    if value.kind != RelationshipKind.DATA_FLOW:
+        raise EvidenceValidationFailure("existing_ref", "expected_data_flow")
+    return value
+
+
+def validate_data_operations(result: DesignDataProposal, context: DesignContext) -> None:
+    keys: set[str] = set()
+    existing: set[str] = set()
+    local_data: set[str] = {
+        item.local_key for item in result.operations if isinstance(item, DataSetOperation)
+    }
+    validate_data_subject(result, context)
+    operation: DataSetOperation | DataFlowOperation
+    for operation in result.operations:
+        validate_operation_identity(operation, keys, existing)
+        validate_citations(operation.evidence, context, "operations.evidence")
+        if isinstance(operation, DataSetOperation):
+            validate_data_set(operation, context)
+        else:
+            validate_data_flow(operation, context, local_data)
+
+
+def validate_data_set(operation: DataSetOperation, context: DesignContext) -> None:
+    if operation.existing_ref is not None:
+        resolve_object(context, operation.existing_ref, object_kind=ObjectKind.DATA)
+    active_object(context, operation.owner_ref, "operations.owner_ref")
+    if operation.storage_ref is not None:
+        active_object(context, operation.storage_ref, "operations.storage_ref")
+
+
+def validate_data_flow(
+    operation: DataFlowOperation, context: DesignContext, local_data: set[str]
+) -> None:
+    if operation.existing_ref is not None:
+        resolve_flow(context, operation.existing_ref)
+    flow_endpoint(context, operation.source_ref, "operations.source_ref")
+    flow_endpoint(context, operation.target_ref, "operations.target_ref")
+    if operation.source_ref == operation.target_ref:
+        raise EvidenceValidationFailure("operations.target_ref", "same_flow_endpoints")
+    if len(set(operation.data_refs)) != len(operation.data_refs):
+        raise EvidenceValidationFailure("operations.data_refs", "duplicate_data_ref")
+    ref: str
+    for ref in operation.data_refs:
+        if ref not in local_data:
+            resolve_object(context, ref, field="operations.data_refs", object_kind=ObjectKind.DATA)
+
+
+def flow_endpoint(context: DesignContext, ref: str, field: str) -> None:
+    if resolve_object(context, ref, field=field).kind == ObjectKind.INTERFACE:
+        raise EvidenceValidationFailure(field, "expected_data_flow_endpoint")
+
+
+def validate_component_response(response: ComponentDesignResponse, context: DesignContext) -> None:
+    validate_design(DesignResponse(result=response.result), context)
+
+
+def validate_data_response(response: DataDesignResponse, context: DesignContext) -> None:
+    validate_design(DesignResponse(result=response.result), context)
+
+
+def validate_data_subject(result: DesignDataProposal, context: DesignContext) -> None:
+    if context.data_subject_id is not None and not any(
+        operation.existing_ref is not None
+        and resolve_alias(context, operation.existing_ref).ref.id == context.data_subject_id
+        for operation in result.operations
+    ):
+        raise EvidenceValidationFailure(
+            "operations.existing_ref", "selected_data_subject_not_updated"
+        )
+
+
+def validate_operation_identity(
+    operation: DataSetOperation | DataFlowOperation, keys: set[str], existing: set[str]
+) -> None:
+    if operation.local_key in keys:
+        raise EvidenceValidationFailure("operations.local_key", "duplicate_local_key")
+    keys.add(operation.local_key)
+    if operation.existing_ref is not None:
+        if operation.existing_ref in existing:
+            raise EvidenceValidationFailure("operations.existing_ref", "duplicate_update")
+        existing.add(operation.existing_ref)
+    if len(operation.clear_fields) != len(set(operation.clear_fields)) or any(
+        getattr(operation, field) is not None for field in operation.clear_fields
+    ):
+        raise EvidenceValidationFailure("operations.clear_fields", "conflicting_or_duplicate_clear")

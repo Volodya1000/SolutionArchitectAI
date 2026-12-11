@@ -14,6 +14,7 @@ from solution_architect_ai.application.internal.policies.extraction_policy impor
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
 )
+from solution_architect_ai.application.protocols.inbound.diagram_protocols import TaskDiagramFactory
 from solution_architect_ai.application.protocols.outbound.brd_addendum_protocols import (
     BrdAddendumStore,
 )
@@ -24,6 +25,7 @@ from solution_architect_ai.application.protocols.outbound.clarification_protocol
 )
 from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
     DiscussionStore,
+    ModelDataReader,
 )
 from solution_architect_ai.application.protocols.outbound.document_protocols import DocumentStore
 from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
@@ -47,6 +49,7 @@ from solution_architect_ai.application.services.task_conversation_services impor
 from solution_architect_ai.application.services.task_service import TaskAccess, TaskService
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.chat_titles import ChatTitleProvider
+from solution_architect_ai.di.diagrams import TaskModelDataReader
 from solution_architect_ai.di.discussions import DiscussionProvider
 from solution_architect_ai.di.documents import DocumentProvider
 from solution_architect_ai.di.extraction import ExtractionProvider
@@ -83,6 +86,7 @@ class SharedTaskRuntime:
     runtime: GenerationRuntime
     checkpointer: AsyncPostgresSaver
     policy: ExtractionPolicy
+    diagrams: TaskDiagramFactory
 
 
 class BoundTaskProvider(Provider):
@@ -92,6 +96,10 @@ class BoundTaskProvider(Provider):
         super().__init__()
         self.shared: SharedTaskRuntime = shared
         self.actor: ActorContext = actor
+
+    @provide(override=True)
+    def discussion_model_data(self) -> ModelDataReader | None:
+        return TaskModelDataReader(self.shared.diagrams, self.actor.task_id)
 
     @provide(override=True)
     def database_sessions(self) -> async_sessionmaker[AsyncSession]:

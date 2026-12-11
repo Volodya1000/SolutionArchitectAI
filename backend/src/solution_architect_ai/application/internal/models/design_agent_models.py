@@ -79,5 +79,60 @@ class DesignNeedsInput(DesignRecord):
     available_evidence: Annotated[list[DesignCitation], Field(max_length=16)]
 
 
+class DataSetOperation(DesignRecord):
+    tag: Literal["upsert_data_set"]
+    local_key: Annotated[str, Field(min_length=1, max_length=48, pattern=r"^[a-z][a-z0-9_-]*$")]
+    existing_ref: DesignRef | None = None
+    name: Annotated[str, Field(min_length=1, max_length=200)]
+    owner_ref: DesignRef
+    storage_ref: DesignRef | None
+    periodicity: DesignText
+    readiness: DesignText | None = None
+    classification: DesignText | None = None
+    retention_period: DesignText | None = None
+    clear_fields: list[Literal["readiness", "classification", "retention_period"]] = Field(
+        default_factory=list
+    )
+    evidence: Annotated[list[DesignCitation], Field(min_length=1, max_length=16)]
+
+
+class DataFlowOperation(DesignRecord):
+    tag: Literal["upsert_data_flow"]
+    local_key: Annotated[str, Field(min_length=1, max_length=48, pattern=r"^[a-z][a-z0-9_-]*$")]
+    existing_ref: DesignRef | None = None
+    name: Annotated[str, Field(min_length=1, max_length=200)]
+    source_ref: DesignRef
+    target_ref: DesignRef
+    data_refs: Annotated[list[str], Field(min_length=1, max_length=16)]
+    access_mode: Literal["not_applicable", "read", "write", "read_write"]
+    periodicity: DesignText
+    transfer_window: DesignText | None = None
+    readiness: DesignText | None = None
+    clear_fields: list[Literal["transfer_window", "readiness"]] = Field(default_factory=list)
+    evidence: Annotated[list[DesignCitation], Field(min_length=1, max_length=16)]
+
+
+type DataOperation = Annotated[DataSetOperation | DataFlowOperation, Field(discriminator="tag")]
+
+
+class DesignDataProposal(DesignRecord):
+    tag: Literal["propose_data_flow"]
+    requirement_ref: DesignRef
+    operations: Annotated[list[DataOperation], Field(min_length=1, max_length=4)]
+    rationale: DesignClaim
+    alternative: DesignAlternative
+    unknown_conditions: Annotated[list[DesignText], Field(max_length=10)]
+
+
 class DesignResponse(DesignRecord):
+    result: Annotated[
+        DesignProposal | DesignDataProposal | DesignNeedsInput, Field(discriminator="tag")
+    ]
+
+
+class ComponentDesignResponse(DesignRecord):
     result: Annotated[DesignProposal | DesignNeedsInput, Field(discriminator="tag")]
+
+
+class DataDesignResponse(DesignRecord):
+    result: Annotated[DesignDataProposal | DesignNeedsInput, Field(discriminator="tag")]
