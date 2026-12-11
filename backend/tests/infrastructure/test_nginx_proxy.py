@@ -73,7 +73,16 @@ def rejected_request(proxy: NginxProxy, path: str, content_length: str) -> httpx
 
 @pytest.mark.parametrize(
     "path",
-    ["/api/upload", "/api", "/api?upload=1", "/api%2Fupload", "/%61pi/upload", "/x/../api/upload"],
+    [
+        "/api/upload",
+        "/api",
+        "/api?upload=1",
+        "/api%2Fupload",
+        "/%61pi/upload",
+        "/x/../api/upload",
+        "/api/upload.svg",
+        "/api/upload.html",
+    ],
 )
 def test_nginx_rejects_oversized_api_requests_as_private_json(proxy: NginxProxy, path: str) -> None:
     response: httpx.Response = rejected_request(proxy, path, str(20 * 1024 * 1024 + 1))
@@ -125,7 +134,7 @@ def test_sse_keeps_streaming_beyond_the_proxy_idle_timeout(proxy: NginxProxy) ->
     assert monotonic() - started > 1
 
 
-@pytest.mark.parametrize("path", ["/", "/api-other", "/apix?upload=1"])
+@pytest.mark.parametrize("path", ["/", "/api-other", "/apix?upload=1", "/asset.css"])
 def test_non_api_errors_remain_html_and_do_not_receive_api_cache_headers(
     proxy: NginxProxy, path: str
 ) -> None:

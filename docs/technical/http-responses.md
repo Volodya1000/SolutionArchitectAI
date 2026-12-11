@@ -104,6 +104,8 @@ Server-level `error_page` работает и для ошибок до выбо�
 сохраняют URI и исходный HTTP-статус. JSON содержит только фиксированный code,
 без отражения URI, заголовков или внутренних сообщений Nginx. Для остальных
 запросов сохраняется HTML-тип ошибки.
+В error handlers `types { }` исключает выбор MIME по расширению исходного URI:
+ошибка API для пути `.svg`/`.html` остаётся JSON, ошибка frontend для `.css` — HTML.
 
 `proxy_intercept_errors off` не позволяет заменять прикладные ошибки FastAPI.
 Server-level Cache-Control добавляется только к API-ответам без upstream
