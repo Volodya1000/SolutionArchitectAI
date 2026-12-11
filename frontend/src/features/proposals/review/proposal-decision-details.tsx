@@ -1,6 +1,7 @@
 import { type ProposalView } from '../../../shared/api/resources/proposals';
 import { OriginalText } from '../../../shared/ui/content/readable-content';
 import { rationaleText } from './proposal-format';
+import { ProposalOriginalDiagnostics } from './proposal-diagnostics';
 export function ProposalTechnical({ proposal }: { proposal: ProposalView }) {
   return (
     <details className="proposal-technical">
@@ -13,6 +14,7 @@ export function ProposalTechnical({ proposal }: { proposal: ProposalView }) {
       <p>Digest кандидата: {proposal.candidate_digest ?? 'нет'}</p>
       <p>Digest review: {proposal.review_digest ?? 'нет'}</p>
       <p>Выбранный вид: {proposal.view_id}</p>
+      <ProposalOriginalDiagnostics diagnostics={proposal.diagnostics} />
       {proposal.rationale && rationaleText(proposal) !== proposal.rationale && (
         <OriginalText text={proposal.rationale} label="Исходное обоснование" />
       )}

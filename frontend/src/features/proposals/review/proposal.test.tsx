@@ -20,6 +20,8 @@ import { ProposalPicker } from '../creation/proposal-picker';
 import { ProposalCard } from './proposal-card';
 
 const server = setupServer(
+  http.get('/api/chats/:chat/discussion', () => HttpResponse.json(null)),
+  http.get('/api/tasks/:task/chats/:chat/discussion', () => HttpResponse.json(null)),
   http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
     HttpResponse.json(proposalChoicesFixture),
   ),

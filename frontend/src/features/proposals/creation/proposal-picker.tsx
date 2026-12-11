@@ -3,7 +3,7 @@ import type { DiscussionBinding } from '../../../shared/api/resources/discussion
 import { startProposalSchema } from '../../../shared/api/resources/proposals';
 import { readStoredCommand } from '../../../shared/storage/stored-command';
 import { Button } from '../../../shared/ui/button';
-import { discussionProposalContext } from './proposal-draft';
+import { discussionProposalContext, discussionProposalRestriction } from './proposal-draft';
 import { ProposalForm } from './proposal-form';
 export function ProposalPicker({
   taskId,
@@ -23,7 +23,7 @@ export function ProposalPicker({
       Boolean(readStoredCommand(`pending-proposal:${taskId}:${chatId}:new`, startProposalSchema)) ||
       initiallyOpen,
   );
-  const restriction = checkProposalRestriction(discussion);
+  const restriction = discussionProposalRestriction(discussion);
   return (
     <div className="proposal-picker">
       <Button
@@ -44,15 +44,6 @@ export function ProposalPicker({
       />
     </div>
   );
-}
-
-function checkProposalRestriction(discussion: DiscussionBinding | null | undefined): string | null {
-  if (discussion?.kind !== 'architecture_check') return null;
-  const context = discussion.architecture_check?.check.fix_context;
-  return discussionProposalContext(discussion)?.check
-    ? null
-    : (context?.blocked_reason ??
-        'Подготовка исправления по этой проверке недоступна. Откройте текущую редакцию и актуальный отчёт.');
 }
 
 function ProposalPickerContent({

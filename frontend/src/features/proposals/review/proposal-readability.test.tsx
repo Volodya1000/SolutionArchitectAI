@@ -5,6 +5,8 @@ import { proposalFixture } from '../../../shared/api/resources/proposal-test-fix
 import type { ProposalView } from '../../../shared/api/resources/proposals';
 import { fixtureId } from '../../../shared/api/resources/test-network-fixtures';
 import { ProposalClaims, ProposalEvidence } from '../evidence/proposal-evidence';
+import { ProposalDiagnostics } from './proposal-diagnostics';
+import { ProposalTechnical } from './proposal-decision-details';
 
 const wording = 'Получать справочник ежедневно в 06:00; завершать до 06:15.';
 const row = `| R-02 | ${wording} |`;
@@ -194,4 +196,22 @@ it('keeps detailed claims on demand and preserves different evidence and exact r
   ).toBeVisible();
   await userEvent.click(within(claims).getAllByText('Предметная ссылка')[0]!);
   expect(within(claims).getByText(fixtureId('requirement'))).toBeVisible();
+});
+
+it('explains an oversized generation context in Russian and keeps its service code in technical details', async () => {
+  const proposal = { ...proposalFixture, diagnostics: ['context_too_large'] };
+  render(
+    <>
+      <ProposalDiagnostics diagnostics={proposal.diagnostics} />
+      <ProposalTechnical proposal={proposal} />
+    </>,
+  );
+  expect(
+    screen.getByText(
+      'Предложение не подготовлено: основание не поместилось в доступное окно модели.',
+    ),
+  ).toBeVisible();
+  expect(screen.getByText('context_too_large', { exact: true })).not.toBeVisible();
+  await userEvent.click(screen.getByText('Технические сведения предложения', { exact: true }));
+  expect(screen.getByText('context_too_large', { exact: true })).toBeVisible();
 });

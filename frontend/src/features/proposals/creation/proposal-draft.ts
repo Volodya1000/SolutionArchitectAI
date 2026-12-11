@@ -138,3 +138,13 @@ export function contextDraftSuffix(context: ProposalContext | undefined): string
   if (!context) return '';
   return `:${context.subjectId}:${context.designScope === 'data_flows' ? 'data' : context.designScope}`;
 }
+
+export function discussionProposalRestriction(
+  subject: DiscussionBinding | null | undefined,
+): string | null {
+  if (subject?.kind !== 'architecture_check') return null;
+  return discussionProposalContext(subject)?.check
+    ? null
+    : (subject.architecture_check?.check.fix_context.blocked_reason ??
+        'Подготовка исправления по этой проверке недоступна. Откройте текущую редакцию и актуальный отчёт.');
+}

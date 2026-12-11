@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -16,8 +17,14 @@ import {
   formalTaskId,
   formalViewId,
 } from '../../../shared/api/resources/formal-check-test-fixtures';
-import { proposalReceiptFixture } from '../../../shared/api/resources/proposal-test-fixtures';
+import {
+  proposalFixture,
+  proposalReceiptFixture,
+} from '../../../shared/api/resources/proposal-test-fixtures';
 import { ProposalPicker } from './proposal-picker';
+import { ProposalRevision } from './proposal-revision';
+import type { ProposalView, StartProposal } from '../../../shared/api/resources/proposals';
+import { fixtureId } from '../../../shared/api/resources/test-network-fixtures';
 
 const choices = {
   base_version: 2,
@@ -38,6 +45,7 @@ const choices = {
   views: [{ id: formalViewId, name: 'Взаимодействия' }],
 };
 const server = setupServer(
+  http.get('/api/tasks/:task/chats/:chat/discussion', () => HttpResponse.json(formalDiscussion)),
   http.get('/api/tasks/:task/chats/:chat/proposal-choices', () => HttpResponse.json(choices)),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
@@ -46,19 +54,21 @@ afterEach(() => {
   sessionStore.clear();
 });
 afterAll(() => server.close());
-function show(discussion = formalDiscussion) {
+function show(discussion = formalDiscussion, content?: ReactNode) {
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <TaskContext value={createTaskScope(formalTaskId)}>
         <MemoryRouter initialEntries={['/chats/check?proposal=new']}>
-          <ProposalPicker
-            taskId={formalTaskId}
-            chatId={formalDiscussion.chat_id}
-            discussion={discussion}
-            initiallyOpen
-          />
+          {content ?? (
+            <ProposalPicker
+              taskId={formalTaskId}
+              chatId={formalDiscussion.chat_id}
+              discussion={discussion}
+              initiallyOpen
+            />
+          )}
         </MemoryRouter>
       </TaskContext>
     </QueryClientProvider>,
@@ -188,3 +198,123 @@ it.each(['missing-requirement', 'different-source'] as const)(
     ).toBeVisible();
   },
 );
+
+function boundParent(): ProposalView {
+  return {
+    ...proposalFixture,
+    proposal_id: fixtureId('bound-parent'),
+    task_id: formalTaskId,
+    chat_id: formalDiscussion.chat_id,
+    status: 'failed',
+    base_version: 2,
+    base_digest: formalSource.digest,
+    requirement: choices.requirements[0]!,
+    view_id: formalViewId,
+    design_scope: 'interactions',
+    interaction_subject_id: formalCallId,
+    data_subject_id: null,
+    actions: ['revise'],
+  };
+}
+
+it('keeps a child correction bound to the original check instead of exposing generic requirement and view choices', async () => {
+  const parent = boundParent();
+  const commands: Record<string, unknown>[] = [];
+  server.use(
+    http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
+      commands.push((await request.json()) as Record<string, unknown>);
+      return HttpResponse.json(
+        proposalReceiptFixture({
+          proposal_id: fixtureId('bound-child'),
+          chat_id: parent.chat_id,
+          parent_proposal_id: parent.proposal_id,
+        }),
+      );
+    }),
+  );
+  show(formalDiscussion, <ProposalRevision taskId={formalTaskId} proposal={parent} />);
+  expect(await screen.findByRole('combobox', { name: 'Требование' })).toBeDisabled();
+  expect(screen.getByRole('combobox', { name: 'Требование' })).toHaveValue(formalRequirementId);
+  expect(screen.getByRole('combobox', { name: 'Логический вид' })).toBeDisabled();
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Что исправить' }),
+    'Уточнить исправление по исходному замечанию.',
+  );
+  await userEvent.click(
+    screen.getByRole('checkbox', { name: 'Использовать как основание для этого предложения' }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Получить исправленное предложение' }));
+  await waitFor(() => expect(commands).toHaveLength(1));
+  expect(commands).toEqual([
+    expect.objectContaining({
+      parent_proposal_id: parent.proposal_id,
+      expected_version: 2,
+      expected_digest: formalSource.digest,
+      requirement_id: formalRequirementId,
+      requirement_revision: 3,
+      view_id: formalViewId,
+      design_scope: 'interactions',
+      interaction_subject_id: formalCallId,
+    }),
+  ]);
+});
+
+it('blocks rebasing a child correction when the bound snapshot has become stale', async () => {
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
+      HttpResponse.json({ ...choices, base_version: 3, base_digest: 'e'.repeat(64) }),
+    ),
+  );
+  show(formalDiscussion, <ProposalRevision taskId={formalTaskId} proposal={boundParent()} />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Подготовка исправления остановлена');
+  expect(screen.getByRole('combobox', { name: 'Требование' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Получить исправленное предложение' })).toBeDisabled();
+});
+
+it('replays an uncertain child command while its discussion context is unavailable without offering a new unbound form', async () => {
+  const parent = boundParent();
+  const original: StartProposal = {
+    operation_id: fixtureId('pending-bound-child'),
+    request_text: parent.request_text,
+    expected_version: 2,
+    expected_digest: formalSource.digest,
+    expected_base_head: choices.base_head,
+    expected_observed_head: choices.observed_head,
+    requirement_id: formalRequirementId,
+    requirement_revision: 3,
+    view_id: formalViewId,
+    confirm_evidence: true,
+    parent_proposal_id: parent.proposal_id,
+    feedback: 'Уточнить исходное исправление.',
+    design_scope: 'interactions',
+    data_subject_id: null,
+    interaction_subject_id: formalCallId,
+    source_sketch_id: null,
+  };
+  sessionStore.set(
+    `pending-proposal:${formalTaskId}:${parent.chat_id}:${parent.proposal_id}`,
+    JSON.stringify(original),
+  );
+  const commands: unknown[] = [];
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/discussion', () =>
+      HttpResponse.json({ code: 'storage_unavailable' }, { status: 503 }),
+    ),
+    http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
+      commands.push(await request.json());
+      return HttpResponse.json(
+        proposalReceiptFixture({ chat_id: parent.chat_id, parent_proposal_id: parent.proposal_id }),
+      );
+    }),
+  );
+  show(formalDiscussion, <ProposalRevision taskId={formalTaskId} proposal={parent} />);
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Не удалось открыть закреплённое основание',
+  );
+  expect(screen.queryByRole('textbox', { name: 'Запрос изменения' })).not.toBeInTheDocument();
+  expect(
+    screen.getByText('Исходный запрос относится к черновику №2. Повтор сохраняет его основание.'),
+  ).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Проверить / повторить предложение' }));
+  await waitFor(() => expect(commands).toEqual([original]));
+});

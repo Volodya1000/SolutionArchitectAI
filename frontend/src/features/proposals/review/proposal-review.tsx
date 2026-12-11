@@ -1,12 +1,13 @@
 import { type ProposalView } from '../../../shared/api/resources/proposals';
 import { useSavedSketch } from '../../../shared/api/queries/sketch-queries';
 import { Button } from '../../../shared/ui/button';
-import { displayText, distinctDisplayTexts } from '../../../shared/ui/content/display-text';
+import { distinctDisplayTexts } from '../../../shared/ui/content/display-text';
 import { ReadableContent } from '../../../shared/ui/content/readable-content';
 import { ProposalApplicability } from '../applicability/proposal-applicability';
 import { ProposalClaims, ProposalEvidence } from '../evidence/proposal-evidence';
 import { ProposalDecisionAudit, ProposalTechnical } from './proposal-decision-details';
 import { ProposalDiff, ProposalStaleComparison } from './proposal-diff';
+import { ProposalDiagnostics } from './proposal-diagnostics';
 import { rationaleText } from './proposal-format';
 import { ProposalPublication } from './proposal-publication';
 export function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
@@ -52,16 +53,7 @@ export function ProposalReview({ proposal, taskId }: { proposal: ProposalView; t
       <ProposalDiff proposal={proposal} />
       <ProposalStaleComparison proposal={proposal} />
       <ProposalCoverage proposal={proposal} />
-      {proposal.diagnostics.length > 0 && (
-        <section aria-label="Проверки и область покрытия">
-          <h4>Проверки и область покрытия</h4>
-          <ul>
-            {proposal.diagnostics.map((diagnostic, index) => (
-              <li key={index}>{displayText(diagnostic)}</li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <ProposalDiagnostics diagnostics={proposal.diagnostics} />
       {proposal.reason && (
         <>
           <h4>Причина решения</h4>

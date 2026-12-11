@@ -9,7 +9,7 @@ import {
 import { sessionStore } from '../../../shared/storage/session-storage';
 import { readStoredCommand } from '../../../shared/storage/stored-command';
 import { Button } from '../../../shared/ui/button';
-import { ProposalForm } from '../creation/proposal-form';
+import { ProposalRevision } from '../creation/proposal-revision';
 import { useProposalDecision } from '../hooks/use-proposal-command';
 
 export function ProposalActions({
@@ -125,15 +125,6 @@ function ProposalDecisionStatus({
       )}
     </>
   );
-}
-
-function ProposalRevision({ taskId, proposal }: { taskId: string; proposal: ProposalView }) {
-  const pending = readStoredCommand(
-    `pending-proposal:${taskId}:${proposal.chat_id}:${proposal.proposal_id}`,
-    startProposalSchema,
-  );
-  if (!proposal.actions.includes('revise') && !pending) return null;
-  return <ProposalForm taskId={taskId} chatId={proposal.chat_id} parent={proposal} />;
 }
 
 function DecisionButtons({

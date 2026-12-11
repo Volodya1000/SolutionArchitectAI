@@ -130,3 +130,18 @@ function ProposalCommandStatus({
     </>
   );
 }
+
+export function ProposalRecovery({ taskId, parent }: { taskId: string; parent: ProposalView }) {
+  const command = useProposalCommand(taskId, parent.chat_id, parent.proposal_id);
+  return (
+    <div className="notice">
+      {command.pending && (
+        <p>
+          Исходный запрос относится к черновику №{command.pending.expected_version}. Повтор
+          сохраняет его основание.
+        </p>
+      )}
+      <ProposalCommandStatus command={command} taskId={taskId} />
+    </div>
+  );
+}
