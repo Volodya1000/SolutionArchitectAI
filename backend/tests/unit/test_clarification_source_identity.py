@@ -81,7 +81,9 @@ def test_canonical_source_rejects_conflicting_identity_or_missing_spans(kind: st
         canonical_fragments((replace(original, text="abc"), changed))
 
 
-@pytest.mark.parametrize("changed_pin", ["file", "version", "sha", "locator", "quote", "missing"])
+@pytest.mark.parametrize(
+    "changed_pin", ["file", "version", "sha", "locator", "missing_locator", "quote", "missing"]
+)
 def test_same_document_text_cannot_verify_requirement_with_incorrect_source_pin(
     changed_pin: str,
 ) -> None:
@@ -101,6 +103,8 @@ def test_same_document_text_cannot_verify_requirement_with_incorrect_source_pin(
             requirement.sources[0].locator.path = "another-source"
         case "quote":
             requirement.sources[0].quote = "An invented quotation"
+        case "missing_locator":
+            requirement.sources[0].locator = None
         case "missing":
             requirement.sources[0].fragment_id = str(uuid4())
     context: ClarificationContext = ClarificationContextBuilder().build(
@@ -109,6 +113,9 @@ def test_same_document_text_cannot_verify_requirement_with_incorrect_source_pin(
     assert len(context.payload.requirements[0].evidence) == 1
     assert context.payload.requirements[0].evidence[0].status == EvidenceStatus.UNVERIFIED
     assert context.payload.requirements[0].evidence[0].source_available == (changed_pin == "quote")
+    assert context.payload.requirements[0].evidence[0].reason == (
+        "quote_not_in_context" if changed_pin == "quote" else "source_not_verified_in_context"
+    )
     # The saved candidate remains unchanged; only this context's verification is qualified.
     assert requirement.sources[0].status == EvidenceStatus.VERIFIED
 

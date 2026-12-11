@@ -52,11 +52,14 @@ def requirement_evidence(
             for fragment in fragments
         )
     )
+    reason: str | None = source.reason
+    if not verified:
+        reason = "quote_not_in_context" if available else "source_not_verified_in_context"
     return RequirementEvidenceContext(
         fragment_id=source_keys.get(source.fragment_id, source.fragment_id),
         candidate_quote=source.quote,
         status=source.status if verified else EvidenceStatus.UNVERIFIED,
-        reason=source.reason if verified else "source_not_verified_in_context",
+        reason=reason,
         source_available=available,
     )
 
