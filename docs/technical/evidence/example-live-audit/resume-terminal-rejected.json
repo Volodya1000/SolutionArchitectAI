@@ -1,0 +1,12 @@
+{
+  "path": "/api/tasks/e5b49828-e786-4939-a09e-27658ecdf65e/extractions/a1ec25af-5c1e-42d2-94ff-65d9733f3cc3/resume",
+  "command": {
+    "operation_id": "0435d379-36d6-47a1-b12a-26e3375bbbca",
+    "question_revisions": {},
+    "source_versions": []
+  },
+  "status_code": 409,
+  "response": {
+    "code": "extraction_not_resumable"
+  }
+}
