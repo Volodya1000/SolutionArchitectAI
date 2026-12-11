@@ -10,6 +10,7 @@ import { DiagramCard } from './diagram-card';
 import { ProposalCard } from './proposal-card';
 import { useMessageAnchor } from './use-message-anchor';
 import { remarkSourceRows } from './source-rows';
+import { SketchCard } from './sketch-card';
 
 const statuses = {
   queued: 'В очереди',
@@ -79,11 +80,13 @@ function AssistantAuthor() {
   const label =
     run.success && run.data.model.trim()
       ? run.data.model
-      : metadata['proposal'] === true
-        ? 'Предложение архитектуры'
-        : metadata['diagram'] === true
-          ? 'Без вызова модели'
-          : 'Модель не записана';
+      : typeof metadata['sketchId'] === 'string'
+        ? 'Эскиз для обсуждения'
+        : metadata['proposal'] === true
+          ? 'Предложение архитектуры'
+          : metadata['diagram'] === true
+            ? 'Без вызова модели'
+            : 'Модель не записана';
   return (
     <div className="message-author">
       SolutionArchitectAI · <span>{label}</span>
@@ -93,6 +96,14 @@ function AssistantAuthor() {
 
 function AssistantContent() {
   const metadata = useAuiState((s) => s.message.metadata.custom);
+  if (typeof metadata['sketchId'] === 'string' && typeof metadata['taskId'] === 'string')
+    return (
+      <SketchCard
+        taskId={metadata['taskId']}
+        sketchId={metadata['sketchId']}
+        readOnly={metadata['readOnly'] === true}
+      />
+    );
   if (
     metadata['proposal'] === true &&
     typeof metadata['taskId'] === 'string' &&

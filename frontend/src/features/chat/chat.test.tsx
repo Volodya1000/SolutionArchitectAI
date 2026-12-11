@@ -10,6 +10,7 @@ import { Chat } from './chat';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
 import { MemoryRouter } from 'react-router';
+import { sketchFixture } from '../../shared/api/sketch-test-fixtures';
 
 const empty: Snapshot = {
   chat: {
@@ -70,7 +71,43 @@ const server = setupServer(
   http.get('/api/chats/:id/discussion', () => HttpResponse.json(null)),
   http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),
+  http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([])),
 );
+
+it('restores persisted sketch cards from the chat index after a new page load', async () => {
+  const sketch = { ...sketchFixture, chat_id: fixtureId('a') };
+  let detailReads = 0;
+  snapshot = {
+    ...empty,
+    messages: [
+      {
+        id: sketch.message_id,
+        role: 'assistant',
+        content: 'Сохранённый эскиз',
+        position: 1,
+        incomplete: false,
+      },
+    ],
+  };
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([sketch])),
+    http.get('/api/tasks/:task/sketches/:sketch', () => {
+      detailReads += 1;
+      return HttpResponse.json(sketch);
+    }),
+  );
+  const first = show();
+  expect(
+    await screen.findByRole('figure', { name: `Эскиз: ${sketch.graph.title} · вариант 1` }),
+  ).toBeVisible();
+  first.unmount();
+  show();
+  expect(
+    await screen.findByRole('figure', { name: `Эскиз: ${sketch.graph.title} · вариант 1` }),
+  ).toBeVisible();
+  expect(screen.getByText('Эскиз для обсуждения', { exact: true })).toBeVisible();
+  expect(detailReads).toBe(0);
+});
 
 it('keeps historical model labels per answer and marks an unrecorded model honestly', async () => {
   const first = acceptQuestion();

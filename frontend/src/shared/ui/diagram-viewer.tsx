@@ -9,6 +9,7 @@ type DiagramViewerProps = {
   svgHref: string;
   pumlHref: string;
   compact?: boolean;
+  toolsInDialog?: boolean;
 };
 
 export function DiagramViewer(props: DiagramViewerProps) {
@@ -34,21 +35,20 @@ export function DiagramViewer(props: DiagramViewerProps) {
       )}
       <div className="diagram-actions">
         <Button variant="outline" onClick={() => dialog.current?.showModal()}>
-          <Maximize2 size={16} aria-hidden="true" /> Развернуть схему
+          <Maximize2 size={16} aria-hidden="true" />{' '}
+          {props.toolsInDialog ? 'Рассмотреть схему' : 'Развернуть схему'}
         </Button>
-        <a className="button button-outline" href={props.pumlHref} download="view.puml">
-          Скачать .puml
-        </a>
-        <a className="button button-outline" href={props.svgHref} download="view.svg">
-          Скачать SVG
-        </a>
+        {!props.toolsInDialog && (
+          <DiagramDownloads pumlHref={props.pumlHref} svgHref={props.svgHref} />
+        )}
       </div>
-      <DiagramSource puml={props.puml} />
+      {!props.toolsInDialog && <DiagramSource puml={props.puml} />}
       <dialog
         ref={dialog}
         className="diagram-dialog"
         aria-label={`Увеличенная схема: ${props.title}`}
         onKeyDown={(event) => {
+          if (props.toolsInDialog) return;
           if (event.key !== 'Tab') return;
           if (event.shiftKey && event.target === closeButton.current) {
             event.preventDefault();
@@ -65,7 +65,28 @@ export function DiagramViewer(props: DiagramViewerProps) {
         </Button>
         <h3>{props.title}</h3>
         <DiagramSurface src={props.src} title={props.title} canvasRef={dialogCanvas} />
+        {props.toolsInDialog && (
+          <>
+            <div className="diagram-actions">
+              <DiagramDownloads pumlHref={props.pumlHref} svgHref={props.svgHref} />
+            </div>
+            <DiagramSource puml={props.puml} />
+          </>
+        )}
       </dialog>
+    </>
+  );
+}
+
+function DiagramDownloads({ pumlHref, svgHref }: { pumlHref: string; svgHref: string }) {
+  return (
+    <>
+      <a className="button button-outline" href={pumlHref} download="view.puml">
+        Скачать .puml
+      </a>
+      <a className="button button-outline" href={svgHref} download="view.svg">
+        Скачать SVG
+      </a>
     </>
   );
 }

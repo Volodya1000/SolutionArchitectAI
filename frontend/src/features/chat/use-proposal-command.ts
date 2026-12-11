@@ -33,8 +33,13 @@ function useProposalRefresh(taskId: string) {
   };
 }
 
-export function useProposalCommand(taskId: string, chatId: string, parentId: string | null = null) {
-  const key = `pending-proposal:${taskId}:${chatId}:${parentId ?? 'new'}`;
+export function useProposalCommand(
+  taskId: string,
+  chatId: string,
+  parentId: string | null = null,
+  sourceSketchId?: string,
+) {
+  const key = proposalCommandKey(taskId, chatId, parentId, sourceSketchId);
   const [pending, setPending] = useState(() => readStoredCommand(key, startProposalSchema));
   const refresh = useProposalRefresh(taskId);
   const mutation = useMutation({
@@ -59,6 +64,13 @@ export function useProposalCommand(taskId: string, chatId: string, parentId: str
   });
   return { pending, mutation };
 }
+
+export const proposalCommandKey = (
+  taskId: string,
+  chatId: string,
+  parentId: string | null = null,
+  sourceSketchId?: string,
+) => `pending-proposal:${taskId}:${chatId}:${parentId ?? sourceSketchId ?? 'new'}`;
 
 export function useProposalDecision(progress: ProposalProgress, taskId: string) {
   const key = `pending-proposal-decision:${taskId}:${progress.proposal_id}`;

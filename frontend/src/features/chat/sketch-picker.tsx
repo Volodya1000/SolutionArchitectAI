@@ -1,0 +1,251 @@
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useState } from 'react';
+import { diagramSources, type DiagramSource } from '../../shared/api/diagrams';
+import { useTaskScope } from '../../shared/api/task-context';
+import {
+  sketchError,
+  sketchKinds,
+  type SketchKind,
+  type SketchView,
+} from '../../shared/api/sketches';
+import { Button } from '../../shared/ui/button';
+import { revisionLabel } from '../../shared/ui/revision-label';
+import { sessionStore } from '../../shared/ui/session-storage';
+import { useSketchCommand } from './use-sketch-command';
+
+type SketchCommandState = ReturnType<typeof useSketchCommand>;
+type SketchFormProps = { taskId: string; chatId: string; kind: SketchKind; parent?: SketchView };
+type SourceChoices = Awaited<ReturnType<typeof diagramSources>>;
+
+export function SketchPicker({ taskId, chatId }: { taskId: string; chatId: string }) {
+  const command = useSketchCommand(taskId, chatId);
+  const [kind, setKind] = useState<SketchKind | null>(() => command.pending?.kind ?? null);
+  const blocked = command.mutation.isPending || Boolean(command.pending);
+  return (
+    <div className="sketch-picker">
+      <div className="sketch-type-actions" role="group" aria-label="Эскизы обсуждения">
+        <Button
+          variant="outline"
+          aria-expanded={kind === 'data_flow'}
+          disabled={blocked}
+          onClick={() => setKind((current) => (current === 'data_flow' ? null : 'data_flow'))}
+        >
+          Показать потоки данных
+        </Button>
+        <Button
+          variant="outline"
+          aria-expanded={kind === 'intersystem'}
+          disabled={blocked}
+          onClick={() => setKind((current) => (current === 'intersystem' ? null : 'intersystem'))}
+        >
+          Показать взаимодействия
+        </Button>
+      </div>
+      {kind && (
+        <SketchFormFields
+          key={`${chatId}:${kind}`}
+          taskId={taskId}
+          chatId={chatId}
+          kind={kind}
+          command={command}
+        />
+      )}
+    </div>
+  );
+}
+
+export function SketchForm(props: SketchFormProps) {
+  const command = useSketchCommand(props.taskId, props.chatId, props.parent?.sketch_id);
+  return <SketchFormFields {...props} command={command} />;
+}
+
+function useSketchDraft(props: SketchFormProps, command: SketchCommandState) {
+  const key = `sketch-draft:${props.taskId}:${props.chatId}:${props.parent?.sketch_id ?? props.kind}`;
+  const [instruction, setInstruction] = useState(
+    () => command.pending?.instruction ?? sessionStore.get(key) ?? '',
+  );
+  const [sourceKey, setSourceKey] = useState(() =>
+    JSON.stringify(command.pending?.source ?? props.parent?.source ?? null),
+  );
+  const changeInstruction = (text: string) => {
+    setInstruction(text);
+    sessionStore.set(key, text);
+  };
+  return { instruction, changeInstruction, sourceKey, setSourceKey };
+}
+
+function selectedSource(
+  parent: SketchView | undefined,
+  choices: SourceChoices | undefined,
+  key: string,
+): DiagramSource | undefined {
+  return parent?.source ?? choices?.find((choice) => JSON.stringify(choice.source) === key)?.source;
+}
+
+function SketchFormFields(props: SketchFormProps & { command: SketchCommandState }) {
+  const { taskId, kind, parent, command } = props;
+  const { key: scopeKey } = useTaskScope();
+  const draft = useSketchDraft(props, command);
+  const sources = useQuery({
+    queryKey: [...scopeKey, 'diagram-sources', taskId],
+    queryFn: () => diagramSources(taskId),
+    enabled: !parent,
+    retry: false,
+  });
+  const source = selectedSource(parent, sources.data, draft.sourceKey);
+  const blocked = command.mutation.isPending || Boolean(command.pending);
+  const valid = Boolean(source && draft.instruction.trim() && draft.instruction.length <= 4000);
+  const submit = () => {
+    if (!source) return;
+    command.mutation.mutate({
+      operation_id: crypto.randomUUID(),
+      source,
+      kind,
+      instruction: draft.instruction.trim(),
+      parent_sketch_id: parent?.sketch_id ?? null,
+    });
+  };
+  return (
+    <div className="sketch-form">
+      <fieldset disabled={blocked}>
+        <legend>{parent ? `Правка эскиза · вариант ${parent.version}` : sketchKinds[kind]}</legend>
+        <p className="sketch-hint">
+          Эскиз для обсуждения. Предложение изменения модели рассматривается отдельно.
+        </p>
+        {!parent && (
+          <SketchSourceChoice
+            sources={sources.data}
+            selected={draft.sourceKey}
+            select={draft.setSourceKey}
+          />
+        )}
+        <SketchInstruction
+          instruction={draft.instruction}
+          change={draft.changeInstruction}
+          editing={Boolean(parent)}
+        />
+        <Button disabled={!valid} onClick={submit}>
+          {parent ? 'Получить исправленный эскиз' : 'Подготовить эскиз'}
+        </Button>
+      </fieldset>
+      {!parent && <SketchSourcesStatus sources={sources} />}
+      <SketchCommandStatus command={command} />
+    </div>
+  );
+}
+
+function SketchSourceChoice({
+  sources,
+  selected,
+  select,
+}: {
+  sources: SourceChoices | undefined;
+  selected: string;
+  select: (key: string) => void;
+}) {
+  return (
+    <label>
+      Редакция для эскиза
+      <select value={selected} onChange={(event) => select(event.target.value)}>
+        <option value="null">Выберите редакцию</option>
+        {sources?.map((choice) => (
+          <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
+            {choice.source.kind === 'git'
+              ? revisionLabel(choice.label, choice.source.sha)
+              : choice.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function SketchInstruction({
+  instruction,
+  change,
+  editing,
+}: {
+  instruction: string;
+  change: (text: string) => void;
+  editing: boolean;
+}) {
+  return (
+    <>
+      <label>
+        {editing ? 'Что изменить в эскизе' : 'Что показать на эскизе'}
+        <textarea
+          value={instruction}
+          maxLength={4000}
+          onChange={(event) => change(event.target.value)}
+          placeholder={
+            editing
+              ? 'Уточните условие, состав объектов или направление связи…'
+              : 'Укажите фрагмент архитектуры и важные условия…'
+          }
+        />
+      </label>
+      <p className="sketch-hint">
+        До 4 000 символов.{' '}
+        {editing && 'Правка сохранится новым вариантом; исходный останется в истории.'}
+      </p>
+    </>
+  );
+}
+
+function SketchSourcesStatus({ sources }: { sources: UseQueryResult<SourceChoices> }) {
+  if (sources.isPending) return <p role="status">Загружаем редакции…</p>;
+  if (sources.isError)
+    return (
+      <div role="alert">
+        <p>{sketchError(sources.error)}</p>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            void sources.refetch();
+          }}
+        >
+          Повторить загрузку редакций
+        </Button>
+      </div>
+    );
+  if (sources.data.length === 0)
+    return <p>В задаче пока нет сохранённой модели. Сначала сохраните черновик.</p>;
+  return null;
+}
+
+function SketchCommandStatus({ command }: { command: SketchCommandState }) {
+  return (
+    <>
+      {command.mutation.isPending && (
+        <p role="status">Готовим эскиз… Запрос сохранён до подтверждения результата.</p>
+      )}
+      {command.mutation.isPending && (
+        <Button variant="outline" disabled={command.stopped} onClick={command.cancel}>
+          Остановить подготовку эскиза
+        </Button>
+      )}
+      {command.stopped && (
+        <p role="status">Запрос остановлен. Проверьте историю: результат мог сохраниться.</p>
+      )}
+      {command.mutation.isError && !command.stopped && (
+        <p role="alert">{sketchError(command.mutation.error)}</p>
+      )}
+      {command.pending && !command.mutation.isPending && (
+        <div className="notice">
+          <p>
+            Результат отправки не подтверждён. Сохранён исходный запрос:{' '}
+            {command.pending.instruction}
+          </p>
+          <Button
+            onClick={() => {
+              if (command.pending) command.mutation.mutate(command.pending);
+            }}
+          >
+            Проверить / повторить эскиз
+          </Button>
+        </div>
+      )}
+      {command.mutation.isSuccess && <p role="status">Эскиз сохранён в истории обсуждения.</p>}
+    </>
+  );
+}

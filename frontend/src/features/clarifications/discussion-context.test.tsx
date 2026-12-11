@@ -61,6 +61,7 @@ const clarification = {
 const server = setupServer(
   http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),
+  http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([])),
   http.get(`/api/chats/${fixtureId('chat')}/discussion`, () => HttpResponse.json(discussion)),
   http.get(`/api/chats/${fixtureId('chat')}/discussion/clarifications`, () =>
     HttpResponse.json(clarification),
