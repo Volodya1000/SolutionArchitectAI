@@ -78,6 +78,11 @@ export const proposalSource = (taskId: string, version: number, sourceId: string
   `/api/tasks/${taskId}/architecture-draft/revisions/${String(version)}/sources/${sourceId}/parsed`;
 
 const errors: Readonly<Record<string, string>> = {
+  check_fix_unavailable:
+    'По этому результату проверки нельзя подготовить исправление. Откройте актуальный журнал.',
+  check_fix_context_changed:
+    'Основание исправления изменилось. Выполните проверки текущей редакции и рассмотрите новое замечание.',
+
   sketch_proposal_base_mismatch:
     'Выбранный эскиз относится к другой базе. Подготовьте эскиз по текущему черновику и проверьте основание предложения.',
   sketch_unavailable:

@@ -118,3 +118,46 @@ it.each([
     screen.queryByText(/Предложение будет подготовлено к текущему черновику/),
   ).not.toBeInTheDocument();
 });
+
+it('keeps the original correction scope when the server detects a snapshot change during submission', async () => {
+  const commands: Record<string, unknown>[] = [];
+  let changed = false;
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
+      HttpResponse.json(
+        changed ? { ...choices, base_version: 3, base_digest: 'f'.repeat(64) } : choices,
+      ),
+    ),
+    http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
+      commands.push((await request.json()) as Record<string, unknown>);
+      changed = true;
+      return HttpResponse.json({ code: 'check_fix_context_changed' }, { status: 409 });
+    }),
+  );
+  show();
+  await userEvent.click(
+    await screen.findByRole('checkbox', {
+      name: 'Использовать как основание для этого предложения',
+    }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Получить предложение' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Основание исправления изменилось. Выполните проверки текущей редакции',
+  );
+  expect(commands).toEqual([
+    expect.objectContaining({
+      expected_version: 2,
+      expected_digest: formalSource.digest,
+      requirement_id: formalRequirementId,
+      requirement_revision: 3,
+      view_id: formalViewId,
+      interaction_subject_id: formalCallId,
+    }),
+  ]);
+  await userEvent.click(screen.getByRole('button', { name: 'Обновить основания' }));
+  await screen.findByText(/Подготовка исправления остановлена/);
+  expect(screen.getByRole('combobox', { name: 'Требование' })).toHaveValue(formalRequirementId);
+  expect(screen.getByRole('combobox', { name: 'Требование' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Получить предложение' })).toBeDisabled();
+  expect(commands).toHaveLength(1);
+});
