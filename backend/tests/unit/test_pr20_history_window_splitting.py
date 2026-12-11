@@ -52,7 +52,7 @@ pytestmark: Final[pytest.MarkDecorator] = pytest.mark.anyio
 
 
 @pytest.mark.parametrize("corrections", [0, 2])
-async def test_one_history_record_retries_with_source_halves_and_measured_final_messages(
+async def test_indivisible_cited_source_is_not_trimmed_to_fit_history(
     corrections: int,
 ) -> None:
     source: ParsedDocument = document(uuid4(), "Source condition. " * 200)
@@ -115,23 +115,11 @@ async def test_one_history_record_retries_with_source_halves_and_measured_final_
     original = replace(original, profile=profile)
     assert await planner.fits(planner.build(original, (fragment,), [requirement], []))
     assert not await planner.fits(original)
-    windows: list[ClarificationContext] = await planner.plan(original)
-    assert len(windows) >= 2
-    assert all(window.payload.history[0].id == question.id for window in windows)
-    assert "".join(window.part.fragments[0].text for window in windows) == fragment.text
-    assert all(question.id == window.history[0].id for window in windows)
-    window: ClarificationContext
-    for window in windows:
-        await generator.check_context(
-            StructuredRequest(
-                (
-                    *window.part.messages,
-                    *((StructuredMessage(MessageRole.USER, CORRECTION_RESERVATION),) * corrections),
-                ),
-                profile,
-            ),
-            ClarificationSet,
-        )
+    # The whole cited source is mandatory. Splitting its text would silently
+    # remove the evidence basis while retaining a verified requirement citation.
+    with pytest.raises(StructuredGenerationFailure, match="context_too_large") as failure:
+        await planner.plan(original)
+    assert failure.value.diagnostic == "clarification_mandatory_evidence_exceeds_context"
 
 
 async def test_indivisible_history_record_is_reported_as_context_too_large() -> None:

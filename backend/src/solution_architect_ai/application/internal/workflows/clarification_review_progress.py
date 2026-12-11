@@ -43,6 +43,7 @@ class ClarificationReviewProgress:
             for offset, context in enumerate(windows)
             if offset not in self.completed
             for fragment in context.part.fragments
+            if context.part.owns_source(str(fragment.fragment_id))
         }
         self.coverage.reviewed_fragments = self.coverage.total_fragments - len(pending)
         self.coverage.unreviewed_fragment_ids = sorted(pending)
