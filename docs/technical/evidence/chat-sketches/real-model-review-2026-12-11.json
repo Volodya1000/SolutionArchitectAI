@@ -1,0 +1,102 @@
+[
+  {
+    "started_at": "2026-12-11T09:31:04.880490+00:00",
+    "model": "gemini-3.1-flash-lite",
+    "structured_mode": "json_text",
+    "source_fragments": 189,
+    "catalogue_injected": false,
+    "expected_result_used_for_generation": false,
+    "generation_only_not_api_or_ui": true,
+    "results": {
+      "data_flow": {
+        "status": "rejected",
+        "reason": "unavailable",
+        "diagnostic": null
+      },
+      "intersystem": {
+        "status": "rejected",
+        "reason": "evidence_invalid",
+        "diagnostic": "edges.1.evidence.1.quote: quote_not_in_referenced_source"
+      }
+    },
+    "finished_at": "2026-12-11T09:32:33.825680+00:00",
+    "series": "reference data with storage allowed",
+    "attempts": [
+      {
+        "case": "data_flow",
+        "request": "data_flow-1",
+        "response_received": false
+      },
+      {
+        "case": "intersystem",
+        "request": "intersystem-2",
+        "response_received": true
+      },
+      {
+        "case": "intersystem",
+        "request": "intersystem-3",
+        "response_received": true
+      },
+      {
+        "case": "intersystem",
+        "request": "intersystem-4",
+        "response_received": true
+      }
+    ]
+  },
+  {
+    "started_at": "2026-12-11T09:34:52.514007+00:00",
+    "model": "gemini-3.1-flash-lite",
+    "structured_mode": "json_text",
+    "source_fragments": 189,
+    "catalogue_injected": false,
+    "expected_result_used_for_generation": false,
+    "generation_only_not_api_or_ui": true,
+    "results": {
+      "data_flow": {
+        "status": "rejected",
+        "reason": "evidence_invalid",
+        "diagnostic": "nodes.0.evidence.0.quote: quote_not_in_referenced_source"
+      },
+      "intersystem": {
+        "status": "rejected",
+        "reason": "evidence_invalid",
+        "diagnostic": "nodes.0.evidence.0.quote: quote_not_in_referenced_source"
+      }
+    },
+    "finished_at": "2026-12-11T09:35:12.975881+00:00",
+    "series": "two participants and one edge",
+    "attempts": [
+      {
+        "case": "data_flow",
+        "request": "data_flow-1",
+        "response_received": true
+      },
+      {
+        "case": "data_flow",
+        "request": "data_flow-2",
+        "response_received": true
+      },
+      {
+        "case": "data_flow",
+        "request": "data_flow-3",
+        "response_received": true
+      },
+      {
+        "case": "intersystem",
+        "request": "intersystem-4",
+        "response_received": true
+      },
+      {
+        "case": "intersystem",
+        "request": "intersystem-5",
+        "response_received": true
+      },
+      {
+        "case": "intersystem",
+        "request": "intersystem-6",
+        "response_received": true
+      }
+    ]
+  }
+]

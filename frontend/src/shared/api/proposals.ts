@@ -74,6 +74,10 @@ export const proposalSource = (taskId: string, version: number, sourceId: string
   `/api/tasks/${taskId}/architecture-draft/revisions/${String(version)}/sources/${sourceId}/parsed`;
 
 const errors: Readonly<Record<string, string>> = {
+  sketch_proposal_base_mismatch:
+    'Выбранный эскиз относится к другой базе. Подготовьте эскиз по текущему черновику и проверьте основание предложения.',
+  sketch_unavailable:
+    'Не удалось открыть выбранный эскиз. Обновите его карточку перед предложением.',
   discussion_closed:
     'Обсуждение завершено. Откройте исходную тему и возобновите её перед новым предложением.',
   proposal_base_changed:

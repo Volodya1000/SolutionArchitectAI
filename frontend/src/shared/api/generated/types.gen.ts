@@ -4062,6 +4062,10 @@ export type ProposalView = {
    * Review Digest
    */
   review_digest: string | null;
+  /**
+   * Source Sketch Id
+   */
+  source_sketch_id: string | null;
   stale_base: ProposalStaleBase | null;
   status: ProposalStatus;
   /**
@@ -5048,6 +5052,215 @@ export type SetRelationshipTargetCommand = {
 };
 
 /**
+ * SketchCommand
+ */
+export type SketchCommand = {
+  /**
+   * Instruction
+   */
+  instruction: string;
+  kind: SketchKind;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Parent Sketch Id
+   */
+  parent_sketch_id?: string | null;
+  source: DiagramSourceInput;
+};
+
+/**
+ * SketchEdge
+ */
+export type SketchEdge = {
+  /**
+   * Condition
+   */
+  condition: string;
+  /**
+   * Data
+   */
+  data: string;
+  /**
+   * Evidence
+   */
+  evidence: Array<SketchEvidence>;
+  /**
+   * Frequency
+   */
+  frequency: string;
+  id: SketchKey;
+  kind: SketchEdgeKind;
+  label: SketchLabel;
+  /**
+   * Protocol
+   */
+  protocol: string;
+  /**
+   * Purpose
+   */
+  purpose: string;
+  /**
+   * Security
+   */
+  security: string;
+  source: SketchKey;
+  target: SketchKey;
+};
+
+/**
+ * SketchEdgeKind
+ */
+export type SketchEdgeKind = 'flow' | 'call' | 'read' | 'write';
+
+/**
+ * SketchEvidence
+ */
+export type SketchEvidence = {
+  /**
+   * Quote
+   */
+  quote: string;
+  /**
+   * Ref
+   */
+  ref: string;
+};
+
+/**
+ * SketchGraph
+ */
+export type SketchGraph = {
+  /**
+   * Edges
+   */
+  edges: Array<SketchEdge>;
+  kind: SketchKind;
+  /**
+   * Nodes
+   */
+  nodes: Array<SketchNode>;
+  /**
+   * Notes
+   */
+  notes: Array<SketchText>;
+  /**
+   * Sources
+   */
+  sources: Array<SketchSource>;
+  title: SketchLabel;
+};
+
+export type SketchKey = string;
+
+/**
+ * SketchKind
+ */
+export type SketchKind = 'data_flow' | 'intersystem';
+
+export type SketchLabel = string;
+
+/**
+ * SketchNode
+ */
+export type SketchNode = {
+  description: SketchText;
+  /**
+   * Evidence
+   */
+  evidence: Array<SketchEvidence>;
+  /**
+   * Existing Object Id
+   */
+  existing_object_id: string | null;
+  id: SketchKey;
+  kind: SketchNodeKind;
+  label: SketchLabel;
+};
+
+/**
+ * SketchNodeKind
+ */
+export type SketchNodeKind = 'system' | 'component' | 'platform' | 'actor' | 'data' | 'interface';
+
+/**
+ * SketchSource
+ */
+export type SketchSource = {
+  pin: SourcePin | null;
+  /**
+   * Ref
+   */
+  ref: string;
+  subject: SubjectRef | null;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+export type SketchText = string;
+
+/**
+ * SketchView
+ */
+export type SketchView = {
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  graph: SketchGraph;
+  /**
+   * Instruction
+   */
+  instruction: string;
+  kind: SketchKind;
+  /**
+   * Message Id
+   */
+  message_id: string;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Parent Sketch Id
+   */
+  parent_sketch_id: string | null;
+  /**
+   * Puml
+   */
+  puml: string;
+  /**
+   * Revision Label
+   */
+  revision_label: string;
+  /**
+   * Sketch Id
+   */
+  sketch_id: string;
+  source: DiagramSourceOutput;
+  /**
+   * Svg Digest
+   */
+  svg_digest: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
  * Source
  */
 export type Source = {
@@ -5279,6 +5492,10 @@ export type StartProposal = {
    * Requirement Revision
    */
   requirement_revision: number;
+  /**
+   * Source Sketch Id
+   */
+  source_sketch_id?: string | null;
   /**
    * View Id
    */
@@ -11829,6 +12046,148 @@ export type StartApiTasksTaskIdChatsChatIdRunsPostResponses = {
 export type StartApiTasksTaskIdChatsChatIdRunsPostResponse =
   StartApiTasksTaskIdChatsChatIdRunsPostResponses[keyof StartApiTasksTaskIdChatsChatIdRunsPostResponses];
 
+export type HistoryApiTasksTaskIdChatsChatIdSketchesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/sketches';
+};
+
+export type HistoryApiTasksTaskIdChatsChatIdSketchesGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 History Api Tasks  Task Id  Chats  Chat Id  Sketches Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type HistoryApiTasksTaskIdChatsChatIdSketchesGetError =
+  HistoryApiTasksTaskIdChatsChatIdSketchesGetErrors[keyof HistoryApiTasksTaskIdChatsChatIdSketchesGetErrors];
+
+export type HistoryApiTasksTaskIdChatsChatIdSketchesGetResponses = {
+  /**
+   * Response History Api Tasks  Task Id  Chats  Chat Id  Sketches Get
+   *
+   * Successful Response
+   */
+  200: Array<SketchView>;
+};
+
+export type HistoryApiTasksTaskIdChatsChatIdSketchesGetResponse =
+  HistoryApiTasksTaskIdChatsChatIdSketchesGetResponses[keyof HistoryApiTasksTaskIdChatsChatIdSketchesGetResponses];
+
+export type CreateApiTasksTaskIdChatsChatIdSketchesPostData = {
+  body: SketchCommand;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/sketches';
+};
+
+export type CreateApiTasksTaskIdChatsChatIdSketchesPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Create Api Tasks  Task Id  Chats  Chat Id  Sketches Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type CreateApiTasksTaskIdChatsChatIdSketchesPostError =
+  CreateApiTasksTaskIdChatsChatIdSketchesPostErrors[keyof CreateApiTasksTaskIdChatsChatIdSketchesPostErrors];
+
+export type CreateApiTasksTaskIdChatsChatIdSketchesPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: SketchView;
+};
+
+export type CreateApiTasksTaskIdChatsChatIdSketchesPostResponse =
+  CreateApiTasksTaskIdChatsChatIdSketchesPostResponses[keyof CreateApiTasksTaskIdChatsChatIdSketchesPostResponses];
+
 export type ChangeStateApiTasksTaskIdChatsChatIdStatePostData = {
   body: ChangeDiscussionState;
   path: {
@@ -15298,3 +15657,144 @@ export type StreamApiTasksTaskIdRunsRunIdEventsGetResponses = {
 
 export type StreamApiTasksTaskIdRunsRunIdEventsGetResponse =
   StreamApiTasksTaskIdRunsRunIdEventsGetResponses[keyof StreamApiTasksTaskIdRunsRunIdEventsGetResponses];
+
+export type GetApiTasksTaskIdSketchesSketchIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Sketch Id
+     */
+    sketch_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/sketches/{sketch_id}';
+};
+
+export type GetApiTasksTaskIdSketchesSketchIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Api Tasks  Task Id  Sketches  Sketch Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type GetApiTasksTaskIdSketchesSketchIdGetError =
+  GetApiTasksTaskIdSketchesSketchIdGetErrors[keyof GetApiTasksTaskIdSketchesSketchIdGetErrors];
+
+export type GetApiTasksTaskIdSketchesSketchIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: SketchView;
+};
+
+export type GetApiTasksTaskIdSketchesSketchIdGetResponse =
+  GetApiTasksTaskIdSketchesSketchIdGetResponses[keyof GetApiTasksTaskIdSketchesSketchIdGetResponses];
+
+export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetData = {
+  body?: never;
+  path: {
+    /**
+     * Sketch Id
+     */
+    sketch_id: string;
+    /**
+     * File Format
+     */
+    file_format: 'svg' | 'puml';
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/sketches/{sketch_id}/files/{file_format}';
+};
+
+export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Download Api Tasks  Task Id  Sketches  Sketch Id  Files  File Format  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetError =
+  DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetErrors[keyof DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetErrors];
+
+export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: unknown;
+};

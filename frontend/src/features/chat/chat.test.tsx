@@ -10,6 +10,7 @@ import { Chat } from './chat';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
 import { MemoryRouter } from 'react-router';
+import { sketchFixture } from '../../shared/api/sketch-test-fixtures';
 
 const empty: Snapshot = {
   chat: {
@@ -70,7 +71,100 @@ const server = setupServer(
   http.get('/api/chats/:id/discussion', () => HttpResponse.json(null)),
   http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),
+  http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([])),
 );
+
+it('restores persisted sketch cards from the chat index after a new page load', async () => {
+  const sketch = { ...sketchFixture, chat_id: fixtureId('a') };
+  let detailReads = 0;
+  snapshot = {
+    ...empty,
+    messages: [
+      {
+        id: sketch.message_id,
+        role: 'assistant',
+        content: 'Сохранённый эскиз',
+        position: 1,
+        incomplete: false,
+      },
+    ],
+  };
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([sketch])),
+    http.get('/api/tasks/:task/sketches/:sketch', () => {
+      detailReads += 1;
+      return HttpResponse.json(sketch);
+    }),
+  );
+  const first = show();
+  expect(
+    await screen.findByRole('figure', { name: `Эскиз: ${sketch.graph.title} · вариант 1` }),
+  ).toBeVisible();
+  first.unmount();
+  show();
+  expect(
+    await screen.findByRole('figure', { name: `Эскиз: ${sketch.graph.title} · вариант 1` }),
+  ).toBeVisible();
+  expect(screen.getByText('Эскиз для обсуждения', { exact: true })).toBeVisible();
+  expect(detailReads).toBe(0);
+});
+
+it('shows a returned sketch while an earlier empty history request is still pending', async () => {
+  const sketch = { ...sketchFixture, chat_id: fixtureId('a') };
+  let releaseInitial = () => {};
+  const initialResponse = new Promise<void>((resolve) => {
+    releaseInitial = resolve;
+  });
+  let reads = 0;
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/sketches', async () => {
+      reads += 1;
+      if (reads === 1) {
+        await initialResponse;
+        return HttpResponse.json([]);
+      }
+      return HttpResponse.json([sketch]);
+    }),
+    http.get('/api/tasks/:task/diagram-sources', () =>
+      HttpResponse.json([{ source: sketch.source, label: 'Черновик №7' }]),
+    ),
+    http.post('/api/tasks/:task/chats/:chat/sketches', () => {
+      snapshot = {
+        ...empty,
+        messages: [
+          {
+            id: sketch.message_id,
+            role: 'assistant',
+            content: 'Сохранённый эскиз после повтора',
+            position: 1,
+            incomplete: false,
+          },
+        ],
+      };
+      return HttpResponse.json(sketch);
+    }),
+  );
+  show();
+  try {
+    await waitFor(() => expect(reads).toBe(1));
+    await userEvent.click(screen.getByRole('button', { name: 'Показать потоки данных' }));
+    await userEvent.selectOptions(
+      await screen.findByRole('combobox', { name: 'Редакция для эскиза' }),
+      await screen.findByRole('option', { name: 'Черновик №7' }),
+    );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Что показать на эскизе' }),
+      'Покажи сохранённый поток.',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Подготовить эскиз' }));
+    expect(
+      await screen.findByRole('figure', { name: `Эскиз: ${sketch.graph.title} · вариант 1` }),
+    ).toBeVisible();
+    expect(screen.queryByText('Сохранённый эскиз после повтора')).not.toBeInTheDocument();
+  } finally {
+    releaseInitial();
+  }
+});
 
 it('keeps historical model labels per answer and marks an unrecorded model honestly', async () => {
   const first = acceptQuestion();

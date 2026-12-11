@@ -25,6 +25,7 @@ from solution_architect_ai.di.providers.documents import DocumentProvider
 from solution_architect_ai.di.providers.extraction import ExtractionProvider
 from solution_architect_ai.di.providers.overview import OverviewProvider
 from solution_architect_ai.di.providers.proposals import ProposalProvider
+from solution_architect_ai.di.providers.sketches import SketchProvider
 from solution_architect_ai.di.providers.task_scope import TaskScopeProvider
 from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
     ArchitectureRecoveryWorker,
@@ -54,6 +55,7 @@ def create_app(*, publication_observer: PublicationObserver | None = None) -> Fa
         DiscussionProvider(),
         ArchitectureProvider(publication_observer),
         DiagramProvider(),
+        SketchProvider(),
         OverviewProvider(),
         ProposalProvider(),
         TaskScopeProvider(),

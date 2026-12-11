@@ -121,6 +121,9 @@ def command_digest(
     actor_id: UUID, task_id: UUID, chat_id: UUID, action: str, command: BaseModel
 ) -> str:
     body: dict[str, JsonValue] = command.model_dump(mode="json")
+    if isinstance(command, StartProposal) and command.source_sketch_id is None:
+        # Preserve receipts recorded before sketch handoff was introduced.
+        del body["source_sketch_id"]
     if isinstance(command, StartProposal) and command.expected_base_head is None:
         # Requests issued before HEAD confirmation must still match their journal entry.
         del body["expected_base_head"], body["expected_observed_head"]

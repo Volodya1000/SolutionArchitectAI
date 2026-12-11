@@ -3,16 +3,33 @@ from uuid import uuid4
 
 import pytest
 
-from backend.test_helpers.proposal_acceptance import acceptance_record
+from backend.test_helpers.proposal_acceptance import acceptance_record, sketch_reviewed_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.design_context import build_context
+from solution_architect_ai.application.internal.architecture.design_context import (
+    MANIFEST_ADAPTER,
+    DesignContextManifest,
+    build_context,
+)
 from solution_architect_ai.application.internal.architecture.design_preview import preview
+from solution_architect_ai.application.internal.architecture.design_serialization import (
+    canonical_payload,
+    digest_text,
+)
 from solution_architect_ai.application.internal.architecture.proposal_acceptance_validation import (
     validated_candidate,
+)
+from solution_architect_ai.application.internal.architecture.proposal_applicability import (
+    current_readiness_view,
+)
+from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+    proposal_actions,
 )
 from solution_architect_ai.application.internal.architecture.proposal_mapping import preview_view
 from solution_architect_ai.application.internal.architecture.proposal_preflight import (
     VerifiedProposalBase,
+)
+from solution_architect_ai.application.internal.architecture.proposal_review_context import (
+    proposal_context,
 )
 from solution_architect_ai.application.internal.architecture.proposal_revision import (
     attach_previous_proposal,
@@ -21,6 +38,7 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
 from solution_architect_ai.application.internal.models.design_context_models import (
     DesignContext,
     PreviousProposal,
+    ProposalSketchContext,
 )
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
 from solution_architect_ai.application.models.inbound.proposal_models import (
@@ -28,6 +46,7 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalView,
     StartProposal,
 )
+from solution_architect_ai.application.models.inbound.sketch_models import SketchView
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -49,6 +68,63 @@ def test_exact_candidate_revalidates_the_saved_model_with_preallocated_ids() -> 
     assert {item.id: item for item in candidate.objects} == {
         item.id: item for item in base.model.objects
     }
+
+
+@pytest.mark.parametrize("revised", [False, True])
+def test_sketch_backed_ready_context_preserves_review_and_acceptance(revised: bool) -> None:
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
+    sketch: SketchView
+    record, sketch = sketch_reviewed_record(record, base, revised=revised)
+    codec: JsonArchitectureCodec = JsonArchitectureCodec()
+
+    context: DesignContext = proposal_context(record, base.model)
+    ready: ProposalView = current_readiness_view(record, base, codec)
+    accepted: ArchitectureModel = validated_candidate(record, base, codec)
+
+    assert context.manifest_json == record.context_json
+    assert context.input_digest == record.view.input_digest
+    assert ready.status == ProposalStatus.READY
+    assert ready.source_sketch_id == sketch.sketch_id
+    assert tuple(proposal_actions(ready.status, write=True, accept=True)) == (
+        "reject",
+        "revise",
+        "accept",
+    )
+    assert codec.encode(accepted) == record.candidate_json
+    assert ready.review_digest == record.view.review_digest
+    assert ready.diff == record.view.diff
+
+
+@pytest.mark.parametrize("mismatch", ["missing_snapshot", "different_sketch", "different_base"])
+def test_reconstructed_review_cannot_substitute_a_sketch_or_its_source_basis(mismatch: str) -> None:
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
+    record, _ = sketch_reviewed_record(record, base, revised=False)
+    manifest: DesignContextManifest = MANIFEST_ADAPTER.validate_json(record.context_json)
+    assert manifest.source_sketch is not None
+    snapshot: ProposalSketchContext = manifest.source_sketch
+    if mismatch == "missing_snapshot":
+        manifest = replace(manifest, source_sketch=None)
+    elif mismatch == "different_sketch":
+        manifest = replace(manifest, source_sketch=replace(snapshot, sketch_id=uuid4()))
+    else:
+        manifest = replace(manifest, source_sketch=replace(snapshot, model_digest="f" * 64))
+    encoded: str = canonical_payload(manifest, MANIFEST_ADAPTER)
+    record = replace(
+        record,
+        context_json=encoded,
+        view=ProposalView.model_validate(
+            record.view.model_dump() | {"input_digest": digest_text(encoded)}
+        ),
+    )
+
+    with pytest.raises(ArchitectureFailure) as error:
+        proposal_context(record, base.model)
+
+    assert error.value.code == "proposal_review_conflict"
 
 
 def test_revised_candidate_reproduces_the_frozen_previous_proposal_context() -> None:

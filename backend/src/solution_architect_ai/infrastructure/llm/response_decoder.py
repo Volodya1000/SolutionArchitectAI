@@ -1,7 +1,8 @@
 import json
+import logging
 import re
 from math import isfinite
-from typing import Never
+from typing import Final, Never, get_args
 
 from pydantic import BaseModel, ValidationError
 from pydantic_core import ErrorDetails
@@ -14,6 +15,8 @@ from solution_architect_ai.application.internal.validation.source_language impor
     SourceLanguageValidationFailure,
 )
 from solution_architect_ai.application.models.outbound.structured_models import StructuredResponse
+
+logger: Final[logging.Logger] = logging.getLogger(__name__)
 
 
 def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -68,11 +71,49 @@ def decode_response[T: BaseModel](response: StructuredResponse[T], schema: type[
     try:
         return schema.model_validate_json(response.text, strict=True)
     except ValidationError as error:
+        first: ErrorDetails = error.errors(include_input=False, include_url=False)[0]
+        logger.warning(
+            "structured_schema_validation_failed schema=%s field=%s error_type=%s",
+            schema.__name__,
+            schema_validation_path(first["loc"], schema),
+            first["type"],
+        )
         raise StructuredGenerationFailure(
             StructuredErrorCode.SCHEMA_INVALID,
             retryable=True,
             diagnostic=schema_validation_diagnostic(error),
         ) from None
+
+
+def schema_validation_path(location: tuple[int | str, ...], schema: type[BaseModel]) -> str:
+    # Extra-property names and mapping keys may contain response data. Only log
+    # names declared by the contract; collection indices remain useful diagnostics.
+    names: set[str] = schema_field_names(schema)
+    return (
+        ".".join(
+            str(segment) if isinstance(segment, int) or segment in names else "field"
+            for segment in location
+        )[:100]
+        or "$"
+    )
+
+
+def schema_field_names(schema: type[BaseModel]) -> set[str]:
+    names: set[str] = set()
+    pending: list[object] = [schema]
+    visited: set[type[BaseModel]] = set()
+    annotation: object
+    while pending:
+        annotation = pending.pop()
+        if not (isinstance(annotation, type) and issubclass(annotation, BaseModel)):
+            pending.extend(get_args(annotation))
+            continue
+        if annotation in visited:
+            continue
+        visited.add(annotation)
+        names.update(annotation.model_fields)
+        pending.extend(field.annotation for field in annotation.model_fields.values())
+    return names
 
 
 def schema_validation_diagnostic(error: ValidationError) -> str:
