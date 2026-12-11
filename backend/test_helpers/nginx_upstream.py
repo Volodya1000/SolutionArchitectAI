@@ -56,5 +56,6 @@ class UpstreamHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("0.0.0.0", 8000), UpstreamHandler) as server:  # nosec B104: isolated Docker test network
+    # Reachable only within the isolated Docker test network.
+    with ThreadingHTTPServer(("0.0.0.0", 8000), UpstreamHandler) as server:  # nosec B104
         server.serve_forever()

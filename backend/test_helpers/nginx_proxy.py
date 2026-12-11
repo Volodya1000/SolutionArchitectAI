@@ -2,7 +2,7 @@
 
 import os
 import re
-import subprocess  # nosec B404 - controlled Docker CLI arguments
+import subprocess  # nosec B404
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -15,10 +15,15 @@ from uuid import uuid4
 import httpx
 
 ROOT: Final[Path] = Path(__file__).resolve().parents[2]
+# Production path inside a private container tmpfs; never a host temporary file.
+NGINX_CONFIG: Final[str] = "/tmp/nginx/nginx.conf"  # nosec B108
+NGINX_DIRECTORY: Final[str] = NGINX_CONFIG.rpartition("/")[0]
+UPSTREAM_SCRIPT: Final[str] = "/app/nginx_upstream.py"
 
 
 def docker(*arguments: str, check: bool = True) -> str:
-    result: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603 B607: fixed executable, no shell
+    # Fixed executable and controlled argument vectors; no shell expansion.
+    result: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603 B607
         ["docker", *arguments], capture_output=True, text=True, check=check, timeout=120
     )
     return result.stdout + result.stderr
@@ -53,7 +58,7 @@ class NginxProxy:
         ).strip()
 
     def effective_config(self) -> str:
-        return docker("exec", self.container, "nginx", "-T", "-c", "/tmp/nginx/nginx.conf")
+        return docker("exec", self.container, "nginx", "-T", "-c", NGINX_CONFIG)
 
 
 def stage_inputs(directory: Path) -> None:
@@ -84,9 +89,9 @@ def start_upstream(network: str, directory: Path) -> None:
         "--entrypoint",
         "python",
         "--mount",
-        f"type=bind,source={directory / 'nginx_upstream.py'},target=/tmp/upstream.py,readonly",
+        f"type=bind,source={directory / 'nginx_upstream.py'},target={UPSTREAM_SCRIPT},readonly",
         prefix + "-fake-llm",
-        "/tmp/upstream.py",
+        UPSTREAM_SCRIPT,
     )
 
 
@@ -107,9 +112,9 @@ def start_proxy(network: str, directory: Path) -> str:
         "--publish",
         "127.0.0.1::8080",
         "--tmpfs",
-        "/tmp/nginx:uid=101,gid=101,mode=0755",
+        NGINX_DIRECTORY + ":uid=101,gid=101,mode=0755",
         "--env",
-        "NGINX_ENVSUBST_OUTPUT_DIR=/tmp/nginx",
+        "NGINX_ENVSUBST_OUTPUT_DIR=" + NGINX_DIRECTORY,
         "--env",
         "NGINX_ENVSUBST_FILTER=" + substitution,
         "--env",
@@ -125,7 +130,7 @@ def start_proxy(network: str, directory: Path) -> str:
         image,
         "nginx",
         "-c",
-        "/tmp/nginx/nginx.conf",
+        NGINX_CONFIG,
         "-g",
         "daemon off;",
     )
