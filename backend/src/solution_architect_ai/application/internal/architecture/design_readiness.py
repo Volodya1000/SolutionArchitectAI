@@ -17,6 +17,7 @@ from solution_architect_ai.application.internal.models.applicability_models impo
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     DesignDataProposal,
+    DesignInteractionProposal,
     DesignProposal,
 )
 from solution_architect_ai.application.internal.models.design_context_models import (
@@ -89,7 +90,7 @@ def source_issue(
 
 def support_issue(
     context: DesignContext,
-    proposal: DesignProposal | DesignDataProposal,
+    proposal: DesignProposal | DesignDataProposal | DesignInteractionProposal,
     record: Requirement | ArchitectureRule,
 ) -> ValidationIssue | None:
     binding: DesignAlias | None = support_binding(context, record)
@@ -117,7 +118,7 @@ def support_issue(
 
 def applicability_issue(
     context: DesignContext,
-    proposal: DesignProposal | DesignDataProposal,
+    proposal: DesignProposal | DesignDataProposal | DesignInteractionProposal,
     record: Requirement | ArchitectureRule,
 ) -> ValidationIssue:
     traceability: ValidationIssue | None = support_issue(context, proposal, record)
@@ -139,7 +140,10 @@ def applicability_issue(
 
 
 def rule_applicability(context: DesignContext, rule: ArchitectureRule) -> bool | None:
-    if context.design_scope == "data_flows" or rule.formalization.validator_id != ROLE_VALIDATOR:
+    if (
+        context.design_scope != "component_responsibility"
+        or rule.formalization.validator_id != ROLE_VALIDATOR
+    ):
         return None
     forbidden: set[str] | None = forbidden_roles(rule, responsibility_role(context))
     if forbidden is None:
@@ -152,7 +156,7 @@ def rule_applicability(context: DesignContext, rule: ArchitectureRule) -> bool |
 
 def reviewed_issue(
     context: DesignContext,
-    proposal: DesignProposal | DesignDataProposal,
+    proposal: DesignProposal | DesignDataProposal | DesignInteractionProposal,
     record: Requirement | ArchitectureRule,
     review: ApplicabilityReview | None,
 ) -> ValidationIssue | None:
@@ -191,7 +195,7 @@ def reviewed_issue(
 
 def requirement_readiness_issue(
     context: DesignContext,
-    proposal: DesignProposal | DesignDataProposal,
+    proposal: DesignProposal | DesignDataProposal | DesignInteractionProposal,
     requirement: Requirement,
     review: ApplicabilityReview | None = None,
 ) -> ValidationIssue | None:
@@ -204,7 +208,7 @@ def requirement_readiness_issue(
 
 def rule_readiness_issue(
     context: DesignContext,
-    proposal: DesignProposal | DesignDataProposal,
+    proposal: DesignProposal | DesignDataProposal | DesignInteractionProposal,
     rule: ArchitectureRule,
     review: ApplicabilityReview | None = None,
 ) -> ValidationIssue | None:
@@ -218,7 +222,7 @@ def rule_readiness_issue(
 
 def readiness_issues(
     context: DesignContext,
-    proposal: DesignProposal | DesignDataProposal,
+    proposal: DesignProposal | DesignDataProposal | DesignInteractionProposal,
     review: ApplicabilityReview | None = None,
 ) -> tuple[ValidationIssue, ...]:
     return (

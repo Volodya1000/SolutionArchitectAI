@@ -2,7 +2,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Final
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 from urllib.parse import unquote
 from uuid import UUID
 
@@ -256,31 +256,40 @@ async def test_files_do_not_bypass_authorization_or_return_conditional_cached_co
     file_http.services.documents.read.assert_awaited_once_with(IDENTITY)
 
 
+@pytest.mark.parametrize(
+    ("resource", "filename"),
+    [("model-data", "data.html"), ("model-interactions", "interactions.html")],
+)
 async def test_html_export_is_a_sandboxed_download_with_a_binary_openapi_contract(
-    file_http: FileHttp,
+    file_http: FileHttp, resource: str, filename: str
 ) -> None:
     markup: str = "<!DOCTYPE html><html><body>Каталог данных</body></html>"
-    file_http.services.diagrams.export_data.return_value = markup
+    export: AsyncMock = (
+        file_http.services.diagrams.export_data
+        if resource == "model-data"
+        else file_http.services.diagrams.export_interactions
+    )
+    export.return_value = markup
     response: httpx.Response = await file_http.client.post(
-        f"/api/tasks/{IDENTITY}/model-data/export", json=SOURCE.model_dump(mode="json")
+        f"/api/tasks/{IDENTITY}/{resource}/export", json=SOURCE.model_dump(mode="json")
     )
     schema: httpx.Response = await file_http.client.get("/openapi.json")
-    content: dict[str, object] = schema.json()["paths"]["/api/tasks/{task_id}/model-data/export"][
-        "post"
-    ]["responses"]["200"]["content"]
+    content: dict[str, object] = schema.json()["paths"][
+        f"/api/tasks/{{task_id}}/{resource}/export"
+    ]["post"]["responses"]["200"]["content"]
 
     assert response.status_code == 200
     assert response.content == markup.encode()
     assert response.headers["content-type"] == "text/html; charset=utf-8"
     assert response.headers["content-disposition"] == (
-        "attachment; filename=\"data.html\"; filename*=UTF-8''data.html"
+        f"attachment; filename=\"{filename}\"; filename*=UTF-8''{filename}"
     )
     assert response.headers["content-security-policy"] == "default-src 'none'; sandbox"
     assert response.headers["cache-control"] == "private, no-store"
     assert response.headers["x-content-type-options"] == "nosniff"
     assert "etag" not in response.headers
     assert content == {"text/html": {"schema": {"type": "string", "format": "binary"}}}
-    file_http.services.diagrams.export_data.assert_awaited_once_with(SOURCE)
+    export.assert_awaited_once_with(SOURCE)
 
 
 @pytest.mark.parametrize(

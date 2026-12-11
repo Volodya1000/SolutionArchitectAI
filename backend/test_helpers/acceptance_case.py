@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
 from backend.test_helpers.data_flows import data_record
+from backend.test_helpers.interactions import interaction_record
 from backend.test_helpers.proposal_acceptance import acceptance_record
 from backend.test_helpers.proposals import proposal_stores
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
@@ -112,7 +113,11 @@ class AcceptanceCase:
 
 @asynccontextmanager
 async def acceptance_resources(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, data_flows: bool = False
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    data_flows: bool = False,
+    interactions: bool = False,
 ) -> AsyncGenerator[AcceptanceCase]:
     async with publication_resources(tmp_path, monkeypatch) as resources:
         chat_id: UUID = uuid4()
@@ -131,6 +136,8 @@ async def acceptance_resources(
         )
         if data_flows:
             record, base, _, _ = data_record((record, base))
+        if interactions:
+            record, base, _, _ = interaction_record((record, base))
         await resources.save_model(base.model, 0)
         store: SqlAlchemyProposalStore
         async with proposal_stores(resources.sessions).open() as store:

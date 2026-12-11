@@ -31,6 +31,7 @@ class ModelDataSubject(DTO):
     source: DiagramSource
     subject_id: UUID
     view_id: UUID
+    design_scope: Literal["data_flows", "interactions"] = "data_flows"
 
 
 type DiscussionSubject = Annotated[
@@ -61,3 +62,4 @@ class DiscussionView(DTO):
     model_source: DiagramSource | None = None
     model_subject_id: UUID | None = None
     model_view_id: UUID | None = None
+    model_design_scope: Literal["data_flows", "interactions"] | None = None

@@ -87,7 +87,11 @@ function ModelDataDiscussion({ subject }: { subject: DiscussionBinding }) {
   return (
     <aside className="discussion-context" aria-label="Предмет и источники обсуждения">
       <header className="surface-card discussion-subject">
-        <strong>Обсуждение данных и потоков</strong>
+        <strong>
+          {subject.model_design_scope === 'interactions'
+            ? 'Обсуждение взаимодействий'
+            : 'Обсуждение данных и потоков'}
+        </strong>
         <p>{displayText(subject.title).replaceAll('_', ' ')}</p>
         <p>
           {source?.kind === 'draft'
@@ -99,7 +103,9 @@ function ModelDataDiscussion({ subject }: { subject: DiscussionBinding }) {
           отдельное предложение.
         </p>
         <Link className="text-link" to={subject.backlink}>
-          Вернуться к данным выбранной редакции
+          {subject.model_design_scope === 'interactions'
+            ? 'Вернуться к взаимодействиям выбранной редакции'
+            : 'Вернуться к данным выбранной редакции'}
         </Link>
         <details>
           <summary>Технические сведения обсуждения</summary>

@@ -11,6 +11,7 @@ import type { DiagramChoice } from '../../shared/api/generated/types.gen';
 import { useTaskScope } from '../../shared/api/task-context';
 import { zDiagramSourceOutput } from '../../shared/api/generated/zod.gen';
 import { readModelData } from '../../shared/api/model-data';
+import { readModelInteractions } from '../../shared/api/model-interactions';
 
 function decodeSource(value: string | null): DiagramSource | undefined {
   if (!value) return undefined;
@@ -59,6 +60,12 @@ export function useModelWorkspace() {
     enabled: source !== undefined,
     retry: false,
   });
+  const interactions = useQuery({
+    queryKey: [...scope.key, 'model-interactions', source],
+    queryFn: () => readModelInteractions(scope.taskId, source!),
+    enabled: source !== undefined,
+    retry: false,
+  });
   const viewId = search.get('view') ?? views.data?.views[0]?.id;
   const view = useQuery({
     queryKey: [...scope.key, 'model-view', source, viewId],
@@ -91,6 +98,23 @@ export function useModelWorkspace() {
       relation: undefined,
       edge: undefined,
       catalog: undefined,
+      section: undefined,
+      interaction: undefined,
+      interface: undefined,
+      system: undefined,
     });
-  return { sources, views, view, data, source, pin, requested, viewId, search, select, changeView };
+  return {
+    sources,
+    views,
+    view,
+    data,
+    interactions,
+    source,
+    pin,
+    requested,
+    viewId,
+    search,
+    select,
+    changeView,
+  };
 }

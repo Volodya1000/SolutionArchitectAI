@@ -18,6 +18,7 @@ export type DataChangeContext = {
   request: string;
   viewId: string;
   version?: number;
+  designScope?: 'data_flows' | 'interactions';
 };
 
 function useDataDiscussion(context: DataChangeContext) {
@@ -42,6 +43,7 @@ export function DataDiscussButton({ context }: { context: DataChangeContext }) {
         source: context.source,
         subject_id: context.subjectId,
         view_id: context.viewId,
+        design_scope: context.designScope ?? 'data_flows',
       }}
     />
   );
@@ -57,7 +59,14 @@ export function DataProposal({ context }: { context: DataChangeContext }) {
   });
   const newChat = () => create.mutate(undefined, { onSuccess: (chat) => setChatId(chat.id) });
   return (
-    <section className="data-proposal" aria-label="Изменение данных и потоков">
+    <section
+      className="data-proposal"
+      aria-label={
+        context.designScope === 'interactions'
+          ? 'Изменение взаимодействий'
+          : 'Изменение данных и потоков'
+      }
+    >
       <h3>Предложить изменение</h3>
       <p>
         Сначала рассмотрите основание, альтернативу и сравнение. Принятие создаёт следующую редакцию
@@ -89,7 +98,7 @@ export function DataProposal({ context }: { context: DataChangeContext }) {
           key={`${chatId}:${context.subjectId}`}
           taskId={scope.taskId}
           chatId={chatId}
-          context={{ ...context, designScope: 'data_flows' }}
+          context={{ ...context, designScope: context.designScope ?? 'data_flows' }}
         />
       )}
     </section>
