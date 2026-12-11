@@ -14,9 +14,13 @@ def document_api_headers(schema: dict[str, object]) -> None:
     for path, operations in paths.items():
         if not str(path).startswith("/api/") or not isinstance(operations, dict):
             continue
-        for operation in operations.values():
-            if isinstance(operation, dict):
-                document_response_headers(operation.get("responses"))
+        document_operation_headers(operations)
+
+
+def document_operation_headers(operations: dict[str, object]) -> None:
+    for operation in operations.values():
+        if isinstance(operation, dict):
+            document_response_headers(operation.get("responses"))
 
 
 def document_response_headers(responses: object) -> None:
