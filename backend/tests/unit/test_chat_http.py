@@ -26,9 +26,11 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatView,
     ModelStatus,
     Preferences,
+    RunView,
 )
 from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.di.main import create_app
+from solution_architect_ai.domain.runs import RunStatus
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio]
 CHAT_ID: Final[UUID] = UUID(int=1)
@@ -77,7 +79,8 @@ async def chat_http_fixture() -> AsyncIterator[tuple[httpx.AsyncClient, Mock]]:
     app.state.dishka_container = container
     try:
         async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=app), base_url="http://test"
+            transport=httpx.ASGITransport(app=app, raise_app_exceptions=False),
+            base_url="http://test",
         ) as client:
             yield client, service
     finally:
@@ -111,6 +114,11 @@ async def test_chat_http_uses_public_service_without_outbound_dependencies(
     assert preferences.json() == {"theme": "dark"}
     assert saved.status_code == 200
     assert saved.json() == {"theme": "light"}
+    for response in (model, chats, created, snapshot, preferences, saved):
+        assert response.headers["cache-control"] == "private, no-store"
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert "content-security-policy" not in response.headers
+        assert "content-disposition" not in response.headers
     service.model_status.assert_awaited_once_with()
     service.list_chats.assert_awaited_once_with()
     service.create_chat.assert_awaited_once_with(ChatCreate(title="Диалог"))
@@ -142,3 +150,95 @@ async def test_registered_chat_errors_preserve_http_contract(
 
     assert response.status_code == status
     assert response.json() == {"code": code}
+    assert response.headers["cache-control"] == "private, no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+
+
+async def test_sse_preserves_event_wire_format_and_disables_storage_and_proxy_buffering(
+    chat_http: tuple[httpx.AsyncClient, Mock],
+) -> None:
+    client: httpx.AsyncClient
+    service: Mock
+    client, service = chat_http
+    run: RunView = RunView(
+        id=UUID(int=3),
+        chat_id=CHAT_ID,
+        assistant_message_id=UUID(int=4),
+        status=RunStatus.CANCELLED,
+        sequence=7,
+        content="Partial content",
+        incomplete=True,
+        error_code=None,
+        model="local-test",
+        config_digest="a" * 64,
+        created_at=CHAT.created_at,
+    )
+    service.run.return_value = run
+
+    response: httpx.Response = await client.get(f"/api/runs/{run.id}/events")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "text/event-stream; charset=utf-8"
+    assert response.headers["cache-control"] == "private, no-store"
+    assert response.headers["x-accel-buffering"] == "no"
+    assert "content-disposition" not in response.headers
+    assert "content-security-policy" not in response.headers
+    assert response.text == (
+        f'id: 7\ndata: {{"run_id":"{run.id}","sequence":7,"kind":"snapshot",'
+        f'"payload":{run.model_dump_json()}}}\n\n'
+    )
+
+
+async def test_validation_and_not_found_responses_are_not_stored(
+    chat_http: tuple[httpx.AsyncClient, Mock],
+) -> None:
+    client: httpx.AsyncClient
+    client, _ = chat_http
+
+    invalid: httpx.Response = await client.get("/api/chats/invalid-uuid")
+    missing: httpx.Response = await client.get("/api/unknown-resource")
+
+    assert invalid.status_code == 422
+    assert missing.status_code == 404
+    for response in (invalid, missing):
+        assert response.headers["cache-control"] == "private, no-store"
+        assert response.headers["x-content-type-options"] == "nosniff"
+
+
+async def test_unhandled_errors_also_receive_the_common_api_policy(
+    chat_http: tuple[httpx.AsyncClient, Mock],
+) -> None:
+    client: httpx.AsyncClient
+    service: Mock
+    client, service = chat_http
+    service.snapshot.side_effect = RuntimeError("Internal confidential diagnostic")
+
+    response: httpx.Response = await client.get(f"/api/chats/{CHAT_ID}")
+
+    assert response.status_code == 500
+    assert response.text == "Internal Server Error"
+    assert response.headers["cache-control"] == "private, no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+
+
+async def test_openapi_documents_gateway_errors_with_the_common_json_contract(
+    chat_http: tuple[httpx.AsyncClient, Mock],
+) -> None:
+    client: httpx.AsyncClient
+    client, _ = chat_http
+    response: httpx.Response = await client.get("/openapi.json")
+    responses: dict[str, dict[str, object]] = response.json()["paths"]["/api/chats"]["get"][
+        "responses"
+    ]
+
+    for status in ("408", "414", "431", "502", "504"):
+        content: object = responses[status]["content"]
+        assert isinstance(content, dict)
+        json_content: object = content["application/json"]
+        assert isinstance(json_content, dict)
+        assert json_content["schema"] == {"$ref": "#/components/schemas/ApiFailure"}
+        headers: object = responses[status]["headers"]
+        assert isinstance(headers, dict)
+        assert headers["Cache-Control"] == {
+            "schema": {"type": "string", "const": "private, no-store"}
+        }

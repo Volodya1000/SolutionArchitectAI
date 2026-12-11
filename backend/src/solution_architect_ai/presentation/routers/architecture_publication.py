@@ -1,5 +1,3 @@
-from urllib.parse import quote
-
 from dishka.integrations.fastapi import DishkaRoute
 from fastapi import APIRouter, Response
 from fastapi.responses import JSONResponse
@@ -43,6 +41,7 @@ from solution_architect_ai.presentation.dependencies.publication import (
     WriteInitialization,
     WritePublication,
 )
+from solution_architect_ai.presentation.file_responses import DOCUMENT_FILE_SPEC, document_response
 
 router: APIRouter = APIRouter(
     prefix="/api/tasks/{task_id}", tags=["Architecture publication"], route_class=DishkaRoute
@@ -136,12 +135,8 @@ def source_response(
     result: DocumentVersionView | StoredParse | SourceContent,
 ) -> DocumentVersionView | StoredParse | Response:
     if isinstance(result, SourceContent):
-        return Response(
-            content=result.content,
-            media_type=result.metadata.mime_type,
-            headers={
-                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(result.metadata.original_name, safe='')}"
-            },
+        return document_response(
+            result.content, result.metadata.original_name, result.metadata.mime_type
         )
     return result
 
@@ -149,6 +144,7 @@ def source_response(
 @router.get(
     "/architecture/revisions/{sha}/sources/{source_id}/{part}",
     response_model=DocumentVersionView | StoredParse,
+    responses={200: DOCUMENT_FILE_SPEC},
 )
 async def revision_source(
     request: ReadRevisionSource,
@@ -160,6 +156,7 @@ async def revision_source(
 @router.get(
     "/architecture-draft/revisions/{version}/sources/{source_id}/{part}",
     response_model=DocumentVersionView | StoredParse,
+    responses={200: DOCUMENT_FILE_SPEC},
 )
 async def draft_source(request: ReadDraftSource) -> DocumentVersionView | StoredParse | Response:
     service, version, source_id, part = request

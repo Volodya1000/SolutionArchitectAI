@@ -4113,6 +4113,10 @@ export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetPath = z.
   task_id: z.uuid(),
 });
 
+export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetQuery = z.object({
+  download: z.boolean().optional().default(false),
+});
+
 /**
  * Successful Response
  */
@@ -4493,6 +4497,11 @@ export const zExportDataApiTasksTaskIdModelDataExportPostPath = z.object({
   task_id: z.uuid(),
 });
 
+/**
+ * Successful Response
+ */
+export const zExportDataApiTasksTaskIdModelDataExportPostResponse = z.string();
+
 export const zModelViewApiTasksTaskIdModelViewPostBody = zDiagramSelection;
 
 export const zModelViewApiTasksTaskIdModelViewPostPath = z.object({
@@ -4656,3 +4665,12 @@ export const zDownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetPath = z.o
   file_format: z.enum(['svg', 'puml']),
   task_id: z.uuid(),
 });
+
+export const zDownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetQuery = z.object({
+  download: z.boolean().optional().default(false),
+});
+
+/**
+ * Successful Response
+ */
+export const zDownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponse = z.string();

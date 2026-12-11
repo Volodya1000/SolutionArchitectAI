@@ -40,7 +40,8 @@ from solution_architect_ai.presentation.routers.task import router as task_route
 from solution_architect_ai.presentation.routers.task_overview import router as overview_router
 
 _HTTP_ERRORS: Final[dict[int | str, dict[str, object]]] = {
-    status: {"model": ApiFailure} for status in (400, 403, 404, 409, 413, 415, 500, 503)
+    status: {"model": ApiFailure}
+    for status in (400, 403, 404, 408, 409, 413, 414, 415, 431, 500, 502, 503, 504)
 }
 
 
