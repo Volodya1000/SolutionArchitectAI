@@ -26,11 +26,11 @@ from solution_architect_ai.application.errors.clarification_errors import Permis
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
 )
 from solution_architect_ai.application.internal.context.architecture_task_context import (

@@ -10,7 +10,7 @@ from solution_architect_ai.application.errors.proposal_errors import (
     ProposalErrorCode,
     ProposalFailure,
 )
-from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     deadline_termination,
     proposal_receipt,
     require_transition,

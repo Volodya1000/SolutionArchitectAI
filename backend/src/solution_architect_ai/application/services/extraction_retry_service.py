@@ -13,7 +13,7 @@ from solution_architect_ai.application.internal.context.actor_context import (
 from solution_architect_ai.application.internal.policies.extraction_retry_policy import (
     retry_block_reason,
 )
-from solution_architect_ai.application.internal.workflows.extraction_context_assembler import (
+from solution_architect_ai.application.internal.workflows.extraction.extraction_context_assembler import (
     ExtractionContextAssembler,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView

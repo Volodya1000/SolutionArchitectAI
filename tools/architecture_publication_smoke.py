@@ -18,7 +18,7 @@ from solution_architect_ai.application.models.inbound.publication_models import 
     PublishDraft,
 )
 from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
 from solution_architect_ai.application.services.workspace_publication_service import (

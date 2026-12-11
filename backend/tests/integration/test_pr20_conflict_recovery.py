@@ -13,7 +13,7 @@ from backend.test_helpers.clarification_models import referenced_requirement
 from backend.test_helpers.document_builders import document
 from backend.test_helpers.sql_store_setup import SqlStoreSetup
 from solution_architect_ai.application.errors.chat_errors import Conflict
-from solution_architect_ai.application.internal.context.clarification_question_merge import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_question_merge import (
     merge_question_windows,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (

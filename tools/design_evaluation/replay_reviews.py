@@ -14,17 +14,15 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from pydantic import TypeAdapter
 
-from solution_architect_ai.application.internal.architecture.design_preview import (
-    preview,
-)
-from solution_architect_ai.application.internal.architecture.proposal_acceptance_validation import (
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     validated_candidate,
 )
-from solution_architect_ai.application.internal.architecture.proposal_mapping import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
     preview_view,
     requirement_view,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalBasePins,
     VerifiedProposalBase,
 )

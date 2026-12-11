@@ -185,5 +185,20 @@ from solution_architect_ai.application.protocols.outbound.chat_protocols import 
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
 
 # Разрешено из DI для сборки зависимостей:
-from solution_architect_ai.application.internal.architecture.source_pin_service import SourcePinService
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import SourcePinService
 ```
+
+## Организация внутренних сценариев
+
+`application/internal/architecture` сгруппирован в design, proposals, publication,
+data, interactions, sources, sketches, analysis и workspace. Контекст и workflow
+chat/extraction/clarifications/discussion имеют собственные пакеты. Границы —
+ответственности сценариев; граф отдельных модулей остаётся ацикличным.
+
+Чистые alias/manifest/diff/invalidation-преобразования остаются функциями.
+Stateful registries владеют индексами и порядком ссылок одного контекста;
+публикация и генерация используют выделенные координаторы с исходными
+транзакционными и runtime-границами. Read-сервисы получают узкие протоколы;
+одна инфраструктурная реализация удовлетворяет нескольким контрактам.
+
+[Аудит, структура и доказательства совместимости](evidence/backend-refactor/README.md).

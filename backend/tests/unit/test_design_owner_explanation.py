@@ -2,11 +2,13 @@ from uuid import uuid4
 from zipfile import ZipFile
 
 from backend.test_helpers.proposals import proposal_record
-from solution_architect_ai.application.internal.architecture.design_explanations import (
+from solution_architect_ai.application.internal.architecture.design.design_explanations import (
     owner_constraint_explanation,
 )
-from solution_architect_ai.application.internal.architecture.design_preview import preview
-from solution_architect_ai.application.internal.architecture.proposal_mapping import preview_view
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
+    preview_view,
+)
 from solution_architect_ai.application.internal.models.design_agent_models import (
     CreateInternalComponent,
 )

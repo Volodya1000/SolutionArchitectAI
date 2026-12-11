@@ -5,7 +5,7 @@ from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
-from solution_architect_ai.application.internal.context.discussion_context_builder import (
+from solution_architect_ai.application.internal.context.discussion.discussion_context_builder import (
     DiscussionContextBuilder,
 )
 from solution_architect_ai.application.protocols.outbound.discussion_protocols import (

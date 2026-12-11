@@ -8,7 +8,9 @@ import pytest
 from backend.test_helpers.acceptance_case import acceptance_resources
 from backend.test_helpers.architecture_resources import publication_resources
 from backend.test_helpers.data_flows import DAILY_FLOW, DATA, REFERENCE_FLOW, data_model
-from solution_architect_ai.application.internal.architecture.data_attributes import attribute_text
+from solution_architect_ai.application.internal.architecture.data.data_attributes import (
+    attribute_text,
+)
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.data_models import ModelData
 from solution_architect_ai.application.models.inbound.diagram_models import (

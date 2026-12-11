@@ -5,7 +5,7 @@ from hashlib import sha256
 from typing import Final
 from uuid import UUID, uuid4
 
-from pydantic import TypeAdapter, ValidationError
+from pydantic import TypeAdapter
 from sqlalchemy import ScalarResult, Select, and_, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -51,17 +51,17 @@ from solution_architect_ai.persistence.clarifications.clarification_models impor
 )
 from solution_architect_ai.persistence.documents.document_models import DocumentVersionRow
 from solution_architect_ai.persistence.extractions.extraction_models import (
-    ExtractionPartRow,
     ExtractionRow,
     ExtractionSourceRow,
     RequirementRow,
 )
-from solution_architect_ai.persistence.extractions.extraction_progress_queries import (
-    read_part_progress,
+from solution_architect_ai.persistence.extractions.extraction_parts_store import (
+    ExtractionPartsStore,
 )
 from solution_architect_ai.persistence.extractions.extraction_question_guards import (
     blocked_question_runs,
 )
+from solution_architect_ai.persistence.extractions.extraction_run_queries import read_extraction_row
 from solution_architect_ai.persistence.extractions.extraction_summary_queries import (
     extraction_summary_query,
     get_matching_extractions,
@@ -102,17 +102,7 @@ class SqlAlchemyExtractionStore:
     def __init__(self, session: AsyncSession, *, task_id: UUID = DEFAULT_TASK_ID) -> None:
         self.session: AsyncSession = session
         self.task_id: UUID = task_id
-
-    async def _get_extraction_row(self, run_id: UUID, *, lock: bool = False) -> ExtractionRow:
-        query: Select[ExtractionRow] = select(ExtractionRow).where(
-            ExtractionRow.id == run_id, ExtractionRow.task_id == self.task_id
-        )
-        row: ExtractionRow | None = await self.session.scalar(
-            query.with_for_update() if lock else query
-        )
-        if row is None:
-            raise Missing("extraction")
-        return row
+        self._parts: ExtractionPartsStore = ExtractionPartsStore(session, task_id)
 
     async def start(
         self, command: ExtractionStart, profile: StoredModelProfile, config_digest: str
@@ -217,7 +207,9 @@ class SqlAlchemyExtractionStore:
         return view
 
     async def get(self, run_id: UUID) -> ExtractionView:
-        return await self._describe_extraction(await self._get_extraction_row(run_id))
+        return await self._describe_extraction(
+            await read_extraction_row(self.session, self.task_id, run_id)
+        )
 
     async def get_operation(self, operation_id: UUID) -> ExtractionView:
         row: ExtractionRow | None = await self.session.scalar(
@@ -306,15 +298,15 @@ class SqlAlchemyExtractionStore:
     async def command(self, run_id: UUID) -> ExtractionStart:
         return read_stored_json(
             ExtractionStart,
-            (await self._get_extraction_row(run_id)).command_json,
+            (await read_extraction_row(self.session, self.task_id, run_id)).command_json,
             failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
         )
 
     async def config_digest(self, run_id: UUID) -> str:
-        return (await self._get_extraction_row(run_id)).config_digest
+        return (await read_extraction_row(self.session, self.task_id, run_id)).config_digest
 
     async def context_digest(self, run_id: UUID) -> str | None:
-        return (await self._get_extraction_row(run_id)).context_digest
+        return (await read_extraction_row(self.session, self.task_id, run_id)).context_digest
 
     async def list_runs(self) -> list[ExtractionView]:
         rows: ScalarResult[ExtractionRow] = await self.session.scalars(
@@ -362,7 +354,9 @@ class SqlAlchemyExtractionStore:
     async def set_status(
         self, run_id: UUID, status: RunStatus, error: str | None = None
     ) -> ExtractionView:
-        row: ExtractionRow = await self._get_extraction_row(run_id, lock=True)
+        row: ExtractionRow = await read_extraction_row(
+            self.session, self.task_id, run_id, lock=True
+        )
         view: ExtractionView = read_stored_json(
             ExtractionView,
             row.snapshot_json,
@@ -397,7 +391,7 @@ class SqlAlchemyExtractionStore:
         try:
             view.requirements = merge_extraction_results(await self.parts(row.id))
         except StoredExtractionCorrupt:
-            parts: list[PartResult] = await self._read_parts(row.id, strict=False)
+            parts: list[PartResult] = await self._parts.read_parts(row.id, strict=False)
             view.requirements = merge_extraction_results(parts)
             view.progress.completed_parts = len(parts)
             view.coverage.processed_fragments = len(
@@ -423,7 +417,9 @@ class SqlAlchemyExtractionStore:
         total_fragments: int,
         warnings: tuple[str, ...],
     ) -> None:
-        row: ExtractionRow = await self._get_extraction_row(run_id, lock=True)
+        row: ExtractionRow = await read_extraction_row(
+            self.session, self.task_id, run_id, lock=True
+        )
         if row.context_digest is not None and row.context_digest != digest:
             raise Conflict("context_changed")
         view: ExtractionView = read_stored_json(
@@ -437,121 +433,14 @@ class SqlAlchemyExtractionStore:
         row.context_digest = digest
         row.snapshot_json = view.model_dump_json()
 
-    async def save_part(self, run_id: UUID, part: PartResult) -> None:
-        row: ExtractionRow = await self._get_extraction_row(run_id, lock=True)
-        if (
-            read_stored_value(
-                TypeAdapter(RunStatus),
-                row.status,
-                strict=False,
-                failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-            )
-            != RunStatus.RUNNING
-        ):
-            raise Conflict("extraction_not_running")
-        view: ExtractionView = read_stored_json(
-            ExtractionView,
-            row.snapshot_json,
-            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-        )
-        if await self._read_part(run_id, part.part_id) is not None:
-            return
-        self.session.add(
-            ExtractionPartRow(
-                id=uuid4(), run_id=run_id, part_id=part.part_id, result_json=part.model_dump_json()
-            )
-        )
-        await self.session.flush()
-        view.progress.completed_parts, view.coverage.processed_fragments = await read_part_progress(
-            self.session, run_id
-        )
-        row.snapshot_json = view.model_dump_json()
-
-    async def get_part(self, run_id: UUID, part_id: str) -> PartResult | None:
-        await self._get_extraction_row(run_id)
-        return await self._read_part(run_id, part_id)
-
-    async def _read_part(self, run_id: UUID, part_id: str) -> PartResult | None:
-        payload: str | None = await self.session.scalar(
-            select(ExtractionPartRow.result_json).where(
-                ExtractionPartRow.run_id == run_id, ExtractionPartRow.part_id == part_id
-            )
-        )
-        if payload is None:
-            return None
-        part: PartResult = read_stored_json(
-            PartResult, payload, failure=StoredExtractionCorrupt("stored_result_corrupt")
-        )
-        if part.part_id != part_id:
-            raise StoredExtractionCorrupt("stored_result_corrupt")
-        return part
-
-    async def parts(self, run_id: UUID) -> list[PartResult]:
-        return await self._read_parts(run_id, strict=True)
-
-    async def _read_parts(self, run_id: UUID, *, strict: bool) -> list[PartResult]:
-        await self._get_extraction_row(run_id)
-        rows: ScalarResult[ExtractionPartRow] = await self.session.scalars(
-            select(ExtractionPartRow)
-            .where(ExtractionPartRow.run_id == run_id)
-            .order_by(ExtractionPartRow.id)
-        )
-        parts: list[PartResult] = []
-        row: ExtractionPartRow
-        for row in rows:
-            try:
-                parts.append(PartResult.model_validate_json(row.result_json))
-            except ValidationError:
-                if strict:
-                    raise StoredExtractionCorrupt("stored_result_corrupt") from None
-                logger.error("extraction_part_corrupt run_id=%s part_id=%s", run_id, row.part_id)
-        return parts
-
-    async def reverify_part(self, run_id: UUID, part: PartResult) -> None:
-        row: ExtractionRow = await self._get_extraction_row(run_id, lock=True)
-        if (
-            read_stored_value(
-                TypeAdapter(RunStatus),
-                row.status,
-                strict=False,
-                failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-            )
-            == RunStatus.COMPLETED
-        ):
-            # A concurrent finalizer already committed the immutable result.
-            return
-        if (
-            read_stored_value(
-                TypeAdapter(RunStatus),
-                row.status,
-                strict=False,
-                failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-            )
-            != RunStatus.RUNNING
-        ):
-            raise Conflict("extraction_not_running")
-        stored: ExtractionPartRow | None = await self.session.scalar(
-            select(ExtractionPartRow).where(
-                ExtractionPartRow.run_id == run_id, ExtractionPartRow.part_id == part.part_id
-            )
-        )
-        if stored is None:
-            raise Missing("extraction_part")
-        previous: PartResult = read_stored_json(
-            PartResult,
-            stored.result_json,
-            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-        )
-        if [item.id for item in previous.requirements] != [item.id for item in part.requirements]:
-            raise Conflict("requirement_identity_changed")
-        stored.result_json = part.model_dump_json()
-
     async def usage(self, run_id: UUID) -> BudgetUsage:
-        row: ExtractionRow = await self._get_extraction_row(run_id)
+        row: ExtractionRow = await read_extraction_row(self.session, self.task_id, run_id)
         return BudgetUsage(row.requests, row.network_failures, row.corrections)
 
     async def reserve(self, run_id: UUID, usage: BudgetUsage, expected_requests: int) -> None:
-        row: ExtractionRow = await self._get_extraction_row(run_id, lock=True)
+        row: ExtractionRow = await read_extraction_row(
+            self.session, self.task_id, run_id, lock=True
+        )
         if read_stored_value(
             TypeAdapter(RunStatus),
             row.status,
@@ -583,7 +472,9 @@ class SqlAlchemyExtractionStore:
     async def complete(
         self, run_id: UUID, result: list[PartResult], elapsed: float, *, finalize: bool = True
     ) -> ExtractionView:
-        row: ExtractionRow = await self._get_extraction_row(run_id, lock=True)
+        row: ExtractionRow = await read_extraction_row(
+            self.session, self.task_id, run_id, lock=True
+        )
         view: ExtractionView = read_stored_json(
             ExtractionView,
             row.snapshot_json,
@@ -623,3 +514,15 @@ class SqlAlchemyExtractionStore:
         row.status = view.status.value
         row.snapshot_json = view.model_dump_json()
         return view
+
+    async def save_part(self, run_id: UUID, part: PartResult) -> None:
+        await self._parts.save_part(run_id, part)
+
+    async def get_part(self, run_id: UUID, part_id: str) -> PartResult | None:
+        return await self._parts.get_part(run_id, part_id)
+
+    async def parts(self, run_id: UUID) -> list[PartResult]:
+        return await self._parts.parts(run_id)
+
+    async def reverify_part(self, run_id: UUID, part: PartResult) -> None:
+        await self._parts.reverify_part(run_id, part)

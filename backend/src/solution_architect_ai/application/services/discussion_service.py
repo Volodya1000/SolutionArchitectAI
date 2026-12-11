@@ -1,10 +1,10 @@
 from uuid import UUID, uuid4
 
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.architecture.data_discussion import (
+from solution_architect_ai.application.internal.architecture.data.data_discussion import (
     discussion_backlink,
 )
-from solution_architect_ai.application.internal.context.discussion_binding import (
+from solution_architect_ai.application.internal.context.discussion.discussion_binding import (
     get_discussion_binding,
     get_discussion_clarifications,
 )

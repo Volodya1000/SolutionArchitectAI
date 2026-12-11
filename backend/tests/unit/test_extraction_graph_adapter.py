@@ -6,10 +6,12 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
-from solution_architect_ai.application.internal.workflows.clarification_workflow import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_workflow import (
     ClarificationWorkflow,
 )
-from solution_architect_ai.application.internal.workflows.extraction_steps import ExtractionSteps
+from solution_architect_ai.application.internal.workflows.extraction.extraction_steps import (
+    ExtractionSteps,
+)
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
     ClarificationView,

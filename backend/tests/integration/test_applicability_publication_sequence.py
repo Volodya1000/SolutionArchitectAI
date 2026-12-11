@@ -21,7 +21,9 @@ from backend.test_helpers.proposals import proposal_stores
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
-from solution_architect_ai.application.internal.architecture.design_rules import responsibility_role
+from solution_architect_ai.application.internal.architecture.design.design_rules import (
+    responsibility_role,
+)
 from solution_architect_ai.application.internal.models.applicability_models import REVIEW
 from solution_architect_ai.application.internal.models.design_agent_models import (
     CandidateAssessment,

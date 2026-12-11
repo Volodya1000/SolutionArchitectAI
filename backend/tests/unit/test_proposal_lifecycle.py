@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     DEADLINE_TERMINATION,
     RESTART_TERMINATION,
     deadline_termination,

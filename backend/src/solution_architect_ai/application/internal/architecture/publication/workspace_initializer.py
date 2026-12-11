@@ -1,0 +1,157 @@
+from dataclasses import replace
+from datetime import UTC, datetime
+from uuid import UUID
+
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.publication.publication_journal import (
+    lookup_publication,
+    request_digest,
+)
+from solution_architect_ai.application.internal.architecture.publication.publication_mapping import (
+    replay_result,
+)
+from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+    PublicationRuntime,
+)
+from solution_architect_ai.application.internal.context.architecture_task_context import (
+    ArchitectureTaskContext,
+)
+from solution_architect_ai.application.models.inbound.publication_models import (
+    InitializeArchitecture,
+    OperationOutcome,
+    OperationStage,
+    PublicationResult,
+    RecoveryStatus,
+)
+from solution_architect_ai.application.models.inbound.task_models import (
+    CreateTask,
+    TaskBinding,
+    TaskGitState,
+)
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+    CommandKind,
+    PublicationIntent,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+    ArchitectureStore,
+)
+from solution_architect_ai.domain.architecture.model import ArchitectureModel
+
+
+class WorkspaceInitializer:
+    def __init__(self, task: ArchitectureTaskContext, runtime: PublicationRuntime) -> None:
+        self.task: ArchitectureTaskContext = task
+        self.runtime: PublicationRuntime = runtime
+
+    async def provision_workspace(self, seed: ArchitectureModel | None = None) -> str:
+        store: ArchitectureStore
+        async with self.task.store_context.open() as store:
+            ready: bool = await store.publication.repository_is_ready(self.task.scope.workspace_id)
+        head: str = (
+            await self.runtime.repository.read_head(self.task.scope, "refs/heads/main")
+            if ready
+            else await self.runtime.repository.provision(
+                self.task.scope,
+                seed or ArchitectureModel(self.task.scope.workspace_id, "Workspace architecture"),
+            )
+        )
+        async with self.task.store_context.open() as store:
+            await store.publication.lock_task(self.task.scope.workspace_id)
+            await store.publication.mark_repository_ready(self.task.scope.workspace_id)
+        return head
+
+    async def initialize_owned(
+        self, operation_id: UUID, creation: CreateTask | None
+    ) -> TaskBinding:
+        async with self.runtime.lock.acquire(self.task.scope.repository_id):
+            command: InitializeArchitecture | CreateTask = creation or InitializeArchitecture(
+                operation_id=operation_id
+            )
+            digest: str = request_digest(
+                self.task.actor,
+                self.task.binding,
+                CommandKind.CREATE_TASK_BRANCH,
+                command.model_dump_json(),
+            )
+            operation: ArchitectureOperation | None = await lookup_publication(
+                self.task.store_context, self.task.scope.workspace_id, operation_id, digest
+            )
+            if operation is None:
+                base: str = await self.runtime.repository.read_head(
+                    self.task.scope, "refs/heads/main"
+                )
+                store: ArchitectureStore
+                async with self.task.store_context.open() as store:
+                    binding: TaskBinding = await store.publication.lock_task(
+                        self.task.scope.workspace_id
+                    )
+                    if binding.git_state not in (
+                        TaskGitState.UNINITIALIZED,
+                        TaskGitState.INITIALIZING,
+                    ):
+                        raise ArchitectureFailure(
+                            "task_already_initialized", "Task already has a Git branch"
+                        )
+                    binding = replace(binding, branch_ref=f"refs/heads/task/{binding.task_id}")
+                    operation = await store.publication.prepare_operation(
+                        PublicationIntent(
+                            operation_id,
+                            CommandKind.CREATE_TASK_BRANCH,
+                            binding,
+                            self.task.actor,
+                            digest,
+                            digest,
+                            datetime.now(UTC),
+                            None,
+                            base,
+                            None,
+                            command.model_dump_json(),
+                        )
+                    )
+                await self.runtime.events.reached("after_sql_prepared", operation_id)
+            if operation.stage != OperationStage.COMPLETED:
+                operation = await self.resume_initialization(operation)
+            result: PublicationResult | TaskBinding = replay_result(operation)
+            if not isinstance(result, TaskBinding):
+                raise ArchitectureFailure(
+                    "operation_payload_conflict", "Expected task initialization result"
+                )
+            return result
+
+    async def resume_initialization(
+        self, operation: ArchitectureOperation
+    ) -> ArchitectureOperation:
+        intent: PublicationIntent = operation.intent
+        base: str = await self.runtime.repository.create_task_branch(
+            self.task.scope,
+            intent.binding.branch_ref or "",
+            intent.expected_head,
+            intent.operation_id,
+        )
+        await self.runtime.events.reached("after_ref_cas", intent.operation_id)
+        observed: str = await self.runtime.repository.read_head(
+            self.task.scope, intent.binding.branch_ref or ""
+        )
+        binding: TaskBinding = replace(
+            intent.binding, base_main_sha=base, head_sha=base, git_state=TaskGitState.READY
+        )
+        operation = replace(
+            operation,
+            stage=OperationStage.COMPLETED,
+            outcome=OperationOutcome.SUCCEEDED,
+            inputs_ready=True,
+            result=binding,
+            recovery_status=RecoveryStatus.RECONCILIATION_REQUIRED
+            if observed != base
+            else RecoveryStatus.READY,
+            diagnostic="External branch advance during initialization"
+            if observed != base
+            else None,
+        )
+        store: ArchitectureStore
+        async with self.task.store_context.open() as store:
+            await store.publication.lock_task(self.task.scope.workspace_id)
+            await store.publication.complete_operation(operation, observed)
+            await self.runtime.events.reached("before_result_sql_commit", intent.operation_id)
+        return operation

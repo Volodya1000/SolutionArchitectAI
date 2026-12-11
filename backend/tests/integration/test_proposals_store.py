@@ -15,7 +15,7 @@ from backend.test_helpers.proposals import proposal_record, proposal_stores, rea
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
-from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     recover_proposals,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext

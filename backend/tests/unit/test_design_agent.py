@@ -15,7 +15,9 @@ from solution_architect_ai.application.errors.structured_errors import (
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
-from solution_architect_ai.application.internal.architecture.design_context import build_context
+from solution_architect_ai.application.internal.architecture.design.design_context import (
+    build_context,
+)
 from solution_architect_ai.application.internal.models.design_agent_models import (
     ComponentDesignResponse,
     DataDesignResponse,

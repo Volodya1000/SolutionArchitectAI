@@ -6,7 +6,7 @@ from uuid import UUID
 import pytest
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.catalog_import import (
+from solution_architect_ai.application.internal.architecture.workspace.catalog_import import (
     catalog_candidate,
     catalog_payload_digest,
 )

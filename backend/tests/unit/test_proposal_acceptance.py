@@ -6,33 +6,37 @@ import pytest
 from backend.test_helpers.data_flows import REFERENCE_FLOW, data_record
 from backend.test_helpers.proposal_acceptance import acceptance_record, sketch_reviewed_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.design_context import (
-    MANIFEST_ADAPTER,
-    DesignContextManifest,
+from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
 )
-from solution_architect_ai.application.internal.architecture.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design_serialization import (
+from solution_architect_ai.application.internal.architecture.design.design_manifest import (
+    MANIFEST_ADAPTER,
+    DesignContextManifest,
+)
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.design.design_serialization import (
     canonical_payload,
     digest_text,
 )
-from solution_architect_ai.application.internal.architecture.proposal_acceptance_validation import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     validated_candidate,
 )
-from solution_architect_ai.application.internal.architecture.proposal_applicability import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_applicability import (
     current_readiness_view,
 )
-from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     proposal_actions,
 )
-from solution_architect_ai.application.internal.architecture.proposal_mapping import preview_view
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
+    preview_view,
+)
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.proposal_review_context import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_review_context import (
     proposal_context,
 )
-from solution_architect_ai.application.internal.architecture.proposal_revision import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_revision import (
     attach_previous_proposal,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse

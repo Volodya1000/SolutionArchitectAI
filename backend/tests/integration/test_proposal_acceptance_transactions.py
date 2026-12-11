@@ -26,30 +26,34 @@ from backend.test_helpers.acceptance_case import AcceptanceCase, acceptance_reso
 from backend.test_helpers.proposals import proposal_stores
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
-from solution_architect_ai.application.internal.architecture.applicability_review import (
-    ambiguous_obligations,
-    applicability_snapshot,
-    checked_review,
-)
-from solution_architect_ai.application.internal.architecture.design_context import build_context
-from solution_architect_ai.application.internal.architecture.design_preview import (
+from solution_architect_ai.application.internal.architecture.design.candidate_diff import (
     REVIEW_ADAPTER as CORE_REVIEW_ADAPTER,
 )
-from solution_architect_ai.application.internal.architecture.design_preview import (
+from solution_architect_ai.application.internal.architecture.design.candidate_diff import (
     DesignReviewPayload,
     describe_candidate,
 )
-from solution_architect_ai.application.internal.architecture.design_serialization import (
+from solution_architect_ai.application.internal.architecture.design.design_context import (
+    build_context,
+)
+from solution_architect_ai.application.internal.architecture.design.design_serialization import (
     canonical_payload,
     digest_text,
 )
-from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     require_transition,
 )
-from solution_architect_ai.application.internal.architecture.proposal_mapping import preview_view
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
+    preview_view,
+)
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
     VerifiedProposalBase,
+)
+from solution_architect_ai.application.internal.architecture.publication.applicability_review import (
+    ambiguous_obligations,
+    applicability_snapshot,
+    checked_review,
 )
 from solution_architect_ai.application.internal.models.applicability_models import (
     REVIEW,
@@ -77,7 +81,7 @@ from solution_architect_ai.application.models.outbound.git_models import (
     FrozenCommit,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
 from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore

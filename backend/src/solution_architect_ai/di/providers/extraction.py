@@ -20,30 +20,32 @@ from solution_architect_ai.application.internal.agents.requirements_extraction_a
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.context_models import ContextPolicy
-from solution_architect_ai.application.internal.context.extraction_context_builder import (
+from solution_architect_ai.application.internal.context.extraction.extraction_context_builder import (
     ExtractionContextBuilder,
 )
 from solution_architect_ai.application.internal.policies.extraction_policy import ExtractionPolicy
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
-from solution_architect_ai.application.internal.workflows.clarification_workflow import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_workflow import (
     ClarificationWorkflow,
 )
 from solution_architect_ai.application.internal.workflows.extraction.execution import (
     ExtractionExecutionWorkflow,
 )
-from solution_architect_ai.application.internal.workflows.extraction_budget_builder import (
+from solution_architect_ai.application.internal.workflows.extraction.extraction_budget_builder import (
     ExtractionBudgetBuilder,
 )
-from solution_architect_ai.application.internal.workflows.extraction_context_assembler import (
+from solution_architect_ai.application.internal.workflows.extraction.extraction_context_assembler import (
     ExtractionContextAssembler,
 )
-from solution_architect_ai.application.internal.workflows.extraction_finalizer import (
+from solution_architect_ai.application.internal.workflows.extraction.extraction_finalizer import (
     ExtractionFinalizer,
 )
-from solution_architect_ai.application.internal.workflows.extraction_part_extractor import (
+from solution_architect_ai.application.internal.workflows.extraction.extraction_part_extractor import (
     ExtractionPartExtractor,
 )
-from solution_architect_ai.application.internal.workflows.extraction_steps import ExtractionSteps
+from solution_architect_ai.application.internal.workflows.extraction.extraction_steps import (
+    ExtractionSteps,
+)
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
 )
