@@ -3,9 +3,9 @@ from typing import Final
 from uuid import UUID
 
 import pytest
-from backend.test_helpers.sketches import sketch_graph, sketch_model
 from pydantic import BaseModel
 
+from backend.test_helpers.sketches import sketch_graph, sketch_model
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,

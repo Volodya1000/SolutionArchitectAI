@@ -3,10 +3,10 @@ from typing import cast
 
 import httpx
 import pytest
-from backend.test_helpers.model_http_clients import model_http_clients
-from backend.test_helpers.sketches import sketch_graph
 from langchain_openai import ChatOpenAI
 
+from backend.test_helpers.model_http_clients import model_http_clients
+from backend.test_helpers.sketches import sketch_graph
 from solution_architect_ai.application.internal.models.sketch_agent_models import (
     ColdStartSketchResponse,
     SketchResponse,
