@@ -138,3 +138,25 @@ def test_persisted_model_profile_retains_capabilities_from_validated_settings() 
     assert stored.input_limit == 100000
     assert not stored.shared_context
     assert stored.response_expansion == 2.5
+
+
+def test_historical_profile_keeps_shared_window_and_unknown_estimator() -> None:
+    legacy: dict[str, object] = LLMSettings().model_dump(
+        mode="json",
+        exclude={
+            "api_key",
+            "input_limit",
+            "shared_context",
+            "response_expansion",
+            "tokenizer_encoding",
+        },
+    )
+    saved: StoredModelProfile = StoredModelProfile.model_validate(legacy)
+    assert saved.shared_context
+    assert saved.input_limit is None
+    assert saved.response_expansion is None
+    assert saved.tokenizer_encoding is None
+    assert saved.model == legacy["model"]
+    assert saved.context_window == legacy["context_window"]
+    assert saved.output_limit == legacy["output_limit"]
+    assert StoredModelProfile.model_validate_json(saved.model_dump_json()) == saved

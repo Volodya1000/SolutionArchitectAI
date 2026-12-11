@@ -386,6 +386,10 @@ async def test_budget_is_persisted_before_adapter_and_restorable_without_reset()
         (StructuredResponse[Answer]("", "stop"), StructuredErrorCode.EMPTY_RESPONSE),
         (StructuredResponse[Answer](" ", "stop"), StructuredErrorCode.EMPTY_RESPONSE),
         (StructuredResponse[Answer]('{"count":', "length"), StructuredErrorCode.TRUNCATED_RESPONSE),
+        (
+            StructuredResponse[Answer]('{"count":2}', "length"),
+            StructuredErrorCode.TRUNCATED_RESPONSE,
+        ),
         (StructuredResponse[Answer]('{"count":2}', None), StructuredErrorCode.INVALID_RESPONSE),
         (
             StructuredResponse[Answer]('{"count":2}', "tool_calls"),

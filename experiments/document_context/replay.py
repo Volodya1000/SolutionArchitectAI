@@ -10,6 +10,7 @@ from typing import Final
 
 from pydantic import BaseModel, TypeAdapter
 
+from experiments.document_context.practical_replay import verify_practical_recording
 from experiments.document_context.score import IndexEntry, Judgment, score_entry
 
 ROOT: Final[Path] = Path(__file__).parent
@@ -73,7 +74,10 @@ def main() -> None:
         expected_quality: object = json.loads((ROOT / "results/quality.json").read_text())
         if actual != expected_quality:
             raise ValueError("Replayed evidence differs from the committed measurements")
-    sys.stdout.write(f"Offline evidence replay passed: {len(entries)} plans.\n")
+    verify_practical_recording()
+    sys.stdout.write(
+        f"Offline evidence replay passed: {len(entries)} plans, 2 project documents.\n"
+    )
 
 
 if __name__ == "__main__":
