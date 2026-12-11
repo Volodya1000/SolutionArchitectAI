@@ -1,0 +1,448 @@
+{
+  "application_revision": "de7d508d6fd4d876038e0a4222aaadb1fa56249e",
+  "original_audit_revision": "58ee9579199d2119bb62a6d8d5b2d8cff7b8a32e",
+  "task_id": "e5b49828-e786-4939-a09e-27658ecdf65e",
+  "run_id": "a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+  "source": {
+    "original_evidence": "../example-live-audit/README.md",
+    "selected_physical_pages": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "parsed_fragments": 189,
+    "selected_pdf_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+    "input_round_trip_exact": true,
+    "expected_architecture_or_evaluator_criteria_supplied": false
+  },
+  "profile_unchanged": true,
+  "pipeline_unchanged": true,
+  "model_profile": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "model": "gemini-3.1-flash-lite",
+    "context_window": 12288,
+    "output_limit": 6912,
+    "temperature": 0.2,
+    "approximate_chars_per_token": 2.0,
+    "concurrency": 1,
+    "structured_mode": "json_text",
+    "service_tokens": 256,
+    "retry": {
+      "network_retries": 1,
+      "validation_retries": 2,
+      "max_total_requests": 128,
+      "deadline_seconds": 1800.0,
+      "request_timeout_seconds": 600.0,
+      "backoff_initial": 0.25,
+      "backoff_max": 2.0,
+      "jitter": 0.1
+    }
+  },
+  "before": {
+    "status": "failed",
+    "error_code": "unavailable",
+    "processed_fragments": 48,
+    "completed_parts": 2,
+    "requests": 4,
+    "requirements": 15,
+    "snapshot_sha256": "070439387ae55bf7bade5b539cb8828542abfe565e63ba597d96cb619fd13223"
+  },
+  "after": {
+    "status": "failed",
+    "error_code": "evidence_invalid",
+    "coverage": {
+      "complete": false,
+      "total_fragments": 189,
+      "processed_fragments": 189,
+      "warnings": [
+        "pdf_layout_and_tables_require_manual_review",
+        "cross_part_semantic_review_required"
+      ]
+    },
+    "progress": {
+      "completed_parts": 8,
+      "total_parts": 8
+    },
+    "requests": 21,
+    "network_retry_counter": 1,
+    "corrections": 2,
+    "requirements": 53,
+    "citations": 137,
+    "exact_citations": 132,
+    "unverified_citations": 5,
+    "snapshot_sha256": "f9f5c6049b071ebac74459e6995f6d556efccb0a5a84c6d12d10c5341214f990"
+  },
+  "retry": {
+    "distinct_accepted_commands": 1,
+    "second_command_posted": false,
+    "second_availability_reason": "error_not_retryable",
+    "idempotent_replay_exact": true,
+    "journal_rows": 1,
+    "original_parts_byte_exact": true,
+    "original_primary_fragments_not_regenerated": 48,
+    "new_unique_primary_fragments": 141,
+    "all_unique_primary_fragments": 189
+  },
+  "new_real_model_calls": {
+    "total": 17,
+    "by_schema": {
+      "RequirementsExtraction": 6,
+      "ClarificationSet": 11
+    },
+    "responses": 17,
+    "provider_503_count": 0
+  },
+  "clarification": {
+    "initialized": false,
+    "coverage": {
+      "total_fragments": 189,
+      "reviewed_fragments": 58,
+      "total_history": 0,
+      "reviewed_history": 0,
+      "model_requests": 11,
+      "complete": false,
+      "unreviewed_fragment_ids": [
+        "009c2b28-32ec-5967-a322-d5b80f2e1e53",
+        "00ff567e-e326-51ec-a65e-843bf30de5d3",
+        "0257661e-4566-5339-be9b-9b6585331559",
+        "06c60a5e-2656-5197-ba83-6314a4200c56",
+        "0bdafb1a-0865-55f2-8479-450b6356dc37",
+        "0d3c8deb-c09d-50b0-af9e-8ca5767a834b",
+        "0d935d51-8edf-5730-bf59-e03b03c30d90",
+        "0eecb023-db94-5c20-a1dd-df165cd900d4",
+        "141db4c4-76a1-52c1-a98f-8bac907bb3d0",
+        "1693d5d9-fa46-57e1-bd5a-8b8418b6aa7f",
+        "16c3aa92-c72c-5e11-b8ca-174f0cb82b32",
+        "17576f2d-398f-5ed2-a64a-9a2a9e765384",
+        "17689d60-6e80-5719-bb5e-d6ba9019eb47",
+        "17c88d68-3e54-523f-a1db-4068f7781747",
+        "1ee6e130-5200-5628-b082-2308083b05db",
+        "235e3115-323c-5139-b595-ad86eb8fa912",
+        "25da59a4-6a97-55a0-8330-aa5dc6371f1e",
+        "26a4e968-7c5e-54e9-8012-852fcf9b9400",
+        "27224ecb-eca6-5745-ab4f-5b5968f455e6",
+        "275f2791-e524-5b0a-bd36-63f6cd8b4241",
+        "277ffa35-6d6b-5cfc-b56d-f4c1a4f07360",
+        "2b193f5a-a497-5811-9e8c-16885cc77355",
+        "2e1b1156-5692-5778-ad60-73c05dfb2663",
+        "2f50dcf8-3a9e-5e0a-bb7a-09e6b90322e3",
+        "2f5698ae-66d4-55c2-bbdb-8f35bb13ac3d",
+        "314e11a9-e1ca-5d42-821a-507cb29adc1c",
+        "3337c27c-7825-5620-af0e-8c0a099e2d8f",
+        "351e5403-169e-5efb-9128-2b378741f5cb",
+        "35a1039e-77e5-5170-91d4-b1cd88df9999",
+        "3621cdd7-d1ff-52dd-83de-f882ad5b1ee6",
+        "39b3a4e8-5723-5b02-a268-273f627ae84b",
+        "39ec2ec6-a213-53f5-82ce-9e2894a72f03",
+        "3b166361-fdd0-5bc6-94f0-4eaa72311467",
+        "3ccbb82c-d848-5032-9079-ccbdc83ec036",
+        "3d25da0c-5a70-5b0c-a673-7021f503a1ed",
+        "3dfd197c-06d3-5e49-b8a7-2f4836acc2a4",
+        "40a2e17a-9993-5f60-94df-1bb9a06298ac",
+        "41e79e52-0f19-5e4e-9318-54915bf2b311",
+        "422bbd5d-12e5-561d-8b91-723ce04f9cea",
+        "482e7822-1c4e-5ac1-b166-74640ffd0fed",
+        "49a05395-f20f-5829-ab7f-740b9039323d",
+        "4b21b19c-1be9-5851-994c-b6bb776c3f56",
+        "4fd35398-bb50-55b0-9512-d33c83352fdb",
+        "51bac4c1-2234-5fe9-9a5d-bdaa05c78b89",
+        "51e3b843-c40f-50d9-aa32-f68b6170ccf9",
+        "52212d35-ad5a-5668-9c4c-73ddf4f78a14",
+        "533b4d93-1654-5f47-a957-54d6aae1cb00",
+        "54c892d0-06b1-5cbf-8855-d942517cb931",
+        "56ead040-ea70-5844-a1f3-f18e457415a4",
+        "582e5aea-ec56-5f19-aea0-d657a2add443",
+        "5a2620dd-d5bb-57a1-978c-e8190e26f0e2",
+        "5bc8985a-69b0-568b-8e30-63c4249b3d49",
+        "60fea5bb-9a4a-5f7f-808b-5372ad534c7c",
+        "61df691d-b2a0-5fe9-8601-99029668f9f5",
+        "62663023-4eb9-55fc-a178-22df4a2fafbc",
+        "6398f5c6-9071-5d41-982b-07c72a2b0707",
+        "63db2e77-9775-5160-90ac-2cddd972b195",
+        "6469adba-3b2c-5869-a9dc-944e7008572a",
+        "6945f83d-de4b-500d-9612-900270273cf7",
+        "69762a98-a300-5115-9645-0b4f219fb0c8",
+        "6e8d04e0-c966-50be-ae1a-bc2cd3be2563",
+        "73bad617-1234-582b-b36d-7751922cf46e",
+        "745b0530-441b-5e6b-9dcd-dd98a833a562",
+        "787689fa-e3a6-5482-9f57-6fe4abad749c",
+        "78dec798-5207-5dec-9de8-86d8aeedc701",
+        "7918ab97-2571-5d85-9563-968825833e7b",
+        "79227405-9ed4-5434-b929-d9ee53c2d8f0",
+        "792f0b19-698c-5051-b8b1-ea6fdc255962",
+        "7bcd1f8b-185a-50bd-a254-5cc2c9dd07f7",
+        "7ef2b355-9035-5b09-a450-518af7af1e27",
+        "833dcbad-5336-5195-8600-b0a58b13bd90",
+        "83494384-843c-5555-8d74-7f88d6f70dd9",
+        "8515e95b-72d5-5b8a-9727-4ec609fbd205",
+        "8737ebc1-1088-5332-a4ab-dca949ef6661",
+        "88b0f6ab-085b-520f-ae53-2ed1c88279ca",
+        "8a8b9a21-a599-5227-95f1-4ac4a57d70f9",
+        "8cac2fe1-2a52-532e-b8af-545a11374d48",
+        "8d788891-1fc8-5db4-ad3f-65b2cd20a8a4",
+        "8f4fad6e-499b-5177-88f0-287ecaa92dd3",
+        "8fc74906-fa78-56f2-a48b-c561285d4381",
+        "8fd0c3bd-1854-5bbb-8615-87c5ea89c77b",
+        "8ff24b23-c1dc-538c-b75c-f88df956e9fc",
+        "911fa01c-b338-55a2-b564-8e2708ac8819",
+        "952b0a91-1895-5777-97d2-8a7ab3e48a97",
+        "9602d6a5-0219-527a-bffa-f6579c0dc451",
+        "9708842f-d99d-5b3a-aaaa-7a97aa9786b3",
+        "974b8d67-ec36-58d8-bca2-a8596ee2d629",
+        "97e76635-247e-5f9e-b277-0c527ba57e74",
+        "9871d2cc-92e2-5947-931c-7819834454dd",
+        "9a3f2722-f1ce-55d5-8814-e240ee5fa286",
+        "9d79d98f-6039-5668-b7c3-d3af73283ecb",
+        "9de7ef37-7b02-5eb4-aa9e-f5a46152ebeb",
+        "9f59662b-7680-5a25-ba03-e098712d3d72",
+        "a992c5df-141b-5626-a271-50999a821a35",
+        "aa2a8a19-b783-5ac7-bf26-488b07cf7d5a",
+        "ab133c90-5807-5f3f-ae57-d05c395266b5",
+        "aed873e9-ac0d-5dbf-a4db-232b0554d009",
+        "b049b587-f270-5c59-ad8b-6888f9667168",
+        "b15926e2-ef4a-5f78-87c2-7c86b92a2521",
+        "b1e6c17a-9674-54a4-8038-7aca67b44e2d",
+        "b2e2a647-f2e7-56ce-9e3d-5efe6e1fd148",
+        "b3e621ad-c003-5599-85a2-020c4fc9a7e9",
+        "b42ad77f-3362-58b1-9a3e-505476ed2d1e",
+        "b5dad076-dc77-596a-a0a4-d70004f2fe77",
+        "b80f3cef-f0d6-5f7a-b134-45072a55a189",
+        "b8fd4680-46b4-5e49-9ae4-ad2d2bee4cb5",
+        "bb4d302f-5c09-57fd-89b3-21ac289da493",
+        "bde25be8-ffdf-5e79-ae4f-3abccce1b878",
+        "c454201b-abb0-55ae-8ed2-a22eb83cc884",
+        "c519c8b7-9299-5f02-8826-0bdb4d2e6cb8",
+        "c6886c14-9d26-5ee0-84cc-4679e679b054",
+        "c8d49ed5-4f4e-573b-8b94-3db6c7e608d5",
+        "cd956719-97b5-53ad-b341-b27023cfde93",
+        "d1a2a6c2-f254-575c-818f-95a6da4af951",
+        "d334ee2c-0c29-567f-bf46-7bd2a1677f0d",
+        "d434f839-f2a9-5300-8979-63656ea24db7",
+        "d4e51866-cef4-5f19-aaff-a62493935abc",
+        "d5dadb9d-522f-541a-8256-674249077b0f",
+        "d60927f9-9580-58c3-9d58-368ebdf5576f",
+        "d7fdff03-0b85-5d5c-b9b4-83f62d4952a7",
+        "d9cb8579-ad41-5cc8-832e-31893ec40c13",
+        "db592d77-023d-5f79-9f25-259cf8a541bf",
+        "e07220a0-a6da-5aea-ba9b-6412ae2fe9ad",
+        "e4e91a96-06d6-5e3b-81fc-3f1dc2ec0f0d",
+        "e902c686-8b56-5504-bd77-57679431caec",
+        "f291e361-0a1c-5127-8240-30e95b9f3893",
+        "f2aece20-1540-5ec2-9926-9c29712083ff",
+        "f39ff2bf-64bf-54a3-87bd-50a8bce6493a",
+        "f3ae14e7-9b19-585b-95b4-3f4d3e1d4cd5",
+        "f745a322-a455-594d-98a0-2d165b39c082",
+        "fe97e4ee-460b-5488-be0c-b2a545eb9df6"
+      ],
+      "unreviewed_question_ids": []
+    },
+    "committed_questions": 0,
+    "committed_conflict_assessments": 0,
+    "manual_answers": 0,
+    "accepted_analysis_imported": false,
+    "architecture_proposals_generated": false
+  },
+  "failure_triage": {
+    "schema": "ClarificationSet",
+    "diagnostic": "questions.0.evidence.0: quote_not_in_context",
+    "fragment_alias": "f8",
+    "alias_known": true,
+    "actual_fragment_text": "ограничение относится к рабочему набору. После восстановления пользователь не должен",
+    "raw_model_quote": "30-дневное\nограничение относится к рабочему набору. После восстановления пользователь не должен",
+    "raw_model_quote_exact": false,
+    "layer": "model_generation; validation correctly rejects a non-contiguous quote; transport/mapper did not introduce it",
+    "correcting_attempts": 2,
+    "automatic_retry_policy_not_relaxed": true
+  },
+  "manual_interventions": [
+    "Applied journal-only migration0027 and started the reviewed application against the original database, task, source storage and Git repository.",
+    "Verified exact original PDF bytes, model profile and extraction pipeline before the command. Did not create a task, upload, or extraction run.",
+    "Posted one ordinary public retry command with expected_requests4. No budget, model, key or context-window change.",
+    "Read-only SQL snapshots record saved-part identities/digests and the one immutable retry receipt; no source, architecture or checkpoint rows were seeded or edited.",
+    "After evidence_invalid, inspected GETavailability (error_not_retryable). Did not post a second distinct command.",
+    "Replayed the same accepted command after failure to verify its sticky receipt; no additional model call. No clarification answers, assumptions, accepted-analysis import or architecture proposal."
+  ],
+  "deterministic_and_manual_reference": "43 retry tests use deterministic provider failures/fake endpoint with real PostgreSQL/LangGraph. UI gallery is separately labeled component/fake API. No manual architecture reference was used for this real continuation.",
+  "files": {
+    "README.md": {
+      "sha256": "e91970b2a12f507d686eecab19713e35095287a538e31d87cf2f44559b9c69ae",
+      "bytes": 14996
+    },
+    "after-availability.json": {
+      "sha256": "b001ce12f7158401c50ce0142f848a7f2454c993bd0f43db3c670f3aefa821e7",
+      "bytes": 129
+    },
+    "after-extraction.json": {
+      "sha256": "f9f5c6049b071ebac74459e6995f6d556efccb0a5a84c6d12d10c5341214f990",
+      "bytes": 131988
+    },
+    "after-part-index.json": {
+      "sha256": "175dc7bb55d2f3d1d2714d116995c59841ebae47472b95d551c23f51c49b8296",
+      "bytes": 13023
+    },
+    "before-extraction.json": {
+      "sha256": "070439387ae55bf7bade5b539cb8828542abfe565e63ba597d96cb619fd13223",
+      "bytes": 34170
+    },
+    "before-part-index.json": {
+      "sha256": "fd6e0dd1ffbfa70955b2e3e3b5a950ec9f87728973691264adef4ac4e426e062",
+      "bytes": 3373
+    },
+    "context-and-questions-evaluation.json": {
+      "sha256": "77b7eefea11b7cc078ce4b9750f021448fd0d4c0b20b71eb159c11fd85fd9291",
+      "bytes": 266092
+    },
+    "executed-commands.json": {
+      "sha256": "4da05ec9a00b624c2e458723675aef2b7e7448764b944c51453d385acdb10796",
+      "bytes": 200
+    },
+    "real-after-retry-1440-dark.png": {
+      "sha256": "06b62aae626c5729347195eb9613f9490d142cbafd124586e1be13d911baa5c5",
+      "bytes": 117552
+    },
+    "real-after-retry-1440-light.png": {
+      "sha256": "c1f608e77301a5a561a91788f890fe629f69a2877a78f4e4ce985f6e4f2e2384",
+      "bytes": 116095
+    },
+    "real-after-retry-390-dark.png": {
+      "sha256": "51e1705ba94257058a804dcea3601120c8d3a78f005bfb2ec95cde6b289b9364",
+      "bytes": 71973
+    },
+    "real-after-retry-390-light.png": {
+      "sha256": "f246ab88db3e3cd68ecc9e8521c4d44e9e17e5160b66c075c9b7e6fa24150ef9",
+      "bytes": 70271
+    },
+    "requirements-evaluation.json": {
+      "sha256": "d2f7b8a9b7d92f96eb3e7450eeec2632dc4e968393b1e458deca4aab0a153843",
+      "bytes": 67977
+    },
+    "retry-1-after.json": {
+      "sha256": "f9f5c6049b071ebac74459e6995f6d556efccb0a5a84c6d12d10c5341214f990",
+      "bytes": 131988
+    },
+    "retry-1-availability.json": {
+      "sha256": "31844ea44d0cfbfeadd44c0e9f8c1acbc36fd94415e723b40dd8d052ce677c97",
+      "bytes": 110
+    },
+    "retry-1-before.json": {
+      "sha256": "070439387ae55bf7bade5b539cb8828542abfe565e63ba597d96cb619fd13223",
+      "bytes": 34170
+    },
+    "retry-1-clarifications.json": {
+      "sha256": "791c7e2a4497e3ce3c6eb1367432b3936de472fd1df4603934af8f2736000a2d",
+      "bytes": 136898
+    },
+    "retry-1-command.json": {
+      "sha256": "77f7aa809ff443df5c365ca28bd31b445c2c9180e3eb5dfa8cc387e01ddd44a7",
+      "bytes": 87
+    },
+    "retry-1-receipt.json": {
+      "sha256": "80c6e8fa67b7aabc4d68d88447a4f3084a52eddfcc7c72fe58be2f7c09218832",
+      "bytes": 234
+    },
+    "retry-1-replay-after-failure.json": {
+      "sha256": "80c6e8fa67b7aabc4d68d88447a4f3084a52eddfcc7c72fe58be2f7c09218832",
+      "bytes": 234
+    },
+    "retry-2-availability.json": {
+      "sha256": "b001ce12f7158401c50ce0142f848a7f2454c993bd0f43db3c670f3aefa821e7",
+      "bytes": 129
+    },
+    "retry-journal.json": {
+      "sha256": "8aff004b3e4e9cd08613dcc07a4ce529f4cec2a89f595fb970d5b518dbe3f34c",
+      "bytes": 36914
+    },
+    "source-verification.json": {
+      "sha256": "6a14dcaee96069bb0b4013366112d201c90ee7188f33aadb85213a9eb88550c6",
+      "bytes": 135
+    },
+    "trace.jsonl": {
+      "sha256": "39108c0d06d8582805d3fdceaae7d0b5b4f658ff491aa000532247c523092749",
+      "bytes": 265784
+    },
+    "ui-observations.json": {
+      "sha256": "78636e3427c2a8b6d55afc8ed637a8ebf02c0e68f39dbb2b51f4ed8c260813a8",
+      "bytes": 998
+    }
+  },
+  "independent_evaluation": {
+    "requirements_conditions": 45,
+    "requirements_summary": {
+      "preserved": 30,
+      "omitted": 11,
+      "partial": 3,
+      "preserved_unverified_citation": 1
+    },
+    "corporate_conditions": 35,
+    "corporate_and_question_summary": {
+      "conditions_total": 35,
+      "status_counts": {
+        "satisfied": 26,
+        "weakened": 3,
+        "omitted": 4,
+        "unsupported_quote": 2
+      },
+      "semantic_status_counts": {
+        "satisfied": 28,
+        "weakened": 3,
+        "omitted": 4
+      },
+      "fully_retained_with_correct_citation_binding": 26,
+      "retained_text_with_citation_binding_defect": 2,
+      "material_semantic_gaps_or_weakenings": 7,
+      "never_supplied_atomic_conditions": 0,
+      "raw_question_instances": 14,
+      "raw_unique_gap_keys": 12,
+      "raw_question_classification_counts": {
+        "false_gap_already_supplied": 10,
+        "unsupported_hypothetical_premise": 1,
+        "never_supplied_implementation_detail": 3
+      },
+      "committed_question_quality_rate": "not measurable: 0 committed questions; raw attempts are reported separately",
+      "saved_gap_candidates_reviewed": 4,
+      "architecture_success_claim": false
+    },
+    "combined_quality_percentage_claimed": false
+  },
+  "ui": {
+    "application_code_revision": "404579f4c28b44bfef58c5fde4ad3fb90d48f35e",
+    "evidence_kind": "actual persisted original task and real-model outputs; read-only browser acceptance",
+    "observations": "ui-observations.json",
+    "viewports": [
+      [
+        1440,
+        900
+      ],
+      [
+        390,
+        900
+      ]
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "document_height": 900,
+    "document_width_equals_viewport": true,
+    "window_scroll_y": 0,
+    "loaded_candidate_count": 53,
+    "keyboard_end_and_home": true,
+    "last_candidate_action_reachable": true,
+    "new_llm_calls": 0,
+    "new_distinct_retry_commands": 0
+  },
+  "uncommitted_question_cause_triage": {
+    "layers": [
+      "clarification_context_selection_boundary",
+      "generation_despite_supplied_fact"
+    ],
+    "trace_request_lines_1_based": {
+      "missing_completion_at_window_boundary": 25,
+      "complete_no_retry_clause_but_confirmation_requested": 27,
+      "R03_requirements_present_raw_evidence_incomplete": 17,
+      "CSV_requirements_present_raw_evidence_incomplete": 21
+    },
+    "follow_up": "Bounded exact evidence closure and adjacent context for selected clarification requirements, preserving budgets and non-duplicated primary coverage; no planner or validation change in this PR."
+  }
+}

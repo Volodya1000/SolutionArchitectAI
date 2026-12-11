@@ -1,0 +1,7 @@
+{
+  "eligible": false,
+  "attempts_used": 1,
+  "max_attempts": 2,
+  "expected_requests": 21,
+  "reason": "error_not_retryable"
+}

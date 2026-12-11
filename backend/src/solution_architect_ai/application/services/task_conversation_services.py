@@ -7,6 +7,9 @@ from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
 from solution_architect_ai.application.services.document_service import DocumentService
+from solution_architect_ai.application.services.extraction_retry_service import (
+    ExtractionRetryService,
+)
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
@@ -20,6 +23,7 @@ class TaskConversationServices:
     clarifications: ClarificationService
     discussions: DiscussionService
     addendums: BrdAddendumService
+    extraction_retries: ExtractionRetryService
 
 
 class TaskConversationFactory(Protocol):
