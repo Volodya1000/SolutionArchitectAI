@@ -31,7 +31,11 @@ from solution_architect_ai.domain.architecture.source_identity import (
     evidence_identity,
     source_pin_input_digest,
 )
-from solution_architect_ai.domain.documents import DocumentFragment, LocatorKind
+from solution_architect_ai.domain.documents import (
+    DOCX_PARSER_VERSION,
+    DocumentFragment,
+    LocatorKind,
+)
 from solution_architect_ai.domain.requirements import EvidenceStatus
 
 
@@ -46,7 +50,22 @@ def metadata_matches(pin: SourcePin, version: DocumentVersionView) -> bool:
     )
 
 
-def evidence_matches(pin: SourcePin, saved: StoredParse) -> bool:
+def parser_version_supported(saved: StoredParse, version: DocumentVersionView | None) -> bool:
+    if saved.document.parser_version == "documents-v1":
+        return True
+    return (
+        saved.document.parser_version == DOCX_PARSER_VERSION
+        and version is not None
+        and version.mime_type
+        == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        and (saved.document.file_id, saved.document.version_id, saved.document.sha256)
+        == (version.file_id, version.version_id, version.sha256)
+    )
+
+
+def evidence_matches(
+    pin: SourcePin, saved: StoredParse, version: DocumentVersionView | None = None
+) -> bool:
     fragment: DocumentFragment | None = next(
         (item for item in saved.document.fragments if item.fragment_id == pin.fragment_id), None
     )
@@ -54,7 +73,7 @@ def evidence_matches(pin: SourcePin, saved: StoredParse) -> bool:
         return False
     valid_range: bool = 1 <= fragment.locator.start <= fragment.locator.end
     return (
-        saved.document.parser_version == "documents-v1"
+        parser_version_supported(saved, version)
         and pin.parser_version == saved.document.parser_version
         and pin.parse_digest == saved.digest
         and pin.locator == fragment.locator
@@ -130,7 +149,7 @@ class SourcePinService:
                     pin.locator,
                     pin.quote,
                 )
-                or not evidence_matches(pin, parses[pin.version_id])
+                or not evidence_matches(pin, parses[pin.version_id], metadata[pin.version_id])
             ):
                 raise ArchitectureFailure(
                     "source_pin_unverifiable", "Pinned evidence cannot be verified"
@@ -159,7 +178,7 @@ class SourcePinService:
         ):
             reason = "source_identity_mismatch"
         else:
-            reason = await self.verify_source_parse(scope, pin)
+            reason = await self.verify_source_parse(scope, pin, version)
         return SourceVerification(
             source_id=pin.id,
             version_id=pin.version_id,
@@ -176,7 +195,9 @@ class SourcePinService:
             reason=reason,
         )
 
-    async def verify_source_parse(self, scope: RepositoryScope, pin: SourcePin) -> str | None:
+    async def verify_source_parse(
+        self, scope: RepositoryScope, pin: SourcePin, version: DocumentVersionView
+    ) -> str | None:
         try:
             saved: StoredParse = await self.document_service.get_parse_in_workspace(
                 pin.version_id, scope.workspace_id
@@ -187,7 +208,7 @@ class SourcePinService:
             return error.code.value
         except Missing:
             return "source_parse_missing"
-        return None if evidence_matches(pin, saved) else "source_evidence_mismatch"
+        return None if evidence_matches(pin, saved, version) else "source_evidence_mismatch"
 
     async def read_pinned_source(
         self, scope: RepositoryScope, pin: SourcePin, part: SourcePart

@@ -1,0 +1,1307 @@
+{
+  "scope": "deterministic local fake provider; no real model calls",
+  "context_head": "7f412beb1ced1ecb3ea8d8198e0eb84ea7ca8ac7",
+  "fake_source_sha256": "4209d4d57a8bb09f89fcbae70bc021e281077d4294185f07a91c27369ce707a4",
+  "phases": [
+    {
+      "summary": {
+        "phase": "red",
+        "status": [
+          "completed",
+          "waiting_input"
+        ],
+        "run_ids": [
+          "6134b329-2d5e-4830-9f5a-7fd431dbf0bb",
+          "700e6d7e-3e94-4f77-ada2-5c0bf52d6a7e"
+        ],
+        "same_versions": true,
+        "same_scope": true,
+        "reuse_command": {
+          "operation_id": "78b1c01e-a415-42ab-af52-d4296c0c8524",
+          "version_ids": [
+            "755cbe88-219b-464b-aef4-55844e6a5ba5"
+          ],
+          "analysis_scope": "",
+          "answer_history_mode": "reuse",
+          "answer_history_id": "6134b329-2d5e-4830-9f5a-7fd431dbf0bb"
+        },
+        "history_ids": [
+          "6134b329-2d5e-4830-9f5a-7fd431dbf0bb",
+          "6134b329-2d5e-4830-9f5a-7fd431dbf0bb"
+        ],
+        "question_ids": [
+          "c4aa24c9-d9ef-4150-8b2f-199a070c9c37",
+          "c4aa24c9-d9ef-4150-8b2f-199a070c9c37"
+        ],
+        "question_statuses": [
+          "assumed",
+          "open"
+        ],
+        "question_revisions": [
+          1,
+          2
+        ],
+        "requirement_basis_counts": [
+          2,
+          3
+        ],
+        "source_basis_equal": true,
+        "requirement_basis_equal": false,
+        "added_requirement_basis": 1
+      },
+      "commands": [
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:18161/api/extractions",
+          "request": {
+            "operation_id": "62076eab-1168-4894-a520-850e8d443535",
+            "version_ids": [
+              "755cbe88-219b-464b-aef4-55844e6a5ba5"
+            ],
+            "analysis_scope": "",
+            "answer_history_mode": "new",
+            "answer_history_id": null
+          },
+          "status": 202,
+          "response": {
+            "id": "6134b329-2d5e-4830-9f5a-7fd431dbf0bb",
+            "status": "queued",
+            "progress": {
+              "completed_parts": 0,
+              "total_parts": 0
+            },
+            "error_code": null,
+            "created_at": "2026-12-11T15:01:02.245327Z",
+            "model": "fake-chat",
+            "version_ids": [
+              "755cbe88-219b-464b-aef4-55844e6a5ba5"
+            ],
+            "analysis_scope": "",
+            "configuration_current": true,
+            "pipeline_versions": {
+              "extraction_prompt_version": "extract-4",
+              "extraction_contract_version": "requirements-1",
+              "clarification_prompt_version": "clarify-5",
+              "clarification_contract_version": "clarification-1",
+              "clarification_review_prompt_version": "clarify-review-2",
+              "conflict_assessment_prompt_version": "conflict-assessment-1",
+              "structured_prompt_version": "structured-4",
+              "extraction_context_contract_version": "source-aliases-1"
+            },
+            "current_pipeline_versions": {
+              "extraction_prompt_version": "extract-4",
+              "extraction_contract_version": "requirements-1",
+              "clarification_prompt_version": "clarify-5",
+              "clarification_contract_version": "clarification-1",
+              "clarification_review_prompt_version": "clarify-review-2",
+              "conflict_assessment_prompt_version": "conflict-assessment-1",
+              "structured_prompt_version": "structured-4",
+              "extraction_context_contract_version": "source-aliases-1"
+            },
+            "model_profile": {
+              "base_url": "http://127.0.0.1:18162/v1",
+              "model": "fake-chat",
+              "context_window": 12288,
+              "output_limit": 6912,
+              "temperature": 0.2,
+              "approximate_chars_per_token": 2.0,
+              "concurrency": 1,
+              "structured_mode": "native_json_schema",
+              "service_tokens": 256,
+              "retry": {
+                "network_retries": 1,
+                "validation_retries": 2,
+                "max_total_requests": 128,
+                "deadline_seconds": 1800.0,
+                "request_timeout_seconds": 600.0,
+                "backoff_initial": 0.25,
+                "backoff_max": 2.0,
+                "jitter": 0.1
+              }
+            },
+            "contract_version": "requirements-1",
+            "prompt_version": "extract-4",
+            "coverage": {
+              "complete": false,
+              "total_fragments": 0,
+              "processed_fragments": 0,
+              "warnings": []
+            },
+            "requirements": [],
+            "requests": 0,
+            "network_failures": 0,
+            "corrections": 0,
+            "elapsed_seconds": 0.0,
+            "candidates_saved": false
+          }
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:18161/api/extractions/6134b329-2d5e-4830-9f5a-7fd431dbf0bb/questions/c4aa24c9-d9ef-4150-8b2f-199a070c9c37/answers",
+          "request": {
+            "operation_id": "cec21981-c4ae-41b2-88b9-67740a52ab31",
+            "expected_question_revision": 1,
+            "source_versions": [
+              {
+                "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8"
+              }
+            ],
+            "kind": "assumption",
+            "text": "Отклонять запрос вне окна",
+            "basis": "До проверки владельцем",
+            "assumption": {
+              "responsible": "Архитектор",
+              "verification_condition": "Согласовать",
+              "consequences": "Отклонение запроса",
+              "mitigation": "Проверить с владельцем"
+            }
+          },
+          "status": 200,
+          "response": {
+            "operation_id": "cec21981-c4ae-41b2-88b9-67740a52ab31",
+            "run_id": "6134b329-2d5e-4830-9f5a-7fd431dbf0bb",
+            "question_id": "c4aa24c9-d9ef-4150-8b2f-199a070c9c37",
+            "question_revision": 1,
+            "decision_id": "9e183a4f-4a92-4a23-8fa7-09dc0c572c94",
+            "kind": "assumption",
+            "text": "Отклонять запрос вне окна",
+            "basis": "До проверки владельцем",
+            "author_id": "10000000-0000-4000-8000-000000000003",
+            "author": "Локальный архитектор",
+            "created_at": "2026-12-11T15:01:07.668527Z",
+            "requirement_ids": [
+              "3bb55b2f-a3b2-4b7a-a03d-972010932098",
+              "7343e72a-52fe-469c-b26f-2eefeb492c8d"
+            ],
+            "source_versions": [
+              {
+                "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8"
+              }
+            ],
+            "assumption": {
+              "responsible": "Архитектор",
+              "verification_condition": "Согласовать",
+              "consequences": "Отклонение запроса",
+              "mitigation": "Проверить с владельцем"
+            },
+            "risk_id": "9a59dbf4-5dec-4b66-9896-221df1f9c07b",
+            "resolution": "pending",
+            "resolution_reason": null,
+            "revision": 1,
+            "resolved_by": null,
+            "resolved_author": null,
+            "resolved_at": null
+          }
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:18161/api/extractions",
+          "request": {
+            "operation_id": "78b1c01e-a415-42ab-af52-d4296c0c8524",
+            "version_ids": [
+              "755cbe88-219b-464b-aef4-55844e6a5ba5"
+            ],
+            "analysis_scope": "",
+            "answer_history_mode": "reuse",
+            "answer_history_id": "6134b329-2d5e-4830-9f5a-7fd431dbf0bb"
+          },
+          "status": 202,
+          "response": {
+            "id": "700e6d7e-3e94-4f77-ada2-5c0bf52d6a7e",
+            "status": "queued",
+            "progress": {
+              "completed_parts": 0,
+              "total_parts": 0
+            },
+            "error_code": null,
+            "created_at": "2026-12-11T15:01:08.541753Z",
+            "model": "fake-chat",
+            "version_ids": [
+              "755cbe88-219b-464b-aef4-55844e6a5ba5"
+            ],
+            "analysis_scope": "",
+            "configuration_current": true,
+            "pipeline_versions": {
+              "extraction_prompt_version": "extract-4",
+              "extraction_contract_version": "requirements-1",
+              "clarification_prompt_version": "clarify-5",
+              "clarification_contract_version": "clarification-1",
+              "clarification_review_prompt_version": "clarify-review-2",
+              "conflict_assessment_prompt_version": "conflict-assessment-1",
+              "structured_prompt_version": "structured-4",
+              "extraction_context_contract_version": "source-aliases-1"
+            },
+            "current_pipeline_versions": {
+              "extraction_prompt_version": "extract-4",
+              "extraction_contract_version": "requirements-1",
+              "clarification_prompt_version": "clarify-5",
+              "clarification_contract_version": "clarification-1",
+              "clarification_review_prompt_version": "clarify-review-2",
+              "conflict_assessment_prompt_version": "conflict-assessment-1",
+              "structured_prompt_version": "structured-4",
+              "extraction_context_contract_version": "source-aliases-1"
+            },
+            "model_profile": {
+              "base_url": "http://127.0.0.1:18162/v1",
+              "model": "fake-chat",
+              "context_window": 12288,
+              "output_limit": 6912,
+              "temperature": 0.2,
+              "approximate_chars_per_token": 2.0,
+              "concurrency": 1,
+              "structured_mode": "native_json_schema",
+              "service_tokens": 256,
+              "retry": {
+                "network_retries": 1,
+                "validation_retries": 2,
+                "max_total_requests": 128,
+                "deadline_seconds": 1800.0,
+                "request_timeout_seconds": 600.0,
+                "backoff_initial": 0.25,
+                "backoff_max": 2.0,
+                "jitter": 0.1
+              }
+            },
+            "contract_version": "requirements-1",
+            "prompt_version": "extract-4",
+            "coverage": {
+              "complete": false,
+              "total_fragments": 0,
+              "processed_fragments": 0,
+              "warnings": []
+            },
+            "requirements": [],
+            "requests": 0,
+            "network_failures": 0,
+            "corrections": 0,
+            "elapsed_seconds": 0.0,
+            "candidates_saved": false
+          }
+        }
+      ],
+      "views": [
+        {
+          "raw_clarification_view_sha256": "ed18969797a640c81d46acd641c99b39d6cd95944d168161fd0ccc56537dfe4d",
+          "projection": {
+            "run_id": "6134b329-2d5e-4830-9f5a-7fd431dbf0bb",
+            "history_id": "6134b329-2d5e-4830-9f5a-7fd431dbf0bb",
+            "cycle": 0,
+            "initialized": true,
+            "resume_pending": false,
+            "resume_version": 1,
+            "metadata": {
+              "prompt_version": "clarify-5",
+              "review_prompt_version": "clarify-review-2",
+              "contract_version": "clarification-1",
+              "context_digest": "2fffba6bd57d65acd570693c77d524153c957b1f41c609ff1fd07c53674ff8f0",
+              "model_profile": {
+                "name": "fake-chat",
+                "mode": "native_json_schema",
+                "context_window": 12288,
+                "output_limit": 6912,
+                "service_tokens": 256
+              },
+              "coverage": {
+                "total_fragments": 58,
+                "reviewed_fragments": 58,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 46,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "review_start_requests": 5,
+              "conflict_assessment_prompt_version": "conflict-assessment-1"
+            },
+            "questions": [
+              {
+                "id": "c4aa24c9-d9ef-4150-8b2f-199a070c9c37",
+                "gap_key": "552b080d-ae1e-4b8f-ab6c-584dba435a1d:query:outside-window:0",
+                "revision": 1,
+                "text": "Как система реагирует на запрос даты вне окна?",
+                "basis": "Срок хранения известен, но реакция на дату вне окна не задана.",
+                "dependent_decision": "Проверка допустимости запроса сводки",
+                "blocking": true,
+                "requirement_ids": [
+                  "3bb55b2f-a3b2-4b7a-a03d-972010932098",
+                  "7343e72a-52fe-469c-b26f-2eefeb492c8d"
+                ],
+                "sources": [
+                  {
+                    "file_id": "552b080d-ae1e-4b8f-ab6c-584dba435a1d",
+                    "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "50a29588-ed60-5342-b69c-a6e6acb21725",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 20,
+                      "end": 20,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "assumed",
+                "previous_basis": null,
+                "previous_sources": [],
+                "mandatory_conflict": null,
+                "mandatory_conflict_resolved": false,
+                "source_fingerprints": {
+                  "50a29588-ed60-5342-b69c-a6e6acb21725": "d18a6e5701d81e4c636dedcba4452a423d823e819ae21157a9cf6eab7941aec9"
+                },
+                "requirement_fingerprints": {
+                  "7343e72a-52fe-469c-b26f-2eefeb492c8d": "55f19f7479821abbec2c04d3ed983604158b7ade48fbba44fdfd0e2613560b48",
+                  "3bb55b2f-a3b2-4b7a-a03d-972010932098": "1866f81db907d80ee69a1e2531e74d157c874aec852c4781d30a92a6575a85db"
+                },
+                "requirement_basis_fingerprints": {
+                  "3bb55b2f-a3b2-4b7a-a03d-972010932098": "5141841559ba8b3650744718502f1a51589495c16b8da2ac0b310ac08344f07e",
+                  "7343e72a-52fe-469c-b26f-2eefeb492c8d": "df896884bca06e029bb8db19c2da428eea7e4d104bc8b9965bf52f5ef416e709"
+                }
+              }
+            ],
+            "decisions": [
+              {
+                "operation_id": "cec21981-c4ae-41b2-88b9-67740a52ab31",
+                "run_id": "6134b329-2d5e-4830-9f5a-7fd431dbf0bb",
+                "question_id": "c4aa24c9-d9ef-4150-8b2f-199a070c9c37",
+                "question_revision": 1,
+                "decision_id": "9e183a4f-4a92-4a23-8fa7-09dc0c572c94",
+                "kind": "assumption",
+                "text": "Отклонять запрос вне окна",
+                "basis": "До проверки владельцем",
+                "author_id": "10000000-0000-4000-8000-000000000003",
+                "author": "Локальный архитектор",
+                "created_at": "2026-12-11T15:01:07.668527Z",
+                "requirement_ids": [
+                  "3bb55b2f-a3b2-4b7a-a03d-972010932098",
+                  "7343e72a-52fe-469c-b26f-2eefeb492c8d"
+                ],
+                "source_versions": [
+                  {
+                    "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8"
+                  }
+                ],
+                "assumption": {
+                  "responsible": "Архитектор",
+                  "verification_condition": "Согласовать",
+                  "consequences": "Отклонение запроса",
+                  "mitigation": "Проверить с владельцем"
+                },
+                "risk_id": "9a59dbf4-5dec-4b66-9896-221df1f9c07b",
+                "resolution": "pending",
+                "resolution_reason": null,
+                "revision": 1,
+                "resolved_by": null,
+                "resolved_author": null,
+                "resolved_at": null
+              }
+            ],
+            "risks": [
+              {
+                "id": "9a59dbf4-5dec-4b66-9896-221df1f9c07b",
+                "decision_id": "9e183a4f-4a92-4a23-8fa7-09dc0c572c94",
+                "consequences": "Отклонение запроса",
+                "mitigation": "Проверить с владельцем",
+                "status": "open",
+                "resolution_reason": null
+              }
+            ],
+            "conflict_assessments": [],
+            "linked_requirements": [
+              {
+                "id": "3bb55b2f-a3b2-4b7a-a03d-972010932098",
+                "category": "functional",
+                "original_text": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                "normalized_text": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |\nОтклонять запрос вне окна",
+                "sources": [
+                  {
+                    "file_id": "552b080d-ae1e-4b8f-ab6c-584dba435a1d",
+                    "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "50a29588-ed60-5342-b69c-a6e6acb21725",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 20,
+                      "end": 20,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              },
+              {
+                "id": "7343e72a-52fe-469c-b26f-2eefeb492c8d",
+                "category": "functional",
+                "original_text": "| R-05 | Скачивать сводку в CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл рассчитывается на момент запроса и при пустой сводке содержит только заголовок |",
+                "normalized_text": "| R-05 | Скачивать сводку в CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл рассчитывается на момент запроса и при пустой сводке содержит только заголовок |\nОтклонять запрос вне окна",
+                "sources": [
+                  {
+                    "file_id": "552b080d-ae1e-4b8f-ab6c-584dba435a1d",
+                    "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "138ce82c-ffcc-5f88-b3f8-af58be715c4d",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 21,
+                      "end": 21,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-05 | Скачивать сводку в CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл рассчитывается на момент запроса и при пустой сводке содержит только заголовок |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              }
+            ]
+          },
+          "omitted_unrelated_requirement_count": 52,
+          "omitted_completed_cycle_count": 1
+        },
+        {
+          "raw_clarification_view_sha256": "e7fe11221319b548a942921cf94840fe2c9a6c193498dbff65fed6c606562f84",
+          "projection": {
+            "run_id": "700e6d7e-3e94-4f77-ada2-5c0bf52d6a7e",
+            "history_id": "6134b329-2d5e-4830-9f5a-7fd431dbf0bb",
+            "cycle": 0,
+            "initialized": true,
+            "resume_pending": false,
+            "resume_version": 0,
+            "metadata": {
+              "prompt_version": "clarify-5",
+              "review_prompt_version": "clarify-review-2",
+              "contract_version": "clarification-1",
+              "context_digest": "570ec57e1dbb457778bf7ef57022f7be9fa3f6a89fe04258b8277e004ca84f2f",
+              "model_profile": {
+                "name": "fake-chat",
+                "mode": "native_json_schema",
+                "context_window": 12288,
+                "output_limit": 6912,
+                "service_tokens": 256
+              },
+              "coverage": {
+                "total_fragments": 58,
+                "reviewed_fragments": 58,
+                "total_history": 1,
+                "reviewed_history": 1,
+                "model_requests": 62,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "review_start_requests": 5,
+              "conflict_assessment_prompt_version": "conflict-assessment-1"
+            },
+            "questions": [
+              {
+                "id": "c4aa24c9-d9ef-4150-8b2f-199a070c9c37",
+                "gap_key": "552b080d-ae1e-4b8f-ab6c-584dba435a1d:query:outside-window:0",
+                "revision": 2,
+                "text": "Как система реагирует на запрос даты вне окна?",
+                "basis": "Срок хранения известен, но реакция на дату вне окна не задана.",
+                "dependent_decision": "Проверка допустимости запроса сводки",
+                "blocking": true,
+                "requirement_ids": [
+                  "a3662b92-d053-4f77-8222-cc35b830475e",
+                  "c68f06bb-a2f8-418a-b0fd-540b1e54f37a",
+                  "f877ac99-512d-4d95-90bc-2e8934a0fb23"
+                ],
+                "sources": [
+                  {
+                    "file_id": "552b080d-ae1e-4b8f-ab6c-584dba435a1d",
+                    "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "50a29588-ed60-5342-b69c-a6e6acb21725",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 20,
+                      "end": 20,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "open",
+                "previous_basis": "Срок хранения известен, но реакция на дату вне окна не задана.",
+                "previous_sources": [
+                  {
+                    "file_id": "552b080d-ae1e-4b8f-ab6c-584dba435a1d",
+                    "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "50a29588-ed60-5342-b69c-a6e6acb21725",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 20,
+                      "end": 20,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "mandatory_conflict": null,
+                "mandatory_conflict_resolved": false,
+                "source_fingerprints": {
+                  "50a29588-ed60-5342-b69c-a6e6acb21725": "d18a6e5701d81e4c636dedcba4452a423d823e819ae21157a9cf6eab7941aec9"
+                },
+                "requirement_fingerprints": {
+                  "a3662b92-d053-4f77-8222-cc35b830475e": "55f19f7479821abbec2c04d3ed983604158b7ade48fbba44fdfd0e2613560b48",
+                  "c68f06bb-a2f8-418a-b0fd-540b1e54f37a": "1866f81db907d80ee69a1e2531e74d157c874aec852c4781d30a92a6575a85db",
+                  "f877ac99-512d-4d95-90bc-2e8934a0fb23": "70592cfd99676233c66ba909fc1f2e27f8d52310a630079492c2b8f7eaccd66d"
+                },
+                "requirement_basis_fingerprints": {
+                  "f877ac99-512d-4d95-90bc-2e8934a0fb23": "176c7e6326ebbc3046e9e835dd1e68782dd7cc0189a80aa2f9dc0e2339479204",
+                  "c68f06bb-a2f8-418a-b0fd-540b1e54f37a": "5141841559ba8b3650744718502f1a51589495c16b8da2ac0b310ac08344f07e",
+                  "a3662b92-d053-4f77-8222-cc35b830475e": "df896884bca06e029bb8db19c2da428eea7e4d104bc8b9965bf52f5ef416e709"
+                }
+              }
+            ],
+            "decisions": [
+              {
+                "operation_id": "cec21981-c4ae-41b2-88b9-67740a52ab31",
+                "run_id": "6134b329-2d5e-4830-9f5a-7fd431dbf0bb",
+                "question_id": "c4aa24c9-d9ef-4150-8b2f-199a070c9c37",
+                "question_revision": 1,
+                "decision_id": "9e183a4f-4a92-4a23-8fa7-09dc0c572c94",
+                "kind": "assumption",
+                "text": "Отклонять запрос вне окна",
+                "basis": "До проверки владельцем",
+                "author_id": "10000000-0000-4000-8000-000000000003",
+                "author": "Локальный архитектор",
+                "created_at": "2026-12-11T15:01:07.668527Z",
+                "requirement_ids": [
+                  "3bb55b2f-a3b2-4b7a-a03d-972010932098",
+                  "7343e72a-52fe-469c-b26f-2eefeb492c8d"
+                ],
+                "source_versions": [
+                  {
+                    "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8"
+                  }
+                ],
+                "assumption": {
+                  "responsible": "Архитектор",
+                  "verification_condition": "Согласовать",
+                  "consequences": "Отклонение запроса",
+                  "mitigation": "Проверить с владельцем"
+                },
+                "risk_id": "9a59dbf4-5dec-4b66-9896-221df1f9c07b",
+                "resolution": "pending",
+                "resolution_reason": null,
+                "revision": 1,
+                "resolved_by": null,
+                "resolved_author": null,
+                "resolved_at": null
+              }
+            ],
+            "risks": [
+              {
+                "id": "9a59dbf4-5dec-4b66-9896-221df1f9c07b",
+                "decision_id": "9e183a4f-4a92-4a23-8fa7-09dc0c572c94",
+                "consequences": "Отклонение запроса",
+                "mitigation": "Проверить с владельцем",
+                "status": "open",
+                "resolution_reason": null
+              }
+            ],
+            "conflict_assessments": [],
+            "linked_requirements": [
+              {
+                "id": "f877ac99-512d-4d95-90bc-2e8934a0fb23",
+                "category": "functional",
+                "original_text": "| R-03 | Хранить продажи за последние 30 календарных дней, включая текущий день, по UTC. С начала нового дня продажи вне окна не попадают в отчёты; из рабочего хранилища они удаляются до 00:05 UTC. Повторно доставленные продажи старше окна не сохраняются. После восстановления устаревшие продажи удаляются до открытия пользовательского доступа. Повторная доставка продажи с тем же номером не создаёт дубль. Дату продажи задаёт источник |",
+                "normalized_text": "| R-03 | Хранить продажи за последние 30 календарных дней, включая текущий день, по UTC. С начала нового дня продажи вне окна не попадают в отчёты; из рабочего хранилища они удаляются до 00:05 UTC. Повторно доставленные продажи старше окна не сохраняются. После восстановления устаревшие продажи удаляются до открытия пользовательского доступа. Повторная доставка продажи с тем же номером не создаёт дубль. Дату продажи задаёт источник |",
+                "sources": [
+                  {
+                    "file_id": "552b080d-ae1e-4b8f-ab6c-584dba435a1d",
+                    "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "3a1d4ff5-64f1-584a-95af-27c32724cf7f",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 19,
+                      "end": 19,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-03 | Хранить продажи за последние 30 календарных дней, включая текущий день, по UTC. С начала нового дня продажи вне окна не попадают в отчёты; из рабочего хранилища они удаляются до 00:05 UTC. Повторно доставленные продажи старше окна не сохраняются. После восстановления устаревшие продажи удаляются до открытия пользовательского доступа. Повторная доставка продажи с тем же номером не создаёт дубль. Дату продажи задаёт источник |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              },
+              {
+                "id": "c68f06bb-a2f8-418a-b0fd-540b1e54f37a",
+                "category": "functional",
+                "original_text": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                "normalized_text": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                "sources": [
+                  {
+                    "file_id": "552b080d-ae1e-4b8f-ab6c-584dba435a1d",
+                    "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "50a29588-ed60-5342-b69c-a6e6acb21725",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 20,
+                      "end": 20,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              },
+              {
+                "id": "a3662b92-d053-4f77-8222-cc35b830475e",
+                "category": "functional",
+                "original_text": "| R-05 | Скачивать сводку в CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл рассчитывается на момент запроса и при пустой сводке содержит только заголовок |",
+                "normalized_text": "| R-05 | Скачивать сводку в CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл рассчитывается на момент запроса и при пустой сводке содержит только заголовок |",
+                "sources": [
+                  {
+                    "file_id": "552b080d-ae1e-4b8f-ab6c-584dba435a1d",
+                    "version_id": "755cbe88-219b-464b-aef4-55844e6a5ba5",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "138ce82c-ffcc-5f88-b3f8-af58be715c4d",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 21,
+                      "end": 21,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-05 | Скачивать сводку в CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл рассчитывается на момент запроса и при пустой сводке содержит только заголовок |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              }
+            ]
+          },
+          "omitted_unrelated_requirement_count": 51,
+          "omitted_completed_cycle_count": 0
+        }
+      ]
+    },
+    {
+      "summary": {
+        "phase": "green",
+        "status": [
+          "completed",
+          "completed"
+        ],
+        "run_ids": [
+          "a0f99da2-b874-4ba6-abc5-5cd5339aeaba",
+          "ff4b8def-cc84-43a9-be06-269a7e5c13b2"
+        ],
+        "same_versions": true,
+        "same_scope": true,
+        "reuse_command": {
+          "operation_id": "5ac8df91-1955-4183-bd90-6de0117ddea5",
+          "version_ids": [
+            "beea5f44-5155-4d55-b404-211e436e1ada"
+          ],
+          "analysis_scope": "",
+          "answer_history_mode": "reuse",
+          "answer_history_id": "a0f99da2-b874-4ba6-abc5-5cd5339aeaba"
+        },
+        "history_ids": [
+          "a0f99da2-b874-4ba6-abc5-5cd5339aeaba",
+          "a0f99da2-b874-4ba6-abc5-5cd5339aeaba"
+        ],
+        "question_ids": [
+          "ad179d2e-5744-4118-9282-9ab2109ed5bc",
+          "ad179d2e-5744-4118-9282-9ab2109ed5bc"
+        ],
+        "question_statuses": [
+          "assumed",
+          "assumed"
+        ],
+        "question_revisions": [
+          1,
+          1
+        ],
+        "requirement_basis_counts": [
+          1,
+          1
+        ],
+        "source_basis_equal": true,
+        "requirement_basis_equal": true,
+        "added_requirement_basis": 0
+      },
+      "commands": [
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:18161/api/extractions",
+          "request": {
+            "operation_id": "fa490e8a-b852-411a-a894-48ad15adc293",
+            "version_ids": [
+              "beea5f44-5155-4d55-b404-211e436e1ada"
+            ],
+            "analysis_scope": "",
+            "answer_history_mode": "new",
+            "answer_history_id": null
+          },
+          "status": 202,
+          "response": {
+            "id": "a0f99da2-b874-4ba6-abc5-5cd5339aeaba",
+            "status": "queued",
+            "progress": {
+              "completed_parts": 0,
+              "total_parts": 0
+            },
+            "error_code": null,
+            "created_at": "2026-12-11T15:03:17.845501Z",
+            "model": "fake-chat",
+            "version_ids": [
+              "beea5f44-5155-4d55-b404-211e436e1ada"
+            ],
+            "analysis_scope": "",
+            "configuration_current": true,
+            "pipeline_versions": {
+              "extraction_prompt_version": "extract-4",
+              "extraction_contract_version": "requirements-1",
+              "clarification_prompt_version": "clarify-5",
+              "clarification_contract_version": "clarification-1",
+              "clarification_review_prompt_version": "clarify-review-2",
+              "conflict_assessment_prompt_version": "conflict-assessment-1",
+              "structured_prompt_version": "structured-4",
+              "extraction_context_contract_version": "source-aliases-1"
+            },
+            "current_pipeline_versions": {
+              "extraction_prompt_version": "extract-4",
+              "extraction_contract_version": "requirements-1",
+              "clarification_prompt_version": "clarify-5",
+              "clarification_contract_version": "clarification-1",
+              "clarification_review_prompt_version": "clarify-review-2",
+              "conflict_assessment_prompt_version": "conflict-assessment-1",
+              "structured_prompt_version": "structured-4",
+              "extraction_context_contract_version": "source-aliases-1"
+            },
+            "model_profile": {
+              "base_url": "http://127.0.0.1:18162/v1",
+              "model": "fake-chat",
+              "context_window": 12288,
+              "output_limit": 6912,
+              "temperature": 0.2,
+              "approximate_chars_per_token": 2.0,
+              "concurrency": 1,
+              "structured_mode": "native_json_schema",
+              "service_tokens": 256,
+              "retry": {
+                "network_retries": 1,
+                "validation_retries": 2,
+                "max_total_requests": 128,
+                "deadline_seconds": 1800.0,
+                "request_timeout_seconds": 600.0,
+                "backoff_initial": 0.25,
+                "backoff_max": 2.0,
+                "jitter": 0.1
+              }
+            },
+            "contract_version": "requirements-1",
+            "prompt_version": "extract-4",
+            "coverage": {
+              "complete": false,
+              "total_fragments": 0,
+              "processed_fragments": 0,
+              "warnings": []
+            },
+            "requirements": [],
+            "requests": 0,
+            "network_failures": 0,
+            "corrections": 0,
+            "elapsed_seconds": 0.0,
+            "candidates_saved": false
+          }
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:18161/api/extractions/a0f99da2-b874-4ba6-abc5-5cd5339aeaba/questions/ad179d2e-5744-4118-9282-9ab2109ed5bc/answers",
+          "request": {
+            "operation_id": "42e7ffbf-f7a1-442d-b15c-d2cd12fa17c9",
+            "expected_question_revision": 1,
+            "source_versions": [
+              {
+                "version_id": "beea5f44-5155-4d55-b404-211e436e1ada",
+                "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8"
+              }
+            ],
+            "kind": "assumption",
+            "text": "Отклонять запрос вне окна",
+            "basis": "До проверки владельцем",
+            "assumption": {
+              "responsible": "Архитектор",
+              "verification_condition": "Согласовать",
+              "consequences": "Отклонение запроса",
+              "mitigation": "Проверить с владельцем"
+            }
+          },
+          "status": 200,
+          "response": {
+            "operation_id": "42e7ffbf-f7a1-442d-b15c-d2cd12fa17c9",
+            "run_id": "a0f99da2-b874-4ba6-abc5-5cd5339aeaba",
+            "question_id": "ad179d2e-5744-4118-9282-9ab2109ed5bc",
+            "question_revision": 1,
+            "decision_id": "950fbddf-16a3-45a7-9ca4-23bd24ccb9f0",
+            "kind": "assumption",
+            "text": "Отклонять запрос вне окна",
+            "basis": "До проверки владельцем",
+            "author_id": "10000000-0000-4000-8000-000000000003",
+            "author": "Локальный архитектор",
+            "created_at": "2026-12-11T15:03:26.009337Z",
+            "requirement_ids": [
+              "b0feed9f-95ac-4d99-a19b-163385a31eec"
+            ],
+            "source_versions": [
+              {
+                "version_id": "beea5f44-5155-4d55-b404-211e436e1ada",
+                "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8"
+              }
+            ],
+            "assumption": {
+              "responsible": "Архитектор",
+              "verification_condition": "Согласовать",
+              "consequences": "Отклонение запроса",
+              "mitigation": "Проверить с владельцем"
+            },
+            "risk_id": "4305744a-b8c5-4a1e-862f-433f714c1507",
+            "resolution": "pending",
+            "resolution_reason": null,
+            "revision": 1,
+            "resolved_by": null,
+            "resolved_author": null,
+            "resolved_at": null
+          }
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:18161/api/extractions",
+          "request": {
+            "operation_id": "5ac8df91-1955-4183-bd90-6de0117ddea5",
+            "version_ids": [
+              "beea5f44-5155-4d55-b404-211e436e1ada"
+            ],
+            "analysis_scope": "",
+            "answer_history_mode": "reuse",
+            "answer_history_id": "a0f99da2-b874-4ba6-abc5-5cd5339aeaba"
+          },
+          "status": 202,
+          "response": {
+            "id": "ff4b8def-cc84-43a9-be06-269a7e5c13b2",
+            "status": "queued",
+            "progress": {
+              "completed_parts": 0,
+              "total_parts": 0
+            },
+            "error_code": null,
+            "created_at": "2026-12-11T15:03:27.441924Z",
+            "model": "fake-chat",
+            "version_ids": [
+              "beea5f44-5155-4d55-b404-211e436e1ada"
+            ],
+            "analysis_scope": "",
+            "configuration_current": true,
+            "pipeline_versions": {
+              "extraction_prompt_version": "extract-4",
+              "extraction_contract_version": "requirements-1",
+              "clarification_prompt_version": "clarify-5",
+              "clarification_contract_version": "clarification-1",
+              "clarification_review_prompt_version": "clarify-review-2",
+              "conflict_assessment_prompt_version": "conflict-assessment-1",
+              "structured_prompt_version": "structured-4",
+              "extraction_context_contract_version": "source-aliases-1"
+            },
+            "current_pipeline_versions": {
+              "extraction_prompt_version": "extract-4",
+              "extraction_contract_version": "requirements-1",
+              "clarification_prompt_version": "clarify-5",
+              "clarification_contract_version": "clarification-1",
+              "clarification_review_prompt_version": "clarify-review-2",
+              "conflict_assessment_prompt_version": "conflict-assessment-1",
+              "structured_prompt_version": "structured-4",
+              "extraction_context_contract_version": "source-aliases-1"
+            },
+            "model_profile": {
+              "base_url": "http://127.0.0.1:18162/v1",
+              "model": "fake-chat",
+              "context_window": 12288,
+              "output_limit": 6912,
+              "temperature": 0.2,
+              "approximate_chars_per_token": 2.0,
+              "concurrency": 1,
+              "structured_mode": "native_json_schema",
+              "service_tokens": 256,
+              "retry": {
+                "network_retries": 1,
+                "validation_retries": 2,
+                "max_total_requests": 128,
+                "deadline_seconds": 1800.0,
+                "request_timeout_seconds": 600.0,
+                "backoff_initial": 0.25,
+                "backoff_max": 2.0,
+                "jitter": 0.1
+              }
+            },
+            "contract_version": "requirements-1",
+            "prompt_version": "extract-4",
+            "coverage": {
+              "complete": false,
+              "total_fragments": 0,
+              "processed_fragments": 0,
+              "warnings": []
+            },
+            "requirements": [],
+            "requests": 0,
+            "network_failures": 0,
+            "corrections": 0,
+            "elapsed_seconds": 0.0,
+            "candidates_saved": false
+          }
+        }
+      ],
+      "views": [
+        {
+          "raw_clarification_view_sha256": "d5c33002a163856897ce5d2e6f1a42b8d2c7dba69a39c8ea4b2ce7be02efe619",
+          "projection": {
+            "run_id": "a0f99da2-b874-4ba6-abc5-5cd5339aeaba",
+            "history_id": "a0f99da2-b874-4ba6-abc5-5cd5339aeaba",
+            "cycle": 0,
+            "initialized": true,
+            "resume_pending": false,
+            "resume_version": 1,
+            "metadata": {
+              "prompt_version": "clarify-5",
+              "review_prompt_version": "clarify-review-2",
+              "contract_version": "clarification-1",
+              "context_digest": "b8e19ab5d57013bc4d42853a296f7a3b3422649df9a98bd51672b15359393d40",
+              "model_profile": {
+                "name": "fake-chat",
+                "mode": "native_json_schema",
+                "context_window": 12288,
+                "output_limit": 6912,
+                "service_tokens": 256
+              },
+              "coverage": {
+                "total_fragments": 58,
+                "reviewed_fragments": 58,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 46,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "review_start_requests": 5,
+              "conflict_assessment_prompt_version": "conflict-assessment-1"
+            },
+            "questions": [
+              {
+                "id": "ad179d2e-5744-4118-9282-9ab2109ed5bc",
+                "gap_key": "5d3c7759-2153-4554-982c-6e6f7793bbe4:query:outside-window:0",
+                "revision": 1,
+                "text": "Как система реагирует на запрос даты вне окна?",
+                "basis": "Срок хранения известен, но реакция на дату вне окна не задана.",
+                "dependent_decision": "Проверка допустимости запроса сводки",
+                "blocking": true,
+                "requirement_ids": [
+                  "b0feed9f-95ac-4d99-a19b-163385a31eec"
+                ],
+                "sources": [
+                  {
+                    "file_id": "5d3c7759-2153-4554-982c-6e6f7793bbe4",
+                    "version_id": "beea5f44-5155-4d55-b404-211e436e1ada",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "edaf503e-72ea-5e73-8002-3cf6ec5127e5",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 20,
+                      "end": 20,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "assumed",
+                "previous_basis": null,
+                "previous_sources": [],
+                "mandatory_conflict": null,
+                "mandatory_conflict_resolved": false,
+                "source_fingerprints": {
+                  "edaf503e-72ea-5e73-8002-3cf6ec5127e5": "d41ba0759a22774d339befceb6a4f5877cbac50e916b17eafa8ed8bfefa5f5e1"
+                },
+                "requirement_fingerprints": {
+                  "b0feed9f-95ac-4d99-a19b-163385a31eec": "b47b5ef9d5a874c64420bdc3b47f5ce809c6d95f95844bd9ffd76b3b80499370"
+                },
+                "requirement_basis_fingerprints": {
+                  "b0feed9f-95ac-4d99-a19b-163385a31eec": "5141841559ba8b3650744718502f1a51589495c16b8da2ac0b310ac08344f07e"
+                }
+              }
+            ],
+            "decisions": [
+              {
+                "operation_id": "42e7ffbf-f7a1-442d-b15c-d2cd12fa17c9",
+                "run_id": "a0f99da2-b874-4ba6-abc5-5cd5339aeaba",
+                "question_id": "ad179d2e-5744-4118-9282-9ab2109ed5bc",
+                "question_revision": 1,
+                "decision_id": "950fbddf-16a3-45a7-9ca4-23bd24ccb9f0",
+                "kind": "assumption",
+                "text": "Отклонять запрос вне окна",
+                "basis": "До проверки владельцем",
+                "author_id": "10000000-0000-4000-8000-000000000003",
+                "author": "Локальный архитектор",
+                "created_at": "2026-12-11T15:03:26.009337Z",
+                "requirement_ids": [
+                  "b0feed9f-95ac-4d99-a19b-163385a31eec"
+                ],
+                "source_versions": [
+                  {
+                    "version_id": "beea5f44-5155-4d55-b404-211e436e1ada",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8"
+                  }
+                ],
+                "assumption": {
+                  "responsible": "Архитектор",
+                  "verification_condition": "Согласовать",
+                  "consequences": "Отклонение запроса",
+                  "mitigation": "Проверить с владельцем"
+                },
+                "risk_id": "4305744a-b8c5-4a1e-862f-433f714c1507",
+                "resolution": "pending",
+                "resolution_reason": null,
+                "revision": 1,
+                "resolved_by": null,
+                "resolved_author": null,
+                "resolved_at": null
+              }
+            ],
+            "risks": [
+              {
+                "id": "4305744a-b8c5-4a1e-862f-433f714c1507",
+                "decision_id": "950fbddf-16a3-45a7-9ca4-23bd24ccb9f0",
+                "consequences": "Отклонение запроса",
+                "mitigation": "Проверить с владельцем",
+                "status": "open",
+                "resolution_reason": null
+              }
+            ],
+            "conflict_assessments": [],
+            "linked_requirements": [
+              {
+                "id": "b0feed9f-95ac-4d99-a19b-163385a31eec",
+                "category": "functional",
+                "original_text": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                "normalized_text": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |\nОтклонять запрос вне окна",
+                "sources": [
+                  {
+                    "file_id": "5d3c7759-2153-4554-982c-6e6f7793bbe4",
+                    "version_id": "beea5f44-5155-4d55-b404-211e436e1ada",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "edaf503e-72ea-5e73-8002-3cf6ec5127e5",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 20,
+                      "end": 20,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              }
+            ]
+          },
+          "omitted_unrelated_requirement_count": 53,
+          "omitted_completed_cycle_count": 1
+        },
+        {
+          "raw_clarification_view_sha256": "dc31ee5dda6bb20f01b29363d2e6256b61acb2b976af6bebc1f96a8dcec98908",
+          "projection": {
+            "run_id": "ff4b8def-cc84-43a9-be06-269a7e5c13b2",
+            "history_id": "a0f99da2-b874-4ba6-abc5-5cd5339aeaba",
+            "cycle": 0,
+            "initialized": true,
+            "resume_pending": false,
+            "resume_version": 0,
+            "metadata": {
+              "prompt_version": "clarify-5",
+              "review_prompt_version": "clarify-review-2",
+              "contract_version": "clarification-1",
+              "context_digest": "8eea35b7a17a674f2a5111faf7153da2a071c8e967a2c10ba656812a99d038ae",
+              "model_profile": {
+                "name": "fake-chat",
+                "mode": "native_json_schema",
+                "context_window": 12288,
+                "output_limit": 6912,
+                "service_tokens": 256
+              },
+              "coverage": {
+                "total_fragments": 58,
+                "reviewed_fragments": 58,
+                "total_history": 1,
+                "reviewed_history": 1,
+                "model_requests": 31,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "review_start_requests": 5,
+              "conflict_assessment_prompt_version": "conflict-assessment-1"
+            },
+            "questions": [
+              {
+                "id": "ad179d2e-5744-4118-9282-9ab2109ed5bc",
+                "gap_key": "5d3c7759-2153-4554-982c-6e6f7793bbe4:query:outside-window:0",
+                "revision": 1,
+                "text": "Как система реагирует на запрос даты вне окна?",
+                "basis": "Срок хранения известен, но реакция на дату вне окна не задана.",
+                "dependent_decision": "Проверка допустимости запроса сводки",
+                "blocking": true,
+                "requirement_ids": [
+                  "4fcba694-301b-4895-b5b6-7ea1dac05221"
+                ],
+                "sources": [
+                  {
+                    "file_id": "5d3c7759-2153-4554-982c-6e6f7793bbe4",
+                    "version_id": "beea5f44-5155-4d55-b404-211e436e1ada",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "edaf503e-72ea-5e73-8002-3cf6ec5127e5",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 20,
+                      "end": 20,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "assumed",
+                "previous_basis": null,
+                "previous_sources": [],
+                "mandatory_conflict": null,
+                "mandatory_conflict_resolved": false,
+                "source_fingerprints": {
+                  "edaf503e-72ea-5e73-8002-3cf6ec5127e5": "d41ba0759a22774d339befceb6a4f5877cbac50e916b17eafa8ed8bfefa5f5e1"
+                },
+                "requirement_fingerprints": {
+                  "b0feed9f-95ac-4d99-a19b-163385a31eec": "b47b5ef9d5a874c64420bdc3b47f5ce809c6d95f95844bd9ffd76b3b80499370"
+                },
+                "requirement_basis_fingerprints": {
+                  "b0feed9f-95ac-4d99-a19b-163385a31eec": "5141841559ba8b3650744718502f1a51589495c16b8da2ac0b310ac08344f07e"
+                }
+              }
+            ],
+            "decisions": [
+              {
+                "operation_id": "42e7ffbf-f7a1-442d-b15c-d2cd12fa17c9",
+                "run_id": "a0f99da2-b874-4ba6-abc5-5cd5339aeaba",
+                "question_id": "ad179d2e-5744-4118-9282-9ab2109ed5bc",
+                "question_revision": 1,
+                "decision_id": "950fbddf-16a3-45a7-9ca4-23bd24ccb9f0",
+                "kind": "assumption",
+                "text": "Отклонять запрос вне окна",
+                "basis": "До проверки владельцем",
+                "author_id": "10000000-0000-4000-8000-000000000003",
+                "author": "Локальный архитектор",
+                "created_at": "2026-12-11T15:03:26.009337Z",
+                "requirement_ids": [
+                  "b0feed9f-95ac-4d99-a19b-163385a31eec"
+                ],
+                "source_versions": [
+                  {
+                    "version_id": "beea5f44-5155-4d55-b404-211e436e1ada",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8"
+                  }
+                ],
+                "assumption": {
+                  "responsible": "Архитектор",
+                  "verification_condition": "Согласовать",
+                  "consequences": "Отклонение запроса",
+                  "mitigation": "Проверить с владельцем"
+                },
+                "risk_id": "4305744a-b8c5-4a1e-862f-433f714c1507",
+                "resolution": "pending",
+                "resolution_reason": null,
+                "revision": 1,
+                "resolved_by": null,
+                "resolved_author": null,
+                "resolved_at": null
+              }
+            ],
+            "risks": [
+              {
+                "id": "4305744a-b8c5-4a1e-862f-433f714c1507",
+                "decision_id": "950fbddf-16a3-45a7-9ca4-23bd24ccb9f0",
+                "consequences": "Отклонение запроса",
+                "mitigation": "Проверить с владельцем",
+                "status": "open",
+                "resolution_reason": null
+              }
+            ],
+            "conflict_assessments": [],
+            "linked_requirements": [
+              {
+                "id": "4fcba694-301b-4895-b5b6-7ea1dac05221",
+                "category": "functional",
+                "original_text": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                "normalized_text": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |\nОтклонять запрос вне окна",
+                "sources": [
+                  {
+                    "file_id": "5d3c7759-2153-4554-982c-6e6f7793bbe4",
+                    "version_id": "beea5f44-5155-4d55-b404-211e436e1ada",
+                    "sha256": "e7366ed877941f5615d31a2debdda7e5d64ba4dea98ecc262b384d9c5f6496b8",
+                    "fragment_id": "edaf503e-72ea-5e73-8002-3cf6ec5127e5",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 20,
+                      "end": 20,
+                      "section": "Требования",
+                      "path": ""
+                    },
+                    "quote": "| R-04 | Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму. При отсутствии продаж выводится пустая сводка. |",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              }
+            ]
+          },
+          "omitted_unrelated_requirement_count": 53,
+          "omitted_completed_cycle_count": 1
+        }
+      ]
+    }
+  ]
+}

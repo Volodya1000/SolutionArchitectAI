@@ -1,11 +1,24 @@
 """Semantic data-design projection; the full immutable model remains the server base."""
 
+from typing import Final
+
 from pydantic import JsonValue
 
 from solution_architect_ai.application.internal.architecture.design_serialization import (
     model_payload,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
+
+ANALYSIS_CONTEXT_FIELDS: Final[tuple[str, ...]] = (
+    "run_id",
+    "cycle",
+    "resume_version",
+    "history_id",
+    "questions",
+    "question_history",
+    "answers",
+    "risks",
+)
 
 
 def data_model_input(model: ArchitectureModel) -> dict[str, JsonValue]:
@@ -23,18 +36,7 @@ def data_model_input(model: ArchitectureModel) -> dict[str, JsonValue]:
         payload.pop(key, None)
     if isinstance(analysis, dict):
         payload["analysis"] = {
-            key: analysis[key]
-            for key in (
-                "run_id",
-                "cycle",
-                "resume_version",
-                "history_id",
-                "questions",
-                "question_history",
-                "answers",
-                "risks",
-            )
-            if key in analysis
+            key: analysis[key] for key in ANALYSIS_CONTEXT_FIELDS if key in analysis
         }
     collection: str
     for collection in ("objects", "relationships", "requirements", "rules", "decisions"):
