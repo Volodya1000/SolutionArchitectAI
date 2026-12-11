@@ -6150,6 +6150,17 @@
             "title": "Context Window",
             "type": "integer"
           },
+          "input_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Limit"
+          },
           "mode": {
             "$ref": "#/components/schemas/StructuredMode"
           },
@@ -6165,9 +6176,22 @@
             "default": 0,
             "title": "Service Tokens",
             "type": "integer"
+          },
+          "shared_context": {
+            "default": true,
+            "title": "Shared Context",
+            "type": "boolean"
           }
         },
-        "required": ["name", "mode", "context_window", "output_limit", "service_tokens"],
+        "required": [
+          "name",
+          "mode",
+          "context_window",
+          "output_limit",
+          "service_tokens",
+          "input_limit",
+          "shared_context"
+        ],
         "title": "ModelProfile",
         "type": "object"
       },
@@ -10667,6 +10691,17 @@
             "title": "Context Window",
             "type": "integer"
           },
+          "input_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Limit"
+          },
           "model": {
             "title": "Model",
             "type": "string"
@@ -10675,6 +10710,17 @@
             "title": "Output Limit",
             "type": "integer"
           },
+          "response_expansion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Expansion"
+          },
           "retry": {
             "$ref": "#/components/schemas/StoredRetryProfile"
           },
@@ -10682,12 +10728,28 @@
             "title": "Service Tokens",
             "type": "integer"
           },
+          "shared_context": {
+            "default": true,
+            "title": "Shared Context",
+            "type": "boolean"
+          },
           "structured_mode": {
             "$ref": "#/components/schemas/StructuredMode"
           },
           "temperature": {
             "title": "Temperature",
             "type": "number"
+          },
+          "tokenizer_encoding": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokenizer Encoding"
           }
         },
         "required": [
@@ -10695,6 +10757,10 @@
           "model",
           "context_window",
           "output_limit",
+          "input_limit",
+          "shared_context",
+          "response_expansion",
+          "tokenizer_encoding",
           "temperature",
           "approximate_chars_per_token",
           "concurrency",

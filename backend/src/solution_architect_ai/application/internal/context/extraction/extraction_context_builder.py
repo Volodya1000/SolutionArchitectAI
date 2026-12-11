@@ -57,6 +57,8 @@ class ExtractionContextBuilder:
             context_policy.context_window,
             context_policy.output_limit,
             context_policy.service_tokens,
+            context_policy.input_limit,
+            context_policy.shared_context,
         )
         self.schema: str = json.dumps(
             RequirementsExtraction.model_json_schema(), sort_keys=True, separators=(",", ":")
@@ -116,7 +118,9 @@ class ExtractionContextBuilder:
         )
 
     def response_estimate(self, fragments: tuple[ContextFragment, ...]) -> int:
-        return estimate_response_tokens(fragments, self.token_counter)
+        return estimate_response_tokens(
+            fragments, self.token_counter, self.context_policy.response_expansion
+        )
 
     def fits(
         self,
@@ -126,9 +130,7 @@ class ExtractionContextBuilder:
     ) -> bool:
         return (
             self.estimate(fragments, scope, primary_fragment_ids)
-            <= self.context_policy.context_window
-            - self.context_policy.output_limit
-            - self.context_policy.service_tokens
+            <= self.context_policy.input_budget
             and self.response_estimate(fragments) + self.context_policy.service_tokens
             <= self.context_policy.output_limit
         )

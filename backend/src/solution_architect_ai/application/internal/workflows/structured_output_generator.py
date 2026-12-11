@@ -76,11 +76,7 @@ class StructuredOutputGenerator:
         estimate: int = await self.technical_execution.run_sync(
             partial(self.token_counter.count, token_messages(rendered))
         )
-        available: int = (
-            request.profile.context_window
-            - request.profile.output_limit
-            - request.profile.service_tokens
-        )
+        available: int = request.profile.input_budget
         if estimate > available:
             raise StructuredGenerationFailure(StructuredErrorCode.CONTEXT_TOO_LARGE)
 

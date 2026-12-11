@@ -1,0 +1,18 @@
+{
+  "http_status": 200,
+  "request_hash": "bcd894d65c3ca13d764afb83c9d3b29dd09636a720ff3dff54c2f72daf75071e",
+  "provider_usage": {
+    "prompt_tokens": 6160,
+    "completion_tokens": 4624,
+    "total_tokens": 10784
+  },
+  "count_tokens": {
+    "totalTokens": 6159,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 6159
+      }
+    ]
+  }
+}

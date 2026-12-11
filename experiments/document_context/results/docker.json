@@ -1,0 +1,26 @@
+[
+  {
+    "tags": [
+      "saa-context-main:latest"
+    ],
+    "size_bytes": 794746598,
+    "id": "sha256:aac5dfbb464225a6e1778732d525956e1c1225569686eedb4d12971c691a633e",
+    "python": "3.13.9"
+  },
+  {
+    "tags": [
+      "saa-context-docling:latest"
+    ],
+    "size_bytes": 2538163198,
+    "id": "sha256:7aba2fe54320afdf8da9e8e404d2e8758ab365d79caa2de0c2c227a9c44c0252",
+    "python": "3.13.9"
+  },
+  {
+    "tags": [
+      "saa-context-refactor:latest"
+    ],
+    "size_bytes": 794752283,
+    "id": "sha256:cc1539787155d0c7216ae342a51797447031e40b2383bd66bf48e39379a477ca",
+    "python": "3.13.9"
+  }
+]

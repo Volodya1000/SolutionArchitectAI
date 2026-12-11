@@ -3423,6 +3423,10 @@ export type ModelProfile = {
    * Context Window
    */
   context_window: number;
+  /**
+   * Input Limit
+   */
+  input_limit: number | null;
   mode: StructuredMode;
   /**
    * Name
@@ -3436,6 +3440,10 @@ export type ModelProfile = {
    * Service Tokens
    */
   service_tokens: number;
+  /**
+   * Shared Context
+   */
+  shared_context: boolean;
 };
 
 /**
@@ -6060,6 +6068,10 @@ export type StoredModelProfile = {
    */
   context_window: number;
   /**
+   * Input Limit
+   */
+  input_limit: number | null;
+  /**
    * Model
    */
   model: string;
@@ -6067,16 +6079,28 @@ export type StoredModelProfile = {
    * Output Limit
    */
   output_limit: number;
+  /**
+   * Response Expansion
+   */
+  response_expansion: number | null;
   retry: StoredRetryProfile;
   /**
    * Service Tokens
    */
   service_tokens: number;
+  /**
+   * Shared Context
+   */
+  shared_context: boolean;
   structured_mode: StructuredMode;
   /**
    * Temperature
    */
   temperature: number;
+  /**
+   * Tokenizer Encoding
+   */
+  tokenizer_encoding: string | null;
 };
 
 /**

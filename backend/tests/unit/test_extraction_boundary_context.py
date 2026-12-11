@@ -69,7 +69,7 @@ def document(lines: tuple[str, ...]) -> ParsedDocument:
 
 
 def builder() -> ExtractionContextBuilder:
-    return ExtractionContextBuilder(CharacterCounter(), ContextPolicy(20000, 1700, 64))
+    return ExtractionContextBuilder(CharacterCounter(), ContextPolicy(20000, 700, 64))
 
 
 def primary_ids(part: ContextPart) -> frozenset[str]:
@@ -115,7 +115,7 @@ def test_wrapped_boundary_has_authentic_neighbor_context_with_unique_primary_cov
     assert all(
         context_builder.response_estimate(part.fragments) + 64 <= 1700 for part in pack.parts
     )
-    assert all(part.token_estimate + 1700 + 64 <= 20000 for part in pack.parts)
+    assert all(part.token_estimate + 700 + 64 <= 20000 for part in pack.parts)
     for part in pack.parts:
         indices: list[int] = [expected_ids.index(str(item.fragment_id)) for item in part.fragments]
         assert indices == sorted(indices)
@@ -209,7 +209,7 @@ def test_neighbors_never_cross_document_versions() -> None:
 def test_single_fragment_budget_fallback_preserves_every_owned_source() -> None:
     source: ParsedDocument = document(("a" * 200, "b" * 200, "c" * 200))
     context_builder: ExtractionContextBuilder = ExtractionContextBuilder(
-        CharacterCounter(), ContextPolicy(20000, 1200, 64)
+        CharacterCounter(), ContextPolicy(20000, 600, 64)
     )
     pack: ContextPack = context_builder.build((source,), "")
 
@@ -224,7 +224,7 @@ def test_single_fragment_budget_fallback_preserves_every_owned_source() -> None:
 def test_neighbor_flags_are_measured_in_the_actual_input_budget() -> None:
     source: ParsedDocument = boundary_document()
     context_builder: ExtractionContextBuilder = ExtractionContextBuilder(
-        ExpensiveNeighborCounter(), ContextPolicy(20000, 1700, 64)
+        ExpensiveNeighborCounter(), ContextPolicy(20000, 700, 64)
     )
     pack: ContextPack = context_builder.build((source,), "")
 
@@ -233,7 +233,7 @@ def test_neighbor_flags_are_measured_in_the_actual_input_budget() -> None:
         part.token_estimate == context_builder.estimate(part.fragments, "", primary_ids(part))
         for part in pack.parts
     )
-    assert all(part.token_estimate + 1700 + 64 <= 20000 for part in pack.parts)
+    assert all(part.token_estimate + 700 + 64 <= 20000 for part in pack.parts)
 
 
 def test_historical_context_identity_is_rejected_before_reusing_owned_ranges() -> None:

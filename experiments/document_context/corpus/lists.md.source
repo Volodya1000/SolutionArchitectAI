@@ -1,0 +1,23 @@
+# Дополнительная проверка списков
+
+## Политика
+
+### Повторные запросы
+
+L01 Система должна повторять операцию при недоступности сервиса:
+
+- не более трёх попыток;
+- с интервалом 30 секунд;
+- кроме ответа 403: прекратить повторы и уведомить администратора.
+
+## Export
+
+L02 The system shall preserve export ordering:
+
+1. Retain the original submission sequence.
+2. Quarantine an invalid submission.
+3. Continue independent submissions; dependent submissions wait for review.
+
+| Field | Rule |
+| --- | --- |
+| note | First line<br>Second line with an exception |

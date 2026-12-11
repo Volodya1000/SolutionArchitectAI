@@ -1,0 +1,83 @@
+{
+  "annotation_status": "provisional_agent_authored_synthetic",
+  "requirements": [
+    {
+      "id": "R01",
+      "statement": "Система должна сохранять отчёт только после подтверждения руководителя. Если подтверждение отозвано до сохранения, операция отменяется; уже сохранённые отчёты при этом не удаляются."
+    },
+    {
+      "id": "R02",
+      "statement": "При недоступности сервиса согласования система должна повторять запрос не более трёх раз с интервалом 30 секунд. Исключение: ответ 403 прекращает повторы немедленно и требует уведомления администратора."
+    },
+    {
+      "id": "R03",
+      "statement": "История изменений должна храниться 90 дней после закрытия периода, кроме записей под юридическим запретом удаления: они хранятся до снятия запрета, даже если основной отчёт уже удалён."
+    },
+    {
+      "id": "R04",
+      "statement": "Руководитель может экспортировать только отчёты своего подразделения. Делегат получает это право лишь на срок делегирования; доступ к персональным данным экспортируемого отчёта отдельно не предоставляется."
+    },
+    {
+      "id": "R05",
+      "statement": "The system shall accept a signed revision only when its parent version is current. If another revision was committed first, reject the stale revision without overwriting either version or silently merging the changes."
+    },
+    {
+      "id": "R06",
+      "statement": "For every approved payment, the service shall create exactly one audit event before returning success. If audit storage fails, roll back the payment; duplicate network deliveries must reuse the original event identifier."
+    },
+    {
+      "id": "R07",
+      "statement": "The service shall return a report within five seconds for up to 200 concurrent users, excluding the initial cache warm-up of at most 60 seconds. Requests during warm-up must display an explicit pending state."
+    },
+    {
+      "id": "R08",
+      "statement": "Users shall be able to cancel an export until delivery begins. Once delivery has begun, cancellation must be rejected and the existing delivery must continue; no second export may be created by the rejected cancellation."
+    },
+    {
+      "id": "R09",
+      "statement": "Сумма должна передаваться в копейках как целое число. Отрицательное значение разрешено только для корректировки; ноль допустим и не означает отсутствие суммы."
+    },
+    {
+      "id": "R10",
+      "statement": "Дата закрытия обязательна для завершённого периода. Для открытого периода поле должно быть пустым; подставлять текущую дату вместо отсутствующего значения запрещено."
+    },
+    {
+      "id": "R11",
+      "statement": "A retry token shall remain valid for 24 hours after issuance. Renewing the session must not extend that lifetime; an expired token requires a new explicit user request."
+    },
+    {
+      "id": "R12",
+      "statement": "The identifier shall be unique within a tenant, including archived entries. Reusing an archived identifier is forbidden, but the same identifier in a different tenant is permitted."
+    },
+    {
+      "id": "R13",
+      "statement": "Система должна приостановить публикацию при обнаружении расхождения контрольных сумм.\nПубликация возобновляется только после повторной проверки оператором; наличие резервной копии само по себе не разрешает продолжение."
+    },
+    {
+      "id": "R14",
+      "statement": "When two reviewers disagree, the system shall keep both comments and leave the review unresolved.\nOnly a third authorised reviewer may resolve the disagreement; the document author must not act as that third reviewer."
+    },
+    {
+      "id": "R15",
+      "statement": "Система должна уведомлять владельца при изменении правил расчёта.\nЕсли владелец заблокирован, уведомление отправляется назначенному заместителю; отсутствие заместителя фиксируется как неразрешённая задача, а не как успешная доставка."
+    },
+    {
+      "id": "R16",
+      "statement": "The system shall process offline submissions after connectivity returns, preserving their original submission order.\nIf one submission is invalid, quarantine it and continue with later independent submissions; dependent submissions must wait for explicit review."
+    }
+  ],
+  "headings": [
+    "1 Согласование",
+    "1.1 Execution",
+    "2 Поля / Fields",
+    "2.1 Exceptions"
+  ],
+  "table_rows": 6,
+  "table_columns": 3,
+  "sources": {
+    "contract.docx": "dfbc2376861223528c8505573543d2eeda0f4eb86a6afb7db5679fef920e28e5",
+    "contract.md": "3f271375c89a60fefab93fa1aea888c9f1551ef34265b096cd4d45c0145f60a4",
+    "contract.pdf": "35723fa9b3aba39e260af01b7f69eb5d26d444c02e853e58427cb9a54ca92029",
+    "contract.txt": "3f271375c89a60fefab93fa1aea888c9f1551ef34265b096cd4d45c0145f60a4"
+  }
+}

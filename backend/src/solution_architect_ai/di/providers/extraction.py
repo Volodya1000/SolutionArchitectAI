@@ -54,7 +54,6 @@ from solution_architect_ai.application.internal.workflows.structured_output_gene
 )
 from solution_architect_ai.application.models.inbound.extraction_models import StoredModelProfile
 from solution_architect_ai.application.models.inbound.model_profile import (
-    ModelProfile,
     StructuredMode,
 )
 from solution_architect_ai.application.protocols.outbound.capacity_protocols import (
@@ -91,6 +90,7 @@ from solution_architect_ai.application.services.requirements_extraction_service 
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.database import database_url
+from solution_architect_ai.di.model_profiles import generation_profile
 from solution_architect_ai.di.providers.clarifications import ClarificationProvider
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
@@ -182,14 +182,18 @@ class ExtractionProvider(ClarificationProvider):
             profile.retry.network_retries,
             profile.retry.max_total_requests,
             profile.retry.backoff_initial,
-            profile.context_window - profile.output_limit,
+            generation_profile(profile).input_budget,
             profile.retry.backoff_max,
             profile.retry.jitter,
         )
         return StructuredOutputGenerator(
             structured_model,
             generation_policy,
-            LangChainTokenCounter(profile.approximate_chars_per_token, chat_prompt=False),
+            LangChainTokenCounter(
+                profile.approximate_chars_per_token,
+                chat_prompt=False,
+                encoding_name=profile.tokenizer_encoding,
+            ),
             retry_executor,
             technical_execution,
             response_decoder,
@@ -199,13 +203,20 @@ class ExtractionProvider(ClarificationProvider):
     def extraction_context_builder(self, settings: Settings) -> ExtractionContextBuilder:
         profile: LLMSettings = settings.llm
         return ExtractionContextBuilder(
-            LangChainTokenCounter(profile.approximate_chars_per_token, chat_prompt=False),
+            LangChainTokenCounter(
+                profile.approximate_chars_per_token,
+                chat_prompt=False,
+                encoding_name=profile.tokenizer_encoding,
+            ),
             ContextPolicy(
                 profile.context_window,
                 profile.output_limit,
                 profile.service_tokens,
                 StructuredMode(profile.structured_mode),
                 profile.retry.validation_retries,
+                profile.input_limit,
+                profile.shared_context,
+                profile.response_expansion,
             ),
         )
 
@@ -217,13 +228,7 @@ class ExtractionProvider(ClarificationProvider):
     def extraction_policy(self, settings: Settings) -> ExtractionPolicy:
         profile: LLMSettings = settings.llm
         return ExtractionPolicy(
-            ModelProfile(
-                profile.model,
-                StructuredMode(profile.structured_mode),
-                profile.context_window,
-                profile.output_limit,
-                profile.service_tokens,
-            ),
+            generation_profile(profile),
             profile_digest(settings),
             DEFAULT_TASK_ID,
             profile.retry.max_total_requests,

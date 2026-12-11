@@ -1,0 +1,19 @@
+{
+  "archive_sha256": "6882f809919e81741dbd97ed355cf5607558bce54b6b7a7ab40a26aa042c44f6",
+  "uncompressed_bytes": 4495074,
+  "files": 78,
+  "main_sha": "8d35d7d1e528196c113b389ec0509bf8a10a8338",
+  "pr72_sha": "a677394e4c421a4f4a1a5a11f8ef58c4fc4fad5b",
+  "additional_sources": {
+    "lists.md.source": "9b77281ea69ad0d361784b6d707609ec013e2daa5655dfa053e667391cebf200"
+  },
+  "quality_request_files": 34,
+  "native_rejected_request_files": 16,
+  "extra_native_diagnostic_http_statuses": [
+    429,
+    429,
+    400
+  ],
+  "cost_usd": null,
+  "annotation_status": "provisional_agent_review_not_independent_or_architect_approved"
+}

@@ -2148,10 +2148,12 @@ export const zStructuredMode = z.enum(['native_json_schema', 'json_text']);
  */
 export const zModelProfile = z.object({
   context_window: z.int(),
+  input_limit: z.int().nullable(),
   mode: zStructuredMode,
   name: z.string(),
   output_limit: z.int(),
   service_tokens: z.int().default(0),
+  shared_context: z.boolean().default(true),
 });
 
 /**
@@ -2176,12 +2178,16 @@ export const zStoredModelProfile = z.object({
   base_url: z.string(),
   concurrency: z.int(),
   context_window: z.int(),
+  input_limit: z.int().nullable(),
   model: z.string(),
   output_limit: z.int(),
+  response_expansion: z.number().nullable(),
   retry: zStoredRetryProfile,
   service_tokens: z.int(),
+  shared_context: z.boolean().default(true),
   structured_mode: zStructuredMode,
   temperature: z.number(),
+  tokenizer_encoding: z.string().nullable(),
 });
 
 /**

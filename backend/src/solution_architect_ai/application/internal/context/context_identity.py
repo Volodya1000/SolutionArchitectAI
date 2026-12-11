@@ -23,11 +23,12 @@ class ContextIdentity:
     rendered_prompt_hash: str
     builder_version: str
     parsers: list[tuple[str, str]]
+    structures: list[str]
     schema: str
     correction_hash: str
     scope: str
     parts: list[str]
-    policy: tuple[int, int, int, str, int]
+    policy: ContextPolicy
 
 
 def part_digest(
@@ -59,18 +60,20 @@ def context_digest(
                 [(item.role.value, item.content) for item in rendered], ensure_ascii=False
             ).encode()
         ).hexdigest(),
-        "context-9",
+        "context-11",
         [(str(doc.version_id), doc.parser_version) for doc in documents],
+        [
+            sha256(
+                json.dumps(asdict(doc.structure), default=str, sort_keys=True).encode()
+            ).hexdigest()
+            if doc.structure
+            else ""
+            for doc in documents
+        ],
         schema,
         sha256(CORRECTION_PROMPT.encode()).hexdigest(),
         scope,
         [part.id for part in parts],
-        (
-            policy.context_window,
-            policy.output_limit,
-            policy.service_tokens,
-            policy.mode.value,
-            policy.correction_retries,
-        ),
+        policy,
     )
     return sha256(json.dumps(asdict(identity), sort_keys=True).encode()).hexdigest()
