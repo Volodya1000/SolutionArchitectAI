@@ -3119,7 +3119,7 @@ export const zPreferencesOutput = z.object({
  * TimeNotAfter
  */
 export const zTimeNotAfter = z.object({
-  attribute: z.enum(['readiness_time', 'transfer_start']),
+  attribute: z.enum(['readiness', 'transfer_window']),
   day_offset: z.int().gte(0).lte(7),
   kind: z.literal('time_not_after'),
   latest: zClockTime,
@@ -3481,6 +3481,7 @@ export const zCheckJournal = z.object({
   revision_label: z.string(),
   risk_verifications: z.array(zRiskVerificationView),
   risks: z.array(zCheckRisk),
+  run_required: z.boolean().default(false),
   selected_run: zFormalCheckRun.nullable(),
   semantic_review: z.literal('not_checked').default('not_checked'),
   source: zDiagramSourceOutput,

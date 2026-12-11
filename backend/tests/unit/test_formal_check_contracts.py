@@ -46,7 +46,7 @@ def test_declared_rule_rejects_arbitrary_fields_and_invalid_clock_values() -> No
             {
                 "kind": "time_not_after",
                 "subject": {"kind": "relationship", "id": IDENTITY},
-                "attribute": "readiness_time",
+                "attribute": "readiness",
                 "latest": "25:00",
                 "time_basis": "UTC / operating day",
                 "day_offset": 0,
@@ -85,3 +85,19 @@ def test_risk_verification_requires_its_own_explicit_confirmation(confirmation: 
             }
         )
     assert failure.value.errors()[0]["loc"] == ("confirm_verification",)
+
+
+@pytest.mark.parametrize("day_offset", [True, 1.0, "1"])
+def test_declared_day_is_an_explicit_integer(day_offset: object) -> None:
+    with pytest.raises(ValidationError) as failure:
+        TypeAdapter(DeclaredCheck).validate_python(
+            {
+                "kind": "time_not_after",
+                "subject": {"kind": "relationship", "id": IDENTITY},
+                "attribute": "readiness",
+                "latest": "06:15",
+                "time_basis": "UTC",
+                "day_offset": day_offset,
+            }
+        )
+    assert failure.value.errors()[0]["loc"] == ("time_not_after", "day_offset")

@@ -49,16 +49,16 @@ class AttributeEquals(DTO):
     kind: Literal["attribute_equals"]
     subject: CheckTarget
     attribute: Literal["protocol", "port", "security", "access_mode", "mode", "classification"]
-    value: str | int | bool
+    value: str | Annotated[int, Field(strict=True)] | Annotated[bool, Field(strict=True)]
 
 
 class TimeNotAfter(DTO):
     kind: Literal["time_not_after"]
     subject: CheckTarget
-    attribute: Literal["readiness_time", "transfer_start"]
+    attribute: Literal["readiness", "transfer_window"]
     latest: ClockTime
     time_basis: CheckText
-    day_offset: Annotated[int, Field(ge=0, le=7)]
+    day_offset: Annotated[int, Field(ge=0, le=7, strict=True)]
 
 
 type DeclaredCheck = Annotated[
@@ -279,6 +279,7 @@ class CheckJournal(DTO):
     available_evidence_sources: tuple[CheckEvidenceSource, ...]
     available_subjects: tuple[CheckSubject, ...]
     summary: CheckSummary
+    run_required: bool = False
     semantic_review: Literal["not_checked"] = "not_checked"
 
 

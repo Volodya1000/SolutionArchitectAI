@@ -1208,6 +1208,10 @@ export type CheckJournal = {
    * Risks
    */
   risks: Array<CheckRisk>;
+  /**
+   * Run Required
+   */
+  run_required: boolean;
   selected_run: FormalCheckRun | null;
   /**
    * Semantic Review
@@ -7146,7 +7150,7 @@ export type TimeNotAfter = {
   /**
    * Attribute
    */
-  attribute: 'readiness_time' | 'transfer_start';
+  attribute: 'readiness' | 'transfer_window';
   /**
    * Day Offset
    */

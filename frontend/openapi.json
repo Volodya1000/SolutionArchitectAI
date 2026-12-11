@@ -2259,6 +2259,11 @@
             "title": "Risks",
             "type": "array"
           },
+          "run_required": {
+            "default": false,
+            "title": "Run Required",
+            "type": "boolean"
+          },
           "selected_run": {
             "anyOf": [
               {
@@ -2303,6 +2308,7 @@
           "available_evidence_sources",
           "available_subjects",
           "summary",
+          "run_required",
           "semantic_review"
         ],
         "title": "CheckJournal",
@@ -12668,7 +12674,7 @@
         "additionalProperties": false,
         "properties": {
           "attribute": {
-            "enum": ["readiness_time", "transfer_start"],
+            "enum": ["readiness", "transfer_window"],
             "title": "Attribute",
             "type": "string"
           },
