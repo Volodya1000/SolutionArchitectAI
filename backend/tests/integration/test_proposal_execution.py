@@ -18,7 +18,7 @@ from solution_architect_ai.application.errors.chat_errors import StorageUnavaila
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalBasePins,
     ProposalPreflight,
     VerifiedProposalBase,
@@ -43,6 +43,7 @@ from solution_architect_ai.application.protocols.inbound.proposal_protocols impo
 )
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
     CancellationSignal,
+    TechnicalExecution,
 )
 from solution_architect_ai.application.services.proposal_service import ProposalService
 from solution_architect_ai.domain.architecture.common import EntityRevision
@@ -62,6 +63,7 @@ class ExecutionCase:
     sessions: async_sessionmaker[AsyncSession]
     chat_id: UUID
     command: StartProposal
+    execution: TechnicalExecution
     model_calls: int = 0
     revalidate: Callable[[], Awaitable[None]] | None = None
 
@@ -110,6 +112,7 @@ async def execution_case_fixture(
                 view_id=base.model.views[0].id,
                 confirm_evidence=True,
             ),
+            await resources.app.state.dishka_container.get(TechnicalExecution),
         )
 
         async def load(_preflight: ProposalPreflight, *_args: object) -> VerifiedProposalBase:
@@ -298,8 +301,7 @@ async def test_deadline_ends_stalled_base_revalidation(
             stopped.set()
 
     execution_case.revalidate = stall_validation
-    service: ProposalService = execution_case.service
-    monkeypatch.setattr(service.runtime.execution, "run", execution.run)
+    monkeypatch.setattr(execution_case.execution, "run", execution.run)
     view: ProposalReceipt = await execution_case.start()
 
     await asyncio.wait_for(stopped.wait(), 2)

@@ -4,12 +4,14 @@ from uuid import UUID, uuid4
 import pytest
 
 from backend.test_helpers.proposal_acceptance import acceptance_record, acceptance_response
-from solution_architect_ai.application.internal.architecture.design_context import build_context
-from solution_architect_ai.application.internal.architecture.design_decisions import (
+from solution_architect_ai.application.internal.architecture.design.design_context import (
+    build_context,
+)
+from solution_architect_ai.application.internal.architecture.design.design_decisions import (
     decision_question,
 )
-from solution_architect_ai.application.internal.architecture.design_preview import preview
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     VerifiedProposalBase,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse

@@ -2,7 +2,7 @@ from dishka import Provider, Scope, provide
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.models.chat_title import TitlePolicy
-from solution_architect_ai.application.internal.workflows.chat_title import ChatTitleWorkflow
+from solution_architect_ai.application.internal.workflows.chat.chat_title import ChatTitleWorkflow
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )

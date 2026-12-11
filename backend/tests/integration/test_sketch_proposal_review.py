@@ -13,7 +13,7 @@ from backend.test_helpers.proposal_acceptance import (
     sketch_reviewed_record,
 )
 from backend.test_helpers.proposals import proposal_stores
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
     VerifiedProposalBase,
 )

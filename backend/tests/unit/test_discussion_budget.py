@@ -3,7 +3,9 @@ from uuid import uuid4
 import pytest
 
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure
-from solution_architect_ai.application.internal.context.chat_context_builder import select_context
+from solution_architect_ai.application.internal.context.chat.chat_context_builder import (
+    select_context,
+)
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import RunErrorCode

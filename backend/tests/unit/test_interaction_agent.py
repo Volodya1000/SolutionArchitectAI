@@ -9,18 +9,22 @@ from backend.test_helpers.interactions import corporate_interaction_model, inter
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
-from solution_architect_ai.application.internal.architecture.design_context import (
+from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
+)
+from solution_architect_ai.application.internal.architecture.design.design_profile import (
+    design_profile,
+)
+from solution_architect_ai.application.internal.architecture.design.design_selection import (
     focus_interaction_subject,
 )
-from solution_architect_ai.application.internal.architecture.design_profile import design_profile
-from solution_architect_ai.application.internal.architecture.proposal_acceptance_validation import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     validated_candidate,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.proposal_revision import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_revision import (
     attach_previous_proposal,
     previous_proposal,
 )

@@ -1,6 +1,6 @@
 from typing import Final
 
-from solution_architect_ai.application.internal.architecture.interaction_context import (
+from solution_architect_ai.application.internal.architecture.interactions.interaction_context import (
     interaction_prompt,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext

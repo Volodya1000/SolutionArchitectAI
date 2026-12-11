@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from backend.test_helpers.proposals import proposal_record
-from solution_architect_ai.application.internal.architecture.proposal_mapping import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
     preview_view,
     source_view,
 )

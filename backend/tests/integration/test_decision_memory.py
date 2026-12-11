@@ -10,8 +10,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.test_helpers.acceptance_case import AcceptanceCase, acceptance_resources
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.context.decision_memory_context import MemoryContext
-from solution_architect_ai.application.internal.context.discussion_context_builder import (
+from solution_architect_ai.application.internal.context.discussion.decision_memory_context import (
+    MemoryContext,
+)
+from solution_architect_ai.application.internal.context.discussion.discussion_context_builder import (
     DiscussionContextBuilder,
 )
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView, ImportDraft

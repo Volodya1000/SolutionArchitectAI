@@ -5,20 +5,22 @@ from uuid import uuid4
 import pytest
 
 from backend.test_helpers.proposal_acceptance import acceptance_record
-from solution_architect_ai.application.internal.architecture.decision_memory import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
+    validated_candidate,
+)
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
+    VerifiedProposalBase,
+)
+from solution_architect_ai.application.internal.architecture.workspace.decision_memory import (
     OriginIndex,
     decision_entry,
     origin_index,
     recorded_decision,
 )
-from solution_architect_ai.application.internal.architecture.proposal_acceptance_validation import (
-    validated_candidate,
+from solution_architect_ai.application.internal.context.chat.chat_context_builder import (
+    select_context,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
-    VerifiedProposalBase,
-)
-from solution_architect_ai.application.internal.context.chat_context_builder import select_context
-from solution_architect_ai.application.internal.context.decision_memory_context import (
+from solution_architect_ai.application.internal.context.discussion.decision_memory_context import (
     MemoryContext,
     fit_memory,
     prepare_memory,

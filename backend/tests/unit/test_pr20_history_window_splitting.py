@@ -7,10 +7,10 @@ import pytest
 from backend.test_helpers.clarification_models import ClarificationModel, referenced_requirement
 from backend.test_helpers.document_builders import document
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
-from solution_architect_ai.application.internal.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.internal.context.clarification_context_planner import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_planner import (
     ClarificationContextPlanner,
 )
 from solution_architect_ai.application.internal.context.context_models import ContextFragment

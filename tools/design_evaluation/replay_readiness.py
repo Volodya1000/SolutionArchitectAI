@@ -9,9 +9,7 @@ from typing import Final
 from uuid import uuid5
 from zipfile import ZipFile
 
-from solution_architect_ai.application.internal.architecture.design_preview import (
-    preview,
-)
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
 from solution_architect_ai.application.internal.models.design_agent_models import (
     DesignResponse,
 )

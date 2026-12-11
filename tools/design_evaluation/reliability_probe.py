@@ -17,9 +17,11 @@ from langchain_openai import ChatOpenAI
 from pydantic import JsonValue, SecretStr, TypeAdapter
 
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
-from solution_architect_ai.application.internal.architecture.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design_validation import (
-    resolve_object,
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.design.design_references import (
+    DesignReferenceResolver,
+)
+from solution_architect_ai.application.internal.architecture.design.design_validation import (
     validate_design,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
@@ -101,8 +103,7 @@ def seed_correction(
     assert isinstance(initial.result.choice, CreateInternalComponent)
     feedback: str = ""
     try:
-        resolve_object(
-            context,
+        DesignReferenceResolver(context).resolve_object(
             initial.result.choice.owner_ref,
             field="result.choice.owner_ref",
             object_kind=ObjectKind.SYSTEM,

@@ -6,7 +6,7 @@ from uuid import UUID
 import pytest
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
     evidence_matches,
     metadata_matches,

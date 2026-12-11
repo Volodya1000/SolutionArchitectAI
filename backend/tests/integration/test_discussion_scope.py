@@ -12,10 +12,10 @@ from langchain_openai import ChatOpenAI
 from pydantic import TypeAdapter
 
 from backend.test_helpers.discussion_resources import Resources, content_chunks, seed_analysis
-from solution_architect_ai.application.internal.context.discussion_citations import (
+from solution_architect_ai.application.internal.context.discussion.discussion_citations import (
     DiscussionCitationStream,
 )
-from solution_architect_ai.application.internal.context.discussion_context_builder import (
+from solution_architect_ai.application.internal.context.discussion.discussion_context_builder import (
     DiscussionContextBuilder,
 )
 from solution_architect_ai.application.internal.models.discussion_input_models import (

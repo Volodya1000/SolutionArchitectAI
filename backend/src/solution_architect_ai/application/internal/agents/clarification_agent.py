@@ -1,10 +1,10 @@
 from functools import partial
 from uuid import UUID
 
-from solution_architect_ai.application.internal.context.clarification_history_matcher import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_history_matcher import (
     ClarificationHistoryMatcher,
 )
-from solution_architect_ai.application.internal.context.clarification_question_builder import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_question_builder import (
     build_question,
 )
 from solution_architect_ai.application.internal.models.clarification_agent_models import (

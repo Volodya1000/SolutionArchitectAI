@@ -9,7 +9,7 @@ from backend.test_helpers.model_workspace import (
     LOADER,
     reporting_workspace,
 )
-from solution_architect_ai.application.internal.architecture.model_workspace import (
+from solution_architect_ai.application.internal.architecture.workspace.model_workspace import (
     view_objects,
     view_references,
 )

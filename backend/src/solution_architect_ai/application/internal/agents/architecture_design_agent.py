@@ -4,12 +4,16 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.internal.architecture.design_decisions import (
+from solution_architect_ai.application.internal.architecture.design.design_decisions import (
     decision_question,
 )
-from solution_architect_ai.application.internal.architecture.design_profile import design_profile
-from solution_architect_ai.application.internal.architecture.design_rules import preflight_question
-from solution_architect_ai.application.internal.architecture.design_validation import (
+from solution_architect_ai.application.internal.architecture.design.design_profile import (
+    design_profile,
+)
+from solution_architect_ai.application.internal.architecture.design.design_rules import (
+    preflight_question,
+)
+from solution_architect_ai.application.internal.architecture.design.design_validation import (
     validate_component_response,
     validate_data_response,
     validate_interaction_response,

@@ -8,10 +8,14 @@ from uuid import UUID, uuid4
 from pydantic import TypeAdapter
 
 from backend.test_helpers.proposal_acceptance import acceptance_record
-from solution_architect_ai.application.internal.architecture.design_context import build_context
-from solution_architect_ai.application.internal.architecture.design_preview import preview
-from solution_architect_ai.application.internal.architecture.proposal_mapping import preview_view
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.design.design_context import (
+    build_context,
+)
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
+    preview_view,
+)
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalBasePins,
     VerifiedProposalBase,
 )

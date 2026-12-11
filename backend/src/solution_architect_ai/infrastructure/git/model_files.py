@@ -13,7 +13,7 @@ from solution_architect_ai.application.models.inbound.git_models import (
 )
 from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
 from solution_architect_ai.application.models.outbound.git_models import ModelFile
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel

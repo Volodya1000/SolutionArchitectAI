@@ -10,15 +10,17 @@ from pydantic import JsonValue, TypeAdapter
 
 from backend.test_helpers.sketches import sketch_graph
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.design_context import (
-    MANIFEST_ADAPTER,
-    DesignContextManifest,
+from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
 )
-from solution_architect_ai.application.internal.architecture.proposal_generation_snapshot import (
+from solution_architect_ai.application.internal.architecture.design.design_manifest import (
+    MANIFEST_ADAPTER,
+    DesignContextManifest,
+)
+from solution_architect_ai.application.internal.architecture.proposals.proposal_generation_snapshot import (
     generation_snapshot,
 )
-from solution_architect_ai.application.internal.architecture.sketch_proposal_context import (
+from solution_architect_ai.application.internal.architecture.sketches.sketch_proposal_context import (
     attach_sketch,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (

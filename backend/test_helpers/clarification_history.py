@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 from backend.test_helpers.clarification_models import ClarificationModel
 from backend.test_helpers.sql_store_setup import SqlStoreSetup
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.internal.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (

@@ -2,7 +2,7 @@ from hashlib import sha256
 from uuid import UUID
 
 from pydantic import TypeAdapter
-from sqlalchemy import Select, delete, select
+from sqlalchemy import Select, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,7 +18,7 @@ from solution_architect_ai.application.models.outbound.analysis_models import (
 )
 from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
 from solution_architect_ai.application.protocols.outbound.publication_protocols import (
@@ -38,15 +38,16 @@ from solution_architect_ai.persistence.architecture.models import (
     ArchitectureDraftRow,
     ArchitectureRevisionRow,
     CatalogImportRow,
-    SourcePublicationPinRow,
-    SourceReservationRow,
 )
 from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
 from solution_architect_ai.persistence.architecture.operation_store import (
     SqlAlchemyPublicationStore,
 )
 from solution_architect_ai.persistence.architecture.revision_queries import revision_value
-from solution_architect_ai.persistence.documents.document_store import SqlAlchemyDocumentStore
+from solution_architect_ai.persistence.architecture.source_reservations import (
+    finalize_source_pins,
+    reserve_sources,
+)
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow, WorkspaceRepositoryRow
 from solution_architect_ai.persistence.proposals.mapping import proposal_record
 from solution_architect_ai.persistence.proposals.models import ProposalRow
@@ -301,68 +302,16 @@ class SqlAlchemyArchitectureStore:
     async def reserve_sources(self, operation_id: UUID, version_ids: tuple[UUID, ...]) -> None:
         workspace_id: UUID = await self.workspace_id(self.actor.task_id)
         await self.authorize_workspace(workspace_id, write=True)
-        repository_id: UUID | None = await self.session.scalar(
-            select(WorkspaceRepositoryRow.repository_id).where(
-                WorkspaceRepositoryRow.workspace_id == workspace_id
-            )
+        await reserve_sources(
+            self.session, self.actor.task_id, workspace_id, operation_id, version_ids
         )
-        if repository_id is None:
-            raise Missing("repository")
-        documents: SqlAlchemyDocumentStore = SqlAlchemyDocumentStore(
-            self.session, task_id=self.actor.task_id
-        )
-        version_id: UUID
-        for version_id in sorted(set(version_ids), key=str):
-            await documents.get_version_in_workspace(version_id, workspace_id)
-            if await documents.get_parse_in_workspace(version_id, workspace_id) is None:
-                raise Missing("document_parse")
-            await self.session.execute(
-                insert(SourceReservationRow)
-                .values(
-                    workspace_id=workspace_id,
-                    operation_id=operation_id,
-                    version_id=version_id,
-                    repository_id=repository_id,
-                )
-                .on_conflict_do_nothing()
-            )
 
     async def finalize_source_pins(self, operation_id: UUID, commit_sha: str) -> None:
         workspace_id: UUID = await self.workspace_id(self.actor.task_id)
         await self.authorize_workspace(workspace_id)
         if not self.actor.can_write:
             raise PermissionDenied("architecture_write_denied")
-        if len(commit_sha) != 40 or any(
-            character not in "0123456789abcdef" for character in commit_sha
-        ):
-            raise ArchitectureFailure("invalid_commit_sha", "Expected a full Git commit SHA")
-        rows: list[SourceReservationRow] = list(
-            await self.session.scalars(
-                select(SourceReservationRow)
-                .where(
-                    SourceReservationRow.workspace_id == workspace_id,
-                    SourceReservationRow.operation_id == operation_id,
-                )
-                .with_for_update()
-            )
-        )
-        row: SourceReservationRow
-        for row in rows:
-            await self.session.execute(
-                insert(SourcePublicationPinRow)
-                .values(
-                    repository_id=row.repository_id,
-                    commit_sha=commit_sha,
-                    version_id=row.version_id,
-                )
-                .on_conflict_do_nothing()
-            )
-        await self.session.execute(
-            delete(SourceReservationRow).where(
-                SourceReservationRow.workspace_id == workspace_id,
-                SourceReservationRow.operation_id == operation_id,
-            )
-        )
+        await finalize_source_pins(self.session, workspace_id, operation_id, commit_sha)
 
     async def authorize(self, task_id: UUID, *, write: bool = False) -> None:
         task: TaskRow | None = await self.session.get(TaskRow, task_id)

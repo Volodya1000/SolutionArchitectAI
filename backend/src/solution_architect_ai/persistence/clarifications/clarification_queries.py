@@ -1,4 +1,3 @@
-import json
 from typing import Annotated
 from uuid import UUID
 
@@ -7,17 +6,18 @@ from sqlalchemy import Result, ScalarResult, Select, and_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
-from solution_architect_ai.application.internal.context.clarification_requirement_updates import (
+from solution_architect_ai.application.internal.context.clarifications.answer_validation import (
+    require_clarification_writer,
+)
+from solution_architect_ai.application.internal.context.clarifications.clarification_requirement_updates import (
     requirements_with_decisions,
 )
-from solution_architect_ai.application.internal.context.mandatory_conflict_questions import (
+from solution_architect_ai.application.internal.context.clarifications.mandatory_conflict_questions import (
     bind_confirmed_conflicts,
 )
 from solution_architect_ai.application.internal.context.source_fingerprints import (
-    has_changed_clarification_basis,
     requirement_basis_fingerprint,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
@@ -45,6 +45,11 @@ from solution_architect_ai.persistence.clarifications.clarification_models impor
     QuestionRevisionRow,
     QuestionRow,
     RiskRow,
+)
+from solution_architect_ai.persistence.clarifications.question_revisions import (
+    persist_question,
+    read_question_revision,
+    revise_question,
 )
 from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.stored_data import (
@@ -304,77 +309,6 @@ class ClarificationQueries:
         state.initialized = True
         state.metadata_json = metadata.model_dump_json() if metadata is not None else None
 
-    async def save_question(
-        self, state: ClarificationRunRow, question: ClarificationQuestion
-    ) -> None:
-        extraction: ExtractionRow = await self.extraction(state.run_id)
-        snapshot: ExtractionView = read_stored_json(
-            ExtractionView,
-            extraction.snapshot_json,
-            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-        )
-        question.requirement_basis_fingerprints = {
-            requirement.id: requirement_basis_fingerprint(requirement)
-            for requirement in snapshot.requirements
-            if requirement.id in question.requirement_ids
-        }
-        identity: QuestionRow | None = await self.session.scalar(
-            select(QuestionRow)
-            .where(
-                QuestionRow.task_id == self.actor.task_id,
-                QuestionRow.history_id == state.history_id,
-                QuestionRow.gap_key == question.gap_key,
-            )
-            .with_for_update()
-        )
-        if identity is None:
-            identity = QuestionRow(
-                id=question.id,
-                task_id=self.actor.task_id,
-                history_id=state.history_id,
-                gap_key=question.gap_key,
-                revision=1,
-            )
-            self.session.add(identity)
-            await self.session.flush()
-            self.session.add(
-                QuestionRevisionRow(
-                    question_id=identity.id,
-                    revision=1,
-                    status="open",
-                    snapshot_json=question.model_dump_json(),
-                )
-            )
-        else:
-            current_revision: QuestionRevisionRow = await self.question_revision(
-                identity.id, identity.revision
-            )
-            current_question: ClarificationQuestion = read_stored_json(
-                ClarificationQuestion,
-                current_revision.snapshot_json,
-                failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-            )
-            if has_changed_clarification_basis(current_question, question):
-                question.previous_basis = current_question.basis
-                question.previous_sources = current_question.sources
-                await self.revise_question(identity, question)
-        link: QuestionLinkRow | None = await self.session.get(
-            QuestionLinkRow, (state.run_id, identity.id)
-        )
-        if link is None:
-            self.session.add(
-                QuestionLinkRow(
-                    run_id=state.run_id,
-                    question_id=identity.id,
-                    revision=identity.revision,
-                    requirement_ids_json=json.dumps(
-                        [str(identifier) for identifier in question.requirement_ids]
-                    ),
-                    sources_json=TypeAdapter(list[SourceRef]).dump_json(question.sources).decode(),
-                )
-            )
-        await self.session.flush()
-
     async def bound_question(self, run_id: UUID, question_id: UUID) -> ClarificationQuestion:
         revision: QuestionRevisionRow = await self.question(run_id, question_id)
         question: ClarificationQuestion = read_stored_json(
@@ -399,40 +333,6 @@ class ClarificationQueries:
                 failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
             )
         return question
-
-    async def question_revision(self, question_id: UUID, revision: int) -> QuestionRevisionRow:
-        row: QuestionRevisionRow | None = await self.session.get(
-            QuestionRevisionRow, (question_id, revision)
-        )
-        if row is None:
-            raise Missing("question_revision")
-        return row
-
-    async def revise_question(self, identity: QuestionRow, question: ClarificationQuestion) -> None:
-        previous: QuestionRevisionRow | None = await self.session.get(
-            QuestionRevisionRow, (identity.id, identity.revision)
-        )
-        if previous is None:
-            raise Missing("question_revision")
-        old: ClarificationQuestion = read_stored_json(
-            ClarificationQuestion,
-            previous.snapshot_json,
-            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
-        )
-        if question.previous_basis != old.basis:
-            return
-        if not has_changed_clarification_basis(old, question):
-            return
-        identity.revision += 1
-        question.id, question.revision, question.status = identity.id, identity.revision, "open"
-        self.session.add(
-            QuestionRevisionRow(
-                question_id=identity.id,
-                revision=identity.revision,
-                status="open",
-                snapshot_json=question.model_dump_json(),
-            )
-        )
 
     async def history(self, run_id: UUID) -> list[ClarificationQuestion]:
         state: ClarificationRunRow = await self.run(run_id)
@@ -463,8 +363,7 @@ class ClarificationQueries:
         return questions
 
     def require_writer(self) -> None:
-        if not self.actor.can_write:
-            raise PermissionDenied("permission_denied")
+        require_clarification_writer(self.actor)
 
     async def history_decisions(self, run_id: UUID) -> list[DecisionResult]:
         state: ClarificationRunRow = await self.run(run_id)
@@ -484,3 +383,25 @@ class ClarificationQueries:
             )
             for row in rows
         ]
+
+    async def save_question(
+        self, state: ClarificationRunRow, question: ClarificationQuestion
+    ) -> None:
+        extraction: ExtractionRow = await self.extraction(state.run_id)
+        snapshot: ExtractionView = read_stored_json(
+            ExtractionView,
+            extraction.snapshot_json,
+            failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
+        )
+        question.requirement_basis_fingerprints = {
+            requirement.id: requirement_basis_fingerprint(requirement)
+            for requirement in snapshot.requirements
+            if requirement.id in question.requirement_ids
+        }
+        await persist_question(self.session, self.actor.task_id, state, question)
+
+    async def question_revision(self, question_id: UUID, revision: int) -> QuestionRevisionRow:
+        return await read_question_revision(self.session, question_id, revision)
+
+    async def revise_question(self, identity: QuestionRow, question: ClarificationQuestion) -> None:
+        await revise_question(self.session, identity, question)

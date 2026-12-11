@@ -3,16 +3,16 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.architecture.architecture_reads import (
+from solution_architect_ai.application.internal.architecture.publication.publication_mapping import (
+    operation_view,
+)
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
+    SourcePinService,
+)
+from solution_architect_ai.application.internal.architecture.workspace.architecture_reads import (
     read_architecture_status,
     read_authorized_revision,
     read_draft,
-)
-from solution_architect_ai.application.internal.architecture.publication_mapping import (
-    operation_view,
-)
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
-    SourcePinService,
 )
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
@@ -46,10 +46,14 @@ from solution_architect_ai.application.models.outbound.publication_models import
     ArchitectureOperation,
     CommandKind,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
-    ArchitectureRepository,
-    ArchitectureStore,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_repository_protocols import (
+    ArchitectureRevisionReader,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureReadStore,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
@@ -58,14 +62,14 @@ from solution_architect_ai.domain.architecture.requirements import SourcePin
 class ArchitectureHistoryService:
     def __init__(
         self,
-        context: ArchitectureTaskContext,
+        context: ArchitectureTaskContext[ArchitectureReadStore],
         codec: ArchitectureCodec,
-        repository: ArchitectureRepository,
+        repository: ArchitectureRevisionReader,
         sources: SourcePinService,
     ) -> None:
-        self._task: ArchitectureTaskContext = context
+        self._task: ArchitectureTaskContext[ArchitectureReadStore] = context
         self._codec: ArchitectureCodec = codec
-        self._repository: ArchitectureRepository = repository
+        self._repository: ArchitectureRevisionReader = repository
         self._sources: SourcePinService = sources
 
     async def status(self) -> TaskArchitectureStatus:
@@ -73,7 +77,7 @@ class ArchitectureHistoryService:
 
     async def history(self) -> RepositoryHistory:
         status: TaskArchitectureStatus = await self.status()
-        store: ArchitectureStore
+        store: ArchitectureReadStore
         async with self._task.store_context.open() as store:
             drafts: tuple[DraftRevision, ...] = await store.publication.draft_revisions(
                 self._task.binding.task_id

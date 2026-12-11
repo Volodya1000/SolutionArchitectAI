@@ -6,7 +6,7 @@ from sqlalchemy import select, update
 
 from solution_architect_ai.application.errors.clarification_errors import ClarificationConflict
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.internal.context.mandatory_conflict_questions import (
+from solution_architect_ai.application.internal.context.clarifications.mandatory_conflict_questions import (
     uncovered_conflicts,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (

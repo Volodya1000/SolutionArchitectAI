@@ -9,28 +9,33 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
-from solution_architect_ai.application.internal.architecture.proposal_acceptance import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance import (
     ProposalAcceptance,
 )
-from solution_architect_ai.application.internal.architecture.proposal_applicability import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_applicability import (
     ProposalApplicability,
 )
-from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     recover_proposals,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
 )
-from solution_architect_ai.application.internal.architecture.proposal_review_services import (
-    ProposalReviewServices,
+from solution_architect_ai.application.internal.architecture.proposals.proposal_queries import (
+    ProposalQueries,
 )
-from solution_architect_ai.application.internal.architecture.proposal_runtime import ProposalRuntime
-from solution_architect_ai.application.internal.architecture.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_runtime import (
+    ProposalRuntime,
+)
+from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
+)
+from solution_architect_ai.application.internal.workflows.proposals.generation import (
+    ProposalGenerationWorkflow,
 )
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
@@ -42,7 +47,7 @@ from solution_architect_ai.application.models.inbound.model_profile import (
 from solution_architect_ai.application.protocols.inbound.proposal_protocols import (
     TaskProposalFactory,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
@@ -109,11 +114,11 @@ class ScopedProposalFactory:
         )
         return ProposalService(
             context,
-            preflight,
-            self._runtime,
-            task,
-            self._codec,
-            ProposalReviewServices(acceptance, applicability),
+            ProposalQueries(context, preflight, task, self._codec),
+            ProposalGenerationWorkflow(context, preflight, self._runtime, task, self._codec),
+            task.actor,
+            acceptance=acceptance,
+            applicability=applicability,
         )
 
 

@@ -16,14 +16,14 @@ from backend.test_helpers.interactions import interaction_record
 from backend.test_helpers.proposal_acceptance import acceptance_record
 from backend.test_helpers.proposals import proposal_stores
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.proposal_acceptance import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance import (
     ProposalAcceptance,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.context.architecture_task_context import (
@@ -35,7 +35,7 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalView,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
 from solution_architect_ai.application.services.task_service import TaskAccess
