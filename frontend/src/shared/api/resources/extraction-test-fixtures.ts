@@ -8,6 +8,15 @@ export function mockExtractions(
 ) {
   const runs = values.map((value) => extractionSchema.parse(value));
   return [
+    http.get('/api/extractions/:id/retry', () =>
+      HttpResponse.json({
+        eligible: false,
+        attempts_used: 0,
+        max_attempts: 2,
+        expected_requests: 0,
+        reason: 'error_not_retryable',
+      }),
+    ),
     http.get('/api/extractions/:id/clarifications', ({ params }) =>
       HttpResponse.json({
         ...{ conflict_assessments: [] },

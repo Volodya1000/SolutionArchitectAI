@@ -15,6 +15,6 @@ const messages: Readonly<Record<string, string>> = {
   access_denied: 'Источник не принадлежит этой задаче.',
 };
 
-export function errorText(code: string): string {
-  return messages[code] ?? 'Не удалось завершить операцию. Попробуйте ещё раз.';
+export function errorText(code: string, fallback = 'Не удалось завершить операцию. Попробуйте ещё раз.'): string {
+  return messages[code] ?? fallback;
 }

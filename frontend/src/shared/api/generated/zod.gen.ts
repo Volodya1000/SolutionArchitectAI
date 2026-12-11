@@ -503,6 +503,52 @@ export const zExtractionProgress = z.object({
 });
 
 /**
+ * ExtractionRetry
+ */
+export const zExtractionRetry = z.object({
+  expected_requests: z.int().gte(0),
+  operation_id: z.uuid(),
+});
+
+/**
+ * ExtractionRetryReason
+ */
+export const zExtractionRetryReason = z.enum([
+  'status_not_retryable',
+  'error_not_retryable',
+  'attempt_limit',
+  'request_budget_exhausted',
+  'deadline_exhausted',
+  'configuration_changed',
+  'source_changed',
+  'context_changed',
+  'execution_active',
+  'permission_denied',
+]);
+
+/**
+ * ExtractionRetryAvailability
+ */
+export const zExtractionRetryAvailability = z.object({
+  attempts_used: z.int().gte(0).lte(2),
+  eligible: z.boolean(),
+  expected_requests: z.int().gte(0),
+  max_attempts: z.literal(2).default(2),
+  reason: zExtractionRetryReason.nullable(),
+});
+
+/**
+ * ExtractionRetryReceipt
+ */
+export const zExtractionRetryReceipt = z.object({
+  expected_requests: z.int().gte(0),
+  operation_id: z.uuid(),
+  retry_number: z.int().gte(1).lte(2),
+  run_id: z.uuid(),
+  status: z.literal('queued').default('queued'),
+});
+
+/**
  * ExtractionStart
  */
 export const zExtractionStart = z.object({
@@ -3439,6 +3485,26 @@ export const zResumeApiExtractionsRunIdResumePostPath = z.object({
  */
 export const zResumeApiExtractionsRunIdResumePostResponse = zCommandResult;
 
+export const zRetryAvailabilityApiExtractionsRunIdRetryGetPath = z.object({
+  run_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRetryAvailabilityApiExtractionsRunIdRetryGetResponse = zExtractionRetryAvailability;
+
+export const zRetryExtractionApiExtractionsRunIdRetryPostBody = zExtractionRetry;
+
+export const zRetryExtractionApiExtractionsRunIdRetryPostPath = z.object({
+  run_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRetryExtractionApiExtractionsRunIdRetryPostResponse = zExtractionRetryReceipt;
+
 export const zGetStatusApiExtractionsRunIdStatusGetPath = z.object({
   run_id: z.uuid(),
 });
@@ -4430,6 +4496,30 @@ export const zResumeApiTasksTaskIdExtractionsRunIdResumePostPath = z.object({
  * Successful Response
  */
 export const zResumeApiTasksTaskIdExtractionsRunIdResumePostResponse = zCommandResult;
+
+export const zRetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetResponse =
+  zExtractionRetryAvailability;
+
+export const zRetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostBody = zExtractionRetry;
+
+export const zRetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostResponse =
+  zExtractionRetryReceipt;
 
 export const zGetStatusApiTasksTaskIdExtractionsRunIdStatusGetPath = z.object({
   run_id: z.uuid(),

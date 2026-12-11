@@ -85,7 +85,7 @@ try {
   );
   await lint(
     'src/shared/ui/forbidden-probe.ts',
-    "export { Chat } from '@/features/chat';",
+    "export { Chat } from '../src/features/chat';",
     'boundaries/dependencies',
   );
   await lint(

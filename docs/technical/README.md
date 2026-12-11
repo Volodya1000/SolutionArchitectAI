@@ -81,6 +81,7 @@ Kafka, 2FA и прокси синтетической системы отчёт�
 | Роли, контракты, промпты и полномочия | [agents.md](agents.md) |
 | Операции проектирования, зависимости, resume | [agent-pipeline.md](agent-pipeline.md) |
 | StructuredOutputGenerator и выбор библиотеки | [structured-output.md](structured-output.md) |
+| Ограниченное продолжение анализа после временного отказа модели | [extraction-retry.md](extraction-retry.md) |
 | Сборка контекста по версиям требований, решений и модели | [context-management.md](context-management.md) |
 | Один Settings, источники и RetryConfig | [configuration.md](configuration.md) |
 | Предварительный просмотр моделей и чат | [frontend.md](frontend.md) |

@@ -1,0 +1,2841 @@
+{
+  "run_id": "a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+  "history_id": "a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+  "cycle": 0,
+  "initialized": false,
+  "resume_pending": false,
+  "resume_version": 0,
+  "metadata": {
+    "prompt_version": "clarify-4",
+    "review_prompt_version": "clarify-review-2",
+    "contract_version": "clarification-1",
+    "context_digest": "f2ecc1ea366178c8bbe76b9f07fef512e43aaa1787aa8db5f46f111c2d7617e9",
+    "model_profile": {
+      "name": "gemini-3.1-flash-lite",
+      "mode": "json_text",
+      "context_window": 12288,
+      "output_limit": 6912,
+      "service_tokens": 256
+    },
+    "coverage": {
+      "total_fragments": 189,
+      "reviewed_fragments": 58,
+      "total_history": 0,
+      "reviewed_history": 0,
+      "model_requests": 11,
+      "complete": false,
+      "unreviewed_fragment_ids": [
+        "009c2b28-32ec-5967-a322-d5b80f2e1e53",
+        "00ff567e-e326-51ec-a65e-843bf30de5d3",
+        "0257661e-4566-5339-be9b-9b6585331559",
+        "06c60a5e-2656-5197-ba83-6314a4200c56",
+        "0bdafb1a-0865-55f2-8479-450b6356dc37",
+        "0d3c8deb-c09d-50b0-af9e-8ca5767a834b",
+        "0d935d51-8edf-5730-bf59-e03b03c30d90",
+        "0eecb023-db94-5c20-a1dd-df165cd900d4",
+        "141db4c4-76a1-52c1-a98f-8bac907bb3d0",
+        "1693d5d9-fa46-57e1-bd5a-8b8418b6aa7f",
+        "16c3aa92-c72c-5e11-b8ca-174f0cb82b32",
+        "17576f2d-398f-5ed2-a64a-9a2a9e765384",
+        "17689d60-6e80-5719-bb5e-d6ba9019eb47",
+        "17c88d68-3e54-523f-a1db-4068f7781747",
+        "1ee6e130-5200-5628-b082-2308083b05db",
+        "235e3115-323c-5139-b595-ad86eb8fa912",
+        "25da59a4-6a97-55a0-8330-aa5dc6371f1e",
+        "26a4e968-7c5e-54e9-8012-852fcf9b9400",
+        "27224ecb-eca6-5745-ab4f-5b5968f455e6",
+        "275f2791-e524-5b0a-bd36-63f6cd8b4241",
+        "277ffa35-6d6b-5cfc-b56d-f4c1a4f07360",
+        "2b193f5a-a497-5811-9e8c-16885cc77355",
+        "2e1b1156-5692-5778-ad60-73c05dfb2663",
+        "2f50dcf8-3a9e-5e0a-bb7a-09e6b90322e3",
+        "2f5698ae-66d4-55c2-bbdb-8f35bb13ac3d",
+        "314e11a9-e1ca-5d42-821a-507cb29adc1c",
+        "3337c27c-7825-5620-af0e-8c0a099e2d8f",
+        "351e5403-169e-5efb-9128-2b378741f5cb",
+        "35a1039e-77e5-5170-91d4-b1cd88df9999",
+        "3621cdd7-d1ff-52dd-83de-f882ad5b1ee6",
+        "39b3a4e8-5723-5b02-a268-273f627ae84b",
+        "39ec2ec6-a213-53f5-82ce-9e2894a72f03",
+        "3b166361-fdd0-5bc6-94f0-4eaa72311467",
+        "3ccbb82c-d848-5032-9079-ccbdc83ec036",
+        "3d25da0c-5a70-5b0c-a673-7021f503a1ed",
+        "3dfd197c-06d3-5e49-b8a7-2f4836acc2a4",
+        "40a2e17a-9993-5f60-94df-1bb9a06298ac",
+        "41e79e52-0f19-5e4e-9318-54915bf2b311",
+        "422bbd5d-12e5-561d-8b91-723ce04f9cea",
+        "482e7822-1c4e-5ac1-b166-74640ffd0fed",
+        "49a05395-f20f-5829-ab7f-740b9039323d",
+        "4b21b19c-1be9-5851-994c-b6bb776c3f56",
+        "4fd35398-bb50-55b0-9512-d33c83352fdb",
+        "51bac4c1-2234-5fe9-9a5d-bdaa05c78b89",
+        "51e3b843-c40f-50d9-aa32-f68b6170ccf9",
+        "52212d35-ad5a-5668-9c4c-73ddf4f78a14",
+        "533b4d93-1654-5f47-a957-54d6aae1cb00",
+        "54c892d0-06b1-5cbf-8855-d942517cb931",
+        "56ead040-ea70-5844-a1f3-f18e457415a4",
+        "582e5aea-ec56-5f19-aea0-d657a2add443",
+        "5a2620dd-d5bb-57a1-978c-e8190e26f0e2",
+        "5bc8985a-69b0-568b-8e30-63c4249b3d49",
+        "60fea5bb-9a4a-5f7f-808b-5372ad534c7c",
+        "61df691d-b2a0-5fe9-8601-99029668f9f5",
+        "62663023-4eb9-55fc-a178-22df4a2fafbc",
+        "6398f5c6-9071-5d41-982b-07c72a2b0707",
+        "63db2e77-9775-5160-90ac-2cddd972b195",
+        "6469adba-3b2c-5869-a9dc-944e7008572a",
+        "6945f83d-de4b-500d-9612-900270273cf7",
+        "69762a98-a300-5115-9645-0b4f219fb0c8",
+        "6e8d04e0-c966-50be-ae1a-bc2cd3be2563",
+        "73bad617-1234-582b-b36d-7751922cf46e",
+        "745b0530-441b-5e6b-9dcd-dd98a833a562",
+        "787689fa-e3a6-5482-9f57-6fe4abad749c",
+        "78dec798-5207-5dec-9de8-86d8aeedc701",
+        "7918ab97-2571-5d85-9563-968825833e7b",
+        "79227405-9ed4-5434-b929-d9ee53c2d8f0",
+        "792f0b19-698c-5051-b8b1-ea6fdc255962",
+        "7bcd1f8b-185a-50bd-a254-5cc2c9dd07f7",
+        "7ef2b355-9035-5b09-a450-518af7af1e27",
+        "833dcbad-5336-5195-8600-b0a58b13bd90",
+        "83494384-843c-5555-8d74-7f88d6f70dd9",
+        "8515e95b-72d5-5b8a-9727-4ec609fbd205",
+        "8737ebc1-1088-5332-a4ab-dca949ef6661",
+        "88b0f6ab-085b-520f-ae53-2ed1c88279ca",
+        "8a8b9a21-a599-5227-95f1-4ac4a57d70f9",
+        "8cac2fe1-2a52-532e-b8af-545a11374d48",
+        "8d788891-1fc8-5db4-ad3f-65b2cd20a8a4",
+        "8f4fad6e-499b-5177-88f0-287ecaa92dd3",
+        "8fc74906-fa78-56f2-a48b-c561285d4381",
+        "8fd0c3bd-1854-5bbb-8615-87c5ea89c77b",
+        "8ff24b23-c1dc-538c-b75c-f88df956e9fc",
+        "911fa01c-b338-55a2-b564-8e2708ac8819",
+        "952b0a91-1895-5777-97d2-8a7ab3e48a97",
+        "9602d6a5-0219-527a-bffa-f6579c0dc451",
+        "9708842f-d99d-5b3a-aaaa-7a97aa9786b3",
+        "974b8d67-ec36-58d8-bca2-a8596ee2d629",
+        "97e76635-247e-5f9e-b277-0c527ba57e74",
+        "9871d2cc-92e2-5947-931c-7819834454dd",
+        "9a3f2722-f1ce-55d5-8814-e240ee5fa286",
+        "9d79d98f-6039-5668-b7c3-d3af73283ecb",
+        "9de7ef37-7b02-5eb4-aa9e-f5a46152ebeb",
+        "9f59662b-7680-5a25-ba03-e098712d3d72",
+        "a992c5df-141b-5626-a271-50999a821a35",
+        "aa2a8a19-b783-5ac7-bf26-488b07cf7d5a",
+        "ab133c90-5807-5f3f-ae57-d05c395266b5",
+        "aed873e9-ac0d-5dbf-a4db-232b0554d009",
+        "b049b587-f270-5c59-ad8b-6888f9667168",
+        "b15926e2-ef4a-5f78-87c2-7c86b92a2521",
+        "b1e6c17a-9674-54a4-8038-7aca67b44e2d",
+        "b2e2a647-f2e7-56ce-9e3d-5efe6e1fd148",
+        "b3e621ad-c003-5599-85a2-020c4fc9a7e9",
+        "b42ad77f-3362-58b1-9a3e-505476ed2d1e",
+        "b5dad076-dc77-596a-a0a4-d70004f2fe77",
+        "b80f3cef-f0d6-5f7a-b134-45072a55a189",
+        "b8fd4680-46b4-5e49-9ae4-ad2d2bee4cb5",
+        "bb4d302f-5c09-57fd-89b3-21ac289da493",
+        "bde25be8-ffdf-5e79-ae4f-3abccce1b878",
+        "c454201b-abb0-55ae-8ed2-a22eb83cc884",
+        "c519c8b7-9299-5f02-8826-0bdb4d2e6cb8",
+        "c6886c14-9d26-5ee0-84cc-4679e679b054",
+        "c8d49ed5-4f4e-573b-8b94-3db6c7e608d5",
+        "cd956719-97b5-53ad-b341-b27023cfde93",
+        "d1a2a6c2-f254-575c-818f-95a6da4af951",
+        "d334ee2c-0c29-567f-bf46-7bd2a1677f0d",
+        "d434f839-f2a9-5300-8979-63656ea24db7",
+        "d4e51866-cef4-5f19-aaff-a62493935abc",
+        "d5dadb9d-522f-541a-8256-674249077b0f",
+        "d60927f9-9580-58c3-9d58-368ebdf5576f",
+        "d7fdff03-0b85-5d5c-b9b4-83f62d4952a7",
+        "d9cb8579-ad41-5cc8-832e-31893ec40c13",
+        "db592d77-023d-5f79-9f25-259cf8a541bf",
+        "e07220a0-a6da-5aea-ba9b-6412ae2fe9ad",
+        "e4e91a96-06d6-5e3b-81fc-3f1dc2ec0f0d",
+        "e902c686-8b56-5504-bd77-57679431caec",
+        "f291e361-0a1c-5127-8240-30e95b9f3893",
+        "f2aece20-1540-5ec2-9926-9c29712083ff",
+        "f39ff2bf-64bf-54a3-87bd-50a8bce6493a",
+        "f3ae14e7-9b19-585b-95b4-3f4d3e1d4cd5",
+        "f745a322-a455-594d-98a0-2d165b39c082",
+        "fe97e4ee-460b-5488-be0c-b2a545eb9df6"
+      ],
+      "unreviewed_question_ids": []
+    },
+    "review_start_requests": 10,
+    "conflict_assessment_prompt_version": "conflict-assessment-1"
+  },
+  "questions": [],
+  "decisions": [],
+  "risks": [],
+  "requirements": [
+    {
+      "id": "75a49039-5067-4c02-b07e-2a3f855769ed",
+      "category": "functional",
+      "original_text": "Принимает отчёт только от корпоративной системы передачи по согласованному защищённому интерфейсу",
+      "normalized_text": "Внешняя система-получатель принимает отчёты только от корпоративной системы передачи через согласованный защищённый интерфейс по HTTPS на порту 443.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "17576f2d-398f-5ed2-a64a-9a2a9e765384",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/49"
+          },
+          "quote": "Принимает отчёт только от корпоративной             HTTPS                            443",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "b1e6c17a-9674-54a4-8038-7aca67b44e2d",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/50"
+          },
+          "quote": "система-получатель            системы передачи по согласованному",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "0d3c8deb-c09d-50b0-af9e-8ca5767a834b",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/51"
+          },
+          "quote": "                              защищённому интерфейсу",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "b192a39a-2bdd-4509-b45c-72f3b4af8984",
+      "category": "non_functional",
+      "original_text": "Обязательный выход из контура для внутренних приложений с рабочими часами; HTTPS (HTTP поверх TLS) до прокси на порту 443; метод HTTP CONNECT создаёт туннель к получателю.",
+      "normalized_text": "Технологический прокси обеспечивает выход из контура для внутренних приложений с использованием HTTPS на порту 443 и метода HTTP CONNECT для создания туннеля.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "f745a322-a455-594d-98a0-2d165b39c082",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/52"
+          },
+          "quote": "Обязательный выход из контура для                   HTTPS                            443",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "b049b587-f270-5c59-ad8b-6888f9667168",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/53"
+          },
+          "quote": "прокси                        внутренних приложений с рабочими",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "9708842f-d99d-5b3a-aaaa-7a97aa9786b3",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/54"
+          },
+          "quote": "                              часами; HTTPS (HTTP поверх TLS) до",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "952b0a91-1895-5777-97d2-8a7ab3e48a97",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/55"
+          },
+          "quote": "                              прокси на порту 443; метод HTTP",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "06c60a5e-2656-5197-ba83-6314a4200c56",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/56"
+          },
+          "quote": "                              CONNECT создаёт туннель к получателю.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "0b0aa1ec-1911-4c49-aa92-11e0f657f56b",
+      "category": "non_functional",
+      "original_text": "Внутри проходит отдельный сквозной TLS с клиентским сертификатом системы передачи; прокси не расшифровывает полезную нагрузку",
+      "normalized_text": "Технологический прокси должен обеспечивать сквозной TLS с клиентским сертификатом без расшифровки полезной нагрузки.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "3337c27c-7825-5620-af0e-8c0a099e2d8f",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/57"
+          },
+          "quote": "Внутри проходит отдельный сквозной TLS",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "314e11a9-e1ca-5d42-821a-507cb29adc1c",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/58"
+          },
+          "quote": "с клиентским сертификатом системы",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "745b0530-441b-5e6b-9dcd-dd98a833a562",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/59"
+          },
+          "quote": "передачи; прокси не расшифровывает",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "422bbd5d-12e5-561d-8b91-723ce04f9cea",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/60"
+          },
+          "quote": "полезную нагрузку",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "8fa60092-d6a1-48eb-b5c2-ac16dea919da",
+      "category": "non_functional",
+      "original_text": "Выход для приложений, обслуживающих клиентов 24/7; два независимых узла, автоматическое переключение, доступность 99,99%; поддерживает тот же защищённый туннель",
+      "normalized_text": "Бизнес-прокси должен обеспечивать доступность 99,99% через два независимых узла с автоматическим переключением для приложений, работающих 24/7.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "351e5403-169e-5efb-9128-2b378741f5cb",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/61"
+          },
+          "quote": "Выход для приложений, обслуживающих               HTTPS                            443",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "9a3f2722-f1ce-55d5-8814-e240ee5fa286",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/62"
+          },
+          "quote": "клиентов 24/7; два независимых узла,",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "cd956719-97b5-53ad-b341-b27023cfde93",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/63"
+          },
+          "quote": "автоматическое переключение,",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "3dfd197c-06d3-5e49-b8a7-2f4836acc2a4",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/64"
+          },
+          "quote": "доступность 99,99%; поддерживает тот же",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "533b4d93-1654-5f47-a957-54d6aae1cb00",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/65"
+          },
+          "quote": "защищённый туннель",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "d9338cf9-0254-4bd1-bee0-6bc7a9db546a",
+      "category": "functional",
+      "original_text": "Позволяет запускать независимые сервисы, хранить секреты и выполнять задачи по расписанию",
+      "normalized_text": "Платформа приложений должна поддерживать запуск независимых сервисов, хранение секретов и выполнение задач по расписанию.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "61df691d-b2a0-5fe9-8601-99029668f9f5",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/7"
+          },
+          "quote": "Позволяет запускать независимые                               HTTPS                            443",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "8737ebc1-1088-5332-a4ab-dca949ef6661",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/8"
+          },
+          "quote": "сервисы, хранить секреты и выполнять",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "f39ff2bf-64bf-54a3-87bd-50a8bce6493a",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/9"
+          },
+          "quote": "задачи по расписанию",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "1182583a-7fac-4c45-8439-c64abefb5f1c",
+      "category": "gap",
+      "original_text": "системы передачи по согласованному\n                              защищённому интерфейсу",
+      "normalized_text": "Не определен состав и спецификация 'согласованного защищённого интерфейса' для внешней системы-получателя.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "b1e6c17a-9674-54a4-8038-7aca67b44e2d",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/50"
+          },
+          "quote": "системы передачи по согласованному",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "0d3c8deb-c09d-50b0-af9e-8ca5767a834b",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/51"
+          },
+          "quote": "                              защищённому интерфейсу",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "f3d26be9-82fa-4e18-98cd-59b3c2c26f95",
+      "category": "functional",
+      "original_text": "Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму.",
+      "normalized_text": "Система должна предоставлять аналитику сводку по подразделениям (наименование, количество продаж, общая сумма) для выбранного дня в пределах 30-дневного окна хранения.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "385dcefd-06dc-5063-9e41-67abe6b9135a",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/41"
+          },
+          "quote": "Аналитик выбирает день в пределах 30-дневного окна хранения и видит",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "263d4e7f-b43d-5aef-9981-7a0b89914585",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/42"
+          },
+          "quote": "подразделения с продажами: наименование, количество продаж и общую",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "128c60be-ddbd-4dfd-954f-b179876e1610",
+      "category": "functional",
+      "original_text": "При отсутствии продаж выводится пустая сводка.",
+      "normalized_text": "Если для выбранного дня нет продаж, система должна отображать пустую сводку.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "263d4e7f-b43d-5aef-9981-7a0b89914585",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/42"
+          },
+          "quote": "сумму. При отсутствии продаж выводится пустая сводка.",
+          "status": "unverified",
+          "reason": "quote_not_in_context"
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "e4730bee-fdd6-47f1-b09a-4285edd79f4c",
+      "category": "functional",
+      "original_text": "Запрос даты вне окна отклоняется с сообщением о допустимом диапазоне",
+      "normalized_text": "Система должна отклонять запросы на получение данных за пределами 30-дневного окна и выводить сообщение о допустимом диапазоне.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "edb1b4ef-1e48-5aac-b990-6250c02ddbc2",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/43"
+          },
+          "quote": "Запрос даты вне",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "d80bdf83-dd01-58ae-8190-3f82803a95a8",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/44"
+          },
+          "quote": "окна отклоняется с сообщением о допустимом диапазоне",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "51e2ed7b-46da-47d3-bfe6-0d4c08a02b54",
+      "category": "functional",
+      "original_text": "Скачивать сводку в CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл рассчитывается на момент запроса и при пустой сводке содержит только заголовок",
+      "normalized_text": "Система должна обеспечивать выгрузку сводки в формате CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл формируется в момент запроса; при отсутствии данных файл содержит только заголовки.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "abd88789-0666-5ee7-aeab-93aad01ad9a2",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/45"
+          },
+          "quote": "Скачивать сводку в CSV с колонками «Дата», «Подразделение»,",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "127d8bff-0adc-5bf5-bf29-356ba729e07f",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/46"
+          },
+          "quote": "«Количество продаж», «Сумма». Файл рассчитывается на момент запроса и",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "a07d3bcc-b2fa-5731-a36f-66a5f2abe7ae",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/47"
+          },
+          "quote": "при пустой сводке содержит только заголовок",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "4ce23168-5435-4975-a1ab-d8643554b939",
+      "category": "functional",
+      "original_text": "При сбое получения продаж сохранять уже полученные данные и показывать состояние обработки и время последней успешной обработки.",
+      "normalized_text": "При сбое получения данных система должна сохранять уже полученные данные и отображать статус обработки и время последней успешной операции.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "504c7b95-883d-50fe-b8c5-8d8c81f331a1",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/48"
+          },
+          "quote": "При сбое получения продаж сохранять уже полученные данные и",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "64d9e374-7c24-5bac-9c37-85a553ac9c96",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/49"
+          },
+          "quote": "показывать состояние обработки и время последней успешной обработки.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "66558d34-8cb6-448f-a78a-775bc27932fa",
+      "category": "functional",
+      "original_text": "при неизвестном подразделении приостановить обработку, показать причину и уведомить эксплуатацию.",
+      "normalized_text": "При обнаружении неизвестного подразделения система должна приостановить обработку, отобразить причину ошибки и уведомить службу эксплуатации.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "e2254164-72cb-5ff8-bd1a-1ce2950a9496",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/51"
+          },
+          "quote": "подразделении приостановить обработку, показать причину и уведомить",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "07bb3ac4-2ee0-5081-a087-b385b31bb3ba",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/52"
+          },
+          "quote": "эксплуатацию.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "95adb983-c5ad-4233-9f80-140aca2f2a50",
+      "category": "non_functional",
+      "original_text": "Исправление и обработка накопившихся продаж завершаются не позднее 4 часов с начала сбоя",
+      "normalized_text": "Обработка накопившихся продаж после устранения сбоя должна быть завершена в течение 4 часов с момента возникновения сбоя.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "3bb44448-fce3-5820-9f13-fb226cc4f8b3",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/53"
+          },
+          "quote": "Исправление и",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "44e03972-de75-551b-8c9f-145556c951f9",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/54"
+          },
+          "quote": "обработка накопившихся продаж завершаются не позднее 4 часов с начала",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "4f614175-9319-57d1-b8ed-755df61ec9f4",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/55"
+          },
+          "quote": "сбоя",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "8bb2b296-fdc7-47fe-8df3-93d1deb958ee",
+      "category": "functional",
+      "original_text": "Аналитик передаёт сводку в CSV назначенной внешней системе. Пользователь видит подтверждение приёма внешним получателем или статус «Передача не подтверждена»",
+      "normalized_text": "Система должна поддерживать передачу CSV-сводки во внешнюю систему и отображать пользователю статус подтверждения приёма или статус «Передача не подтверждена».",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "eef05f11-3358-577e-9cef-e26f2af93a44",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/56"
+          },
+          "quote": "Аналитик передаёт сводку в CSV назначенной внешней системе.",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "85de4f67-00d6-5b26-a9c8-0fc41b83d952",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/57"
+          },
+          "quote": "Пользователь видит подтверждение приёма внешним получателем или",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "0a3ded4a-0b16-513a-85e5-3f6cfc2a12dc",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/58"
+          },
+          "quote": "статус «Передача не подтверждена»",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "adef8207-88b2-4345-b765-3b6cb7886a9c",
+      "category": "functional",
+      "original_text": "Аналитик просматривает продажи по подразделениям за выбранный день, скачивает сводку в CSV и передаёт её назначенному внешнему получателю.",
+      "normalized_text": "Система должна обеспечивать просмотр продаж по подразделениям за выбранный день, экспорт сводки в формате CSV и передачу её внешнему получателю.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "93f37076-a580-5eff-b4b2-4e2853e27881",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/15"
+          },
+          "quote": "Аналитик просматривает продажи по подразделениям за выбранный день, скачивает",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "fa9d4471-6a4d-51da-921f-e31315b6e658",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/16"
+          },
+          "quote": "сводку в CSV и передаёт её назначенному внешнему получателю.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "d947eac2-1827-409d-b495-df547fc92935",
+      "category": "non_functional",
+      "original_text": "Система работает во внутреннем тестовом контуре и имеет обычную критичность; персональных данных нет.",
+      "normalized_text": "Система развертывается во внутреннем тестовом контуре, имеет обычный уровень критичности и не обрабатывает персональные данные.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "00a6cb96-e6ed-5a93-9880-570e586c7bea",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/17"
+          },
+          "quote": "Система работает во\nвнутреннем тестовом контуре и имеет обычную критичность; персональных данных нет.",
+          "status": "unverified",
+          "reason": "quote_not_in_context"
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "dd414086-06f3-458a-b21c-8b9d705890f2",
+      "category": "functional",
+      "original_text": "В проект входят получение и хранение данных, формирование сводки и её передача.",
+      "normalized_text": "Область проекта включает получение данных, хранение данных, формирование сводки и передачу сводки.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "c53bceb4-34d8-51f5-a7b7-c119ab1dfbb0",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/18"
+          },
+          "quote": "В проект входят получение и хранение данных, формирование сводки и её передача.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "409caae5-864c-4b95-b5f4-abc266a25cfc",
+      "category": "constraint",
+      "original_text": "Существующие корпоративные системы и платформы описаны в части II. Разработка этих активов и физической инфраструктуры в проект не входят.",
+      "normalized_text": "Разработка существующих корпоративных систем, платформ и физической инфраструктуры исключена из проекта.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "ae02ef49-f086-5782-9d51-a4c0056d1861",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/19"
+          },
+          "quote": "Существующие корпоративные системы и платформы описаны в части II. Разработка этих",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "2ec8d448-3b02-5a9f-a980-2728293e8856",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/20"
+          },
+          "quote": "активов и физической инфраструктуры в проект не входят.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "9858136a-e67d-474e-b437-c13374f81071",
+      "category": "functional",
+      "original_text": "R-01 Получать новые продажи в течение дня. Целевая задержка появления продажи в отчётности — не более минуты при штатной работе",
+      "normalized_text": "Система должна получать новые продажи в течение дня с задержкой появления в отчётности не более одной минуты при штатной работе.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "6bd338ee-eb26-5e2a-b9c1-31bde8c3a871",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/27"
+          },
+          "quote": "R-01                                      Получать новые продажи в течение дня. Целевая задержка появления",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "5f676b1d-3ac3-53cb-a566-f934f8d975ce",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/28"
+          },
+          "quote": "                               продажи в отчётности — не более минуты при штатной работе",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "e87f0711-46f6-4092-aa02-9846c6c773df",
+      "category": "functional",
+      "original_text": "R-02 Получать полный справочник подразделений каждый день в 06:00; закончить обновление до 06:15. Справочник должен быть доступен до начала обработки продаж",
+      "normalized_text": "Система должна ежедневно в 06:00 получать полный справочник подразделений и завершать его обновление до 06:15, обеспечивая доступность справочника до начала обработки продаж.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "715824c8-b17f-5527-b48c-7d964a312267",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/31"
+          },
+          "quote": "R-02                                      Получать полный справочник подразделений каждый день в 06:00;",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "65181942-1fb5-5bfa-86e8-6b461784a375",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/32"
+          },
+          "quote": "                               закончить обновление до 06:15. Справочник должен быть доступен до",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "f2abe5c3-e390-5565-a182-cddd63a5a2a3",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/33"
+          },
+          "quote": "                               начала обработки продаж",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "35e6ad80-d7ae-4fa6-9804-a4cbdf60fcea",
+      "category": "functional",
+      "original_text": "R-03 Хранить продажи за последние 30 календарных дней, включая текущий день, по UTC. С начала нового дня продажи вне окна не попадают в отчёты; из рабочего хранилища они удаляются до 00:05 UTC.",
+      "normalized_text": "Система должна хранить продажи за последние 30 календарных дней (включая текущий) по UTC. Продажи за пределами этого периода должны удаляться из рабочего хранилища до 00:05 UTC.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "75727154-508c-5d8f-bcf8-c941987bb66f",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/34"
+          },
+          "quote": "R-03                                      Хранить продажи за последние 30 календарных дней, включая текущий",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "c73d2af3-cc48-5546-9fed-3e1ba1c57471",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/35"
+          },
+          "quote": "                               день, по UTC. С начала нового дня продажи вне окна не попадают в отчёты;",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "9ba66b68-675f-5061-b58a-6a1f4d342f50",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/36"
+          },
+          "quote": "                               из рабочего хранилища они удаляются до 00:05 UTC.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "d4816122-e01b-4349-992b-8c25e21ceb0f",
+      "category": "functional",
+      "original_text": "Система учёта                 Предоставляет полный справочник к                   HTTPS                            443\nподразделений                 05:45, содержащий подразделения всех\n                              передаваемых продаж",
+      "normalized_text": "Система учёта подразделений предоставляет справочник подразделений всех передаваемых продаж с обновлением в 05:45 по протоколу HTTPS на порту 443.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "26a4e968-7c5e-54e9-8012-852fcf9b9400",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/24"
+          },
+          "quote": "Система учёта                 Предоставляет полный справочник к                   HTTPS                            443",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "792f0b19-698c-5051-b8b1-ea6fdc255962",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/25"
+          },
+          "quote": "подразделений                 05:45, содержащий подразделения всех",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "5bc8985a-69b0-568b-8e30-63c4249b3d49",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/26"
+          },
+          "quote": "                              передаваемых продаж",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "a9c8e73c-3f0c-4c6f-832e-ac9dcc1e7323",
+      "category": "functional",
+      "original_text": "Система                       Выполняет двухфакторную                             HTTPS                            443\nкорпоративного доступа        аутентификацию (2FA), проверяет\n                              пользовательскую сессию, факт второго\n                              фактора и роль. Вход выполняется\n                              существующей корпоративной страницей.\n                              При недоступности проверки запрос\n                              отклоняется",
+      "normalized_text": "Система корпоративного доступа выполняет 2FA, проверяет сессию, второй фактор и роль через HTTPS (443). Вход осуществляется через существующую корпоративную страницу. При недоступности проверки запрос отклоняется.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "1ee6e130-5200-5628-b082-2308083b05db",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/27"
+          },
+          "quote": "Система                       Выполняет двухфакторную                             HTTPS                            443",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "3ccbb82c-d848-5032-9079-ccbdc83ec036",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/28"
+          },
+          "quote": "корпоративного доступа        аутентификацию (2FA), проверяет",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "6469adba-3b2c-5869-a9dc-944e7008572a",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/29"
+          },
+          "quote": "                              пользовательскую сессию, факт второго",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "a992c5df-141b-5626-a271-50999a821a35",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/30"
+          },
+          "quote": "                              фактора и роль. Вход выполняется",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "6e8d04e0-c966-50be-ae1a-bc2cd3be2563",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/31"
+          },
+          "quote": "                              существующей корпоративной страницей.",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "fe97e4ee-460b-5488-be0c-b2a545eb9df6",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/32"
+          },
+          "quote": "                              При недоступности проверки запрос",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "62663023-4eb9-55fc-a178-22df4a2fafbc",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/33"
+          },
+          "quote": "                              отклоняется",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "3898dd14-302f-4dea-b20e-799fe7d97b5f",
+      "category": "functional",
+      "original_text": "Платформа PostgreSQL     Позволяет создать отдельную логическую                   PostgreSQL поверх          5432\n                              БД для нового приложения и                          TLS\n                              разграничить права чтения и записи\n                              сервисных учётных записей.\n                              Поддерживает заданный объём,\n                              ежедневные резервные копии и\n                              восстановление в рамках N-02",
+      "normalized_text": "Платформа PostgreSQL (5432, TLS) позволяет создавать логические БД, разграничивать права доступа, поддерживает заданный объём, ежедневное резервное копирование и восстановление в рамках N-02.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "8d788891-1fc8-5db4-ad3f-65b2cd20a8a4",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/34"
+          },
+          "quote": "Платформа PostgreSQL     Позволяет создать отдельную логическую                   PostgreSQL поверх          5432",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "9602d6a5-0219-527a-bffa-f6579c0dc451",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/35"
+          },
+          "quote": "                              БД для нового приложения и                          TLS",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "17c88d68-3e54-523f-a1db-4068f7781747",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/36"
+          },
+          "quote": "                              разграничить права чтения и записи",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "787689fa-e3a6-5482-9f57-6fe4abad749c",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/37"
+          },
+          "quote": "                              сервисных учётных записей.",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "e902c686-8b56-5504-bd77-57679431caec",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/38"
+          },
+          "quote": "                              Поддерживает заданный объём,",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "d334ee2c-0c29-567f-bf46-7bd2a1677f0d",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/39"
+          },
+          "quote": "                              ежедневные резервные копии и",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "27224ecb-eca6-5745-ab4f-5b5968f455e6",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/40"
+          },
+          "quote": "                              восстановление в рамках N-02",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "7c57a128-5411-442b-b4ae-dbdb7b093fd5",
+      "category": "functional",
+      "original_text": "Система передачи              Принимает CSV и возвращает                          HTTPS                            443\nотчётов                       подтверждение внешнего приёма. Имеет\n                              обычный канал для общедоступных\n                              данных и защищённый канал для\n                              конфиденциальных данных: клиентский\n                              сертификат и проверка разрешённого\n                              получателя. Оба канала работают по\n                              HTTPS",
+      "normalized_text": "Система передачи отчётов принимает CSV по HTTPS (443), возвращает подтверждение. Поддерживает два канала: обычный (общедоступные данные) и защищённый (конфиденциальные данные, клиентский сертификат, проверка получателя).",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "f2aece20-1540-5ec2-9926-9c29712083ff",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/41"
+          },
+          "quote": "Система передачи              Принимает CSV и возвращает                          HTTPS                            443",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "88b0f6ab-085b-520f-ae53-2ed1c88279ca",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/42"
+          },
+          "quote": "отчётов                       подтверждение внешнего приёма. Имеет",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "9f59662b-7680-5a25-ba03-e098712d3d72",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/43"
+          },
+          "quote": "                              обычный канал для общедоступных",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "25da59a4-6a97-55a0-8330-aa5dc6371f1e",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/44"
+          },
+          "quote": "                              данных и защищённый канал для",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "0257661e-4566-5339-be9b-9b6585331559",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/45"
+          },
+          "quote": "                              конфиденциальных данных: клиентский",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "39b3a4e8-5723-5b02-a268-273f627ae84b",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/46"
+          },
+          "quote": "                              сертификат и проверка разрешённого",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "8fc74906-fa78-56f2-a48b-c561285d4381",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/47"
+          },
+          "quote": "                              получателя. Оба канала работают по",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "c519c8b7-9299-5f02-8826-0bdb4d2e6cb8",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/48"
+          },
+          "quote": "                              HTTPS",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "3113a23c-cf63-49bf-adaa-56d5943e5da9",
+      "category": "gap",
+      "original_text": "восстановление в рамках N-02",
+      "normalized_text": "Не определено значение параметра N-02 для восстановления данных.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "27224ecb-eca6-5745-ab4f-5b5968f455e6",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/40"
+          },
+          "quote": "восстановление в рамках N-02",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "9ad9786c-4f6c-49ab-9e99-82d0c210dd89",
+      "category": "gap",
+      "original_text": "повторная доставка\n                              возможна",
+      "normalized_text": "Не определено, что означает 'повторная доставка' и условия её выполнения.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "911fa01c-b338-55a2-b564-8e2708ac8819",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/22"
+          },
+          "quote": "повторная доставка",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "8a8b9a21-a599-5227-95f1-4ac4a57d70f9",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/23"
+          },
+          "quote": "                              возможна",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "0a4b0d3b-692a-4ff4-ae52-633e6669644a",
+      "category": "data",
+      "original_text": "Код и наименование подразделения; коды и названия стабильны в пределах 30-дневного окна",
+      "normalized_text": "Коды и наименования подразделений должны оставаться неизменными в течение 30 дней.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "974b8d67-ec36-58d8-bca2-a8596ee2d629",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/27"
+          },
+          "quote": "Справочник                     Код и наименование подразделения; коды и названия стабильны в",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "6398f5c6-9071-5d41-982b-07c72a2b0707",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/28"
+          },
+          "quote": "подразделений                  пределах 30-дневного окна",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "1484aee6-940d-4603-bc04-55c91ad52ff5",
+      "category": "data",
+      "original_text": "Сводный отчёт                    Дата, наименование подразделения, количество продаж и общая сумма",
+      "normalized_text": "Сводный отчёт должен содержать: дату, наименование подразделения, количество продаж и общую сумму.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "235e3115-323c-5139-b595-ad86eb8fa912",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/30"
+          },
+          "quote": "Сводный отчёт                    Дата, наименование подразделения, количество продаж и общая сумма",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "ec8334e8-9b4a-4ede-a96f-7d92ab1f58b7",
+      "category": "data",
+      "original_text": "Состояние загрузки            Состояние обработки и время последней успешной обработки",
+      "normalized_text": "Данные о состоянии загрузки должны включать состояние обработки и время последней успешной обработки.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "7bcd1f8b-185a-50bd-a254-5cc2c9dd07f7",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/31"
+          },
+          "quote": "Состояние загрузки            Состояние обработки и время последней успешной обработки",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "fbc93673-40e2-4bd8-93a5-6373e67a62c5",
+      "category": "data",
+      "original_text": "Подтверждение                  Результат приёма внешним получателем и номер подтверждения;",
+      "normalized_text": "Данные подтверждения передачи должны включать результат приёма внешним получателем и номер подтверждения.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "d4e51866-cef4-5f19-aaff-a62493935abc",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/32"
+          },
+          "quote": "Подтверждение                  Результат приёма внешним получателем и номер подтверждения;",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "a485b29d-d3e3-4420-a9cf-d2ae95912d6f",
+      "category": "non_functional",
+      "original_text": "возвращается пользователю, отдельно не сохраняется",
+      "normalized_text": "Данные подтверждения передачи должны возвращаться пользователю и не подлежат сохранению.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "f291e361-0a1c-5127-8240-30e95b9f3893",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/33"
+          },
+          "quote": "передачи                       возвращается пользователю, отдельно не сохраняется",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "304a9e4f-a332-47ea-8b2d-b2446ecd5597",
+      "category": "non_functional",
+      "original_text": "не сохраняется в БД отчётности",
+      "normalized_text": "Результат проверки доступа не должен сохраняться в БД отчётности.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "63db2e77-9775-5160-90ac-2cddd972b195",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/34"
+          },
+          "quote": "Результат проверки             Разрешение на запрос и роль сотрудника; не сохраняется в БД отчётности",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "a94a8932-86c5-44df-9eb5-6d0c33ec1b03",
+      "category": "functional",
+      "original_text": "Публикует каждую завершённую продажу                Kafka поверх TLS          9093",
+      "normalized_text": "Система продаж должна публиковать каждую завершённую продажу в корпоративный брокер по протоколу Kafka поверх TLS на порт 9093.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "78dec798-5207-5dec-9de8-86d8aeedc701",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/18"
+          },
+          "quote": "Система продаж                Публикует каждую завершённую продажу                Kafka поверх TLS          9093",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "e98b4749-9ded-4c5e-8f93-c317b9cf5da3",
+      "category": "non_functional",
+      "original_text": "Хранит события\n                              не менее 7 суток; повторная доставка\n                              возможна",
+      "normalized_text": "Корпоративный брокер должен хранить события не менее 7 суток и поддерживать возможность повторной доставки.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "17689d60-6e80-5719-bb5e-d6ba9019eb47",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/21"
+          },
+          "quote": "издателю и загрузчику. Хранит события",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "911fa01c-b338-55a2-b564-8e2708ac8819",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/22"
+          },
+          "quote": "не менее 7 суток; повторная доставка",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "8a8b9a21-a599-5227-95f1-4ac4a57d70f9",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/23"
+          },
+          "quote": "возможна",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "56c5ad56-db5d-450c-b693-8127d04c1ed7",
+      "category": "non_functional",
+      "original_text": "SEC-08                                 Персональные, клиентские и критические данные при передаче за\n                                пределы контура шифруются либо передаются по защищённому каналу\n                                IPsec. В данном контексте конфиденциальные финансовые данные также\n                                требуют этой защиты; HTTPS с TLS и сквозным клиентским сертификатом\n                                удовлетворяет требованию шифрования",
+      "normalized_text": "Персональные, клиентские, критические и конфиденциальные финансовые данные при передаче за пределы контура должны быть зашифрованы или переданы по защищенному каналу IPsec. Использование HTTPS с TLS и сквозным клиентским сертификатом является допустимым методом шифрования.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "d5dadb9d-522f-541a-8256-674249077b0f",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/43"
+          },
+          "quote": "SEC-08                                 Персональные, клиентские и критические данные при передаче за",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "40a2e17a-9993-5f60-94df-1bb9a06298ac",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/44"
+          },
+          "quote": " пределы контура шифруются либо передаются по защищённому каналу\n                                IPsec. В данном контексте конфиденциальные финансовые данные также",
+          "status": "unverified",
+          "reason": "quote_not_in_context"
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "4b21b19c-1be9-5851-994c-b6bb776c3f56",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/45"
+          },
+          "quote": "                                требуют этой защиты; HTTPS с TLS и сквозным клиентским сертификатом",
+          "status": "unverified",
+          "reason": "quote_not_in_context"
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "2f5698ae-66d4-55c2-bbdb-8f35bb13ac3d",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/46"
+          },
+          "quote": "                                удовлетворяет требованию шифрования",
+          "status": "unverified",
+          "reason": "quote_not_in_context"
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "015c51db-c446-4d50-a407-6068f60da83e",
+      "category": "constraint",
+      "original_text": "ARCH-01                              При соответствии требованиям переиспользуются готовые корпоративные\n                                сервисы, брокер и платформа БД; новая платформа требует отдельного\n                                обоснования",
+      "normalized_text": "Необходимо переиспользовать готовые корпоративные сервисы, брокер и платформу БД при соответствии требованиям. Внедрение новой платформы требует отдельного обоснования.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "d1a2a6c2-f254-575c-818f-95a6da4af951",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/48"
+          },
+          "quote": "ARCH-01                              При соответствии требованиям переиспользуются готовые корпоративные",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "2f50dcf8-3a9e-5e0a-bb7a-09e6b90322e3",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/49"
+          },
+          "quote": "                                сервисы, брокер и платформа БД; новая платформа требует отдельного",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "4fd35398-bb50-55b0-9512-d33c83352fdb",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/50"
+          },
+          "quote": "                                обоснования",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "b7086181-9fa9-4938-aebf-7e19153763b1",
+      "category": "functional",
+      "original_text": "ARCH-02                              Дневная загрузка отделяется от обслуживания пользовательских запросов",
+      "normalized_text": "Процесс дневной загрузки данных должен быть отделен от процесса обслуживания пользовательских запросов.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "8fd0c3bd-1854-5bbb-8615-87c5ea89c77b",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/51"
+          },
+          "quote": "ARCH-02                              Дневная загрузка отделяется от обслуживания пользовательских запросов",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "3a56b1f5-cbb1-462b-8ea6-89722319b74f",
+      "category": "non_functional",
+      "original_text": "VIEW-01                               Системы и сервисы в логическом представлении — Application Component;\n                                хранимые данные — Data Object; передача — Flow, чтение и запись —\n                                Access. В техническом представлении ПО СУБД — System Software;\n                                направленная Association показывает инициатора обращения",
+      "normalized_text": "Установлены стандарты нотации для логического и технического представлений: Application Component (системы/сервисы), Data Object (данные), Flow (передача), Access (чтение/запись), System Software (ПО СУБД), Association (инициатор обращения).",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "39ec2ec6-a213-53f5-82ce-9e2894a72f03",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/52"
+          },
+          "quote": "VIEW-01                               Системы и сервисы в логическом представлении — Application Component;",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "b8fd4680-46b4-5e49-9ae4-ad2d2bee4cb5",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/53"
+          },
+          "quote": "                                хранимые данные — Data Object; передача — Flow, чтение и запись —",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "5a2620dd-d5bb-57a1-978c-e8190e26f0e2",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/54"
+          },
+          "quote": "                                Access. В техническом представлении ПО СУБД — System Software;",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "2b193f5a-a497-5811-9e8c-16885cc77355",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/55"
+          },
+          "quote": "                                направленная Association показывает инициатора обращения",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "bb89d25b-7e51-41a4-bb49-2850ea4ad217",
+      "category": "non_functional",
+      "original_text": "До 5 000 продаж за день, 20 подразделений и 10 одновременных аналитиков. Целевое время ответа сводки или CSV — не более 5 секунд",
+      "normalized_text": "Система должна поддерживать до 5 000 продаж в день, 20 подразделений и 10 одновременных аналитиков. Время ответа для сводки или CSV не должно превышать 5 секунд.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "7bee15af-9d82-5f0b-a659-cea7be85213b",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/60"
+          },
+          "quote": "До 5 000 продаж за день, 20 подразделений и 10 одновременных",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "a3c1362d-251e-554c-81af-095d0a649c07",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/61"
+          },
+          "quote": "аналитиков. Целевое время ответа сводки или CSV — не более 5 секунд",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "c736d6d6-5b59-47e7-b175-042841f1e062",
+      "category": "non_functional",
+      "original_text": "Пользовательский сервис доступен в рабочие дни с 08:00 до 18:00 на уровне 99,5%. Целевое восстановление — до 4 часов, допустимая потеря данных — до 24 часов",
+      "normalized_text": "Доступность сервиса в рабочие дни с 08:00 до 18:00 должна составлять 99,5%. Целевое время восстановления (RTO) — до 4 часов, допустимая потеря данных (RPO) — до 24 часов.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "3ab90e60-b4de-5e07-ace6-e3038745ce92",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/62"
+          },
+          "quote": "Пользовательский сервис доступен в рабочие дни с 08:00 до 18:00 на",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "42b7dbf4-6378-55d3-b3a9-aeaedb10d3f0",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/63"
+          },
+          "quote": "уровне 99,5%. Целевое восстановление — до 4 часов, допустимая потеря",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "ae7e2ee7-ecf6-5f0a-a6cc-cfae2ad2dd25",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/64"
+          },
+          "quote": "данных — до 24 часов",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "45ed6794-7e08-4af9-90d8-07afae3f3193",
+      "category": "data",
+      "original_text": "Продажи и сводка содержат конфиденциальные финансовые данные без персональных сведений; справочник и состояние загрузки — внутренние служебные данные. Каждый пользовательский запрос разрешён только сотруднику с подтверждённой ролью «Аналитик»",
+      "normalized_text": "Данные о продажах и сводки являются конфиденциальными финансовыми данными без персональных сведений. Доступ к запросам разрешен только пользователям с ролью «Аналитик».",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "481b13bc-65bc-5ba2-b610-9b5996e00c79",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/7"
+          },
+          "quote": "Продажи и сводка содержат конфиденциальные финансовые данные без",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "7ef2b355-9035-5b09-a450-518af7af1e27",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/8"
+          },
+          "quote": "персональных сведений; справочник и состояние загрузки — внутренние",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "b5dad076-dc77-596a-a0a4-d70004f2fe77",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/9"
+          },
+          "quote": "служебные данные. Каждый пользовательский запрос разрешён только",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "bde25be8-ffdf-5e79-ae4f-3abccce1b878",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/10"
+          },
+          "quote": "сотруднику с подтверждённой ролью «Аналитик»",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "78d4ca11-ebb4-4e87-8fb1-9cea6a768d95",
+      "category": "constraint",
+      "original_text": "Продажи неизменяемы после передачи; исправления и возвраты в примере не рассматриваются. Историческая загрузка до первого запуска не требуется.",
+      "normalized_text": "Продажи являются неизменяемыми после передачи. Исправления и возвраты не поддерживаются. Историческая загрузка данных не требуется.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "aed873e9-ac0d-5dbf-a4db-232b0554d009",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/13"
+          },
+          "quote": "Продажи неизменяемы после передачи; исправления и возвраты в примере не",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "16c3aa92-c72c-5e11-b8ca-174f0cb82b32",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/14"
+          },
+          "quote": "рассматриваются. Историческая загрузка до первого запуска не требуется.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "d829ba50-bf0e-47f7-a823-0fefd54a7892",
+      "category": "constraint",
+      "original_text": "Все суммы заданы в одной условной валюте. Даты и расписания заданы по UTC.",
+      "normalized_text": "Все финансовые суммы должны быть в одной условной валюте. Все даты и расписания должны соответствовать часовому поясу UTC.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "b42ad77f-3362-58b1-9a3e-505476ed2d1e",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/16"
+          },
+          "quote": "Все суммы заданы в одной условной валюте. Даты и расписания заданы по UTC.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "9a80c947-e1f0-43c9-9141-8bfa77c7a91d",
+      "category": "non_functional",
+      "original_text": "Для восстановления требуются резервные копии сроком на 7 суток",
+      "normalized_text": "Срок хранения резервных копий для восстановления должен составлять 7 суток.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "41e79e52-0f19-5e4e-9318-54915bf2b311",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/17"
+          },
+          "quote": "Для восстановления требуются резервные копии сроком на 7 суток",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "ffbfd55d-28dc-4d17-871c-2d8a674b3a08",
+      "category": "non_functional",
+      "original_text": "SEC-01                                 Все соединения защищены TLS; протоколы и порты берутся из каталога",
+      "normalized_text": "Все соединения должны быть защищены TLS, с использованием протоколов и портов, определенных в каталоге.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "9871d2cc-92e2-5947-931c-7819834454dd",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/22"
+          },
+          "quote": "SEC-01                                 Все соединения защищены TLS; протоколы и порты берутся из каталога",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "06d64d2a-118d-4fa1-a38c-ae9da57e31ed",
+      "category": "non_functional",
+      "original_text": "SEC-02                                 Сервис формирования отчётности проверяет доступ для каждого\n                                пользовательского запроса; браузер не обращается к источникам или БД\n                                напрямую",
+      "normalized_text": "Сервис формирования отчётности обязан проверять права доступа для каждого запроса пользователя; прямой доступ браузера к источникам данных или БД запрещен.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "69762a98-a300-5115-9645-0b4f219fb0c8",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/24"
+          },
+          "quote": "SEC-02                                 Сервис формирования отчётности проверяет доступ для каждого",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "6945f83d-de4b-500d-9612-900270273cf7",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/25"
+          },
+          "quote": "                                пользовательского запроса; браузер не обращается к источникам или БД",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "54c892d0-06b1-5cbf-8855-d942517cb931",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/26"
+          },
+          "quote": "                                напрямую",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "c224de90-c5d2-4cb5-a691-3d6e7dbad20b",
+      "category": "non_functional",
+      "original_text": "SEC-03                                 Права сервисов ограничены их назначением; пользовательские сессии и\n                                содержимое отчётов не записываются в журналы",
+      "normalized_text": "Права сервисов должны быть ограничены их функциональным назначением; запрещено логирование пользовательских сессий и содержимого отчетов.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "aa2a8a19-b783-5ac7-bf26-488b07cf7d5a",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/27"
+          },
+          "quote": "SEC-03                                 Права сервисов ограничены их назначением; пользовательские сессии и",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "141db4c4-76a1-52c1-a98f-8bac907bb3d0",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/28"
+          },
+          "quote": "                                содержимое отчётов не записываются в журналы",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "e5b60692-3236-436f-abbf-c8ef7680a9c0",
+      "category": "non_functional",
+      "original_text": "SEC-04                                 Сводка разрешена к передаче только назначенной внешней системе. Для\n                                её класса выбирается защищённый канал с клиентским сертификатом и\n                                проверкой получателя; обычный канал не допускается",
+      "normalized_text": "Передача сводки разрешена только назначенной внешней системе через защищенный канал с использованием клиентского сертификата и проверкой получателя; использование обычных каналов запрещено.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "277ffa35-6d6b-5cfc-b56d-f4c1a4f07360",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/29"
+          },
+          "quote": "SEC-04                                 Сводка разрешена к передаче только назначенной внешней системе. Для",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "c454201b-abb0-55ae-8ed2-a22eb83cc884",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/30"
+          },
+          "quote": "                                её класса выбирается защищённый канал с клиентским сертификатом и",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "f3ae14e7-9b19-585b-95b4-3f4d3e1d4cd5",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/31"
+          },
+          "quote": "                                проверкой получателя; обычный канал не допускается",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "00976083-7793-4467-8a07-0d868985beea",
+      "category": "non_functional",
+      "original_text": "SEC-05                                 Доступ пользователя к персональным, клиентским и иным данным требует\n                                2FA. Для данного примера это относится и к финансовой сводке без\n                                персональных данных; сессия без подтверждённого второго фактора\n                                отклоняется",
+      "normalized_text": "Доступ к персональным, клиентским и финансовым данным требует обязательной двухфакторной аутентификации (2FA); сессии без 2FA должны отклоняться.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "ab133c90-5807-5f3f-ae57-d05c395266b5",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/32"
+          },
+          "quote": "SEC-05                                 Доступ пользователя к персональным, клиентским и иным данным требует",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "8ff24b23-c1dc-538c-b75c-f88df956e9fc",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/33"
+          },
+          "quote": "                                2FA. Для данного примера это относится и к финансовой сводке без",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "2e1b1156-5692-5778-ad60-73c05dfb2663",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/34"
+          },
+          "quote": "                                персональных данных; сессия без подтверждённого второго фактора",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "d434f839-f2a9-5300-8979-63656ea24db7",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/35"
+          },
+          "quote": "                                отклоняется",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "22d85fa0-d0d7-4135-99d6-08dbd99f05f8",
+      "category": "non_functional",
+      "original_text": "SEC-06                                 Любой запрос и передача данных за пределы контура проходят через\n                                корпоративный прокси; прямой выход запрещён. Это относится также к\n                                ответам и служебным данным внешнего обмена",
+      "normalized_text": "Любой обмен данными за пределы контура (включая ответы и служебные данные) должен осуществляться исключительно через корпоративный прокси; прямой выход запрещен.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "73bad617-1234-582b-b36d-7751922cf46e",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/36"
+          },
+          "quote": "SEC-06                                 Любой запрос и передача данных за пределы контура проходят через",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "833dcbad-5336-5195-8600-b0a58b13bd90",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/37"
+          },
+          "quote": "                                корпоративный прокси; прямой выход запрещён. Это относится также к",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "3d25da0c-5a70-5b0c-a673-7021f503a1ed",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/38"
+          },
+          "quote": "                                ответам и служебным данным внешнего обмена",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "0fc8fe74-a496-41e3-886d-35a02ef51c8f",
+      "category": "non_functional",
+      "original_text": "SEC-07                                 Для приложений, обслуживающих клиентов 24/7, обязателен\n                                отказоустойчивый бизнес-прокси; для остальных — технологический.",
+      "normalized_text": "Приложения 24/7 должны использовать отказоустойчивый бизнес-прокси, остальные приложения — технологический прокси.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "482e7822-1c4e-5ac1-b166-74640ffd0fed",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/39"
+          },
+          "quote": "SEC-07                                 Для приложений, обслуживающих клиентов 24/7, обязателен",
+          "status": "verified",
+          "reason": null
+        },
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "1693d5d9-fa46-57e1-bd5a-8b8418b6aa7f",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/40"
+          },
+          "quote": "                                отказоустойчивый бизнес-прокси; для остальных — технологический.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "4c69e3c6-abc1-41e2-aca6-e0610e88c560",
+      "category": "gap",
+      "original_text": "Учётные данные выдаются платформой и в документах отсутствуют.",
+      "normalized_text": "Не определены конкретные учетные данные для доступа к платформе.",
+      "sources": [
+        {
+          "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+          "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "00ff567e-e326-51ec-a65e-843bf30de5d3",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/15"
+          },
+          "quote": "Учётные данные выдаются платформой и в документах отсутствуют.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    }
+  ],
+  "completed_cycles": [],
+  "conflict_assessments": []
+}

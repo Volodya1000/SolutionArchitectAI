@@ -1,0 +1,81 @@
+[
+  {
+    "part_id": "6fe3837bbac9a3a3b8b35189a6123788a34bbc4583a1f008f24a2944e54f4bc4",
+    "raw_sha256": "e1d64385be19ab41b098b174aa5712d6b67724adbaefd6b2004aa165b83baafa",
+    "fragment_ids": [
+      "00a6cb96-e6ed-5a93-9880-570e586c7bea",
+      "1ac4940e-7857-5feb-8917-c5ba45fb2db6",
+      "2ec8d448-3b02-5a9f-a980-2728293e8856",
+      "4a6824a0-7051-5ecd-a7d2-68a68a6d6a08",
+      "557aea95-faac-565f-95a5-b6ccfc3ec2ae",
+      "5b70f5a8-4d3a-5be3-a6f1-2f4852bd2d05",
+      "5f676b1d-3ac3-53cb-a566-f934f8d975ce",
+      "65181942-1fb5-5bfa-86e8-6b461784a375",
+      "662e7775-fde0-5bf7-b221-443937d799a7",
+      "6bd338ee-eb26-5e2a-b9c1-31bde8c3a871",
+      "715824c8-b17f-5527-b48c-7d964a312267",
+      "7478668b-bca5-5726-a952-d975d5229b5d",
+      "75727154-508c-5d8f-bcf8-c941987bb66f",
+      "804977e3-2618-5ed7-8470-ea6ab7627dba",
+      "93f37076-a580-5eff-b4b2-4e2853e27881",
+      "9500262e-d933-572d-b061-1518aeff2a9d",
+      "9bd0c1ec-f2be-5762-accf-3f948bae8145",
+      "9dfc8c7a-41f7-581e-bfcf-d16735caf1f1",
+      "ae02ef49-f086-5782-9d51-a4c0056d1861",
+      "c53bceb4-34d8-51f5-a7b7-c119ab1dfbb0",
+      "c73d2af3-cc48-5546-9fed-3e1ba1c57471",
+      "cfe9fa5c-d0d5-5822-9b80-2fa87c3b5cf8",
+      "dc5c13df-a03e-5ae7-9999-31cdaff4f64b",
+      "f2abe5c3-e390-5565-a182-cddd63a5a2a3",
+      "fa9d4471-6a4d-51da-921f-e31315b6e658"
+    ],
+    "requirement_ids": [
+      "adef8207-88b2-4345-b765-3b6cb7886a9c",
+      "d947eac2-1827-409d-b495-df547fc92935",
+      "dd414086-06f3-458a-b21c-8b9d705890f2",
+      "409caae5-864c-4b95-b5f4-abc266a25cfc",
+      "9858136a-e67d-474e-b437-c13374f81071",
+      "e87f0711-46f6-4092-aa02-9846c6c773df",
+      "35e6ad80-d7ae-4fa6-9804-a4cbdf60fcea"
+    ]
+  },
+  {
+    "part_id": "8c65005cda131b463cd306e6dd1493a458c28800aedd5f31528f0a524cfc287d",
+    "raw_sha256": "006310168aa4b5a6e914bf0bdbbc2c6d15ada924c6e32cddeb23ead3aba31efa",
+    "fragment_ids": [
+      "07bb3ac4-2ee0-5081-a087-b385b31bb3ba",
+      "0a3ded4a-0b16-513a-85e5-3f6cfc2a12dc",
+      "127d8bff-0adc-5bf5-bf29-356ba729e07f",
+      "263d4e7f-b43d-5aef-9981-7a0b89914585",
+      "385dcefd-06dc-5063-9e41-67abe6b9135a",
+      "3bb44448-fce3-5820-9f13-fb226cc4f8b3",
+      "44e03972-de75-551b-8c9f-145556c951f9",
+      "4f614175-9319-57d1-b8ed-755df61ec9f4",
+      "504c7b95-883d-50fe-b8c5-8d8c81f331a1",
+      "64d9e374-7c24-5bac-9c37-85a553ac9c96",
+      "85628ba6-d1ae-5f5b-b3e7-459f8336d7b8",
+      "85de4f67-00d6-5b26-a9c8-0fc41b83d952",
+      "9b2fbaa1-b3ec-58f4-92d6-fef8bc955672",
+      "9ba66b68-675f-5061-b58a-6a1f4d342f50",
+      "a07d3bcc-b2fa-5731-a36f-66a5f2abe7ae",
+      "a11750f8-1e4d-5dd6-9a50-57bc926e2d19",
+      "abd88789-0666-5ee7-aeab-93aad01ad9a2",
+      "b116f9e6-d3de-5a87-9261-8f6f6a829c61",
+      "b214b954-4f34-59fc-a071-74d9afed33e3",
+      "d80bdf83-dd01-58ae-8190-3f82803a95a8",
+      "e2254164-72cb-5ff8-bd1a-1ce2950a9496",
+      "edb1b4ef-1e48-5aac-b990-6250c02ddbc2",
+      "eef05f11-3358-577e-9cef-e26f2af93a44"
+    ],
+    "requirement_ids": [
+      "f3d26be9-82fa-4e18-98cd-59b3c2c26f95",
+      "128c60be-ddbd-4dfd-954f-b179876e1610",
+      "e4730bee-fdd6-47f1-b09a-4285edd79f4c",
+      "51e2ed7b-46da-47d3-bfe6-0d4c08a02b54",
+      "4ce23168-5435-4975-a1ab-d8643554b939",
+      "66558d34-8cb6-448f-a78a-775bc27932fa",
+      "95adb983-c5ad-4233-9f80-140aca2f2a50",
+      "8bb2b296-fdc7-47fe-8df3-93d1deb958ee"
+    ]
+  }
+]
