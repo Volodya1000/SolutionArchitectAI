@@ -13,8 +13,8 @@ from solution_architect_ai.application.models.inbound.publication_models import 
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )
-from solution_architect_ai.di.architecture import ScopedArchitectureFactory
 from solution_architect_ai.di.main import create_app
+from solution_architect_ai.di.providers.architecture import ScopedArchitectureFactory
 
 
 async def cleanup(task_id: UUID, operation_id: UUID) -> None:
