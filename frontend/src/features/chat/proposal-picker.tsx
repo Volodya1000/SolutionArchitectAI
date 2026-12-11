@@ -24,7 +24,7 @@ type ProposalContext = {
   request: string;
   viewId: string;
   version?: number;
-  designScope: 'data_flows';
+  designScope: 'data_flows' | 'interactions';
 };
 
 export function ProposalPicker({
@@ -76,7 +76,7 @@ export function ProposalForm({
   sourceSketch?: SketchView;
 }) {
   const { key: scopeKey } = useTaskScope();
-  const key = `${proposalDraftKey(taskId, chatId, parent, sourceSketch)}${context ? `:${context.subjectId}:data` : ''}`;
+  const key = `${proposalDraftKey(taskId, chatId, parent, sourceSketch)}${contextDraftSuffix(context)}`;
   const sourceSketchId = sketchIdentity(sourceSketch);
   const [draft, setDraft] = useState(() => initialDraft(key, parent, context, sourceSketch));
   const command = useProposalCommand(taskId, chatId, parent?.proposal_id, sourceSketchId);
@@ -137,6 +137,11 @@ export function ProposalForm({
   );
 }
 
+function contextDraftSuffix(context: ProposalContext | undefined): string {
+  if (!context) return '';
+  return `:${context.subjectId}:${context.designScope === 'data_flows' ? 'data' : context.designScope}`;
+}
+
 function discussionProposalContext(
   subject: DiscussionBinding | null | undefined,
 ): ProposalContext | undefined {
@@ -152,10 +157,10 @@ function discussionProposalContext(
     ...(subject.model_subject_id !== subject.model_view_id
       ? { targetId: subject.model_subject_id }
       : {}),
-    request: `Предложи изменение данных и потоков для «${displayTitle(subject.title).replaceAll('_', ' ')}». Покажи основание, альтернативу и сравнение; сохрани остальные принятые свойства.`,
+    request: `Предложи изменение ${subject.model_design_scope === 'interactions' ? 'взаимодействий' : 'данных и потоков'} для «${displayTitle(subject.title).replaceAll('_', ' ')}». Покажи основание, альтернативу и сравнение; сохрани остальные принятые свойства.`,
     viewId: subject.model_view_id,
     ...(subject.model_source.kind === 'draft' ? { version: subject.model_source.version } : {}),
-    designScope: 'data_flows',
+    designScope: subject.model_design_scope ?? 'data_flows',
   };
 }
 
@@ -339,7 +344,7 @@ function ProposalSubmit({
   parent: ProposalView | undefined;
   command: ReturnType<typeof useProposalCommand>;
   refreshing: boolean;
-  context: { version?: number; targetId?: string; designScope: 'data_flows' } | undefined;
+  context: ProposalContext | undefined;
   sourceSketchId: string | undefined;
 }) {
   const selected = choices.requirements.find((item) => item.id === draft.requirementId);
@@ -385,13 +390,24 @@ function ProposalSubmit({
 }
 
 function proposalTarget(
-  context: { designScope: 'data_flows'; targetId?: string } | undefined,
+  context: ProposalContext | undefined,
   parent: ProposalView | undefined,
-): Pick<StartProposal, 'design_scope' | 'data_subject_id'> {
+): Pick<StartProposal, 'design_scope' | 'data_subject_id' | 'interaction_subject_id'> {
+  if (!context) return parentProposalTarget(parent);
   return {
-    design_scope: context?.designScope ?? parent?.design_scope ?? 'component_responsibility',
-    data_subject_id: context?.targetId ?? parent?.data_subject_id ?? null,
+    design_scope: context.designScope,
+    data_subject_id: context.designScope === 'data_flows' ? (context.targetId ?? null) : null,
+    interaction_subject_id:
+      context.designScope === 'interactions' ? (context.targetId ?? null) : null,
   };
+}
+
+function parentProposalTarget(parent: ProposalView | undefined) {
+  return {
+    design_scope: parent?.design_scope ?? 'component_responsibility',
+    data_subject_id: parent?.data_subject_id ?? null,
+    interaction_subject_id: parent?.interaction_subject_id ?? null,
+  } as const;
 }
 
 function ProposalBaseNotice({

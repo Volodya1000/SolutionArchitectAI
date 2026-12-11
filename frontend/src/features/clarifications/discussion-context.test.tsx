@@ -43,6 +43,7 @@ const discussion = {
   model_source: null,
   model_subject_id: null,
   model_view_id: null,
+  model_design_scope: null,
   backlink: `/requirements?run=${fixtureId('analysis')}&requirement=${fixtureId('req')}`,
 };
 const clarification = {
@@ -136,6 +137,7 @@ it('shows a pinned architecture discussion with a readable historical backlink a
         model_source: source,
         model_subject_id: fixtureId('reference-flow'),
         model_view_id: fixtureId('data-view'),
+        model_design_scope: null,
         backlink,
       }),
     ),
@@ -191,6 +193,7 @@ it('shows only the selected immutable fragment in a direct source discussion', a
         model_source: null,
         model_subject_id: null,
         model_view_id: null,
+        model_design_scope: null,
         backlink: `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment')}`,
       }),
     ),
