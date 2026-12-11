@@ -13,24 +13,18 @@ async def sketch_source_fragments(
     model: ArchitectureModel, scope: RepositoryScope, sources: SourcePinService
 ) -> tuple[ContextFragment, ...]:
     fragments: list[ContextFragment] = []
-    versions: set[tuple[str, str]] = set()
-    pin: SourcePin
-    for pin in (item for item in model.sources if isinstance(item, SourcePin)):
-        # Verify every evidence claim before exposing any of the saved document.
-        saved: object = await sources.read_pinned_source(scope, pin, "parsed")
-        if not isinstance(saved, StoredParse):
-            raise TypeError("Pinned parsed source has an unexpected format")
-        version: tuple[str, str] = (str(pin.version_id), pin.sha256)
-        if version in versions:
-            continue
-        versions.add(version)
+    pins: tuple[SourcePin, ...] = tuple(
+        item for item in model.sources if isinstance(item, SourcePin)
+    )
+    saved: StoredParse
+    for saved in await sources.read_pinned_parses(scope, pins):
         fragment: DocumentFragment
         for fragment in saved.document.fragments:
             fragments.append(
                 ContextFragment(
-                    pin.document_id,
-                    pin.version_id,
-                    pin.sha256,
+                    saved.document.file_id,
+                    saved.document.version_id,
+                    saved.document.sha256,
                     fragment.fragment_id,
                     fragment.locator,
                     fragment.text,

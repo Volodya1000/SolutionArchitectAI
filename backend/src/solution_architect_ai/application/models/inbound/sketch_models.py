@@ -1,8 +1,8 @@
 from datetime import datetime
-from typing import Annotated, ClassVar
+from typing import Annotated, ClassVar, Self
 from uuid import UUID
 
-from pydantic import ConfigDict, Field, StringConstraints
+from pydantic import ConfigDict, Field, StringConstraints, model_validator
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
 from solution_architect_ai.application.models.inbound.diagram_models import DiagramSource
@@ -39,3 +39,13 @@ class SketchView(DTO):
     puml: str
     svg_digest: str
     created_at: datetime
+
+    @model_validator(mode="after")
+    def validate_artifact_identity(self) -> Self:
+        if self.message_id != self.sketch_id or self.kind != self.graph.kind:
+            raise ValueError("Sketch identity and generated graph must agree")
+        if self.parent_sketch_id == self.sketch_id or (self.parent_sketch_id is None) != (
+            self.version == 1
+        ):
+            raise ValueError("A revision requires a distinct parent and a later version")
+        return self

@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, UniqueConstraint, func, select
+from sqlalchemy import ForeignKey, ScalarResult, UniqueConstraint, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -26,9 +26,18 @@ class SketchRow(Base):
 
 
 def sketch_view(row: SketchRow) -> SketchView:
-    return read_stored_json(
+    result: SketchView = read_stored_json(
         SketchView, row.result_json, failure=StoredDataCorrupt("stored_data_corrupt")
     )
+    if (
+        result.sketch_id,
+        result.message_id,
+        result.task_id,
+        result.chat_id,
+        result.parent_sketch_id,
+    ) != (row.id, row.id, row.task_id, row.chat_id, row.parent_id):
+        raise StoredDataCorrupt("stored_data_corrupt")
+    return result
 
 
 class SqlAlchemySketchStore:
@@ -66,17 +75,11 @@ class SqlAlchemySketchStore:
             raise Missing("sketch")
         await Queries(self.session, task_id=self.task_id).chat_row(row.chat_id)
         result: SketchView = sketch_view(row)
-        if (
-            result.chat_id != row.chat_id
-            or result.task_id != row.task_id
-            or result.sketch_id != row.id
-        ):
-            raise StoredDataCorrupt("stored_data_corrupt")
         return result, row.svg.encode("utf-8")
 
     async def history(self, chat_id: UUID) -> tuple[SketchView, ...]:
         await Queries(self.session, task_id=self.task_id).chat_row(chat_id)
-        rows = await self.session.scalars(
+        rows: ScalarResult[SketchRow] = await self.session.scalars(
             select(SketchRow)
             .join(MessageRow, SketchRow.id == MessageRow.id)
             .where(SketchRow.task_id == self.task_id, SketchRow.chat_id == chat_id)

@@ -1,4 +1,5 @@
 from hashlib import sha256
+from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.internal.architecture.architecture_reads import (
@@ -32,7 +33,7 @@ class DiagramSnapshotReader:
         self._task: ArchitectureTaskContext = task
         self._codec: ArchitectureCodec = codec
         self._repository: ArchitectureRepository = repository
-        self.task_id = task.binding.task_id
+        self.task_id: UUID = task.binding.task_id
 
     async def read(self, source: DiagramSource) -> tuple[ArchitectureModel, str, str]:
         model: ArchitectureModel
