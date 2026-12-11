@@ -16,7 +16,6 @@ from solution_architect_ai.domain.architecture.model import (
     ViewFolder,
 )
 from solution_architect_ai.domain.architecture.operations import ProjectedNode
-from solution_architect_ai.domain.architecture.validated_model import ValidatedArchitectureModel
 from solution_architect_ai.domain.immutability import require_immutable
 
 
@@ -55,10 +54,6 @@ class DraftView(ImmutableDTO):
     @model_validator(mode="after")
     def immutable_snapshot(self) -> "DraftView":
         require_immutable(self.model)
-        if self.validation.valid:
-            if self.model is None:
-                raise ValueError("A valid draft requires a restorable model")
-            ValidatedArchitectureModel(self.model)
         return self
 
 

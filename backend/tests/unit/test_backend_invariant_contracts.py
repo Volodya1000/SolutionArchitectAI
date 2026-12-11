@@ -15,6 +15,10 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
     DesignPreview,
     DesignPreviewStatus,
 )
+from solution_architect_ai.application.models.inbound.architecture_dto import (
+    DraftView,
+    ValidationView,
+)
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AssumptionDetails,
     DecisionResult,
@@ -24,14 +28,20 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalDecisionAudit,
     ProposalStatus,
+    ProposalView,
 )
 from solution_architect_ai.application.models.inbound.publication_models import (
     OperationFailure,
     OperationOutcome,
     OperationStage,
+    PublicationResult,
     RecoveryStatus,
 )
 from solution_architect_ai.application.models.inbound.task_models import TaskBinding, TaskGitState
+from solution_architect_ai.application.models.outbound.git_models import (
+    FrozenCommit,
+    PublicationEvidence,
+)
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.application.models.outbound.publication_models import (
     ArchitectureOperation,
@@ -40,9 +50,17 @@ from solution_architect_ai.application.models.outbound.publication_models import
 )
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.domain.architecture.analysis import (
+    AnalysisAssumption,
+    AnswerContent,
+    AssumptionContent,
     LegacyResolution,
     ResolutionAudit,
     ResolvedAssumption,
+)
+from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
+from solution_architect_ai.domain.architecture.evidence import (
+    DocumentVersionIdentity,
+    ParseIdentity,
 )
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
@@ -376,3 +394,396 @@ def test_decision_reason_cannot_be_lost_without_its_audit() -> None:
     record: ProposalRecord = proposal_record(UUID(int=1))
     with pytest.raises(ValueError, match="audit"):
         record.view.model_copy(update={"reason": "Undocumented decision"})
+
+
+def operation_failure(operation: ArchitectureOperation) -> OperationFailure:
+    return OperationFailure(
+        operation_id=operation.intent.operation_id,
+        status_code=409,
+        code="git_head_conflict",
+        message="Observed HEAD changed",
+    )
+
+
+def ready_initialization_binding(operation: ArchitectureOperation) -> TaskBinding:
+    return replace(
+        operation.intent.binding,
+        git_state=TaskGitState.READY,
+        base_main_sha=operation.intent.expected_head,
+        head_sha=operation.intent.expected_head,
+    )
+
+
+@pytest.mark.parametrize("outcome", [OperationOutcome.SUCCEEDED, OperationOutcome.REJECTED])
+def test_terminal_operation_cannot_omit_its_command_result_or_error(
+    outcome: OperationOutcome,
+) -> None:
+    with pytest.raises(ValueError, match=r"require|Succeeded"):
+        replace(branch_operation(), stage=OperationStage.COMPLETED, outcome=outcome)
+
+
+def test_pending_operation_cannot_announce_an_error_or_a_result() -> None:
+    operation: ArchitectureOperation = branch_operation()
+    with pytest.raises(ValueError, match="Pending"):
+        replace(operation, error=operation_failure(operation))
+    with pytest.raises(ValueError, match="Pending"):
+        replace(operation, result=ready_initialization_binding(operation))
+
+
+def test_failed_operation_cannot_also_claim_a_successful_result() -> None:
+    operation: ArchitectureOperation = branch_operation()
+    failed: ArchitectureOperation = operation.reject(operation_failure(operation))
+    with pytest.raises(ValueError, match="without a result"):
+        replace(failed, result=ready_initialization_binding(operation))
+    with pytest.raises(ValueError, match="cannot change outcome"):
+        failed.reject(operation_failure(operation))
+    with pytest.raises(ValueError, match="immutable"):
+        failed.validate_successor(
+            replace(
+                failed, error=operation_failure(operation).model_copy(update={"message": "Other"})
+            )
+        )
+
+
+def test_operation_rejects_an_error_belonging_to_another_command() -> None:
+    operation: ArchitectureOperation = branch_operation()
+    with pytest.raises(ValueError, match="identity"):
+        operation.reject(
+            operation_failure(operation).model_copy(update={"operation_id": UUID(int=99)})
+        )
+
+
+@pytest.mark.parametrize("field", ["project_id", "head_sha"])
+def test_initialization_receipt_cannot_change_task_identity_or_original_head(field: str) -> None:
+    operation: ArchitectureOperation = branch_operation()
+    binding: TaskBinding = ready_initialization_binding(operation)
+    changes: dict[str, object] = {field: UUID(int=99) if field == "project_id" else "0" * 40}
+    changed: TaskBinding = TypeAdapter(TaskBinding).validate_python(
+        {**TypeAdapter(TaskBinding).dump_python(binding), **changes}
+    )
+    with pytest.raises(ValueError, match=r"differs|READY"):
+        operation.succeed(changed)
+
+
+def test_branch_command_cannot_complete_with_a_publication_result() -> None:
+    operation: ArchitectureOperation = branch_operation()
+    with pytest.raises(ValueError, match="initialization result"):
+        operation.succeed(
+            PublicationResult(
+                operation_id=operation.intent.operation_id,
+                task_id=operation.intent.binding.task_id,
+                draft_version=1,
+                commit_sha="a" * 40,
+                tree_sha="b" * 40,
+                model_digest="c" * 64,
+            )
+        )
+
+
+def test_base_acceptance_cannot_complete_with_a_git_binding() -> None:
+    operation: ArchitectureOperation = branch_operation()
+    operation = replace(
+        operation,
+        intent=replace(operation.intent, command_kind=CommandKind.ACCEPT_DRAFT_BASE),
+    )
+    with pytest.raises(ValueError, match="draft result"):
+        operation.succeed(ready_initialization_binding(operation))
+
+
+def test_actor_identity_and_operation_intent_cannot_disagree() -> None:
+    operation: ArchitectureOperation = branch_operation()
+    with pytest.raises(ValueError, match="same task"):
+        replace(operation.intent, actor=ActorContext.local(UUID(int=99)))
+
+
+def test_operation_progress_cannot_reset_inputs_or_prepare_without_them() -> None:
+    operation: ArchitectureOperation = branch_operation()
+    with pytest.raises(ValueError, match="frozen inputs"):
+        operation.mark_git_prepared()
+    ready: ArchitectureOperation = replace(operation, inputs_ready=True)
+    with pytest.raises(ValueError, match="backwards"):
+        ready.validate_successor(operation)
+    assert ready.mark_git_prepared().stage == OperationStage.GIT_PREPARED
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"candidate_digest": "a" * 64},
+        {"review_digest": "b" * 64},
+        {"rationale": "Candidate explanation"},
+        {"alternative": "Alternative explanation"},
+    ],
+)
+def test_running_proposal_cannot_publish_a_partial_generation_result(
+    changes: dict[str, object],
+) -> None:
+    view: ProposalView = proposal_record(UUID(int=1)).view
+    with pytest.raises(ValueError, match="running proposal"):
+        view.model_copy(update=changes)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"question": "Clarify", "rationale": "Candidate"},
+        {"status": ProposalStatus.NEEDS_INPUT},
+        {"decision_actor_id": UUID(int=2)},
+        {"accepted_version": 2},
+        {"accepted_digest": "a" * 64},
+    ],
+)
+def test_proposal_copy_rejects_conflicting_content_and_partial_audit(
+    changes: dict[str, object],
+) -> None:
+    view: ProposalView = proposal_record(UUID(int=1)).view
+    with pytest.raises(ValueError, match=r"clarification|NEEDS_INPUT|audit|both version"):
+        view.model_copy(update=changes)
+
+
+def test_terminal_proposal_cannot_change_its_lifecycle_through_copy() -> None:
+    record: ProposalRecord = ready_record(proposal_record(UUID(int=1)))
+    audit: ProposalDecisionAudit = ProposalDecisionAudit(
+        reason=None,
+        decision_actor_id=UUID(int=2),
+        decision_actor_name="Reviewer",
+        decided_at=datetime(2026, 12, 2, tzinfo=UTC),
+    )
+    rejected: ProposalView = record.view.with_decision(ProposalStatus.REJECTED, audit)
+    with pytest.raises(ValueError, match="cannot change state"):
+        rejected.model_copy(update={"status": ProposalStatus.STALE})
+    with pytest.raises(ValueError, match="decision transition"):
+        rejected.with_decision(ProposalStatus.REJECTED, audit)
+    with pytest.raises(ValueError, match="Only READY"):
+        rejected.mark_stale(None, ())
+    with pytest.raises(ValueError, match="Only READY"):
+        rejected.accept(ProposalAcceptanceReceipt(version=2, digest="a" * 64), audit)
+    with pytest.raises(ValueError, match="Only READY"):
+        replace(record.state, status=ProposalStatus.SUPERSEDED).accept(
+            ProposalAcceptanceReceipt(version=2, digest="a" * 64), audit
+        )
+
+
+def test_generation_can_finish_once_and_preserves_identity_and_basis() -> None:
+    running: ProposalRecord = proposal_record(UUID(int=1))
+    ready: ProposalRecord = ready_record(running)
+    assert running.state.finish_generation(ready.view) == ready.state
+    with pytest.raises(ValueError, match="running generation"):
+        ready.state.finish_generation(ready.view)
+    with pytest.raises(ValueError, match="identity or basis"):
+        running.state.finish_generation(ready.view.model_copy(update={"proposal_id": UUID(int=99)}))
+
+
+def test_partial_copy_cannot_drop_fields_from_a_completed_value() -> None:
+    decision: DecisionResult = pending_assumption()
+    with pytest.raises(ValueError, match="Partial copies"):
+        decision.copy(include={"text"})
+    assert decision.model_copy(deep=True) == decision
+    assert decision.model_copy(deep=True).assumption is not decision.assumption
+
+
+def frozen_publication() -> ArchitectureOperation:
+    operation: ArchitectureOperation = branch_operation()
+    operation = replace(
+        operation,
+        intent=replace(
+            operation.intent,
+            command_kind=CommandKind.PUBLISH_DRAFT,
+            draft_version=1,
+            binding=ready_initialization_binding(operation),
+        ),
+    )
+    # These tests cover lifecycle metadata; Git adapter tests own exact object proof.
+    recipe: FrozenCommit = FrozenCommit(
+        operation.intent.operation_id,
+        operation.intent.expected_head,
+        (),
+        "d" * 40,
+        "commit bytes",
+        "e" * 40,
+        operation.intent.payload_digest,
+        "f" * 64,
+        (),
+        "{}",
+    )
+    return operation.freeze(recipe)
+
+
+def publication_receipt(operation: ArchitectureOperation) -> PublicationResult:
+    assert operation.frozen is not None
+    return PublicationResult(
+        operation_id=operation.intent.operation_id,
+        task_id=operation.intent.binding.task_id,
+        draft_version=1,
+        commit_sha=operation.frozen.planned_sha,
+        tree_sha=operation.frozen.tree_sha,
+        model_digest=operation.frozen.model_digest,
+    )
+
+
+def test_frozen_publication_cannot_remove_or_replace_its_recipe() -> None:
+    operation: ArchitectureOperation = frozen_publication()
+    assert operation.frozen is not None
+    with pytest.raises(ValueError, match="frozen recipe"):
+        replace(operation, frozen=None)
+    with pytest.raises(ValueError, match="unprepared recipe"):
+        operation.freeze(operation.frozen)
+    successor: ArchitectureOperation = replace(
+        operation, frozen=replace(operation.frozen, planned_sha="0" * 40)
+    )
+    with pytest.raises(ValueError, match="recipe are immutable"):
+        operation.validate_successor(successor)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"operation_id": UUID(int=99)},
+        {"expected_head": "0" * 40},
+        {"payload_digest": "0" * 64},
+    ],
+)
+def test_publication_recipe_cannot_belong_to_a_different_intent(
+    changes: dict[str, object],
+) -> None:
+    operation: ArchitectureOperation = frozen_publication()
+    assert operation.frozen is not None
+    recipe: FrozenCommit = TypeAdapter(FrozenCommit).validate_python(
+        {**TypeAdapter(FrozenCommit).dump_python(operation.frozen), **changes}
+    )
+    with pytest.raises(ValueError, match="differs from operation intent"):
+        replace(operation, frozen=recipe)
+
+
+def test_publication_result_must_identify_its_frozen_commit() -> None:
+    operation: ArchitectureOperation = frozen_publication()
+    with pytest.raises(ValueError, match="original result"):
+        operation.succeed(ready_initialization_binding(operation))
+    with pytest.raises(ValueError, match="differs from frozen recipe"):
+        operation.succeed(
+            publication_receipt(operation).model_copy(update={"commit_sha": "0" * 40})
+        )
+    evidence: PublicationEvidence = PublicationEvidence(
+        True, "e" * 40, "e" * 40, "e" * 40, True, False
+    )
+    with pytest.raises(ValueError, match="proof and frozen inputs"):
+        operation.mark_published(replace(evidence, published=False))
+    published: ArchitectureOperation = operation.mark_git_prepared().mark_published(evidence)
+    complete: ArchitectureOperation = published.succeed(publication_receipt(operation))
+    assert complete.result == publication_receipt(operation)
+    with pytest.raises(ValueError, match="proof and frozen inputs"):
+        complete.mark_published(evidence)
+
+
+@pytest.mark.parametrize(("text", "basis"), [(" ", "Basis"), ("Answer", " ")])
+def test_answer_value_requires_nonblank_text_and_basis(text: str, basis: str) -> None:
+    with pytest.raises(ValueError, match="text and basis"):
+        AnswerContent(text, basis)
+
+
+def test_assumption_value_requires_complete_verification_details() -> None:
+    with pytest.raises(ValueError, match="verification and risk details"):
+        AssumptionContent(
+            AnswerContent("Assume", "Evidence"),
+            AnalysisAssumption(" ", "Verify", "Consequence", "Mitigation"),
+            UUID(int=1),
+        )
+
+
+def test_resolution_values_reject_pending_and_incomplete_audit() -> None:
+    at: datetime = datetime(2026, 12, 1, tzinfo=UTC)
+    with pytest.raises(ValueError, match="reason and author"):
+        ResolutionAudit(" ", UUID(int=1), "Reviewer", at)
+    audit: ResolutionAudit = ResolutionAudit("Reviewed", UUID(int=1), "Reviewer", at)
+    with pytest.raises(ValueError, match="Unknown assumption resolution"):
+        ResolvedAssumption("pending", audit)
+    with pytest.raises(ValueError, match="Unknown historical"):
+        LegacyResolution("pending")
+
+
+@pytest.mark.parametrize("digest", ["short", "g" * 64])
+def test_document_identity_rejects_incomplete_or_nonhex_digest(digest: str) -> None:
+    with pytest.raises(ValueError, match="SHA-256"):
+        DocumentVersionIdentity(UUID(int=1), UUID(int=2), digest)
+
+
+def test_parse_identity_requires_a_named_parser() -> None:
+    with pytest.raises(ValueError, match="Parser version"):
+        ParseIdentity(" ", "a" * 64)
+
+
+@pytest.mark.parametrize("version", [0, -1])
+def test_acceptance_receipt_requires_a_positive_revision(version: int) -> None:
+    with pytest.raises(ValidationError, match="positive version"):
+        ProposalAcceptanceReceipt(version=version, digest="a" * 64)
+
+
+@pytest.mark.parametrize(("version", "digest"), [(0, "a" * 64), (1, "short"), (1, "z" * 64)])
+def test_publication_receipt_requires_valid_revision_and_digest(version: int, digest: str) -> None:
+    operation: ArchitectureOperation = frozen_publication()
+    with pytest.raises(ValidationError, match="positive draft version"):
+        publication_receipt(operation).model_copy(
+            update={"draft_version": version, "model_digest": digest}
+        )
+
+
+@pytest.mark.parametrize("receipt", [None, "different", "unexpected"])
+def test_acceptance_cannot_omit_or_substitute_the_reviewed_receipt(receipt: str | None) -> None:
+    view: ProposalView = ready_record(proposal_record(UUID(int=1))).view
+    update: dict[str, object] = {
+        "status": ProposalStatus.ACCEPTED,
+        "decision_actor_id": UUID(int=2),
+        "decision_actor_name": "Reviewer",
+        "decided_at": datetime(2026, 12, 2, tzinfo=UTC),
+    }
+    if receipt is not None:
+        update.update(accepted_version=view.base_version + 1, accepted_digest="0" * 64)
+    if receipt == "unexpected":
+        update["status"] = ProposalStatus.READY
+    with pytest.raises(ValidationError, match=r"receipt|reviewed candidate"):
+        view.model_copy(update=update)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"data_subject_id": UUID(int=9)},
+        {"interaction_subject_id": UUID(int=9)},
+        {"expected_base_head": "a" * 40},
+    ],
+)
+def test_proposal_command_copy_preserves_scope_and_confirmed_head_pair(
+    changes: dict[str, object],
+) -> None:
+    record: ProposalRecord = proposal_record(UUID(int=1))
+    with pytest.raises(ValidationError, match=r"scope|both HEADs"):
+        record.command.model_copy(update=changes)
+
+
+def test_base_acceptance_preserves_an_invalid_editable_draft_and_checks_its_revision() -> None:
+    operation: ArchitectureOperation = branch_operation()
+    operation = replace(
+        operation,
+        intent=replace(
+            operation.intent, command_kind=CommandKind.ACCEPT_DRAFT_BASE, draft_version=1
+        ),
+    )
+    result: DraftView = DraftView(
+        task_id=operation.intent.binding.task_id,
+        version=2,
+        last_valid_version=None,
+        raw_json="{",
+        canonical_json=None,
+        model=None,
+        validation=ValidationView(
+            valid=False,
+            issues=(ValidationIssue("invalid_json", None, "", "Invalid JSON candidate"),),
+        ),
+        author_id=UUID(int=2),
+        author_name="Architect",
+        created_at=datetime(2026, 12, 1, tzinfo=UTC),
+        base_head=operation.intent.expected_head,
+    )
+    assert operation.succeed(result).result == result
+    with pytest.raises(ValueError, match="differs from intent"):
+        operation.succeed(result.model_copy(update={"version": 3}))

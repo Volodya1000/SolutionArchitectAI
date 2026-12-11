@@ -3,6 +3,8 @@
 Основание: [полный исходный аудит](audit-source.md), проверенный на `45ec4a8135afa76c052dd1d6a6ed4c0b4252aba9`.
 Повторная проверка и рефакторинг начаты от `main@3f746ffc58e2154d3083b5e0da0ddb7f61972964`.
 PR #70 уже объединён; эта база также включает PR #71 и #73. Ветка: `refactor/backend-domain-invariants`.
+Перед открытием PR ветка перенесена на `main@d382ce5` с документацией и автономным прототипом;
+backend product-код базы не изменился.
 В копии исходного отчёта оформлены inline code и три ссылки для Markdown lint;
 содержательные правки не внесены. Хеши приложения, копии и контрактов: [contracts.json](contracts.json).
 
@@ -48,11 +50,15 @@ Frontend, промпты, CI-конфигурация и dependency lock не и
 4. `model_construct` и устаревший `copy(update=...)` обходили гарантии даже после frozen. Для завершённых ImmutableDTO эти API тоже валидируют. Прямой `model_copy`, deep copy и повторная validation не создают непроверенную мутацию.
 5. Успешная инициализация могла содержать INITIALIZING вместо исходного READY binding. Проверяются и результат, и его исходный HEAD. Успех base acceptance также связывается с task/version/base.
 6. Audit reason мог исчезать при преобразовании карточки без authorship. Такой объект отклоняется. Receipt не может относиться к другой версии основания.
-7. `draft_view` доверял сохранённому valid-маркеру, игнорируя свежие ошибки codec. Чтение теперь объединяет сохранённые и текущие diagnostics с сохранением порядка и без дублей. ValidationView проверяет flag/issues; valid DraftView требует проверенный граф.
+7. `ValidationView` допускал противоречие между flag и issues. Теперь они проверяются вместе. При этом диагностика DraftView остаётся закреплённой за сохранённой ревизией; свежий codec/ValidatedArchitectureModel проверяет текущую корректность отдельно.
 8. Внутренние frozen ProposalState/DesignContext могли сохранять переданный Python list вопреки tuple-аннотации. На границе готового значения проверяется фактическая вложенная неизменяемость; два regression-теста сначала воспроизвели обход.
+9. SQL timestamp journal не сравнивался с intent. Добавлены проверка created_at и 17 независимых вариантов повреждения SQL-проекций; до исправления только изменённый timestamp проходил чтение.
 
 Подозрение о NUL в ProposalText исключено: proposal хранит его в JSON, а текст служебного SQL-сообщения постоянный.
 Проверка DB-bound текста не распространена на произвольные JSON-поля.
+Предложение обновлять историческую диагностику при каждом чтении также отклонено: существующий контракт
+`test_validation_is_pinned_to_saved_revision` требует сохранить результат прежней проверки.
+Historical valid-маркер DTO не является сертификатом текущего checked graph; это проверяется отдельным тестом.
 
 ## Где проходят границы гарантий
 
@@ -110,6 +116,8 @@ ImmutableDTO применяется к завершённым значениям
 
 SQL-проекции identity/status сравниваются с JSON, а не выдаются как разные состояния. Ошибки JSON и противоречия
 переходят в существующие StoredDataCorrupt/StoredExtractionCorrupt. Операции чтения не переписывают архивы и не исправляют их молча.
+Диагностика сохранённой draft revision также не переписывается при добавлении правил.
+`DecodedModel.validated` и `ValidatedArchitectureModel` обеспечивают свежую проверку для проверенного результата.
 
 У extraction `version_ids`, `analysis_scope` и usage counters исторически являются read projections:
 команда владеет выбором источников/scope, SQL владеет бюджетом. Старые snapshots реально содержали response defaults `[]`/`""`.
@@ -164,6 +172,7 @@ configuration_current/current_pipeline_versions и четыре добавлен
 Harness теперь нормализует только DTO defaults и вычисляемые метаданные текущего pipeline;
 raw SQL JSON, все checkpoint values, parts, revisions, operation identity и business data сравниваются точно.
 Архив [checkpoint-comparison.json](checkpoint-comparison.json) фиксирует оба запуска и причину остановки.
+Повтор на чистом commit `9c4859d4def68d89fecf3130c2ac4a8d0476c11c` получил тот же отказ.
 Проверка профиля не отключается; старый partial extraction не продолжается молча с другой семантикой LLM.
 
 Это ограничение не закрывается добавлением фиктивной миграции или ослаблением harness.

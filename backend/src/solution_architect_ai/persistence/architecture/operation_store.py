@@ -59,6 +59,7 @@ def operation_value(row: ArchitectureOperationRow) -> ArchitectureOperation:
         row.payload_digest,
         row.selected_draft_digest,
         row.draft_version,
+        row.created_at,
     ) != (
         TypeAdapter(PublicationIntent).dump_json(value.intent).decode(),
         value.inputs_ready,
@@ -75,6 +76,7 @@ def operation_value(row: ArchitectureOperationRow) -> ArchitectureOperation:
         value.intent.payload_digest,
         value.intent.selected_draft_digest,
         value.intent.draft_version,
+        value.intent.created_at,
     ):
         raise StoredDataCorrupt("architecture_operation_corrupt")
     if value.frozen is not None and (

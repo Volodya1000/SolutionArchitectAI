@@ -17,7 +17,8 @@
 | model_construct / deprecated copy | 2 failures: обход проверки content | `test_trusted_construct_api_cannot_skip_business_validation`, `test_legacy_copy_api_cannot_skip_business_validation` |
 | Succeeded initialization / unready result | 1 failure: journal принимал INITIALIZING result | `test_succeeded_initialization_cannot_replay_an_unready_binding` |
 | Receipt/base и reason/audit | 2 failures с удалёнными guards: DID NOT RAISE | `test_acceptance_receipt_must_extend_its_reviewed_base`, `test_decision_reason_cannot_be_lost_without_its_audit` |
-| valid marker / diagnostics | 3 failures: неверный флаг и старый valid=true выдавались | `test_validation_view_cannot_disagree_with_its_issues`, `test_rehydrated_draft_does_not_trust_an_obsolete_valid_marker` |
+| validation flag / issues | 2 failures: flag противоречил списку ошибок | `test_validation_view_cannot_disagree_with_its_issues` |
+| Journal SQL timestamp | 1 failure, остальные 16 projection corruptions уже отклонены | `test_journal_hydration_rejects_conflicting_sql_projections` |
 
 Примеры наблюдённого старого поведения:
 
@@ -36,8 +37,8 @@ replace(prepared_operation, stage=OperationStage.COMPLETED)
 ready.model_copy(update={"status": ProposalStatus.ACCEPTED})
 decision.copy(update={"kind": "assumption"})
 
-# Персистентный старый valid-маркер скрывал новую диагностику codec.
-draft_view(revision_with_empty_saved_issues, codec).validation.valid
+# Флаг результата противоречил его собственным ошибкам.
+ValidationView(valid=True, issues=(issue,))
 ```
 
 После исправлений raw ArchitectureModel с ошибочной revision по-прежнему создаётся, сохраняется и восстанавливается как кандидат,
@@ -45,9 +46,14 @@ draft_view(revision_with_empty_saved_issues, codec).validation.valid
 Таким образом, тесты не заменяют намеренно разрешённый бизнес-сценарий ошибочного черновика запретом импорта.
 
 Локальные логи всех красных проб сохранены в `.build/backend-invariants/red-*.log`.
+[Архив имён тестов и SHA-256 логов](red-results.json) позволяет связать пробы с окончательными тестами.
 Дополнительная проба `red-internal-immutability.log`: два `DID NOT RAISE` для
 mutable actions внутреннего ProposalState и aliases завершённого DesignContext.
 После исправления оба конструктора проверяют вложенные значения.
+Проба со старым valid-маркером в `red-validation-marker.log` не считается дефектом:
+историческая диагностика закреплена за ревизией по существующему бизнес-контракту.
+Итоговый `test_historical_validation_does_not_certify_a_current_checked_snapshot`
+проверяет различие сохранённого результата и свежего checked graph; исходный integration-тест не изменён.
 
 Итоговые тесты находятся в шести `backend/tests/unit/test_backend_*invariants.py` и `test_backend_invariant_contracts.py`;
 полные команды окончательных проверок приведены в [verification.md](verification.md).

@@ -12,7 +12,10 @@ from solution_architect_ai.application.models.inbound.architecture_dto import (
     ValidationView,
 )
 from solution_architect_ai.application.models.inbound.discussion_models import DiscussionView
-from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
+from solution_architect_ai.application.models.outbound.architecture_models import (
+    DecodedModel,
+    DraftRevision,
+)
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
@@ -58,7 +61,7 @@ def test_validation_view_cannot_disagree_with_its_issues(valid: bool) -> None:
         ValidationView(valid=valid, issues=issues)
 
 
-def test_rehydrated_draft_does_not_trust_an_obsolete_valid_marker() -> None:
+def test_historical_validation_does_not_certify_a_current_checked_snapshot() -> None:
     model: ArchitectureModel = ArchitectureModel(
         UUID(int=1),
         "Candidate",
@@ -88,5 +91,8 @@ def test_rehydrated_draft_does_not_trust_an_obsolete_valid_marker() -> None:
     assert view.raw_json == canonical
     assert view.canonical_json == canonical
     assert view.model is not None
-    assert not view.validation.valid
-    assert any(issue.code == "invalid_revision" for issue in view.validation.issues)
+    assert view.validation.valid  # Historical diagnostics are pinned to the saved revision.
+    decoded: DecodedModel = JsonArchitectureCodec().decode(canonical)
+    assert not decoded.validation.valid
+    assert decoded.validated is None
+    assert any(issue.code == "invalid_revision" for issue in decoded.validation.issues)

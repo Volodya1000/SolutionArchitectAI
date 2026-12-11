@@ -67,5 +67,23 @@
       "current_pipeline_versions"
     ]
   },
-  "policy": "model_profile_changed guard and continuation assertions remain enabled; no old profile rewritten; no paid LLM calls"
+  "policy": "model_profile_changed guard and continuation assertions remain enabled; no old profile rewritten; no paid LLM calls",
+  "final_tested_sha": "9c4859d4def68d89fecf3130c2ac4a8d0476c11c",
+  "final_checkout_clean": true,
+  "final_rerun": {
+    "status": "same pre-existing refusal",
+    "scenario_A": {
+      "status": "failed",
+      "error_code": "model_profile_changed",
+      "requests": 1,
+      "progress": {
+        "total_parts": 3,
+        "completed_parts": 1
+      }
+    },
+    "initial_restore_comparison": "passed before continuation",
+    "scenarios_B_to_E": "not resumed after A assertion stopped verifier",
+    "seed_sha256": "3ac21c96ef6799c2d33ea011549ad37df513d83e683131db2d5814b031d2cf16",
+    "log_sha256": "f29878590d8b2e94cf9283874b71fa475579d4ceceac907d7664dfc6c1964095"
+  }
 }

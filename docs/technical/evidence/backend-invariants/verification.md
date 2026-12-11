@@ -34,6 +34,7 @@ Frontend проверяется штатным GitHub Actions; локально 
 - Существующие independent backend-refactor fixtures проверяют storage JSON, manifest, context, preview, карточки и digests всех трёх scopes.
 - Старый плоский `ProposalRecord.view` сохраняется при JSON round-trip, несмотря на внутреннюю композицию.
 - Сериализация tuple остаётся JSON array; строгий native parsing сохраняется.
+- Историческая диагностика draft остаётся закреплена за сохранённой ревизией; свежая validation не меняет архивный DTO.
 
 ## Исторические checkpoints
 
