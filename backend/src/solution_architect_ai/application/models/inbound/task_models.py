@@ -46,3 +46,17 @@ class TaskArchitectureStatus:
     draft_version: int | None
     draft_base: str | None
     pending_operations: tuple[UUID, ...]
+
+
+@dataclass(frozen=True)
+class ProjectSummary:
+    project_id: UUID
+    workspace_id: UUID
+    title: str
+    can_create_tasks: bool = False
+
+
+@dataclass(frozen=True)
+class TaskSummary:
+    binding: TaskBinding
+    title: str

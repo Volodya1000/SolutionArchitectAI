@@ -15,7 +15,7 @@ from backend.test_helpers.clarification_graph import (
 )
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
-from solution_architect_ai.application.internal.workflows.clarification_workflow import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_workflow import (
     ClarificationWorkflow,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (

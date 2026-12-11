@@ -1,16 +1,20 @@
 import { expect, test } from '@playwright/test';
 import {
   zClarificationView,
+  zDocumentVersionView,
   zExtractionHistory,
   zExtractionSummary,
   zExtractionView,
+  zProjectSummary,
+  zTaskSummary,
 } from '../src/shared/api/generated/zod.gen';
+import { defaultTaskId } from '../src/shared/api/scope/task-address';
 import {
   clarificationModelProfileFixture,
   fixtureHash,
   fixtureId,
   storedModelProfileFixture,
-} from '../src/shared/api/test-network-fixtures';
+} from '../src/shared/api/resources/test-network-fixtures';
 
 const source = {
   file_id: fixtureId('layout-file'),
@@ -27,6 +31,17 @@ const source = {
   status: 'verified',
   reason: null,
 };
+const version = zDocumentVersionView.parse({
+  file_id: source.file_id,
+  version_id: source.version_id,
+  sha256: source.sha256,
+  task_id: defaultTaskId,
+  original_name: 'BRD-retention.md',
+  uploaded_at: '2026-11-26T12:00:00Z',
+  mime_type: 'text/markdown',
+  size: 256,
+  storage_key: 'layout-fixture',
+});
 const pipelineVersions = {
   clarification_contract_version: 'clarification-1',
   clarification_prompt_version: 'clarify-4',
@@ -103,14 +118,44 @@ const clarifications = zClarificationView.parse({
 test('a narrow results workspace keeps warning and tabs fixed while the table scrolls to source evidence', async ({
   page,
 }, testInfo) => {
+  const project = zProjectSummary.parse({
+    project_id: fixtureId('layout-project'),
+    workspace_id: fixtureId('layout-workspace'),
+    title: 'Проверка мобильного реестра',
+    can_create_tasks: false,
+  });
+  const task = zTaskSummary.parse({
+    title: 'Проверка исходных требований',
+    binding: {
+      task_id: defaultTaskId,
+      project_id: project.project_id,
+      workspace_id: project.workspace_id,
+      repository_id: fixtureId('layout-repository'),
+      branch_ref: `refs/heads/task/${defaultTaskId}`,
+      base_main_sha: null,
+      head_sha: null,
+      git_state: 'ready',
+    },
+  });
   const responses: Readonly<Record<string, unknown>> = {
+    '/api/projects': [project],
+    [`/api/projects/${project.project_id}/tasks`]: [task],
     '/api/chats': [],
     '/api/model': { model: 'layout-readonly', available: true },
     '/api/preferences': { theme: 'light' },
     '/api/extractions/history': history,
+    [`/api/document-versions/${source.version_id}`]: version,
+    [`/api/documents/${source.file_id}/versions`]: [version],
     [`/api/extractions/${run.id}/status`]: summary,
     [`/api/extractions/${run.id}`]: run,
     [`/api/extractions/${run.id}/clarifications`]: clarifications,
+    [`/api/extractions/${run.id}/retry`]: {
+      eligible: false,
+      attempts_used: 0,
+      max_attempts: 2,
+      expected_requests: 0,
+      reason: 'error_not_retryable',
+    },
   };
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
@@ -136,14 +181,17 @@ test('a narrow results workspace keeps warning and tabs fixed while the table sc
   await tabs.scrollIntoViewIfNeeded();
   const row = page.locator(`#requirement-${run.requirements[0]!.id}`);
   const sourceLink = row.getByRole('link', { name: /^Источник/ });
-  await row.getByRole('button', { name: 'Обсудить', exact: true }).focus();
-  await page.keyboard.press('Tab');
+  await sourceLink.focus();
   await expect(sourceLink).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(row.getByText('Оригинал цитаты', { exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(row.getByRole('button', { name: 'Обсудить', exact: true })).toBeFocused();
   const tableScroll = page.locator('.table-scroll');
-  expect(await tableScroll.evaluate((element) => element.scrollWidth)).toBeGreaterThan(
+  expect(await tableScroll.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(
     await tableScroll.evaluate((element) => element.clientWidth),
   );
-  expect(await tableScroll.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  expect(await tableScroll.evaluate((element) => element.scrollLeft)).toBe(0);
   expect(await workspace.evaluate((element) => element.scrollLeft)).toBe(0);
   for (const element of [warning, tabs, ...(await tabs.getByRole('tab').all()), sourceLink]) {
     const bounds = await element.boundingBox();

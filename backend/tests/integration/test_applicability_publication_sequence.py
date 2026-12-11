@@ -21,7 +21,9 @@ from backend.test_helpers.proposals import proposal_stores
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
-from solution_architect_ai.application.internal.architecture.design_rules import responsibility_role
+from solution_architect_ai.application.internal.architecture.design.design_rules import (
+    responsibility_role,
+)
 from solution_architect_ai.application.internal.models.applicability_models import REVIEW
 from solution_architect_ai.application.internal.models.design_agent_models import (
     CandidateAssessment,
@@ -46,7 +48,11 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalView,
     StartProposal,
 )
-from solution_architect_ai.application.models.inbound.publication_models import PublishDraft
+from solution_architect_ai.application.models.inbound.publication_models import (
+    DraftPublicationReview,
+    PublishDraft,
+    SelectedDraftPublication,
+)
 from solution_architect_ai.application.models.outbound.git_models import Revision
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.domain.architecture.checks import CheckResult
@@ -215,7 +221,6 @@ async def accepted_pair_fixture(
     )
     assert not initial.relationships
     assert (await proposal_api.resources.save_model(initial, draft.version)).validation.valid
-    dependent: bool = getattr(request, "param", False) is True
 
     async def generator(
         _agent: ArchitectureDesignAgent,
@@ -224,19 +229,110 @@ async def accepted_pair_fixture(
         _budget: ExecutionBudget,
     ) -> DesignResponse:
         response: DesignResponse = scoped_control(context)
-        if dependent and context.requirement_ref.id == second.id:
+        if getattr(request, "param", False) is True and context.requirement_ref.id == second.id:
             response = with_prior_dependency(response, context, first_command.requirement_id)
         return response
 
     monkeypatch.setattr(ArchitectureDesignAgent, "design", generator)
     first: ProposalRecord = await accept_requirement(proposal_api, first_command.requirement_id)
-    published: httpx.Response = await publish_current(proposal_api, first.view.observed_head)
-    assert published.status_code == 200, published.text
+    head: str = first.view.observed_head
+    if getattr(request, "param", None) != "historical":
+        published: httpx.Response = await publish_current(proposal_api, head)
+        assert published.status_code == 200, published.text
+        head = published.json()["commit_sha"]
     second_record: ProposalRecord = await accept_requirement(proposal_api, second.id)
     assert second_record.base_json == first.candidate_json
     assert second_record.view.base_version == first.view.accepted_version
-    assert second_record.view.observed_head == published.json()["commit_sha"]
-    return AcceptedPair(first, second_record, published.json()["commit_sha"])
+    assert second_record.view.observed_head == head
+    return AcceptedPair(first, second_record, head)
+
+
+@pytest.mark.parametrize("accepted_pair", ["historical"], indirect=True)
+@pytest.mark.parametrize("context", ["accepted", "changed"])
+async def test_historical_acceptance_then_base_review_preserves_both_durable_assignment_proofs(
+    proposal_api: ApplicabilityHttpCase, accepted_pair: AcceptedPair, context: str
+) -> None:
+    first_version: int | None = accepted_pair.first.view.accepted_version
+    assert first_version is not None
+    current: DraftView = await proposal_api.resources.drafts.get()
+    assert current.model is not None
+    assert current.model.scope is not None
+    if context == "changed":
+        current = await proposal_api.resources.save_model(
+            replace(
+                current.model,
+                scope=replace(
+                    current.model.scope,
+                    context=(
+                        *current.model.scope.context,
+                        Attribute("external_context", "Changed basis"),
+                    ),
+                ),
+            ),
+            current.version,
+        )
+    review: DraftPublicationReview = await proposal_api.resources.service.review(
+        current.task_id, first_version, accepted_pair.first_head
+    )
+    publication: httpx.Response = await proposal_api.client.post(
+        f"{proposal_api.root}/architecture/publications",
+        json=PublishDraft(
+            operation_id=uuid4(),
+            draft_version=first_version,
+            expected_head=accepted_pair.first_head,
+            reason="Publish the accepted historical assignment",
+            selection=SelectedDraftPublication(
+                expected_current_version=current.version,
+                selected_draft_digest=review.draft_digest,
+                reviewed_diff_digest=review.reviewed_diff_digest,
+            ),
+        ).model_dump(mode="json"),
+    )
+    assert publication.status_code == 200, publication.text
+    h0a: str = publication.json()["commit_sha"]
+    assert await proposal_api.resources.drafts.get() == current
+    base_url: str = f"{proposal_api.root}/architecture-draft"
+    base: httpx.Response = await proposal_api.client.get(
+        f"{base_url}/base-review", params={"head": h0a}
+    )
+    assert base.status_code == 200, base.text
+    accepted: httpx.Response = await proposal_api.client.post(
+        f"{base_url}/accept-base",
+        json={
+            "operation_id": str(uuid4()),
+            "expected_version": current.version,
+            "old_base": current.base_head,
+            "new_head": h0a,
+            "reviewed_diff_digest": base.json()["reviewed_diff_digest"],
+        },
+    )
+    assert accepted.status_code == 200, accepted.text
+    corrected: httpx.Response = await publish_current(proposal_api, h0a)
+    if context == "changed":
+        assert corrected.status_code == 409, corrected.text
+        assert corrected.json()["code"] == "applicability_review_stale"
+        assert (await proposal_api.resources.drafts.get(current.version)) == current
+        assert (
+            await proposal_api.resources.repository.read_head(
+                proposal_api.resources.scope, proposal_api.resources.binding.branch_ref or ""
+            )
+            == h0a
+        )
+        return
+    assert corrected.status_code == 200, corrected.text
+    result: Revision = await proposal_api.resources.repository.read_revision(
+        proposal_api.resources.scope, corrected.json()["commit_sha"]
+    )
+    assert result.parent_shas == (h0a,)
+    assert current.model is not None
+    assert result.model.decisions == current.model.decisions
+    assert tuple(
+        check for check in result.model.checks if check.validator_id == "architect-applicability/v1"
+    ) == tuple(
+        check
+        for check in current.model.checks
+        if check.validator_id == "architect-applicability/v1"
+    )
 
 
 async def test_independent_accepted_addition_publishes_both_assignments_and_reviews(

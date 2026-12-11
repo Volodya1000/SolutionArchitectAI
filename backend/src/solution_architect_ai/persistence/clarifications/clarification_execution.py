@@ -6,7 +6,7 @@ from sqlalchemy import select, update
 
 from solution_architect_ai.application.errors.clarification_errors import ClarificationConflict
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.internal.context.mandatory_conflict_questions import (
+from solution_architect_ai.application.internal.context.clarifications.mandatory_conflict_questions import (
     uncovered_conflicts,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
@@ -53,7 +53,7 @@ class ClarificationExecution:
         now: datetime = datetime.now(UTC)
         if state.active_started is not None:
             state.active_seconds += max(0, (now - state.active_started).total_seconds())
-        state.active_started = None if finish else now
+            state.active_started = None if finish else now
         state.heartbeat_at = now
 
     async def set_waiting(self, run_id: UUID) -> None:
@@ -105,6 +105,9 @@ class ClarificationExecution:
                 )
             )
             state.completed_json = TypeAdapter(list[CompletedCycle]).dump_json(cycles).decode()
+        # Publish completion and its final elapsed value in the same transaction.
+        # The graph may still be checkpointing before worker cleanup closes its segment.
+        await self.heartbeat(run_id, finish=True)
         snapshot.status, snapshot.elapsed_seconds = RunStatus.COMPLETED, active_elapsed(state)
         snapshot.error_code = None
         extraction.status, extraction.snapshot_json = (

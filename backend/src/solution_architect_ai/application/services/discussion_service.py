@@ -1,15 +1,25 @@
 from uuid import UUID, uuid4
 
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.context.discussion_binding import (
+from solution_architect_ai.application.internal.architecture.data.data_discussion import (
+    discussion_backlink,
+)
+from solution_architect_ai.application.internal.context.discussion.discussion_binding import (
     get_discussion_binding,
     get_discussion_clarifications,
 )
 from solution_architect_ai.application.models.inbound.chat_dto import ChatView
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
+from solution_architect_ai.application.models.inbound.data_models import ModelDataDiscussion
+from solution_architect_ai.application.models.inbound.decision_memory_models import (
+    DecisionMemoryDetail,
+)
+from solution_architect_ai.application.models.inbound.diagram_models import DraftDiagramSource
 from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
+    DecisionSubject,
     DiscussionView,
+    ModelDataSubject,
     RequirementSubject,
     SourceSubject,
 )
@@ -22,12 +32,15 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
 from solution_architect_ai.application.models.outbound.discussion_models import DiscussionBinding
 from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
     DiscussionStore,
+    ModelDataReader,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
 from solution_architect_ai.application.services.clarification_service import ClarificationService
+from solution_architect_ai.application.services.decision_memory_service import DecisionMemoryService
 from solution_architect_ai.application.services.document_service import DocumentService
+from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument
 from solution_architect_ai.domain.requirements import EvidenceStatus
 
@@ -38,10 +51,14 @@ class DiscussionService:
         discussion_store_context: StoreContext[DiscussionStore],
         documents_service: DocumentService,
         clarification_service: ClarificationService,
+        decision_memory: DecisionMemoryService | None = None,
+        model_data: ModelDataReader | None = None,
     ) -> None:
         self.discussion_store_context: StoreContext[DiscussionStore] = discussion_store_context
         self.documents_service: DocumentService = documents_service
         self.clarification_service: ClarificationService = clarification_service
+        self.decision_memory: DecisionMemoryService | None = decision_memory
+        self.model_data: ModelDataReader | None = model_data
 
     async def create(self, command: CreateDiscussion) -> ChatView:
         store: DiscussionStore
@@ -49,13 +66,118 @@ class DiscussionService:
             replay: ChatView | None = await store.replay(command)
         if replay is not None:
             return replay
-        binding: DiscussionBinding = (
-            await self._requirement_binding(command.subject)
-            if isinstance(command.subject, RequirementSubject)
-            else await self._source_binding(command.subject)
-        )
+        binding: DiscussionBinding
+        if isinstance(command.subject, RequirementSubject):
+            binding = await self._requirement_binding(command.subject)
+        elif isinstance(command.subject, ModelDataSubject):
+            binding = await self._model_binding(command.subject)
+        elif isinstance(command.subject, DecisionSubject):
+            binding = await self._decision_binding(command.subject)
+        else:
+            binding = await self._source_binding(command.subject)
         async with self.discussion_store_context.open() as store:
             return await store.create(command, binding)
+
+    async def model_context(self, view: DiscussionView) -> ModelDataDiscussion | None:
+        if view.kind != "model_data":
+            return None
+        if (
+            self.model_data is None
+            or view.model_source is None
+            or view.model_subject_id is None
+            or view.model_view_id is None
+        ):
+            raise Missing("model_data_subject")
+        return await self.model_data.discussion(
+            ModelDataSubject(
+                kind="model_data",
+                source=view.model_source,
+                subject_id=view.model_subject_id,
+                view_id=view.model_view_id,
+                design_scope=view.model_design_scope or "data_flows",
+            )
+        )
+
+    async def _model_binding(self, subject: ModelDataSubject) -> DiscussionBinding:
+        if self.model_data is None:
+            raise Missing("model_data_subject")
+        context: ModelDataDiscussion = await self.model_data.discussion(subject)
+        sources: list[SourceRef] = []
+        pin: SourcePin
+        for pin in context.sources:
+            if pin.fragment_id is None:
+                raise Missing("model_data_source")
+            sources.append(await self._model_source(pin))
+        return DiscussionBinding(
+            view=DiscussionView(
+                chat_id=uuid4(),
+                kind="model_data",
+                title=context.title,
+                analysis_id=None,
+                requirement_id=None,
+                version_id=None,
+                fragment_id=None,
+                version_ids=list(
+                    dict.fromkeys(
+                        source.version_id for source in sources if source.version_id is not None
+                    )
+                ),
+                history_id=None,
+                backlink=discussion_backlink(subject, context),
+                model_source=subject.source,
+                model_subject_id=subject.subject_id,
+                model_view_id=subject.view_id,
+                model_design_scope=subject.design_scope,
+                draft_version=subject.source.version
+                if isinstance(subject.source, DraftDiagramSource)
+                else None,
+            ),
+            sources=sources,
+        )
+
+    async def _model_source(self, pin: SourcePin) -> SourceRef:
+        if pin.fragment_id is None or pin.locator is None:
+            raise Missing("model_data_source")
+        source: SourceRef = await self.source_reference(pin.version_id, pin.fragment_id)
+        locator: LocatorView = LocatorView(
+            kind=pin.locator.kind.value,
+            start=pin.locator.start,
+            end=pin.locator.end,
+            section=pin.locator.section,
+            path=pin.locator.path,
+        )
+        if (
+            source.file_id != pin.document_id
+            or source.sha256 != pin.sha256
+            or source.locator != locator
+            or (pin.quote is not None and pin.quote not in source.quote)
+        ):
+            raise Missing("model_data_source")
+        return source
+
+    async def _decision_binding(self, subject: DecisionSubject) -> DiscussionBinding:
+        if self.decision_memory is None:
+            raise Missing("decision")
+        detail: DecisionMemoryDetail = await self.decision_memory.decision(
+            subject.decision_id, subject.version
+        )
+        return DiscussionBinding(
+            view=DiscussionView(
+                chat_id=uuid4(),
+                kind="decision",
+                title=detail.entry.display_title,
+                analysis_id=None,
+                requirement_id=None,
+                version_id=None,
+                fragment_id=None,
+                version_ids=[],
+                history_id=None,
+                backlink=f"/decisions/{subject.decision_id}?version={detail.version}",
+                decision_id=subject.decision_id,
+                draft_version=detail.version,
+            ),
+            sources=[],
+        )
 
     async def source_reference(self, version_id: UUID, fragment_id: UUID) -> SourceRef:
         store: DiscussionStore
@@ -159,6 +281,8 @@ class DiscussionService:
         binding: DiscussionBinding | None = await get_discussion_binding(
             self.discussion_store_context, chat_id
         )
+        if binding is not None:
+            await self.model_context(binding.view)
         return None if binding is None else binding.view
 
     async def operation(self, operation_id: UUID) -> ChatView:

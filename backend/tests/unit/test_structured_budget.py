@@ -66,6 +66,45 @@ class ContentLengthCounter:
         return sum(len(message.content) for message in messages)
 
 
+@pytest.mark.anyio
+@pytest.mark.parametrize("shared", [True, False])
+@pytest.mark.parametrize("overflow", [False, True])
+async def test_provider_input_cap_is_enforced_at_the_actual_request_boundary(
+    *, shared: bool, overflow: bool
+) -> None:
+    request: StructuredRequest = StructuredRequest(
+        (StructuredMessage(MessageRole.USER, "Read."),),
+        ModelProfile("test", StructuredMode.JSON_TEXT, 50000, 4096),
+    )
+    size: int = measured_input_size(request)
+    cap: int = size + 17 - int(overflow)
+    request = replace(
+        request,
+        profile=ModelProfile(
+            "test", StructuredMode.JSON_TEXT, cap + (4096 if shared else 0), 4096, 17, cap, shared
+        ),
+    )
+    model: RecordedModel = RecordedModel()
+    execution: ExecutionBudget = ExecutionBudget(1, monotonic() + 5, 2)
+    generator: StructuredOutputGenerator = StructuredOutputGenerator(
+        model,
+        GenerationPolicy(1, 5, 2, 1, 0, 4096),
+        ContentLengthCounter(),
+        TenacityRetryExecutor(),
+        AsyncioTechnicalExecution(),
+        PydanticResponseDecoder(),
+    )
+    if overflow:
+        with pytest.raises(StructuredGenerationFailure) as error:
+            await generator.generate(request, Answer, execution)
+        assert error.value.reason == StructuredErrorCode.CONTEXT_TOO_LARGE
+        assert execution.requests == 0
+        assert not model.requests
+    else:
+        assert (await generator.generate(request, Answer, execution)).count == 2
+        assert execution.requests == len(model.requests) == 1
+
+
 def measured_input_size(request: StructuredRequest) -> int:
     messages: tuple[StructuredMessage, ...] = render_messages(
         request, Answer, include_native_schema=True

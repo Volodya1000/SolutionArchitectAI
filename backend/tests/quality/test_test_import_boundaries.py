@@ -33,7 +33,7 @@ def test_product_cannot_depend_on_test_infrastructure(import_checkout: Path, sou
     write_module(import_checkout, "solution_architect_ai.domain.probe", source)
     result: subprocess.CompletedProcess[str] = lint_imports(import_checkout)
     assert result.returncode != 0
-    assert "Product code does not depend on pytest or test helpers BROKEN" in result.stdout
+    assert "Product code does not depend on tests or tools BROKEN" in result.stdout
 
 
 def test_product_can_use_its_domain_without_test_infrastructure(import_checkout: Path) -> None:
@@ -44,7 +44,7 @@ def test_product_can_use_its_domain_without_test_infrastructure(import_checkout:
     )
     result: subprocess.CompletedProcess[str] = lint_imports(import_checkout)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Product code does not depend on pytest or test helpers KEPT" in result.stdout
+    assert "Product code does not depend on tests or tools KEPT" in result.stdout
 
 
 @pytest.fixture(name="import_checkout")
@@ -55,12 +55,19 @@ def import_checkout_fixture(tmp_path: Path) -> Path:
         "application",
         "application.services",
         "application.models.inbound",
+        "application.models.outbound",
         "application.protocols.inbound",
         "application.errors",
+        "application.internal",
         "persistence",
         "presentation",
         "infrastructure",
         "di",
+        "di.providers",
+        "di.main",
+        "di.server",
+        "di.container",
+        "di.migrate",
         "config",
     ):
         write_module(tmp_path, f"solution_architect_ai.{name}.__init__")

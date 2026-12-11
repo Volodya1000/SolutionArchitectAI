@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { openAnalysisDetails } from './clarification-helpers';
 
 test('immutable BRD versions produce a persisted A-01 registry with exact source navigation', async ({
   page,
@@ -33,16 +34,14 @@ test('immutable BRD versions produce a persisted A-01 registry with exact source
   const storedOriginal = await page.request.get(`/api/document-versions/${versionId}/content`);
   expect(storedOriginal.ok()).toBe(true);
   expect(await storedOriginal.text()).toBe(original);
-  await versions.getByRole('checkbox', { name: `Анализировать ${name} · ${versionId}` }).check();
+  await versions.getByRole('checkbox', { name: `Анализировать ${name} · v1` }).check();
   await page.getByText('Уточнить анализ', { exact: true }).click();
   await page
     .getByRole('textbox', { name: 'На что обратить внимание (необязательно)' })
     .fill('Требования сервиса отчётности');
   await page.getByRole('button', { name: 'Извлечь требования', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Требования', level: 1 })).toBeVisible();
-  await expect(page.getByText('Извлечение завершено', { exact: true })).toBeVisible({
-    timeout: 30000,
-  });
+  await openAnalysisDetails(page, 'Извлечение завершено');
   const registry = page.getByRole('table', { name: 'Кандидаты требований' });
   await expect(registry.getByRole('row')).not.toHaveCount(1);
   await expect(page.getByText('Весь текст документа обработан.')).toBeVisible();
@@ -50,12 +49,12 @@ test('immutable BRD versions produce a persisted A-01 registry with exact source
   const evidence = registry.getByRole('link', { name: /Источник/ }).first();
   await expect(evidence).toHaveAttribute('href', new RegExp(`version=${versionId}&fragment=`));
   await evidence.click();
-  await expect(page.getByRole('region', { name: `Версия ${versionId}` })).toBeVisible();
-  await expect(page.getByRole('region', { name: `Версия ${versionId}` })).toContainText(
+  await expect(page.getByRole('region', { name: `${name} · v1` })).toBeVisible();
+  await expect(page.getByRole('region', { name: `${name} · v1` })).toContainText(
     'Система должна сохранять отчёты.',
   );
   await page.goto(registryUrl);
-  await expect(page.getByText('Извлечение завершено', { exact: true })).toBeVisible();
+  await openAnalysisDetails(page, 'Извлечение завершено');
   await expect(registry.getByRole('link', { name: /Источник/ }).first()).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
@@ -99,12 +98,10 @@ test('a document can be selected and analyzed with history and optional clarific
   await expect(page.getByLabel('На что обратить внимание (необязательно)')).not.toBeVisible();
   await expect(start).toBeEnabled();
   await start.click();
-  await expect(page.getByText('Извлечение завершено', { exact: true })).toBeVisible({
-    timeout: 30000,
-  });
+  await openAnalysisDetails(page, 'Извлечение завершено');
   const row = page.getByRole('table', { name: 'Кандидаты требований' }).getByRole('row').nth(1);
-  await row.getByText('Цитата из документа', { exact: true }).click();
-  await expect(row.locator('blockquote')).toHaveCount(1);
+  await row.getByText('Оригинал цитаты', { exact: true }).click();
+  await expect(row.locator('pre.source-original')).toHaveCount(1);
   await expect(row.getByText('Технические сведения', { exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

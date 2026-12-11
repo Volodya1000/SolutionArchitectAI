@@ -30,12 +30,18 @@ def check_contract(root: Path, source: str, *, importer: str = "presentation.nes
         "persistence",
         "di",
         "config",
+        "di.providers",
+        "di.main",
+        "di.server",
+        "di.container",
+        "di.migrate",
     ):
         write_package(root, f"{package}.{layer}")
     target: str
     for target in (
         "services",
         "models.inbound",
+        "models.outbound",
         "protocols.inbound",
         "errors",
         "internal",
@@ -115,6 +121,103 @@ def test_public_service_can_depend_on_internal_implementation(tmp_path: Path) ->
         tmp_path, "from solution_architect_ai.application.services import probe\n"
     )
     assert "Presentation uses the Application public interface KEPT" in output
+
+
+@pytest.mark.parametrize("type_checking", [False, True])
+@pytest.mark.parametrize(
+    ("importer", "target", "contract"),
+    [
+        *[
+            (
+                "di.providers.nested",
+                f"di.{entrypoint}",
+                "Providers do not depend on entrypoints or Presentation",
+            )
+            for entrypoint in ("main", "server", "container", "migrate")
+        ],
+        (
+            "di.providers.nested",
+            "presentation",
+            "Providers do not depend on entrypoints or Presentation",
+        ),
+        ("config", "application", "Config is independent of business code"),
+        ("config", "domain", "Config is independent of business code"),
+        *[
+            (source, target, "Inbound DTOs and errors do not depend on execution or outbound DTOs")
+            for source in ("application.models.inbound", "application.errors")
+            for target in (
+                "application.services",
+                "application.internal",
+                "application.protocols",
+                "application.models.outbound",
+            )
+        ],
+        ("application.services", "backend.tests", "Product code does not depend on tests or tools"),
+        (
+            "application.services",
+            "tools.allowed_imports_contract",
+            "Product code does not depend on tests or tools",
+        ),
+    ],
+)
+def test_architecture_contracts_reject_forbidden_imports(
+    tmp_path: Path, importer: str, target: str, contract: str, type_checking: bool
+) -> None:
+    module: str = (
+        target if target.startswith(("backend.", "tools.")) else f"solution_architect_ai.{target}"
+    )
+    source: str = f"import {module}\n"
+    if type_checking:
+        source = f"from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    {source}"
+    output: str = check_contract(tmp_path, source, importer=importer)
+    assert f"{contract} BROKEN" in output
+
+
+@pytest.mark.parametrize("importer", ["domain", "application.services"])
+def test_core_layers_reject_direct_adapter_sdks(tmp_path: Path, importer: str) -> None:
+    source: str = "import httpx\nimport openai\nimport uvicorn\nimport starlette\nimport alembic\nimport pydantic_settings\n"
+    output: str = check_contract(tmp_path, source, importer=importer)
+    assert "Domain and Application do not import adapter SDKs BROKEN" in output
+    for sdk in ("httpx", "openai", "uvicorn", "starlette", "alembic", "pydantic_settings"):
+        assert f"-> {sdk} (l." in output
+
+
+def test_providers_cannot_import_entrypoints_through_relative_imports(tmp_path: Path) -> None:
+    output: str = check_contract(
+        tmp_path, "from ...main.probe import VALUE\n", importer="di.providers.nested"
+    )
+    assert "Providers do not depend on entrypoints or Presentation BROKEN" in output
+
+
+@pytest.mark.parametrize(
+    ("importer", "source"),
+    [
+        ("di.providers", "import solution_architect_ai.application.internal.probe\n"),
+        ("config", "from pydantic import BaseModel\n"),
+        ("application.models.inbound", "import solution_architect_ai.domain.probe\n"),
+        ("infrastructure", "import httpx\n"),
+    ],
+)
+def test_architecture_contracts_preserve_allowed_dependencies(
+    tmp_path: Path, importer: str, source: str
+) -> None:
+    output: str = check_contract(tmp_path, source, importer=importer)
+    assert "0 broken." in output
+
+
+@pytest.mark.parametrize("cyclic", [False, True])
+def test_di_package_cycle_contract_allows_only_one_way_dependencies(
+    tmp_path: Path, cyclic: bool
+) -> None:
+    write_package(
+        tmp_path,
+        "solution_architect_ai.di.providers.second",
+        "from ..first import probe\n" if cyclic else "VALUE = 1\n",
+    )
+    output: str = check_contract(
+        tmp_path, "from ..second import probe\n", importer="di.providers.first"
+    )
+    assert f"Selected packages are acyclic {'BROKEN' if cyclic else 'KEPT'}" in output
 
 
 def configured_contract(

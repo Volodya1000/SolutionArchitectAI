@@ -1,17 +1,19 @@
 from solution_architect_ai.application.internal.policies.extraction_policy import ExtractionPolicy
-from solution_architect_ai.application.internal.workflows.extraction_budget_builder import (
+from solution_architect_ai.application.internal.workflows.extraction.extraction_budget_builder import (
     ExtractionBudgetBuilder,
 )
-from solution_architect_ai.application.internal.workflows.extraction_context_assembler import (
+from solution_architect_ai.application.internal.workflows.extraction.extraction_context_assembler import (
     ExtractionContextAssembler,
 )
-from solution_architect_ai.application.internal.workflows.extraction_finalizer import (
+from solution_architect_ai.application.internal.workflows.extraction.extraction_finalizer import (
     ExtractionFinalizer,
 )
-from solution_architect_ai.application.internal.workflows.extraction_part_extractor import (
+from solution_architect_ai.application.internal.workflows.extraction.extraction_part_extractor import (
     ExtractionPartExtractor,
 )
-from solution_architect_ai.application.internal.workflows.extraction_steps import ExtractionSteps
+from solution_architect_ai.application.internal.workflows.extraction.extraction_steps import (
+    ExtractionSteps,
+)
 
 
 def configured_extraction_steps(

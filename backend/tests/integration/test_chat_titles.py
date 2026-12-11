@@ -17,8 +17,8 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
     RunView,
 )
 from solution_architect_ai.application.models.outbound.chat_title_models import TitleConversation
+from solution_architect_ai.di.database import database_url
 from solution_architect_ai.di.main import bootstrap, create_app
-from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.chat_title_store import SqlAlchemyChatTitleStore
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, RunRow

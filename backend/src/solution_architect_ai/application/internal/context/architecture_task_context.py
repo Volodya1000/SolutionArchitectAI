@@ -6,16 +6,19 @@ from solution_architect_ai.application.models.outbound.task_models import Reposi
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureStore,
 )
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    DraftReader,
+)
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
 
 
 @dataclass(frozen=True, slots=True)
-class ArchitectureTaskContext:
+class ArchitectureTaskContext[StoreT: DraftReader = ArchitectureStore]:
     binding: TaskBinding
     actor: ActorContext
-    store_context: StoreContext[ArchitectureStore]
+    store_context: StoreContext[StoreT]
 
     def __post_init__(self) -> None:
         if self.binding.task_id != self.actor.task_id:

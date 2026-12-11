@@ -20,10 +20,10 @@ from solution_architect_ai.application.internal.agents.requirements_extraction_a
     RequirementsExtractionAgent,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
-from solution_architect_ai.application.internal.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.internal.context.clarification_context_planner import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_planner import (
     ClarificationContextPlanner,
 )
 from solution_architect_ai.application.internal.context.context_models import ContextFragment
@@ -40,16 +40,16 @@ from solution_architect_ai.application.internal.models.extraction_output import 
     RequirementsExtraction,
 )
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
-from solution_architect_ai.application.internal.workflows.clarification_review import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_review import (
     ClarificationReview,
 )
-from solution_architect_ai.application.internal.workflows.clarification_review_cache import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_review_cache import (
     ClarificationReviewCache,
 )
-from solution_architect_ai.application.internal.workflows.clarification_review_progress import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_review_progress import (
     ClarificationReviewProgress,
 )
-from solution_architect_ai.application.internal.workflows.clarification_workflow import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_workflow import (
     ClarificationWorkflow,
 )
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (

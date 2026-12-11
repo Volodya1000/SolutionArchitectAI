@@ -19,7 +19,7 @@ from docx.oxml.xmlchemy import BaseOxmlElement
 from docx.table import Table
 
 from solution_architect_ai.application.internal.agents.extraction_result_mapper import verify_result
-from solution_architect_ai.application.internal.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
 from solution_architect_ai.application.internal.context.context_models import (
@@ -28,10 +28,10 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPart,
     ContextPolicy,
 )
-from solution_architect_ai.application.internal.context.discussion_sources import (
+from solution_architect_ai.application.internal.context.discussion.discussion_sources import (
     DiscussionSourceContextBuilder,
 )
-from solution_architect_ai.application.internal.context.extraction_context_builder import (
+from solution_architect_ai.application.internal.context.extraction.extraction_context_builder import (
     ExtractionContextBuilder,
 )
 from solution_architect_ai.application.internal.documents.document_identity import (
@@ -155,7 +155,7 @@ def test_table_row_keeps_escaped_pipe_and_empty_header_context_across_windows() 
     document: ParsedDocument = DocumentParser().parse(
         uuid4(), uuid4(), f"{header}\n|---|---|---|\n{rows}".encode(), "rules.md", "text/markdown"
     )
-    pack: ContextPack = context(document, 1200)
+    pack: ContextPack = context(document, 700)
     assert len(pack.parts) > 1
     part: ContextPart
     for part in pack.parts:

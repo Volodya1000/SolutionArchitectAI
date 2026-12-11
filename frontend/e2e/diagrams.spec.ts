@@ -42,6 +42,8 @@ async function checkViewer(page: Page, card: Locator) {
   await increase.focus();
   await page.keyboard.press('Enter');
   await expect(scale).toHaveText('300%');
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 844 });
   const canvas = dialog.getByRole('region', { name: 'Прокрутка увеличенной схемы' });
   await expect
     .poll(() => canvas.evaluate((el) => el.scrollWidth - el.clientWidth))
@@ -67,6 +69,7 @@ async function checkViewer(page: Page, card: Locator) {
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(expand).toBeFocused();
+  if (viewport) await page.setViewportSize(viewport);
 }
 
 async function checkThemes(page: Page, cards: Locator) {
@@ -118,6 +121,19 @@ test('real model diagrams retain old and newly published names across reload', a
   );
   await page.getByRole('button', { name: 'Добавить схему в чат' }).click();
   const first = zDiagramView.parse(await (await firstResponse).json());
+  const svg = await page.request.get(`${root}/diagrams/${first.message_id}/files/svg`);
+  expect(svg.ok()).toBe(true);
+  expect(svg.headers()['content-type']).toBe('image/svg+xml');
+  expect(svg.headers()['cache-control']).toBe('private, no-store');
+  expect(svg.headers()['content-security-policy']).toBe(
+    "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+  );
+  expect(
+    svg
+      .headersArray()
+      .filter((header) => header.name.toLowerCase() === 'x-content-type-options')
+      .map((header) => header.value),
+  ).toEqual(['nosniff']);
   const oldCard = page.getByRole('figure', {
     name: 'Схема: Потоки данных отчётности',
   });
@@ -191,21 +207,19 @@ test('real model diagrams retain old and newly published names across reload', a
   await expect(page.getByText(/Проекция модели:/)).toHaveCount(0);
   await expect(page.getByText('ПРОЕКЦИЯ ПРОВЕРЕННОГО СНИМКА')).toHaveCount(0);
   const firstPin = zGitDiagramSourceOutput.parse(first.source);
-  await expect(
-    cards
-      .first()
-      .getByText(`Git-версия · ${firstPin.sha.slice(0, 8)}`, { exact: true })
-      .first(),
-  ).toBeVisible();
-  await expect(
-    cards
-      .last()
-      .getByText(`Git-версия · ${publication.commit_sha.slice(0, 8)}`, { exact: true })
-      .first(),
-  ).toBeVisible();
+  await expect(cards.first().getByText('Git-редакция', { exact: true }).first()).toBeVisible();
+  await expect(cards.last().getByText('Git-редакция', { exact: true }).first()).toBeVisible();
   const fullPin = cards.first().getByText(`Git SHA: ${firstPin.sha}`, { exact: true });
   await expect(fullPin).toBeHidden();
   await cards.first().getByText('Технические сведения', { exact: true }).click();
+  const publishedPin = cards
+    .last()
+    .getByText(`Git SHA: ${publication.commit_sha}`, { exact: true });
+  await expect(publishedPin).toBeHidden();
+  await cards.last().getByText('Технические сведения', { exact: true }).click();
+  await expect(publishedPin).toBeVisible();
+  expect(publication.commit_sha).not.toBe(firstPin.sha);
+  await cards.last().getByText('Технические сведения', { exact: true }).click();
   await expect(fullPin).toBeVisible();
   await cards.first().getByText('Технические сведения', { exact: true }).click();
   await cards

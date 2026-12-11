@@ -16,14 +16,14 @@ from backend.test_helpers.architecture_resources import PublicationResources, pu
 from backend.test_helpers.proposals import WORKSPACE, proposal_record, proposal_stores, ready_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
-from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     command_digest,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
 )
 from solution_architect_ai.application.internal.documents.document_identity import parse_digest
@@ -134,7 +134,26 @@ async def test_index_links_exact_card_message_and_ignores_ordinary_text(
             )
         )
         session.add(ChatRow(id=other_chat, task_id=record.view.task_id, title="Other indexed chat"))
-    await proposal_api.save(proposal_record(other_chat))
+    other: ProposalRecord = proposal_record(other_chat)
+    await proposal_api.save(other)
+    index: httpx.Response = await proposal_api.client.get(f"{proposal_api.root}/proposals")
+    assert index.status_code == 200, index.text
+    assert index.headers["cache-control"] == "private, no-store"
+    assert index.json() == [
+        {
+            "proposal_id": str(item.view.proposal_id),
+            "task_id": str(item.view.task_id),
+            "chat_id": str(item.view.chat_id),
+            "parent_proposal_id": None,
+            "request_text": item.view.request_text,
+            "status": "running",
+            "base_version": 7,
+            "base_digest": "a" * 64,
+            "requirement": item.view.requirement.model_dump(mode="json"),
+            "created_at": item.view.created_at.isoformat().replace("+00:00", "Z"),
+        }
+        for item in (other, record)
+    ]
 
     response: httpx.Response = await proposal_api.client.get(
         f"{proposal_api.root}/chats/{proposal_api.chat_id}/proposals"

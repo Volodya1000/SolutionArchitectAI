@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
 import { z } from 'zod';
-import { clarificationSchema, type Question } from '../src/shared/api/clarifications';
-import { versionSchema } from '../src/shared/api/documents';
+import { clarificationSchema, type Question } from '../src/shared/api/resources/clarifications';
+import { versionSchema } from '../src/shared/api/resources/documents';
 
 export async function readClarifications(page: Page, run: string) {
   const response = await page.request.get(`/api/extractions/${run}/clarifications`);
@@ -121,4 +121,30 @@ export function removeSelectedTestSource(storageKey: string) {
     'import sys; from pathlib import Path; from solution_architect_ai.di.main import bootstrap; root=bootstrap().storage.root.resolve(); target=(root/sys.argv[1]).resolve(); assert target.is_relative_to(root); target.unlink()',
     storageKey,
   );
+}
+
+export async function openAnalysisDocuments(page: Page) {
+  await page.getByText('Об анализе требований', { exact: true }).click();
+  await page
+    .getByRole('link', { name: 'Выбрать документы для нового анализа', exact: true })
+    .click();
+}
+
+export async function openAnalysisDetails(
+  page: Page,
+  status: 'Извлечение завершено' | 'Ожидает ответа архитектора',
+) {
+  const summary = page.getByText(`${status} · сведения об анализе`, { exact: true });
+  const details = page.locator('details').filter({ has: summary });
+  await expect(summary).toBeVisible({ timeout: 30000 });
+  if ((await details.getAttribute('open')) === null) await summary.click();
+  await expect(details.getByText(status, { exact: true })).toBeVisible();
+}
+
+export async function openAllQuestions(page: Page) {
+  if (new URL(page.url()).pathname.endsWith('/questions')) {
+    await page.getByRole('button', { name: /^Все вопросы / }).click();
+  } else {
+    await page.getByRole('tab', { name: /^Уточнения / }).click();
+  }
 }

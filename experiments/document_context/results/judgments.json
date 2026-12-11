@@ -1,0 +1,1466 @@
+{
+  "6df8dbc330688fdb24b36429b5bd1d4ccb5b4dcbec3baee1bc098385ac03daaf": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    },
+    "8": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "9": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "10": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "11": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    },
+    "12": {
+      "gold": "R13",
+      "complete": true,
+      "hallucination": false
+    },
+    "13": {
+      "gold": "R14",
+      "complete": true,
+      "hallucination": false
+    },
+    "14": {
+      "gold": "R15",
+      "complete": true,
+      "hallucination": false
+    },
+    "15": {
+      "gold": "R16",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "d5af297c5b227262e6aa033666716e5e06143b2e4c5aff0d251711a7982eb2cb": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    },
+    "8": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "9": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "10": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "11": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "da563a314e8405c8791d43497a6991dcc3029930a3614ee6316b4d1f869d857f": {
+    "0": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "de1a3ad6cd35d6342f0a9fe110f208f152c948146883507c26f35801a8ad63f5": {
+    "0": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    }
+  },
+  "efe42ed3c2f780ad869ff8ce45ccfa15930d1bcd40a610ba7454be8af5623c4d": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "9971f75045dfa0c5df66ceac289c0e392644f29947d535a2bbf59046d8cb9d85": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "48678cbb1c8141bef4153c6910403c08b3e679f84b0f6be3c995af4c9de94669": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "f2c5ef0b0204ee53566cd893e03dafa8e203ef8151eecafc12bad6d2a1a0c6be": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    },
+    "8": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "9": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "10": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "11": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    },
+    "12": {
+      "gold": "R13",
+      "complete": true,
+      "hallucination": false
+    },
+    "13": {
+      "gold": "R14",
+      "complete": true,
+      "hallucination": false
+    },
+    "14": {
+      "gold": "R15",
+      "complete": true,
+      "hallucination": false
+    },
+    "15": {
+      "gold": "R16",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "a995b948c6bb1bd3dad5295e6c28c19e3986d6eaa27d68dc308fcad57dfdf6d8": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    },
+    "8": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "9": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "10": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "11": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    },
+    "12": {
+      "gold": "R13",
+      "complete": true,
+      "hallucination": false
+    },
+    "13": {
+      "gold": "R14",
+      "complete": true,
+      "hallucination": false
+    },
+    "14": {
+      "gold": "R15",
+      "complete": true,
+      "hallucination": false
+    },
+    "15": {
+      "gold": "R16",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "bcd894d65c3ca13d764afb83c9d3b29dd09636a720ff3dff54c2f72daf75071e": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    },
+    "8": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "9": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "10": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "11": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    },
+    "12": {
+      "gold": "R13",
+      "complete": true,
+      "hallucination": false
+    },
+    "13": {
+      "gold": "R14",
+      "complete": true,
+      "hallucination": false
+    },
+    "14": {
+      "gold": "R15",
+      "complete": true,
+      "hallucination": false
+    },
+    "15": {
+      "gold": "R16",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "04cae4e0f5a0b6f1049b576a2f10f698370081618e3cad796b8c0205178e19c2": {
+    "0": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R14",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R15",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R16",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "0b69d06668a955b37c77cda2cc53eff6500fdbac1a0be6a0988ac3a0937eff62": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "fc5856394c43e76367fe6c1cda6bbef71aeff30c7d594bfd41fcc30a6a1e71d5": {
+    "0": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    }
+  },
+  "5277cba595ab70d0e9bab535dd3dcd9bedb58afbe4c2af1b9f426838657f2bdb": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    },
+    "8": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "507771081d62d815bb3f2c4a182f527137ed9e536e228cb8c5c2e79217c4bced": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    },
+    "8": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "9": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "10": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "11": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    },
+    "12": {
+      "gold": "R13",
+      "complete": true,
+      "hallucination": false
+    },
+    "13": {
+      "gold": "R14",
+      "complete": true,
+      "hallucination": false
+    },
+    "14": {
+      "gold": "R15",
+      "complete": true,
+      "hallucination": false
+    },
+    "15": {
+      "gold": "R16",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "276e0197a7e018a2520efb00a2868c7af49a5ee352f609e4fcb403a4b9545f71": {
+    "0": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    }
+  },
+  "3ae29da9d0674bc4046acd5d7b307485f2c2176117427af69a06c3cad9268300": {
+    "0": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "103b40032d7251063638199b57fbb649b30ebd6a81ffaaf8c8053a899e1cb0c1": {
+    "0": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    }
+  },
+  "de03a616bbc5e0d6d787430460561050cc66d39829ceb265bde9dc2bb2e461ab": {
+    "0": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R13",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "15b3edd279154810498ac695741c39666481ac7e23d8c459546f7def71a88e09": {
+    "0": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R09",
+      "complete": false,
+      "hallucination": false
+    }
+  },
+  "f25c8a327f6ea4050f478223acd7bc44f62282158f0ff774bcda75ad5bafbeb5": {
+    "0": {
+      "gold": "R10",
+      "complete": false,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R10",
+      "complete": false,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R11",
+      "complete": false,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R11",
+      "complete": false,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R12",
+      "complete": false,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R12",
+      "complete": false,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "8": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "9": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "10": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "11": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "12": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    },
+    "13": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    }
+  },
+  "60e96102d9dfbefc724b1e0327654434f059b9e97a80eb084a575770234d525b": {
+    "0": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R13",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "7f0156dd42a71c27a1d9fef5e3c38e139199cee1a5a63f5c68149a8d74ec9c60": {
+    "0": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    }
+  },
+  "ce71d64789baa0cfdba0621fb3720e8e5bbc3763958a41780a0bba40fe6ab876": {
+    "0": {
+      "gold": "R07",
+      "complete": false,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R07",
+      "complete": false,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R08",
+      "complete": false,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R08",
+      "complete": false,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "6b9a357c5ee767e1a1113dad8023c776e57fd29860c2de3d789430a82ed56585": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "e38eb99cbe04d99ca286aad781340c4b145a16d0196529356bbbc9848336f171": {
+    "0": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R13",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R14",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R15",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R16",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "939271bd7502394fe13937502217c24beb170181b12bf92eb8f4250c791cf89d": {
+    "0": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R13",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R14",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R15",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "558cc019f6364cc3357b20e7161cef3875a53a38e8d56456814f4ff3f03e3883": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "392912d72ebe3506b606432cfd8056bfb8e9b01f1ecc60b6fbabf924da5112f2": {
+    "0": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R13",
+      "complete": false,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R14",
+      "complete": false,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R15",
+      "complete": false,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R16",
+      "complete": false,
+      "hallucination": false
+    }
+  },
+  "aac51265e421a640116ee22955841109d38cded56e1e9ce204155908d3dfebe7": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    },
+    "8": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "9": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "10": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "11": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    },
+    "12": {
+      "gold": "R13",
+      "complete": true,
+      "hallucination": false
+    },
+    "13": {
+      "gold": "R14",
+      "complete": true,
+      "hallucination": false
+    },
+    "14": {
+      "gold": "R15",
+      "complete": true,
+      "hallucination": false
+    },
+    "15": {
+      "gold": "R16",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "0626a0ead6d47092d5ebaf76f65a814dfc2d7e321cc3e8807a0e96418c6771a4": {
+    "0": {
+      "gold": "R01",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R02",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R03",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R04",
+      "complete": true,
+      "hallucination": false
+    },
+    "4": {
+      "gold": "R05",
+      "complete": true,
+      "hallucination": false
+    },
+    "5": {
+      "gold": "R06",
+      "complete": true,
+      "hallucination": false
+    },
+    "6": {
+      "gold": "R07",
+      "complete": true,
+      "hallucination": false
+    },
+    "7": {
+      "gold": "R08",
+      "complete": true,
+      "hallucination": false
+    },
+    "8": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    }
+  },
+  "62373dc50049b133d0d4f0cfbbbd3c5f69b3c047d5b02e5f45b8cad150e7c9ec": {
+    "0": {
+      "gold": "R09",
+      "complete": true,
+      "hallucination": false
+    },
+    "1": {
+      "gold": "R10",
+      "complete": true,
+      "hallucination": false
+    },
+    "2": {
+      "gold": "R11",
+      "complete": true,
+      "hallucination": false
+    },
+    "3": {
+      "gold": "R12",
+      "complete": true,
+      "hallucination": false
+    }
+  }
+}

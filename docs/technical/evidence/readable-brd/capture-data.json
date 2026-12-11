@@ -1,0 +1,12 @@
+{
+  "run_id": "e0784ad5-f7a1-4e11-a4ab-c5e8ccb41ce0",
+  "version_id": "d9ec859f-ac0f-4494-8d1f-53b74df9f3bb",
+  "task_id": "e8ff6f10-28a5-4bed-a1a4-41ec4a4ecb3d",
+  "newer_version_id": "f61664ae-404a-4db1-9a46-0599c9693015",
+  "stack": "React/Vite frontend on branch feat/readable-brd-labels; FastAPI/PostgreSQL acceptance backend; deterministic fake-chat extraction after live provider HTTP503",
+  "viewports": [
+    "1440x1000",
+    "390x844"
+  ],
+  "errors": []
+}

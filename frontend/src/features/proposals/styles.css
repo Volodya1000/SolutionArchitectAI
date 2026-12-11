@@ -1,0 +1,140 @@
+.proposals-page {
+  display: grid;
+  gap: 20px;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+.proposals-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+}
+.proposals-heading h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+.proposals-heading p {
+  color: var(--muted);
+}
+.entry-panel {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  min-width: 0;
+}
+.entry-panel h2 {
+  margin-top: 0;
+  font-size: 1.13rem;
+}
+.entry-panel p {
+  line-height: 1.6;
+}
+.entry-panel label {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+}
+.entry-panel select,
+.entry-panel input:not([type='checkbox']),
+.entry-panel textarea {
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--text);
+}
+.entry-panel fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.entry-panel .entry-confirm,
+.catalog-objects label {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+}
+.entry-panel input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.entry-identity,
+.entry-panel pre,
+.catalog-objects small {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+}
+.catalog-objects {
+  max-height: 350px;
+  overflow: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.catalog-objects small {
+  display: block;
+  color: var(--muted);
+}
+.proposal-index {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.proposal-index li {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.proposal-index li > div {
+  min-width: 0;
+}
+.proposal-index li > div:last-child {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  flex-shrink: 0;
+  font-size: 0.85rem;
+}
+.proposal-index a {
+  font-weight: 600;
+  color: var(--accent);
+}
+.proposal-index p,
+.proposal-index small {
+  color: var(--muted);
+}
+.proposal-index p {
+  margin-block: 7px;
+}
+@media (max-width: 680px) {
+  .proposals-heading,
+  .proposal-index li {
+    flex-direction: column;
+  }
+  .entry-panel {
+    padding: 16px;
+  }
+  .entry-panel button {
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+    min-height: 40px;
+  }
+  .proposal-index li > div:last-child {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

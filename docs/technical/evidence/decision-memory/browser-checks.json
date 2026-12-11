@@ -1,0 +1,39 @@
+{
+  "checks": [
+    "Loaded and reloaded decision keeps explicit historical model version3",
+    "Keyboard archive disclosure retains exact original decision, rationale, alternative, requirement and source quote; no replacement rationale authored",
+    "Keyboard source activation retains exactv1 after reload; original disclosure and downloaded source bytes match saved SHA256",
+    "Keyboard navigation preserves original proposal message hash and source->decision3->initiatingchat2 return context",
+    "Actual four-column SourceTables row link preserves run/version/fragment; legitimate R-02 decision/chat return tested separately without fabricated cross-task context",
+    "Genuine four-cell corporate catalog preserves name, capability, HTTPS and443 without default pipe syntax; exact raw row and complete downloaded document preserved",
+    "Mobile menu and task-scoped proposal navigation activate by keyboard",
+    "Real model catalog opens named properties by keyboard; Escape closes modal and removes object selection",
+    "Explicit intermediate artifact link opens actual JSON; unavailable final export stays identified separately",
+    "Empty source chat390/360 shows input and send inside viewport; typing then clearing saves no new message and preserves original R-02 chat"
+  ],
+  "downloads": [
+    {
+      "name": "r02-original-v1.md",
+      "bytes": 984,
+      "sha256": "34786046ebec96902274c41c49320ba055da26358f113b3c908f6812e4c69e60",
+      "suggestedFilename": "reporting-system-R-02-input.md"
+    },
+    {
+      "name": "corporate-catalog-original.md",
+      "bytes": 18047,
+      "sha256": "a9820f2ff6a9c67e6c9c739f05d46006c7e64a6848befcca254a152c9f280309",
+      "suggestedFilename": "reporting-system-input-parts-I-II.md"
+    }
+  ],
+  "artifact": {
+    "status": 200,
+    "contentType": "application/json",
+    "topLevelFields": [
+      "artifact",
+      "revision",
+      "model",
+      "publications"
+    ],
+    "path": "/api/tasks/e8ff6f10-28a5-4bed-a1a4-41ec4a4ecb3d/architecture/analyses/e0784ad5-f7a1-4e11-a4ab-c5e8ccb41ce0/artifacts/A-01?cycle=0"
+  }
+}

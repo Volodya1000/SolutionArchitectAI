@@ -1,0 +1,10 @@
+{
+  "recordings_sha256": "880d72e6a75b05a01be07ed15bf604b73abec54826ce78796b351dfe0328cec3",
+  "implementation_sha": "df2b059159e5b1d4a91874e78bb870bb5a6275b9",
+  "sources": {
+    "reporting-system.md.source": "a9820f2ff6a9c67e6c9c739f05d46006c7e64a6848befcca254a152c9f280309",
+    "parts-i-ii.pdf": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6"
+  },
+  "evaluation": "bounded_project_examples_no_independent_gold_or_semantic_score",
+  "cost_usd": null
+}

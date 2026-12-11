@@ -10,28 +10,27 @@ from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI
 from pydantic import TypeAdapter, ValidationError
 
-from solution_architect_ai.application.errors.document_errors import DocumentFailure
 from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalExecutor
 from solution_architect_ai.application.protocols.outbound.publication_events import (
     PublicationObserver,
 )
-from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.config.models import Mode
 from solution_architect_ai.config.settings import Settings, load_settings
-from solution_architect_ai.di.architecture import ArchitectureProvider
-from solution_architect_ai.di.chat_titles import ChatTitleProvider
-from solution_architect_ai.di.diagrams import DiagramProvider
-from solution_architect_ai.di.discussions import DiscussionProvider
-from solution_architect_ai.di.documents import DocumentProvider
-from solution_architect_ai.di.extraction import ExtractionProvider
-from solution_architect_ai.di.proposals import ProposalProvider
-from solution_architect_ai.di.providers import AppProvider
+from solution_architect_ai.di.providers.app import AppProvider
+from solution_architect_ai.di.providers.architecture import ArchitectureProvider
+from solution_architect_ai.di.providers.chat_titles import ChatTitleProvider
+from solution_architect_ai.di.providers.diagrams import DiagramProvider
+from solution_architect_ai.di.providers.discussions import DiscussionProvider
+from solution_architect_ai.di.providers.documents import DocumentProvider
+from solution_architect_ai.di.providers.extraction import ExtractionProvider
+from solution_architect_ai.di.providers.overview import OverviewProvider
+from solution_architect_ai.di.providers.proposals import ProposalProvider
+from solution_architect_ai.di.providers.sketches import SketchProvider
+from solution_architect_ai.di.providers.task_scope import TaskScopeProvider
 from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
     ArchitectureRecoveryWorker,
 )
-from solution_architect_ai.infrastructure.workers.chat_title_worker import ChatTitleWorker
-from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
-from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
+from solution_architect_ai.infrastructure.workers.task_workers import TaskWorkerSupervisor
 from solution_architect_ai.presentation.api import create_http_app
 from solution_architect_ai.presentation.error_handlers import register_error_handlers
 
@@ -56,7 +55,10 @@ def create_app(*, publication_observer: PublicationObserver | None = None) -> Fa
         DiscussionProvider(),
         ArchitectureProvider(publication_observer),
         DiagramProvider(),
+        SketchProvider(),
+        OverviewProvider(),
         ProposalProvider(),
+        TaskScopeProvider(),
         context={Settings: settings},
     )
 
@@ -80,30 +82,19 @@ def create_app(*, publication_observer: PublicationObserver | None = None) -> Fa
 async def workers(
     container: AsyncContainer, required_tasks: list[asyncio.Task[None]] | None = None
 ) -> AsyncGenerator[None]:
-    worker: RunWorker = await container.get(RunWorker)
-    extraction: ExtractionWorker = await container.get(ExtractionWorker)
-    titles: ChatTitleWorker = await container.get(ChatTitleWorker)
-    documents: DocumentService = await container.get(DocumentService)
+    supervisor: TaskWorkerSupervisor = await container.get(TaskWorkerSupervisor)
     architecture: ArchitectureRecoveryWorker = await container.get(ArchitectureRecoveryWorker)
     await container.get(ProposalExecutor)
-    await worker.recover()
     await architecture.recover()
-    try:
-        await documents.recover_uploads()
-    except DocumentFailure as error:
-        logging.getLogger(__name__).error("document_recovery_pending code=%s", error.code.value)
+    await supervisor.recover()
     group: asyncio.TaskGroup
     async with asyncio.TaskGroup() as group:
-        chat_task: asyncio.Task[None] = group.create_task(worker.serve())
-        title_task: asyncio.Task[None] = group.create_task(titles.serve())
-        extraction_task: asyncio.Task[None] = group.create_task(extraction.serve())
+        scoped_task: asyncio.Task[None] = group.create_task(supervisor.serve())
         architecture_task: asyncio.Task[None] = group.create_task(architecture.serve())
         if required_tasks is not None:
-            required_tasks.extend((chat_task, extraction_task, architecture_task, title_task))
+            required_tasks.extend((scoped_task, architecture_task))
         try:
             yield
         finally:
-            worker.stopping.set()
-            titles.stopping.set()
-            extraction.stopping.set()
+            supervisor.stopping.set()
             architecture.stopping.set()

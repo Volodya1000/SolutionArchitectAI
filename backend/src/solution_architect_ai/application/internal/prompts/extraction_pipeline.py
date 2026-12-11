@@ -25,7 +25,7 @@ from solution_architect_ai.application.models.inbound.extraction_pipeline_models
     ExtractionPipelineVersions,
 )
 
-EXTRACTION_CONTEXT_CONTRACT_VERSION: Final[str] = "source-aliases-1"
+EXTRACTION_CONTEXT_CONTRACT_VERSION: Final[str] = "adaptive-context-1"
 
 
 def current_extraction_pipeline_versions() -> ExtractionPipelineVersions:

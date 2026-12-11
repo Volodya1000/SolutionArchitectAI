@@ -1,0 +1,44 @@
+[
+  {
+    "viewport_width": 1440,
+    "theme": "light",
+    "card": "Эскиз: Пример потока данных · вариант 2",
+    "image_width": 695,
+    "natural_image_width": 556,
+    "compact_scale": 1.25,
+    "svg_minimum_font_px": 11.0,
+    "compact_minimum_font_px": 13.75,
+    "reload": "same saved sketch",
+    "keyboard_zoom": "125%, reset to 100%",
+    "page_overflow": false,
+    "visible_technical_identifiers": false
+  },
+  {
+    "viewport_width": 1440,
+    "theme": "dark",
+    "card": "Эскиз: Пример потока данных · вариант 2",
+    "image_width": 695,
+    "natural_image_width": 556,
+    "compact_scale": 1.25,
+    "svg_minimum_font_px": 11.0,
+    "compact_minimum_font_px": 13.75,
+    "reload": "same saved sketch",
+    "keyboard_zoom": "125%, reset to 100%",
+    "page_overflow": false,
+    "visible_technical_identifiers": false
+  },
+  {
+    "viewport_width": 390,
+    "theme": "light",
+    "card": "Эскиз: Пример потока данных · вариант 2",
+    "image_width": 695,
+    "natural_image_width": 556,
+    "compact_scale": 1.25,
+    "svg_minimum_font_px": 11.0,
+    "compact_minimum_font_px": 13.75,
+    "reload": "same saved sketch",
+    "keyboard_zoom": "125%, reset to 100%",
+    "page_overflow": false,
+    "visible_technical_identifiers": false
+  }
+]

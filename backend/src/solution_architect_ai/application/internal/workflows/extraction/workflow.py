@@ -4,8 +4,11 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from uuid import UUID
 
-from solution_architect_ai.application.internal.workflows.clarification_workflow import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_workflow import (
     ClarificationWorkflow,
+)
+from solution_architect_ai.application.internal.workflows.extraction.extraction_steps import (
+    ExtractionSteps,
 )
 from solution_architect_ai.application.internal.workflows.extraction.policy import (
     CheckpointFacts,
@@ -16,7 +19,6 @@ from solution_architect_ai.application.internal.workflows.extraction.policy impo
     clarification_wait,
     continuation_action,
 )
-from solution_architect_ai.application.internal.workflows.extraction_steps import ExtractionSteps
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
 
 

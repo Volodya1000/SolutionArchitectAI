@@ -29,12 +29,12 @@ from solution_architect_ai.application.protocols.outbound.structured_protocols i
     StructuredModel,
 )
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.documents import DocumentProvider
-from solution_architect_ai.di.extraction import ExtractionProvider
-from solution_architect_ai.di.llm_transport import LLMHttpClients
 from solution_architect_ai.di.main import bootstrap
-from solution_architect_ai.di.providers import AppProvider
+from solution_architect_ai.di.providers.app import AppProvider
+from solution_architect_ai.di.providers.documents import DocumentProvider
+from solution_architect_ai.di.providers.extraction import ExtractionProvider
 from solution_architect_ai.domain.messages import MessageRole
+from solution_architect_ai.infrastructure.llm.http_clients import LLMHttpClients
 
 
 class Answer(BaseModel):

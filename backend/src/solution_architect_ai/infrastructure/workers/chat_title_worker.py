@@ -3,7 +3,7 @@ import logging
 
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
 from solution_architect_ai.application.errors.transaction_errors import TransactionRetriesExhausted
-from solution_architect_ai.application.internal.workflows.chat_title import ChatTitleWorkflow
+from solution_architect_ai.application.internal.workflows.chat.chat_title import ChatTitleWorkflow
 
 logger: logging.Logger = logging.getLogger(__name__)
 

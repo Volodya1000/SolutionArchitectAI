@@ -11,7 +11,7 @@ dependencies = [
     "langchain-core==1.8.4",
     "langchain-openai==1.8.5",
     "langgraph==1.2.24",
-    "langgraph-checkpoint-postgres==3.2.1",
+    "langgraph-checkpoint-postgres==3.3.0",
     "markdown-it-py==4.3.0",
     "psycopg[binary,pool]==3.3.9",
     "pydantic==2.14.4",
@@ -21,6 +21,7 @@ dependencies = [
     "pyyaml==6.0.4",
     "sqlalchemy[asyncio]==2.1.9",
     "tenacity==9.2.1",
+    "tiktoken==0.14.0",
     "uvicorn[standard]==0.54.0",
 ]
 

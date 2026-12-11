@@ -1,5 +1,3 @@
-from urllib.parse import quote
-
 from dishka.integrations.fastapi import DishkaRoute
 from fastapi import APIRouter, Response
 from fastapi.responses import JSONResponse
@@ -10,6 +8,8 @@ from solution_architect_ai.application.models.inbound.architecture_dto import Dr
 from solution_architect_ai.application.models.inbound.architecture_history_models import (
     DraftBaseReview,
     GitArtifactView,
+    RepositoryHistory,
+    RevisionFiles,
     RevisionView,
     SourceContent,
 )
@@ -19,6 +19,7 @@ from solution_architect_ai.application.models.inbound.document_dto import (
 )
 from solution_architect_ai.application.models.inbound.git_models import ModelDiff
 from solution_architect_ai.application.models.inbound.publication_models import (
+    DraftPublicationReview,
     OperationView,
     PublicationResult,
 )
@@ -33,12 +34,14 @@ from solution_architect_ai.presentation.dependencies.publication import (
     ReadDraftSource,
     ReadHistory,
     ReadOperation,
+    ReadPublicationReview,
     ReadRevision,
     ReadRevisionSource,
     WriteBaseAcceptance,
     WriteInitialization,
     WritePublication,
 )
+from solution_architect_ai.presentation.file_responses import DOCUMENT_FILE_SPEC, document_response
 
 router: APIRouter = APIRouter(
     prefix="/api/tasks/{task_id}", tags=["Architecture publication"], route_class=DishkaRoute
@@ -82,6 +85,23 @@ async def get_operation(request: ReadOperation) -> OperationView:
     return await service.get_operation(operation_id)
 
 
+@router.get("/architecture/publication-review")
+async def publication_review(request: ReadPublicationReview) -> DraftPublicationReview:
+    service, task_id, version, head = request
+    return await service.review(task_id, version, head)
+
+
+@router.get("/architecture/history")
+async def history(service: ReadHistory) -> RepositoryHistory:
+    return await service.history()
+
+
+@router.get("/architecture/revisions/{sha}/files")
+async def revision_files(request: ReadRevision) -> RevisionFiles:
+    service, sha = request
+    return await service.files(sha)
+
+
 @router.get("/architecture/revisions/{sha}")
 async def revision(request: ReadRevision) -> RevisionView:
     service, sha = request
@@ -115,12 +135,8 @@ def source_response(
     result: DocumentVersionView | StoredParse | SourceContent,
 ) -> DocumentVersionView | StoredParse | Response:
     if isinstance(result, SourceContent):
-        return Response(
-            content=result.content,
-            media_type=result.metadata.mime_type,
-            headers={
-                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(result.metadata.original_name, safe='')}"
-            },
+        return document_response(
+            result.content, result.metadata.original_name, result.metadata.mime_type
         )
     return result
 
@@ -128,6 +144,7 @@ def source_response(
 @router.get(
     "/architecture/revisions/{sha}/sources/{source_id}/{part}",
     response_model=DocumentVersionView | StoredParse,
+    responses={200: DOCUMENT_FILE_SPEC},
 )
 async def revision_source(
     request: ReadRevisionSource,
@@ -139,6 +156,7 @@ async def revision_source(
 @router.get(
     "/architecture-draft/revisions/{version}/sources/{source_id}/{part}",
     response_model=DocumentVersionView | StoredParse,
+    responses={200: DOCUMENT_FILE_SPEC},
 )
 async def draft_source(request: ReadDraftSource) -> DocumentVersionView | StoredParse | Response:
     service, version, source_id, part = request

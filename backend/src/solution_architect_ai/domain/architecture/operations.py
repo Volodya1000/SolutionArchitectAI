@@ -13,10 +13,8 @@ from solution_architect_ai.domain.architecture.commands import (
     RenameObject,
     SetRelationshipTarget,
 )
-from solution_architect_ai.domain.architecture.invalidation import (
-    invalidate_changes,
-    subject_records,
-)
+from solution_architect_ai.domain.architecture.dependency_graph import subject_records
+from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
     ArchitectureObject,

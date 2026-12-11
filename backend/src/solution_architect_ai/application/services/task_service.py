@@ -7,8 +7,10 @@ from solution_architect_ai.application.internal.context.actor_context import (
     ensure_can_write,
 )
 from solution_architect_ai.application.models.inbound.task_models import (
+    ProjectSummary,
     TaskBinding,
     TaskGitState,
+    TaskSummary,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -29,6 +31,16 @@ class TaskService:
         self._store_context: StoreContext[TaskStore] = store_context
         self._actor: ActorContext = actor
         self._workspace_id: UUID = workspace_id
+
+    async def list_projects(self) -> list[ProjectSummary]:
+        store: TaskStore
+        async with self._store_context.open() as store:
+            return await store.list_projects(self._workspace_id)
+
+    async def list_tasks(self, project_id: UUID) -> list[TaskSummary]:
+        store: TaskStore
+        async with self._store_context.open() as store:
+            return await store.list_tasks(project_id, self._workspace_id)
 
     async def authorize(self, task_id: UUID, access: TaskAccess = TaskAccess.READ) -> TaskBinding:
         store: TaskStore

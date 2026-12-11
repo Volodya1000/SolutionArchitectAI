@@ -9,6 +9,7 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentFailure,
 )
 from solution_architect_ai.domain.documents import (
+    DOCX_PARSER_VERSION,
     DocumentFragment,
     DocumentStructure,
     LocatorKind,
@@ -31,6 +32,20 @@ from solution_architect_ai.infrastructure.parsers.docx_parser import parse_docx
 from solution_architect_ai.infrastructure.parsers.pdf_parser import parse_pdf
 
 
+def select_parser_version(mime: str, requested: str | None) -> str:
+    selected: str = (
+        (DOCX_PARSER_VERSION if mime == DOCX_MIME else PARSER_VERSION)
+        if requested is None
+        else requested
+    )
+    supported: tuple[str, ...] = (
+        (PARSER_VERSION, DOCX_PARSER_VERSION) if mime == DOCX_MIME else (PARSER_VERSION,)
+    )
+    if selected not in supported:
+        raise DocumentFailure(DocumentErrorCode.CORRUPT_PARSE)
+    return selected
+
+
 class DocumentParser:
     def __init__(self) -> None:
         self.validator: DocumentValidator = DocumentValidator()
@@ -40,14 +55,22 @@ class DocumentParser:
         return self.validator.validate(content, filename, mime_type).mime_type
 
     def parse(
-        self, file_id: UUID, version_id: UUID, content: bytes, filename: str, mime_type: str
+        self,
+        file_id: UUID,
+        version_id: UUID,
+        content: bytes,
+        filename: str,
+        mime_type: str,
+        *,
+        parser_version: str | None = None,
     ) -> ParsedDocument:
         validated: ValidatedDocument = self.validator.validate(content, filename, mime_type)
         mime: str = validated.mime_type
+        parser_version = select_parser_version(mime, parser_version)
         if mime == PDF_MIME:
             return parse_pdf(file_id, version_id, content)
         if mime == DOCX_MIME:
-            return parse_docx(file_id, version_id, content)
+            return parse_docx(file_id, version_id, content, parser_version=parser_version)
         text: str | None = validated.text
         if text is None:
             raise DocumentFailure(DocumentErrorCode.INVALID_TEXT)

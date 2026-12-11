@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { readClarifications, runStatus, uploadAndAnalyze } from './clarification-helpers';
+import {
+  openAnalysisDocuments,
+  readClarifications,
+  runStatus,
+  uploadAndAnalyze,
+} from './clarification-helpers';
 
 test.use({ viewport: { width: 1440, height: 1000 } });
 
@@ -43,16 +48,14 @@ test('a requirement opens its question and returns with focus and a separately a
   await expect(
     row.getByText('Основание: Решение архитектора после предметного обсуждения'),
   ).toBeVisible();
-  await row.getByText('Цитата из документа', { exact: true }).first().click();
-  await expect(row.locator('blockquote').first()).toContainText('R-04');
+  await row.getByText('Оригинал цитаты', { exact: true }).first().click();
+  await expect(row.locator('pre.source-original').first()).toContainText('R-04');
   await page.screenshot({ path: testInfo.outputPath('answered-requirement-desktop.png') });
 });
 
 test('version history and source discussion retain the selected analysis', async ({ page }) => {
   const { run, name, version } = await uploadAndAnalyze(page, 'complete');
-  await page
-    .getByRole('link', { name: 'Выбрать документы для нового анализа', exact: true })
-    .click();
+  await openAnalysisDocuments(page);
   await page.getByRole('button', { name: `История версий ${name}`, exact: true }).click();
   await page
     .getByRole('table', { name: `Версии ${name}` })
@@ -61,7 +64,14 @@ test('version history and source discussion retain the selected analysis', async
     .click();
   await expect.poll(() => new URL(page.url()).searchParams.get('run')).toBe(run);
   await expect.poll(() => new URL(page.url()).searchParams.get('version')).toBe(version.version_id);
-  const subject = page.getByRole('article').filter({ hasText: 'R-04' }).first();
+  await page
+    .getByRole('row')
+    .filter({ hasText: 'R-04' })
+    .first()
+    .getByRole('link', { name: /^Строка/ })
+    .click();
+  const subject = page.locator('.selected-fragment');
+  await expect.poll(() => new URL(page.url()).searchParams.get('run')).toBe(run);
   const command = page.waitForRequest(
     (request) =>
       new URL(request.url()).pathname === '/api/discussions' && request.method() === 'POST',
@@ -71,7 +81,7 @@ test('version history and source discussion retain the selected analysis', async
   expect(payload).toMatchObject({
     subject: { kind: 'source', analysis_id: run, version_id: version.version_id },
   });
-  await page.getByRole('link', { name: 'Вернуться к источнику', exact: true }).click();
+  await page.getByRole('link', { name: /^Вернуться к источнику(?: · |$)/ }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get('run')).toBe(run);
 });
 
@@ -102,9 +112,7 @@ test('a reused assumption opens its risk and returns inside the selected analysi
     await card.getByLabel(label, { exact: true }).fill(value);
   await card.getByRole('button', { name: 'Принять допущение', exact: true }).click();
   await expect.poll(async () => (await runStatus(page, first)).status).toBe('completed');
-  await page
-    .getByRole('link', { name: 'Выбрать документы для нового анализа', exact: true })
-    .click();
+  await openAnalysisDocuments(page);
   await page.getByRole('button', { name: 'Повторить анализ', exact: true }).click();
   await expect(page).toHaveURL(/\/requirements\?run=/);
   const second = new URL(page.url()).searchParams.get('run');
@@ -128,9 +136,7 @@ test('an explicit history choice is sent without changing the pinned document an
   const { run: first } = await uploadAndAnalyze(page, 'complete');
   const firstHistory = (await readClarifications(page, first)).history_id;
   const { run: second } = await uploadAndAnalyze(page, 'complete');
-  await page
-    .getByRole('link', { name: 'Выбрать документы для нового анализа', exact: true })
-    .click();
+  await openAnalysisDocuments(page);
   await page.getByLabel('Начать с новой историей уточнений', { exact: true }).uncheck();
   await page.getByRole('combobox', { name: 'История уточнений', exact: true }).selectOption(first);
   expect(new URL(page.url()).searchParams.get('run')).toBe(second);

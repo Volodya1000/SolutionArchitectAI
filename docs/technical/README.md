@@ -2,6 +2,9 @@
 
 Реализованные границы backend: [публичный Application, workflows и адаптеры](backend-architecture.md).
 
+Принятое решение по документам: [ADR 0001 — сохранить парсеры и адаптивные бюджеты](adr/0001-document-context.md).
+Исследование закрыто; Docling и PR #72 в production не внедряются.
+
 Этапы 1–4B реализованы в `main`, включая уточнение требований, версионные черновики Domain и Git-публикацию. В предполагаемом рабочем процессе архитектор получает обоснованный diff на основе требований и прошлых решений, принимает или отклоняет изменения и видит схему соответствующей редакции. BRD и порядок следующих поставок представлены для согласования. [Обоснование](architecture-workflow-decision.md) · [Roadmap и приёмка](pull-request-roadmap.md)
 
 Историческая оценка LLM-стека от 12 ноября 2026 года опиралась на [ChatOpenAI](https://docs.langchain.com/oss/python/integrations/chat/openai), [LangGraph](https://docs.langchain.com/oss/python/langgraph/graph-api) и [PostgreSQL checkpointer](https://github.com/langchain-ai/langgraph/tree/main/libs/checkpoint-postgres). Установленные версии определяют [backend lock](../../backend/uv.lock) и [frontend lock](../../frontend/pnpm-lock.yaml).
@@ -81,6 +84,7 @@ Kafka, 2FA и прокси синтетической системы отчёт�
 | Роли, контракты, промпты и полномочия | [agents.md](agents.md) |
 | Операции проектирования, зависимости, resume | [agent-pipeline.md](agent-pipeline.md) |
 | StructuredOutputGenerator и выбор библиотеки | [structured-output.md](structured-output.md) |
+| Ограниченное продолжение анализа после временного отказа модели | [extraction-retry.md](extraction-retry.md) |
 | Сборка контекста по версиям требований, решений и модели | [context-management.md](context-management.md) |
 | Один Settings, источники и RetryConfig | [configuration.md](configuration.md) |
 | Предварительный просмотр моделей и чат | [frontend.md](frontend.md) |

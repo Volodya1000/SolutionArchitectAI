@@ -25,7 +25,7 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPart,
     ContextPolicy,
 )
-from solution_architect_ai.application.internal.context.extraction_context_builder import (
+from solution_architect_ai.application.internal.context.extraction.extraction_context_builder import (
     ExtractionContextBuilder,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget

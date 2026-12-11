@@ -1,7 +1,11 @@
 from dataclasses import dataclass, field
+from math import isfinite
 from uuid import UUID
 
-from solution_architect_ai.application.models.inbound.model_profile import StructuredMode
+from solution_architect_ai.application.models.inbound.model_profile import (
+    StructuredMode,
+    input_token_budget,
+)
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.documents import SourceLocator
 
@@ -13,15 +17,32 @@ class ContextPolicy:
     service_tokens: int
     mode: StructuredMode = StructuredMode.JSON_TEXT
     correction_retries: int = 2
+    input_limit: int | None = None
+    shared_context: bool = True
+    response_expansion: float = 2.0
 
     def __post_init__(self) -> None:
-        if (
+        invalid_reserves: bool = (
             self.service_tokens < 0
             or self.correction_retries < 0
             or self.output_limit <= self.service_tokens
-            or self.context_window <= self.output_limit + self.service_tokens
-        ):
+        )
+        invalid_estimate: bool = self.response_expansion <= 0 or not isfinite(
+            self.response_expansion
+        )
+        invalid_input: bool = self.input_limit is not None and self.input_limit <= 0
+        if invalid_reserves or invalid_estimate or invalid_input or self.input_budget <= 0:
             raise ValueError("Invalid context policy: input and output budgets must be positive")
+
+    @property
+    def input_budget(self) -> int:
+        return input_token_budget(
+            self.context_window,
+            self.output_limit,
+            self.service_tokens,
+            self.input_limit,
+            shared_context=self.shared_context,
+        )
 
 
 @dataclass(frozen=True)
@@ -44,12 +65,35 @@ class ContextPart:
     messages: tuple[StructuredMessage, ...]
     token_estimate: int
     structural_fragment_ids: frozenset[str] = field(default_factory=frozenset)
+    primary_fragment_ids: frozenset[str] | None = None
 
     def resolve_source_label(self, identifier: str) -> str:
         labels: dict[str, str] = {
             f"f{index}": str(fragment.fragment_id) for index, fragment in enumerate(self.fragments)
         }
         return labels.get(identifier, identifier)
+
+    def owns_source(self, identifier: str) -> bool:
+        return self.primary_fragment_ids is None or self.resolve_source_label(identifier) in (
+            self.primary_fragment_ids
+        )
+
+    def is_context_only_source(self, identifier: str) -> bool:
+        # Unknown labels remain visible as unverified candidates for human review.
+        resolved: str = self.resolve_source_label(identifier)
+        return not self.owns_source(identifier) and any(
+            str(fragment.fragment_id) == resolved for fragment in self.fragments
+        )
+
+
+@dataclass(frozen=True)
+class ExtractionWindow:
+    fragments: tuple[ContextFragment, ...]
+    primary_fragments: tuple[ContextFragment, ...]
+
+    @property
+    def primary_fragment_ids(self) -> frozenset[str]:
+        return frozenset(str(item.fragment_id) for item in self.primary_fragments)
 
 
 @dataclass(frozen=True)

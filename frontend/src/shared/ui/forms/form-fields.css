@@ -1,0 +1,31 @@
+.command-fields {
+  display: grid;
+  gap: var(--command-field-gap, 12px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:is(.command-fields, .proposal-form fieldset) legend {
+  padding: var(--command-legend-padding, 8px 0);
+  font-weight: var(--command-legend-weight, 600);
+}
+:is(.command-fields, .proposal-form) label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+:is(.command-fields, .proposal-form) textarea,
+:is(.command-fields, .proposal-form) select {
+  width: 100%;
+  min-width: 0;
+  padding: var(--command-input-padding, 8px);
+  color: var(--text);
+  background: var(--input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+:is(.command-fields, .proposal-form) textarea {
+  min-height: var(--command-textarea-height, 80px);
+  resize: vertical;
+}

@@ -29,6 +29,21 @@ jobs:
           restore-keys: |
             mypy-${{ runner.os }}-${{ hashFiles('backend/uv.lock', 'backend/pyproject.toml') }}-
       - run: uv run --locked --project backend python -m tools.quality backend-static
+  document-evaluation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: 0.13.9
+          python-version: 3.13.9
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked --project backend
+      - run: uv run --locked --project backend ruff check --config backend/pyproject.toml experiments/document_context
+      - run: uv run --locked --project backend ruff format --check --config backend/pyproject.toml experiments/document_context
+      - run: uv run --locked --project backend python -m experiments.document_context.replay
   backend-unit:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -248,7 +263,7 @@ jobs:
             .build/backend-coverage.json
   verify:
     if: always()
-    needs: [backend-static, backend-unit, backend-integration, frontend, repository, contracts-security, acceptance, coverage]
+    needs: [backend-static, document-evaluation, backend-unit, backend-integration, frontend, repository, contracts-security, acceptance, coverage]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:

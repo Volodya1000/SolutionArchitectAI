@@ -1,0 +1,25 @@
+.notice {
+  font-size: 12px;
+  padding: 8px 0;
+  color: var(--muted);
+}
+
+.error-text {
+  color: var(--red);
+}
+
+.evidence-warning {
+  color: var(--amber);
+}
+
+.dark .evidence-warning {
+  color: var(--amber);
+}
+
+.evidence-ok {
+  color: var(--green);
+}
+
+.dark .error-text {
+  color: var(--red);
+}

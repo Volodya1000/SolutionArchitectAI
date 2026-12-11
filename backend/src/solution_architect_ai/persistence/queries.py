@@ -8,6 +8,7 @@ from sqlalchemy import Nullable, Result, Row, ScalarResult, Select, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.chat_errors import (
+    DiscussionStateConflict,
     Missing,
     StorageUnavailable,
     StoredDataCorrupt,
@@ -21,6 +22,11 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
     RunView,
 )
 from solution_architect_ai.application.models.outbound.chat_models import PendingRun
+from solution_architect_ai.domain.discussions import (
+    DiscussionConflict,
+    DiscussionState,
+    require_open_discussion,
+)
 from solution_architect_ai.domain.runs import ACTIVE_STATUSES, RunStatus
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, PreferenceRow, RunRow
 from solution_architect_ai.persistence.schema import migration_heads
@@ -56,6 +62,8 @@ def chat_view(row: ChatRow) -> ChatView:
             "pinned": row.pinned,
             "title_state": state,
             "title_revision": row.title_revision,
+            "state": row.state,
+            "state_revision": row.state_revision,
             "created_at": row.created_at,
         },
         failure=StoredDataCorrupt("stored_data_corrupt"),
@@ -98,7 +106,9 @@ class Queries:
     async def get_chat(self, chat_id: UUID) -> ChatView:
         return chat_view(await self.chat_row(chat_id))
 
-    async def chat_row(self, chat_id: UUID, *, lock: bool = False) -> ChatRow:
+    async def chat_row(
+        self, chat_id: UUID, *, lock: bool = False, require_open: bool = False
+    ) -> ChatRow:
         """Load a persistence entity; writers lock the chat before allocating positions."""
         query: Select[ChatRow] = select(ChatRow).where(
             ChatRow.id == chat_id, ChatRow.task_id == self.task_id
@@ -106,6 +116,11 @@ class Queries:
         row: ChatRow | None = await self.session.scalar(query.with_for_update() if lock else query)
         if row is None:
             raise Missing("chat")
+        if require_open:
+            try:
+                require_open_discussion(DiscussionState(row.state))
+            except DiscussionConflict as error:
+                raise DiscussionStateConflict(error.reason) from error
         return row
 
     async def get_run(self, run_id: UUID) -> RunView:

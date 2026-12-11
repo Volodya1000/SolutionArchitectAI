@@ -26,11 +26,11 @@ from solution_architect_ai.application.errors.clarification_errors import Permis
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
 )
 from solution_architect_ai.application.internal.context.architecture_task_context import (
@@ -62,7 +62,7 @@ from solution_architect_ai.application.models.inbound.publication_models import 
 from solution_architect_ai.application.models.outbound.git_models import Revision
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.application.services.task_service import TaskAccess
-from solution_architect_ai.di.architecture import TaskContextResolver
+from solution_architect_ai.di.providers.architecture import TaskContextResolver
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectKind
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import (

@@ -115,6 +115,7 @@ class DocumentService:
             content,
             version.original_name,
             version.mime_type,
+            parser_version=saved.document.parser_version,
         )
         if parse_digest(reproduced) != saved.digest:
             raise DocumentFailure(DocumentErrorCode.CORRUPT_PARSE)

@@ -1,14 +1,20 @@
-import { fixtureId } from '@/shared/api/test-network-fixtures';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
+import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { type Snapshot, scopeKey } from '../../shared/api/client';
+import { type Snapshot } from '../../shared/api/contracts/chat-contracts';
+import {
+  proposalFixture,
+  proposalProgressFixture,
+} from '../../shared/api/resources/proposal-test-fixtures';
+import { sketchFixture } from '../../shared/api/resources/sketch-test-fixtures';
+import { scopeKey } from '../../shared/api/scope/task-address';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { Chat } from './chat';
-import { sessionStore } from '../../shared/ui/session-storage';
-import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
 
 const empty: Snapshot = {
   chat: {
@@ -18,6 +24,8 @@ const empty: Snapshot = {
     pinned: false,
     title_revision: 0,
     title_state: 'manual',
+    state: 'open',
+    state_revision: 0,
     created_at: '2026-11-26T00:00:00Z',
   },
   messages: [],
@@ -67,7 +75,323 @@ const server = setupServer(
   http.get('/api/chats/:id/discussion', () => HttpResponse.json(null)),
   http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),
+  http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([])),
 );
+
+it('restores persisted sketch cards from the chat index after a new page load', async () => {
+  const sketch = { ...sketchFixture, chat_id: fixtureId('a') };
+  let detailReads = 0;
+  snapshot = {
+    ...empty,
+    messages: [
+      {
+        id: sketch.message_id,
+        role: 'assistant',
+        content: 'Сохранённый эскиз',
+        position: 1,
+        incomplete: false,
+      },
+    ],
+  };
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([sketch])),
+    http.get('/api/tasks/:task/sketches/:sketch', () => {
+      detailReads += 1;
+      return HttpResponse.json(sketch);
+    }),
+  );
+  const first = show();
+  expect(
+    await screen.findByRole('figure', { name: `Эскиз: ${sketch.graph.title} · вариант 1` }),
+  ).toBeVisible();
+  first.unmount();
+  show();
+  expect(
+    await screen.findByRole('figure', { name: `Эскиз: ${sketch.graph.title} · вариант 1` }),
+  ).toBeVisible();
+  expect(screen.getByText('Эскиз для обсуждения', { exact: true })).toBeVisible();
+  expect(detailReads).toBe(0);
+});
+
+it('shows a returned sketch while an earlier empty history request is still pending', async () => {
+  const sketch = { ...sketchFixture, chat_id: fixtureId('a') };
+  let releaseInitial = () => {};
+  const initialResponse = new Promise<void>((resolve) => {
+    releaseInitial = resolve;
+  });
+  let reads = 0;
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/sketches', async () => {
+      reads += 1;
+      if (reads === 1) {
+        await initialResponse;
+        return HttpResponse.json([]);
+      }
+      return HttpResponse.json([sketch]);
+    }),
+    http.get('/api/tasks/:task/diagram-sources', () =>
+      HttpResponse.json([{ source: sketch.source, label: 'Черновик №7' }]),
+    ),
+    http.post('/api/tasks/:task/chats/:chat/sketches', () => {
+      snapshot = {
+        ...empty,
+        messages: [
+          {
+            id: sketch.message_id,
+            role: 'assistant',
+            content: 'Сохранённый эскиз после повтора',
+            position: 1,
+            incomplete: false,
+          },
+        ],
+      };
+      return HttpResponse.json(sketch);
+    }),
+  );
+  show();
+  try {
+    await waitFor(() => expect(reads).toBe(1));
+    await userEvent.click(screen.getByRole('button', { name: 'Показать потоки данных' }));
+    await userEvent.selectOptions(
+      await screen.findByRole('combobox', { name: 'Редакция для эскиза' }),
+      await screen.findByRole('option', { name: 'Черновик №7' }),
+    );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Что показать на эскизе' }),
+      'Покажи сохранённый поток.',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Подготовить эскиз' }));
+    expect(
+      await screen.findByRole('figure', { name: `Эскиз: ${sketch.graph.title} · вариант 1` }),
+    ).toBeVisible();
+    expect(screen.queryByText('Сохранённый эскиз после повтора')).not.toBeInTheDocument();
+  } finally {
+    releaseInitial();
+  }
+});
+
+it('keeps historical model labels per answer and marks an unrecorded model honestly', async () => {
+  const first = acceptQuestion();
+  snapshot = {
+    ...snapshot,
+    messages: [
+      ...snapshot.messages,
+      {
+        id: fixtureId('second-model'),
+        role: 'assistant',
+        content: 'Другой ответ',
+        position: 3,
+        incomplete: false,
+      },
+      {
+        id: fixtureId('legacy-model'),
+        role: 'assistant',
+        content: 'Старый ответ без run',
+        position: 4,
+        incomplete: false,
+      },
+    ],
+    runs: [
+      { ...first, model: 'historical/model-a' },
+      {
+        ...first,
+        id: fixtureId('run-b'),
+        assistant_message_id: fixtureId('second-model'),
+        model: 'historical/model-b',
+      },
+    ],
+  };
+  show();
+  const answers = await screen.findAllByRole('article', { name: 'Ответ ассистента' });
+  expect(within(answers[0]!).getByText('historical/model-a')).toBeVisible();
+  expect(within(answers[1]!).getByText('historical/model-b')).toBeVisible();
+  expect(within(answers[2]!).getByText('Модель не записана')).toBeVisible();
+});
+
+it('identifies a saved architecture proposal without claiming its model was unrecorded', async () => {
+  const id = proposalFixture.message_id;
+  snapshot = {
+    ...empty,
+    messages: [
+      {
+        id,
+        role: 'assistant',
+        content: proposalFixture.request_text,
+        position: 1,
+        incomplete: false,
+      },
+    ],
+  };
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([id])),
+    http.get('/api/tasks/:task/proposals/:proposal', () =>
+      HttpResponse.json({ ...proposalFixture, model_profile: 'historical/proposal-model' }),
+    ),
+    http.get('/api/tasks/:task/proposals/:proposal/status', () =>
+      HttpResponse.json(proposalProgressFixture()),
+    ),
+  );
+
+  show();
+
+  expect(await screen.findByText('Предложение архитектуры')).toBeVisible();
+  expect(screen.queryByText('Модель не записана')).not.toBeInTheDocument();
+});
+
+it('renders message tables while preserving pipes in code and evidence links', async () => {
+  const user = userEvent.setup();
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  const content =
+    '| Требование | Срок |\n| --- | --- |\n| R-02 | 06:15 UTC |\n| Пример кода | `a \\| b` |\n\n`left | right`\n\n```sh\nprintf data | sort\n```\n\nобычный текст | с разделителем\n\n[Источник](/documents?version=source)\n\n[Небезопасная ссылка](javascript:alert%281%29)';
+  snapshot = {
+    ...empty,
+    messages: [
+      { id: fixtureId('table-user'), role: 'user', content, position: 1, incomplete: false },
+      { id: fixtureId('table-answer'), role: 'assistant', content, position: 2, incomplete: false },
+    ],
+  };
+
+  show();
+
+  const tables = await screen.findAllByRole('table');
+  expect(tables).toHaveLength(2);
+  for (const table of tables) {
+    expect(within(table).getByRole('columnheader', { name: 'Требование' })).toBeVisible();
+    expect(within(table).getByRole('cell', { name: 'R-02' })).toBeVisible();
+    expect(within(table).getByRole('cell', { name: '06:15 UTC' })).toBeVisible();
+  }
+  expect(screen.getAllByText('left | right', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('a | b', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('printf data | sort', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('обычный текст | с разделителем')).toHaveLength(2);
+  for (const link of screen.getAllByRole('link', { name: 'Источник' }))
+    expect(link).toHaveAttribute('href', '/documents?version=source');
+  for (const link of screen.getAllByText('Небезопасная ссылка', { selector: 'a' }))
+    expect(link).not.toHaveAttribute('href', expect.stringMatching(/^javascript:/u));
+  await user.click(screen.getAllByRole('button', { name: 'Скопировать исходный текст' })[0]!);
+  expect(copy).toHaveBeenCalledWith(content);
+  expect(screen.getByRole('button', { name: 'Исходный текст скопирован' })).toBeVisible();
+  copy.mockRestore();
+});
+
+it('renders pasted BRD rows for both roles without changing quoted, escaped or coded content', async () => {
+  const user = userEvent.setup();
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  const content = [
+    '| R-02 | Получать справочник |',
+    '',
+    '| Система продаж | Публикует события | Kafka |',
+    '| Система подразделений | Предоставляет справочник | HTTP/443 |',
+    '',
+    '> | ARCH-02 | Использовать [защищённый источник](/documents?version=source), [небезопасный источник](javascript:alert%281%29) и ``a | b`` |',
+    '',
+    '| Формат | `a \\| b` |',
+    '| Сравнение | **A и B** |',
+    '',
+    'A | B',
+    '',
+    '| A | B |',
+    '',
+    '| Несовпадающая | ширина |',
+    '| Система | Обязанности | HTTP/443 |',
+    '',
+    '\\| R-03 \\| Буквальная строка \\|',
+    '',
+    '`| R-04 | Код без изменений |`',
+    '',
+    '```plantuml',
+    '| R-05 | Код в блоке |',
+    '@startuml',
+    'A | B',
+    '@enduml',
+    '```',
+  ].join('\n');
+  snapshot = {
+    ...empty,
+    messages: [
+      { id: fixtureId('source-user'), role: 'user', content, position: 1, incomplete: false },
+      {
+        id: fixtureId('source-answer'),
+        role: 'assistant',
+        content,
+        position: 2,
+        incomplete: false,
+      },
+    ],
+  };
+
+  show();
+
+  const tables = await screen.findAllByRole('table');
+  expect(tables).toHaveLength(8);
+  expect(screen.queryAllByRole('columnheader')).toHaveLength(0);
+  expect(screen.getAllByRole('cell', { name: 'R-02' })).toHaveLength(2);
+  expect(screen.getAllByRole('cell', { name: 'Получать справочник' })).toHaveLength(2);
+  expect(screen.getAllByRole('cell', { name: 'HTTP/443' })).toHaveLength(2);
+  expect(screen.getAllByText('a | b', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('a \\| b', { selector: 'code' })).toHaveLength(2);
+  expect(screen.getAllByText('A и B', { selector: 'strong' })).toHaveLength(2);
+  expect(screen.getAllByText('A | B', { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText('| A | B |', { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText(/Несовпадающая \| ширина/u, { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText('| R-03 | Буквальная строка |', { selector: 'p' })).toHaveLength(2);
+  expect(screen.getAllByText('| R-04 | Код без изменений |', { selector: 'code' })).toHaveLength(2);
+  expect(
+    screen.getAllByText('| R-05 | Код в блоке |', { exact: false, selector: 'code' }),
+  ).toHaveLength(2);
+  const quotes = screen.getAllByRole('blockquote');
+  expect(quotes).toHaveLength(2);
+  for (const quote of quotes) {
+    const link = within(quote).getByRole('link', { name: 'защищённый источник' });
+    expect(link).toHaveAttribute('href', '/documents?version=source');
+  }
+  for (const link of screen.getAllByText('небезопасный источник', { selector: 'a' }))
+    expect(link).not.toHaveAttribute('href', expect.stringMatching(/^javascript:/u));
+  const buttons = screen.getAllByRole('button', { name: 'Скопировать исходный текст' });
+  for (const button of buttons) await user.click(button);
+  expect(copy).toHaveBeenNthCalledWith(1, content);
+  expect(copy).toHaveBeenNthCalledWith(2, content);
+  copy.mockRestore();
+});
+
+it('recovers an uncertain finish after remount and resumes the same saved conversation', async () => {
+  acceptQuestion();
+  const commands: unknown[] = [];
+  let lost = true;
+  server.use(
+    http.post('/api/chats/:id/state', async ({ request }) => {
+      const command: unknown = await request.json();
+      commands.push(command);
+      if (lost) {
+        lost = false;
+        snapshot = { ...snapshot, chat: { ...snapshot.chat, state: 'closed', state_revision: 1 } };
+        return HttpResponse.error();
+      }
+      return HttpResponse.json({ chat_id: empty.chat.id, state: 'closed', state_revision: 1 });
+    }),
+  );
+  const first = show();
+  await userEvent.click(await screen.findByRole('button', { name: 'Завершить тему' }));
+  expect(await screen.findByText('Тема завершена')).toBeVisible();
+  expect(screen.queryByRole('textbox', { name: 'Сообщение' })).not.toBeInTheDocument();
+  first.unmount();
+  show();
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Проверить и повторить команду' }),
+  );
+  expect(commands).toHaveLength(2);
+  expect(commands[1]).toEqual(commands[0]);
+  server.use(
+    http.post('/api/chats/:id/state', () => {
+      snapshot = { ...snapshot, chat: { ...snapshot.chat, state: 'open', state_revision: 2 } };
+      return HttpResponse.json({ chat_id: empty.chat.id, state: 'open', state_revision: 2 });
+    }),
+  );
+  await userEvent.click(await screen.findByRole('button', { name: 'Возобновить тему' }));
+  expect(await screen.findByRole('textbox', { name: 'Сообщение' })).toBeVisible();
+  expect(screen.getByText('Сохранённый ответ')).toBeVisible();
+  expect(screen.getByText('Вопрос', { exact: true })).toBeVisible();
+});
 
 it('reconstructs proposal cards by message ID while preserving similar ordinary text and composer drafts', async () => {
   const id = proposalFixture.message_id;
@@ -98,13 +422,20 @@ it('reconstructs proposal cards by message ID while preserving similar ordinary 
     ),
   );
   const first = show();
-  expect(await screen.findByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: proposalFixture.request_text })).toBeVisible();
+  const history = screen.getByRole('region', { name: 'История сообщений' });
+  expect(
+    within(history).getByRole('heading', { name: 'История сообщений', level: 2 }),
+  ).toBeInTheDocument();
+  expect(
+    within(history).getByRole('heading', { name: proposalFixture.request_text, level: 3 }),
+  ).toBeVisible();
   expect(screen.queryByText('Изменённая служебная подпись')).not.toBeInTheDocument();
   expect(screen.getByText('Предложение изменения: обычный ответ')).toBeVisible();
   await userEvent.type(screen.getByRole('textbox', { name: 'Сообщение' }), 'Обычный черновик');
   first.unmount();
   const reopened = show();
-  expect(await screen.findByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: proposalFixture.request_text })).toBeVisible();
   expect(screen.getByRole('textbox', { name: 'Сообщение' })).toHaveValue('Обычный черновик');
   server.use(
     http.get('/api/tasks/:task/chats/:chat/proposals', () =>
@@ -117,7 +448,7 @@ it('reconstructs proposal cards by message ID while preserving similar ordinary 
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Не удалось открыть сохранённые предложения',
   );
-  expect(screen.getByRole('heading', { name: 'Предложение изменения' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: proposalFixture.request_text })).toBeVisible();
   expect(screen.getByRole('textbox', { name: 'Сообщение' })).toHaveValue('Обычный черновик');
 });
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
@@ -125,6 +456,23 @@ it('lets keyboard users focus the scrollable conversation history', async () => 
   show();
   const history = await screen.findByRole('region', { name: 'История сообщений' });
   expect(history).toHaveAttribute('tabindex', '0');
+  history.focus();
+  expect(history).toHaveFocus();
+});
+
+it('leaves the empty layout after the first message without losing the reply or keyboard history', async () => {
+  server.use(
+    http.post(`/api/chats/${fixtureId('a')}/runs`, () => HttpResponse.json(acceptQuestion())),
+  );
+  show();
+  const history = await screen.findByRole('region', { name: 'История сообщений' });
+  const input = screen.getByRole('textbox', { name: 'Сообщение' });
+  await userEvent.type(input, 'Вопрос');
+  await userEvent.click(screen.getByRole('button', { name: 'Отправить сообщение' }));
+
+  expect(await screen.findByText('Сохранённый ответ')).toBeVisible();
+  expect(screen.getByText('Вопрос', { exact: true })).toBeVisible();
+  expect(input).toHaveValue('');
   history.focus();
   expect(history).toHaveFocus();
 });
@@ -172,17 +520,27 @@ it.each(['getItem', 'setItem', 'removeItem'] as const)(
   },
 );
 afterAll(() => server.close());
-function show() {
+function show(path = '/') {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   const view = render(
     <QueryClientProvider client={client}>
-      <Chat chatId={fixtureId('a')} />
+      <MemoryRouter initialEntries={[path]}>
+        <Chat chatId={fixtureId('a')} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
   return { client, ...view };
 }
+
+it('focuses the exact saved message opened from a decision', async () => {
+  acceptQuestion();
+  show(`/chats/${fixtureId('a')}#message-${fixtureId('answer')}`);
+  const message = await screen.findByRole('article', { name: 'Ответ ассистента' });
+  expect(message).toHaveAttribute('id', `message-${fixtureId('answer')}`);
+  expect(message).toHaveFocus();
+});
 
 it('disables sending until the draft contains text', async () => {
   show();

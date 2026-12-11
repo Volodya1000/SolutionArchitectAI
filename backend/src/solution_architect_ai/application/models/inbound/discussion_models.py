@@ -4,6 +4,7 @@ from uuid import UUID
 from pydantic import Field
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.inbound.diagram_models import DiagramSource
 
 
 class RequirementSubject(DTO):
@@ -19,7 +20,24 @@ class SourceSubject(DTO):
     analysis_id: UUID | None = None
 
 
-type DiscussionSubject = Annotated[RequirementSubject | SourceSubject, Field(discriminator="kind")]
+class DecisionSubject(DTO):
+    kind: Literal["decision"]
+    decision_id: UUID
+    version: Annotated[int, Field(ge=1)]
+
+
+class ModelDataSubject(DTO):
+    kind: Literal["model_data"]
+    source: DiagramSource
+    subject_id: UUID
+    view_id: UUID
+    design_scope: Literal["data_flows", "interactions"] = "data_flows"
+
+
+type DiscussionSubject = Annotated[
+    RequirementSubject | SourceSubject | DecisionSubject | ModelDataSubject,
+    Field(discriminator="kind"),
+]
 
 
 class CreateDiscussion(DTO):
@@ -29,7 +47,7 @@ class CreateDiscussion(DTO):
 
 class DiscussionView(DTO):
     chat_id: UUID
-    kind: Literal["requirement", "source"]
+    kind: Literal["requirement", "source", "decision", "model_data"]
     title: str
     analysis_id: UUID | None
     requirement_id: UUID | None
@@ -38,3 +56,10 @@ class DiscussionView(DTO):
     version_ids: list[UUID]
     history_id: UUID | None
     backlink: str
+
+    decision_id: UUID | None = None
+    draft_version: int | None = None
+    model_source: DiagramSource | None = None
+    model_subject_id: UUID | None = None
+    model_view_id: UUID | None = None
+    model_design_scope: Literal["data_flows", "interactions"] | None = None

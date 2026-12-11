@@ -1,6 +1,6 @@
 from functools import partial
 
-from solution_architect_ai.application.internal.context.clarification_decision_selector import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_decision_selector import (
     applicable_review_decisions,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (

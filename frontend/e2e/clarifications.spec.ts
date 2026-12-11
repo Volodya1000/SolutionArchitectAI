@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { send, waitForCompletedResponse, answers } from './chat-helpers';
 import {
   fillAnswer,
+  openAnalysisDetails,
+  openAllQuestions,
   readClarifications,
   removeSelectedTestSource,
   restartWithVolumes,
@@ -18,7 +20,7 @@ test('А–Б: discuss a real incomplete input, restart with volumes, save one a
   test.setTimeout(120000);
   test.skip(!process.env['SAA_QUALITY_PROJECT'], 'Restart requires the isolated quality runtime');
   const { run, version } = await uploadAndAnalyze(page, 'incomplete');
-  await expect(page.getByText('Ожидает ответа архитектора', { exact: true })).toBeVisible();
+  await openAnalysisDetails(page, 'Ожидает ответа архитектора');
   const before = await readClarifications(page, run);
   expect(before.questions).toHaveLength(1);
   const question = before.questions[0];
@@ -39,9 +41,10 @@ test('А–Б: discuss a real incomplete input, restart with volumes, save one a
   await restartWithVolumes(page);
   await page.close();
   const reopened = await context.newPage();
-  await reopened.goto('/');
+  await reopened.goto('/chats');
   await reopened.locator(`a[href="${chatPath}"]`).click();
   await expect(answers(reopened).last()).toContainText('Срок хранения уже указан');
+  await reopened.getByText('Предмет, источники и уточнения', { exact: true }).click();
   await expect(reopened.getByRole('region', { name: question.text, exact: true })).toBeVisible();
   const card = await fillAnswer(reopened, question);
   await card.getByRole('button', { name: 'Сохранить ответ', exact: true }).click();
@@ -86,7 +89,7 @@ for (const resolution of ['confirm', 'reject'] as const) {
     await expect(page.getByRole('region', { name: 'Риски A-07' })).toContainText(
       'Ошибочное отклонение запроса',
     );
-    await page.getByRole('tab', { name: /^Уточнения / }).click();
+    await openAllQuestions(page);
     const accepted = await readClarifications(page, run);
     const requests = (await runStatus(page, run)).requests;
     await page
@@ -161,7 +164,7 @@ test('Г: complete input does not block; requirement and source discussions pres
     data: '# Новая редакция\nИзменённое требование.',
   });
   expect(updated.ok()).toBe(true);
-  await page.getByRole('link', { name: 'Вернуться к источнику', exact: true }).click();
+  await page.getByRole('link', { name: /^Вернуться к источнику(?: · |$)/ }).click();
   await expect(page).toHaveURL(
     new RegExp(`version=${version.version_id}&fragment=${source.fragment_id}`),
   );
@@ -212,7 +215,7 @@ test('nonblocking question remains visible without pausing the analysis', async 
     Buffer.from('# Правила\nУточнить предпочтение. [clarification:nonblocking]'),
   );
   expect((await runStatus(page, run)).status).toBe('completed');
-  await page.getByRole('tab', { name: /^Уточнения / }).click();
+  await openAllQuestions(page);
   await expect(page.getByText('Неблокирующий', { exact: false })).toBeVisible();
   expect((await readClarifications(page, run)).questions[0]?.status).toBe('open');
 });
@@ -284,6 +287,7 @@ async function verifySourceHistory(
   expect(binding.analysis_id).toBe(history?.run ?? null);
   expect(binding.history_id).toBe(history?.run ?? null);
   const subject = page.getByRole('complementary', { name: 'Предмет и источники обсуждения' });
+  await subject.getByText('Предмет, источники и уточнения', { exact: true }).click();
   for (const candidate of histories) {
     const answer = subject.getByText(candidate.answer, { exact: true });
     if (candidate === history) await expect(answer).toBeVisible();
@@ -322,7 +326,13 @@ for (const outcome of ['cancelled', 'failed'] as const) {
     await card.getByRole('button', { name: 'Сохранить ответ', exact: true }).click();
     await expect.poll(async () => (await readClarifications(page, run)).decisions.length).toBe(1);
     if (outcome === 'failed') removeSelectedTestSource(storageKey);
-    else await page.getByRole('button', { name: 'Отменить извлечение', exact: true }).click();
+    else {
+      await openAnalysisDetails(page, 'Ожидает ответа архитектора');
+      await expect(
+        page.getByRole('button', { name: 'Отменить извлечение', exact: true }),
+      ).toBeEnabled();
+      await page.getByRole('button', { name: 'Отменить извлечение', exact: true }).click();
+    }
     await page.request.post(`/api/runs/${heldRun.id}/cancel`);
     await expect
       .poll(async () => (await runStatus(page, run)).status, { timeout: 30000 })

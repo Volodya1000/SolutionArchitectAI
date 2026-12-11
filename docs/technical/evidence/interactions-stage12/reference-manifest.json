@@ -1,0 +1,20 @@
+{
+  "scenario": "persisted_manual_reporting_reference",
+  "semantic_model_evaluation": false,
+  "source": {
+    "digest": "20cc62c73d43df9820ac47665b3a584f3d306f3d001a199f1f18b4e724353462",
+    "kind": "draft",
+    "version": 2
+  },
+  "task_id": "a24584c3-57c6-4c43-bc88-b64e2d820136",
+  "interaction_id": "51792d1c-4368-5c2c-bed7-b58abfb68a71",
+  "response_flow_id": "8880bc6e-61f8-55d1-b6df-1c98186ea8ad",
+  "interaction_count": 2,
+  "flow_count": 2,
+  "captures": "1440×900 and 390×900; light and dark; A04 catalog and matrix, selected A05 call and expanded diagram, properties, pinned discussion",
+  "frontend_commit": "57c139d696d952a0182fefc6a4df71a503f931f1",
+  "profile": "fake-chat; manual synthetic reference, not model-generated architecture",
+  "source_evidence_status": "unverified; actual uploaded source; discussion validates document/SHA/locator/quote",
+  "backend_contract_commit": "6c7fe09",
+  "backend_rendering_commit": "7384115"
+}

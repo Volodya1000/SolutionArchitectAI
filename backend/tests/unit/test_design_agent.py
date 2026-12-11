@@ -7,6 +7,7 @@ from uuid import UUID, uuid5
 import pytest
 from pydantic import BaseModel
 
+from backend.test_helpers.data_flows import data_record
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
@@ -14,14 +15,20 @@ from solution_architect_ai.application.errors.structured_errors import (
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
-from solution_architect_ai.application.internal.architecture.design_context import build_context
+from solution_architect_ai.application.internal.architecture.design.design_context import (
+    build_context,
+)
 from solution_architect_ai.application.internal.models.design_agent_models import (
+    ComponentDesignResponse,
+    DataDesignResponse,
+    DesignDataProposal,
     DesignNeedsInput,
     DesignResponse,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.structured_prompt import schema_text
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
@@ -35,7 +42,14 @@ from solution_architect_ai.application.models.outbound.structured_models import 
     StructuredResponse,
 )
 from solution_architect_ai.domain.architecture.common import EntityRevision
-from solution_architect_ai.domain.architecture.model import ArchitectureModel, View, ViewFolder
+from solution_architect_ai.domain.architecture.model import (
+    ArchitectureModel,
+    ArchitectureObject,
+    Attribute,
+    ObjectKind,
+    View,
+    ViewFolder,
+)
 from solution_architect_ai.domain.architecture.requirements import (
     ArchitectureRule,
     Requirement,
@@ -44,8 +58,10 @@ from solution_architect_ai.domain.architecture.requirements import (
 from solution_architect_ai.domain.architecture.validation import validate_model
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
 from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
+from tools.fake_llm.design import design_answer
 
 NAMESPACE: Final[UUID] = UUID("3703f2dd-0e5a-44c6-b55f-ccac39756204")
 NEEDS_INPUT: Final[str] = (
@@ -64,6 +80,7 @@ class DesignScriptedModel:
     def __init__(self, responses: list[str]) -> None:
         self.responses: deque[str] = deque(responses)
         self.requests: list[StructuredRequest] = []
+        self.schemas: list[type[BaseModel]] = []
 
     async def invoke[T: BaseModel](
         self,
@@ -71,6 +88,7 @@ class DesignScriptedModel:
         _schema: type[T],
     ) -> StructuredResponse[T]:
         self.requests.append(request)
+        self.schemas.append(_schema)
         return StructuredResponse(text=self.responses.popleft(), finish_reason="stop")
 
 
@@ -197,3 +215,69 @@ async def test_long_rule_preflight_returns_needs_input_without_reserving_a_model
     assert response.result.available_evidence[0].quote == text.lstrip()[:2000]
     assert execution.requests == 0
     assert not scripted_model.requests
+
+
+@pytest.mark.anyio
+async def test_first_data_flow_fits_default_profile_with_scoped_schema_and_output_ceiling() -> None:
+    context: DesignContext
+    _, _, context, _ = data_record()
+    owner: ArchitectureObject = next(
+        item for item in context.model.objects if item.kind == ObjectKind.SYSTEM
+    )
+    consumer: ArchitectureObject = replace(
+        next(item for item in context.model.objects if item.kind == ObjectKind.COMPONENT),
+        attributes=(Attribute("role", "data_target"),),
+    )
+    producer: ArchitectureObject = replace(
+        consumer,
+        id=uuid5(NAMESPACE, "data-producer"),
+        name="Source component",
+        attributes=(Attribute("role", "data_source"),),
+    )
+    model: ArchitectureModel = replace(
+        context.model,
+        objects=(owner, producer, consumer),
+        relationships=(),
+        views=(replace(context.model.views[0], nodes=(), edges=()),),
+    )
+    context = build_context(
+        model,
+        context.requirement_ref,
+        context.view_id,
+        "Предложить первые данные и поток.",
+        design_scope="data_flows",
+    )
+    encoded: str | None = design_answer(
+        {"messages": [{"role": "user", "content": context.manifest_json}]}
+    )
+    assert encoded is not None
+    scripted: DesignScriptedModel = DesignScriptedModel([encoded])
+    generator: StructuredOutputGenerator = StructuredOutputGenerator(
+        scripted,
+        GenerationPolicy(1, 60, 6, 8, 0, 3500, backoff_max=0, jitter=0),
+        LangChainTokenCounter(2),
+        TenacityRetryExecutor(),
+        AsyncioTechnicalExecution(),
+        PydanticResponseDecoder(),
+    )
+    configured: ModelProfile = ModelProfile(
+        "default", StructuredMode.NATIVE_JSON_SCHEMA, 12288, 6912, 256
+    )
+    result: DesignResponse = await ArchitectureDesignAgent(generator).design(
+        context, configured, budget()
+    )
+    assert isinstance(result.result, DesignDataProposal)
+    assert len(result.result.operations) == 2
+    assert len(scripted.requests) == 1
+    assert scripted.requests[0].profile == ModelProfile(
+        "default", StructuredMode.NATIVE_JSON_SCHEMA, 12288, 3072, 256
+    )
+    assert scripted.schemas == [DataDesignResponse]
+    assert len(encoded) <= 3072 * 2
+    assert configured.output_limit == 6912
+
+
+def test_component_schema_excludes_new_data_operations_and_retains_original_size() -> None:
+    assert len(schema_text(ComponentDesignResponse)) <= 4050
+    assert "DataSetOperation" not in ComponentDesignResponse.model_json_schema().get("$defs", {})
+    assert "DataFlowOperation" not in ComponentDesignResponse.model_json_schema().get("$defs", {})

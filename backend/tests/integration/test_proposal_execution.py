@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
+from time import monotonic
 from typing import Final
 from uuid import UUID, uuid4
 
@@ -17,7 +18,7 @@ from solution_architect_ai.application.errors.chat_errors import StorageUnavaila
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalBasePins,
     ProposalPreflight,
     VerifiedProposalBase,
@@ -40,11 +41,16 @@ from solution_architect_ai.application.models.outbound.proposal_models import Pr
 from solution_architect_ai.application.protocols.inbound.proposal_protocols import (
     TaskProposalFactory,
 )
+from solution_architect_ai.application.protocols.outbound.execution_protocols import (
+    CancellationSignal,
+    TechnicalExecution,
+)
 from solution_architect_ai.application.services.proposal_service import ProposalService
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel, View, ViewFolder
 from solution_architect_ai.domain.architecture.requirements import Requirement
 from solution_architect_ai.domain.requirements import RequirementCategory
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.persistence.models import ChatRow
 from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 
@@ -57,6 +63,7 @@ class ExecutionCase:
     sessions: async_sessionmaker[AsyncSession]
     chat_id: UUID
     command: StartProposal
+    execution: TechnicalExecution
     model_calls: int = 0
     revalidate: Callable[[], Awaitable[None]] | None = None
 
@@ -105,6 +112,7 @@ async def execution_case_fixture(
                 view_id=base.model.views[0].id,
                 confirm_evidence=True,
             ),
+            await resources.app.state.dishka_container.get(TechnicalExecution),
         )
 
         async def load(_preflight: ProposalPreflight, *_args: object) -> VerifiedProposalBase:
@@ -188,7 +196,7 @@ async def test_unexpected_stage_failure_is_durable_and_sanitized(
         monkeypatch.setattr(ArchitectureDesignAgent, "design", unexpected_async_failure)
     if stage == "preview":
         monkeypatch.setattr(
-            "solution_architect_ai.application.services.proposal_service.preview",
+            "solution_architect_ai.application.internal.workflows.proposals.generation.preview",
             unexpected_failure,
         )
     if stage == "validation":
@@ -241,9 +249,49 @@ async def test_transient_postgres_write_reuses_the_obtained_model_result(
     assert execution_case.model_calls == 1
 
 
-async def test_deadline_ends_stalled_base_revalidation(execution_case: ExecutionCase) -> None:
+@dataclass
+class RevalidationDeadline:
+    validating: asyncio.Event
+    stopped: asyncio.Event
+    execution: AsyncioTechnicalExecution
+
+    async def run[T](
+        self,
+        operation: Callable[[], Awaitable[T]],
+        *,
+        deadline: float | None = None,
+        timeout: float | None = None,  # noqa: ASYNC109 - implements the execution port.
+        cancellation: CancellationSignal | None = None,
+    ) -> T:
+        if timeout is not None:
+            return await self.execution.run(
+                operation, deadline=deadline, timeout=timeout, cancellation=cancellation
+            )
+        assert deadline is not None
+        assert deadline > monotonic()
+        generation: asyncio.Future[T] = asyncio.ensure_future(operation())
+        try:
+            # Admission uses real PostgreSQL; its latency must not consume this stage's timer.
+            await self.validating.wait()
+            return await self.execution.run(
+                lambda: generation, deadline=monotonic() + 0.25, cancellation=cancellation
+            )
+        except TimeoutError:
+            assert self.stopped.is_set()
+            raise
+        finally:
+            generation.cancel()
+            await asyncio.gather(generation, return_exceptions=True)
+
+
+async def test_deadline_ends_stalled_base_revalidation(
+    execution_case: ExecutionCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
     validating: asyncio.Event = asyncio.Event()
     stopped: asyncio.Event = asyncio.Event()
+    execution: RevalidationDeadline = RevalidationDeadline(
+        validating, stopped, AsyncioTechnicalExecution()
+    )
 
     async def stall_validation() -> None:
         validating.set()
@@ -253,8 +301,7 @@ async def test_deadline_ends_stalled_base_revalidation(execution_case: Execution
             stopped.set()
 
     execution_case.revalidate = stall_validation
-    service: ProposalService = execution_case.service
-    service.runtime = replace(service.runtime, deadline_seconds=0.25)
+    monkeypatch.setattr(execution_case.execution, "run", execution.run)
     view: ProposalReceipt = await execution_case.start()
 
     await asyncio.wait_for(stopped.wait(), 2)

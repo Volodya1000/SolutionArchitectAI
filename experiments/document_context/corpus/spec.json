@@ -1,0 +1,28 @@
+{
+  "statements": [
+    "R01 Система должна сохранять отчёт только после подтверждения руководителя. Если подтверждение отозвано до сохранения, операция отменяется; уже сохранённые отчёты при этом не удаляются.",
+    "R02 При недоступности сервиса согласования система должна повторять запрос не более трёх раз с интервалом 30 секунд. Исключение: ответ 403 прекращает повторы немедленно и требует уведомления администратора.",
+    "R03 История изменений должна храниться 90 дней после закрытия периода, кроме записей под юридическим запретом удаления: они хранятся до снятия запрета, даже если основной отчёт уже удалён.",
+    "R04 Руководитель может экспортировать только отчёты своего подразделения. Делегат получает это право лишь на срок делегирования; доступ к персональным данным экспортируемого отчёта отдельно не предоставляется.",
+    "R05 The system shall accept a signed revision only when its parent version is current. If another revision was committed first, reject the stale revision without overwriting either version or silently merging the changes.",
+    "R06 For every approved payment, the service shall create exactly one audit event before returning success. If audit storage fails, roll back the payment; duplicate network deliveries must reuse the original event identifier.",
+    "R07 The service shall return a report within five seconds for up to 200 concurrent users, excluding the initial cache warm-up of at most 60 seconds. Requests during warm-up must display an explicit pending state.",
+    "R08 Users shall be able to cancel an export until delivery begins. Once delivery has begun, cancellation must be rejected and the existing delivery must continue; no second export may be created by the rejected cancellation.",
+    "R09 Сумма должна передаваться в копейках как целое число. Отрицательное значение разрешено только для корректировки; ноль допустим и не означает отсутствие суммы.",
+    "R10 Дата закрытия обязательна для завершённого периода. Для открытого периода поле должно быть пустым; подставлять текущую дату вместо отсутствующего значения запрещено.",
+    "R11 A retry token shall remain valid for 24 hours after issuance. Renewing the session must not extend that lifetime; an expired token requires a new explicit user request.",
+    "R12 The identifier shall be unique within a tenant, including archived entries. Reusing an archived identifier is forbidden, but the same identifier in a different tenant is permitted.",
+    "R13 Система должна приостановить публикацию при обнаружении расхождения контрольных сумм.\nПубликация возобновляется только после повторной проверки оператором; наличие резервной копии само по себе не разрешает продолжение.",
+    "R14 When two reviewers disagree, the system shall keep both comments and leave the review unresolved.\nOnly a third authorised reviewer may resolve the disagreement; the document author must not act as that third reviewer.",
+    "R15 Система должна уведомлять владельца при изменении правил расчёта.\nЕсли владелец заблокирован, уведомление отправляется назначенному заместителю; отсутствие заместителя фиксируется как неразрешённая задача, а не как успешная доставка.",
+    "R16 The system shall process offline submissions after connectivity returns, preserving their original submission order.\nIf one submission is invalid, quarantine it and continue with later independent submissions; dependent submissions must wait for explicit review."
+  ],
+  "headings": [
+    "1 Согласование",
+    "1.1 Execution",
+    "2 Поля / Fields",
+    "2.1 Exceptions"
+  ],
+  "background": "Справочная информация: данный раздел описывает действующий процесс и примеры терминов, а не новые обязательства системы. Участники обсуждают варианты организации работы, включая ручные действия и исторические ограничения предыдущей версии. Background: these observations describe historical operations and are not additional system requirements. The names and illustrations are explanatory examples only.",
+  "scope": "All tenants / Все арендаторы"
+}

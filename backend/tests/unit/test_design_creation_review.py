@@ -2,8 +2,10 @@ from dataclasses import replace
 
 import pytest
 
-from solution_architect_ai.application.internal.architecture.design_context import build_context
-from solution_architect_ai.application.internal.architecture.design_creation_review import (
+from solution_architect_ai.application.internal.architecture.design.design_context import (
+    build_context,
+)
+from solution_architect_ai.application.internal.architecture.design.design_creation_review import (
     creation_review_issue,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext

@@ -1,14 +1,18 @@
+from hashlib import sha256
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.architecture.architecture_reads import (
+from solution_architect_ai.application.internal.architecture.publication.publication_mapping import (
+    operation_view,
+)
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
+    SourcePinService,
+)
+from solution_architect_ai.application.internal.architecture.workspace.architecture_reads import (
     read_architecture_status,
     read_authorized_revision,
     read_draft,
-)
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
-    SourcePinService,
 )
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
@@ -16,8 +20,13 @@ from solution_architect_ai.application.internal.context.architecture_task_contex
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.architecture_history_models import (
     ArtifactKind,
+    DraftHistoryEntry,
     GitArtifactView,
     GitRevisionEnvelope,
+    PublicationHistoryEntry,
+    RepositoryHistory,
+    RevisionFile,
+    RevisionFiles,
     RevisionView,
     SourceContent,
     SourcePart,
@@ -27,13 +36,24 @@ from solution_architect_ai.application.models.inbound.document_dto import (
     StoredParse,
 )
 from solution_architect_ai.application.models.inbound.git_models import ModelDiff
+from solution_architect_ai.application.models.inbound.publication_models import PublishDraft
 from solution_architect_ai.application.models.inbound.task_models import (
     TaskArchitectureStatus,
 )
-from solution_architect_ai.application.models.outbound.git_models import Revision
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
+from solution_architect_ai.application.models.outbound.git_models import ModelFile, Revision
+from solution_architect_ai.application.models.outbound.publication_models import (
+    ArchitectureOperation,
+    CommandKind,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
-    ArchitectureRepository,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_repository_protocols import (
+    ArchitectureRevisionReader,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureReadStore,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin
@@ -42,18 +62,68 @@ from solution_architect_ai.domain.architecture.requirements import SourcePin
 class ArchitectureHistoryService:
     def __init__(
         self,
-        context: ArchitectureTaskContext,
+        context: ArchitectureTaskContext[ArchitectureReadStore],
         codec: ArchitectureCodec,
-        repository: ArchitectureRepository,
+        repository: ArchitectureRevisionReader,
         sources: SourcePinService,
     ) -> None:
-        self._task: ArchitectureTaskContext = context
+        self._task: ArchitectureTaskContext[ArchitectureReadStore] = context
         self._codec: ArchitectureCodec = codec
-        self._repository: ArchitectureRepository = repository
+        self._repository: ArchitectureRevisionReader = repository
         self._sources: SourcePinService = sources
 
     async def status(self) -> TaskArchitectureStatus:
         return await read_architecture_status(self._task, self._repository)
+
+    async def history(self) -> RepositoryHistory:
+        status: TaskArchitectureStatus = await self.status()
+        store: ArchitectureReadStore
+        async with self._task.store_context.open() as store:
+            drafts: tuple[DraftRevision, ...] = await store.publication.draft_revisions(
+                self._task.binding.task_id
+            )
+            operations: tuple[ArchitectureOperation, ...] = await store.publication.task_operations(
+                self._task.binding.task_id
+            )
+        main: str | None = None
+        if status.binding.base_main_sha is not None:
+            main = await self._repository.read_head(self._task.scope, "refs/heads/main")
+        return RepositoryHistory(
+            status=status,
+            observed_main_head=main,
+            drafts=tuple(
+                DraftHistoryEntry(
+                    version=draft.version,
+                    base_head=draft.base_head,
+                    model_digest=sha256(draft.canonical_json.encode()).hexdigest()
+                    if draft.canonical_json is not None
+                    else None,
+                    valid=draft.validation.valid,
+                    author_name=draft.author_name,
+                    created_at=draft.created_at,
+                )
+                for draft in drafts
+            ),
+            publications=tuple(
+                PublicationHistoryEntry(
+                    observed_head=operation.evidence.head_sha if operation.evidence else None,
+                    reason=PublishDraft.model_validate_json(operation.intent.command_json).reason,
+                    author_name=operation.intent.actor.name,
+                    created_at=operation.intent.created_at,
+                    operation=operation_view(operation),
+                )
+                for operation in operations
+                if operation.intent.command_kind == CommandKind.PUBLISH_DRAFT
+            ),
+        )
+
+    async def files(self, sha: str) -> RevisionFiles:
+        revision: Revision = await read_authorized_revision(self._task, self._repository, sha)
+        files: tuple[ModelFile, ...] = await self._repository.read_files(self._task.scope, sha)
+        return RevisionFiles(
+            revision=self._envelope(revision),
+            files=tuple(RevisionFile(path=file.path, content=file.content) for file in files),
+        )
 
     def _envelope(self, revision: Revision) -> GitRevisionEnvelope:
         return GitRevisionEnvelope(

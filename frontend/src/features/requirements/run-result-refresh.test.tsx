@@ -4,9 +4,12 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { clarificationSchema } from '../../shared/api/clarifications';
-import { extractionSchema, type Extraction } from '../../shared/api/extractions';
-import { fixtureId, storedModelProfileFixture } from '../../shared/api/test-network-fixtures';
+import { clarificationSchema } from '../../shared/api/resources/clarifications';
+import { extractionSchema, type Extraction } from '../../shared/api/resources/extractions';
+import {
+  fixtureId,
+  storedModelProfileFixture,
+} from '../../shared/api/resources/test-network-fixtures';
 import { RunResult } from './run-result';
 import { Requirements } from './requirements';
 
@@ -96,7 +99,7 @@ it.each(['waiting_input', 'completed', 'failed', 'cancelled'] as const)(
       }),
     );
     const view = show();
-    await screen.findByText('Открытых вопросов нет.');
+    await screen.findByText('Вопросов пока нет.');
     expect(reads).toBe(1);
     persisted = ready;
     view.status(status);
@@ -195,7 +198,7 @@ it('still refreshes a settled view when another tab announces a clarification ch
     }),
   );
   const view = show();
-  await screen.findByText('Открытых вопросов нет.');
+  await screen.findByText('Вопросов пока нет.');
   view.status('completed');
   await waitFor(() => expect(reads).toBe(2));
   persisted = ready;
