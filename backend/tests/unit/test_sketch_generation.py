@@ -431,7 +431,10 @@ def test_revision_condition_is_visible_and_keeps_source_evidence() -> None:
     assert original.edges[0].condition == ""
     assert revision.edges[0].evidence == original.edges[0].evidence
     assert revision.sources == original.sources
-    assert "legend" not in after
+    assert "legend bottom" in after
+    assert "skinparam legendBackgroundColor #E4F6ED" in after
+    arrow: str = next(line for line in after.splitlines() if " -[#" in line)
+    assert "Условие" not in arrow
     assert "title " not in after
 
 
