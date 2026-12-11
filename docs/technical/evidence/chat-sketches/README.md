@@ -23,3 +23,39 @@ independent assessment of the saved graph and source evidence.
 
 The optional helper depends on Playwright Python; it does not add that dependency
 to the backend runtime or ordinary backend CI.
+
+## Simulator captures · 11 December 2026
+
+The four PNGs in `simulator/` show the actual integrated product running with the
+local **fake-chat simulator** and synthetic source data. They establish UI
+behavior and layout; they do not establish model quality on the user's PDF. The
+chat title identifies the synthetic scenario, and the desktop header shows
+`fake-chat`. No HTTP responses were mocked in the browser and no screenshot was
+edited.
+
+- [Desktop light](simulator/sketch-1440-light.png) and
+  [desktop dark](simulator/sketch-1440-dark.png): saved variant 2 from the current
+  draft, with technical details collapsed.
+- [Mobile](simulator/sketch-390-light.png): legible horizontal sketch panning.
+- [Comparison](simulator/sketch-comparison-1440-light.png): saved parent/revision
+  overlay and keyboard-operable boundary.
+
+Measured preview width is 695 px for a 556 px SVG in all three theme/viewport
+checks. The smallest SVG font is 11 px, rendered at **13.75 px** in the preview.
+Keyboard horizontal scrolling works; the page has no horizontal overflow at
+1440 or 390 px. Light/dark image loading, enlarged-view keyboard zoom/reset,
+centered dialog and reopening the same saved variant passed. Default rendered
+text contains no UUID or SHA.
+
+Both sketch types and a linked revision were submitted through normal UI
+controls. A proposal from current-draft variant 2 was accepted (HTTP 202), then
+reopened with its saved link back to that variant. The simulator requested
+clarification for the chosen catalog requirement. A published snapshot from a
+different base was rejected (HTTP 409), with the UI explaining how to prepare a
+sketch on the current draft. No architecture proposal was accepted or published.
+
+Cancellation with a controlled 1500 ms browser network-latency window preserved
+the original command across reload. Replay saved one result, but its card did
+not immediately replace the generic message in that session; a fresh open
+restored the card. This live-update issue was reported for correction and is
+not counted as passed acceptance here.

@@ -68,6 +68,14 @@ def capture_theme(
         float(size) for size in re.findall(r'font-size="([0-9.]+)"', svg_response.text())
     ]
     minimum_font: float | None = min(font_sizes) if font_sizes else None
+    if minimum_font and minimum_font * image_width / natural_width < 11:
+        raise AssertionError("Sketch preview shrinks labels below 11px")
+    preview: Locator = card.get_by_role("region", name=re.compile("^Прокрутка эскиза:"))
+    preview.focus()
+    preview.press("ArrowRight")
+    if preview.evaluate("element => element.scrollWidth > element.clientWidth"):
+        expect(preview).not_to_have_js_property("scrollLeft", 0)
+    preview.evaluate("element => element.scrollTo({left: 0, behavior: 'instant'})")
     card_label: str | None = card.get_attribute("aria-label")
     page.screenshot(path=str(output / f"sketch-{width}-{theme}.png"))
     card.get_by_role("button", name="Рассмотреть схему", exact=True).click()
@@ -123,14 +131,16 @@ def capture_comparison(browser: Browser, chat_url: str, sketch_id: str, output: 
     slider.focus()
     slider.press("ArrowRight")
     expect(slider).to_have_attribute("aria-valuetext", "До 51%, после 49%")
-    comparison.get_by_role("button", name="Рядом", exact=True).click()
-    comparison.evaluate("element => element.scrollIntoView({block: 'start'})")
+    comparison.get_by_role("combobox", name="Масштаб сравнения").select_option("200")
+    comparison.get_by_role("region", name="Сравниваемые изображения").focus()
+    comparison.get_by_role("region", name="Сравниваемые изображения").press("ArrowRight")
+    comparison.get_by_role("combobox", name="Масштаб сравнения").select_option("100")
+    comparison.locator("..").evaluate("element => element.scrollIntoView({block: 'start'})")
     check_layout(page)
     page.screenshot(path=str(output / "sketch-comparison-1440-light.png"))
     page.set_viewport_size({"width": 390, "height": 844})
     check_layout(page)
-    comparison.get_by_role("button", name="Наложение", exact=True).click()
-    comparison.evaluate("element => element.scrollIntoView({block: 'start'})")
+    comparison.locator("..").evaluate("element => element.scrollIntoView({block: 'start'})")
     page.screenshot(path=str(output / "sketch-comparison-390-light.png"))
     page.close()
 
