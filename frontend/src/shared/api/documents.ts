@@ -53,7 +53,14 @@ export function locatorText(locator: Locator | LocatorView): string {
       : (locatorLabels[locator.kind] ?? locator.kind);
   const range =
     locator.start === locator.end ? `${locator.start}` : `${locator.start}–${locator.end}`;
-  return `${label} ${range}${locator.section ? ` · ${locator.section}` : ''}${locator.path ? ` · ${locator.path}` : ''}`;
+  const path = locator.kind === 'page' ? pdfLineLabel(locator) : locator.path;
+  return `${label} ${range}${locator.section ? ` · ${locator.section}` : ''}${path ? ` · ${path}` : ''}`;
+}
+
+function pdfLineLabel(locator: Locator | LocatorView): string | null {
+  const match = /^page\/([1-9]\d*)\/line\/([1-9]\d*)$/u.exec(locator.path ?? '');
+  if (!match || locator.start !== locator.end || Number(match[1]) !== locator.start) return null;
+  return `строка ${match[2]}`;
 }
 
 export function parserWarningText(warning: string): string {

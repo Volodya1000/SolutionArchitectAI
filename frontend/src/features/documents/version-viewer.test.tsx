@@ -119,3 +119,42 @@ it('names the saved revision and reveals its exact identity only on request', as
     `/api/document-versions/${versionId}/content`,
   );
 });
+
+it('distinguishes saved PDF lines on the same page and keeps their exact parser identity in disclosure', async () => {
+  const selectedId = fixtureId('pdf-r03-line');
+  const nextId = fixtureId('pdf-r03-continuation');
+  server.use(
+    http.get('/api/document-versions/:id/parsed', () =>
+      HttpResponse.json({
+        ...parsed,
+        structure: null,
+        fragments: [
+          {
+            fragment_id: selectedId,
+            text: 'R-03   Хранить продажи за последние 30 календарных дней, включая текущий',
+            locator: { kind: 'page', start: 1, end: 1, section: '', path: 'page/1/line/34' },
+          },
+          {
+            fragment_id: nextId,
+            text: 'день, по UTC. С начала нового дня продажи вне окна не попадают в отчёты;',
+            locator: { kind: 'page', start: 1, end: 1, section: '', path: 'page/1/line/35' },
+          },
+        ],
+      }),
+    ),
+  );
+  show(selectedId);
+  const selected = await screen.findByRole('article', { name: 'Страница 1 · строка 34' });
+  expect(within(selected).getByText('Страница 1 · строка 34', { exact: true })).toBeVisible();
+  expect(selected).toHaveFocus();
+  expect(within(selected).getByText('page/1/line/34', { exact: true })).not.toBeVisible();
+  expect(within(selected).getByText(selectedId, { exact: true })).not.toBeVisible();
+  await userEvent.click(within(selected).getByText('Технические сведения фрагмента'));
+  expect(within(selected).getByText('page/1/line/34', { exact: true })).toBeVisible();
+  expect(within(selected).getByText(selectedId, { exact: true })).toBeVisible();
+  await userEvent.click(screen.getByText('Документ целиком'));
+  expect(screen.getByRole('link', { name: 'Страница 1 · строка 35' })).toHaveAttribute(
+    'href',
+    `/documents?version=${versionId}&fragment=${nextId}`,
+  );
+});
