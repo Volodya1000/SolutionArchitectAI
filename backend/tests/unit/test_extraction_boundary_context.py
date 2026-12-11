@@ -283,3 +283,29 @@ def test_unknown_citation_remains_unverified_for_human_review() -> None:
     assert mapped.requirements[0].sources[0].status == "unverified"
     assert mapped.requirements[0].sources[0].reason == "fragment_not_in_context"
     assert set(mapped.fragment_ids) == primary_ids(part)
+
+
+def test_previous_clarification_plan_identity_is_rejected_even_with_unchanged_primary_parts() -> (
+    None
+):
+    fragment: DocumentFragment = DocumentFragment(
+        UUID(int=102),
+        "The service retains source records.",
+        SourceLocator(LocatorKind.PAGE, 1, 1, path="page/1/line/1"),
+    )
+    source: ParsedDocument = ParsedDocument(
+        UUID(int=100), UUID(int=101), HASH, "boundary-test", fragment.text, (fragment,)
+    )
+    pack: ContextPack = builder().build((source,), "")
+    # Captured at e6684e6 before clarification evidence closure, using this exact fixture/profile.
+    previous_digest: str = "6bd3526dfc5ee275c80ff0b9bf62a0fbc3e0df0259222bc8e6dd28c2d809390b"
+    saved: PartResult = PartResult(
+        part_id="b0547b4f846839440e9f75db6507df7652e13dbaec0aa0da6509fa5ea2ea9546",
+        requirements=[],
+        fragment_ids=[str(fragment.fragment_id)],
+    )
+    snapshot: str = saved.model_dump_json()
+    assert pack.parts[0].id == saved.part_id
+    with pytest.raises(Conflict, match="context_changed"):
+        ExtractionContextAssembler.validate_context_digest(pack, previous_digest)
+    assert saved.model_dump_json() == snapshot

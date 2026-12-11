@@ -1,6 +1,10 @@
 from types import MappingProxyType
 from uuid import UUID
 
+from solution_architect_ai.application.internal.context.clarifications.clarification_sources import (
+    canonical_fragments,
+    source_pins_match,
+)
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
@@ -25,11 +29,39 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationQuestion,
     DecisionResult,
 )
-from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.extraction_models import (
+    RequirementView,
+    SourceRef,
+)
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole
+from solution_architect_ai.domain.requirements import EvidenceStatus
+
+
+def requirement_evidence(
+    source: SourceRef, source_keys: dict[str, str], fragments: tuple[ContextFragment, ...]
+) -> RequirementEvidenceContext:
+    available: bool = any(source_pins_match(source, fragment) for fragment in fragments)
+    verified: bool = (
+        available
+        and bool(source.quote)
+        and any(
+            source_pins_match(source, fragment) and source.quote in fragment.text
+            for fragment in fragments
+        )
+    )
+    reason: str | None = source.reason
+    if not verified:
+        reason = "quote_not_in_context" if available else "source_not_verified_in_context"
+    return RequirementEvidenceContext(
+        fragment_id=source_keys.get(source.fragment_id, source.fragment_id),
+        candidate_quote=source.quote,
+        status=source.status if verified else EvidenceStatus.UNVERIFIED,
+        reason=reason,
+        source_available=available,
+    )
 
 
 class ClarificationContextBuilder:
@@ -68,6 +100,7 @@ class ClarificationContextBuilder:
         decisions: list[DecisionResult],
         profile: ModelProfile,
     ) -> ClarificationContext:
+        fragments = canonical_fragments(fragments)
         source_aliases: dict[str, str] = {
             f"f{index}": str(fragment.fragment_id) for index, fragment in enumerate(fragments)
         }
@@ -109,14 +142,8 @@ class ClarificationContextBuilder:
                         if source.fragment_id in source_keys
                     ],
                     evidence=[
-                        RequirementEvidenceContext(
-                            fragment_id=source_keys[source.fragment_id],
-                            candidate_quote=source.quote,
-                            status=source.status,
-                            reason=source.reason,
-                        )
+                        requirement_evidence(source, source_keys, fragments)
                         for source in requirement.sources
-                        if source.fragment_id in source_keys
                     ],
                 )
                 for requirement in requirements

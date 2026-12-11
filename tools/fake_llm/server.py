@@ -298,7 +298,7 @@ def matching_requirement(requirements: list[object], fragment_id: str, index: in
     ]
     if matches:
         return matches[min(index, len(matches) - 1)]
-    return identities[0][0] if identities else None
+    return None
 
 
 def requirement_identity(value: object) -> tuple[str, list[str]] | None:
