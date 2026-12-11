@@ -1,0 +1,97 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import { z } from 'zod';
+import { chatSchema } from '../../shared/api/client';
+import { useTaskScope } from '../../shared/api/task-context';
+import type { DiagramSource } from '../../shared/api/diagrams';
+import { Button } from '../../shared/ui/button';
+import { QueryError } from '../../shared/ui/query-error';
+import { ProposalForm } from '../chat';
+import { DiscussButton } from '../clarifications';
+
+export type DataChangeContext = {
+  subjectId: string;
+  source: DiagramSource;
+  targetId?: string;
+  name: string;
+  request: string;
+  viewId: string;
+  version?: number;
+};
+
+function useDataDiscussion(context: DataChangeContext) {
+  const scope = useTaskScope();
+  const client = useQueryClient();
+  const create = useMutation({
+    mutationFn: () =>
+      scope.request('/chats', chatSchema, {
+        method: 'POST',
+        body: JSON.stringify({ title: context.name.slice(0, 160) }),
+      }),
+    onSuccess: () => client.invalidateQueries({ queryKey: [...scope.key, 'chats'] }),
+  });
+  return { scope, create };
+}
+
+export function DataDiscussButton({ context }: { context: DataChangeContext }) {
+  return (
+    <DiscussButton
+      subject={{
+        kind: 'model_data',
+        source: context.source,
+        subject_id: context.subjectId,
+        view_id: context.viewId,
+      }}
+    />
+  );
+}
+
+export function DataProposal({ context }: { context: DataChangeContext }) {
+  const { scope, create } = useDataDiscussion(context);
+  const [chatId, setChatId] = useState('');
+  const chats = useQuery({
+    queryKey: [...scope.key, 'chats'],
+    queryFn: () => scope.request('/chats', z.array(chatSchema)),
+    retry: false,
+  });
+  const newChat = () => create.mutate(undefined, { onSuccess: (chat) => setChatId(chat.id) });
+  return (
+    <section className="data-proposal" aria-label="Изменение данных и потоков">
+      <h3>Предложить изменение</h3>
+      <p>
+        Сначала рассмотрите основание, альтернативу и сравнение. Принятие создаёт следующую редакцию
+        черновика. Публикация выполняется отдельно.
+      </p>
+      <label>
+        Обсуждение для предложения
+        <select value={chatId} onChange={(event) => setChatId(event.target.value)}>
+          <option value="">Выберите обсуждение</option>
+          {chats.data
+            ?.filter((chat) => chat.state === 'open')
+            .map((chat) => (
+              <option key={chat.id} value={chat.id}>
+                {chat.title}
+              </option>
+            ))}
+          {create.data && !chats.data?.some((chat) => chat.id === create.data.id) && (
+            <option value={create.data.id}>{create.data.title}</option>
+          )}
+        </select>
+      </label>
+      <Button variant="outline" disabled={create.isPending} onClick={() => void newChat()}>
+        <Plus size={16} aria-hidden="true" /> Новое обсуждение
+      </Button>
+      {chats.isError && <QueryError error={chats.error} retry={() => void chats.refetch()} />}
+      {create.isError && <QueryError error={create.error} retry={() => void newChat()} />}
+      {chatId && (
+        <ProposalForm
+          key={`${chatId}:${context.subjectId}`}
+          taskId={scope.taskId}
+          chatId={chatId}
+          context={{ ...context, designScope: 'data_flows' }}
+        />
+      )}
+    </section>
+  );
+}

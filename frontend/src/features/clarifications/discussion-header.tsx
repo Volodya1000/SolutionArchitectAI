@@ -8,6 +8,7 @@ import { QueryError } from '../../shared/ui/query-error';
 import { ClarificationContent } from './clarifications';
 import { RequirementSubject, SourceSubject } from './discussion-subject';
 import { DiscussionVersion } from './discussion-version';
+import { displayText } from '../../shared/ui/display-text';
 
 export function DiscussionHeader({ chatId }: { chatId: string }) {
   const { key: scopeKey, href } = useTaskScope();
@@ -29,6 +30,7 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
   const subject = query.data;
   if (!subject) return null;
   if (subject.kind === 'decision') return <DecisionDiscussion subject={subject} />;
+  if (subject.kind === 'model_data') return <ModelDataDiscussion subject={subject} />;
   const singleSource = duplicatedSourceBacklink(subject, href);
   return (
     <aside className="discussion-context" aria-label="Предмет и источники обсуждения">
@@ -75,6 +77,37 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
           <ScopedDiscussion subject={subject} />
         </div>
       </details>
+    </aside>
+  );
+}
+
+function ModelDataDiscussion({ subject }: { subject: DiscussionBinding }) {
+  const source = subject.model_source;
+  if (!source) return <p role="alert">Закреплённая редакция обсуждения недоступна.</p>;
+  return (
+    <aside className="discussion-context" aria-label="Предмет и источники обсуждения">
+      <header className="surface-card discussion-subject">
+        <strong>Обсуждение данных и потоков</strong>
+        <p>{displayText(subject.title).replaceAll('_', ' ')}</p>
+        <p>
+          {source?.kind === 'draft'
+            ? `Черновик №${source.version}`
+            : 'Закреплённая опубликованная редакция'}
+        </p>
+        <p className="notice">
+          Свойства и источники закреплены за выбранной редакцией. Изменения модели проходят
+          отдельное предложение.
+        </p>
+        <Link className="text-link" to={subject.backlink}>
+          Вернуться к данным выбранной редакции
+        </Link>
+        <details>
+          <summary>Технические сведения обсуждения</summary>
+          <p>Предмет: {subject.model_subject_id}</p>
+          <p>Вид: {subject.model_view_id}</p>
+          <pre>{JSON.stringify(source, null, 2)}</pre>
+        </details>
+      </header>
     </aside>
   );
 }

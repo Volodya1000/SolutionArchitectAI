@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { ProposalPicker } from './proposal-picker';
+import { ProposalForm, ProposalPicker } from './proposal-picker';
 import { ProposalCard } from './proposal-card';
 import {
   proposalChoicesFixture,
@@ -16,6 +16,7 @@ import { fixtureId } from '../../shared/api/test-network-fixtures';
 import { sessionStore } from '../../shared/ui/session-storage';
 import { scopeKey } from '../../shared/api/client';
 import type { ProposalProgress } from '../../shared/api/proposals';
+import type { DiscussionBinding } from '../../shared/api/discussions';
 
 const server = setupServer(
   http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
@@ -127,7 +128,103 @@ it('requires explicit confirmation of the exact requirement revision before star
       confirm_evidence: true,
       parent_proposal_id: null,
       feedback: null,
+      design_scope: 'component_responsibility',
+      data_subject_id: null,
     },
+  ]);
+});
+
+it('prepares a targeted data-flow change with a readable request and an honest historical base notice', async () => {
+  const commands: unknown[] = [];
+  server.use(
+    http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
+      commands.push(await request.json());
+      return HttpResponse.json(proposalReceiptFixture({ status: 'running' }));
+    }),
+  );
+  const targetId = fixtureId('reference-flow');
+  show(
+    <ProposalForm
+      taskId="task"
+      chatId="chat"
+      context={{
+        subjectId: targetId,
+        targetId,
+        request: 'Перенести загрузку справочника на 06:05 UTC',
+        viewId: fixtureId('view'),
+        version: 6,
+        designScope: 'data_flows',
+      }}
+    />,
+  );
+  await chooseEvidence();
+  expect(screen.getByRole('textbox', { name: 'Запрос изменения' })).toHaveValue(
+    'Перенести загрузку справочника на 06:05 UTC',
+  );
+  expect(screen.getByText(/Предложение будет подготовлено к текущему черновику №7/)).toBeVisible();
+  expect(screen.queryByText(targetId)).not.toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole('checkbox', { name: 'Использовать как основание для этого предложения' }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Получить предложение' }));
+  await screen.findByText('Предложение сохранено в истории чата.');
+  expect(commands).toEqual([
+    expect.objectContaining({
+      design_scope: 'data_flows',
+      data_subject_id: targetId,
+      expected_version: 7,
+      view_id: fixtureId('view'),
+      request_text: 'Перенести загрузку справочника на 06:05 UTC',
+    }),
+  ]);
+});
+
+it('keeps the persisted model discussion scope and target when proposing from the chat toolbar', async () => {
+  const commands: unknown[] = [];
+  server.use(
+    http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
+      commands.push(await request.json());
+      return HttpResponse.json(proposalReceiptFixture({ status: 'running' }));
+    }),
+  );
+  const target = fixtureId('directory-flow');
+  const discussion: DiscussionBinding = {
+    chat_id: fixtureId('chat'),
+    kind: 'model_data',
+    title: 'Получение справочника',
+    analysis_id: null,
+    requirement_id: null,
+    version_id: null,
+    fragment_id: null,
+    version_ids: [],
+    history_id: null,
+    decision_id: null,
+    draft_version: 6,
+    backlink: '/model',
+    model_source: { kind: 'draft', version: 6, digest: 'a'.repeat(64) },
+    model_subject_id: target,
+    model_view_id: fixtureId('view'),
+  };
+  show(<ProposalPicker taskId="task" chatId="chat" discussion={discussion} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Предложить изменение' }));
+  await chooseEvidence();
+  expect(screen.getByRole('textbox', { name: 'Запрос изменения' })).toHaveDisplayValue(
+    /Получение справочника/,
+  );
+  expect(screen.queryByText(target)).not.toBeInTheDocument();
+  expect(screen.getByText(/Предложение будет подготовлено к текущему черновику №7/)).toBeVisible();
+  await userEvent.click(
+    screen.getByRole('checkbox', { name: 'Использовать как основание для этого предложения' }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Получить предложение' }));
+  await screen.findByText('Предложение сохранено в истории чата.');
+  expect(commands).toEqual([
+    expect.objectContaining({
+      design_scope: 'data_flows',
+      data_subject_id: target,
+      view_id: fixtureId('view'),
+      expected_version: 7,
+    }),
   ]);
 });
 

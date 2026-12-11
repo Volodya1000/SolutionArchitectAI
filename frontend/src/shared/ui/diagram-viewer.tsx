@@ -9,6 +9,7 @@ type DiagramViewerProps = {
   svgHref: string;
   pumlHref: string;
   compact?: boolean;
+  focusPoint?: { x: number; y: number } | undefined;
 };
 
 export function DiagramViewer(props: DiagramViewerProps) {
@@ -27,7 +28,7 @@ export function DiagramViewer(props: DiagramViewerProps) {
           />
         </div>
       ) : (
-        <DiagramSurface src={props.src} title={props.title} />
+        <DiagramSurface src={props.src} title={props.title} focusPoint={props.focusPoint} />
       )}
       {imageError && (
         <p role="alert">Изображение этой редакции недоступно. Текущая модель не подставляется.</p>
@@ -64,7 +65,12 @@ export function DiagramViewer(props: DiagramViewerProps) {
           Закрыть схему
         </Button>
         <h3>{props.title}</h3>
-        <DiagramSurface src={props.src} title={props.title} canvasRef={dialogCanvas} />
+        <DiagramSurface
+          src={props.src}
+          title={props.title}
+          canvasRef={dialogCanvas}
+          focusPoint={props.focusPoint}
+        />
       </dialog>
     </>
   );
@@ -74,10 +80,12 @@ function DiagramSurface({
   src,
   title,
   canvasRef,
+  focusPoint,
 }: {
   src: string;
   title: string;
   canvasRef?: RefObject<HTMLDivElement | null>;
+  focusPoint?: { x: number; y: number } | undefined;
 }) {
   const localCanvas = useRef<HTMLDivElement>(null);
   const canvas = canvasRef ?? localCanvas;
@@ -157,7 +165,19 @@ function DiagramSurface({
           src={src}
           alt={title}
           style={{ width: width ? (width * zoom) / 100 : undefined, maxWidth: 'none' }}
-          onLoad={(event) => setWidth(event.currentTarget.naturalWidth)}
+          onLoad={(event) => {
+            setWidth(event.currentTarget.naturalWidth);
+            if (focusPoint && canvas.current) {
+              canvas.current.scrollLeft = Math.max(
+                0,
+                focusPoint.x - canvas.current.clientWidth / 2,
+              );
+              canvas.current.scrollTop = Math.max(
+                0,
+                focusPoint.y - canvas.current.clientHeight / 2,
+              );
+            }
+          }}
           onError={() => setError(true)}
         />
       </div>

@@ -63,6 +63,9 @@ const binding = {
   history_id: fixtureId('history'),
   decision_id: null,
   draft_version: null,
+  model_source: null,
+  model_subject_id: null,
+  model_view_id: null,
   backlink: `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment')}&run=${fixtureId('run')}`,
 };
 let fullAnalysisReads = 0;

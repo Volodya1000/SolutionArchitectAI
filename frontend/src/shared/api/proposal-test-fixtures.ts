@@ -28,6 +28,8 @@ export const proposalChoicesFixture: ProposalChoices = {
 };
 
 export const proposalFixture: ProposalView = {
+  design_scope: 'component_responsibility',
+  data_subject_id: null,
   applicability_review_available: false,
   proposal_id: fixtureId('proposal'),
   message_id: fixtureId('proposal'),
@@ -88,6 +90,7 @@ export function proposalProgressFixture(
   status: ProposalView['status'] = proposalFixture.status,
 ): ProposalProgress {
   return {
+    design_scope: proposalFixture.design_scope,
     proposal_id: proposalFixture.proposal_id,
     chat_id: proposalFixture.chat_id,
     status,

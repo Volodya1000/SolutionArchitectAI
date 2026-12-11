@@ -40,6 +40,9 @@ const discussion = {
   history_id: fixtureId('history'),
   decision_id: null,
   draft_version: null,
+  model_source: null,
+  model_subject_id: null,
+  model_view_id: null,
   backlink: `/requirements?run=${fixtureId('analysis')}&requirement=${fixtureId('req')}`,
 };
 const clarification = {
@@ -112,6 +115,41 @@ it('shows the full effective requirement and original pinned quote even without 
   expect(within(panel).getByText(new RegExp(`SHA-256: ${fixtureHash('abc')}`))).toBeVisible();
 });
 
+it('shows a pinned architecture discussion with a readable historical backlink and collapsed identity', async () => {
+  const source = { kind: 'draft', version: 7, digest: 'a'.repeat(64) };
+  const query = new URLSearchParams({
+    snapshot: JSON.stringify(source),
+    view: fixtureId('data-view'),
+    tab: 'matrix',
+    relation: fixtureId('reference-flow'),
+  });
+  const backlink = `/model?${query.toString()}`;
+  server.use(
+    http.get(`/api/chats/${fixtureId('chat')}/discussion`, () =>
+      HttpResponse.json({
+        ...discussion,
+        kind: 'model_data',
+        title: 'Получение справочника',
+        analysis_id: null,
+        requirement_id: null,
+        model_source: source,
+        model_subject_id: fixtureId('reference-flow'),
+        model_view_id: fixtureId('data-view'),
+        backlink,
+      }),
+    ),
+  );
+  show();
+  expect(await screen.findByText('Обсуждение данных и потоков')).toBeVisible();
+  expect(screen.getByText('Черновик №7')).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Вернуться к данным выбранной редакции' }),
+  ).toHaveAttribute('href', backlink);
+  expect(screen.getByText(`Предмет: ${fixtureId('reference-flow')}`)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Технические сведения обсуждения'));
+  expect(screen.getByText(`Предмет: ${fixtureId('reference-flow')}`)).toBeVisible();
+});
+
 it('preserves the visible conversation and composer draft when the subject panel collapses', async () => {
   show(<Chat chatId={fixtureId('chat')} />);
   await screen.findByText(requirement.normalized_text);
@@ -149,6 +187,9 @@ it('shows only the selected immutable fragment in a direct source discussion', a
         history_id: null,
         decision_id: null,
         draft_version: null,
+        model_source: null,
+        model_subject_id: null,
+        model_view_id: null,
         backlink: `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment')}`,
       }),
     ),

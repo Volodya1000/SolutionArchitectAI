@@ -98,7 +98,11 @@ test('model workspace keeps snapshot identity, readable local canvas and keyboar
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog').getByText(shared.object.id, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Закрыть свойства' }).click();
-  await page.getByRole('button', { name: firstView.name, exact: true }).click();
+  await page
+    .getByRole('group', { name: 'Представление модели' })
+    .getByRole('button')
+    .filter({ hasText: firstView.name })
+    .click();
   await expect(page.getByRole('region', { name: firstView.name, exact: true })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('region', { name: target.view_name, exact: true })).toBeVisible();

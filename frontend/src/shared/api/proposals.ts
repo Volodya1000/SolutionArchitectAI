@@ -30,10 +30,14 @@ export const confirmApplicability = (
     body: JSON.stringify(command),
   });
 
-export const startProposalSchema = zStartProposal.required({
-  parent_proposal_id: true,
-  feedback: true,
-});
+export const startProposalSchema = zStartProposal
+  .extend({
+    design_scope: zStartProposal.shape.design_scope.removeDefault(),
+  })
+  .required({
+    parent_proposal_id: true,
+    feedback: true,
+  });
 export const proposalDecisionSchema = zProposalCommand.required();
 export const pendingProposalDecisionSchema = z.object({
   action: z.enum(['reject', 'cancel', 'accept']),

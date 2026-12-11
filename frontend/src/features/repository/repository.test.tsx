@@ -181,6 +181,10 @@ it('opens old drafts and immutable allowlisted files without publishing them', a
   expect(await screen.findByLabelText('Содержимое model.json')).toHaveTextContent(
     'Исходная модель',
   );
+  const snapshot = screen.getByRole('region', { name: 'Снимок Git · только чтение' });
+  expect(within(snapshot).getByText(head)).not.toBeVisible();
+  await user.click(within(snapshot).getByText('Контрольные суммы снимка'));
+  expect(within(snapshot).getByText(head)).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'view-tree.json' }));
   expect(screen.getByLabelText('Содержимое view-tree.json')).toHaveValue('{"folders":[]}');
   expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeDisabled();
