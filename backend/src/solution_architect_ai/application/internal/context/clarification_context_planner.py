@@ -73,6 +73,19 @@ class ClarificationContextPlanner:
         *,
         primary_ids: frozenset[str] | None = None,
     ) -> ClarificationContext:
+        positions: dict[UUID, int] = {
+            fragment.fragment_id: index
+            for index, fragment in enumerate(original.all_fragments or original.part.fragments)
+        }
+        fragments = tuple(
+            sorted(
+                fragments,
+                key=lambda fragment: (
+                    positions.get(fragment.fragment_id, len(positions)),
+                    fragment.offset,
+                ),
+            )
+        )
         history_ids: set[UUID] = {question.id for question in history}
         context: ClarificationContext = self.clarification_context_builder.build_fragments(
             fragments,

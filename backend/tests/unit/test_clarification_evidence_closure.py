@@ -340,3 +340,21 @@ async def test_oversized_requirement_reports_mandatory_context_failure_without_g
         await planner(model).plan(original)
     assert failure.value.diagnostic == "clarification_mandatory_evidence_exceeds_context"
     assert not model.requests
+
+
+async def test_neighbor_and_evidence_closure_preserve_original_source_order() -> None:
+    source: ParsedDocument = source_document()
+    source = replace(source, fragments=source.fragments[1:4])
+    requirement: RequirementView = referenced_requirement(source, source.fragments[1])
+    original: ClarificationContext = ClarificationContextBuilder().build(
+        (source,), [requirement], [], [], ModelProfile("test", StructuredMode.JSON_TEXT, 64000, 512)
+    )
+    windows: list[ClarificationContext] = await planner().source_windows(
+        original, original.part.fragments[1:2], [requirement]
+    )
+    assert len(windows) == 1
+    assert [item.text for item in windows[0].payload.fragments] == [
+        item.text for item in source.fragments
+    ]
+    assert [item.context_only for item in windows[0].payload.fragments] == [True, False, True]
+    assert windows[0].payload.requirements[0].evidence[0].fragment_id == "f1"
