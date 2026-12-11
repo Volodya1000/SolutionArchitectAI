@@ -29,11 +29,11 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
     StoreContext,
 )
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.discussions import DiscussionProvider
-from solution_architect_ai.di.documents import DocumentProvider
-from solution_architect_ai.di.extraction import ExtractionProvider
 from solution_architect_ai.di.main import bootstrap
-from solution_architect_ai.di.providers import AppProvider
+from solution_architect_ai.di.providers.app import AppProvider
+from solution_architect_ai.di.providers.discussions import DiscussionProvider
+from solution_architect_ai.di.providers.documents import DocumentProvider
+from solution_architect_ai.di.providers.extraction import ExtractionProvider
 from solution_architect_ai.persistence.models import ChatRow
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext

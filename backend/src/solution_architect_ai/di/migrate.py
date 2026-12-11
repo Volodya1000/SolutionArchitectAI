@@ -8,8 +8,8 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
 from solution_architect_ai.config.settings import Settings
+from solution_architect_ai.di.database import database_url
 from solution_architect_ai.di.main import bootstrap
-from solution_architect_ai.di.providers import database_url
 
 
 def upgrade(connection: Connection) -> None:

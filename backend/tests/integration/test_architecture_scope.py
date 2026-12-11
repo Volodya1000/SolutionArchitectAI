@@ -23,8 +23,8 @@ from solution_architect_ai.application.internal.context.actor_context import Act
 from solution_architect_ai.application.services.workspace_publication_service import (
     WorkspacePublicationService,
 )
+from solution_architect_ai.di.database import database_url
 from solution_architect_ai.di.main import bootstrap, create_app
-from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.domain.architecture.diagnostics import ValidationResult
 from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
 from solution_architect_ai.persistence.models import TaskRow

@@ -46,13 +46,13 @@ from solution_architect_ai.application.services.task_conversation_services impor
 )
 from solution_architect_ai.application.services.task_service import TaskAccess, TaskService
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.chat_titles import ChatTitleProvider
-from solution_architect_ai.di.discussions import DiscussionProvider
-from solution_architect_ai.di.documents import DocumentProvider
-from solution_architect_ai.di.extraction import ExtractionProvider
-from solution_architect_ai.di.llm_transport import LLMHttpClients
-from solution_architect_ai.di.providers import AppProvider
+from solution_architect_ai.di.providers.app import AppProvider
+from solution_architect_ai.di.providers.chat_titles import ChatTitleProvider
+from solution_architect_ai.di.providers.discussions import DiscussionProvider
+from solution_architect_ai.di.providers.documents import DocumentProvider
+from solution_architect_ai.di.providers.extraction import ExtractionProvider
 from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
+from solution_architect_ai.infrastructure.llm.http_clients import LLMHttpClients
 from solution_architect_ai.infrastructure.workers.chat_title_worker import ChatTitleWorker
 from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
