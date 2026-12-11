@@ -1,7 +1,7 @@
-import { defaultTaskId, taskScopeKey } from '../../shared/api/task-address';
 import { z } from 'zod';
-import { readStoredCommand, saveStoredCommand } from '../../shared/ui/stored-command';
-export { readStoredCommand, saveStoredCommand } from '../../shared/ui/stored-command';
+import { defaultTaskId, taskScopeKey } from '../../shared/api/task-address';
+import { readStoredCommand, saveStoredCommand } from '../../shared/storage/stored-command';
+export { readStoredCommand, saveStoredCommand } from '../../shared/storage/stored-command';
 
 const commandSchema = z.object({ command_id: z.uuid(), content: z.string() });
 export type PendingCommand = z.infer<typeof commandSchema>;

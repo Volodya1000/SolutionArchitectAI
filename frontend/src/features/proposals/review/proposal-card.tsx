@@ -1,0 +1,114 @@
+import { useEffect, useRef } from 'react';
+import {
+  proposalError,
+  type ProposalProgress,
+  type ProposalView,
+} from '../../../shared/api/proposals';
+import { Button } from '../../../shared/ui/button';
+import { useProposalQueries } from '../hooks/use-proposal-queries';
+import { ProposalActions } from './proposal-actions';
+import { proposalTitle } from './proposal-format';
+import { ProposalReview } from './proposal-review';
+const statuses: Readonly<Record<ProposalView['status'], string>> = {
+  running: 'Готовим предложение…',
+  ready: 'Готово к рассмотрению',
+  needs_input: 'Нужно уточнение',
+  invalid: 'Предложение не прошло проверку',
+  failed: 'Не удалось подготовить предложение',
+  cancelled: 'Предложение отменено',
+  interrupted: 'Подготовка прервана',
+  rejected: 'Отклонено',
+  superseded: 'Заменено исправленным предложением',
+  stale: 'База предложения изменилась',
+  already_accounted: 'Изменение уже учтено',
+  accepted: 'Принято в черновик',
+};
+
+export function ProposalCard({
+  taskId,
+  messageId,
+  standalone = false,
+}: {
+  taskId: string;
+  messageId: string;
+  standalone?: boolean;
+}) {
+  const { progress, review, refresh } = useProposalQueries(taskId, messageId);
+  const article = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.location.hash === `#proposal-${messageId}` && article.current) {
+      article.current.scrollIntoView?.({ block: 'center' });
+      article.current.focus();
+    }
+  }, [messageId, progress.isSuccess]);
+  const proposal = review.isSuccess ? review.data : undefined;
+  if (progress.isPending) return <p role="status">Открываем сохранённое предложение…</p>;
+  return (
+    <>
+      {progress.isError && <div role="alert">{proposalError(progress.error)}</div>}
+      {progress.isSuccess && (
+        <article
+          ref={article}
+          tabIndex={-1}
+          className="proposal-card"
+          aria-label="Предложение изменения модели"
+          id={`proposal-${progress.data.proposal_id}`}
+        >
+          <ProposalHeading
+            proposal={proposal}
+            progress={progress.data}
+            standalone={standalone}
+            taskId={taskId}
+          />
+          {review.isError && <div role="alert">{proposalError(review.error)}</div>}
+          {proposal && <ProposalReview proposal={proposal} taskId={taskId} />}
+          <ProposalActions progress={progress.data} proposal={proposal} taskId={taskId} />
+        </article>
+      )}
+      <Button
+        variant="ghost"
+        disabled={progress.isFetching || review.isFetching}
+        onClick={() => {
+          void refresh();
+        }}
+      >
+        Обновить предложение
+      </Button>
+    </>
+  );
+}
+
+function ProposalHeading({
+  proposal,
+  progress,
+  standalone,
+  taskId,
+}: {
+  proposal: ProposalView | undefined;
+  progress: ProposalProgress;
+  standalone: boolean;
+  taskId: string;
+}) {
+  return (
+    <header className="proposal-heading">
+      <h3>{proposal ? proposalTitle(proposal.request_text) : 'Предложение изменения'}</h3>
+      <p>
+        {standalone ? (
+          <a href={`/tasks/${taskId}/chats/${progress.chat_id}#proposal-${progress.proposal_id}`}>
+            Исходное обсуждение
+          </a>
+        ) : (
+          <a href={`/tasks/${taskId}/proposals/${progress.proposal_id}`}>Открыть предложение</a>
+        )}
+      </p>
+      <p className="proposal-status">
+        <span role="status">{statuses[proposal?.status ?? progress.status]}</span>
+        <small>
+          {' '}
+          · {proposal?.accepted_version ? `черновик №${proposal.accepted_version} · ` : ''}
+          основание №{progress.base_version}
+        </small>
+      </p>
+    </header>
+  );
+}

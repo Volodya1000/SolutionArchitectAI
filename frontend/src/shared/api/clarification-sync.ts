@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
-import { scopeKey } from './client';
+import { useEffect } from 'react';
+import { scopeKey } from './task-address';
 import { useTaskScope } from './task-context';
 
 const channelName = (key: readonly unknown[]) =>

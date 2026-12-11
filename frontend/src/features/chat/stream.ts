@@ -1,5 +1,5 @@
+import { type Run, type Snapshot } from '../../shared/api/chat-contracts';
 import { mergeChatMetadata } from '../../shared/api/chat-metadata';
-import { type Run, type Snapshot } from '../../shared/api/client';
 
 export function reconcileHistory(current: Snapshot | undefined, incoming: Snapshot): Snapshot {
   if (!current || current.chat.id !== incoming.chat.id) return incoming;

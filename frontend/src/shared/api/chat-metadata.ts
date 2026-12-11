@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { chatSchema, Snapshot } from './client';
+import type { chatSchema, Snapshot } from './chat-contracts';
 
 type Chat = z.infer<typeof chatSchema>;
 

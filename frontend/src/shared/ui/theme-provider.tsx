@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
-import { preferencesSchema, request, scopeKey, themeSchema, type Theme } from '../api/client';
+import { request } from '../api/client';
+import { preferencesSchema, themeSchema, type Theme } from '../api/preferences';
+import { scopeKey } from '../api/task-address';
 import { ThemeContext } from './theme-context';
 
 function localTheme(): Theme {

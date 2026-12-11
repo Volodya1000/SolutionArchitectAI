@@ -1,16 +1,12 @@
 import { ArrowLeft, History } from 'lucide-react';
-import { TaskLink as Link } from '../shared/ui/task-link';
+import { useOutletContext, useParams } from 'react-router';
 import { Chat } from '../features/chat';
-import { Proposals } from '../features/proposals';
+import { DecisionReturn } from '../features/decision-memory';
 import { Documents } from '../features/documents';
-import { TaskOverview } from '../features/overview';
-import { Repository } from '../features/repository';
-import { ModelWorkspace } from '../features/model';
-import { Requirements } from '../features/requirements';
+import { TaskLink as Link } from '../shared/ui/task-link';
 import { type ChatListQuery } from './chat-navigation';
-import { DiscussionsPage } from './discussions-page';
-import { DecisionMemoryPage, DecisionReturn } from '../features/decision-memory';
 import { chatTitle } from './chat-title';
+import { DiscussionsPage } from './discussions-page';
 
 export type WorkspaceSection =
   | 'overview'
@@ -23,37 +19,25 @@ export type WorkspaceSection =
   | 'model'
   | 'decisions';
 
-export function WorkspaceContent({
-  section,
-  chatId,
-  chats,
-  pending,
-  create,
-  error,
-}: {
-  section: WorkspaceSection;
-  chatId: string | undefined;
+export type WorkspaceChatContext = {
   chats: ChatListQuery;
   pending: boolean;
   create: (title?: string) => void;
   error: Error | null;
-}) {
-  if (section === 'repository') return <Repository />;
+};
 
-  if (section === 'decisions') return <DecisionMemoryPage />;
+export function WorkspaceDocuments() {
+  return (
+    <>
+      <DecisionReturn />
+      <Documents />
+    </>
+  );
+}
 
-  if (section === 'proposals') return <Proposals />;
-  if (section === 'overview') return <TaskOverview />;
-  if (section === 'documents')
-    return (
-      <>
-        <DecisionReturn />
-        <Documents />
-      </>
-    );
-  if (section === 'model') return <ModelWorkspace />;
-  if (section === 'requirements') return <Requirements />;
-  if (section === 'questions') return <Requirements questionsPage />;
+export function WorkspaceChat() {
+  const { chatId } = useParams();
+  const { chats, pending, create, error } = useOutletContext<WorkspaceChatContext>();
   if (chatId)
     return (
       <>
@@ -73,7 +57,6 @@ export function WorkspaceContent({
     );
   return <DiscussionsPage chats={chats} pending={pending} create={create} error={error} />;
 }
-
 export function WorkspaceHeading({
   section,
   title,

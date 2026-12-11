@@ -1,9 +1,9 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
-import { z } from 'zod';
-import { ApiError } from '../../shared/api/api-error';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import type { z } from 'zod';
+import { commandOutcomeUnknown } from '../../shared/api/command-errors';
 import { useTaskScope } from '../../shared/api/task-context';
-import { savedValue } from './saved-command';
+import { useCommandMutation } from '../../shared/hooks/use-command-mutation';
 
 export function usePersistedCommand<C extends { operation_id: string }, R>(options: {
   key: string;
@@ -14,46 +14,26 @@ export function usePersistedCommand<C extends { operation_id: string }, R>(optio
   onConflict?: () => Promise<void>;
 }) {
   const { key: scopeKey } = useTaskScope();
-  const store = savedValue(options.key, options.schema, scopeKey);
-  const [pending, setPending] = useState(() => store.read());
-  const recoveredOperation = useRef<string | null>(null);
+  const { pending, store, mutation } = useCommandMutation({
+    key: `${scopeKey.join(':')}:clarifications:${options.key}`,
+    schema: options.schema,
+    execute: async (command) =>
+      (await options.recover(command.operation_id)) ?? options.execute(command),
+    outcomeUnknown: commandOutcomeUnknown,
+    onSuccess: options.onSuccess,
+    onError: async (error) => {
+      if (!commandOutcomeUnknown(error)) await options.onConflict?.();
+    },
+  });
   const recovery = useQuery({
     queryKey: [...scopeKey, 'command', options.key, pending?.operation_id],
     queryFn: () => (pending ? options.recover(pending.operation_id) : Promise.resolve(null)),
-    enabled: pending !== null,
+    enabled: pending !== null && !mutation.isPending,
     retry: false,
-  });
-  const mutation = useMutation({
-    retry: false,
-    mutationFn: async (command: C) => {
-      const recovered = await options.recover(command.operation_id);
-      return recovered ?? options.execute(command);
-    },
-    onSuccess: async (result) => {
-      store.clear();
-      setPending(null);
-      await options.onSuccess(result);
-    },
-    onError: async (error) => {
-      if (error instanceof ApiError && error.status >= 400 && error.status < 500) {
-        store.clear();
-        setPending(null);
-        await options.onConflict?.();
-      }
-    },
   });
   useEffect(() => {
-    if (!recovery.data || !pending || recoveredOperation.current === pending.operation_id) return;
-    recoveredOperation.current = pending.operation_id;
-    store.clear();
-    setPending(null);
-    void options.onSuccess(recovery.data);
-  }, [recovery.data, pending, store, options]);
-  function submit(command: C) {
-    const original = pending ?? command;
-    store.save(original);
-    setPending(original);
-    mutation.mutate(original);
-  }
-  return { pending, recovery, mutation, submit };
+    if (!recovery.data || !pending || mutation.isPending) return;
+    if (store.clear(pending.operation_id)) void options.onSuccess(recovery.data);
+  }, [recovery.data, pending, mutation.isPending, store, options]);
+  return { pending, recovery, mutation, submit: mutation.mutate };
 }

@@ -3,25 +3,26 @@ import {
   ThreadPrimitive,
   useExternalStoreRuntime,
 } from '@assistant-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
-import { type Message, type Snapshot } from '../../shared/api/client';
-import { Button } from '../../shared/ui/button';
-import { AssistantMessage, UserMessage } from './messages';
-import { Composer } from './composer';
-import { useChat } from './use-chat';
-import { DiscussionHeader } from '../clarifications';
-import { useQuery } from '@tanstack/react-query';
+import { type Message, type Snapshot } from '../../shared/api/chat-contracts';
 import { diagramMessages } from '../../shared/api/diagrams';
-import { useTaskScope } from '../../shared/api/task-context';
-import { DiagramPicker } from './diagram-picker';
-import { proposalMessages } from '../../shared/api/proposals';
-import { ProposalPicker } from './proposal-picker';
-import { DiscussionLifecycle } from './discussion-lifecycle';
-import { TaskMemoryLink } from '../decision-memory';
 import { useDiscussionApi } from '../../shared/api/discussions';
-import { SketchPicker } from './sketch-picker';
-import { useSketchIndex } from './use-sketch-command';
+import { proposalMessages } from '../../shared/api/proposals';
+import { taskKeys } from '../../shared/api/query-keys';
+import { useTaskScope } from '../../shared/api/task-context';
+import { Button } from '../../shared/ui/button';
+import { QueryStatus } from '../../shared/ui/query-status';
+import { DiscussionHeader } from '../clarifications';
+import { TaskMemoryLink } from '../decision-memory';
+import { DiagramPicker } from '../diagrams';
+import { ProposalPicker } from '../proposals';
+import { SketchPicker, useSketchIndex } from '../sketches';
+import { Composer } from './composer';
+import { DiscussionLifecycle } from './discussion-lifecycle';
+import { AssistantMessage, UserMessage } from './messages';
+import { useChat } from './use-chat';
 
 type ChatState = ReturnType<typeof useChat>;
 
@@ -29,7 +30,7 @@ function useDiagramIndex(snapshot: Snapshot | undefined, chatId: string) {
   const { key: scopeKey } = useTaskScope();
   const taskId = snapshot?.chat.task_id ?? '';
   return useQuery({
-    queryKey: [...scopeKey, 'diagram-messages', taskId, chatId],
+    queryKey: taskKeys(scopeKey).diagramMessages(taskId, chatId),
     queryFn: () => diagramMessages(taskId, chatId),
     enabled: Boolean(snapshot),
   });
@@ -39,7 +40,7 @@ function useProposalIndex(snapshot: Snapshot | undefined, chatId: string) {
   const { key: scopeKey } = useTaskScope();
   const taskId = snapshot?.chat.task_id ?? '';
   return useQuery({
-    queryKey: [...scopeKey, 'proposal-messages', taskId, chatId],
+    queryKey: taskKeys(scopeKey).proposalMessages(taskId, chatId),
     queryFn: () => proposalMessages(taskId, chatId),
     enabled: Boolean(snapshot),
   });
@@ -163,9 +164,23 @@ function Conversation({
           {data && <DiscussionLifecycle chat={data.chat} running={Boolean(state.run)} />}
           <TaskMemoryLink chatId={chatId} compact />
         </div>
-        <DiagramHistoryStatus query={diagramIndex} />
-        <ProposalHistoryStatus query={proposalIndex} />
-        <SketchHistoryStatus query={sketchIndex} />
+        <QueryStatus
+          query={diagramIndex}
+          failure="Не удалось открыть сохранённые схемы."
+          retryLabel="Повторить загрузку схем"
+          loading="Загружаем сохранённые схемы…"
+        />
+        <QueryStatus
+          query={proposalIndex}
+          failure="Не удалось открыть сохранённые предложения."
+          retryLabel="Повторить загрузку предложений"
+          loading="Загружаем сохранённые предложения…"
+        />
+        <QueryStatus
+          query={sketchIndex}
+          failure="Не удалось открыть сохранённые эскизы."
+          retryLabel="Повторить загрузку эскизов"
+        />
         <ChatTools data={data} chatId={chatId} />
         <ThreadPrimitive.Root className="thread">
           {state.query.isError && (
@@ -221,60 +236,4 @@ function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: strin
       <SketchPicker key={`sketch:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
     </div>
   );
-}
-
-function SketchHistoryStatus({ query }: { query: ReturnType<typeof useSketchIndex> }) {
-  if (!query.isError) return null;
-  return (
-    <div role="alert" className="notice">
-      Не удалось открыть сохранённые эскизы.{' '}
-      <Button
-        variant="ghost"
-        onClick={() => {
-          void query.refetch();
-        }}
-      >
-        Повторить загрузку эскизов
-      </Button>
-    </div>
-  );
-}
-
-function ProposalHistoryStatus({ query }: { query: ReturnType<typeof useProposalIndex> }) {
-  if (query.isError)
-    return (
-      <div role="alert" className="notice">
-        Не удалось открыть сохранённые предложения.{' '}
-        <Button
-          variant="ghost"
-          onClick={() => {
-            void query.refetch();
-          }}
-        >
-          Повторить загрузку предложений
-        </Button>
-      </div>
-    );
-  if (query.fetchStatus === 'fetching')
-    return <p role="status">Загружаем сохранённые предложения…</p>;
-  return null;
-}
-
-function DiagramHistoryStatus({ query }: { query: ReturnType<typeof useDiagramIndex> }) {
-  if (query.isError)
-    return (
-      <div role="alert" className="notice">
-        Не удалось открыть сохранённые схемы.{' '}
-        <Button
-          variant="ghost"
-          onClick={() => {
-            void query.refetch();
-          }}
-        >
-          Повторить загрузку схем
-        </Button>
-      </div>
-    );
-  if (query.fetchStatus === 'fetching') return <p role="status">Загружаем сохранённые схемы…</p>;
-  return null;
 }

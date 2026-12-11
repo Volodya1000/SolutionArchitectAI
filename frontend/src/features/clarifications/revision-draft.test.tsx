@@ -1,4 +1,4 @@
-import { fixtureId, fixtureHash } from '@/shared/api/test-network-fixtures';
+import { fixtureHash, fixtureId } from '@/shared/api/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -6,7 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { type Question } from '../../shared/api/clarifications';
-import { sessionStore } from '../../shared/ui/session-storage';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { AnswerForm } from './answer-form';
 
 const question: Question = {

@@ -1,15 +1,15 @@
-import { TaskLink } from '../../shared/ui/task-link';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { useTaskScope } from '../../shared/api/task-context';
 import { useDocumentApi } from '../../shared/api/documents';
+import { useTaskScope } from '../../shared/api/task-context';
 import { QueryError } from '../../shared/ui/query-error';
-import { AnalysisForm } from './analysis-form';
+import { TaskLink } from '../../shared/ui/task-link';
+import { AnalysisForm } from './analysis/analysis-form';
 import { DocumentCard } from './document-card';
-import { UploadForm } from './upload-form';
-import { VersionViewer } from './version-viewer';
 import { useSavedWork } from './saved-work';
+import { UploadForm } from './upload/upload-form';
+import { VersionViewer } from './versions/version-viewer';
 
 export function Documents() {
   const { analysisDraft } = useSavedWork();

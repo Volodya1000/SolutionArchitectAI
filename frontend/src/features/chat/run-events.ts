@@ -1,10 +1,11 @@
-import { legacyTaskScope, type TaskScope } from '../../shared/api/task-context';
 import type { QueryClient } from '@tanstack/react-query';
-import { envelopeSchema, terminal, type Snapshot, type Run } from '../../shared/api/client';
-import { zChatTitleEvent } from '../../shared/api/generated/zod.gen';
-import { applyChatMetadata, mergeChatMetadata } from '../../shared/api/chat-metadata';
-import type { chatSchema } from '../../shared/api/client';
 import type { z } from 'zod';
+import type { chatSchema } from '../../shared/api/chat-contracts';
+import { envelopeSchema, terminal, type Run, type Snapshot } from '../../shared/api/chat-contracts';
+import { applyChatMetadata, mergeChatMetadata } from '../../shared/api/chat-metadata';
+import { zChatTitleEvent } from '../../shared/api/generated/zod.gen';
+import { taskKeys } from '../../shared/api/query-keys';
+import { legacyTaskScope, type TaskScope } from '../../shared/api/task-context';
 import { mergeSnapshot } from './stream';
 
 export function subscribeToRun(
@@ -15,7 +16,7 @@ export function subscribeToRun(
   scope: TaskScope = legacyTaskScope,
 ): () => void {
   const scopeKey = scope.key;
-  const key = [...scopeKey, 'chat', chatId];
+  const key = taskKeys(scopeKey).chat(chatId);
   let events: EventSource;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
@@ -74,7 +75,7 @@ export function subscribeToRun(
     )
       return true;
     const known = client
-      .getQueryData<z.infer<typeof chatSchema>[]>([...scopeKey, 'chats'])
+      .getQueryData<z.infer<typeof chatSchema>[]>(taskKeys(scopeKey).chats())
       ?.find((saved) => saved.id === chatId);
     const latest = mergeChatMetadata(known, incoming);
     const chat = known
@@ -85,7 +86,7 @@ export function subscribeToRun(
           title_revision: latest.title_revision,
         }
       : latest;
-    client.setQueryData<z.infer<typeof chatSchema>[]>([...scopeKey, 'chats'], (current) =>
+    client.setQueryData<z.infer<typeof chatSchema>[]>(taskKeys(scopeKey).chats(), (current) =>
       current?.map((saved) => (saved.id === chat.id ? mergeChatMetadata(saved, chat) : saved)),
     );
     client.setQueryData<Snapshot>(key, (current) => applyChatMetadata(current, chat));

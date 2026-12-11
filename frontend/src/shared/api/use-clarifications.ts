@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { scopeKey } from './client';
-import { useClarificationApi } from './clarifications';
-import { useTaskScope } from './task-context';
+import { useEffect } from 'react';
 import { announceClarificationChange, useClarificationSync } from './clarification-sync';
+import { useClarificationApi } from './clarifications';
 import { type ExtractionSummary } from './extractions';
+import { scopeKey } from './task-address';
+import { useTaskScope } from './task-context';
 
 export const clarificationKey = (run: string, key: readonly unknown[] = scopeKey) => [
   ...key,

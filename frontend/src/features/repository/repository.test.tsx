@@ -1,24 +1,24 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
+import { MemoryRouter } from 'react-router';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type {
-  RepositoryHistory,
-  DraftView,
-  RevisionFiles,
-  PublicationResult,
   DraftPublicationReview,
+  DraftView,
   ModelDiff,
   OperationView,
+  PublicationResult,
+  RepositoryHistory,
+  RevisionFiles,
 } from '../../shared/api/generated/types.gen';
 import { zPublishDraft } from '../../shared/api/generated/zod.gen';
+import { createTaskScope, TaskContext } from '../../shared/api/task-context';
 import { fixtureId } from '../../shared/api/test-network-fixtures';
-import { TaskContext, createTaskScope } from '../../shared/api/task-context';
-import { sessionStore } from '../../shared/ui/session-storage';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { Repository } from './repository';
 
 const task = fixtureId('repository-task');

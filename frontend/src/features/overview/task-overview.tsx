@@ -1,20 +1,21 @@
-import { useTaskScope } from '../../shared/api/task-context';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
-import { TaskLink as Link } from '../../shared/ui/task-link';
 import { readTaskOverview, type TaskOverviewData } from '../../shared/api/overview';
+import { taskKeys } from '../../shared/api/query-keys';
+import { useTaskScope } from '../../shared/api/task-context';
 import { QueryError } from '../../shared/ui/query-error';
+import { TaskLink as Link } from '../../shared/ui/task-link';
+import { ArchitectureSummary, ExpectedArtifacts } from './architecture-summary';
+import { Attention } from './attention';
+import blueprint from './blueprint.svg';
+import { DesignProgress } from './design-progress';
 import { NextAction } from './next-action';
 import { OverviewMetrics } from './overview-metrics';
-import { DesignProgress } from './design-progress';
-import { Attention } from './attention';
-import { ArchitectureSummary, ExpectedArtifacts } from './architecture-summary';
-import blueprint from './blueprint.svg';
 
 export function TaskOverview() {
   const { key, taskId } = useTaskScope();
-  const overviewKey = [...key, 'overview'];
+  const overviewKey = taskKeys(key).overview();
   const [search] = useSearchParams();
   const requestedRun = search.get('run') ?? undefined;
   const query = useQuery({

@@ -4,8 +4,6 @@ import {
   type InfiniteData,
   type QueryClient,
 } from '@tanstack/react-query';
-import { scopeKey } from './client';
-import { useTaskScope } from './task-context';
 import {
   extractionActive,
   extractionSummarySchema,
@@ -14,6 +12,9 @@ import {
   type ExtractionPage,
   type ExtractionSummary,
 } from './extractions';
+import { taskKeys } from './query-keys';
+import { scopeKey } from './task-address';
+import { useTaskScope } from './task-context';
 
 export const extractionHistoryKey = [...scopeKey, 'extraction-history'];
 export const extractionStatusKey = (id: string, key: readonly unknown[] = scopeKey) => [
@@ -73,5 +74,5 @@ export function recordExtraction(
     };
   });
   void client.invalidateQueries({ queryKey: extractionHistoryKey });
-  void client.invalidateQueries({ queryKey: [...scopeKey, 'overview'] });
+  void client.invalidateQueries({ queryKey: taskKeys(scopeKey).overview() });
 }

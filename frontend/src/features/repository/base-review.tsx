@@ -1,14 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useTaskScope } from '../../shared/api/task-context';
-import type { RepositoryHistory } from '../../shared/api/repository';
 import {
   acceptDraftBase,
   baseCommandSchema,
   reviewDraftBase,
 } from '../../shared/api/publication-review';
 import { publicationError, publicationUnknown } from '../../shared/api/publications';
-import { readStoredCommand, saveStoredCommand } from '../../shared/ui/stored-command';
+import { taskKeys } from '../../shared/api/query-keys';
+import type { RepositoryHistory } from '../../shared/api/repository';
+import { useTaskScope } from '../../shared/api/task-context';
+import { readStoredCommand, saveStoredCommand } from '../../shared/storage/stored-command';
 import { Button } from '../../shared/ui/button';
 import { RepositoryModelDiff } from './model-diff';
 
@@ -40,12 +41,12 @@ function useBaseReview(history: RepositoryHistory, onAccepted: (version: number)
         const result = await acceptDraftBase(scope.taskId, command);
         clear();
         onAccepted(result.version);
-        void client.invalidateQueries({ queryKey: [...scope.key, 'repository-history'] });
+        void client.invalidateQueries({ queryKey: taskKeys(scope.key).repositoryHistory() });
         void client.invalidateQueries({
-          queryKey: [...scope.key, 'architecture-status', scope.taskId],
+          queryKey: taskKeys(scope.key).architectureStatus(scope.taskId),
         });
         void client.invalidateQueries({
-          queryKey: [...scope.key, 'diagram-sources', scope.taskId],
+          queryKey: taskKeys(scope.key).diagramSources(scope.taskId),
         });
         return result;
       } catch (error) {

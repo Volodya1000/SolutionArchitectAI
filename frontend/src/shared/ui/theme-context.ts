@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { Theme } from '../api/client';
+import type { Theme } from '../api/preferences';
 
 export const ThemeContext = createContext<{
   theme: Theme;

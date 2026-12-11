@@ -1,10 +1,10 @@
-import { ArrowLeft } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { ApiError } from '../shared/api/api-error';
 import { zCreateTask } from '../shared/api/generated/zod.gen';
 import { createTask } from '../shared/api/tasks';
-import { ApiError } from '../shared/api/api-error';
-import { sessionStore } from '../shared/ui/session-storage';
+import { sessionStore } from '../shared/storage/session-storage';
 import { Button } from '../shared/ui/button';
 import { projectsKey, projectTasksKey } from './task-selection';
 

@@ -1,0 +1,115 @@
+import { useQuery } from '@tanstack/react-query';
+import { entryError, type DraftView } from '../../shared/api/architecture-entry';
+import { useTaskScope } from '../../shared/api/task-context';
+import { architectureDraftOptions } from '../../shared/api/workspace-queries';
+import { Button } from '../../shared/ui/button';
+import { QueryError } from '../../shared/ui/query-error';
+import { AnalysisBasis } from './analysis-basis';
+import { CatalogImport } from './catalog-import';
+import { ProposalDiscussion } from './proposal-discussion';
+import { useEntryCommand } from './use-entry-command';
+export function ArchitectureEntry() {
+  const { taskId, key } = useTaskScope();
+  const draft = useQuery({
+    ...architectureDraftOptions(key, taskId),
+    retry: false,
+  });
+  const command = useEntryCommand();
+  if (draft.isPending) return <p role="status">Загружаем основание модели…</p>;
+  if (draft.isError)
+    return (
+      <QueryError
+        error={draft.error}
+        retry={() => {
+          void draft.refetch();
+        }}
+      />
+    );
+  return (
+    <>
+      <AnalysisBasis draft={draft.data} command={command} />
+      <EntryCommandStatus command={command} />
+      <Button
+        variant="ghost"
+        disabled={command.blocked || draft.isFetching}
+        onClick={() => {
+          void draft.refetch();
+        }}
+      >
+        Обновить основание
+      </Button>
+      <PreparedArchitecture draft={draft.data} command={command} />
+    </>
+  );
+}
+
+function EntryCommandStatus({ command }: { command: ReturnType<typeof useEntryCommand> }) {
+  return (
+    <>
+      {command.mutation.isPending && <p role="status">Проверяем и сохраняем основание…</p>}
+      {command.mutation.isError && <p role="alert">{entryError(command.mutation.error)}</p>}
+      {command.pending && !command.mutation.isPending && (
+        <div className="notice">
+          <p>
+            Исход команды не подтверждён. Повтор сохранит исходные анализ, цикл, редакцию и
+            содержимое каталога.
+          </p>
+          <Button
+            onClick={() => {
+              if (command.pending) command.mutation.mutate(command.pending);
+            }}
+          >
+            Проверить / повторить импорт
+          </Button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function PreparedArchitecture({
+  draft,
+  command,
+}: {
+  draft: DraftView | null;
+  command: ReturnType<typeof useEntryCommand>;
+}) {
+  if (!draft) return null;
+  if (!draft.validation.valid)
+    return (
+      <p role="alert">
+        Текущий черновик не прошёл структурную проверку. Исправьте его до подготовки предложений.
+      </p>
+    );
+  const model = draft.model;
+  if (!model?.analysis) return null;
+  return (
+    <>
+      {model.objects.length === 0 && model.views.length === 0 ? (
+        <CatalogImport key={draft.version} draft={draft} command={command} />
+      ) : (
+        <AvailableViews draft={draft} />
+      )}
+      {model.views.length > 0 && <ProposalDiscussion />}
+    </>
+  );
+}
+
+function AvailableViews({ draft }: { draft: DraftView }) {
+  return (
+    <section className="entry-panel">
+      <h2>Доступные виды</h2>
+      <p>
+        Черновик №{draft.version}. Каталог: {draft.model?.objects.length ?? 0} объектов.
+      </p>
+      <ul>
+        {draft.model?.views.map((view) => (
+          <li key={view.id}>{view.name}</li>
+        ))}
+      </ul>
+      {draft.model?.views.length === 0 && (
+        <p>Именованных видов нет. Для предложения требуется существующий логический вид.</p>
+      )}
+    </section>
+  );
+}

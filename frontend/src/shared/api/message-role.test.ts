@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { messageSchema } from './client';
+import { messageSchema } from './chat-contracts';
 import { fixtureId } from './test-network-fixtures';
 
 it.each(['system', 'user', 'assistant'])('accepts the backend message role %s', (role) => {

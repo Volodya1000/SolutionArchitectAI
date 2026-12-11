@@ -2,10 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { z } from 'zod';
 import { ApiError } from '../../shared/api/api-error';
-import { type Snapshot } from '../../shared/api/client';
-import { zChangeDiscussionState, zDiscussionStateView } from '../../shared/api/generated/zod.gen';
-import { useTaskScope } from '../../shared/api/task-context';
+import { type Snapshot } from '../../shared/api/chat-contracts';
 import { mergeChatMetadata } from '../../shared/api/chat-metadata';
+import { zChangeDiscussionState, zDiscussionStateView } from '../../shared/api/generated/zod.gen';
+import { taskKeys } from '../../shared/api/query-keys';
+import { useTaskScope } from '../../shared/api/task-context';
 import { Button } from '../../shared/ui/button';
 import { readStoredCommand, saveStoredCommand } from './pending-command';
 
@@ -38,10 +39,10 @@ export function DiscussionLifecycle({ chat, running }: { chat: Chat; running: bo
           state: result.state,
           state_revision: result.state_revision,
         });
-      client.setQueryData<Snapshot>([...scope.key, 'chat', chat.id], (saved) =>
+      client.setQueryData<Snapshot>(taskKeys(scope.key).chat(chat.id), (saved) =>
         saved ? { ...saved, chat: apply(saved.chat) } : saved,
       );
-      client.setQueryData<Chat[]>([...scope.key, 'chats'], (saved) =>
+      client.setQueryData<Chat[]>(taskKeys(scope.key).chats(), (saved) =>
         saved?.map((item) => (item.id === chat.id ? apply(item) : item)),
       );
       savePending(null);
@@ -51,8 +52,8 @@ export function DiscussionLifecycle({ chat, running }: { chat: Chat; running: bo
     },
     onSettled: async () => {
       await Promise.all([
-        client.invalidateQueries({ queryKey: [...scope.key, 'chat', chat.id] }),
-        client.invalidateQueries({ queryKey: [...scope.key, 'chats'] }),
+        client.invalidateQueries({ queryKey: taskKeys(scope.key).chat(chat.id) }),
+        client.invalidateQueries({ queryKey: taskKeys(scope.key).chats() }),
       ]);
     },
   });

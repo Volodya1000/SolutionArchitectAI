@@ -5,9 +5,9 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { TaskContext, createTaskScope } from '../../shared/api/task-context';
-import { sessionStore } from '../../shared/ui/session-storage';
-import { ModelWorkspace } from './model-workspace';
+import { createTaskScope, TaskContext } from '../../shared/api/task-context';
+import { fixtureId } from '../../shared/api/test-network-fixtures';
+import { sessionStore } from '../../shared/storage/session-storage';
 import {
   dataModelView,
   dataSvg,
@@ -18,7 +18,7 @@ import {
   referenceId,
   secondFlowId,
 } from './model-data-test-fixtures';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
+import { ModelWorkspace } from './model-workspace';
 
 const server = setupServer(
   http.get(

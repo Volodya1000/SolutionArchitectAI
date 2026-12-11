@@ -1,8 +1,8 @@
-import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chatSchema, snapshotSchema } from '../src/shared/api/client';
-import { parsedSchema, versionSchema } from '../src/shared/api/documents';
+import { expect, test } from '@playwright/test';
+import { chatSchema, snapshotSchema } from '../src/shared/api/chat-contracts';
 import { discussionSchema } from '../src/shared/api/discussions';
+import { parsedSchema, versionSchema } from '../src/shared/api/documents';
 import { defaultTaskId } from '../src/shared/api/task-address';
 import { send, waitForCompletedResponse } from './chat-helpers';
 

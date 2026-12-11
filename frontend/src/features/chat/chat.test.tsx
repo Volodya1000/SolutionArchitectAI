@@ -4,13 +4,14 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { type Snapshot, scopeKey } from '../../shared/api/client';
-import { Chat } from './chat';
-import { sessionStore } from '../../shared/ui/session-storage';
-import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
 import { MemoryRouter } from 'react-router';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { type Snapshot } from '../../shared/api/chat-contracts';
+import { proposalFixture, proposalProgressFixture } from '../../shared/api/proposal-test-fixtures';
 import { sketchFixture } from '../../shared/api/sketch-test-fixtures';
+import { scopeKey } from '../../shared/api/task-address';
+import { sessionStore } from '../../shared/storage/session-storage';
+import { Chat } from './chat';
 
 const empty: Snapshot = {
   chat: {

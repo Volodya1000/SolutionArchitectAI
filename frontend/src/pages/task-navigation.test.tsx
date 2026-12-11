@@ -3,13 +3,13 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import type { ProjectSummary, TaskSummary, TaskOverview } from '../shared/api/generated/types.gen';
+import type { ProjectSummary, TaskOverview, TaskSummary } from '../shared/api/generated/types.gen';
 import { fixtureId } from '../shared/api/test-network-fixtures';
+import { sessionStore } from '../shared/storage/session-storage';
 import { ThemeProvider } from '../shared/ui/theme-provider';
-import { sessionStore } from '../shared/ui/session-storage';
-import { WorkspaceRoute } from './workspace-route';
+import { WorkspaceRoutes } from './workspace-routes';
 
 const a = fixtureId('task-navigation-a');
 const b = fixtureId('task-navigation-b');
@@ -141,12 +141,7 @@ function show(path = `/tasks/${a}`) {
       <ThemeProvider>
         <MemoryRouter initialEntries={[path]}>
           <Location />
-          <Routes>
-            <Route path="/" element={<WorkspaceRoute />} />
-            <Route path="/tasks/:taskId" element={<WorkspaceRoute />} />
-            <Route path="/tasks/:taskId/documents" element={<WorkspaceRoute />} />
-            <Route path="/tasks/:taskId/requirements" element={<WorkspaceRoute />} />
-          </Routes>
+          <WorkspaceRoutes />
         </MemoryRouter>
       </ThemeProvider>
     </QueryClientProvider>,

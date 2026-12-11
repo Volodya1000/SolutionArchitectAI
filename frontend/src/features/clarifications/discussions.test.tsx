@@ -6,7 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { sessionStore } from '../../shared/ui/session-storage';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { DiscussButton } from './index';
 
 const commands: unknown[] = [];

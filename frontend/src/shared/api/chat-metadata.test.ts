@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { chatSchema } from './client';
+import { chatSchema } from './chat-contracts';
 import { applyChatMetadata, mergeChatMetadata, reconcileChats } from './chat-metadata';
 
 const initial = chatSchema.parse({

@@ -1,0 +1,102 @@
+import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
+import {
+  useBrdAddendumApi,
+  type AddendumBasis,
+  type DecisionPin,
+} from '../../../shared/api/brd-addendums';
+import { useTaskScope } from '../../../shared/api/task-context';
+import { Button } from '../../../shared/ui/button';
+import { displayText } from '../../../shared/ui/display-text';
+import { QueryError } from '../../../shared/ui/query-error';
+import { addendumCommandKey, readAddendumCommand } from './addendum-command';
+import { AddendumEditor } from './addendum-editor';
+
+export function AddendumSelection({
+  versionId,
+  sources,
+}: {
+  versionId: string;
+  sources: AddendumBasis[];
+}) {
+  const { taskId } = useTaskScope();
+  const [pending, setPending] = useState(() =>
+    readAddendumCommand(addendumCommandKey(taskId, versionId)),
+  );
+  const { prepareAddendum } = useBrdAddendumApi();
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const prepare = useMutation({
+    mutationFn: (pins: DecisionPin[]) => prepareAddendum(versionId, pins),
+  });
+  function toggle(id: string) {
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelected(next);
+  }
+  if (pending)
+    return (
+      <AddendumEditor
+        versionId={versionId}
+        basis={sources.filter(({ decision }) =>
+          pending.decisions.some((pin) => pin.decision_id === decision.decision_id),
+        )}
+        initialText={pending.text}
+        close={() => setPending(null)}
+      />
+    );
+  if (prepare.data)
+    return (
+      <AddendumEditor
+        versionId={versionId}
+        basis={prepare.data.basis}
+        initialText={prepare.data.text}
+        close={() => prepare.reset()}
+      />
+    );
+  if (sources.length === 0)
+    return (
+      <p className="notice">
+        Сохранённых ответов для этой версии пока нет. Ответьте на вопрос или примите допущение в
+        разделе «Вопросы».
+      </p>
+    );
+  return (
+    <>
+      <fieldset className="addendum-selection">
+        <legend>Выберите основания</legend>
+        {sources.map(({ decision, question }) => (
+          <label key={decision.decision_id} htmlFor={`addendum-${decision.decision_id}`}>
+            <input
+              id={`addendum-${decision.decision_id}`}
+              type="checkbox"
+              checked={selected.has(decision.decision_id)}
+              onChange={() => toggle(decision.decision_id)}
+            />
+            <span className="sr-only">Выбрать основание</span>
+            <span>
+              {decision.kind === 'assumption' ? 'Допущение' : 'Ответ'}: {displayText(question.text)}
+              <span>{displayText(decision.text)}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <Button
+        disabled={selected.size === 0 || prepare.isPending}
+        onClick={() =>
+          prepare.mutate(
+            sources
+              .filter(({ decision }) => selected.has(decision.decision_id))
+              .map(({ decision }) => ({
+                decision_id: decision.decision_id,
+                revision: decision.revision ?? 1,
+              })),
+          )
+        }
+      >
+        {prepare.isPending ? 'Готовим текст…' : 'Подготовить дополнение'}
+      </Button>
+      {prepare.isError && <QueryError error={prepare.error} retry={() => prepare.reset()} />}
+    </>
+  );
+}

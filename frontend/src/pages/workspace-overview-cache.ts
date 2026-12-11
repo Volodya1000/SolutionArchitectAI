@@ -1,12 +1,13 @@
-import { useTaskScope } from '../shared/api/task-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 import { type TaskOverviewData } from '../shared/api/overview';
+import { taskKeys } from '../shared/api/query-keys';
+import { useTaskScope } from '../shared/api/task-context';
 
 export function useWorkspaceContext() {
   const { key } = useTaskScope();
-  const overviewKey = [...key, 'overview'];
+  const overviewKey = taskKeys(key).overview();
   const client = useQueryClient();
   const [search] = useSearchParams();
   const run = search.get('run');

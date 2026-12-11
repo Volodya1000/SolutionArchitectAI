@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { scopeKey } from '../../shared/api/client';
-import { sessionStore } from '../../shared/ui/session-storage';
+import { scopeKey } from '../../shared/api/task-address';
+import { sessionStore } from '../../shared/storage/session-storage';
+import { readStoredCommand } from '../../shared/storage/stored-command';
 
 export function savedValue<T>(
   key: string,
@@ -10,12 +11,7 @@ export function savedValue<T>(
   const storageKey = `${keyScope.join(':')}:clarifications:${key}`;
   return {
     read(): T | null {
-      try {
-        const value: unknown = JSON.parse(sessionStore.get(storageKey) ?? 'null');
-        return schema.safeParse(value).data ?? null;
-      } catch {
-        return null;
-      }
+      return readStoredCommand(storageKey, schema);
     },
     save(value: T) {
       sessionStore.set(storageKey, JSON.stringify(value));

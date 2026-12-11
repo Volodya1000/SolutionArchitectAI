@@ -3,9 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { scopeKey, type Snapshot } from '../../shared/api/client';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { type Snapshot } from '../../shared/api/chat-contracts';
+import { scopeKey } from '../../shared/api/task-address';
 import { useChat } from './use-chat';
 
 const active: Snapshot = {

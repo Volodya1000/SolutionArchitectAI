@@ -1,14 +1,14 @@
-import { documentVersionLabel } from '../../shared/ui/resource-labels';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { TaskLink as Link } from '../../shared/ui/task-link';
-import { useTaskScope } from '../../shared/api/task-context';
 import { type Document, type DocumentVersion, useDocumentApi } from '../../shared/api/documents';
+import { useTaskScope } from '../../shared/api/task-context';
 import { Button } from '../../shared/ui/button';
 import { QueryError } from '../../shared/ui/query-error';
-import { LatestVersionChoice } from './latest-version-choice';
-import { UploadForm } from './upload-form';
+import { documentVersionLabel } from '../../shared/ui/resource-labels';
+import { TaskLink as Link } from '../../shared/ui/task-link';
+import { UploadForm } from './upload/upload-form';
+import { LatestVersionChoice } from './versions/latest-version-choice';
 
 export function DocumentCard({
   document,

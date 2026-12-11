@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { snapshotSchema } from '../src/shared/api/client';
+import { snapshotSchema } from '../src/shared/api/chat-contracts';
 import { zProjectSummary, zTaskSummary } from '../src/shared/api/generated/zod.gen';
 import { defaultTaskId } from '../src/shared/api/task-address';
 import { fixtureId } from '../src/shared/api/test-network-fixtures';

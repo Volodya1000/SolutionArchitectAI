@@ -47,13 +47,13 @@ uv run --locked --project backend pytest \
 uv run --locked --project backend python -m tools.quality backend-static
 pnpm --dir frontend typecheck
 pnpm --dir frontend exec eslint \
-  src/features/repository src/shared/api/repository.ts src/shared/ui/stored-command.ts \
-  src/features/chat/pending-command.ts src/features/chat/proposal-publication.tsx \
+  src/features/repository src/shared/api/repository.ts src/shared/storage/stored-command.ts \
+  src/features/chat/pending-command.ts src/features/proposals/review/proposal-publication.tsx \
   src/app/app.tsx src/pages/workspace.tsx src/pages/workspace-content.tsx \
   src/pages/workspace-navigation.tsx
 pnpm --dir frontend exec vitest run \
   src/features/repository/repository.test.tsx \
-  src/features/chat/proposal-publication.test.tsx --no-coverage
+  src/features/proposals/review/proposal-publication.test.tsx --no-coverage
 pnpm --dir frontend build
 pnpm --dir frontend api:check
 SAA_APP_URL=http://127.0.0.1:9188 pnpm --dir frontend exec playwright test \

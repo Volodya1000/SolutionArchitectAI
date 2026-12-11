@@ -1,16 +1,16 @@
-import { useTaskScope } from '../../shared/api/task-context';
 import { ActionBarPrimitive, MessagePrimitive, useAuiState } from '@assistant-ui/react';
 import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown';
-import { Children, isValidElement, type ComponentProps } from 'react';
-import { MessageImage } from './message-image';
 import { Bot, Check, Copy, UserRound } from 'lucide-react';
+import { Children, isValidElement, type ComponentProps } from 'react';
 import remarkGfm from 'remark-gfm';
-import { runSchema, terminal } from '../../shared/api/client';
-import { DiagramCard } from './diagram-card';
-import { ProposalCard } from './proposal-card';
-import { useMessageAnchor } from './use-message-anchor';
+import { runSchema, terminal } from '../../shared/api/chat-contracts';
+import { useTaskScope } from '../../shared/api/task-context';
+import { DiagramCard } from '../diagrams';
+import { ProposalCard } from '../proposals';
+import { SketchCard } from '../sketches';
+import { MessageImage } from './message-image';
 import { remarkSourceRows } from './source-rows';
-import { SketchCard } from './sketch-card';
+import { useMessageAnchor } from './use-message-anchor';
 
 const statuses = {
   queued: 'В очереди',

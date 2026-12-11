@@ -1,8 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { request, chatSchema, messageSchema } from './client';
+import { chatSchema, messageSchema } from './chat-contracts';
+import { request } from './client';
 import { discussionCommandSchema } from './discussions';
-import { fixtureId } from './test-network-fixtures';
 import { zExtractionStart, zSourceSubject } from './generated/zod.gen';
+import { fixtureId } from './test-network-fixtures';
 
 afterEach(() => vi.unstubAllGlobals());
 

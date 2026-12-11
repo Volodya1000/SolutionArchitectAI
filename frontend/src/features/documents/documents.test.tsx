@@ -1,6 +1,6 @@
 import {
-  fixtureId,
   fixtureHash,
+  fixtureId,
   storedModelProfileFixture,
 } from '@/shared/api/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -10,7 +10,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { sessionStore } from '../../shared/ui/session-storage';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { Documents } from './documents';
 
 const version = {

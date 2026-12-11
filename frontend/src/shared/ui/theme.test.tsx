@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { preferencesSchema, themeSchema, type Theme } from '../api/client';
-import { ThemeProvider } from './theme-provider';
+import { preferencesSchema, themeSchema, type Theme } from '../api/preferences';
 import { useTheme } from './theme-context';
+import { ThemeProvider } from './theme-provider';
 
 const server = setupServer(
   http.get('/api/preferences', () => HttpResponse.json({ theme: 'system' })),

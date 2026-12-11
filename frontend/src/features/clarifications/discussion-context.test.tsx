@@ -1,4 +1,4 @@
-import { fixtureId, fixtureHash } from '@/shared/api/test-network-fixtures';
+import { fixtureHash, fixtureId } from '@/shared/api/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -6,8 +6,8 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { Chat } from '../chat';
-import { sessionStore } from '../../shared/ui/session-storage';
 import { DiscussionHeader } from './index';
 
 const source = {

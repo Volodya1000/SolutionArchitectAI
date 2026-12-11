@@ -65,7 +65,7 @@ GitHub Actions PR. Первый запуск полного эталона на 
 uv run --locked --project backend pytest backend/tests/unit/test_model_workspace.py
 # Настроить отдельную мигрированную *_test БД и PLANTUML_TEST_URL:
 uv run --locked --project backend pytest backend/tests/integration/test_model_workspace_api.py
-pnpm --dir frontend exec vitest run src/features/model/model-workspace.test.tsx src/features/chat/diagram.test.tsx
+pnpm --dir frontend exec vitest run src/features/model/model-workspace.test.tsx src/features/diagrams/diagram.test.tsx
 pnpm --dir frontend typecheck
 pnpm --dir frontend build
 # Полный disposable runtime и подготовка существующих примеров:

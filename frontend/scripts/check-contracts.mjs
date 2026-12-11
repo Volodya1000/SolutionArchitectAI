@@ -79,6 +79,11 @@ try {
   );
   await lint('src/pages/allowed-probe.ts', "export { Button } from '../shared/ui/button';", null);
   await lint(
+    'src/features/proposals/chat-dependency-probe.ts',
+    "export { Chat } from '../chat';",
+    'no-restricted-imports',
+  );
+  await lint(
     'src/shared/ui/forbidden-probe.ts',
     "export { Chat } from '@/features/chat';",
     'boundaries/dependencies',

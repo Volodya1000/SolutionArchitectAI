@@ -1,14 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { z } from 'zod';
-import { chatSchema } from '../../shared/api/client';
-import { useTaskScope } from '../../shared/api/task-context';
+import { useState } from 'react';
+import { chatSchema } from '../../shared/api/chat-contracts';
 import type { DiagramSource } from '../../shared/api/diagrams';
+import { taskKeys } from '../../shared/api/query-keys';
+import { useTaskScope } from '../../shared/api/task-context';
+import { chatListOptions } from '../../shared/api/workspace-queries';
 import { Button } from '../../shared/ui/button';
 import { QueryError } from '../../shared/ui/query-error';
-import { ProposalForm } from '../chat';
 import { DiscussButton } from '../clarifications';
+import { ProposalForm } from '../proposals';
 
 export type DataChangeContext = {
   subjectId: string;
@@ -29,7 +30,7 @@ function useDataDiscussion(context: DataChangeContext) {
         method: 'POST',
         body: JSON.stringify({ title: context.name.slice(0, 160) }),
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: [...scope.key, 'chats'] }),
+    onSuccess: () => client.invalidateQueries({ queryKey: taskKeys(scope.key).chats() }),
   });
   return { scope, create };
 }
@@ -51,8 +52,7 @@ export function DataProposal({ context }: { context: DataChangeContext }) {
   const { scope, create } = useDataDiscussion(context);
   const [chatId, setChatId] = useState('');
   const chats = useQuery({
-    queryKey: [...scope.key, 'chats'],
-    queryFn: () => scope.request('/chats', z.array(chatSchema)),
+    ...chatListOptions(scope),
     retry: false,
   });
   const newChat = () => create.mutate(undefined, { onSuccess: (chat) => setChatId(chat.id) });

@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useTaskScope } from '../../shared/api/task-context';
-import type { RepositoryHistory } from '../../shared/api/repository';
-import { publicationBlock } from '../../shared/api/publications';
 import { publicationReview } from '../../shared/api/publication-review';
-import { sessionStore } from '../../shared/ui/session-storage';
+import { publicationBlock } from '../../shared/api/publications';
+import type { RepositoryHistory } from '../../shared/api/repository';
+import { useTaskScope } from '../../shared/api/task-context';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { usePublication } from './use-publication';
 
 function publicationCandidate(history: RepositoryHistory, selected: number | null) {

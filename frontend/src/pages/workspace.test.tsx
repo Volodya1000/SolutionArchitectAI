@@ -7,8 +7,8 @@ import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { ThemeProvider } from '../shared/ui/theme-provider';
-import { Workspace } from './workspace';
 import { WorkspaceHeading } from './workspace-content';
+import { WorkspaceRoutes } from './workspace-routes';
 
 const savedChat = {
   id: fixtureId('saved'),
@@ -38,7 +38,7 @@ function showWorkspace(
     <QueryClientProvider client={client}>
       <ThemeProvider>
         <MemoryRouter initialEntries={[path]}>
-          <Workspace />
+          <WorkspaceRoutes />
         </MemoryRouter>
       </ThemeProvider>
     </QueryClientProvider>,

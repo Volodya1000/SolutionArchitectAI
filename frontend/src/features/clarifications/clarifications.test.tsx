@@ -7,12 +7,12 @@ import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { z } from 'zod';
-import { sessionStore } from '../../shared/ui/session-storage';
-import { Clarifications, DiscussionHeader } from './index';
 import { answerSchema, clarificationSchema, type Decision } from '../../shared/api/clarifications';
-import { savedValue } from './saved-command';
-import { HumanDecision } from './decision';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { draftIsCurrent, draftSchema, pinDraft } from './answer-draft';
+import { HumanDecision } from './decision';
+import { Clarifications, DiscussionHeader } from './index';
+import { savedValue } from './saved-command';
 
 const question = {
   source_fingerprints: {},

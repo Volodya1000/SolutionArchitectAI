@@ -1,19 +1,19 @@
 import {
-  fixtureId,
   fixtureHash,
+  fixtureId,
   storedModelProfileFixture,
 } from '@/shared/api/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { ThemeProvider } from '../shared/ui/theme-provider';
-import { Workspace } from './workspace';
 import { mockExtractions } from '../shared/api/extraction-test-fixtures';
-import { sessionStore } from '../shared/ui/session-storage';
+import { sessionStore } from '../shared/storage/session-storage';
+import { ThemeProvider } from '../shared/ui/theme-provider';
+import { WorkspaceRoutes } from './workspace-routes';
 
 const document = {
   latest_version: null,
@@ -76,7 +76,7 @@ function show(path = '/documents') {
     <QueryClientProvider client={client}>
       <ThemeProvider>
         <MemoryRouter initialEntries={[path]}>
-          <Workspace />
+          <WorkspaceRoutes />
         </MemoryRouter>
       </ThemeProvider>
     </QueryClientProvider>,

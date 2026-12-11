@@ -1,16 +1,12 @@
-import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
-import {
-  diagramSources,
-  diagramViews,
-  readModelView,
-  type DiagramSource,
-} from '../../shared/api/diagrams';
+import { diagramSourcesOptions, diagramViewsOptions } from '../../shared/api/diagram-queries';
+import { readModelView, type DiagramSource } from '../../shared/api/diagrams';
 import type { DiagramChoice } from '../../shared/api/generated/types.gen';
-import { useTaskScope } from '../../shared/api/task-context';
 import { zDiagramSourceOutput } from '../../shared/api/generated/zod.gen';
 import { readModelData } from '../../shared/api/model-data';
+import { useTaskScope } from '../../shared/api/task-context';
 
 function decodeSource(value: string | null): DiagramSource | undefined {
   if (!value) return undefined;
@@ -39,8 +35,7 @@ export function useModelWorkspace() {
   const scope = useTaskScope();
   const [search, setSearch] = useSearchParams();
   const sources = useQuery({
-    queryKey: [...scope.key, 'diagram-sources'],
-    queryFn: () => diagramSources(scope.taskId),
+    ...diagramSourcesOptions(scope.key, scope.taskId),
     retry: false,
   });
   const pin = search.get('snapshot');
@@ -48,8 +43,7 @@ export function useModelWorkspace() {
   const requested = pin !== null || draft !== null;
   const source = selectedSource(pin, draft, sources.data ?? []);
   const views = useQuery({
-    queryKey: [...scope.key, 'diagram-views', source],
-    queryFn: () => diagramViews(scope.taskId, source!),
+    ...diagramViewsOptions(scope.key, scope.taskId, source),
     enabled: source !== undefined,
     retry: false,
   });

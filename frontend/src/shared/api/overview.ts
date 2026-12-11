@@ -1,11 +1,12 @@
 import type { z } from 'zod';
-import { scopeKey } from './client';
 import { zTaskOverview } from './generated/zod.gen';
+import { taskKeys } from './query-keys';
 import { resourceRequest } from './resource-client';
+import { scopeKey } from './task-address';
 
 export const taskOverviewSchema = zTaskOverview;
 export type TaskOverviewData = z.infer<typeof taskOverviewSchema>;
-export const overviewKey = [...scopeKey, 'overview'] as const;
+export const overviewKey = taskKeys(scopeKey).overview();
 
 export function readTaskOverview(
   runId?: string,

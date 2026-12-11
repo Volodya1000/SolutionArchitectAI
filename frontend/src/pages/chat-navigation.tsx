@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { MessageSquare, MoreHorizontal, Pin } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { TaskLink as Link } from '../shared/ui/task-link';
 import { z } from 'zod';
-import { chatSchema } from '../shared/api/client';
-import { useTaskScope } from '../shared/api/task-context';
+import { chatSchema } from '../shared/api/chat-contracts';
 import { mergeChatMetadata } from '../shared/api/chat-metadata';
+import { taskKeys } from '../shared/api/query-keys';
+import { useTaskScope } from '../shared/api/task-context';
 import { Button } from '../shared/ui/button';
+import { TaskLink as Link } from '../shared/ui/task-link';
 import { chatTitle } from './chat-title';
 
 type Chat = z.infer<typeof chatSchema>;
@@ -59,10 +60,10 @@ function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
         body: JSON.stringify(update),
       }),
     onSuccess: async (chat) => {
-      client.setQueryData<Chat[]>([...scopeKey, 'chats'], (current) =>
+      client.setQueryData<Chat[]>(taskKeys(scopeKey).chats(), (current) =>
         current?.map((saved) => (saved.id === chat.id ? mergeChatMetadata(saved, chat) : saved)),
       );
-      await client.invalidateQueries({ queryKey: [...scopeKey, 'chats'] });
+      await client.invalidateQueries({ queryKey: taskKeys(scopeKey).chats() });
     },
   });
   return (

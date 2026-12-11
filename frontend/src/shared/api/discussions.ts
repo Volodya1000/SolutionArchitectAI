@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { zDiscussionSubject, zCreateDiscussion, zDiscussionView } from './generated/zod.gen';
-import { chatSchema } from './client';
-import { legacyTaskScope, useTaskApiFactory, type TaskScope } from './task-context';
 import { ApiError } from './api-error';
+import { chatSchema } from './chat-contracts';
 import { clarificationSchema } from './clarifications';
+import { zCreateDiscussion, zDiscussionSubject, zDiscussionView } from './generated/zod.gen';
+import { legacyTaskScope, useTaskApiFactory, type TaskScope } from './task-context';
 
 export type DiscussionSubject = z.infer<typeof zDiscussionSubject>;
 export const discussionCommandSchema = zCreateDiscussion;

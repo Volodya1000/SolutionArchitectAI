@@ -1,0 +1,179 @@
+import { type ProposalView } from '../../../shared/api/proposals';
+import { useSavedSketch } from '../../../shared/api/sketch-queries';
+import { Button } from '../../../shared/ui/button';
+import { displayText, distinctDisplayTexts } from '../../../shared/ui/display-text';
+import { ReadableContent } from '../../../shared/ui/readable-content';
+import { ProposalApplicability } from '../applicability/proposal-applicability';
+import { ProposalClaims, ProposalEvidence } from '../evidence/proposal-evidence';
+import { ProposalDecisionAudit, ProposalTechnical } from './proposal-decision-details';
+import { ProposalDiff, ProposalStaleComparison } from './proposal-diff';
+import { rationaleText } from './proposal-format';
+import { ProposalPublication } from './proposal-publication';
+export function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
+  return (
+    <>
+      <p className="proposal-author">
+        Автор запроса: {proposal.author_name} ·{' '}
+        <time dateTime={proposal.created_at}>
+          {new Date(proposal.created_at).toLocaleString('ru-RU')}
+        </time>
+      </p>
+      <details>
+        <summary>Запрос архитектора</summary>
+        <ReadableContent className="proposal-text" text={proposal.request_text} />
+      </details>
+      {proposal.parent_proposal_id && (
+        <p>
+          Исправляет{' '}
+          <a href={`/tasks/${taskId}/proposals/${proposal.parent_proposal_id}`}>
+            предыдущее предложение
+          </a>
+        </p>
+      )}
+      {proposal.feedback && (
+        <>
+          <h4>Что исправить</h4>
+          <ReadableContent className="proposal-text" text={proposal.feedback} />
+        </>
+      )}
+      {proposal.source_sketch_id && (
+        <ProposalSketchSource taskId={taskId} sketchId={proposal.source_sketch_id} />
+      )}
+      <ProposalExplanation proposal={proposal} />
+      <ProposalEvidence
+        requirement={proposal.requirement}
+        taskId={taskId}
+        version={proposal.base_version}
+        compact
+      />
+      <ProposalUncertainty proposal={proposal} />
+      <ProposalClaims proposal={proposal} taskId={taskId} />
+      <ProposalApplicability proposal={proposal} taskId={taskId} />
+      <ProposalDiff proposal={proposal} />
+      <ProposalStaleComparison proposal={proposal} />
+      <ProposalCoverage proposal={proposal} />
+      {proposal.diagnostics.length > 0 && (
+        <section aria-label="Проверки и область покрытия">
+          <h4>Проверки и область покрытия</h4>
+          <ul>
+            {proposal.diagnostics.map((diagnostic, index) => (
+              <li key={index}>{displayText(diagnostic)}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {proposal.reason && (
+        <>
+          <h4>Причина решения</h4>
+          <ReadableContent className="proposal-text" text={proposal.reason} />
+        </>
+      )}
+      <ProposalDecisionAudit proposal={proposal} />
+      <ProposalTechnical proposal={proposal} />
+      <ProposalPublication proposal={proposal} taskId={taskId} />
+    </>
+  );
+}
+
+function ProposalSketchSource({ taskId, sketchId }: { taskId: string; sketchId: string }) {
+  const sketch = useSavedSketch(taskId, sketchId);
+  if (sketch.isPending) return <p role="status">Открываем исходный эскиз…</p>;
+  if (sketch.isError)
+    return (
+      <p role="alert">
+        Не удалось открыть исходный эскиз.{' '}
+        <Button
+          variant="ghost"
+          onClick={() => {
+            void sketch.refetch();
+          }}
+        >
+          Повторить загрузку эскиза
+        </Button>
+      </p>
+    );
+  return (
+    <p>
+      <a href={`/tasks/${taskId}/chats/${sketch.data.chat_id}#message-${sketch.data.message_id}`}>
+        Эскиз «{sketch.data.graph.title}» · вариант {sketch.data.version}
+      </a>
+    </p>
+  );
+}
+
+function ProposalExplanation({ proposal }: { proposal: ProposalView }) {
+  return (
+    <>
+      {proposal.rationale && (
+        <>
+          <h4>Обоснование</h4>
+          <ReadableContent
+            className="proposal-text"
+            text={rationaleText(proposal) ?? proposal.rationale}
+          />
+        </>
+      )}
+      {proposal.alternative && (
+        <>
+          <h4>Альтернатива и последствия</h4>
+          <ReadableContent className="proposal-text" text={proposal.alternative} />
+        </>
+      )}
+      {proposal.question && (
+        <>
+          <h4>Вопрос архитектору</h4>
+          <ReadableContent className="proposal-text" text={proposal.question} />
+        </>
+      )}
+    </>
+  );
+}
+
+function ProposalUncertainty({ proposal }: { proposal: ProposalView }) {
+  return (
+    <>
+      {proposal.gap && (
+        <section aria-label="Недостающие сведения">
+          <h4>Недостающие сведения</h4>
+          <ReadableContent className="proposal-text" text={proposal.gap} />
+        </section>
+      )}
+      {proposal.dependent_decision && (
+        <section aria-label="Зависимое решение">
+          <h4>Зависимое решение</h4>
+          <ReadableContent className="proposal-text" text={proposal.dependent_decision} />
+        </section>
+      )}
+      {proposal.unknown_conditions.length > 0 && (
+        <section aria-label="Неизвестные условия">
+          <h4>Неизвестные условия</h4>
+          <ul>
+            {distinctDisplayTexts(proposal.unknown_conditions).map((condition, index) => (
+              <li key={index}>
+                <ReadableContent text={condition} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+function ProposalCoverage({ proposal }: { proposal: ProposalView }) {
+  if (proposal.coverage.length === 0) return null;
+  return (
+    <section aria-label="Область рассмотрения">
+      <details>
+        <summary>Область рассмотрения</summary>
+        <ul>
+          {distinctDisplayTexts(proposal.coverage).map((item, index) => (
+            <li key={index}>
+              <ReadableContent text={item} />
+            </li>
+          ))}
+        </ul>
+      </details>
+    </section>
+  );
+}

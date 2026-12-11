@@ -60,8 +60,8 @@ uv run --locked --project backend pytest \
 
 pnpm --dir frontend exec vitest run --maxWorkers=1 \
   src/features/proposals/proposals.test.tsx \
-  src/features/chat/proposal.test.tsx \
-  src/features/chat/proposal-fidelity.test.tsx \
+  src/features/proposals/review/proposal.test.tsx \
+  src/features/proposals/review/proposal-fidelity.test.tsx \
   src/features/requirements/run-result-refresh.test.tsx \
   src/pages/workspace-navigation.test.tsx
 ```

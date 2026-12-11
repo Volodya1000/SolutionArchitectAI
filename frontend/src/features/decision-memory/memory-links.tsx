@@ -2,7 +2,6 @@ import { ArrowLeft, History, Layers3 } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { TaskLink } from '../../shared/ui/task-link';
 import { memoryAddress, memoryChat, memoryVersion } from './memory-address';
-import './styles.css';
 
 export function TaskMemoryLink({ chatId, compact = false }: { chatId: string; compact?: boolean }) {
   if (compact)
