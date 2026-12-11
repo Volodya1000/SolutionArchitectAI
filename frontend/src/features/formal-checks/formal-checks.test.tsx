@@ -304,7 +304,7 @@ it('keeps a historical run selected when newer results exist for the same snapsh
       return HttpResponse.json({ ...formalJournal, selected_run: formalRun, latest_run: newer });
     }),
   );
-  show({ run: formalRunId, journal: '1' });
+  show({ checkRun: formalRunId, journal: '1' });
   const journal = await screen.findByRole('region', { name: 'Полный журнал формальных проверок' });
   expect(
     within(journal).getByRole('button', { name: 'Уникальность объектов и существование ссылок' }),

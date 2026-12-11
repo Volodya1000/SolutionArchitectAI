@@ -17,7 +17,7 @@ export function CheckSnapshotPicker({ state }: { state: State }) {
         onChange={(event) =>
           state.select({
             snapshot: event.target.value,
-            run: undefined,
+            checkRun: undefined,
             check: undefined,
             coverage: undefined,
             riskVerification: undefined,
@@ -47,7 +47,7 @@ export function CheckHistoryPicker({ state }: { state: State }) {
           const selected = runs.find((item) => item.id === event.target.value);
           state.select({
             ...(selected ? { snapshot: JSON.stringify(selected.source) } : {}),
-            run: selected?.id,
+            checkRun: selected?.id,
             check: undefined,
             coverage: undefined,
             riskVerification: undefined,

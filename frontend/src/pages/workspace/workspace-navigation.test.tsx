@@ -183,3 +183,14 @@ it('opens the formal-check workspace without treating an analysis run as a check
   showNavigation(`/requirements?run=${run}`, 'requirements');
   expect(screen.getByRole('link', { name: 'Проверки' })).toHaveAttribute('href', '/checks');
 });
+
+it('keeps the analysis context separate from a selected formal-check run', () => {
+  const run = fixtureId('formal-check-history');
+  showNavigation(`/checks?checkRun=${run}`, 'checks');
+  expect(screen.getByRole('link', { name: 'Требования' })).toHaveAttribute('href', '/requirements');
+  expect(screen.getByRole('link', { name: 'Вопросы' })).toHaveAttribute(
+    'href',
+    '/questions?tab=clarifications&questions=open',
+  );
+  expect(screen.getByRole('link', { name: 'Проверки' })).toHaveAttribute('aria-current', 'page');
+});

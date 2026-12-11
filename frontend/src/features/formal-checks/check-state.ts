@@ -33,7 +33,7 @@ export function useFormalChecks() {
   const client = useQueryClient();
   const [search, setSearch] = useSearchParams();
   const pin = search.get('snapshot');
-  const runId = search.get('run');
+  const runId = search.get('checkRun');
   const invalidRun = runId !== null && !z.uuid().safeParse(runId).success;
   const sources = useQuery({
     ...diagramSourcesOptions(scope.key, scope.taskId),
@@ -88,7 +88,7 @@ export function useFormalChecks() {
     await client.invalidateQueries({ queryKey: taskKeys(scope.key).formalCheckRuns() });
     select({
       snapshot: JSON.stringify(receipt.source),
-      run: receipt.run_id,
+      checkRun: receipt.run_id,
       check: undefined,
       coverage: undefined,
       riskVerification: undefined,

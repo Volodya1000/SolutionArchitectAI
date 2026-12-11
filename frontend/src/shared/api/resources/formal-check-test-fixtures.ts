@@ -311,7 +311,7 @@ export const formalDiscussion: DiscussionBinding = {
   fragment_id: null,
   version_ids: [uploadedVersionId],
   history_id: null,
-  backlink: `/checks?${new URLSearchParams({ snapshot: JSON.stringify(formalSource), run: formalRunId, check: protocolCheck.id }).toString()}`,
+  backlink: `/checks?${new URLSearchParams({ snapshot: JSON.stringify(formalSource), checkRun: formalRunId, check: protocolCheck.id }).toString()}`,
   decision_id: null,
   draft_version: 2,
   model_source: null,
