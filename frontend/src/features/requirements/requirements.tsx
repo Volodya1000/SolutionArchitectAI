@@ -17,15 +17,27 @@ import { Button } from '../../shared/ui/button';
 import { RunStatus } from './run-status';
 import { RunResult } from './run-result';
 import { ReviewCoverage } from './review-coverage';
+import { ExtractionRetry } from './extraction-retry';
+import { ExtractionCoverageNotice } from './coverage-notice';
 
 export function Requirements({ questionsPage = false }: { questionsPage?: boolean }) {
   const [search, setSearch] = useSearchParams();
   const { history, runs } = useExtractionHistory();
   const selectedId = search.get('run') ?? runs[0]?.id;
+  const heading = questionsPage
+    ? { title: 'Вопросы', label: 'Рабочая область вопросов' }
+    : { title: 'Требования', label: 'Рабочая область требований' };
   return (
-    <div className="workspace-content">
+    <div
+      className="workspace-content"
+      role="region"
+      aria-label={heading.label}
+      // A named scroll region needs a tab stop for native keyboard scrolling.
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+    >
       <div className="page-intro register-intro">
-        <h1>{questionsPage ? 'Вопросы' : 'Требования'}</h1>
+        <h1>{heading.title}</h1>
       </div>
       {history.isPending && <p role="status">Загружаем историю извлечений…</p>}
       {history.isError && (
@@ -138,6 +150,7 @@ function RunPanel({
         />
       )}
       <AnalysisStatus status={status.data} run={run.data} />
+      <ExtractionRetry run={status.data} runId={id} />
       {status.data && <ReviewCoverage run={status.data} />}
       {run.isFetching && <p role="status">Загружаем результат…</p>}
       {run.isError && (
@@ -201,12 +214,7 @@ function AnalysisStatus({
 }
 function CoverageWarning({ run }: { run: Extraction | undefined }) {
   if (!run || run.coverage.complete) return null;
-  return (
-    <p role="alert" className="notice evidence-warning">
-      Неполное покрытие: {run.coverage.processed_fragments} из {run.coverage.total_fragments}{' '}
-      фрагментов. Результат может содержать пропуски.
-    </p>
-  );
+  return <ExtractionCoverageNotice coverage={run.coverage} alert />;
 }
 function CompletedAnalysis({
   status,

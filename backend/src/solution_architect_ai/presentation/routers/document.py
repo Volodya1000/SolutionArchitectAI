@@ -1,5 +1,4 @@
 from typing import Annotated, Final
-from urllib.parse import quote
 from uuid import UUID
 
 from dishka.integrations.fastapi import DishkaRoute
@@ -28,21 +27,19 @@ from solution_architect_ai.presentation.dependencies.conversations import (
     document_service,
     task_scope,
 )
+from solution_architect_ai.presentation.file_responses import (
+    DOCUMENT_FILE_SPEC,
+    DOCUMENT_MEDIA_TYPES,
+    document_response,
+)
 
 routes: APIRouter = APIRouter(route_class=DishkaRoute)
-_DOCUMENT_MEDIA_TYPES: Final[tuple[str, ...]] = (
-    "text/plain",
-    "text/markdown",
-    "application/pdf",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    "application/octet-stream",
-)
 _UPLOAD_BODY: Final[dict[str, object]] = {
     "requestBody": {
         "required": True,
         "content": {
             mime: {"schema": {"type": "string", "format": "binary"}}
-            for mime in _DOCUMENT_MEDIA_TYPES
+            for mime in DOCUMENT_MEDIA_TYPES
         },
     },
 }
@@ -104,34 +101,14 @@ async def get_version(
 @routes.get(
     "/document-versions/{version_id}/content",
     response_class=Response,
-    responses={
-        200: {
-            "content": {
-                mime: {"schema": {"type": "string", "format": "binary"}}
-                for mime in _DOCUMENT_MEDIA_TYPES
-            },
-            "headers": {
-                "Content-Disposition": {"schema": {"type": "string"}},
-                "ETag": {"schema": {"type": "string"}},
-                "X-Content-Type-Options": {"schema": {"type": "string", "const": "nosniff"}},
-            },
-        }
-    },
+    responses={200: DOCUMENT_FILE_SPEC},
 )
 async def content(
     version_id: UUID, service: Annotated[DocumentService, Depends(document_service)]
 ) -> Response:
     metadata: DocumentVersionView = await service.get_version(version_id)
     data: bytes = await service.read(version_id)
-    return Response(
-        data,
-        media_type=metadata.mime_type,
-        headers={
-            "Content-Disposition": f"attachment; filename*=UTF-8''{quote(metadata.original_name)}",
-            "X-Content-Type-Options": "nosniff",
-            "ETag": f'"{metadata.sha256}"',
-        },
-    )
+    return document_response(data, metadata.original_name, metadata.mime_type)
 
 
 @routes.get("/document-versions/{version_id}/parsed")

@@ -108,7 +108,9 @@ async def assert_pinned_interaction_projection(
         root + "/model-interactions/export", json=source.model_dump(mode="json")
     )
     assert exported.status_code == 200
-    assert exported.headers["content-disposition"] == 'attachment; filename="interactions.html"'
+    assert exported.headers["content-disposition"] == (
+        "attachment; filename=\"interactions.html\"; filename*=UTF-8''interactions.html"
+    )
     assert "sandbox" in exported.headers["content-security-policy"]
     assert "Система учёта → Загрузчик" in exported.text
     assert (

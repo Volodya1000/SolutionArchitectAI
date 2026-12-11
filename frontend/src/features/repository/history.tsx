@@ -78,6 +78,12 @@ export function PublicationHistory({
                   <dt>Восстановление</dt>
                   <dd>{operation.recovery_status}</dd>
                 </dl>
+                {operation.error && (
+                  <p>
+                    Код ошибки: <code>{operation.error.code}</code>
+                  </p>
+                )}
+                {operation.diagnostic && <p>Основание сверки: {operation.diagnostic}</p>}
               </details>
               {receipt && (
                 <Button
@@ -89,11 +95,8 @@ export function PublicationHistory({
               )}
               {operation.error && (
                 <p role="alert" className="repository-warning">
-                  {publicationFailure(operation.error.code)} <code>{operation.error.code}</code>
+                  {publicationFailure(operation.error.code)}
                 </p>
-              )}
-              {operation.diagnostic && (
-                <p className="repository-warning">Основание сверки: {operation.diagnostic}</p>
               )}
               {operation.recovery_status === 'reconciliation_required' && (
                 <p className="repository-warning">

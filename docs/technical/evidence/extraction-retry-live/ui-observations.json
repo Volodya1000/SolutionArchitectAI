@@ -1,0 +1,53 @@
+{
+  "http_status": 200,
+  "candidates": 53,
+  "observations": [
+    {
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "windowY": 0
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "height": 900,
+      "scrollWidth": 390,
+      "scrollHeight": 900,
+      "windowY": 0
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "windowY": 0
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "height": 900,
+      "scrollWidth": 390,
+      "scrollHeight": 900,
+      "windowY": 0
+    }
+  ],
+  "keyboard": {
+    "end": {
+      "top": 3317,
+      "scrollHeight": 21511,
+      "height": 839
+    },
+    "last": {
+      "x": 182.703125,
+      "y": 686.515625,
+      "width": 93.859375,
+      "height": 44
+    },
+    "home": 0
+  },
+  "screenshots": "Four images captured in preceding run; no generation or retry commands."
+}

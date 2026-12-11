@@ -138,7 +138,7 @@ async def test_index_links_exact_card_message_and_ignores_ordinary_text(
     await proposal_api.save(other)
     index: httpx.Response = await proposal_api.client.get(f"{proposal_api.root}/proposals")
     assert index.status_code == 200, index.text
-    assert index.headers["cache-control"] == "no-store"
+    assert index.headers["cache-control"] == "private, no-store"
     assert index.json() == [
         {
             "proposal_id": str(item.view.proposal_id),

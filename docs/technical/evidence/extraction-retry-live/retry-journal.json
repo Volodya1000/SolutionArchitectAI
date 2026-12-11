@@ -1,0 +1,726 @@
+[
+  {
+    "operation_id": "7ce145ad-a060-43f1-9304-4dcfefc39c34",
+    "retry_number": 1,
+    "previous_snapshot": {
+      "id": "a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+      "status": "failed",
+      "progress": {
+        "completed_parts": 2,
+        "total_parts": 8
+      },
+      "error_code": "unavailable",
+      "created_at": "2026-12-11T12:08:12.351000Z",
+      "model": "gemini-3.1-flash-lite",
+      "version_ids": [
+        "a422051e-5842-45f0-991f-898c4e5773f1"
+      ],
+      "analysis_scope": "BRD и корпоративный контекст из загруженного документа",
+      "configuration_current": false,
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-4",
+        "extraction_contract_version": "requirements-1",
+        "clarification_prompt_version": "clarify-4",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-2",
+        "conflict_assessment_prompt_version": "conflict-assessment-1",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "source-aliases-1"
+      },
+      "current_pipeline_versions": null,
+      "model_profile": {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "model": "gemini-3.1-flash-lite",
+        "context_window": 12288,
+        "output_limit": 6912,
+        "temperature": 0.2,
+        "approximate_chars_per_token": 2.0,
+        "concurrency": 1,
+        "structured_mode": "json_text",
+        "service_tokens": 256,
+        "retry": {
+          "network_retries": 1,
+          "validation_retries": 2,
+          "max_total_requests": 128,
+          "deadline_seconds": 1800.0,
+          "request_timeout_seconds": 600.0,
+          "backoff_initial": 0.25,
+          "backoff_max": 2.0,
+          "jitter": 0.1
+        }
+      },
+      "contract_version": "requirements-1",
+      "prompt_version": "extract-4",
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 48,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": [
+        {
+          "id": "f3d26be9-82fa-4e18-98cd-59b3c2c26f95",
+          "category": "functional",
+          "original_text": "Аналитик выбирает день в пределах 30-дневного окна хранения и видит подразделения с продажами: наименование, количество продаж и общую сумму.",
+          "normalized_text": "Система должна предоставлять аналитику сводку по подразделениям (наименование, количество продаж, общая сумма) для выбранного дня в пределах 30-дневного окна хранения.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "385dcefd-06dc-5063-9e41-67abe6b9135a",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/41"
+              },
+              "quote": "Аналитик выбирает день в пределах 30-дневного окна хранения и видит",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "263d4e7f-b43d-5aef-9981-7a0b89914585",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/42"
+              },
+              "quote": "подразделения с продажами: наименование, количество продаж и общую",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "128c60be-ddbd-4dfd-954f-b179876e1610",
+          "category": "functional",
+          "original_text": "При отсутствии продаж выводится пустая сводка.",
+          "normalized_text": "Если для выбранного дня нет продаж, система должна отображать пустую сводку.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "263d4e7f-b43d-5aef-9981-7a0b89914585",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/42"
+              },
+              "quote": "сумму. При отсутствии продаж выводится пустая сводка.",
+              "status": "unverified",
+              "reason": "quote_not_in_context"
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "e4730bee-fdd6-47f1-b09a-4285edd79f4c",
+          "category": "functional",
+          "original_text": "Запрос даты вне окна отклоняется с сообщением о допустимом диапазоне",
+          "normalized_text": "Система должна отклонять запросы на получение данных за пределами 30-дневного окна и выводить сообщение о допустимом диапазоне.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "edb1b4ef-1e48-5aac-b990-6250c02ddbc2",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/43"
+              },
+              "quote": "Запрос даты вне",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "d80bdf83-dd01-58ae-8190-3f82803a95a8",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/44"
+              },
+              "quote": "окна отклоняется с сообщением о допустимом диапазоне",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "51e2ed7b-46da-47d3-bfe6-0d4c08a02b54",
+          "category": "functional",
+          "original_text": "Скачивать сводку в CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл рассчитывается на момент запроса и при пустой сводке содержит только заголовок",
+          "normalized_text": "Система должна обеспечивать выгрузку сводки в формате CSV с колонками «Дата», «Подразделение», «Количество продаж», «Сумма». Файл формируется в момент запроса; при отсутствии данных файл содержит только заголовки.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "abd88789-0666-5ee7-aeab-93aad01ad9a2",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/45"
+              },
+              "quote": "Скачивать сводку в CSV с колонками «Дата», «Подразделение»,",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "127d8bff-0adc-5bf5-bf29-356ba729e07f",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/46"
+              },
+              "quote": "«Количество продаж», «Сумма». Файл рассчитывается на момент запроса и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "a07d3bcc-b2fa-5731-a36f-66a5f2abe7ae",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/47"
+              },
+              "quote": "при пустой сводке содержит только заголовок",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "4ce23168-5435-4975-a1ab-d8643554b939",
+          "category": "functional",
+          "original_text": "При сбое получения продаж сохранять уже полученные данные и показывать состояние обработки и время последней успешной обработки.",
+          "normalized_text": "При сбое получения данных система должна сохранять уже полученные данные и отображать статус обработки и время последней успешной операции.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "504c7b95-883d-50fe-b8c5-8d8c81f331a1",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/48"
+              },
+              "quote": "При сбое получения продаж сохранять уже полученные данные и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "64d9e374-7c24-5bac-9c37-85a553ac9c96",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/49"
+              },
+              "quote": "показывать состояние обработки и время последней успешной обработки.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "66558d34-8cb6-448f-a78a-775bc27932fa",
+          "category": "functional",
+          "original_text": "при неизвестном подразделении приостановить обработку, показать причину и уведомить эксплуатацию.",
+          "normalized_text": "При обнаружении неизвестного подразделения система должна приостановить обработку, отобразить причину ошибки и уведомить службу эксплуатации.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "e2254164-72cb-5ff8-bd1a-1ce2950a9496",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/51"
+              },
+              "quote": "подразделении приостановить обработку, показать причину и уведомить",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "07bb3ac4-2ee0-5081-a087-b385b31bb3ba",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/52"
+              },
+              "quote": "эксплуатацию.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "95adb983-c5ad-4233-9f80-140aca2f2a50",
+          "category": "non_functional",
+          "original_text": "Исправление и обработка накопившихся продаж завершаются не позднее 4 часов с начала сбоя",
+          "normalized_text": "Обработка накопившихся продаж после устранения сбоя должна быть завершена в течение 4 часов с момента возникновения сбоя.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "3bb44448-fce3-5820-9f13-fb226cc4f8b3",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/53"
+              },
+              "quote": "Исправление и",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "44e03972-de75-551b-8c9f-145556c951f9",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/54"
+              },
+              "quote": "обработка накопившихся продаж завершаются не позднее 4 часов с начала",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "4f614175-9319-57d1-b8ed-755df61ec9f4",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/55"
+              },
+              "quote": "сбоя",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "8bb2b296-fdc7-47fe-8df3-93d1deb958ee",
+          "category": "functional",
+          "original_text": "Аналитик передаёт сводку в CSV назначенной внешней системе. Пользователь видит подтверждение приёма внешним получателем или статус «Передача не подтверждена»",
+          "normalized_text": "Система должна поддерживать передачу CSV-сводки во внешнюю систему и отображать пользователю статус подтверждения приёма или статус «Передача не подтверждена».",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "eef05f11-3358-577e-9cef-e26f2af93a44",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/56"
+              },
+              "quote": "Аналитик передаёт сводку в CSV назначенной внешней системе.",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "85de4f67-00d6-5b26-a9c8-0fc41b83d952",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/57"
+              },
+              "quote": "Пользователь видит подтверждение приёма внешним получателем или",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "0a3ded4a-0b16-513a-85e5-3f6cfc2a12dc",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/58"
+              },
+              "quote": "статус «Передача не подтверждена»",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "adef8207-88b2-4345-b765-3b6cb7886a9c",
+          "category": "functional",
+          "original_text": "Аналитик просматривает продажи по подразделениям за выбранный день, скачивает сводку в CSV и передаёт её назначенному внешнему получателю.",
+          "normalized_text": "Система должна обеспечивать просмотр продаж по подразделениям за выбранный день, экспорт сводки в формате CSV и передачу её внешнему получателю.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "93f37076-a580-5eff-b4b2-4e2853e27881",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/15"
+              },
+              "quote": "Аналитик просматривает продажи по подразделениям за выбранный день, скачивает",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "fa9d4471-6a4d-51da-921f-e31315b6e658",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/16"
+              },
+              "quote": "сводку в CSV и передаёт её назначенному внешнему получателю.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "d947eac2-1827-409d-b495-df547fc92935",
+          "category": "non_functional",
+          "original_text": "Система работает во внутреннем тестовом контуре и имеет обычную критичность; персональных данных нет.",
+          "normalized_text": "Система развертывается во внутреннем тестовом контуре, имеет обычный уровень критичности и не обрабатывает персональные данные.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "00a6cb96-e6ed-5a93-9880-570e586c7bea",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/17"
+              },
+              "quote": "Система работает во\nвнутреннем тестовом контуре и имеет обычную критичность; персональных данных нет.",
+              "status": "unverified",
+              "reason": "quote_not_in_context"
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "dd414086-06f3-458a-b21c-8b9d705890f2",
+          "category": "functional",
+          "original_text": "В проект входят получение и хранение данных, формирование сводки и её передача.",
+          "normalized_text": "Область проекта включает получение данных, хранение данных, формирование сводки и передачу сводки.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "c53bceb4-34d8-51f5-a7b7-c119ab1dfbb0",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/18"
+              },
+              "quote": "В проект входят получение и хранение данных, формирование сводки и её передача.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "409caae5-864c-4b95-b5f4-abc266a25cfc",
+          "category": "constraint",
+          "original_text": "Существующие корпоративные системы и платформы описаны в части II. Разработка этих активов и физической инфраструктуры в проект не входят.",
+          "normalized_text": "Разработка существующих корпоративных систем, платформ и физической инфраструктуры исключена из проекта.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "ae02ef49-f086-5782-9d51-a4c0056d1861",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/19"
+              },
+              "quote": "Существующие корпоративные системы и платформы описаны в части II. Разработка этих",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "2ec8d448-3b02-5a9f-a980-2728293e8856",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/20"
+              },
+              "quote": "активов и физической инфраструктуры в проект не входят.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "9858136a-e67d-474e-b437-c13374f81071",
+          "category": "functional",
+          "original_text": "R-01 Получать новые продажи в течение дня. Целевая задержка появления продажи в отчётности — не более минуты при штатной работе",
+          "normalized_text": "Система должна получать новые продажи в течение дня с задержкой появления в отчётности не более одной минуты при штатной работе.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "6bd338ee-eb26-5e2a-b9c1-31bde8c3a871",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/27"
+              },
+              "quote": "R-01                                      Получать новые продажи в течение дня. Целевая задержка появления",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "5f676b1d-3ac3-53cb-a566-f934f8d975ce",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/28"
+              },
+              "quote": "                               продажи в отчётности — не более минуты при штатной работе",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "e87f0711-46f6-4092-aa02-9846c6c773df",
+          "category": "functional",
+          "original_text": "R-02 Получать полный справочник подразделений каждый день в 06:00; закончить обновление до 06:15. Справочник должен быть доступен до начала обработки продаж",
+          "normalized_text": "Система должна ежедневно в 06:00 получать полный справочник подразделений и завершать его обновление до 06:15, обеспечивая доступность справочника до начала обработки продаж.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "715824c8-b17f-5527-b48c-7d964a312267",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/31"
+              },
+              "quote": "R-02                                      Получать полный справочник подразделений каждый день в 06:00;",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "65181942-1fb5-5bfa-86e8-6b461784a375",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/32"
+              },
+              "quote": "                               закончить обновление до 06:15. Справочник должен быть доступен до",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "f2abe5c3-e390-5565-a182-cddd63a5a2a3",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/33"
+              },
+              "quote": "                               начала обработки продаж",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "35e6ad80-d7ae-4fa6-9804-a4cbdf60fcea",
+          "category": "functional",
+          "original_text": "R-03 Хранить продажи за последние 30 календарных дней, включая текущий день, по UTC. С начала нового дня продажи вне окна не попадают в отчёты; из рабочего хранилища они удаляются до 00:05 UTC.",
+          "normalized_text": "Система должна хранить продажи за последние 30 календарных дней (включая текущий) по UTC. Продажи за пределами этого периода должны удаляться из рабочего хранилища до 00:05 UTC.",
+          "sources": [
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "75727154-508c-5d8f-bcf8-c941987bb66f",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/34"
+              },
+              "quote": "R-03                                      Хранить продажи за последние 30 календарных дней, включая текущий",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "c73d2af3-cc48-5546-9fed-3e1ba1c57471",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/35"
+              },
+              "quote": "                               день, по UTC. С начала нового дня продажи вне окна не попадают в отчёты;",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "7680b246-8151-4dba-88a0-e9aee9cba4d6",
+              "version_id": "a422051e-5842-45f0-991f-898c4e5773f1",
+              "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+              "fragment_id": "9ba66b68-675f-5061-b58a-6a1f4d342f50",
+              "locator": {
+                "kind": "page",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": "page/1/line/36"
+              },
+              "quote": "                               из рабочего хранилища они удаляются до 00:05 UTC.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        }
+      ],
+      "requests": 4,
+      "network_failures": 1,
+      "corrections": 0,
+      "elapsed_seconds": 11.440578,
+      "candidates_saved": false
+    },
+    "receipt": {
+      "operation_id": "7ce145ad-a060-43f1-9304-4dcfefc39c34",
+      "run_id": "a1ec25af-5c1e-42d2-94ff-65d9733f3cc3",
+      "retry_number": 1,
+      "expected_requests": 4,
+      "status": "queued"
+    }
+  }
+]
