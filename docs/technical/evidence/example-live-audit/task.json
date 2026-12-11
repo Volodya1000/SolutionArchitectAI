@@ -1,0 +1,10 @@
+{
+  "task_id": "e5b49828-e786-4939-a09e-27658ecdf65e",
+  "project_id": "10000000-0000-4000-8000-000000000001",
+  "workspace_id": "10000000-0000-4000-8000-000000000004",
+  "repository_id": "049699c1-d4ff-4b16-80ef-edd06d4414ba",
+  "branch_ref": "refs/heads/task/e5b49828-e786-4939-a09e-27658ecdf65e",
+  "base_main_sha": "b891154517dd1a6a1db5ab486a82bbcc00cab8fa",
+  "head_sha": "b891154517dd1a6a1db5ab486a82bbcc00cab8fa",
+  "git_state": "ready"
+}
