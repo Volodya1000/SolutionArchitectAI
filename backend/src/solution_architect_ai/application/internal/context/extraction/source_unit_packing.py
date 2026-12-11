@@ -1,7 +1,8 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from itertools import groupby
 from uuid import UUID
 
+from solution_architect_ai.application.errors.chat_errors import Conflict
 from solution_architect_ai.application.internal.context.context_errors import ContextTooLarge
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
@@ -9,10 +10,41 @@ from solution_architect_ai.application.internal.context.context_models import (
     SourceSelection,
     SourceUnit,
 )
-from solution_architect_ai.application.internal.context.source_units import source_identity
+from solution_architect_ai.application.internal.context.extraction.source_units import (
+    source_identity,
+)
 
 type FitsSources = Callable[[tuple[ContextFragment, ...], frozenset[str]], bool]
 type SplitSource = Callable[[ContextFragment], list[ContextFragment]]
+
+
+def select_sources(
+    sources: tuple[ContextFragment, ...],
+    excluded: frozenset[str],
+    requested: SourceSelection | None,
+) -> SourceSelection:
+    identities: dict[str, tuple[str, str, str]] = {
+        str(fragment.fragment_id): source_identity(fragment) for fragment in sources
+    }
+    if len(identities) != len(sources):
+        raise Conflict("source_selection_ambiguous")
+    available: frozenset[str] = frozenset(identities) - excluded
+    selection: SourceSelection = requested or SourceSelection(available)
+    if (
+        not selection.primary_fragment_ids
+        or selection.primary_fragment_ids & selection.context_fragment_ids
+        or not (selection.primary_fragment_ids | selection.context_fragment_ids) <= available
+    ):
+        raise Conflict("source_selection_changed")
+    primary_scopes: set[tuple[str, str, str]] = {
+        identities[identifier] for identifier in selection.primary_fragment_ids
+    }
+    if any(
+        identities[identifier] not in primary_scopes
+        for identifier in selection.context_fragment_ids
+    ):
+        raise Conflict("source_selection_changed")
+    return selection
 
 
 class SourceUnitPacker:
@@ -23,22 +55,26 @@ class SourceUnitPacker:
         fits_sources: FitsSources,
         split_source: SplitSource,
     ) -> None:
-        self.units: tuple[SourceUnit, ...] = units
         self.selection: SourceSelection = selection
         self.fits_sources: FitsSources = fits_sources
         self.split_source: SplitSource = split_source
         self.allowed: frozenset[str] = (
             selection.primary_fragment_ids | selection.context_fragment_ids
         )
+        self.units: tuple[SourceUnit, ...] = tuple(
+            unit
+            for unit in units
+            if any(str(fragment.fragment_id) in self.allowed for fragment in unit.fragments)
+        )
         self.unit_indices: dict[UUID, int] = {
             fragment.fragment_id: index
-            for index, unit in enumerate(units)
+            for index, unit in enumerate(self.units)
             for fragment in unit.fragments
         }
         self.positions: dict[UUID, int] = {
             fragment.fragment_id: index
             for index, fragment in enumerate(
-                fragment for unit in units for fragment in unit.fragments
+                fragment for unit in self.units for fragment in unit.fragments
             )
         }
 
@@ -53,7 +89,9 @@ class SourceUnitPacker:
             )
             if not primary:
                 continue
-            if self.fits_sources(primary, self.identifiers(primary)):
+            if (primary == unit.fragments and not unit.oversized) or self.fits_sources(
+                primary, self.identifiers(primary)
+            ):
                 atoms.append(primary)
             else:
                 atoms.extend(
@@ -136,6 +174,8 @@ class SourceUnitPacker:
 
     def pack(self) -> list[ExtractionWindow]:
         result: list[ExtractionWindow] = []
+        _identity: tuple[str, str, str]
+        grouped: Iterator[tuple[ContextFragment, ...]]
         for _identity, grouped in groupby(self.atoms(), key=lambda atom: source_identity(atom[0])):
             atoms: list[tuple[ContextFragment, ...]] = list(grouped)
             offset: int = 0
@@ -154,10 +194,26 @@ class SourceUnitPacker:
         return result
 
     def group_length(self, atoms: list[tuple[ContextFragment, ...]], offset: int) -> int:
-        count: int = 1
-        while offset + count < len(atoms):
-            primary: tuple[ContextFragment, ...] = self.flatten(atoms[offset : offset + count + 1])
-            if not self.fits_sources(primary, self.identifiers(primary)):
-                break
-            count += 1
-        return count
+        available: int = len(atoms) - offset
+        best: int = 1
+        high: int = min(2, available)
+        while self.group_fits(atoms[offset : offset + high]):
+            best = high
+            if high == available:
+                return best
+            high = min(high * 2, available)
+        low: int = best + 1
+        high -= 1
+        while low <= high:
+            middle: int = (low + high) // 2
+            if self.group_fits(atoms[offset : offset + middle]):
+                best, low = middle, middle + 1
+            else:
+                high = middle - 1
+        return best
+
+    def group_fits(self, atoms: list[tuple[ContextFragment, ...]]) -> bool:
+        primary: tuple[ContextFragment, ...] = self.flatten(atoms)
+        identifiers: frozenset[str] = self.identifiers(primary)
+        # Separate slices of one raw fragment cannot become interchangeable f aliases.
+        return len(identifiers) == len(primary) and self.fits_sources(primary, identifiers)

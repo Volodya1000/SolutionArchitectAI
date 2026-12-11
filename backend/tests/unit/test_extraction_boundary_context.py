@@ -2,7 +2,7 @@ import json
 from collections import Counter
 from copy import deepcopy
 from typing import Final
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 import pytest
 
@@ -51,15 +51,16 @@ class ExpensiveNeighborCounter(CharacterCounter):
 
 
 def document(lines: tuple[str, ...]) -> ParsedDocument:
+    version: UUID = uuid4()
     return ParsedDocument(
         uuid4(),
-        uuid4(),
+        version,
         HASH,
         "boundary-test",
         "\n".join(lines),
         tuple(
             DocumentFragment(
-                UUID(int=index + 100),
+                uuid5(version, str(index)),
                 text,
                 SourceLocator(LocatorKind.PAGE, 1, 1, path=f"page/1/line/{index + 1}"),
             )
@@ -292,7 +293,7 @@ def test_unknown_citation_remains_unverified_for_human_review() -> None:
         "e8734813791da624fdb1074ec322c37519554d4a26669d9d818b50f7769847d9",
     ],
 )
-def test_previous_analysis_plan_identity_is_rejected_even_with_unchanged_primary_parts(
+def test_previous_analysis_plan_is_rejected_with_unchanged_primary_source_ownership(
     previous_digest: str,
 ) -> None:
     fragment: DocumentFragment = DocumentFragment(
@@ -312,7 +313,9 @@ def test_previous_analysis_plan_identity_is_rejected_even_with_unchanged_primary
         fragment_ids=[str(fragment.fragment_id)],
     )
     snapshot: str = saved.model_dump_json()
-    assert pack.parts[0].id == saved.part_id
+    assert pack.parts[0].id != saved.part_id
+    assert pack.parts[0].fragments[0].text == fragment.text
+    assert primary_ids(pack.parts[0]) == frozenset(saved.fragment_ids)
     with pytest.raises(Conflict, match="context_changed"):
         ExtractionContextAssembler.validate_context_digest(pack, previous_digest)
     assert saved.model_dump_json() == snapshot

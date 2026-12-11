@@ -1,6 +1,7 @@
 import json
 from collections.abc import Iterator
-from dataclasses import asdict
+from dataclasses import asdict, replace
+from hashlib import sha256
 from itertools import groupby
 from uuid import UUID
 
@@ -10,11 +11,16 @@ from solution_architect_ai.application.internal.context.context_identity import 
     part_digest,
 )
 from solution_architect_ai.application.internal.context.context_models import (
+    SOURCE_UNIT_POLICY_VERSION,
     ContextFragment,
     ContextPack,
     ContextPart,
     ContextPolicy,
+    ContextSourceUnit,
     ExtractionWindow,
+    SourcePackingPlan,
+    SourceSelection,
+    SourceUnit,
 )
 from solution_architect_ai.application.internal.context.context_payload import (
     ContextPayload,
@@ -23,10 +29,23 @@ from solution_architect_ai.application.internal.context.context_payload import (
 from solution_architect_ai.application.internal.context.extraction.response_estimator import (
     estimate_response_tokens,
 )
+from solution_architect_ai.application.internal.context.extraction.source_unit_packing import (
+    SourceUnitPacker,
+    select_sources,
+)
+from solution_architect_ai.application.internal.context.extraction.source_unit_views import (
+    SourceUnitCatalog,
+)
+from solution_architect_ai.application.internal.context.extraction.source_units import (
+    detect_source_units,
+)
 from solution_architect_ai.application.internal.models.extraction_output import (
     RequirementsExtraction,
 )
 from solution_architect_ai.application.internal.prompts.extraction_prompt import SYSTEM_PROMPT
+from solution_architect_ai.application.internal.prompts.source_unit_prompt import (
+    SOURCE_UNIT_INSTRUCTION,
+)
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
     render_messages,
     token_messages,
@@ -67,6 +86,7 @@ class ExtractionContextBuilder:
         fragments: tuple[ContextFragment, ...],
         scope: str,
         primary_fragment_ids: frozenset[str] | None = None,
+        source_units: tuple[ContextSourceUnit, ...] = (),
     ) -> tuple[StructuredMessage, ...]:
         payload: ContextPayload = ContextPayload(
             scope,
@@ -83,9 +103,10 @@ class ExtractionContextBuilder:
                 )
                 for index, item in enumerate(fragments)
             ],
+            list(source_units),
         )
         return (
-            StructuredMessage(MessageRole.SYSTEM, SYSTEM_PROMPT),
+            StructuredMessage(MessageRole.SYSTEM, SYSTEM_PROMPT + " " + SOURCE_UNIT_INSTRUCTION),
             StructuredMessage(MessageRole.USER, json.dumps(asdict(payload), ensure_ascii=False)),
         )
 
@@ -94,9 +115,10 @@ class ExtractionContextBuilder:
         fragments: tuple[ContextFragment, ...],
         scope: str,
         primary_fragment_ids: frozenset[str] | None = None,
+        source_units: tuple[ContextSourceUnit, ...] = (),
     ) -> int:
         return self.token_counter.count(
-            token_messages(self.rendered(fragments, scope, primary_fragment_ids))
+            token_messages(self.rendered(fragments, scope, primary_fragment_ids, source_units))
         )
 
     def rendered(
@@ -104,9 +126,10 @@ class ExtractionContextBuilder:
         fragments: tuple[ContextFragment, ...],
         scope: str,
         primary_fragment_ids: frozenset[str] | None = None,
+        source_units: tuple[ContextSourceUnit, ...] = (),
     ) -> tuple[StructuredMessage, ...]:
         messages: tuple[StructuredMessage, ...] = self.messages(
-            fragments, scope, primary_fragment_ids
+            fragments, scope, primary_fragment_ids, source_units
         )
         return render_messages(
             StructuredRequest(messages, self.profile),
@@ -123,9 +146,10 @@ class ExtractionContextBuilder:
         fragments: tuple[ContextFragment, ...],
         scope: str,
         primary_fragment_ids: frozenset[str] | None = None,
+        source_units: tuple[ContextSourceUnit, ...] = (),
     ) -> bool:
         return (
-            self.estimate(fragments, scope, primary_fragment_ids)
+            self.estimate(fragments, scope, primary_fragment_ids, source_units)
             <= self.context_policy.context_window
             - self.context_policy.output_limit
             - self.context_policy.service_tokens
@@ -133,33 +157,53 @@ class ExtractionContextBuilder:
             <= self.context_policy.output_limit
         )
 
-    def split(self, fragment: ContextFragment, scope: str) -> list[ContextFragment]:
+    def split(
+        self, fragment: ContextFragment, scope: str, catalog: SourceUnitCatalog | None = None
+    ) -> list[ContextFragment]:
         pieces: list[ContextFragment] = []
         offset: int = 0
         while offset < len(fragment.text):
-            best: int = self.longest_prefix(fragment, offset, scope)
+            best: int = self.longest_prefix(fragment, offset, scope, catalog)
             length: int = self.split_length(fragment.text, offset, best)
             pieces.append(self.slice(fragment, offset, length))
             offset += length
         return pieces
 
-    def longest_prefix(self, fragment: ContextFragment, offset: int, scope: str) -> int:
+    def longest_prefix(
+        self,
+        fragment: ContextFragment,
+        offset: int,
+        scope: str,
+        catalog: SourceUnitCatalog | None = None,
+    ) -> int:
         low: int = 1
         high: int = min(128, len(fragment.text) - offset)
-        while high < len(fragment.text) - offset and self.fits(
-            (self.slice(fragment, offset, high),), scope
+        while high < len(fragment.text) - offset and self.slice_fits(
+            fragment, offset, high, scope, catalog
         ):
             high = min(high * 2, len(fragment.text) - offset)
         best: int = 0
         while low <= high:
             middle: int = (low + high) // 2
-            if self.fits((self.slice(fragment, offset, middle),), scope):
+            if self.slice_fits(fragment, offset, middle, scope, catalog):
                 best, low = middle, middle + 1
             else:
                 high = middle - 1
         if best == 0:
             raise ContextTooLarge("schema_prompt_output_exceed_context")
         return best
+
+    def slice_fits(
+        self,
+        fragment: ContextFragment,
+        offset: int,
+        length: int,
+        scope: str,
+        catalog: SourceUnitCatalog | None,
+    ) -> bool:
+        selected: tuple[ContextFragment, ...] = (self.slice(fragment, offset, length),)
+        views: tuple[ContextSourceUnit, ...] = catalog.views(selected) if catalog else ()
+        return self.fits(selected, scope, frozenset({str(fragment.fragment_id)}), views)
 
     @staticmethod
     def split_length(text: str, offset: int, maximum: int) -> int:
@@ -188,19 +232,23 @@ class ExtractionContextBuilder:
             fragment.table_header,
         )
 
-    def build(self, documents: tuple[ParsedDocument, ...], scope: str) -> ContextPack:
+    def build(
+        self,
+        documents: tuple[ParsedDocument, ...],
+        scope: str,
+        selection: SourceSelection | None = None,
+    ) -> ContextPack:
         if not documents or not self.fits((), scope):
             raise ContextTooLarge("schema_prompt_output_exceed_context")
-        pieces: list[ContextFragment] = self.pieces(documents, scope)
-        groups: list[ExtractionWindow] = self.groups(pieces, scope)
-        if not groups:
+        plan: SourcePackingPlan = self.plan_sources(documents, scope, selection)
+        if not plan.windows:
             raise ContextTooLarge("no_text_fragments")
         structural_ids: frozenset[str] = frozenset(
             identifier for document in documents for identifier in structural_fragment_ids(document)
         )
         parts: tuple[ContextPart, ...] = tuple(
-            self.part(group.fragments, scope, structural_ids, group.primary_fragment_ids)
-            for group in groups
+            self.part(group.fragments, scope, structural_ids, group.primary_fragment_ids, plan)
+            for group in plan.windows
         )
         identity: str = context_digest(
             documents, parts, scope, self.schema, self.context_policy, self.rendered((), scope)
@@ -211,9 +259,86 @@ class ExtractionContextBuilder:
         return ContextPack(
             identity,
             parts,
-            sum(len(document.fragments) for document in documents),
+            sum(len(document.fragments) for document in documents)
+            if selection is None
+            else len(selection.primary_fragment_ids),
             warnings,
+            plan.units,
+            plan.selection,
         )
+
+    def source_fragments(
+        self, documents: tuple[ParsedDocument, ...]
+    ) -> tuple[ContextFragment, ...]:
+        return tuple(
+            ContextFragment(
+                document.file_id,
+                document.version_id,
+                document.sha256,
+                fragment.fragment_id,
+                fragment.locator,
+                fragment.text,
+                0,
+                len(fragment.text),
+                table_header(document, fragment),
+            )
+            for document in documents
+            for fragment in document.fragments
+        )
+
+    def plan_sources(
+        self,
+        documents: tuple[ParsedDocument, ...],
+        scope: str,
+        selection: SourceSelection | None,
+    ) -> SourcePackingPlan:
+        sources: tuple[ContextFragment, ...] = self.source_fragments(documents)
+        excluded: frozenset[str] = frozenset(
+            identifier for document in documents for identifier in separator_fragment_ids(document)
+        )
+        selected: SourceSelection = select_sources(sources, excluded, selection)
+        detected: tuple[SourceUnit, ...] = detect_source_units(sources)
+        initial: SourceUnitCatalog = SourceUnitCatalog(detected)
+        units: tuple[SourceUnit, ...] = tuple(
+            replace(
+                unit,
+                oversized=not self.fits(
+                    unit.fragments,
+                    scope,
+                    frozenset(str(fragment.fragment_id) for fragment in unit.fragments),
+                    initial.views(unit.fragments),
+                ),
+                diagnostic="excluded_markdown_separator"
+                if all(str(fragment.fragment_id) in excluded for fragment in unit.fragments)
+                else unit.diagnostic,
+            )
+            for unit in detected
+        )
+        catalog: SourceUnitCatalog = SourceUnitCatalog(units)
+        packer: SourceUnitPacker = SourceUnitPacker(
+            units,
+            selected,
+            lambda fragments, primary: self.fits(
+                fragments, scope, primary, catalog.views(fragments)
+            ),
+            lambda fragment: self.split(fragment, scope, catalog),
+        )
+        windows: tuple[ExtractionWindow, ...] = tuple(packer.pack())
+        identity: str = json.dumps(
+            {
+                "policy_version": SOURCE_UNIT_POLICY_VERSION,
+                "policy": asdict(self.context_policy),
+                "units": [asdict(unit) for unit in units],
+                "selection": {
+                    "primary": sorted(selected.primary_fragment_ids),
+                    "context": sorted(selected.context_fragment_ids),
+                },
+            },
+            sort_keys=True,
+            ensure_ascii=False,
+            default=str,
+        )
+        return SourcePackingPlan(units, windows, selected, sha256(identity.encode()).hexdigest())
 
     def pieces(self, documents: tuple[ParsedDocument, ...], scope: str) -> list[ContextFragment]:
         pieces: list[ContextFragment] = []
@@ -302,12 +427,22 @@ class ExtractionContextBuilder:
         scope: str,
         structural_ids: frozenset[str] = frozenset(),
         primary_fragment_ids: frozenset[str] | None = None,
+        source_plan: SourcePackingPlan | None = None,
     ) -> ContextPart:
+        views: tuple[ContextSourceUnit, ...] = (
+            SourceUnitCatalog(source_plan.units).views(fragments) if source_plan else ()
+        )
+        unit_identity: str = (
+            json.dumps((source_plan.digest, [asdict(view) for view in views]), sort_keys=True)
+            if source_plan
+            else ""
+        )
         return ContextPart(
-            part_digest(fragments, primary_fragment_ids),
+            part_digest(fragments, primary_fragment_ids, unit_identity),
             fragments,
-            self.messages(fragments, scope, primary_fragment_ids),
-            self.estimate(fragments, scope, primary_fragment_ids),
+            self.messages(fragments, scope, primary_fragment_ids, views),
+            self.estimate(fragments, scope, primary_fragment_ids, views),
             structural_ids.intersection(str(fragment.fragment_id) for fragment in fragments),
             primary_fragment_ids,
+            views,
         )

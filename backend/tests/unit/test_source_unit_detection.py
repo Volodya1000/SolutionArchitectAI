@@ -8,7 +8,9 @@ from solution_architect_ai.application.internal.context.context_models import (
     SourceUnit,
     SourceUnitKind,
 )
-from solution_architect_ai.application.internal.context.source_units import detect_source_units
+from solution_architect_ai.application.internal.context.extraction.source_units import (
+    detect_source_units,
+)
 from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
 
 
@@ -103,3 +105,87 @@ def test_explicit_table_row_keeps_different_column_provenance_without_text_joini
     assert units[0].kind == SourceUnitKind.TABLE_ROW
     assert units[0].fragments == originals
     assert [fragment.locator.section for fragment in units[0].fragments] == ["column 1", "column 2"]
+
+
+@pytest.mark.parametrize(
+    "continuation",
+    [
+        "            a) A list item.",
+        "            \u0430) A localized list item.",
+        "            IV. A roman list item.",
+        "            ```literal code fence",
+        "            # Heading syntax",
+        "            {code block}",
+        "            Ordinary\tcolumn separation.",
+        "            Nonbreaking\u00a0spacing.",
+        "            Two    independent columns.",
+    ],
+)
+def test_ambiguous_continuation_cues_do_not_create_a_layout_relation(continuation: str) -> None:
+    units: tuple[SourceUnit, ...] = detect_source_units(
+        (source_line("ZX-72       Initial content.", 1), source_line(continuation, 2))
+    )
+    assert len(units) == 2
+    assert all(unit.kind == SourceUnitKind.FRAGMENT for unit in units)
+    assert units[0].diagnostic == "ambiguous_layout_continuation"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "page/01/line/1",
+        "page/1/line/02",
+        "page/1/line/\u0662",
+        "page/1/line/0",
+        "prefix/page/1/line/2",
+        "page/2/line/2",
+        "page/1/line/2/tail",
+    ],
+)
+def test_unknown_or_noncanonical_physical_paths_cannot_join_a_layout_block(path: str) -> None:
+    continuation: ContextFragment = source_line("            Independent content.", 2)
+    continuation = replace(continuation, locator=replace(continuation.locator, path=path))
+    units: tuple[SourceUnit, ...] = detect_source_units(
+        (source_line("ZX-72       Original content.", 1), continuation)
+    )
+    assert len(units) == 2
+    assert all(unit.kind == SourceUnitKind.FRAGMENT for unit in units)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "row/1/cell/1",
+        "other/row/1/cell/1/block/1",
+        "body/block/1/row/1/cell/1",
+        "body/block/1/row/01/cell/1/block/1",
+        "body/block/1/row/1/cell/0/block/1",
+        "body/block/1/row/1/cell/1/block/1/tail",
+    ],
+)
+def test_unknown_table_paths_remain_distinct_uncertain_fragments(path: str) -> None:
+    originals: tuple[ContextFragment, ...] = tuple(
+        replace(
+            source_line(text, index), locator=SourceLocator(LocatorKind.TABLE_CELL, 1, 1, path=path)
+        )
+        for index, text in enumerate(("A", "B"), 1)
+    )
+    units: tuple[SourceUnit, ...] = detect_source_units(originals)
+    assert len(units) == 2
+    assert all(
+        unit.kind == SourceUnitKind.FRAGMENT and unit.diagnostic == "unclassified_table_path"
+        for unit in units
+    )
+
+
+def test_prose_and_footer_without_layout_cues_remain_singletons() -> None:
+    originals: tuple[ContextFragment, ...] = (
+        source_line("A heading without a column cue", 1),
+        source_line("    Its indented paragraph.", 2),
+        source_line("Left column    right column    third column", 3),
+        source_line("            A visually indented footer.", 8),
+    )
+    units: tuple[SourceUnit, ...] = detect_source_units(originals)
+    assert len(units) == len(originals)
+    assert all(unit.kind == SourceUnitKind.FRAGMENT for unit in units)
+    assert tuple(fragment for unit in units for fragment in unit.fragments) == originals

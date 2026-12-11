@@ -31,7 +31,9 @@ class ContextIdentity:
 
 
 def part_digest(
-    fragments: tuple[ContextFragment, ...], primary_fragment_ids: frozenset[str] | None = None
+    fragments: tuple[ContextFragment, ...],
+    primary_fragment_ids: frozenset[str] | None = None,
+    unit_identity: str = "",
 ) -> str:
     identity: str = "|".join(
         f"{item.version_id}:{item.sha256}:{item.fragment_id}:{item.offset}:"
@@ -40,6 +42,8 @@ def part_digest(
     )
     if primary_fragment_ids is not None:
         identity += "|primary:" + ",".join(sorted(primary_fragment_ids))
+    if unit_identity:
+        identity += "|source_units:" + unit_identity
     return sha256(identity.encode()).hexdigest()
 
 
@@ -59,7 +63,7 @@ def context_digest(
                 [(item.role.value, item.content) for item in rendered], ensure_ascii=False
             ).encode()
         ).hexdigest(),
-        "context-9",
+        "context-10",
         [(str(doc.version_id), doc.parser_version) for doc in documents],
         schema,
         sha256(CORRECTION_PROMPT.encode()).hexdigest(),

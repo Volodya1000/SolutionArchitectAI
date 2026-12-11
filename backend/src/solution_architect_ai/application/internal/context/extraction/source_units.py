@@ -89,7 +89,6 @@ def layout_gap(fragment: ContextFragment) -> tuple[int, int] | None:
         or any(character.isspace() for character in label)
         or not body
         or _COLUMN_GAP.search(body) is not None
-        or _LIST_ITEM.match(fragment.text) is not None
     ):
         return None
     return gap.start(), gap.end()
@@ -160,15 +159,10 @@ def detect_source_unit(fragments: tuple[ContextFragment, ...], offset: int) -> S
     first: ContextFragment = fragments[offset]
     row: str | None = table_row_path(first)
     if row is not None:
-        end: int = offset + 1
-        while end < len(fragments) and table_row_path(fragments[end]) == row:
-            if source_identity(first) != source_identity(fragments[end]):
-                break
-            end += 1
-        return make_source_unit(SourceUnitKind.TABLE_ROW, fragments[offset:end])
+        length: int = table_row_length(fragments, offset, row)
+        return make_source_unit(SourceUnitKind.TABLE_ROW, fragments[offset : offset + length])
     gap: tuple[int, int] | None = layout_gap(first)
     if gap is not None:
-        length: int
         diagnostic: str | None
         length, diagnostic = layout_block_length(fragments, offset, gap)
         if length > 1:
@@ -190,3 +184,12 @@ def fallback_diagnostic(fragment: ContextFragment) -> str | None:
     if fragment.text != fragment.text.lstrip():
         return "unclassified_layout_indent"
     return "unclassified_layout_columns" if _COLUMN_GAP.search(fragment.text) is not None else None
+
+
+def table_row_length(fragments: tuple[ContextFragment, ...], offset: int, row: str) -> int:
+    end: int = offset + 1
+    while end < len(fragments) and table_row_path(fragments[end]) == row:
+        if source_identity(fragments[offset]) != source_identity(fragments[end]):
+            break
+        end += 1
+    return end - offset

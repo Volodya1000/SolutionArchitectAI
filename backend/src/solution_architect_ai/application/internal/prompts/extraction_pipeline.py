@@ -1,5 +1,8 @@
 from typing import Final
 
+from solution_architect_ai.application.internal.context.context_models import (
+    SOURCE_UNIT_POLICY_VERSION,
+)
 from solution_architect_ai.application.internal.prompts.clarification_prompt import (
     CONTRACT_VERSION as CLARIFICATION_CONTRACT_VERSION,
 )
@@ -25,7 +28,7 @@ from solution_architect_ai.application.models.inbound.extraction_pipeline_models
     ExtractionPipelineVersions,
 )
 
-EXTRACTION_CONTEXT_CONTRACT_VERSION: Final[str] = "source-aliases-1"
+EXTRACTION_CONTEXT_CONTRACT_VERSION: Final[str] = SOURCE_UNIT_POLICY_VERSION
 
 
 def current_extraction_pipeline_versions() -> ExtractionPipelineVersions:

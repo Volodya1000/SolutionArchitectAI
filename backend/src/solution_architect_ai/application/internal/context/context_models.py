@@ -112,9 +112,19 @@ class ExtractionWindow:
 
 
 @dataclass(frozen=True)
+class SourcePackingPlan:
+    units: tuple[SourceUnit, ...]
+    windows: tuple[ExtractionWindow, ...]
+    selection: SourceSelection
+    digest: str
+
+
+@dataclass(frozen=True)
 class ContextPack:
     digest: str
     parts: tuple[ContextPart, ...]
     total_fragments: int
     warnings: tuple[str, ...]
     source_units: tuple[SourceUnit, ...] = ()
+    source_selection: SourceSelection | None = None
+    source_unit_policy_version: str = SOURCE_UNIT_POLICY_VERSION
