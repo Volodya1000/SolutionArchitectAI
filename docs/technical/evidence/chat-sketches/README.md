@@ -52,7 +52,14 @@ controls. A proposal from current-draft variant 2 was accepted (HTTP 202), then
 reopened with its saved link back to that variant. The simulator requested
 clarification for the chosen catalog requirement. A published snapshot from a
 different base was rejected (HTTP 409), with the UI explaining how to prepare a
-sketch on the current draft. No architecture proposal was accepted or published.
+sketch on the current draft.
+
+After the proposal-context fix, the saved proposal for the relevant R-01
+requirement reached a stable ready state. Its changes assign sales ingestion
+responsibility while preserving separation from user query serving. No ambiguous
+applicability review or validation finding was shown. Normal UI acceptance
+succeeded (HTTP 200); a fresh open shows draft 3 and retains the link to sketch
+variant 2. Nothing was published to Git.
 
 Cancellation with a controlled 1500 ms browser network-latency window preserved
 the original command across reload. After the reported index-refresh race was
