@@ -97,3 +97,22 @@ at 1440 × 1000 px. Its 541 × 176 px SVG renders at 676.25 × 220 px, with 15 p
 minimum labels. The page and visible SVG text contain no UUID or SHA. This is an
 unmodified screenshot of the running product. The four earlier simulator images
 are preserved as historical evidence.
+
+## Genuine intersystem baseline · known direction error
+
+**Known model error:** the request arrow starts at the accounting provider and
+points to the application platform. Independent review identified the reversed
+call direction. This recorded output remains a discussion sketch and has not
+been accepted into the architecture draft.
+
+- [Unchanged chat card](local-model/intersystem-v1-direction-error-card-1440-light.png).
+- [Unchanged enlarged view](local-model/intersystem-v1-direction-error-detail-1440-light.png).
+
+The genuine local 4B request was submitted through the normal UI with the pinned
+parts I–II excerpt, two participants, one call and separate short citations.
+The server saved the record with HTTP 201. Its entire 536 × 185 px SVG is visible
+in the card at 670 × 231.25 px inside a 695 × 255 px canvas, with 15 px minimum
+labels. At 200% in the detail view, the 1072 × 370 px image fits a 1314 × 394 px
+canvas, with 24 px minimum labels. Neither view clips the diagram or exposes a
+UUID or SHA in the visible page or SVG text. No image correction or raw model
+export is included.
