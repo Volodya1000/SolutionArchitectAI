@@ -25,7 +25,6 @@ def attach_sketch(
             "sketch_proposal_base_mismatch",
             "Эскиз должен относиться к этому чату и текущей подтверждённой базе",
         )
-    manifest: DesignContextManifest = MANIFEST_ADAPTER.validate_json(context.manifest_json)
     basis: ProposalSketchContext = ProposalSketchContext(
         sketch.sketch_id,
         sketch.parent_sketch_id,
@@ -34,5 +33,11 @@ def attach_sketch(
         sketch.model_digest,
         sketch.graph,
     )
+    return attach_sketch_snapshot(context, basis)
+
+
+def attach_sketch_snapshot(context: DesignContext, basis: ProposalSketchContext) -> DesignContext:
+    """Retain the exact authorized suggestion frozen when the proposal was admitted."""
+    manifest: DesignContextManifest = MANIFEST_ADAPTER.validate_json(context.manifest_json)
     encoded: str = canonical_payload(replace(manifest, source_sketch=basis), MANIFEST_ADAPTER)
     return replace(context, manifest_json=encoded, input_digest=digest_text(encoded))

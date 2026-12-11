@@ -57,21 +57,15 @@ class SketchService:
         if replay is not None:
             await self._verify(replay)
             return replay
-        parent: SketchView | None = None
-        if command.parent_sketch_id is not None:
-            parent, _ = await self.get(command.parent_sketch_id)
-            if (parent.chat_id, parent.source, parent.kind) != (
-                chat_id,
-                command.source,
-                command.kind,
-            ):
-                raise ArchitectureFailure(
-                    "sketch_parent_mismatch", "Правка должна сохранять чат, источник и тип эскиза"
-                )
+        parent: SketchView | None = await self._parent(chat_id, command)
         model: ArchitectureModel
         digest: str
         label: str
         model, digest, label = await self._snapshots.read(command.source)
+        if parent is not None and parent.model_digest != digest:
+            raise ArchitectureFailure(
+                "sketch_digest_mismatch", "Источник родительского эскиза не совпадает"
+            )
         generation_context: SketchGenerationContext = SketchGenerationContext(
             task_id=self._task.binding.task_id,
             source=command.source,
@@ -117,6 +111,19 @@ class SketchService:
         )
         async with self._context.open() as store:
             return await store.save(command, result, generated.svg)
+
+    async def _parent(self, chat_id: UUID, command: SketchCommand) -> SketchView | None:
+        if command.parent_sketch_id is None:
+            return None
+        store: SketchStore
+        async with self._context.open() as store:
+            parent: SketchView
+            parent, _ = await store.get(command.parent_sketch_id)
+        if (parent.chat_id, parent.source, parent.kind) != (chat_id, command.source, command.kind):
+            raise ArchitectureFailure(
+                "sketch_parent_mismatch", "Правка должна сохранять чат, источник и тип эскиза"
+            )
+        return parent
 
     async def _verify(self, result: SketchView) -> None:
         model: ArchitectureModel
