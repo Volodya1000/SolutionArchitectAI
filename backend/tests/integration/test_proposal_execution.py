@@ -196,7 +196,7 @@ async def test_unexpected_stage_failure_is_durable_and_sanitized(
         monkeypatch.setattr(ArchitectureDesignAgent, "design", unexpected_async_failure)
     if stage == "preview":
         monkeypatch.setattr(
-            "solution_architect_ai.application.services.proposal_service.preview",
+            "solution_architect_ai.application.internal.workflows.proposals.generation.preview",
             unexpected_failure,
         )
     if stage == "validation":
