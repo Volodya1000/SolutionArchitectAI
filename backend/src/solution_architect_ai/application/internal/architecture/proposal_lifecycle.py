@@ -121,6 +121,10 @@ def command_digest(
     actor_id: UUID, task_id: UUID, chat_id: UUID, action: str, command: BaseModel
 ) -> str:
     body: dict[str, JsonValue] = command.model_dump(mode="json")
+    if isinstance(command, StartProposal) and command.data_subject_id is None:
+        del body["data_subject_id"]
+    if isinstance(command, StartProposal) and command.design_scope == "component_responsibility":
+        del body["design_scope"]
     if isinstance(command, StartProposal) and command.source_sketch_id is None:
         # Preserve receipts recorded before sketch handoff was introduced.
         del body["source_sketch_id"]

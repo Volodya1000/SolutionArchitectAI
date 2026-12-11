@@ -8,11 +8,15 @@ from solution_architect_ai.application.internal.architecture.applicability_revie
     current_review,
     review_check,
 )
+from solution_architect_ai.application.internal.architecture.data_design import data_candidate
 from solution_architect_ai.application.internal.architecture.design_creation_review import (
     creation_review_issue,
 )
 from solution_architect_ai.application.internal.architecture.design_decisions import (
     assignment_decisions,
+)
+from solution_architect_ai.application.internal.architecture.design_provenance import (
+    cited_provenance,
 )
 from solution_architect_ai.application.internal.architecture.design_readiness import (
     readiness_issues,
@@ -28,7 +32,6 @@ from solution_architect_ai.application.internal.architecture.design_serializatio
     model_records,
 )
 from solution_architect_ai.application.internal.architecture.design_validation import (
-    resolve_alias,
     resolve_object,
     validate_design,
 )
@@ -37,13 +40,13 @@ from solution_architect_ai.application.internal.models.applicability_models impo
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     CreateInternalComponent,
+    DesignDataProposal,
     DesignNeedsInput,
     DesignProposal,
     DesignResponse,
     ReuseComponent,
 )
 from solution_architect_ai.application.internal.models.design_context_models import (
-    DesignAlias,
     DesignContext,
 )
 from solution_architect_ai.application.internal.models.design_preview_models import (
@@ -61,7 +64,6 @@ from solution_architect_ai.application.protocols.outbound.architecture_protocols
 )
 from solution_architect_ai.domain.architecture.commands import PutObject, PutView
 from solution_architect_ai.domain.architecture.common import (
-    EntityRevision,
     Provenance,
     SubjectKind,
     SubjectRef,
@@ -107,7 +109,9 @@ def preview(
     *,
     applicability: ApplicabilityReview | None = None,
 ) -> DesignPreview:
-    result: DesignProposal | DesignPreview = checked_proposal(context, response)
+    result: DesignProposal | DesignDataProposal | DesignPreview = checked_proposal(
+        context, response
+    )
     if isinstance(result, DesignPreview):
         return result
     if applicability is not None and not current_review(
@@ -124,6 +128,8 @@ def preview(
                 ),
             ),
         )
+    if isinstance(result, DesignDataProposal):
+        return preview_data(context, result, proposal_id, codec, applicability)
     if context.model.scope is None:
         raise ValueError("A checked proposal requires a task scope")
     decision_id: UUID = uuid5(
@@ -135,10 +141,34 @@ def preview(
     )
     if stopped is not None:
         return stopped
+    assignment_issues: tuple[ValidationIssue, ...] = readiness_issues(
+        context, result, applicability
+    )
+    if assignment_issues:
+        return DesignPreview(DesignPreviewStatus.NEEDS_INPUT, diagnostics=assignment_issues)
+    return assignment_candidate(context, result, proposal_id, codec, applicability)
+
+
+def preview_data(
+    context: DesignContext,
+    result: DesignDataProposal,
+    proposal_id: UUID,
+    codec: ArchitectureCodec,
+    applicability: ApplicabilityReview | None,
+) -> DesignPreview:
     issues: tuple[ValidationIssue, ...] = readiness_issues(context, result, applicability)
     if issues:
         return DesignPreview(DesignPreviewStatus.NEEDS_INPUT, diagnostics=issues)
-    return assignment_candidate(context, result, proposal_id, codec, applicability)
+    try:
+        candidate, bindings = data_candidate(context, result, proposal_id, applicability)
+    except EvidenceValidationFailure as error:
+        return DesignPreview(
+            DesignPreviewStatus.INVALID,
+            diagnostics=(
+                ValidationIssue("design_reference_invalid", None, error.field_path, error.reason),
+            ),
+        )
+    return describe_candidate(context, candidate, proposal_id, codec, bindings)
 
 
 def assignment_candidate(
@@ -229,7 +259,7 @@ def assignment_review(
 def checked_proposal(
     context: DesignContext,
     response: DesignResponse,
-) -> DesignProposal | DesignPreview:
+) -> DesignProposal | DesignDataProposal | DesignPreview:
     try:
         validate_design(response, context)
     except DesignRuleFailure as error:
@@ -320,38 +350,7 @@ def ai_provenance(context: DesignContext, result: DesignProposal) -> Provenance:
             ),
         )
     }
-    aliases: tuple[DesignAlias, ...] = tuple(resolve_alias(context, item) for item in sorted(cited))
-    return Provenance(
-        "ai",
-        "architecture-design",
-        source_ids=tuple(sorted({pin.id for alias in aliases for pin in alias.pins}, key=str)),
-        basis=(
-            result.rationale.statement,
-            f"context:{context.input_digest}",
-            *(
-                f"analysis:{alias.analysis_ref.kind}:{alias.analysis_ref.id}:"
-                f"{alias.analysis_ref.revision}"
-                for alias in aliases
-                if alias.analysis_ref is not None
-            ),
-        ),
-        subject_refs=tuple(
-            alias.ref
-            for alias in aliases
-            if alias.ref.kind in {SubjectKind.OBJECT, SubjectKind.RELATIONSHIP}
-        ),
-        requirement_refs=(context.requirement_ref,),
-        rule_refs=tuple(
-            EntityRevision(alias.ref.id, alias.ref.revision)
-            for alias in aliases
-            if alias.ref.kind == SubjectKind.RULE
-        ),
-        decision_refs=tuple(
-            EntityRevision(alias.ref.id, alias.ref.revision)
-            for alias in aliases
-            if alias.ref.kind == SubjectKind.DECISION
-        ),
-    )
+    return cited_provenance(context, result.rationale.statement, cited)
 
 
 def build_decision(

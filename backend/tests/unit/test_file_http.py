@@ -256,6 +256,33 @@ async def test_files_do_not_bypass_authorization_or_return_conditional_cached_co
     file_http.services.documents.read.assert_awaited_once_with(IDENTITY)
 
 
+async def test_html_export_is_a_sandboxed_download_with_a_binary_openapi_contract(
+    file_http: FileHttp,
+) -> None:
+    markup: str = "<!DOCTYPE html><html><body>Каталог данных</body></html>"
+    file_http.services.diagrams.export_data.return_value = markup
+    response: httpx.Response = await file_http.client.post(
+        f"/api/tasks/{IDENTITY}/model-data/export", json=SOURCE.model_dump(mode="json")
+    )
+    schema: httpx.Response = await file_http.client.get("/openapi.json")
+    content: dict[str, object] = schema.json()["paths"]["/api/tasks/{task_id}/model-data/export"][
+        "post"
+    ]["responses"]["200"]["content"]
+
+    assert response.status_code == 200
+    assert response.content == markup.encode()
+    assert response.headers["content-type"] == "text/html; charset=utf-8"
+    assert response.headers["content-disposition"] == (
+        "attachment; filename=\"data.html\"; filename*=UTF-8''data.html"
+    )
+    assert response.headers["content-security-policy"] == "default-src 'none'; sandbox"
+    assert response.headers["cache-control"] == "private, no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert "etag" not in response.headers
+    assert content == {"text/html": {"schema": {"type": "string", "format": "binary"}}}
+    file_http.services.diagrams.export_data.assert_awaited_once_with(SOURCE)
+
+
 @pytest.mark.parametrize(
     ("template", "file_format"),
     [(path, "svg") for path in DOCUMENT_PATHS]

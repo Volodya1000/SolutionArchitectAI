@@ -84,11 +84,13 @@ class DiscussionContextBuilder:
     async def _with_memory(
         self, chat_id: UUID, prepared: PreparedDiscussion | None
     ) -> PreparedDiscussion | None:
-        if self.discussion_service.decision_memory is None:
-            return prepared
         binding: DiscussionBinding | None = await get_discussion_binding(
             self.discussion_service.discussion_store_context, chat_id
         )
+        if self.discussion_service.decision_memory is None or (
+            binding is not None and binding.view.kind == "model_data"
+        ):
+            return prepared
         memory: DecisionMemoryView | None = await self._read_memory(
             binding.view.draft_version if binding is not None else None,
             optional=binding is None or binding.view.kind != "decision",
@@ -139,5 +141,6 @@ class DiscussionContextBuilder:
                 omission_reason=OMISSION_REASON,
             ),
             analysis=analysis_context(state),
+            model_data=await self.discussion_service.model_context(binding.view),
         )
         return discussion_messages(context)

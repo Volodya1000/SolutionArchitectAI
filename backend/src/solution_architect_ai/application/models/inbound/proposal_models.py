@@ -39,6 +39,8 @@ class ProposalAction(StrEnum):
 
 class StartProposal(DTO):
     operation_id: UUID
+    design_scope: Literal["component_responsibility", "data_flows"] = "component_responsibility"
+    data_subject_id: UUID | None = None
     request_text: ProposalText
     expected_version: Annotated[int, Field(ge=1)]
     expected_digest: ProposalDigest
@@ -61,6 +63,8 @@ class StartProposal(DTO):
 
     @model_validator(mode="after")
     def revision_feedback(self) -> Self:
+        if self.data_subject_id is not None and self.design_scope != "data_flows":
+            raise ValueError("A data subject requires data_flows scope")
         if (self.parent_proposal_id is None) != (self.feedback is None):
             raise ValueError("A revision requires both parent_proposal_id and feedback")
         if (self.expected_base_head is None) != (self.expected_observed_head is None):
@@ -178,6 +182,8 @@ class ProposalProgress(DTO):
 
 
 class ProposalIdentity(DTO):
+    data_subject_id: UUID | None = None
+    design_scope: Literal["component_responsibility", "data_flows"] = "component_responsibility"
     proposal_id: UUID
     message_id: UUID
     task_id: UUID
@@ -208,6 +214,8 @@ class ProposalDecisionAudit(DTO):
 
 
 class ProposalView(DTO):
+    data_subject_id: UUID | None = None
+    design_scope: Literal["component_responsibility", "data_flows"] = "component_responsibility"
     proposal_id: UUID
     message_id: UUID
     task_id: UUID

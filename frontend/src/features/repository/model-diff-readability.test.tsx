@@ -40,9 +40,67 @@ it('summarizes check updates without using technical IDs as object names', () =>
 
 it('keeps exact file paths and before/after values in the full comparison', async () => {
   render(<RepositoryModelDiff diff={diff} label="Сравнение редакций" />);
+  expect(screen.getByText(decision)).not.toBeVisible();
+  await userEvent.click(screen.getAllByText('Технические поля объекта')[0]!);
+  expect(screen.getByText(decision)).toBeVisible();
   await userEvent.click(screen.getByText('Полный diff файлов (2)'));
   await userEvent.click(screen.getByText(`Удалено · checks/${check}.json`));
   expect(screen.getByText('{"status":"confirmed"}')).toBeVisible();
   await userEvent.click(screen.getByText(`Добавлено · decisions/${decision}.json`));
   expect(screen.getByText('{"proposal":"Назначить отдельный загрузчик."}')).toBeVisible();
+});
+
+it('keeps reference identifiers collapsed while showing named endpoints, access and domain properties', async () => {
+  const relation = fixtureId('flow-diff');
+  const oldSource = fixtureId('old-source');
+  const newTarget = fixtureId('new-target');
+  const data = fixtureId('flow-data');
+  const before = {
+    id: relation,
+    name: 'Получение справочника',
+    source_id: oldSource,
+    target_id: oldSource,
+    semantics: { data_ids: [data], access_mode: 'read' },
+    attributes: [{ name: 'schedule', value: '06:00 UTC' }],
+  };
+  const after = {
+    ...before,
+    target_id: newTarget,
+    semantics: { data_ids: [data], access_mode: 'read_write' },
+    attributes: [{ name: 'schedule', value: '06:05 UTC' }],
+  };
+  const referenceDiff: ModelDiff = {
+    ...diff,
+    entities: [
+      {
+        collection: 'relationships',
+        id: relation,
+        change: 'changed',
+        fields: ['source_id', 'target_id', 'semantics', 'attributes'],
+      },
+    ],
+    files: [
+      {
+        path: `relationships/${relation}.json`,
+        change: 'changed',
+        before: JSON.stringify(before),
+        after: JSON.stringify(after),
+      },
+      {
+        path: `objects/${newTarget}.json`,
+        change: 'added',
+        before: null,
+        after: JSON.stringify({ id: newTarget, name: 'Новый загрузчик' }),
+      },
+    ],
+  };
+  render(<RepositoryModelDiff diff={referenceDiff} label="Изменение потока" />);
+  expect(screen.getByText('Связь · Получение справочника')).toBeVisible();
+  expect(screen.getByText('Куда: Связанный объект → Новый загрузчик')).toBeVisible();
+  expect(screen.getByText('Чтение')).toBeVisible();
+  expect(screen.getByText('Чтение и запись')).toBeVisible();
+  expect(screen.getByText('Расписание: 06:05 UTC')).toBeVisible();
+  for (const element of screen.getAllByText(oldSource)) expect(element).not.toBeVisible();
+  await userEvent.click(screen.getByText('Технические поля объекта'));
+  expect(screen.getAllByText(oldSource)[0]).toBeVisible();
 });

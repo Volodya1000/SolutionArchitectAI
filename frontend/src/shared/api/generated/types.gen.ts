@@ -1485,6 +1485,180 @@ export type CreateTask = {
 };
 
 /**
+ * DataDiagram
+ */
+export type DataDiagram = {
+  /**
+   * Edges
+   */
+  edges: Array<DataDiagramEdge>;
+  /**
+   * Nodes
+   */
+  nodes: Array<DataDiagramNode>;
+  /**
+   * Views
+   */
+  views: Array<DiagramViewChoice>;
+};
+
+/**
+ * DataDiagramEdge
+ */
+export type DataDiagramEdge = {
+  access_mode: AccessMode;
+  /**
+   * Data Ids
+   */
+  data_ids: Array<string>;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Relationship Id
+   */
+  relationship_id: string;
+  /**
+   * Source Id
+   */
+  source_id: string;
+  /**
+   * Target Id
+   */
+  target_id: string;
+};
+
+/**
+ * DataDiagramNode
+ */
+export type DataDiagramNode = {
+  /**
+   * Id
+   */
+  id: string;
+  kind: ObjectKind;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * DataEntity
+ */
+export type DataEntity = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * DataFlowRow
+ */
+export type DataFlowRow = {
+  access_mode: AccessMode;
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Data Sets
+   */
+  data_sets: Array<DataEntity>;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Periodicity
+   */
+  periodicity: string | null;
+  provenance: Provenance;
+  /**
+   * Readiness
+   */
+  readiness: string | null;
+  /**
+   * Revision
+   */
+  revision: number;
+  source: DataEntity;
+  target: DataEntity;
+  /**
+   * Transfer Window
+   */
+  transfer_window: string | null;
+  /**
+   * Usages
+   */
+  usages: Array<ModelObjectUsage>;
+};
+
+/**
+ * DataSetRow
+ */
+export type DataSetRow = {
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Classification
+   */
+  classification: string | null;
+  /**
+   * Composition
+   */
+  composition: string | null;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  owner: DataEntity | null;
+  /**
+   * Periodicity
+   */
+  periodicity: string | null;
+  platform: DataEntity | null;
+  provenance: Provenance;
+  /**
+   * Readiness
+   */
+  readiness: string | null;
+  /**
+   * Retention Period
+   */
+  retention_period: string | null;
+  /**
+   * Revision
+   */
+  revision: number;
+  storage: DataEntity | null;
+  /**
+   * Storage Description
+   */
+  storage_description: string | null;
+};
+
+/**
  * Decision
  */
 export type Decision = {
@@ -1971,7 +2145,10 @@ export type DiscussionSubject =
     } & SourceSubject)
   | ({
       kind: 'decision';
-    } & DecisionSubject);
+    } & DecisionSubject)
+  | ({
+      kind: 'model_data';
+    } & ModelDataSubject);
 
 /**
  * DiscussionView
@@ -2008,7 +2185,16 @@ export type DiscussionView = {
   /**
    * Kind
    */
-  kind: 'requirement' | 'source' | 'decision';
+  kind: 'requirement' | 'source' | 'decision' | 'model_data';
+  model_source: DiagramSourceOutput | null;
+  /**
+   * Model Subject Id
+   */
+  model_subject_id: string | null;
+  /**
+   * Model View Id
+   */
+  model_view_id: string | null;
   /**
    * Requirement Id
    */
@@ -2867,6 +3053,57 @@ export type MessageView = {
    */
   position: number;
   role: MessageRole;
+};
+
+/**
+ * ModelData
+ */
+export type ModelData = {
+  /**
+   * Data Sets
+   */
+  data_sets: Array<DataSetRow>;
+  diagram: DataDiagram;
+  /**
+   * Flows
+   */
+  flows: Array<DataFlowRow>;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Revision Label
+   */
+  revision_label: string;
+  source: DiagramSourceOutput;
+  /**
+   * Sources
+   */
+  sources: Array<ProposalSource>;
+  /**
+   * Task Id
+   */
+  task_id: string;
+};
+
+/**
+ * ModelDataSubject
+ */
+export type ModelDataSubject = {
+  /**
+   * Kind
+   */
+  kind: 'model_data';
+  source: DiagramSourceInput;
+  /**
+   * Subject Id
+   */
+  subject_id: string;
+  /**
+   * View Id
+   */
+  view_id: string;
 };
 
 /**
@@ -3982,6 +4219,10 @@ export type ProposalView = {
    */
   created_at: string;
   /**
+   * Data Subject Id
+   */
+  data_subject_id: string | null;
+  /**
    * Decided At
    */
   decided_at: string | null;
@@ -3997,6 +4238,10 @@ export type ProposalView = {
    * Dependent Decision
    */
   dependent_decision: string | null;
+  /**
+   * Design Scope
+   */
+  design_scope: 'component_responsibility' | 'data_flows';
   /**
    * Diagnostics
    */
@@ -5467,6 +5712,14 @@ export type StartProposal = {
    * Confirm Evidence
    */
   confirm_evidence: true;
+  /**
+   * Data Subject Id
+   */
+  data_subject_id?: string | null;
+  /**
+   * Design Scope
+   */
+  design_scope?: 'component_responsibility' | 'data_flows';
   expected_base_head?: GitSha | null;
   expected_digest: ProposalDigest;
   expected_observed_head?: GitSha | null;
@@ -14757,6 +15010,156 @@ export type AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostRes
 
 export type AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponse =
   AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponses[keyof AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponses];
+
+export type DataApiTasksTaskIdModelDataPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        kind: 'draft';
+      } & DraftDiagramSourceInput)
+    | ({
+        kind: 'git';
+      } & GitDiagramSourceInput);
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/model-data';
+};
+
+export type DataApiTasksTaskIdModelDataPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Data Api Tasks  Task Id  Model Data Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type DataApiTasksTaskIdModelDataPostError =
+  DataApiTasksTaskIdModelDataPostErrors[keyof DataApiTasksTaskIdModelDataPostErrors];
+
+export type DataApiTasksTaskIdModelDataPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ModelData;
+};
+
+export type DataApiTasksTaskIdModelDataPostResponse =
+  DataApiTasksTaskIdModelDataPostResponses[keyof DataApiTasksTaskIdModelDataPostResponses];
+
+export type ExportDataApiTasksTaskIdModelDataExportPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        kind: 'draft';
+      } & DraftDiagramSourceInput)
+    | ({
+        kind: 'git';
+      } & GitDiagramSourceInput);
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/model-data/export';
+};
+
+export type ExportDataApiTasksTaskIdModelDataExportPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Export Data Api Tasks  Task Id  Model Data Export Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+};
+
+export type ExportDataApiTasksTaskIdModelDataExportPostError =
+  ExportDataApiTasksTaskIdModelDataExportPostErrors[keyof ExportDataApiTasksTaskIdModelDataExportPostErrors];
+
+export type ExportDataApiTasksTaskIdModelDataExportPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: Blob | File;
+};
+
+export type ExportDataApiTasksTaskIdModelDataExportPostResponse =
+  ExportDataApiTasksTaskIdModelDataExportPostResponses[keyof ExportDataApiTasksTaskIdModelDataExportPostResponses];
 
 export type ModelViewApiTasksTaskIdModelViewPostData = {
   body: DiagramSelection;

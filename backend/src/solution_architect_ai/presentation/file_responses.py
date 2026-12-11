@@ -19,6 +19,7 @@ from solution_architect_ai.presentation.response_policy import (
 
 SVG_MEDIA_TYPE: Final[str] = "image/svg+xml"
 PLANTUML_MEDIA_TYPE: Final[str] = "text/plain"
+HTML_MEDIA_TYPE: Final[str] = "text/html"
 DOCUMENT_MEDIA_TYPES: Final[tuple[str, ...]] = (
     "text/plain",
     "text/markdown",

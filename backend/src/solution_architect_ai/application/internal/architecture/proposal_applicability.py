@@ -50,6 +50,7 @@ from solution_architect_ai.application.internal.models.applicability_models impo
     ApplicabilityReview,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
+    DesignDataProposal,
     DesignProposal,
     DesignResponse,
 )
@@ -120,7 +121,7 @@ def current_readiness_view(
 def review_response(record: ProposalRecord, context: DesignContext) -> DesignResponse:
     response: DesignResponse = DesignResponse.model_validate_json(record.response_json or "")
     if not isinstance(
-        checked_proposal(context, response), DesignProposal
+        checked_proposal(context, response), DesignProposal | DesignDataProposal
     ) or not ambiguous_obligations(context):
         raise ArchitectureFailure(
             "proposal_state_conflict", "Предложение не требует подтверждения неоднозначной области"
@@ -130,7 +131,7 @@ def review_response(record: ProposalRecord, context: DesignContext) -> DesignRes
 
 def review_row(
     context: DesignContext,
-    result: DesignProposal,
+    result: DesignProposal | DesignDataProposal,
     kind: SubjectKind,
     item: Requirement | ArchitectureRule,
     review: ApplicabilityReview | None,
@@ -206,7 +207,7 @@ class ProposalApplicability:
         base: VerifiedProposalBase = await self._base(record)
         context: DesignContext = proposal_context(record, base.model)
         response: DesignResponse = review_response(record, context)
-        if not isinstance(response.result, DesignProposal):
+        if not isinstance(response.result, DesignProposal | DesignDataProposal):
             raise ArchitectureFailure(
                 "proposal_state_conflict", "Нет предложения для проверки области"
             )
@@ -221,7 +222,11 @@ class ProposalApplicability:
             ),
             base_version=base.pins.version,
             requirement=record.view.requirement.title,
-            target=chosen_component(context, response.result, proposal_id).name,
+            target=(
+                chosen_component(context, response.result, proposal_id).name
+                if isinstance(response.result, DesignProposal)
+                else ", ".join(operation.name for operation in response.result.operations)
+            ),
             rationale=response.result.rationale.statement,
             rows=tuple(
                 review_row(context, response.result, kind, item, review)

@@ -11,6 +11,7 @@ from solution_architect_ai.application.internal.context.discussion_context_build
 from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
     DiscussionContext,
     DiscussionStore,
+    ModelDataReader,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -24,6 +25,10 @@ from solution_architect_ai.persistence.store_context import SqlAlchemyStoreConte
 
 
 class DiscussionProvider(Provider):
+    @provide(scope=Scope.APP)
+    def optional_model_data(self) -> ModelDataReader | None:
+        return None
+
     @provide(scope=Scope.APP, override=True)
     def optional_discussion_context(
         self, discussion_context: DiscussionContext

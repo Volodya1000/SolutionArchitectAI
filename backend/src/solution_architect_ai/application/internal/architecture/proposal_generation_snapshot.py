@@ -7,14 +7,18 @@ not call a model, capture reasoning, or invent later retries or usage metrics.
 
 from typing import Final
 
-from pydantic import JsonValue
+from pydantic import BaseModel, JsonValue
 
+from solution_architect_ai.application.internal.architecture.design_profile import design_profile
 from solution_architect_ai.application.internal.architecture.design_serialization import (
     JSON_ADAPTER,
     canonical_json,
     digest_text,
 )
-from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
+from solution_architect_ai.application.internal.models.design_agent_models import (
+    ComponentDesignResponse,
+    DataDesignResponse,
+)
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.prompts.design_prompt import (
     CONTRACT_VERSION,
@@ -35,6 +39,7 @@ SNAPSHOT_VERSION: Final[str] = "proposal-generation-snapshot-1"
 
 
 def generation_snapshot(context: DesignContext, profile: ModelProfile, profile_json: str) -> str:
+    profile = design_profile(context, profile)
     model_profile: dict[str, JsonValue] = {
         "name": profile.name,
         "mode": profile.mode.value,
@@ -46,8 +51,11 @@ def generation_snapshot(context: DesignContext, profile: ModelProfile, profile_j
         "model_profile": model_profile,
         "profile_json": profile_json,
     }
+    schema: type[BaseModel] = (
+        DataDesignResponse if context.design_scope == "data_flows" else ComponentDesignResponse
+    )
     messages: tuple[StructuredMessage, ...] = render_messages(
-        StructuredRequest(design_messages(context), profile), DesignResponse
+        StructuredRequest(design_messages(context), profile), schema
     )
     snapshot: dict[str, JsonValue] = {
         "version": SNAPSHOT_VERSION,
@@ -58,7 +66,7 @@ def generation_snapshot(context: DesignContext, profile: ModelProfile, profile_j
         "mode": profile.mode.value,
         **profile_payload,
         "profile_digest": digest_text(canonical_json(profile_payload)),
-        "response_schema": JSON_ADAPTER.validate_python(DesignResponse.model_json_schema()),
+        "response_schema": JSON_ADAPTER.validate_python(schema.model_json_schema()),
         "messages": [
             {"role": message.role.value, "content": message.content} for message in messages
         ],

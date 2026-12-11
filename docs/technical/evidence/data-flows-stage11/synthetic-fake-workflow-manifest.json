@@ -1,0 +1,94 @@
+{
+  "scenario": "synthetic_fake_llm_first_data_flow",
+  "semantic_model_evaluation": false,
+  "task_id": "2694f321-b031-4628-95a1-645de8c3ca7f",
+  "first_proposal": "d575c410-494b-4f3f-8920-9c98dc8dd205",
+  "rejected_draft_preserved": true,
+  "accepted_proposal": "8c20808b-1cab-4bcc-8dcb-80363aada603",
+  "before_version": 2,
+  "accepted_version": 3,
+  "published": false,
+  "source": {
+    "digest": "9fdc82b9cb9ac0fa3f339a8d82bf833b3d246c7be0d407469802d0319cbe481d",
+    "kind": "draft",
+    "version": 3
+  },
+  "flow": {
+    "access_mode": "not_applicable",
+    "attributes": [
+      {
+        "name": "periodicity",
+        "value": "Ежедневно"
+      },
+      {
+        "name": "readiness",
+        "value": "Справочник должен быть готов до обработки продаж."
+      },
+      {
+        "name": "transfer_window",
+        "value": "08:00-09:00"
+      }
+    ],
+    "data_sets": [
+      {
+        "id": "53ac6763-9308-530c-aec9-0b73e5ebb50e",
+        "name": "Справочные данные тестового сценария"
+      }
+    ],
+    "id": "5eea761d-78c5-530a-9e8c-f55fe2388786",
+    "name": "Передача справочных данных",
+    "periodicity": "Ежедневно",
+    "provenance": {
+      "author": "architecture-design",
+      "basis": [
+        "Синтетический проверочный вариант: временный справочник передаётся от источника к обработчику ежедневно в окне 08:00-09:00.",
+        "context:52c6dc0b95af02b16b7176c2d93e4a7a2996861440854f23dfaa63d72b119f62"
+      ],
+      "decision_refs": [],
+      "fragment": null,
+      "kind": "ai",
+      "requirement_refs": [
+        {
+          "id": "0e6bd24b-3041-4710-854c-e87cb8166817",
+          "revision": 1
+        }
+      ],
+      "rule_refs": [],
+      "source_ids": [
+        "d52cd371-148f-506c-9ce9-ad69fbde9deb"
+      ],
+      "subject_refs": [
+        {
+          "id": "16e4d09d-23fd-458a-b4fc-c27a8078923b",
+          "kind": "object",
+          "revision": 1
+        },
+        {
+          "id": "37bc3a91-0919-42ef-ac19-d9e815931b9b",
+          "kind": "object",
+          "revision": 1
+        }
+      ]
+    },
+    "readiness": "Справочник должен быть готов до обработки продаж.",
+    "revision": 1,
+    "source": {
+      "id": "16e4d09d-23fd-458a-b4fc-c27a8078923b",
+      "name": "Синтетический источник"
+    },
+    "target": {
+      "id": "37bc3a91-0919-42ef-ac19-d9e815931b9b",
+      "name": "Синтетический загрузчик"
+    },
+    "transfer_window": "08:00-09:00",
+    "usages": [
+      {
+        "instance_id": "a6adfb74-d19c-517e-ba03-0256c8006e64",
+        "label": "Передача справочных данных",
+        "view_id": "3128203b-6000-558e-95e7-958ed4f0dcf1",
+        "view_name": "Синтетические потоки"
+      }
+    ]
+  },
+  "input_brd": "В учебном контуре синтетический источник передаёт справочник тестовых подразделений синтетическому загрузчику ежедневно с 08:00 до 09:00 UTC. Справочник содержит код и название подразделения. Справочник должен быть готов до обработки продаж. Данные временные и хранятся только до завершения обработки. Требуется описать отдельный набор данных и направленный поток от источника к загрузчику."
+}

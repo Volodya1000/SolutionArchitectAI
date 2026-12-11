@@ -7,7 +7,10 @@ from uuid import UUID, uuid4
 
 from pydantic import TypeAdapter
 
-from solution_architect_ai.application.internal.architecture.design_context import build_context
+from solution_architect_ai.application.internal.architecture.design_context import (
+    build_context,
+    focus_data_subject,
+)
 from solution_architect_ai.application.internal.architecture.design_preview import preview
 from solution_architect_ai.application.internal.architecture.proposal_mapping import (
     preview_view,
@@ -306,7 +309,9 @@ def sketch_reviewed_record(
         command.view_id,
         command.request_text,
         command.feedback,
+        command.design_scope,
     )
+    context = focus_data_subject(context, command.data_subject_id)
     if revised:
         context = attach_previous_proposal(
             context,

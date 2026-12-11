@@ -65,7 +65,11 @@ def attach_previous_proposal(context: DesignContext, previous: PreviousProposal)
 
 
 def require_revision_parent(parent: ProposalRecord, chat_id: UUID, command: StartProposal) -> None:
-    if parent.view.chat_id != chat_id or parent.command.requirement_id != command.requirement_id:
+    if (
+        parent.view.chat_id != chat_id
+        or parent.command.requirement_id != command.requirement_id
+        or parent.command.design_scope != command.design_scope
+    ):
         raise Missing("parent_proposal")
     require_transition(parent.view.status, ProposalAction.REVISE)
 

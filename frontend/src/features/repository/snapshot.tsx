@@ -31,6 +31,7 @@ export function RepositorySnapshot({ selection }: { selection: SnapshotSelection
   });
   const [path, setPath] = useState<string | null>(null);
   const selected = query.data?.files.find((file) => file.path === path) ?? query.data?.files[0];
+  const revision = query.data?.revision;
   return (
     <section
       className="repository-panel repository-snapshot"
@@ -43,11 +44,11 @@ export function RepositorySnapshot({ selection }: { selection: SnapshotSelection
         {selection.kind === 'git' ? 'Снимок Git' : `Черновик №${String(selection.version)}`} ·
         только чтение
       </h2>
-      {selection.kind === 'git' && <code className="repository-snapshot-sha">{selection.sha}</code>}
       <p className="repository-description">
         Доступны только разрешённые JSON-файлы выбранной редакции. Просмотр сохраняет рабочую модель
         и обе ветки.
       </p>
+      <SnapshotIdentity revision={revision} selection={selection} />
       {query.isPending && <p role="status">Загружаем закреплённый снимок…</p>}
       {query.isError && (
         <div role="alert" className="repository-warning">
@@ -64,7 +65,6 @@ export function RepositorySnapshot({ selection }: { selection: SnapshotSelection
       )}
       {query.data && (
         <>
-          <SnapshotIdentity revision={query.data.revision} />
           <div className="repository-file-layout">
             <nav aria-label="Файлы снимка">
               <ul>
@@ -99,20 +99,38 @@ export function RepositorySnapshot({ selection }: { selection: SnapshotSelection
     </section>
   );
 }
-function SnapshotIdentity({ revision }: { revision: RevisionFiles['revision'] | null }) {
+function SnapshotIdentity({
+  revision,
+  selection,
+}: {
+  revision: RevisionFiles['revision'] | null | undefined;
+  selection: SnapshotSelection;
+}) {
   return (
-    revision && (
+    (revision || selection.kind === 'git') && (
       <details>
         <summary>Контрольные суммы снимка</summary>
         <dl>
-          <dt>Дерево Git</dt>
-          <dd>
-            <code>{revision.tree_sha}</code>
-          </dd>
-          <dt>Модель</dt>
-          <dd>
-            <code>{revision.model_digest}</code>
-          </dd>
+          {selection.kind === 'git' && (
+            <>
+              <dt>Редакция Git</dt>
+              <dd>
+                <code>{selection.sha}</code>
+              </dd>
+            </>
+          )}
+          {revision && (
+            <>
+              <dt>Дерево Git</dt>
+              <dd>
+                <code>{revision.tree_sha}</code>
+              </dd>
+              <dt>Модель</dt>
+              <dd>
+                <code>{revision.model_digest}</code>
+              </dd>
+            </>
+          )}
         </dl>
       </details>
     )
