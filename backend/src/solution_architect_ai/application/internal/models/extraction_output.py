@@ -23,9 +23,14 @@ type StatementCategory = Literal[
 
 class ExtractedRequirement(DTO):
     category: StatementCategory
-    original_text: Content
+    original_text: Content = Field(
+        description="Complete source wording, including all clauses and scope."
+    )
     normalized_text: Content = Field(
-        description="Clear statement in the language of the cited source. Never translate it."
+        description=(
+            "Lossless standalone source-language statement: retain every condition, "
+            "exception, negation and scope."
+        )
     )
     evidence: Annotated[list[Evidence], Field(min_length=1, max_length=20)]
 

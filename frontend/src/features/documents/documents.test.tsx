@@ -1,8 +1,8 @@
 import {
-  fixtureId,
   fixtureHash,
+  fixtureId,
   storedModelProfileFixture,
-} from '@/shared/api/test-network-fixtures';
+} from '../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -10,7 +10,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { sessionStore } from '../../shared/ui/session-storage';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { Documents } from './documents';
 
 const version = {
@@ -134,7 +134,7 @@ it('loads version history only after its card is expanded', async () => {
   expect(reads).toBe(0);
   await userEvent.click(screen.getByRole('button', { name: 'История версий BRD.md' }));
   await screen.findByRole('checkbox', {
-    name: `Анализировать BRD.md · ${fixtureId('v1')}`,
+    name: 'Анализировать BRD.md · v1',
   });
   expect(reads).toBe(1);
 });

@@ -23,19 +23,24 @@ class ContextIdentity:
     rendered_prompt_hash: str
     builder_version: str
     parsers: list[tuple[str, str]]
+    structures: list[str]
     schema: str
     correction_hash: str
     scope: str
     parts: list[str]
-    policy: tuple[int, int, int, str, int]
+    policy: ContextPolicy
 
 
-def part_digest(fragments: tuple[ContextFragment, ...]) -> str:
+def part_digest(
+    fragments: tuple[ContextFragment, ...], primary_fragment_ids: frozenset[str] | None = None
+) -> str:
     identity: str = "|".join(
         f"{item.version_id}:{item.sha256}:{item.fragment_id}:{item.offset}:"
         f"{item.locator}:{item.text}:{item.table_header}"
         for item in fragments
     )
+    if primary_fragment_ids is not None:
+        identity += "|primary:" + ",".join(sorted(primary_fragment_ids))
     return sha256(identity.encode()).hexdigest()
 
 
@@ -55,18 +60,20 @@ def context_digest(
                 [(item.role.value, item.content) for item in rendered], ensure_ascii=False
             ).encode()
         ).hexdigest(),
-        "context-7",
+        "context-11",
         [(str(doc.version_id), doc.parser_version) for doc in documents],
+        [
+            sha256(
+                json.dumps(asdict(doc.structure), default=str, sort_keys=True).encode()
+            ).hexdigest()
+            if doc.structure
+            else ""
+            for doc in documents
+        ],
         schema,
         sha256(CORRECTION_PROMPT.encode()).hexdigest(),
         scope,
         [part.id for part in parts],
-        (
-            policy.context_window,
-            policy.output_limit,
-            policy.service_tokens,
-            policy.mode.value,
-            policy.correction_retries,
-        ),
+        policy,
     )
     return sha256(json.dumps(asdict(identity), sort_keys=True).encode()).hexdigest()

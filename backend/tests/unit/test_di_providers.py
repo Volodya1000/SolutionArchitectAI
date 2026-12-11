@@ -12,12 +12,12 @@ from solution_architect_ai.application.protocols.outbound.discussion_protocols i
     DiscussionContext,
 )
 from solution_architect_ai.config.settings import Settings
-from solution_architect_ai.di.discussions import DiscussionProvider
-from solution_architect_ai.di.documents import DocumentProvider
-from solution_architect_ai.di.extraction import ExtractionProvider
-from solution_architect_ai.di.llm_transport import LLMHttpClients
-from solution_architect_ai.di.providers import AppProvider
+from solution_architect_ai.di.providers.app import AppProvider
+from solution_architect_ai.di.providers.discussions import DiscussionProvider
+from solution_architect_ai.di.providers.documents import DocumentProvider
+from solution_architect_ai.di.providers.extraction import ExtractionProvider
 from solution_architect_ai.infrastructure.llm.chat import LangChainLLM
+from solution_architect_ai.infrastructure.llm.http_clients import LLMHttpClients
 from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
 
 
@@ -122,8 +122,10 @@ async def test_sync_client_closes_if_async_client_construction_fails(
         assert not trust_env
         raise RuntimeError("async client setup failed")
 
-    monkeypatch.setattr("solution_architect_ai.di.providers.httpx.Client", sync_client)
-    monkeypatch.setattr("solution_architect_ai.di.providers.httpx.AsyncClient", fail_async_client)
+    monkeypatch.setattr("solution_architect_ai.di.providers.app.httpx.Client", sync_client)
+    monkeypatch.setattr(
+        "solution_architect_ai.di.providers.app.httpx.AsyncClient", fail_async_client
+    )
     container: AsyncContainer = make_async_container(AppProvider(), context={Settings: settings})
     async with container:
         with pytest.raises(RuntimeError, match="async client setup failed"):

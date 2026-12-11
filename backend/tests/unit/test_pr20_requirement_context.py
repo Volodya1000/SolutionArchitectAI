@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from backend.test_helpers.clarification_models import ClarificationModel, referenced_requirement
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.internal.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (

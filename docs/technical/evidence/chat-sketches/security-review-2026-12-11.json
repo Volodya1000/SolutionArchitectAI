@@ -1,0 +1,108 @@
+{
+  "checked_at": "2026-12-11T09:35:29.266403+00:00",
+  "pypi_url": "https://pypi.org/pypi/orjson/json",
+  "latest_release": "3.13.0",
+  "fixed_versions_reported": [],
+  "locked_version": "3.13.0",
+  "transitive_minimums": {
+    "langgraph-checkpoint-postgres==3.2.1": "orjson>=3.11.5",
+    "langgraph-sdk==0.4.14": "orjson>=3.11.5",
+    "langsmith==0.16.2": "orjson>=3.9.14 on CPython"
+  },
+  "advisories": [
+    {
+      "id": "PYSEC-2026-4403",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4403",
+      "modified": "2026-12-10T22:15:04.395705866Z",
+      "affected": [
+        {
+          "package": "orjson",
+          "ranges": [
+            {
+              "type": "ECOSYSTEM",
+              "events": [
+                {
+                  "introduced": "2.0.10"
+                },
+                {
+                  "last_affected": "3.13.0"
+                }
+              ]
+            }
+          ],
+          "explicit_versions": []
+        }
+      ]
+    },
+    {
+      "id": "PYSEC-2026-4404",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4404",
+      "modified": "2026-12-10T22:15:04.398576353Z",
+      "affected": [
+        {
+          "package": "orjson",
+          "ranges": [],
+          "explicit_versions": [
+            "3.12.0",
+            "3.13.0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PYSEC-2026-4405",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4405",
+      "modified": "2026-12-10T22:15:04.393891820Z",
+      "affected": [
+        {
+          "package": "orjson",
+          "ranges": [
+            {
+              "type": "ECOSYSTEM",
+              "events": [
+                {
+                  "introduced": "3.5.0"
+                },
+                {
+                  "last_affected": "3.13.0"
+                }
+              ]
+            }
+          ],
+          "explicit_versions": []
+        }
+      ]
+    },
+    {
+      "id": "PYSEC-2026-4406",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4406",
+      "modified": "2026-12-10T22:15:04.382273621Z",
+      "affected": [
+        {
+          "package": "orjson",
+          "ranges": [
+            {
+              "type": "ECOSYSTEM",
+              "events": [
+                {
+                  "introduced": "3.8.4"
+                },
+                {
+                  "last_affected": "3.8.9"
+                },
+                {
+                  "introduced": "3.10.6"
+                },
+                {
+                  "last_affected": "3.13.0"
+                }
+              ]
+            }
+          ],
+          "explicit_versions": []
+        }
+      ]
+    }
+  ],
+  "conclusion": "No release satisfying the current supported dependency requirements is outside every affected range. No lockfile change, audit exclusion or waiver was applied."
+}

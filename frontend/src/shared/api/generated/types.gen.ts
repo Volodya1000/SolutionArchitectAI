@@ -40,6 +40,28 @@ export type AcceptDraftBase = {
 export type AccessMode = 'not_applicable' | 'read' | 'write' | 'read_write';
 
 /**
+ * AddendumBasis
+ */
+export type AddendumBasis = {
+  decision: DecisionResult;
+  question: ClarificationQuestion;
+};
+
+/**
+ * AddendumDecisionPin
+ */
+export type AddendumDecisionPin = {
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+};
+
+/**
  * AnalysisAnswer
  */
 export type AnalysisAnswer = {
@@ -624,6 +646,16 @@ export type Approval = {
 export type ApprovalStatus = 'not_requested' | 'pending' | 'stale' | 'approved' | 'rejected';
 
 /**
+ * ArchitectureCatalog
+ */
+export type ArchitectureCatalog = {
+  /**
+   * Objects
+   */
+  objects: Array<CatalogObject>;
+};
+
+/**
  * ArchitectureModel
  */
 export type ArchitectureModel = {
@@ -844,6 +876,111 @@ export type Attribute = {
 };
 
 /**
+ * BrdAddendumView
+ */
+export type BrdAddendumView = {
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  /**
+   * Basis
+   */
+  basis: Array<AddendumBasis>;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Sha256
+   */
+  sha256: string;
+  /**
+   * Size
+   */
+  size: number;
+  /**
+   * Source Sha256
+   */
+  source_sha256: string;
+  /**
+   * Source Version Id
+   */
+  source_version_id: string;
+  /**
+   * Storage Key
+   */
+  storage_key: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+export type CatalogDigest = string;
+
+export type CatalogName = string;
+
+/**
+ * CatalogObject
+ */
+export type CatalogObject = {
+  /**
+   * Attributes
+   */
+  attributes?: Array<Attribute>;
+  /**
+   * Id
+   */
+  id: string;
+  kind: ObjectKind;
+  name: CatalogName;
+  /**
+   * Owner Id
+   */
+  owner_id?: string | null;
+  /**
+   * Platform Id
+   */
+  platform_id?: string | null;
+  /**
+   * Storage Id
+   */
+  storage_id?: string | null;
+};
+
+/**
+ * ChangeDiscussionState
+ */
+export type ChangeDiscussionState = {
+  /**
+   * Expected Revision
+   */
+  expected_revision: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  state: DiscussionState;
+};
+
+/**
  * ChatCreate
  */
 export type ChatCreate = {
@@ -918,6 +1055,11 @@ export type ChatView = {
    * Pinned
    */
   pinned: boolean;
+  state: DiscussionState;
+  /**
+   * State Revision
+   */
+  state_revision: number;
   /**
    * Task Id
    */
@@ -1343,6 +1485,185 @@ export type CreateTask = {
 };
 
 /**
+ * DataDiagram
+ */
+export type DataDiagram = {
+  /**
+   * Edges
+   */
+  edges: Array<DataDiagramEdge>;
+  /**
+   * Nodes
+   */
+  nodes: Array<DataDiagramNode>;
+  /**
+   * Views
+   */
+  views: Array<DiagramViewChoice>;
+};
+
+/**
+ * DataDiagramEdge
+ */
+export type DataDiagramEdge = {
+  access_mode: AccessMode;
+  /**
+   * Data Ids
+   */
+  data_ids: Array<string>;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Relationship Id
+   */
+  relationship_id: string;
+  /**
+   * Source Id
+   */
+  source_id: string;
+  /**
+   * Target Id
+   */
+  target_id: string;
+};
+
+/**
+ * DataDiagramNode
+ */
+export type DataDiagramNode = {
+  /**
+   * Id
+   */
+  id: string;
+  kind: ObjectKind;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * DataEntity
+ */
+export type DataEntity = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * DataFlowRow
+ */
+export type DataFlowRow = {
+  access_mode: AccessMode;
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Data Sets
+   */
+  data_sets: Array<DataEntity>;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Interaction Id
+   */
+  interaction_id: string | null;
+  interface: DataEntity | null;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Periodicity
+   */
+  periodicity: string | null;
+  provenance: Provenance;
+  /**
+   * Readiness
+   */
+  readiness: string | null;
+  /**
+   * Revision
+   */
+  revision: number;
+  source: DataEntity;
+  target: DataEntity;
+  /**
+   * Transfer Window
+   */
+  transfer_window: string | null;
+  /**
+   * Usages
+   */
+  usages: Array<ModelObjectUsage>;
+};
+
+/**
+ * DataSetRow
+ */
+export type DataSetRow = {
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Classification
+   */
+  classification: string | null;
+  /**
+   * Composition
+   */
+  composition: string | null;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  owner: DataEntity | null;
+  /**
+   * Periodicity
+   */
+  periodicity: string | null;
+  platform: DataEntity | null;
+  provenance: Provenance;
+  /**
+   * Readiness
+   */
+  readiness: string | null;
+  /**
+   * Retention Period
+   */
+  retention_period: string | null;
+  /**
+   * Revision
+   */
+  revision: number;
+  storage: DataEntity | null;
+  /**
+   * Storage Description
+   */
+  storage_description: string | null;
+};
+
+/**
  * Decision
  */
 export type Decision = {
@@ -1382,6 +1703,129 @@ export type Decision = {
    * Subject Refs
    */
   subject_refs: Array<SubjectRef>;
+};
+
+/**
+ * DecisionMemoryDetail
+ */
+export type DecisionMemoryDetail = {
+  /**
+   * Created At
+   */
+  created_at: string;
+  entry: DecisionMemoryEntry;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * DecisionMemoryEntry
+ */
+export type DecisionMemoryEntry = {
+  /**
+   * Applicable
+   */
+  applicable: boolean;
+  decision: Decision;
+  /**
+   * Display Title
+   */
+  display_title: string;
+  /**
+   * Missing Links
+   */
+  missing_links: Array<string>;
+  origin: DecisionOrigin | null;
+  /**
+   * Rationale
+   */
+  rationale: string;
+  /**
+   * Requirements
+   */
+  requirements: Array<Requirement>;
+  /**
+   * Rules
+   */
+  rules: Array<ArchitectureRule>;
+  /**
+   * Sources
+   */
+  sources: Array<SourcePin>;
+};
+
+/**
+ * DecisionMemoryView
+ */
+export type DecisionMemoryView = {
+  /**
+   * Accepted Grounds
+   */
+  accepted_grounds: Array<EntityRevision>;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Decisions
+   */
+  decisions: Array<DecisionMemoryEntry>;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * DecisionOrigin
+ */
+export type DecisionOrigin = {
+  /**
+   * Actor Name
+   */
+  actor_name: string;
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Decided At
+   */
+  decided_at: string;
+  /**
+   * Message Id
+   */
+  message_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  /**
+   * Request Text
+   */
+  request_text: string;
 };
 
 /**
@@ -1475,6 +1919,24 @@ export type DecisionResult = {
  * DecisionStatus
  */
 export type DecisionStatus = 'proposed' | 'accepted' | 'rejected' | 'superseded';
+
+/**
+ * DecisionSubject
+ */
+export type DecisionSubject = {
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Kind
+   */
+  kind: 'decision';
+  /**
+   * Version
+   */
+  version: number;
+};
 
 /**
  * DiagramChoice
@@ -1576,6 +2038,21 @@ export type DiagramNode = {
   name: string;
 };
 
+/**
+ * DiagramSelection
+ */
+export type DiagramSelection = {
+  /**
+   * Profile
+   */
+  profile?: 'light-v1';
+  source: DiagramSourceInput;
+  /**
+   * View Id
+   */
+  view_id: string;
+};
+
 export type DiagramSourceInput =
   | ({
       kind: 'draft';
@@ -1644,13 +2121,39 @@ export type DiagramViews = {
   views: Array<DiagramViewChoice>;
 };
 
+/**
+ * DiscussionState
+ */
+export type DiscussionState = 'open' | 'closed';
+
+/**
+ * DiscussionStateView
+ */
+export type DiscussionStateView = {
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  state: DiscussionState;
+  /**
+   * State Revision
+   */
+  state_revision: number;
+};
+
 export type DiscussionSubject =
   | ({
       kind: 'requirement';
     } & RequirementSubject)
   | ({
       kind: 'source';
-    } & SourceSubject);
+    } & SourceSubject)
+  | ({
+      kind: 'decision';
+    } & DecisionSubject)
+  | ({
+      kind: 'model_data';
+    } & ModelDataSubject);
 
 /**
  * DiscussionView
@@ -1669,6 +2172,14 @@ export type DiscussionView = {
    */
   chat_id: string;
   /**
+   * Decision Id
+   */
+  decision_id: string | null;
+  /**
+   * Draft Version
+   */
+  draft_version: number | null;
+  /**
    * Fragment Id
    */
   fragment_id: string | null;
@@ -1679,7 +2190,20 @@ export type DiscussionView = {
   /**
    * Kind
    */
-  kind: 'requirement' | 'source';
+  kind: 'requirement' | 'source' | 'decision' | 'model_data';
+  /**
+   * Model Design Scope
+   */
+  model_design_scope: 'data_flows' | 'interactions' | null;
+  model_source: DiagramSourceOutput | null;
+  /**
+   * Model Subject Id
+   */
+  model_subject_id: string | null;
+  /**
+   * Model View Id
+   */
+  model_view_id: string | null;
   /**
    * Requirement Id
    */
@@ -1897,6 +2421,78 @@ export type DraftFailure = {
 };
 
 /**
+ * DraftHistoryEntry
+ */
+export type DraftHistoryEntry = {
+  /**
+   * Author Name
+   */
+  author_name: string;
+  /**
+   * Base Head
+   */
+  base_head: string | null;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Model Digest
+   */
+  model_digest: string | null;
+  /**
+   * Valid
+   */
+  valid: boolean;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * DraftPublicationReview
+ */
+export type DraftPublicationReview = {
+  current_draft_base: GitSha | null;
+  /**
+   * Current Draft Digest
+   */
+  current_draft_digest: string;
+  /**
+   * Current Draft Version
+   */
+  current_draft_version: number;
+  diff: ModelDiff;
+  draft_base: GitSha | null;
+  /**
+   * Draft Digest
+   */
+  draft_digest: string;
+  /**
+   * Draft Version
+   */
+  draft_version: number;
+  expected_head: GitSha;
+  /**
+   * Head Model Digest
+   */
+  head_model_digest: string;
+  /**
+   * Requires Base Review
+   */
+  requires_base_review: boolean;
+  /**
+   * Reviewed Diff Digest
+   */
+  reviewed_diff_digest: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+};
+
+/**
  * DraftView
  */
 export type DraftView = {
@@ -2068,6 +2664,84 @@ export type ExtractionProgress = {
    * Total Parts
    */
   total_parts: number;
+};
+
+/**
+ * ExtractionRetry
+ */
+export type ExtractionRetry = {
+  /**
+   * Expected Requests
+   */
+  expected_requests: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+};
+
+/**
+ * ExtractionRetryAvailability
+ */
+export type ExtractionRetryAvailability = {
+  /**
+   * Attempts Used
+   */
+  attempts_used: number;
+  /**
+   * Eligible
+   */
+  eligible: boolean;
+  /**
+   * Expected Requests
+   */
+  expected_requests: number;
+  /**
+   * Max Attempts
+   */
+  max_attempts: 2;
+  reason: ExtractionRetryReason | null;
+};
+
+/**
+ * ExtractionRetryReason
+ */
+export type ExtractionRetryReason =
+  | 'status_not_retryable'
+  | 'error_not_retryable'
+  | 'attempt_limit'
+  | 'request_budget_exhausted'
+  | 'deadline_exhausted'
+  | 'configuration_changed'
+  | 'source_changed'
+  | 'context_changed'
+  | 'execution_active'
+  | 'permission_denied';
+
+/**
+ * ExtractionRetryReceipt
+ */
+export type ExtractionRetryReceipt = {
+  /**
+   * Expected Requests
+   */
+  expected_requests: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Retry Number
+   */
+  retry_number: number;
+  /**
+   * Run Id
+   */
+  run_id: string;
+  /**
+   * Status
+   */
+  status: 'queued';
 };
 
 /**
@@ -2333,6 +3007,35 @@ export type ImportAnalysis = {
 };
 
 /**
+ * ImportCatalog
+ */
+export type ImportCatalog = {
+  catalog: ArchitectureCatalog;
+  /**
+   * Expected Analysis Id
+   */
+  expected_analysis_id: string;
+  /**
+   * Expected Cycle
+   */
+  expected_cycle: number;
+  expected_digest: CatalogDigest;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Object Ids
+   */
+  object_ids: Array<string>;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  view_name: CatalogName;
+};
+
+/**
  * ImportDraft
  */
 export type ImportDraft = {
@@ -2354,6 +3057,144 @@ export type InitializeArchitecture = {
    * Operation Id
    */
   operation_id: string;
+};
+
+/**
+ * InteractionDiagram
+ */
+export type InteractionDiagram = {
+  /**
+   * Edges
+   */
+  edges: Array<InteractionDiagramEdge>;
+  /**
+   * Nodes
+   */
+  nodes: Array<DataDiagramNode>;
+  /**
+   * Views
+   */
+  views: Array<DiagramViewChoice>;
+};
+
+/**
+ * InteractionDiagramEdge
+ */
+export type InteractionDiagramEdge = {
+  /**
+   * Flow Ids
+   */
+  flow_ids: Array<string>;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Interface Id
+   */
+  interface_id: string | null;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Relationship Id
+   */
+  relationship_id: string;
+  /**
+   * Source Id
+   */
+  source_id: string;
+  /**
+   * Target Id
+   */
+  target_id: string;
+};
+
+/**
+ * InteractionRow
+ */
+export type InteractionRow = {
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Flows
+   */
+  flows: Array<DataFlowRow>;
+  /**
+   * Id
+   */
+  id: string;
+  initiator: DataEntity;
+  interface: InterfaceRow | null;
+  /**
+   * Mode
+   */
+  mode: string | null;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Port
+   */
+  port: string | null;
+  /**
+   * Protocol
+   */
+  protocol: string | null;
+  provenance: Provenance;
+  receiver: DataEntity;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Security
+   */
+  security: string | null;
+  /**
+   * Usages
+   */
+  usages: Array<ModelObjectUsage>;
+};
+
+/**
+ * InterfaceRow
+ */
+export type InterfaceRow = {
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  owner: DataEntity | null;
+  /**
+   * Port
+   */
+  port: string | null;
+  /**
+   * Protocol
+   */
+  protocol: string | null;
+  provenance: Provenance;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Security
+   */
+  security: string | null;
 };
 
 export type JsonValue = unknown;
@@ -2440,6 +3281,61 @@ export type MessageView = {
 };
 
 /**
+ * ModelData
+ */
+export type ModelData = {
+  /**
+   * Data Sets
+   */
+  data_sets: Array<DataSetRow>;
+  diagram: DataDiagram;
+  /**
+   * Flows
+   */
+  flows: Array<DataFlowRow>;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Revision Label
+   */
+  revision_label: string;
+  source: DiagramSourceOutput;
+  /**
+   * Sources
+   */
+  sources: Array<ProposalSource>;
+  /**
+   * Task Id
+   */
+  task_id: string;
+};
+
+/**
+ * ModelDataSubject
+ */
+export type ModelDataSubject = {
+  /**
+   * Design Scope
+   */
+  design_scope?: 'data_flows' | 'interactions';
+  /**
+   * Kind
+   */
+  kind: 'model_data';
+  source: DiagramSourceInput;
+  /**
+   * Subject Id
+   */
+  subject_id: string;
+  /**
+   * View Id
+   */
+  view_id: string;
+};
+
+/**
  * ModelDiff
  */
 export type ModelDiff = {
@@ -2462,6 +3358,64 @@ export type ModelDiff = {
 };
 
 /**
+ * ModelInteractions
+ */
+export type ModelInteractions = {
+  diagram: InteractionDiagram;
+  /**
+   * Interactions
+   */
+  interactions: Array<InteractionRow>;
+  /**
+   * Interfaces
+   */
+  interfaces: Array<InterfaceRow>;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Revision Label
+   */
+  revision_label: string;
+  source: DiagramSourceOutput;
+  /**
+   * Sources
+   */
+  sources: Array<ProposalSource>;
+  /**
+   * Systems
+   */
+  systems: Array<SystemRow>;
+  /**
+   * Task Id
+   */
+  task_id: string;
+};
+
+/**
+ * ModelObjectUsage
+ */
+export type ModelObjectUsage = {
+  /**
+   * Instance Id
+   */
+  instance_id: string;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * View Id
+   */
+  view_id: string;
+  /**
+   * View Name
+   */
+  view_name: string;
+};
+
+/**
  * ModelProfile
  */
 export type ModelProfile = {
@@ -2469,6 +3423,10 @@ export type ModelProfile = {
    * Context Window
    */
   context_window: number;
+  /**
+   * Input Limit
+   */
+  input_limit: number | null;
   mode: StructuredMode;
   /**
    * Name
@@ -2482,6 +3440,10 @@ export type ModelProfile = {
    * Service Tokens
    */
   service_tokens: number;
+  /**
+   * Shared Context
+   */
+  shared_context: boolean;
 };
 
 /**
@@ -2496,6 +3458,71 @@ export type ModelStatus = {
    * Model
    */
   model: string;
+};
+
+/**
+ * ModelView
+ */
+export type ModelView = {
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Objects
+   */
+  objects: Array<ModelViewObject>;
+  projection: PlantUmlProjection;
+  /**
+   * References
+   */
+  references: Array<ModelViewReference>;
+  /**
+   * Revision Label
+   */
+  revision_label: string;
+  source: DiagramSourceOutput;
+  /**
+   * Svg
+   */
+  svg: string;
+  /**
+   * Svg Digest
+   */
+  svg_digest: string;
+};
+
+/**
+ * ModelViewObject
+ */
+export type ModelViewObject = {
+  object: ArchitectureObjectOutput;
+  /**
+   * Usages
+   */
+  usages: Array<ModelObjectUsage>;
+};
+
+/**
+ * ModelViewReference
+ */
+export type ModelViewReference = {
+  /**
+   * Direction
+   */
+  direction: 'include' | 'included_by';
+  /**
+   * Reference Id
+   */
+  reference_id: string;
+  /**
+   * View Id
+   */
+  view_id: string;
+  /**
+   * View Name
+   */
+  view_name: string;
 };
 
 /**
@@ -2612,6 +3639,280 @@ export type OperationView = {
 };
 
 /**
+ * OverviewAction
+ */
+export type OverviewAction = {
+  /**
+   * Href
+   */
+  href: string;
+  kind: OverviewActionKind;
+  question: OverviewQuestion | null;
+  /**
+   * Question Id
+   */
+  question_id: string | null;
+};
+
+/**
+ * OverviewActionKind
+ */
+export type OverviewActionKind =
+  | 'upload_documents'
+  | 'view_documents'
+  | 'start_analysis'
+  | 'answer_question'
+  | 'view_analysis'
+  | 'view_architecture';
+
+/**
+ * OverviewAnalyses
+ */
+export type OverviewAnalyses = {
+  /**
+   * Has More
+   */
+  has_more: boolean;
+  /**
+   * Items
+   */
+  items: Array<OverviewAnalysis>;
+};
+
+/**
+ * OverviewAnalysis
+ */
+export type OverviewAnalysis = {
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Cycle
+   */
+  cycle: number;
+  /**
+   * Href
+   */
+  href: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Model
+   */
+  model: string;
+  status: RunStatus;
+};
+
+/**
+ * OverviewAnalysisArtifact
+ */
+export type OverviewAnalysisArtifact = {
+  /**
+   * Artifact
+   */
+  artifact: 'A-01' | 'A-06' | 'A-07';
+  /**
+   * Href
+   */
+  href: string;
+};
+
+/**
+ * OverviewArchitecture
+ */
+export type OverviewArchitecture = {
+  /**
+   * Analysis Id
+   */
+  analysis_id: string | null;
+  /**
+   * Available Artifacts
+   */
+  available_artifacts: Array<OverviewAnalysisArtifact>;
+  /**
+   * Cycle
+   */
+  cycle: number | null;
+  /**
+   * Draft Version
+   */
+  draft_version: number;
+  /**
+   * Expected Artifacts Count
+   */
+  expected_artifacts_count: 7;
+  /**
+   * Has More Views
+   */
+  has_more_views: boolean;
+  /**
+   * Last Valid Version
+   */
+  last_valid_version: number | null;
+  /**
+   * Ready Artifacts Count
+   */
+  ready_artifacts_count: 0;
+  /**
+   * Selected Analysis Matches
+   */
+  selected_analysis_matches: boolean;
+  /**
+   * Valid
+   */
+  valid: boolean;
+  /**
+   * Views
+   */
+  views: Array<OverviewArchitectureView>;
+  /**
+   * Views Count
+   */
+  views_count: number;
+};
+
+/**
+ * OverviewArchitectureView
+ */
+export type OverviewArchitectureView = {
+  /**
+   * Href
+   */
+  href: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Kind
+   */
+  kind: string;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * OverviewIdentity
+ */
+export type OverviewIdentity = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Title
+   */
+  title: string;
+};
+
+/**
+ * OverviewLinks
+ */
+export type OverviewLinks = {
+  /**
+   * Analysis
+   */
+  analysis: string | null;
+  /**
+   * Architecture
+   */
+  architecture: string;
+  /**
+   * Documents
+   */
+  documents: string;
+  /**
+   * Questions
+   */
+  questions: string;
+};
+
+/**
+ * OverviewMetric
+ */
+export type OverviewMetric = {
+  /**
+   * Count
+   */
+  count: number;
+  /**
+   * Expected Count
+   */
+  expected_count: number | null;
+  /**
+   * Href
+   */
+  href: string;
+  kind: OverviewMetricKind;
+};
+
+/**
+ * OverviewMetricKind
+ */
+export type OverviewMetricKind = 'requirements' | 'questions' | 'views' | 'artifacts';
+
+/**
+ * OverviewQuestion
+ */
+export type OverviewQuestion = {
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Blocking
+   */
+  blocking: boolean;
+  /**
+   * Dependent Decision
+   */
+  dependent_decision: string;
+  /**
+   * Href
+   */
+  href: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Requirement Ids
+   */
+  requirement_ids: Array<string>;
+  /**
+   * Requirements
+   */
+  requirements: Array<OverviewRequirement>;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
+ * OverviewRequirement
+ */
+export type OverviewRequirement = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
  * ParsedDocument
  */
 export type ParsedDocument = {
@@ -2688,6 +3989,53 @@ export type PreferencesInput = {
  */
 export type PreferencesOutput = {
   theme: Theme;
+};
+
+/**
+ * PrepareBrdAddendum
+ */
+export type PrepareBrdAddendum = {
+  /**
+   * Decisions
+   */
+  decisions: Array<AddendumDecisionPin>;
+};
+
+/**
+ * PreparedBrdAddendum
+ */
+export type PreparedBrdAddendum = {
+  /**
+   * Basis
+   */
+  basis: Array<AddendumBasis>;
+  source: DocumentVersionView;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
+ * ProjectSummary
+ */
+export type ProjectSummary = {
+  /**
+   * Can Create Tasks
+   */
+  can_create_tasks?: boolean;
+  /**
+   * Project Id
+   */
+  project_id: string;
+  /**
+   * Title
+   */
+  title: string;
+  /**
+   * Workspace Id
+   */
+  workspace_id: string;
 };
 
 /**
@@ -2894,6 +4242,46 @@ export type ProposalEvidence = {
    * Sources
    */
   sources: Array<ProposalSource>;
+};
+
+/**
+ * ProposalIndexItem
+ */
+export type ProposalIndexItem = {
+  /**
+   * Base Digest
+   */
+  base_digest: string;
+  /**
+   * Base Version
+   */
+  base_version: number;
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Parent Proposal Id
+   */
+  parent_proposal_id: string | null;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  /**
+   * Request Text
+   */
+  request_text: string;
+  requirement: ProposalRequirement;
+  status: ProposalStatus;
+  /**
+   * Task Id
+   */
+  task_id: string;
 };
 
 /**
@@ -3104,6 +4492,10 @@ export type ProposalView = {
    */
   created_at: string;
   /**
+   * Data Subject Id
+   */
+  data_subject_id: string | null;
+  /**
    * Decided At
    */
   decided_at: string | null;
@@ -3119,6 +4511,10 @@ export type ProposalView = {
    * Dependent Decision
    */
   dependent_decision: string | null;
+  /**
+   * Design Scope
+   */
+  design_scope: 'component_responsibility' | 'data_flows' | 'interactions';
   /**
    * Diagnostics
    */
@@ -3143,6 +4539,10 @@ export type ProposalView = {
    * Input Digest
    */
   input_digest: string | null;
+  /**
+   * Interaction Subject Id
+   */
+  interaction_subject_id: string | null;
   /**
    * Message Id
    */
@@ -3184,6 +4584,10 @@ export type ProposalView = {
    * Review Digest
    */
   review_digest: string | null;
+  /**
+   * Source Sketch Id
+   */
+  source_sketch_id: string | null;
   stale_base: ProposalStaleBase | null;
   status: ProposalStatus;
   /**
@@ -3257,6 +4661,29 @@ export type Provenance = {
 };
 
 /**
+ * PublicationHistoryEntry
+ */
+export type PublicationHistoryEntry = {
+  /**
+   * Author Name
+   */
+  author_name: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Observed Head
+   */
+  observed_head: string | null;
+  operation: OperationView;
+  /**
+   * Reason
+   */
+  reason: string;
+};
+
+/**
  * PublicationResult
  */
 export type PublicationResult = {
@@ -3294,6 +4721,7 @@ export type PublishDraft = {
    */
   operation_id: string;
   reason: Text;
+  selection?: SelectedDraftPublication | null;
 };
 
 /**
@@ -3607,6 +5035,22 @@ export type RendererProfileOutput = {
 };
 
 /**
+ * RepositoryHistory
+ */
+export type RepositoryHistory = {
+  /**
+   * Drafts
+   */
+  drafts: Array<DraftHistoryEntry>;
+  observed_main_head: GitSha | null;
+  /**
+   * Publications
+   */
+  publications: Array<PublicationHistoryEntry>;
+  status: TaskArchitectureStatus;
+};
+
+/**
  * Requirement
  */
 export type Requirement = {
@@ -3801,6 +5245,31 @@ export type RevisionEnvelope = {
 };
 
 /**
+ * RevisionFile
+ */
+export type RevisionFile = {
+  /**
+   * Content
+   */
+  content: string;
+  /**
+   * Path
+   */
+  path: string;
+};
+
+/**
+ * RevisionFiles
+ */
+export type RevisionFiles = {
+  /**
+   * Files
+   */
+  files: Array<RevisionFile>;
+  revision: GitRevisionEnvelope;
+};
+
+/**
  * RevisionView
  */
 export type RevisionView = {
@@ -3988,6 +5457,105 @@ export type RunView = {
 };
 
 /**
+ * SaveBrdAddendum
+ */
+export type SaveBrdAddendum = {
+  /**
+   * Decisions
+   */
+  decisions: Array<AddendumDecisionPin>;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
+ * SelectedDraftPublication
+ */
+export type SelectedDraftPublication = {
+  /**
+   * Expected Current Version
+   */
+  expected_current_version: number;
+  /**
+   * Reviewed Diff Digest
+   */
+  reviewed_diff_digest: string;
+  /**
+   * Selected Draft Digest
+   */
+  selected_draft_digest: string;
+};
+
+/**
+ * SelectedOverviewAnalysis
+ */
+export type SelectedOverviewAnalysis = {
+  /**
+   * Analysis Scope
+   */
+  analysis_scope: string;
+  /**
+   * Blocking Questions Count
+   */
+  blocking_questions_count: number;
+  /**
+   * Coverage Complete
+   */
+  coverage_complete: boolean;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Cycle
+   */
+  cycle: number;
+  /**
+   * Href
+   */
+  href: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Model
+   */
+  model: string;
+  /**
+   * Open Questions Count
+   */
+  open_questions_count: number;
+  /**
+   * Open Risks Count
+   */
+  open_risks_count: number;
+  /**
+   * Questions Count
+   */
+  questions_count: number;
+  /**
+   * Requirements Count
+   */
+  requirements_count: number;
+  /**
+   * Resume Pending
+   */
+  resume_pending: boolean;
+  /**
+   * Resume Version
+   */
+  resume_version: number;
+  status: RunStatus;
+};
+
+/**
  * SetRelationshipTargetCommand
  */
 export type SetRelationshipTargetCommand = {
@@ -4003,6 +5571,215 @@ export type SetRelationshipTargetCommand = {
    * Target Id
    */
   target_id: string;
+};
+
+/**
+ * SketchCommand
+ */
+export type SketchCommand = {
+  /**
+   * Instruction
+   */
+  instruction: string;
+  kind: SketchKind;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Parent Sketch Id
+   */
+  parent_sketch_id?: string | null;
+  source: DiagramSourceInput;
+};
+
+/**
+ * SketchEdge
+ */
+export type SketchEdge = {
+  /**
+   * Condition
+   */
+  condition: string;
+  /**
+   * Data
+   */
+  data: string;
+  /**
+   * Evidence
+   */
+  evidence: Array<SketchEvidence>;
+  /**
+   * Frequency
+   */
+  frequency: string;
+  id: SketchKey;
+  kind: SketchEdgeKind;
+  label: SketchLabel;
+  /**
+   * Protocol
+   */
+  protocol: string;
+  /**
+   * Purpose
+   */
+  purpose: string;
+  /**
+   * Security
+   */
+  security: string;
+  source: SketchKey;
+  target: SketchKey;
+};
+
+/**
+ * SketchEdgeKind
+ */
+export type SketchEdgeKind = 'flow' | 'call' | 'read' | 'write';
+
+/**
+ * SketchEvidence
+ */
+export type SketchEvidence = {
+  /**
+   * Quote
+   */
+  quote: string;
+  /**
+   * Ref
+   */
+  ref: string;
+};
+
+/**
+ * SketchGraph
+ */
+export type SketchGraph = {
+  /**
+   * Edges
+   */
+  edges: Array<SketchEdge>;
+  kind: SketchKind;
+  /**
+   * Nodes
+   */
+  nodes: Array<SketchNode>;
+  /**
+   * Notes
+   */
+  notes: Array<SketchText>;
+  /**
+   * Sources
+   */
+  sources: Array<SketchSource>;
+  title: SketchLabel;
+};
+
+export type SketchKey = string;
+
+/**
+ * SketchKind
+ */
+export type SketchKind = 'data_flow' | 'intersystem';
+
+export type SketchLabel = string;
+
+/**
+ * SketchNode
+ */
+export type SketchNode = {
+  description: SketchText;
+  /**
+   * Evidence
+   */
+  evidence: Array<SketchEvidence>;
+  /**
+   * Existing Object Id
+   */
+  existing_object_id: string | null;
+  id: SketchKey;
+  kind: SketchNodeKind;
+  label: SketchLabel;
+};
+
+/**
+ * SketchNodeKind
+ */
+export type SketchNodeKind = 'system' | 'component' | 'platform' | 'actor' | 'data' | 'interface';
+
+/**
+ * SketchSource
+ */
+export type SketchSource = {
+  pin: SourcePin | null;
+  /**
+   * Ref
+   */
+  ref: string;
+  subject: SubjectRef | null;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+export type SketchText = string;
+
+/**
+ * SketchView
+ */
+export type SketchView = {
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  graph: SketchGraph;
+  /**
+   * Instruction
+   */
+  instruction: string;
+  kind: SketchKind;
+  /**
+   * Message Id
+   */
+  message_id: string;
+  /**
+   * Model Digest
+   */
+  model_digest: string;
+  /**
+   * Parent Sketch Id
+   */
+  parent_sketch_id: string | null;
+  /**
+   * Puml
+   */
+  puml: string;
+  /**
+   * Revision Label
+   */
+  revision_label: string;
+  /**
+   * Sketch Id
+   */
+  sketch_id: string;
+  source: DiagramSourceOutput;
+  /**
+   * Svg Digest
+   */
+  svg_digest: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Version
+   */
+  version: number;
 };
 
 /**
@@ -4212,6 +5989,14 @@ export type StartProposal = {
    * Confirm Evidence
    */
   confirm_evidence: true;
+  /**
+   * Data Subject Id
+   */
+  data_subject_id?: string | null;
+  /**
+   * Design Scope
+   */
+  design_scope?: 'component_responsibility' | 'data_flows' | 'interactions';
   expected_base_head?: GitSha | null;
   expected_digest: ProposalDigest;
   expected_observed_head?: GitSha | null;
@@ -4220,6 +6005,10 @@ export type StartProposal = {
    */
   expected_version: number;
   feedback?: ProposalText | null;
+  /**
+   * Interaction Subject Id
+   */
+  interaction_subject_id?: string | null;
   /**
    * Operation Id
    */
@@ -4237,6 +6026,10 @@ export type StartProposal = {
    * Requirement Revision
    */
   requirement_revision: number;
+  /**
+   * Source Sketch Id
+   */
+  source_sketch_id?: string | null;
   /**
    * View Id
    */
@@ -4275,6 +6068,10 @@ export type StoredModelProfile = {
    */
   context_window: number;
   /**
+   * Input Limit
+   */
+  input_limit: number | null;
+  /**
    * Model
    */
   model: string;
@@ -4282,16 +6079,28 @@ export type StoredModelProfile = {
    * Output Limit
    */
   output_limit: number;
+  /**
+   * Response Expansion
+   */
+  response_expansion: number | null;
   retry: StoredRetryProfile;
   /**
    * Service Tokens
    */
   service_tokens: number;
+  /**
+   * Shared Context
+   */
+  shared_context: boolean;
   structured_mode: StructuredMode;
   /**
    * Temperature
    */
   temperature: number;
+  /**
+   * Tokenizer Encoding
+   */
+  tokenizer_encoding: string | null;
 };
 
 /**
@@ -4379,6 +6188,31 @@ export type SubjectRef = {
 };
 
 /**
+ * SystemRow
+ */
+export type SystemRow = {
+  /**
+   * Attributes
+   */
+  attributes: Array<Attribute>;
+  /**
+   * Id
+   */
+  id: string;
+  kind: ObjectKind;
+  /**
+   * Name
+   */
+  name: string;
+  owner: DataEntity | null;
+  provenance: Provenance;
+  /**
+   * Revision
+   */
+  revision: number;
+};
+
+/**
  * TaskArchitectureScope
  */
 export type TaskArchitectureScope = {
@@ -4463,6 +6297,42 @@ export type TaskBranchRef = string;
  * TaskGitState
  */
 export type TaskGitState = 'uninitialized' | 'initializing' | 'ready' | 'reconciliation_required';
+
+/**
+ * TaskOverview
+ */
+export type TaskOverview = {
+  analyses: OverviewAnalyses;
+  architecture: OverviewArchitecture | null;
+  /**
+   * Documents Count
+   */
+  documents_count: number;
+  links: OverviewLinks;
+  /**
+   * Metrics
+   */
+  metrics: Array<OverviewMetric>;
+  next_action: OverviewAction;
+  project: OverviewIdentity;
+  /**
+   * Questions
+   */
+  questions: Array<OverviewQuestion>;
+  selected_analysis: SelectedOverviewAnalysis | null;
+  task: OverviewIdentity;
+};
+
+/**
+ * TaskSummary
+ */
+export type TaskSummary = {
+  binding: TaskBinding;
+  /**
+   * Title
+   */
+  title: string;
+};
 
 export type Text = string;
 
@@ -4958,6 +6828,10 @@ export type ResolveApiAssumptionsAssumptionIdResolvePostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -4965,6 +6839,10 @@ export type ResolveApiAssumptionsAssumptionIdResolvePostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -4976,13 +6854,25 @@ export type ResolveApiAssumptionsAssumptionIdResolvePostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ResolveApiAssumptionsAssumptionIdResolvePostError =
@@ -5019,6 +6909,10 @@ export type ChatsApiChatsGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5026,6 +6920,10 @@ export type ChatsApiChatsGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5037,13 +6935,25 @@ export type ChatsApiChatsGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ChatsApiChatsGetError = ChatsApiChatsGetErrors[keyof ChatsApiChatsGetErrors];
@@ -5080,6 +6990,10 @@ export type CreateChatApiChatsPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5087,6 +7001,10 @@ export type CreateChatApiChatsPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5098,13 +7016,25 @@ export type CreateChatApiChatsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type CreateChatApiChatsPostError =
@@ -5146,6 +7076,10 @@ export type SnapshotApiChatsChatIdGetErrors = {
    */
   404: ApiError;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5153,6 +7087,10 @@ export type SnapshotApiChatsChatIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5164,13 +7102,25 @@ export type SnapshotApiChatsChatIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type SnapshotApiChatsChatIdGetError =
@@ -5212,6 +7162,10 @@ export type UpdateChatApiChatsChatIdPatchErrors = {
    */
   404: ApiError;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5219,6 +7173,10 @@ export type UpdateChatApiChatsChatIdPatchErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5230,13 +7188,25 @@ export type UpdateChatApiChatsChatIdPatchErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type UpdateChatApiChatsChatIdPatchError =
@@ -5278,6 +7248,10 @@ export type SubjectApiChatsChatIdDiscussionGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5285,6 +7259,10 @@ export type SubjectApiChatsChatIdDiscussionGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5296,13 +7274,25 @@ export type SubjectApiChatsChatIdDiscussionGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type SubjectApiChatsChatIdDiscussionGetError =
@@ -5346,6 +7336,10 @@ export type ClarificationsApiChatsChatIdDiscussionClarificationsGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5353,6 +7347,10 @@ export type ClarificationsApiChatsChatIdDiscussionClarificationsGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5364,13 +7362,25 @@ export type ClarificationsApiChatsChatIdDiscussionClarificationsGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ClarificationsApiChatsChatIdDiscussionClarificationsGetError =
@@ -5414,13 +7424,21 @@ export type StartApiChatsChatIdRunsPostErrors = {
    */
   404: ApiError;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
-  409: ApiError;
+  409: ApiFailure;
   /**
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5432,13 +7450,25 @@ export type StartApiChatsChatIdRunsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type StartApiChatsChatIdRunsPostError =
@@ -5453,6 +7483,92 @@ export type StartApiChatsChatIdRunsPostResponses = {
 
 export type StartApiChatsChatIdRunsPostResponse =
   StartApiChatsChatIdRunsPostResponses[keyof StartApiChatsChatIdRunsPostResponses];
+
+export type ChangeStateApiChatsChatIdStatePostData = {
+  body: ChangeDiscussionState;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+  };
+  query?: never;
+  url: '/api/chats/{chat_id}/state';
+};
+
+export type ChangeStateApiChatsChatIdStatePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Change State Api Chats  Chat Id  State Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ChangeStateApiChatsChatIdStatePostError =
+  ChangeStateApiChatsChatIdStatePostErrors[keyof ChangeStateApiChatsChatIdStatePostErrors];
+
+export type ChangeStateApiChatsChatIdStatePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DiscussionStateView;
+};
+
+export type ChangeStateApiChatsChatIdStatePostResponse =
+  ChangeStateApiChatsChatIdStatePostResponses[keyof ChangeStateApiChatsChatIdStatePostResponses];
 
 export type OperationApiClarificationOperationsOperationIdGetData = {
   body?: never;
@@ -5480,6 +7596,10 @@ export type OperationApiClarificationOperationsOperationIdGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5487,6 +7607,10 @@ export type OperationApiClarificationOperationsOperationIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5498,13 +7622,25 @@ export type OperationApiClarificationOperationsOperationIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type OperationApiClarificationOperationsOperationIdGetError =
@@ -5548,6 +7684,10 @@ export type OperationApiDiscussionOperationsOperationIdGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5555,6 +7695,10 @@ export type OperationApiDiscussionOperationsOperationIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5566,13 +7710,25 @@ export type OperationApiDiscussionOperationsOperationIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type OperationApiDiscussionOperationsOperationIdGetError =
@@ -5609,6 +7765,10 @@ export type CreateApiDiscussionsPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5616,6 +7776,10 @@ export type CreateApiDiscussionsPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5627,13 +7791,25 @@ export type CreateApiDiscussionsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type CreateApiDiscussionsPostError =
@@ -5670,6 +7846,10 @@ export type RecoverApiDocumentUploadsRecoverPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5677,6 +7857,10 @@ export type RecoverApiDocumentUploadsRecoverPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5688,13 +7872,25 @@ export type RecoverApiDocumentUploadsRecoverPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type RecoverApiDocumentUploadsRecoverPostError =
@@ -5738,6 +7934,10 @@ export type GetUploadOperationApiDocumentUploadsOperationIdGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5745,6 +7945,10 @@ export type GetUploadOperationApiDocumentUploadsOperationIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5756,13 +7960,25 @@ export type GetUploadOperationApiDocumentUploadsOperationIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetUploadOperationApiDocumentUploadsOperationIdGetError =
@@ -5804,6 +8020,10 @@ export type GetVersionApiDocumentVersionsVersionIdGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5811,6 +8031,10 @@ export type GetVersionApiDocumentVersionsVersionIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5822,13 +8046,25 @@ export type GetVersionApiDocumentVersionsVersionIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetVersionApiDocumentVersionsVersionIdGetError =
@@ -5843,6 +8079,354 @@ export type GetVersionApiDocumentVersionsVersionIdGetResponses = {
 
 export type GetVersionApiDocumentVersionsVersionIdGetResponse =
   GetVersionApiDocumentVersionsVersionIdGetResponses[keyof GetVersionApiDocumentVersionsVersionIdGetResponses];
+
+export type PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostData = {
+  body: PrepareBrdAddendum;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+  };
+  query?: never;
+  url: '/api/document-versions/{version_id}/addendum-prepare';
+};
+
+export type PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Prepare Addendum Api Document Versions  Version Id  Addendum Prepare Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostError =
+  PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostErrors[keyof PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostErrors];
+
+export type PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: PreparedBrdAddendum;
+};
+
+export type PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostResponse =
+  PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostResponses[keyof PrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostResponses];
+
+export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+  };
+  query?: never;
+  url: '/api/document-versions/{version_id}/addendum-sources';
+};
+
+export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Addendum Sources Api Document Versions  Version Id  Addendum Sources Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetError =
+  AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetErrors[keyof AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetErrors];
+
+export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponses = {
+  /**
+   * Response Addendum Sources Api Document Versions  Version Id  Addendum Sources Get
+   *
+   * Successful Response
+   */
+  200: Array<AddendumBasis>;
+};
+
+export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponse =
+  AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponses[keyof AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponses];
+
+export type ListAddendumsApiDocumentVersionsVersionIdAddendumsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+  };
+  query?: never;
+  url: '/api/document-versions/{version_id}/addendums';
+};
+
+export type ListAddendumsApiDocumentVersionsVersionIdAddendumsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 List Addendums Api Document Versions  Version Id  Addendums Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ListAddendumsApiDocumentVersionsVersionIdAddendumsGetError =
+  ListAddendumsApiDocumentVersionsVersionIdAddendumsGetErrors[keyof ListAddendumsApiDocumentVersionsVersionIdAddendumsGetErrors];
+
+export type ListAddendumsApiDocumentVersionsVersionIdAddendumsGetResponses = {
+  /**
+   * Response List Addendums Api Document Versions  Version Id  Addendums Get
+   *
+   * Successful Response
+   */
+  200: Array<BrdAddendumView>;
+};
+
+export type ListAddendumsApiDocumentVersionsVersionIdAddendumsGetResponse =
+  ListAddendumsApiDocumentVersionsVersionIdAddendumsGetResponses[keyof ListAddendumsApiDocumentVersionsVersionIdAddendumsGetResponses];
+
+export type SaveAddendumApiDocumentVersionsVersionIdAddendumsPostData = {
+  body: SaveBrdAddendum;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+  };
+  query?: never;
+  url: '/api/document-versions/{version_id}/addendums';
+};
+
+export type SaveAddendumApiDocumentVersionsVersionIdAddendumsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Save Addendum Api Document Versions  Version Id  Addendums Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type SaveAddendumApiDocumentVersionsVersionIdAddendumsPostError =
+  SaveAddendumApiDocumentVersionsVersionIdAddendumsPostErrors[keyof SaveAddendumApiDocumentVersionsVersionIdAddendumsPostErrors];
+
+export type SaveAddendumApiDocumentVersionsVersionIdAddendumsPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: BrdAddendumView;
+};
+
+export type SaveAddendumApiDocumentVersionsVersionIdAddendumsPostResponse =
+  SaveAddendumApiDocumentVersionsVersionIdAddendumsPostResponses[keyof SaveAddendumApiDocumentVersionsVersionIdAddendumsPostResponses];
 
 export type ContentApiDocumentVersionsVersionIdContentGetData = {
   body?: never;
@@ -5870,6 +8454,10 @@ export type ContentApiDocumentVersionsVersionIdContentGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5877,6 +8465,10 @@ export type ContentApiDocumentVersionsVersionIdContentGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5888,13 +8480,25 @@ export type ContentApiDocumentVersionsVersionIdContentGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ContentApiDocumentVersionsVersionIdContentGetError =
@@ -5936,6 +8540,10 @@ export type GetParsedDocumentApiDocumentVersionsVersionIdParsedGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -5943,6 +8551,10 @@ export type GetParsedDocumentApiDocumentVersionsVersionIdParsedGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -5954,13 +8566,25 @@ export type GetParsedDocumentApiDocumentVersionsVersionIdParsedGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetParsedDocumentApiDocumentVersionsVersionIdParsedGetError =
@@ -5997,6 +8621,10 @@ export type DocumentsApiDocumentsGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6004,6 +8632,10 @@ export type DocumentsApiDocumentsGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6015,13 +8647,25 @@ export type DocumentsApiDocumentsGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type DocumentsApiDocumentsGetError =
@@ -6069,6 +8713,10 @@ export type UploadApiDocumentsPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6076,6 +8724,10 @@ export type UploadApiDocumentsPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6087,13 +8739,25 @@ export type UploadApiDocumentsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type UploadApiDocumentsPostError =
@@ -6135,6 +8799,10 @@ export type ListVersionsApiDocumentsFileIdVersionsGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6142,6 +8810,10 @@ export type ListVersionsApiDocumentsFileIdVersionsGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6153,13 +8825,25 @@ export type ListVersionsApiDocumentsFileIdVersionsGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ListVersionsApiDocumentsFileIdVersionsGetError =
@@ -6212,6 +8896,10 @@ export type UploadVersionApiDocumentsFileIdVersionsPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6219,6 +8907,10 @@ export type UploadVersionApiDocumentsFileIdVersionsPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6230,13 +8922,25 @@ export type UploadVersionApiDocumentsFileIdVersionsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type UploadVersionApiDocumentsFileIdVersionsPostError =
@@ -6278,6 +8982,10 @@ export type GetOperationApiExtractionOperationsOperationIdGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6285,6 +8993,10 @@ export type GetOperationApiExtractionOperationsOperationIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6296,13 +9008,25 @@ export type GetOperationApiExtractionOperationsOperationIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetOperationApiExtractionOperationsOperationIdGetError =
@@ -6339,6 +9063,10 @@ export type ListExtractionsApiExtractionsGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6346,6 +9074,10 @@ export type ListExtractionsApiExtractionsGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6357,13 +9089,25 @@ export type ListExtractionsApiExtractionsGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ListExtractionsApiExtractionsGetError =
@@ -6402,6 +9146,10 @@ export type StartApiExtractionsPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6409,6 +9157,10 @@ export type StartApiExtractionsPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6420,13 +9172,25 @@ export type StartApiExtractionsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type StartApiExtractionsPostError =
@@ -6472,6 +9236,10 @@ export type HistoryApiExtractionsHistoryGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6479,6 +9247,10 @@ export type HistoryApiExtractionsHistoryGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6490,13 +9262,25 @@ export type HistoryApiExtractionsHistoryGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type HistoryApiExtractionsHistoryGetError =
@@ -6550,6 +9334,10 @@ export type MatchingApiExtractionsMatchingGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6557,6 +9345,10 @@ export type MatchingApiExtractionsMatchingGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6568,13 +9360,25 @@ export type MatchingApiExtractionsMatchingGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type MatchingApiExtractionsMatchingGetError =
@@ -6616,6 +9420,10 @@ export type GetApiExtractionsRunIdGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6623,6 +9431,10 @@ export type GetApiExtractionsRunIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6634,13 +9446,25 @@ export type GetApiExtractionsRunIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetApiExtractionsRunIdGetError =
@@ -6682,6 +9506,10 @@ export type CancelApiExtractionsRunIdCancelPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6689,6 +9517,10 @@ export type CancelApiExtractionsRunIdCancelPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6700,13 +9532,25 @@ export type CancelApiExtractionsRunIdCancelPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type CancelApiExtractionsRunIdCancelPostError =
@@ -6748,6 +9592,10 @@ export type ClarificationsApiExtractionsRunIdClarificationsGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6755,6 +9603,10 @@ export type ClarificationsApiExtractionsRunIdClarificationsGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6766,13 +9618,25 @@ export type ClarificationsApiExtractionsRunIdClarificationsGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ClarificationsApiExtractionsRunIdClarificationsGetError =
@@ -6818,6 +9682,10 @@ export type AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6825,6 +9693,10 @@ export type AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6836,13 +9708,25 @@ export type AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostError =
@@ -6884,6 +9768,10 @@ export type ResumeApiExtractionsRunIdResumePostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6891,6 +9779,10 @@ export type ResumeApiExtractionsRunIdResumePostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6902,13 +9794,25 @@ export type ResumeApiExtractionsRunIdResumePostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ResumeApiExtractionsRunIdResumePostError =
@@ -6923,6 +9827,178 @@ export type ResumeApiExtractionsRunIdResumePostResponses = {
 
 export type ResumeApiExtractionsRunIdResumePostResponse =
   ResumeApiExtractionsRunIdResumePostResponses[keyof ResumeApiExtractionsRunIdResumePostResponses];
+
+export type RetryAvailabilityApiExtractionsRunIdRetryGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+  };
+  query?: never;
+  url: '/api/extractions/{run_id}/retry';
+};
+
+export type RetryAvailabilityApiExtractionsRunIdRetryGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Retry Availability Api Extractions  Run Id  Retry Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RetryAvailabilityApiExtractionsRunIdRetryGetError =
+  RetryAvailabilityApiExtractionsRunIdRetryGetErrors[keyof RetryAvailabilityApiExtractionsRunIdRetryGetErrors];
+
+export type RetryAvailabilityApiExtractionsRunIdRetryGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ExtractionRetryAvailability;
+};
+
+export type RetryAvailabilityApiExtractionsRunIdRetryGetResponse =
+  RetryAvailabilityApiExtractionsRunIdRetryGetResponses[keyof RetryAvailabilityApiExtractionsRunIdRetryGetResponses];
+
+export type RetryExtractionApiExtractionsRunIdRetryPostData = {
+  body: ExtractionRetry;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+  };
+  query?: never;
+  url: '/api/extractions/{run_id}/retry';
+};
+
+export type RetryExtractionApiExtractionsRunIdRetryPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Retry Extraction Api Extractions  Run Id  Retry Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RetryExtractionApiExtractionsRunIdRetryPostError =
+  RetryExtractionApiExtractionsRunIdRetryPostErrors[keyof RetryExtractionApiExtractionsRunIdRetryPostErrors];
+
+export type RetryExtractionApiExtractionsRunIdRetryPostResponses = {
+  /**
+   * Successful Response
+   */
+  202: ExtractionRetryReceipt;
+};
+
+export type RetryExtractionApiExtractionsRunIdRetryPostResponse =
+  RetryExtractionApiExtractionsRunIdRetryPostResponses[keyof RetryExtractionApiExtractionsRunIdRetryPostResponses];
 
 export type GetStatusApiExtractionsRunIdStatusGetData = {
   body?: never;
@@ -6950,6 +10026,10 @@ export type GetStatusApiExtractionsRunIdStatusGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -6957,6 +10037,10 @@ export type GetStatusApiExtractionsRunIdStatusGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -6968,13 +10052,25 @@ export type GetStatusApiExtractionsRunIdStatusGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetStatusApiExtractionsRunIdStatusGetError =
@@ -7011,6 +10107,10 @@ export type LiveApiHealthLiveGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7018,6 +10118,10 @@ export type LiveApiHealthLiveGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7029,13 +10133,25 @@ export type LiveApiHealthLiveGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type LiveApiHealthLiveGetError =
@@ -7072,6 +10188,10 @@ export type ReadyApiHealthReadyGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7079,6 +10199,10 @@ export type ReadyApiHealthReadyGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7090,13 +10214,25 @@ export type ReadyApiHealthReadyGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ReadyApiHealthReadyGetError =
@@ -7138,6 +10274,10 @@ export type ListAttachmentsApiMessagesMessageIdDocumentVersionsGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7145,6 +10285,10 @@ export type ListAttachmentsApiMessagesMessageIdDocumentVersionsGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7156,13 +10300,25 @@ export type ListAttachmentsApiMessagesMessageIdDocumentVersionsGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ListAttachmentsApiMessagesMessageIdDocumentVersionsGetError =
@@ -7206,6 +10362,10 @@ export type AttachDocumentApiMessagesMessageIdDocumentVersionsPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7213,6 +10373,10 @@ export type AttachDocumentApiMessagesMessageIdDocumentVersionsPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7224,13 +10388,25 @@ export type AttachDocumentApiMessagesMessageIdDocumentVersionsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type AttachDocumentApiMessagesMessageIdDocumentVersionsPostError =
@@ -7267,6 +10443,10 @@ export type ModelStatusApiModelGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7274,6 +10454,10 @@ export type ModelStatusApiModelGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7285,13 +10469,25 @@ export type ModelStatusApiModelGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ModelStatusApiModelGetError =
@@ -7328,6 +10524,10 @@ export type PreferencesApiPreferencesGetErrors = {
    */
   404: ApiError;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7335,6 +10535,10 @@ export type PreferencesApiPreferencesGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7346,13 +10550,25 @@ export type PreferencesApiPreferencesGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type PreferencesApiPreferencesGetError =
@@ -7389,6 +10605,10 @@ export type SavePreferencesApiPreferencesPutErrors = {
    */
   404: ApiError;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7396,6 +10616,10 @@ export type SavePreferencesApiPreferencesPutErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7407,13 +10631,25 @@ export type SavePreferencesApiPreferencesPutErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type SavePreferencesApiPreferencesPutError =
@@ -7428,6 +10664,177 @@ export type SavePreferencesApiPreferencesPutResponses = {
 
 export type SavePreferencesApiPreferencesPutResponse =
   SavePreferencesApiPreferencesPutResponses[keyof SavePreferencesApiPreferencesPutResponses];
+
+export type ProjectsApiProjectsGetData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/projects';
+};
+
+export type ProjectsApiProjectsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Projects Api Projects Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ProjectsApiProjectsGetError =
+  ProjectsApiProjectsGetErrors[keyof ProjectsApiProjectsGetErrors];
+
+export type ProjectsApiProjectsGetResponses = {
+  /**
+   * Response Projects Api Projects Get
+   *
+   * Successful Response
+   */
+  200: Array<ProjectSummary>;
+};
+
+export type ProjectsApiProjectsGetResponse =
+  ProjectsApiProjectsGetResponses[keyof ProjectsApiProjectsGetResponses];
+
+export type TasksApiProjectsProjectIdTasksGetData = {
+  body?: never;
+  path: {
+    /**
+     * Project Id
+     */
+    project_id: string;
+  };
+  query?: never;
+  url: '/api/projects/{project_id}/tasks';
+};
+
+export type TasksApiProjectsProjectIdTasksGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Tasks Api Projects  Project Id  Tasks Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type TasksApiProjectsProjectIdTasksGetError =
+  TasksApiProjectsProjectIdTasksGetErrors[keyof TasksApiProjectsProjectIdTasksGetErrors];
+
+export type TasksApiProjectsProjectIdTasksGetResponses = {
+  /**
+   * Response Tasks Api Projects  Project Id  Tasks Get
+   *
+   * Successful Response
+   */
+  200: Array<TaskSummary>;
+};
+
+export type TasksApiProjectsProjectIdTasksGetResponse =
+  TasksApiProjectsProjectIdTasksGetResponses[keyof TasksApiProjectsProjectIdTasksGetResponses];
 
 export type PrepareTaskApiProjectsProjectIdTasksPostData = {
   body: CreateTask;
@@ -7455,6 +10862,10 @@ export type PrepareTaskApiProjectsProjectIdTasksPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7462,6 +10873,10 @@ export type PrepareTaskApiProjectsProjectIdTasksPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7473,13 +10888,25 @@ export type PrepareTaskApiProjectsProjectIdTasksPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type PrepareTaskApiProjectsProjectIdTasksPostError =
@@ -7521,6 +10948,10 @@ export type RunApiRunsRunIdGetErrors = {
    */
   404: ApiError;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7528,6 +10959,10 @@ export type RunApiRunsRunIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7539,13 +10974,25 @@ export type RunApiRunsRunIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type RunApiRunsRunIdGetError = RunApiRunsRunIdGetErrors[keyof RunApiRunsRunIdGetErrors];
@@ -7586,6 +11033,10 @@ export type CancelApiRunsRunIdCancelPostErrors = {
    */
   404: ApiError;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7593,6 +11044,10 @@ export type CancelApiRunsRunIdCancelPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7604,13 +11059,25 @@ export type CancelApiRunsRunIdCancelPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type CancelApiRunsRunIdCancelPostError =
@@ -7652,6 +11119,10 @@ export type StreamApiRunsRunIdEventsGetErrors = {
    */
   404: ApiError;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7659,6 +11130,10 @@ export type StreamApiRunsRunIdEventsGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7670,13 +11145,25 @@ export type StreamApiRunsRunIdEventsGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type StreamApiRunsRunIdEventsGetError =
@@ -7718,6 +11205,10 @@ export type GetTaskApiTasksTaskIdGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7725,6 +11216,10 @@ export type GetTaskApiTasksTaskIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7736,13 +11231,25 @@ export type GetTaskApiTasksTaskIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetTaskApiTasksTaskIdGetError =
@@ -7784,6 +11291,10 @@ export type StatusApiTasksTaskIdArchitectureGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7791,6 +11302,10 @@ export type StatusApiTasksTaskIdArchitectureGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7802,13 +11317,25 @@ export type StatusApiTasksTaskIdArchitectureGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type StatusApiTasksTaskIdArchitectureGetError =
@@ -7850,6 +11377,10 @@ export type GetDraftApiTasksTaskIdArchitectureDraftGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: DraftFailure;
@@ -7857,6 +11388,10 @@ export type GetDraftApiTasksTaskIdArchitectureDraftGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7868,13 +11403,25 @@ export type GetDraftApiTasksTaskIdArchitectureDraftGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetDraftApiTasksTaskIdArchitectureDraftGetError =
@@ -7916,6 +11463,10 @@ export type ImportDraftApiTasksTaskIdArchitectureDraftPutErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: DraftFailure;
@@ -7923,6 +11474,10 @@ export type ImportDraftApiTasksTaskIdArchitectureDraftPutErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -7934,13 +11489,25 @@ export type ImportDraftApiTasksTaskIdArchitectureDraftPutErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ImportDraftApiTasksTaskIdArchitectureDraftPutError =
@@ -7982,6 +11549,10 @@ export type AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -7989,6 +11560,10 @@ export type AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8000,13 +11575,25 @@ export type AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type AcceptBaseApiTasksTaskIdArchitectureDraftAcceptBasePostError =
@@ -8053,6 +11640,10 @@ export type BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -8060,6 +11651,10 @@ export type BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8071,13 +11666,25 @@ export type BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type BaseReviewApiTasksTaskIdArchitectureDraftBaseReviewGetError =
@@ -8119,6 +11726,10 @@ export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: DraftFailure;
@@ -8126,6 +11737,10 @@ export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8137,13 +11752,25 @@ export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type EditDraftApiTasksTaskIdArchitectureDraftCommandsPostError =
@@ -8185,6 +11812,10 @@ export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostError
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -8192,6 +11823,10 @@ export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostError
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8203,13 +11838,25 @@ export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostError
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostError =
@@ -8224,6 +11871,92 @@ export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostRespo
 
 export type ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponse =
   ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponses[keyof ImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponses];
+
+export type ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostData = {
+  body: ImportCatalog;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture-draft/import-catalog';
+};
+
+export type ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: DraftFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Import Catalog Api Tasks  Task Id  Architecture Draft Import Catalog Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostError =
+  ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostErrors[keyof ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostErrors];
+
+export type ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DraftView;
+};
+
+export type ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostResponse =
+  ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostResponses[keyof ImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostResponses];
 
 export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetData = {
   body?: never;
@@ -8251,6 +11984,10 @@ export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: DraftFailure;
@@ -8258,6 +11995,10 @@ export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8269,13 +12010,25 @@ export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetLastValidApiTasksTaskIdArchitectureDraftLastValidGetError =
@@ -8321,6 +12074,10 @@ export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetErrors 
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: DraftFailure;
@@ -8328,6 +12085,10 @@ export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetErrors 
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8339,13 +12100,25 @@ export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetErrors 
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetRevisionApiTasksTaskIdArchitectureDraftRevisionsVersionGetError =
@@ -8400,6 +12173,10 @@ export type DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSou
      */
     404: ApiFailure;
     /**
+     * Request Timeout
+     */
+    408: ApiFailure;
+    /**
      * Conflict
      */
     409: ApiFailure;
@@ -8407,6 +12184,10 @@ export type DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSou
      * Content Too Large
      */
     413: ApiFailure;
+    /**
+     * URI Too Long
+     */
+    414: ApiFailure;
     /**
      * Unsupported Media Type
      */
@@ -8418,13 +12199,25 @@ export type DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSou
      */
     422: ApiFailure | ApiValidationFailure;
     /**
+     * Request Header Fields Too Large
+     */
+    431: ApiFailure;
+    /**
      * Internal Server Error
      */
     500: ApiFailure;
     /**
+     * Bad Gateway
+     */
+    502: ApiFailure;
+    /**
      * Service Unavailable
      */
     503: ApiFailure;
+    /**
+     * Gateway Timeout
+     */
+    504: ApiFailure;
   };
 
 export type DraftSourceApiTasksTaskIdArchitectureDraftRevisionsVersionSourcesSourceIdPartGetError =
@@ -8478,6 +12271,10 @@ export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: DraftFailure;
@@ -8485,6 +12282,10 @@ export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8496,13 +12297,25 @@ export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetViewApiTasksTaskIdArchitectureDraftViewsViewIdGetError =
@@ -8557,6 +12370,10 @@ export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArti
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -8564,6 +12381,10 @@ export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArti
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8575,13 +12396,25 @@ export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArti
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type AnalysisArtifactApiTasksTaskIdArchitectureAnalysesRunIdArtifactsArtifactGetError =
@@ -8629,6 +12462,10 @@ export type DiffApiTasksTaskIdArchitectureDiffGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -8636,6 +12473,10 @@ export type DiffApiTasksTaskIdArchitectureDiffGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8647,13 +12488,25 @@ export type DiffApiTasksTaskIdArchitectureDiffGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type DiffApiTasksTaskIdArchitectureDiffGetError =
@@ -8668,6 +12521,92 @@ export type DiffApiTasksTaskIdArchitectureDiffGetResponses = {
 
 export type DiffApiTasksTaskIdArchitectureDiffGetResponse =
   DiffApiTasksTaskIdArchitectureDiffGetResponses[keyof DiffApiTasksTaskIdArchitectureDiffGetResponses];
+
+export type HistoryApiTasksTaskIdArchitectureHistoryGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture/history';
+};
+
+export type HistoryApiTasksTaskIdArchitectureHistoryGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 History Api Tasks  Task Id  Architecture History Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type HistoryApiTasksTaskIdArchitectureHistoryGetError =
+  HistoryApiTasksTaskIdArchitectureHistoryGetErrors[keyof HistoryApiTasksTaskIdArchitectureHistoryGetErrors];
+
+export type HistoryApiTasksTaskIdArchitectureHistoryGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: RepositoryHistory;
+};
+
+export type HistoryApiTasksTaskIdArchitectureHistoryGetResponse =
+  HistoryApiTasksTaskIdArchitectureHistoryGetResponses[keyof HistoryApiTasksTaskIdArchitectureHistoryGetResponses];
 
 export type InitializeApiTasksTaskIdArchitectureInitializePostData = {
   body: InitializeArchitecture;
@@ -8695,6 +12634,10 @@ export type InitializeApiTasksTaskIdArchitectureInitializePostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -8702,6 +12645,10 @@ export type InitializeApiTasksTaskIdArchitectureInitializePostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8713,13 +12660,25 @@ export type InitializeApiTasksTaskIdArchitectureInitializePostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type InitializeApiTasksTaskIdArchitectureInitializePostError =
@@ -8765,6 +12724,10 @@ export type GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetErrors
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -8772,6 +12735,10 @@ export type GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetErrors
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8783,13 +12750,25 @@ export type GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetErrors
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetError =
@@ -8804,6 +12783,101 @@ export type GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetRespon
 
 export type GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetResponse =
   GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetResponses[keyof GetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetResponses];
+
+export type PublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query: {
+    /**
+     * Draft Version
+     */
+    draft_version: number;
+    /**
+     * Head
+     */
+    head: string;
+  };
+  url: '/api/tasks/{task_id}/architecture/publication-review';
+};
+
+export type PublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Publication Review Api Tasks  Task Id  Architecture Publication Review Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type PublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetError =
+  PublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetErrors[keyof PublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetErrors];
+
+export type PublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DraftPublicationReview;
+};
+
+export type PublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetResponse =
+  PublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetResponses[keyof PublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetResponses];
 
 export type PublishApiTasksTaskIdArchitecturePublicationsPostData = {
   body: PublishDraft;
@@ -8831,6 +12905,10 @@ export type PublishApiTasksTaskIdArchitecturePublicationsPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -8838,6 +12916,10 @@ export type PublishApiTasksTaskIdArchitecturePublicationsPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8849,13 +12931,25 @@ export type PublishApiTasksTaskIdArchitecturePublicationsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type PublishApiTasksTaskIdArchitecturePublicationsPostError =
@@ -8903,6 +12997,10 @@ export type RevisionApiTasksTaskIdArchitectureRevisionsShaGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -8910,6 +13008,10 @@ export type RevisionApiTasksTaskIdArchitectureRevisionsShaGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8921,13 +13023,25 @@ export type RevisionApiTasksTaskIdArchitectureRevisionsShaGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type RevisionApiTasksTaskIdArchitectureRevisionsShaGetError =
@@ -8977,6 +13091,10 @@ export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGe
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -8984,6 +13102,10 @@ export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGe
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -8995,13 +13117,25 @@ export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGe
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetError =
@@ -9016,6 +13150,96 @@ export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGe
 
 export type GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponse =
   GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponses[keyof GetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponses];
+
+export type RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Sha
+     */
+    sha: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/architecture/revisions/{sha}/files';
+};
+
+export type RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Revision Files Api Tasks  Task Id  Architecture Revisions  Sha  Files Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetError =
+  RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetErrors[keyof RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetErrors];
+
+export type RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: RevisionFiles;
+};
+
+export type RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetResponse =
+  RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetResponses[keyof RevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetResponses];
 
 export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetData = {
   body?: never;
@@ -9055,6 +13279,10 @@ export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdP
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9062,6 +13290,10 @@ export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdP
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9073,13 +13305,25 @@ export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdP
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetError =
@@ -9096,6 +13340,450 @@ export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdP
 
 export type RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponse =
   RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponses[keyof RevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponses];
+
+export type ResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostData = {
+  body: ResolveAssumption;
+  path: {
+    /**
+     * Assumption Id
+     */
+    assumption_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/assumptions/{assumption_id}/resolve';
+};
+
+export type ResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Resolve Api Tasks  Task Id  Assumptions  Assumption Id  Resolve Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostError =
+  ResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostErrors[keyof ResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostErrors];
+
+export type ResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DecisionResult;
+};
+
+export type ResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostResponse =
+  ResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostResponses[keyof ResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostResponses];
+
+export type ChatsApiTasksTaskIdChatsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats';
+};
+
+export type ChatsApiTasksTaskIdChatsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Chats Api Tasks  Task Id  Chats Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ChatsApiTasksTaskIdChatsGetError =
+  ChatsApiTasksTaskIdChatsGetErrors[keyof ChatsApiTasksTaskIdChatsGetErrors];
+
+export type ChatsApiTasksTaskIdChatsGetResponses = {
+  /**
+   * Response Chats Api Tasks  Task Id  Chats Get
+   *
+   * Successful Response
+   */
+  200: Array<ChatView>;
+};
+
+export type ChatsApiTasksTaskIdChatsGetResponse =
+  ChatsApiTasksTaskIdChatsGetResponses[keyof ChatsApiTasksTaskIdChatsGetResponses];
+
+export type CreateChatApiTasksTaskIdChatsPostData = {
+  body: ChatCreate;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats';
+};
+
+export type CreateChatApiTasksTaskIdChatsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Create Chat Api Tasks  Task Id  Chats Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type CreateChatApiTasksTaskIdChatsPostError =
+  CreateChatApiTasksTaskIdChatsPostErrors[keyof CreateChatApiTasksTaskIdChatsPostErrors];
+
+export type CreateChatApiTasksTaskIdChatsPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: ChatView;
+};
+
+export type CreateChatApiTasksTaskIdChatsPostResponse =
+  CreateChatApiTasksTaskIdChatsPostResponses[keyof CreateChatApiTasksTaskIdChatsPostResponses];
+
+export type SnapshotApiTasksTaskIdChatsChatIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}';
+};
+
+export type SnapshotApiTasksTaskIdChatsChatIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Snapshot Api Tasks  Task Id  Chats  Chat Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type SnapshotApiTasksTaskIdChatsChatIdGetError =
+  SnapshotApiTasksTaskIdChatsChatIdGetErrors[keyof SnapshotApiTasksTaskIdChatsChatIdGetErrors];
+
+export type SnapshotApiTasksTaskIdChatsChatIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChatSnapshot;
+};
+
+export type SnapshotApiTasksTaskIdChatsChatIdGetResponse =
+  SnapshotApiTasksTaskIdChatsChatIdGetResponses[keyof SnapshotApiTasksTaskIdChatsChatIdGetResponses];
+
+export type UpdateChatApiTasksTaskIdChatsChatIdPatchData = {
+  body: ChatUpdate;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}';
+};
+
+export type UpdateChatApiTasksTaskIdChatsChatIdPatchErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Update Chat Api Tasks  Task Id  Chats  Chat Id  Patch
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type UpdateChatApiTasksTaskIdChatsChatIdPatchError =
+  UpdateChatApiTasksTaskIdChatsChatIdPatchErrors[keyof UpdateChatApiTasksTaskIdChatsChatIdPatchErrors];
+
+export type UpdateChatApiTasksTaskIdChatsChatIdPatchResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChatView;
+};
+
+export type UpdateChatApiTasksTaskIdChatsChatIdPatchResponse =
+  UpdateChatApiTasksTaskIdChatsChatIdPatchResponses[keyof UpdateChatApiTasksTaskIdChatsChatIdPatchResponses];
 
 export type MessagesApiTasksTaskIdChatsChatIdDiagramsGetData = {
   body?: never;
@@ -9127,6 +13815,10 @@ export type MessagesApiTasksTaskIdChatsChatIdDiagramsGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9134,6 +13826,10 @@ export type MessagesApiTasksTaskIdChatsChatIdDiagramsGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9145,13 +13841,25 @@ export type MessagesApiTasksTaskIdChatsChatIdDiagramsGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type MessagesApiTasksTaskIdChatsChatIdDiagramsGetError =
@@ -9199,6 +13907,10 @@ export type CreateApiTasksTaskIdChatsChatIdDiagramsPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9206,6 +13918,10 @@ export type CreateApiTasksTaskIdChatsChatIdDiagramsPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9217,13 +13933,25 @@ export type CreateApiTasksTaskIdChatsChatIdDiagramsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type CreateApiTasksTaskIdChatsChatIdDiagramsPostError =
@@ -9238,6 +13966,190 @@ export type CreateApiTasksTaskIdChatsChatIdDiagramsPostResponses = {
 
 export type CreateApiTasksTaskIdChatsChatIdDiagramsPostResponse =
   CreateApiTasksTaskIdChatsChatIdDiagramsPostResponses[keyof CreateApiTasksTaskIdChatsChatIdDiagramsPostResponses];
+
+export type SubjectApiTasksTaskIdChatsChatIdDiscussionGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/discussion';
+};
+
+export type SubjectApiTasksTaskIdChatsChatIdDiscussionGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Subject Api Tasks  Task Id  Chats  Chat Id  Discussion Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type SubjectApiTasksTaskIdChatsChatIdDiscussionGetError =
+  SubjectApiTasksTaskIdChatsChatIdDiscussionGetErrors[keyof SubjectApiTasksTaskIdChatsChatIdDiscussionGetErrors];
+
+export type SubjectApiTasksTaskIdChatsChatIdDiscussionGetResponses = {
+  /**
+   * Response Subject Api Tasks  Task Id  Chats  Chat Id  Discussion Get
+   *
+   * Successful Response
+   */
+  200: DiscussionView | null;
+};
+
+export type SubjectApiTasksTaskIdChatsChatIdDiscussionGetResponse =
+  SubjectApiTasksTaskIdChatsChatIdDiscussionGetResponses[keyof SubjectApiTasksTaskIdChatsChatIdDiscussionGetResponses];
+
+export type ClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/discussion/clarifications';
+};
+
+export type ClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Clarifications Api Tasks  Task Id  Chats  Chat Id  Discussion Clarifications Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetError =
+  ClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetErrors[keyof ClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetErrors];
+
+export type ClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetResponses = {
+  /**
+   * Response Clarifications Api Tasks  Task Id  Chats  Chat Id  Discussion Clarifications Get
+   *
+   * Successful Response
+   */
+  200: ClarificationView | null;
+};
+
+export type ClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetResponse =
+  ClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetResponses[keyof ClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetResponses];
 
 export type ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetData = {
   body?: never;
@@ -9269,6 +14181,10 @@ export type ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9276,6 +14192,10 @@ export type ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9287,13 +14207,25 @@ export type ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetError =
@@ -9339,6 +14271,10 @@ export type MessagesApiTasksTaskIdChatsChatIdProposalsGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9346,6 +14282,10 @@ export type MessagesApiTasksTaskIdChatsChatIdProposalsGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9357,13 +14297,25 @@ export type MessagesApiTasksTaskIdChatsChatIdProposalsGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type MessagesApiTasksTaskIdChatsChatIdProposalsGetError =
@@ -9411,6 +14363,10 @@ export type StartApiTasksTaskIdChatsChatIdProposalsPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9418,6 +14374,10 @@ export type StartApiTasksTaskIdChatsChatIdProposalsPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9429,13 +14389,25 @@ export type StartApiTasksTaskIdChatsChatIdProposalsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type StartApiTasksTaskIdChatsChatIdProposalsPostError =
@@ -9450,6 +14422,646 @@ export type StartApiTasksTaskIdChatsChatIdProposalsPostResponses = {
 
 export type StartApiTasksTaskIdChatsChatIdProposalsPostResponse =
   StartApiTasksTaskIdChatsChatIdProposalsPostResponses[keyof StartApiTasksTaskIdChatsChatIdProposalsPostResponses];
+
+export type StartApiTasksTaskIdChatsChatIdRunsPostData = {
+  body: StartRun;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/runs';
+};
+
+export type StartApiTasksTaskIdChatsChatIdRunsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Start Api Tasks  Task Id  Chats  Chat Id  Runs Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type StartApiTasksTaskIdChatsChatIdRunsPostError =
+  StartApiTasksTaskIdChatsChatIdRunsPostErrors[keyof StartApiTasksTaskIdChatsChatIdRunsPostErrors];
+
+export type StartApiTasksTaskIdChatsChatIdRunsPostResponses = {
+  /**
+   * Successful Response
+   */
+  202: RunView;
+};
+
+export type StartApiTasksTaskIdChatsChatIdRunsPostResponse =
+  StartApiTasksTaskIdChatsChatIdRunsPostResponses[keyof StartApiTasksTaskIdChatsChatIdRunsPostResponses];
+
+export type HistoryApiTasksTaskIdChatsChatIdSketchesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/sketches';
+};
+
+export type HistoryApiTasksTaskIdChatsChatIdSketchesGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 History Api Tasks  Task Id  Chats  Chat Id  Sketches Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type HistoryApiTasksTaskIdChatsChatIdSketchesGetError =
+  HistoryApiTasksTaskIdChatsChatIdSketchesGetErrors[keyof HistoryApiTasksTaskIdChatsChatIdSketchesGetErrors];
+
+export type HistoryApiTasksTaskIdChatsChatIdSketchesGetResponses = {
+  /**
+   * Response History Api Tasks  Task Id  Chats  Chat Id  Sketches Get
+   *
+   * Successful Response
+   */
+  200: Array<SketchView>;
+};
+
+export type HistoryApiTasksTaskIdChatsChatIdSketchesGetResponse =
+  HistoryApiTasksTaskIdChatsChatIdSketchesGetResponses[keyof HistoryApiTasksTaskIdChatsChatIdSketchesGetResponses];
+
+export type CreateApiTasksTaskIdChatsChatIdSketchesPostData = {
+  body: SketchCommand;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/sketches';
+};
+
+export type CreateApiTasksTaskIdChatsChatIdSketchesPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Create Api Tasks  Task Id  Chats  Chat Id  Sketches Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type CreateApiTasksTaskIdChatsChatIdSketchesPostError =
+  CreateApiTasksTaskIdChatsChatIdSketchesPostErrors[keyof CreateApiTasksTaskIdChatsChatIdSketchesPostErrors];
+
+export type CreateApiTasksTaskIdChatsChatIdSketchesPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: SketchView;
+};
+
+export type CreateApiTasksTaskIdChatsChatIdSketchesPostResponse =
+  CreateApiTasksTaskIdChatsChatIdSketchesPostResponses[keyof CreateApiTasksTaskIdChatsChatIdSketchesPostResponses];
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostData = {
+  body: ChangeDiscussionState;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/state';
+};
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Change State Api Tasks  Task Id  Chats  Chat Id  State Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostError =
+  ChangeStateApiTasksTaskIdChatsChatIdStatePostErrors[keyof ChangeStateApiTasksTaskIdChatsChatIdStatePostErrors];
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DiscussionStateView;
+};
+
+export type ChangeStateApiTasksTaskIdChatsChatIdStatePostResponse =
+  ChangeStateApiTasksTaskIdChatsChatIdStatePostResponses[keyof ChangeStateApiTasksTaskIdChatsChatIdStatePostResponses];
+
+export type OperationApiTasksTaskIdClarificationOperationsOperationIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Operation Id
+     */
+    operation_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/clarification-operations/{operation_id}';
+};
+
+export type OperationApiTasksTaskIdClarificationOperationsOperationIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Operation Api Tasks  Task Id  Clarification Operations  Operation Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type OperationApiTasksTaskIdClarificationOperationsOperationIdGetError =
+  OperationApiTasksTaskIdClarificationOperationsOperationIdGetErrors[keyof OperationApiTasksTaskIdClarificationOperationsOperationIdGetErrors];
+
+export type OperationApiTasksTaskIdClarificationOperationsOperationIdGetResponses = {
+  /**
+   * Response Operation Api Tasks  Task Id  Clarification Operations  Operation Id  Get
+   *
+   * Successful Response
+   */
+  200: DecisionResult | CommandResult;
+};
+
+export type OperationApiTasksTaskIdClarificationOperationsOperationIdGetResponse =
+  OperationApiTasksTaskIdClarificationOperationsOperationIdGetResponses[keyof OperationApiTasksTaskIdClarificationOperationsOperationIdGetResponses];
+
+export type MemoryApiTasksTaskIdDecisionMemoryGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: {
+    /**
+     * Version
+     */
+    version?: number | null;
+  };
+  url: '/api/tasks/{task_id}/decision-memory';
+};
+
+export type MemoryApiTasksTaskIdDecisionMemoryGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Memory Api Tasks  Task Id  Decision Memory Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type MemoryApiTasksTaskIdDecisionMemoryGetError =
+  MemoryApiTasksTaskIdDecisionMemoryGetErrors[keyof MemoryApiTasksTaskIdDecisionMemoryGetErrors];
+
+export type MemoryApiTasksTaskIdDecisionMemoryGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DecisionMemoryView;
+};
+
+export type MemoryApiTasksTaskIdDecisionMemoryGetResponse =
+  MemoryApiTasksTaskIdDecisionMemoryGetResponses[keyof MemoryApiTasksTaskIdDecisionMemoryGetResponses];
+
+export type DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Decision Id
+     */
+    decision_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: {
+    /**
+     * Version
+     */
+    version?: number | null;
+  };
+  url: '/api/tasks/{task_id}/decision-memory/{decision_id}';
+};
+
+export type DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Decision Api Tasks  Task Id  Decision Memory  Decision Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetError =
+  DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetErrors[keyof DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetErrors];
+
+export type DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DecisionMemoryDetail;
+};
+
+export type DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetResponse =
+  DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetResponses[keyof DecisionApiTasksTaskIdDecisionMemoryDecisionIdGetResponses];
 
 export type SourcesApiTasksTaskIdDiagramSourcesGetData = {
   body?: never;
@@ -9477,6 +15089,10 @@ export type SourcesApiTasksTaskIdDiagramSourcesGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9484,6 +15100,10 @@ export type SourcesApiTasksTaskIdDiagramSourcesGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9495,13 +15115,25 @@ export type SourcesApiTasksTaskIdDiagramSourcesGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type SourcesApiTasksTaskIdDiagramSourcesGetError =
@@ -9554,6 +15186,10 @@ export type ViewsApiTasksTaskIdDiagramViewsPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9561,6 +15197,10 @@ export type ViewsApiTasksTaskIdDiagramViewsPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9572,13 +15212,25 @@ export type ViewsApiTasksTaskIdDiagramViewsPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ViewsApiTasksTaskIdDiagramViewsPostError =
@@ -9624,6 +15276,10 @@ export type DiagramApiTasksTaskIdDiagramsMessageIdGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9631,6 +15287,10 @@ export type DiagramApiTasksTaskIdDiagramsMessageIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9642,13 +15302,25 @@ export type DiagramApiTasksTaskIdDiagramsMessageIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type DiagramApiTasksTaskIdDiagramsMessageIdGetError =
@@ -9680,7 +15352,12 @@ export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetData = {
      */
     task_id: string;
   };
-  query?: never;
+  query?: {
+    /**
+     * Download
+     */
+    download?: boolean;
+  };
   url: '/api/tasks/{task_id}/diagrams/{message_id}/files/{file_format}';
 };
 
@@ -9698,6 +15375,10 @@ export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9705,6 +15386,10 @@ export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9716,13 +15401,25 @@ export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetError =
@@ -9737,6 +15434,3381 @@ export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses =
 
 export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponse =
   DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses[keyof DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponses];
+
+export type OperationApiTasksTaskIdDiscussionOperationsOperationIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Operation Id
+     */
+    operation_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/discussion-operations/{operation_id}';
+};
+
+export type OperationApiTasksTaskIdDiscussionOperationsOperationIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Operation Api Tasks  Task Id  Discussion Operations  Operation Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type OperationApiTasksTaskIdDiscussionOperationsOperationIdGetError =
+  OperationApiTasksTaskIdDiscussionOperationsOperationIdGetErrors[keyof OperationApiTasksTaskIdDiscussionOperationsOperationIdGetErrors];
+
+export type OperationApiTasksTaskIdDiscussionOperationsOperationIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChatView;
+};
+
+export type OperationApiTasksTaskIdDiscussionOperationsOperationIdGetResponse =
+  OperationApiTasksTaskIdDiscussionOperationsOperationIdGetResponses[keyof OperationApiTasksTaskIdDiscussionOperationsOperationIdGetResponses];
+
+export type CreateApiTasksTaskIdDiscussionsPostData = {
+  body: CreateDiscussion;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/discussions';
+};
+
+export type CreateApiTasksTaskIdDiscussionsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Create Api Tasks  Task Id  Discussions Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type CreateApiTasksTaskIdDiscussionsPostError =
+  CreateApiTasksTaskIdDiscussionsPostErrors[keyof CreateApiTasksTaskIdDiscussionsPostErrors];
+
+export type CreateApiTasksTaskIdDiscussionsPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: ChatView;
+};
+
+export type CreateApiTasksTaskIdDiscussionsPostResponse =
+  CreateApiTasksTaskIdDiscussionsPostResponses[keyof CreateApiTasksTaskIdDiscussionsPostResponses];
+
+export type RecoverApiTasksTaskIdDocumentUploadsRecoverPostData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-uploads/recover';
+};
+
+export type RecoverApiTasksTaskIdDocumentUploadsRecoverPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Recover Api Tasks  Task Id  Document Uploads Recover Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RecoverApiTasksTaskIdDocumentUploadsRecoverPostError =
+  RecoverApiTasksTaskIdDocumentUploadsRecoverPostErrors[keyof RecoverApiTasksTaskIdDocumentUploadsRecoverPostErrors];
+
+export type RecoverApiTasksTaskIdDocumentUploadsRecoverPostResponses = {
+  /**
+   * Response Recover Api Tasks  Task Id  Document Uploads Recover Post
+   *
+   * Successful Response
+   */
+  200: Array<UploadOperationView>;
+};
+
+export type RecoverApiTasksTaskIdDocumentUploadsRecoverPostResponse =
+  RecoverApiTasksTaskIdDocumentUploadsRecoverPostResponses[keyof RecoverApiTasksTaskIdDocumentUploadsRecoverPostResponses];
+
+export type GetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Operation Id
+     */
+    operation_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-uploads/{operation_id}';
+};
+
+export type GetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Upload Operation Api Tasks  Task Id  Document Uploads  Operation Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type GetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetError =
+  GetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetErrors[keyof GetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetErrors];
+
+export type GetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: UploadOperationView;
+};
+
+export type GetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetResponse =
+  GetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetResponses[keyof GetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetResponses];
+
+export type GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-versions/{version_id}';
+};
+
+export type GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Version Api Tasks  Task Id  Document Versions  Version Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetError =
+  GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetErrors[keyof GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetErrors];
+
+export type GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DocumentVersionView;
+};
+
+export type GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetResponse =
+  GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetResponses[keyof GetVersionApiTasksTaskIdDocumentVersionsVersionIdGetResponses];
+
+export type PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostData = {
+  body: PrepareBrdAddendum;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-versions/{version_id}/addendum-prepare';
+};
+
+export type PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Prepare Addendum Api Tasks  Task Id  Document Versions  Version Id  Addendum Prepare Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostError =
+  PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostErrors[keyof PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostErrors];
+
+export type PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: PreparedBrdAddendum;
+};
+
+export type PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostResponse =
+  PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostResponses[keyof PrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostResponses];
+
+export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-versions/{version_id}/addendum-sources';
+};
+
+export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Addendum Sources Api Tasks  Task Id  Document Versions  Version Id  Addendum Sources Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetError =
+  AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetErrors[keyof AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetErrors];
+
+export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponses = {
+  /**
+   * Response Addendum Sources Api Tasks  Task Id  Document Versions  Version Id  Addendum Sources Get
+   *
+   * Successful Response
+   */
+  200: Array<AddendumBasis>;
+};
+
+export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponse =
+  AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponses[keyof AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponses];
+
+export type ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-versions/{version_id}/addendums';
+};
+
+export type ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 List Addendums Api Tasks  Task Id  Document Versions  Version Id  Addendums Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetError =
+  ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetErrors[keyof ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetErrors];
+
+export type ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetResponses = {
+  /**
+   * Response List Addendums Api Tasks  Task Id  Document Versions  Version Id  Addendums Get
+   *
+   * Successful Response
+   */
+  200: Array<BrdAddendumView>;
+};
+
+export type ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetResponse =
+  ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetResponses[keyof ListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetResponses];
+
+export type SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostData = {
+  body: SaveBrdAddendum;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-versions/{version_id}/addendums';
+};
+
+export type SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Save Addendum Api Tasks  Task Id  Document Versions  Version Id  Addendums Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostError =
+  SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostErrors[keyof SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostErrors];
+
+export type SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: BrdAddendumView;
+};
+
+export type SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostResponse =
+  SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostResponses[keyof SaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostResponses];
+
+export type ContentApiTasksTaskIdDocumentVersionsVersionIdContentGetData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-versions/{version_id}/content';
+};
+
+export type ContentApiTasksTaskIdDocumentVersionsVersionIdContentGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Content Api Tasks  Task Id  Document Versions  Version Id  Content Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ContentApiTasksTaskIdDocumentVersionsVersionIdContentGetError =
+  ContentApiTasksTaskIdDocumentVersionsVersionIdContentGetErrors[keyof ContentApiTasksTaskIdDocumentVersionsVersionIdContentGetErrors];
+
+export type ContentApiTasksTaskIdDocumentVersionsVersionIdContentGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: Blob | File;
+};
+
+export type ContentApiTasksTaskIdDocumentVersionsVersionIdContentGetResponse =
+  ContentApiTasksTaskIdDocumentVersionsVersionIdContentGetResponses[keyof ContentApiTasksTaskIdDocumentVersionsVersionIdContentGetResponses];
+
+export type GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/document-versions/{version_id}/parsed';
+};
+
+export type GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Parsed Document Api Tasks  Task Id  Document Versions  Version Id  Parsed Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetError =
+  GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetErrors[keyof GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetErrors];
+
+export type GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ParsedDocument;
+};
+
+export type GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetResponse =
+  GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetResponses[keyof GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetResponses];
+
+export type DocumentsApiTasksTaskIdDocumentsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/documents';
+};
+
+export type DocumentsApiTasksTaskIdDocumentsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Documents Api Tasks  Task Id  Documents Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type DocumentsApiTasksTaskIdDocumentsGetError =
+  DocumentsApiTasksTaskIdDocumentsGetErrors[keyof DocumentsApiTasksTaskIdDocumentsGetErrors];
+
+export type DocumentsApiTasksTaskIdDocumentsGetResponses = {
+  /**
+   * Response Documents Api Tasks  Task Id  Documents Get
+   *
+   * Successful Response
+   */
+  200: Array<DocumentView>;
+};
+
+export type DocumentsApiTasksTaskIdDocumentsGetResponse =
+  DocumentsApiTasksTaskIdDocumentsGetResponses[keyof DocumentsApiTasksTaskIdDocumentsGetResponses];
+
+export type UploadApiTasksTaskIdDocumentsPostData = {
+  body: Blob | File;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query: {
+    /**
+     * Operation Id
+     */
+    operation_id: string;
+    /**
+     * Filename
+     */
+    filename: string;
+  };
+  url: '/api/tasks/{task_id}/documents';
+};
+
+export type UploadApiTasksTaskIdDocumentsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Upload Api Tasks  Task Id  Documents Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type UploadApiTasksTaskIdDocumentsPostError =
+  UploadApiTasksTaskIdDocumentsPostErrors[keyof UploadApiTasksTaskIdDocumentsPostErrors];
+
+export type UploadApiTasksTaskIdDocumentsPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: DocumentVersionView;
+};
+
+export type UploadApiTasksTaskIdDocumentsPostResponse =
+  UploadApiTasksTaskIdDocumentsPostResponses[keyof UploadApiTasksTaskIdDocumentsPostResponses];
+
+export type ListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetData = {
+  body?: never;
+  path: {
+    /**
+     * File Id
+     */
+    file_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/documents/{file_id}/versions';
+};
+
+export type ListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 List Versions Api Tasks  Task Id  Documents  File Id  Versions Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetError =
+  ListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetErrors[keyof ListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetErrors];
+
+export type ListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetResponses = {
+  /**
+   * Response List Versions Api Tasks  Task Id  Documents  File Id  Versions Get
+   *
+   * Successful Response
+   */
+  200: Array<DocumentVersionView>;
+};
+
+export type ListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetResponse =
+  ListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetResponses[keyof ListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetResponses];
+
+export type UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostData = {
+  body: Blob | File;
+  path: {
+    /**
+     * File Id
+     */
+    file_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query: {
+    /**
+     * Operation Id
+     */
+    operation_id: string;
+    /**
+     * Filename
+     */
+    filename: string;
+  };
+  url: '/api/tasks/{task_id}/documents/{file_id}/versions';
+};
+
+export type UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Upload Version Api Tasks  Task Id  Documents  File Id  Versions Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostError =
+  UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostErrors[keyof UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostErrors];
+
+export type UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: DocumentVersionView;
+};
+
+export type UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponse =
+  UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponses[keyof UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponses];
+
+export type GetOperationApiTasksTaskIdExtractionOperationsOperationIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Operation Id
+     */
+    operation_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extraction-operations/{operation_id}';
+};
+
+export type GetOperationApiTasksTaskIdExtractionOperationsOperationIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Operation Api Tasks  Task Id  Extraction Operations  Operation Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type GetOperationApiTasksTaskIdExtractionOperationsOperationIdGetError =
+  GetOperationApiTasksTaskIdExtractionOperationsOperationIdGetErrors[keyof GetOperationApiTasksTaskIdExtractionOperationsOperationIdGetErrors];
+
+export type GetOperationApiTasksTaskIdExtractionOperationsOperationIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ExtractionView;
+};
+
+export type GetOperationApiTasksTaskIdExtractionOperationsOperationIdGetResponse =
+  GetOperationApiTasksTaskIdExtractionOperationsOperationIdGetResponses[keyof GetOperationApiTasksTaskIdExtractionOperationsOperationIdGetResponses];
+
+export type ListExtractionsApiTasksTaskIdExtractionsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions';
+};
+
+export type ListExtractionsApiTasksTaskIdExtractionsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 List Extractions Api Tasks  Task Id  Extractions Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ListExtractionsApiTasksTaskIdExtractionsGetError =
+  ListExtractionsApiTasksTaskIdExtractionsGetErrors[keyof ListExtractionsApiTasksTaskIdExtractionsGetErrors];
+
+export type ListExtractionsApiTasksTaskIdExtractionsGetResponses = {
+  /**
+   * Response List Extractions Api Tasks  Task Id  Extractions Get
+   *
+   * Successful Response
+   */
+  200: Array<ExtractionView>;
+};
+
+export type ListExtractionsApiTasksTaskIdExtractionsGetResponse =
+  ListExtractionsApiTasksTaskIdExtractionsGetResponses[keyof ListExtractionsApiTasksTaskIdExtractionsGetResponses];
+
+export type StartApiTasksTaskIdExtractionsPostData = {
+  body: ExtractionStart;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions';
+};
+
+export type StartApiTasksTaskIdExtractionsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Start Api Tasks  Task Id  Extractions Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type StartApiTasksTaskIdExtractionsPostError =
+  StartApiTasksTaskIdExtractionsPostErrors[keyof StartApiTasksTaskIdExtractionsPostErrors];
+
+export type StartApiTasksTaskIdExtractionsPostResponses = {
+  /**
+   * Successful Response
+   */
+  202: ExtractionView;
+};
+
+export type StartApiTasksTaskIdExtractionsPostResponse =
+  StartApiTasksTaskIdExtractionsPostResponses[keyof StartApiTasksTaskIdExtractionsPostResponses];
+
+export type HistoryApiTasksTaskIdExtractionsHistoryGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: {
+    /**
+     * Limit
+     */
+    limit?: number;
+    /**
+     * Offset
+     */
+    offset?: number;
+  };
+  url: '/api/tasks/{task_id}/extractions/history';
+};
+
+export type HistoryApiTasksTaskIdExtractionsHistoryGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 History Api Tasks  Task Id  Extractions History Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type HistoryApiTasksTaskIdExtractionsHistoryGetError =
+  HistoryApiTasksTaskIdExtractionsHistoryGetErrors[keyof HistoryApiTasksTaskIdExtractionsHistoryGetErrors];
+
+export type HistoryApiTasksTaskIdExtractionsHistoryGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ExtractionHistory;
+};
+
+export type HistoryApiTasksTaskIdExtractionsHistoryGetResponse =
+  HistoryApiTasksTaskIdExtractionsHistoryGetResponses[keyof HistoryApiTasksTaskIdExtractionsHistoryGetResponses];
+
+export type MatchingApiTasksTaskIdExtractionsMatchingGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query: {
+    /**
+     * Version Ids
+     */
+    version_ids: Array<string>;
+    /**
+     * Analysis Scope
+     */
+    analysis_scope: string;
+    /**
+     * Answer History Mode
+     */
+    answer_history_mode?: 'reuse' | 'new';
+    /**
+     * Answer History Id
+     */
+    answer_history_id?: string | null;
+  };
+  url: '/api/tasks/{task_id}/extractions/matching';
+};
+
+export type MatchingApiTasksTaskIdExtractionsMatchingGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Matching Api Tasks  Task Id  Extractions Matching Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type MatchingApiTasksTaskIdExtractionsMatchingGetError =
+  MatchingApiTasksTaskIdExtractionsMatchingGetErrors[keyof MatchingApiTasksTaskIdExtractionsMatchingGetErrors];
+
+export type MatchingApiTasksTaskIdExtractionsMatchingGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ExtractionMatches;
+};
+
+export type MatchingApiTasksTaskIdExtractionsMatchingGetResponse =
+  MatchingApiTasksTaskIdExtractionsMatchingGetResponses[keyof MatchingApiTasksTaskIdExtractionsMatchingGetResponses];
+
+export type GetApiTasksTaskIdExtractionsRunIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}';
+};
+
+export type GetApiTasksTaskIdExtractionsRunIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Api Tasks  Task Id  Extractions  Run Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type GetApiTasksTaskIdExtractionsRunIdGetError =
+  GetApiTasksTaskIdExtractionsRunIdGetErrors[keyof GetApiTasksTaskIdExtractionsRunIdGetErrors];
+
+export type GetApiTasksTaskIdExtractionsRunIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ExtractionView;
+};
+
+export type GetApiTasksTaskIdExtractionsRunIdGetResponse =
+  GetApiTasksTaskIdExtractionsRunIdGetResponses[keyof GetApiTasksTaskIdExtractionsRunIdGetResponses];
+
+export type CancelApiTasksTaskIdExtractionsRunIdCancelPostData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/cancel';
+};
+
+export type CancelApiTasksTaskIdExtractionsRunIdCancelPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Cancel Api Tasks  Task Id  Extractions  Run Id  Cancel Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type CancelApiTasksTaskIdExtractionsRunIdCancelPostError =
+  CancelApiTasksTaskIdExtractionsRunIdCancelPostErrors[keyof CancelApiTasksTaskIdExtractionsRunIdCancelPostErrors];
+
+export type CancelApiTasksTaskIdExtractionsRunIdCancelPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ExtractionView;
+};
+
+export type CancelApiTasksTaskIdExtractionsRunIdCancelPostResponse =
+  CancelApiTasksTaskIdExtractionsRunIdCancelPostResponses[keyof CancelApiTasksTaskIdExtractionsRunIdCancelPostResponses];
+
+export type ClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/clarifications';
+};
+
+export type ClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Clarifications Api Tasks  Task Id  Extractions  Run Id  Clarifications Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetError =
+  ClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetErrors[keyof ClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetErrors];
+
+export type ClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ClarificationView;
+};
+
+export type ClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetResponse =
+  ClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetResponses[keyof ClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetResponses];
+
+export type AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostData = {
+  body: AnswerClarification;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Question Id
+     */
+    question_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/questions/{question_id}/answers';
+};
+
+export type AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Answer Api Tasks  Task Id  Extractions  Run Id  Questions  Question Id  Answers Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostError =
+  AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostErrors[keyof AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostErrors];
+
+export type AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DecisionResult;
+};
+
+export type AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponse =
+  AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponses[keyof AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponses];
+
+export type ResumeApiTasksTaskIdExtractionsRunIdResumePostData = {
+  body: ResumeRun;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/resume';
+};
+
+export type ResumeApiTasksTaskIdExtractionsRunIdResumePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Resume Api Tasks  Task Id  Extractions  Run Id  Resume Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ResumeApiTasksTaskIdExtractionsRunIdResumePostError =
+  ResumeApiTasksTaskIdExtractionsRunIdResumePostErrors[keyof ResumeApiTasksTaskIdExtractionsRunIdResumePostErrors];
+
+export type ResumeApiTasksTaskIdExtractionsRunIdResumePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: CommandResult;
+};
+
+export type ResumeApiTasksTaskIdExtractionsRunIdResumePostResponse =
+  ResumeApiTasksTaskIdExtractionsRunIdResumePostResponses[keyof ResumeApiTasksTaskIdExtractionsRunIdResumePostResponses];
+
+export type RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/retry';
+};
+
+export type RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Retry Availability Api Tasks  Task Id  Extractions  Run Id  Retry Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetError =
+  RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetErrors[keyof RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetErrors];
+
+export type RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ExtractionRetryAvailability;
+};
+
+export type RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetResponse =
+  RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetResponses[keyof RetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetResponses];
+
+export type RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostData = {
+  body: ExtractionRetry;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/retry';
+};
+
+export type RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Retry Extraction Api Tasks  Task Id  Extractions  Run Id  Retry Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostError =
+  RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostErrors[keyof RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostErrors];
+
+export type RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostResponses = {
+  /**
+   * Successful Response
+   */
+  202: ExtractionRetryReceipt;
+};
+
+export type RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostResponse =
+  RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostResponses[keyof RetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostResponses];
+
+export type GetStatusApiTasksTaskIdExtractionsRunIdStatusGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/status';
+};
+
+export type GetStatusApiTasksTaskIdExtractionsRunIdStatusGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Status Api Tasks  Task Id  Extractions  Run Id  Status Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type GetStatusApiTasksTaskIdExtractionsRunIdStatusGetError =
+  GetStatusApiTasksTaskIdExtractionsRunIdStatusGetErrors[keyof GetStatusApiTasksTaskIdExtractionsRunIdStatusGetErrors];
+
+export type GetStatusApiTasksTaskIdExtractionsRunIdStatusGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ExtractionSummary;
+};
+
+export type GetStatusApiTasksTaskIdExtractionsRunIdStatusGetResponse =
+  GetStatusApiTasksTaskIdExtractionsRunIdStatusGetResponses[keyof GetStatusApiTasksTaskIdExtractionsRunIdStatusGetResponses];
+
+export type ListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Message Id
+     */
+    message_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/messages/{message_id}/document-versions';
+};
+
+export type ListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 List Attachments Api Tasks  Task Id  Messages  Message Id  Document Versions Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetError =
+  ListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetErrors[keyof ListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetErrors];
+
+export type ListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetResponses = {
+  /**
+   * Response List Attachments Api Tasks  Task Id  Messages  Message Id  Document Versions Get
+   *
+   * Successful Response
+   */
+  200: Array<DocumentVersionView>;
+};
+
+export type ListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetResponse =
+  ListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetResponses[keyof ListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetResponses];
+
+export type AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostData = {
+  body: AttachDocument;
+  path: {
+    /**
+     * Message Id
+     */
+    message_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/messages/{message_id}/document-versions';
+};
+
+export type AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Attach Document Api Tasks  Task Id  Messages  Message Id  Document Versions Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostError =
+  AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostErrors[keyof AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostErrors];
+
+export type AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DocumentVersionView;
+};
+
+export type AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponse =
+  AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponses[keyof AttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponses];
+
+export type DataApiTasksTaskIdModelDataPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        kind: 'draft';
+      } & DraftDiagramSourceInput)
+    | ({
+        kind: 'git';
+      } & GitDiagramSourceInput);
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/model-data';
+};
+
+export type DataApiTasksTaskIdModelDataPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Data Api Tasks  Task Id  Model Data Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type DataApiTasksTaskIdModelDataPostError =
+  DataApiTasksTaskIdModelDataPostErrors[keyof DataApiTasksTaskIdModelDataPostErrors];
+
+export type DataApiTasksTaskIdModelDataPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ModelData;
+};
+
+export type DataApiTasksTaskIdModelDataPostResponse =
+  DataApiTasksTaskIdModelDataPostResponses[keyof DataApiTasksTaskIdModelDataPostResponses];
+
+export type ExportDataApiTasksTaskIdModelDataExportPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        kind: 'draft';
+      } & DraftDiagramSourceInput)
+    | ({
+        kind: 'git';
+      } & GitDiagramSourceInput);
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/model-data/export';
+};
+
+export type ExportDataApiTasksTaskIdModelDataExportPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Export Data Api Tasks  Task Id  Model Data Export Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ExportDataApiTasksTaskIdModelDataExportPostError =
+  ExportDataApiTasksTaskIdModelDataExportPostErrors[keyof ExportDataApiTasksTaskIdModelDataExportPostErrors];
+
+export type ExportDataApiTasksTaskIdModelDataExportPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: Blob | File;
+};
+
+export type ExportDataApiTasksTaskIdModelDataExportPostResponse =
+  ExportDataApiTasksTaskIdModelDataExportPostResponses[keyof ExportDataApiTasksTaskIdModelDataExportPostResponses];
+
+export type InteractionsApiTasksTaskIdModelInteractionsPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        kind: 'draft';
+      } & DraftDiagramSourceInput)
+    | ({
+        kind: 'git';
+      } & GitDiagramSourceInput);
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/model-interactions';
+};
+
+export type InteractionsApiTasksTaskIdModelInteractionsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Interactions Api Tasks  Task Id  Model Interactions Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type InteractionsApiTasksTaskIdModelInteractionsPostError =
+  InteractionsApiTasksTaskIdModelInteractionsPostErrors[keyof InteractionsApiTasksTaskIdModelInteractionsPostErrors];
+
+export type InteractionsApiTasksTaskIdModelInteractionsPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ModelInteractions;
+};
+
+export type InteractionsApiTasksTaskIdModelInteractionsPostResponse =
+  InteractionsApiTasksTaskIdModelInteractionsPostResponses[keyof InteractionsApiTasksTaskIdModelInteractionsPostResponses];
+
+export type ExportInteractionsApiTasksTaskIdModelInteractionsExportPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        kind: 'draft';
+      } & DraftDiagramSourceInput)
+    | ({
+        kind: 'git';
+      } & GitDiagramSourceInput);
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/model-interactions/export';
+};
+
+export type ExportInteractionsApiTasksTaskIdModelInteractionsExportPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Export Interactions Api Tasks  Task Id  Model Interactions Export Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ExportInteractionsApiTasksTaskIdModelInteractionsExportPostError =
+  ExportInteractionsApiTasksTaskIdModelInteractionsExportPostErrors[keyof ExportInteractionsApiTasksTaskIdModelInteractionsExportPostErrors];
+
+export type ExportInteractionsApiTasksTaskIdModelInteractionsExportPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: Blob | File;
+};
+
+export type ExportInteractionsApiTasksTaskIdModelInteractionsExportPostResponse =
+  ExportInteractionsApiTasksTaskIdModelInteractionsExportPostResponses[keyof ExportInteractionsApiTasksTaskIdModelInteractionsExportPostResponses];
+
+export type ModelViewApiTasksTaskIdModelViewPostData = {
+  body: DiagramSelection;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/model-view';
+};
+
+export type ModelViewApiTasksTaskIdModelViewPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Model View Api Tasks  Task Id  Model View Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ModelViewApiTasksTaskIdModelViewPostError =
+  ModelViewApiTasksTaskIdModelViewPostErrors[keyof ModelViewApiTasksTaskIdModelViewPostErrors];
+
+export type ModelViewApiTasksTaskIdModelViewPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ModelView;
+};
+
+export type ModelViewApiTasksTaskIdModelViewPostResponse =
+  ModelViewApiTasksTaskIdModelViewPostResponses[keyof ModelViewApiTasksTaskIdModelViewPostResponses];
+
+export type GetOverviewApiTasksTaskIdOverviewGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: {
+    /**
+     * Run Id
+     */
+    run_id?: string | null;
+  };
+  url: '/api/tasks/{task_id}/overview';
+};
+
+export type GetOverviewApiTasksTaskIdOverviewGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Overview Api Tasks  Task Id  Overview Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type GetOverviewApiTasksTaskIdOverviewGetError =
+  GetOverviewApiTasksTaskIdOverviewGetErrors[keyof GetOverviewApiTasksTaskIdOverviewGetErrors];
+
+export type GetOverviewApiTasksTaskIdOverviewGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: TaskOverview;
+};
+
+export type GetOverviewApiTasksTaskIdOverviewGetResponse =
+  GetOverviewApiTasksTaskIdOverviewGetResponses[keyof GetOverviewApiTasksTaskIdOverviewGetResponses];
+
+export type IndexApiTasksTaskIdProposalsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/proposals';
+};
+
+export type IndexApiTasksTaskIdProposalsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Index Api Tasks  Task Id  Proposals Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type IndexApiTasksTaskIdProposalsGetError =
+  IndexApiTasksTaskIdProposalsGetErrors[keyof IndexApiTasksTaskIdProposalsGetErrors];
+
+export type IndexApiTasksTaskIdProposalsGetResponses = {
+  /**
+   * Response Index Api Tasks  Task Id  Proposals Get
+   *
+   * Successful Response
+   */
+  200: Array<ProposalIndexItem>;
+};
+
+export type IndexApiTasksTaskIdProposalsGetResponse =
+  IndexApiTasksTaskIdProposalsGetResponses[keyof IndexApiTasksTaskIdProposalsGetResponses];
 
 export type GetApiTasksTaskIdProposalsProposalIdGetData = {
   body?: never;
@@ -9768,6 +18840,10 @@ export type GetApiTasksTaskIdProposalsProposalIdGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9775,6 +18851,10 @@ export type GetApiTasksTaskIdProposalsProposalIdGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9786,13 +18866,25 @@ export type GetApiTasksTaskIdProposalsProposalIdGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type GetApiTasksTaskIdProposalsProposalIdGetError =
@@ -9838,6 +18930,10 @@ export type AcceptApiTasksTaskIdProposalsProposalIdAcceptPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9845,6 +18941,10 @@ export type AcceptApiTasksTaskIdProposalsProposalIdAcceptPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9856,13 +18956,25 @@ export type AcceptApiTasksTaskIdProposalsProposalIdAcceptPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type AcceptApiTasksTaskIdProposalsProposalIdAcceptPostError =
@@ -9908,6 +19020,10 @@ export type ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetErrors
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9915,6 +19031,10 @@ export type ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetErrors
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9926,13 +19046,25 @@ export type ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetErrors
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityGetError =
@@ -9978,6 +19110,10 @@ export type ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPo
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -9985,6 +19121,10 @@ export type ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPo
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -9996,13 +19136,25 @@ export type ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPo
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ConfirmApplicabilityApiTasksTaskIdProposalsProposalIdApplicabilityPostError =
@@ -10048,6 +19200,10 @@ export type CancelApiTasksTaskIdProposalsProposalIdCancelPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -10055,6 +19211,10 @@ export type CancelApiTasksTaskIdProposalsProposalIdCancelPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -10066,13 +19226,25 @@ export type CancelApiTasksTaskIdProposalsProposalIdCancelPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type CancelApiTasksTaskIdProposalsProposalIdCancelPostError =
@@ -10118,6 +19290,10 @@ export type RejectApiTasksTaskIdProposalsProposalIdRejectPostErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -10125,6 +19301,10 @@ export type RejectApiTasksTaskIdProposalsProposalIdRejectPostErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -10136,13 +19316,25 @@ export type RejectApiTasksTaskIdProposalsProposalIdRejectPostErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type RejectApiTasksTaskIdProposalsProposalIdRejectPostError =
@@ -10188,6 +19380,10 @@ export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetErrors = {
    */
   404: ApiFailure;
   /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
    * Conflict
    */
   409: ApiFailure;
@@ -10195,6 +19391,10 @@ export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetErrors = {
    * Content Too Large
    */
   413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
   /**
    * Unsupported Media Type
    */
@@ -10206,13 +19406,25 @@ export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetErrors = {
    */
   422: ApiFailure | ApiValidationFailure;
   /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
    * Internal Server Error
    */
   500: ApiFailure;
   /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
    * Service Unavailable
    */
   503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
 };
 
 export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetError =
@@ -10227,3 +19439,462 @@ export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses = {
 
 export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponse =
   ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses[keyof ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses];
+
+export type RunApiTasksTaskIdRunsRunIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/runs/{run_id}';
+};
+
+export type RunApiTasksTaskIdRunsRunIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Run Api Tasks  Task Id  Runs  Run Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RunApiTasksTaskIdRunsRunIdGetError =
+  RunApiTasksTaskIdRunsRunIdGetErrors[keyof RunApiTasksTaskIdRunsRunIdGetErrors];
+
+export type RunApiTasksTaskIdRunsRunIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: RunView;
+};
+
+export type RunApiTasksTaskIdRunsRunIdGetResponse =
+  RunApiTasksTaskIdRunsRunIdGetResponses[keyof RunApiTasksTaskIdRunsRunIdGetResponses];
+
+export type CancelApiTasksTaskIdRunsRunIdCancelPostData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/runs/{run_id}/cancel';
+};
+
+export type CancelApiTasksTaskIdRunsRunIdCancelPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Cancel Api Tasks  Task Id  Runs  Run Id  Cancel Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type CancelApiTasksTaskIdRunsRunIdCancelPostError =
+  CancelApiTasksTaskIdRunsRunIdCancelPostErrors[keyof CancelApiTasksTaskIdRunsRunIdCancelPostErrors];
+
+export type CancelApiTasksTaskIdRunsRunIdCancelPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: RunView;
+};
+
+export type CancelApiTasksTaskIdRunsRunIdCancelPostResponse =
+  CancelApiTasksTaskIdRunsRunIdCancelPostResponses[keyof CancelApiTasksTaskIdRunsRunIdCancelPostResponses];
+
+export type StreamApiTasksTaskIdRunsRunIdEventsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/runs/{run_id}/events';
+};
+
+export type StreamApiTasksTaskIdRunsRunIdEventsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiError;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Stream Api Tasks  Task Id  Runs  Run Id  Events Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiError;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type StreamApiTasksTaskIdRunsRunIdEventsGetError =
+  StreamApiTasksTaskIdRunsRunIdEventsGetErrors[keyof StreamApiTasksTaskIdRunsRunIdEventsGetErrors];
+
+export type StreamApiTasksTaskIdRunsRunIdEventsGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: string;
+};
+
+export type StreamApiTasksTaskIdRunsRunIdEventsGetResponse =
+  StreamApiTasksTaskIdRunsRunIdEventsGetResponses[keyof StreamApiTasksTaskIdRunsRunIdEventsGetResponses];
+
+export type GetApiTasksTaskIdSketchesSketchIdGetData = {
+  body?: never;
+  path: {
+    /**
+     * Sketch Id
+     */
+    sketch_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/sketches/{sketch_id}';
+};
+
+export type GetApiTasksTaskIdSketchesSketchIdGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Get Api Tasks  Task Id  Sketches  Sketch Id  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type GetApiTasksTaskIdSketchesSketchIdGetError =
+  GetApiTasksTaskIdSketchesSketchIdGetErrors[keyof GetApiTasksTaskIdSketchesSketchIdGetErrors];
+
+export type GetApiTasksTaskIdSketchesSketchIdGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: SketchView;
+};
+
+export type GetApiTasksTaskIdSketchesSketchIdGetResponse =
+  GetApiTasksTaskIdSketchesSketchIdGetResponses[keyof GetApiTasksTaskIdSketchesSketchIdGetResponses];
+
+export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetData = {
+  body?: never;
+  path: {
+    /**
+     * Sketch Id
+     */
+    sketch_id: string;
+    /**
+     * File Format
+     */
+    file_format: 'svg' | 'puml';
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: {
+    /**
+     * Download
+     */
+    download?: boolean;
+  };
+  url: '/api/tasks/{task_id}/sketches/{sketch_id}/files/{file_format}';
+};
+
+export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Download Api Tasks  Task Id  Sketches  Sketch Id  Files  File Format  Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetError =
+  DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetErrors[keyof DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetErrors];
+
+export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: Blob | File;
+};
+
+export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponse =
+  DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponses[keyof DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponses];

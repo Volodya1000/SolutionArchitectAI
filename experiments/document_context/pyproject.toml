@@ -1,0 +1,30 @@
+[project]
+name = "saa-document-context-experiment"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "docling-slim[convert-core,format-docx,format-markdown,format-pdf,models-local]==2.158.0",
+  "docling-core[chunking-openai]==2.110.0",
+  "opencv-python-headless==5.1.0.95",
+  "torch==2.15.0",
+  "torchvision==0.29.2",
+  "reportlab==4.5.1",
+  "solution-architect-ai",
+]
+
+[tool.uv.sources]
+solution-architect-ai = { path = "../../backend", editable = true }
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "mccabe==0.7.0",
+    "types-reportlab==5.1.0.20261204",
+    "wemake-python-styleguide==1.9.0",
+]

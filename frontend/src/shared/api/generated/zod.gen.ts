@@ -15,6 +15,14 @@ export const zApiError = z.object({
 export const zAccessMode = z.enum(['not_applicable', 'read', 'write', 'read_write']);
 
 /**
+ * AddendumDecisionPin
+ */
+export const zAddendumDecisionPin = z.object({
+  decision_id: z.uuid(),
+  revision: z.int().gte(1),
+});
+
+/**
  * AnalysisAssumption
  */
 export const zAnalysisAssumption = z.object({
@@ -196,6 +204,10 @@ export const zAttribute = z.object({
   value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]).nullable(),
 });
 
+export const zCatalogDigest = z.string().regex(/^[0-9a-f]{64}$/);
+
+export const zCatalogName = z.string().min(1).max(240);
+
 export const zChatTitle = z.string().min(1).max(120);
 
 /**
@@ -216,29 +228,6 @@ export const zChatTitleState = z.enum(['pending', 'running', 'completed', 'faile
 export const zChatUpdate = z.object({
   pinned: z.boolean().nullish(),
   title: zChatTitle.nullish(),
-});
-
-/**
- * ChatView
- */
-export const zChatView = z.object({
-  created_at: z.iso.datetime({ offset: true }),
-  id: z.uuid(),
-  pinned: z.boolean().default(false),
-  task_id: z.uuid(),
-  title: z.string(),
-  title_revision: z.int().default(0),
-  title_state: zChatTitleState.default('manual'),
-});
-
-/**
- * ChatTitleEvent
- */
-export const zChatTitleEvent = z.object({
-  final: z.boolean(),
-  kind: z.literal('chat_title').default('chat_title'),
-  payload: zChatView,
-  run_id: z.uuid(),
 });
 
 /**
@@ -294,9 +283,52 @@ export const zCoverageView = z.object({
 });
 
 /**
+ * DataDiagramEdge
+ */
+export const zDataDiagramEdge = z.object({
+  access_mode: zAccessMode,
+  data_ids: z.array(z.uuid()),
+  id: z.uuid(),
+  label: z.string(),
+  relationship_id: z.uuid(),
+  source_id: z.uuid(),
+  target_id: z.uuid(),
+});
+
+/**
+ * DataEntity
+ */
+export const zDataEntity = z.object({
+  id: z.uuid(),
+  name: z.string(),
+});
+
+/**
+ * DecisionOrigin
+ */
+export const zDecisionOrigin = z.object({
+  actor_name: z.string(),
+  chat_id: z.uuid(),
+  created_at: z.iso.datetime({ offset: true }),
+  decided_at: z.iso.datetime({ offset: true }),
+  message_id: z.uuid(),
+  proposal_id: z.uuid(),
+  request_text: z.string(),
+});
+
+/**
  * DecisionStatus
  */
 export const zDecisionStatus = z.enum(['proposed', 'accepted', 'rejected', 'superseded']);
+
+/**
+ * DecisionSubject
+ */
+export const zDecisionSubject = z.object({
+  decision_id: z.uuid(),
+  kind: z.literal('decision'),
+  version: z.int().gte(1),
+});
 
 /**
  * DiagramViewChoice
@@ -314,19 +346,51 @@ export const zDiagramViews = z.object({
 });
 
 /**
- * DiscussionView
+ * DiscussionState
  */
-export const zDiscussionView = z.object({
-  analysis_id: z.uuid().nullable(),
-  backlink: z.string(),
-  chat_id: z.uuid(),
-  fragment_id: z.uuid().nullable(),
-  history_id: z.uuid().nullable(),
-  kind: z.enum(['requirement', 'source']),
-  requirement_id: z.uuid().nullable(),
+export const zDiscussionState = z.enum(['open', 'closed']);
+
+/**
+ * ChangeDiscussionState
+ */
+export const zChangeDiscussionState = z.object({
+  expected_revision: z.int().gte(0),
+  operation_id: z.uuid(),
+  state: zDiscussionState,
+});
+
+/**
+ * ChatView
+ */
+export const zChatView = z.object({
+  created_at: z.iso.datetime({ offset: true }),
+  id: z.uuid(),
+  pinned: z.boolean().default(false),
+  state: zDiscussionState.default('open'),
+  state_revision: z.int().gte(0).default(0),
+  task_id: z.uuid(),
   title: z.string(),
-  version_id: z.uuid().nullable(),
-  version_ids: z.array(z.uuid()),
+  title_revision: z.int().default(0),
+  title_state: zChatTitleState.default('manual'),
+});
+
+/**
+ * ChatTitleEvent
+ */
+export const zChatTitleEvent = z.object({
+  final: z.boolean(),
+  kind: z.literal('chat_title').default('chat_title'),
+  payload: zChatView,
+  run_id: z.uuid(),
+});
+
+/**
+ * DiscussionStateView
+ */
+export const zDiscussionStateView = z.object({
+  chat_id: z.uuid(),
+  state: zDiscussionState,
+  state_revision: z.int().gte(0),
 });
 
 /**
@@ -382,6 +446,18 @@ export const zDraftFailure = z.object({
 });
 
 /**
+ * DraftHistoryEntry
+ */
+export const zDraftHistoryEntry = z.object({
+  author_name: z.string(),
+  base_head: z.string().nullable(),
+  created_at: z.iso.datetime({ offset: true }),
+  model_digest: z.string().nullable(),
+  valid: z.boolean(),
+  version: z.int(),
+});
+
+/**
  * EntityDiff
  */
 export const zEntityDiff = z.object({
@@ -424,6 +500,52 @@ export const zExtractionPipelineVersions = z.object({
 export const zExtractionProgress = z.object({
   completed_parts: z.int().default(0),
   total_parts: z.int().default(0),
+});
+
+/**
+ * ExtractionRetry
+ */
+export const zExtractionRetry = z.object({
+  expected_requests: z.int().gte(0),
+  operation_id: z.uuid(),
+});
+
+/**
+ * ExtractionRetryReason
+ */
+export const zExtractionRetryReason = z.enum([
+  'status_not_retryable',
+  'error_not_retryable',
+  'attempt_limit',
+  'request_budget_exhausted',
+  'deadline_exhausted',
+  'configuration_changed',
+  'source_changed',
+  'context_changed',
+  'execution_active',
+  'permission_denied',
+]);
+
+/**
+ * ExtractionRetryAvailability
+ */
+export const zExtractionRetryAvailability = z.object({
+  attempts_used: z.int().gte(0).lte(2),
+  eligible: z.boolean(),
+  expected_requests: z.int().gte(0),
+  max_attempts: z.literal(2).default(2),
+  reason: zExtractionRetryReason.nullable(),
+});
+
+/**
+ * ExtractionRetryReceipt
+ */
+export const zExtractionRetryReceipt = z.object({
+  expected_requests: z.int().gte(0),
+  operation_id: z.uuid(),
+  retry_number: z.int().gte(1).lte(2),
+  run_id: z.uuid(),
+  status: z.literal('queued').default('queued'),
 });
 
 /**
@@ -476,6 +598,15 @@ export const zDiagramCommand = z.object({
 });
 
 /**
+ * DiagramSelection
+ */
+export const zDiagramSelection = z.object({
+  profile: z.literal('light-v1').optional().default('light-v1'),
+  source: zDiagramSourceInput,
+  view_id: z.uuid(),
+});
+
+/**
  * GitDiagramSource
  */
 export const zGitDiagramSourceOutput = z.object({
@@ -494,6 +625,28 @@ export const zDiagramSourceOutput = z.discriminatedUnion('kind', [
 export const zDiagramChoice = z.object({
   label: z.string(),
   source: zDiagramSourceOutput,
+});
+
+/**
+ * DiscussionView
+ */
+export const zDiscussionView = z.object({
+  analysis_id: z.uuid().nullable(),
+  backlink: z.string(),
+  chat_id: z.uuid(),
+  decision_id: z.uuid().nullable(),
+  draft_version: z.int().nullable(),
+  fragment_id: z.uuid().nullable(),
+  history_id: z.uuid().nullable(),
+  kind: z.enum(['requirement', 'source', 'decision', 'model_data']),
+  model_design_scope: z.enum(['data_flows', 'interactions']).nullable(),
+  model_source: zDiagramSourceOutput.nullable(),
+  model_subject_id: z.uuid().nullable(),
+  model_view_id: z.uuid().nullable(),
+  requirement_id: z.uuid().nullable(),
+  title: z.string(),
+  version_id: z.uuid().nullable(),
+  version_ids: z.array(z.uuid()),
 });
 
 export const zGitSha = z.string().regex(/^[0-9a-f]{40}$/);
@@ -552,6 +705,19 @@ export const zImportDraft = z.object({
  */
 export const zInitializeArchitecture = z.object({
   operation_id: z.uuid(),
+});
+
+/**
+ * InteractionDiagramEdge
+ */
+export const zInteractionDiagramEdge = z.object({
+  flow_ids: z.array(z.uuid()),
+  id: z.uuid(),
+  interface_id: z.uuid().nullable(),
+  label: z.string(),
+  relationship_id: z.uuid(),
+  source_id: z.uuid(),
+  target_id: z.uuid(),
 });
 
 export const zJsonValue = z.unknown();
@@ -624,6 +790,17 @@ export const zMessageView = z.object({
 });
 
 /**
+ * ModelDataSubject
+ */
+export const zModelDataSubject = z.object({
+  design_scope: z.enum(['data_flows', 'interactions']).optional().default('data_flows'),
+  kind: z.literal('model_data'),
+  source: zDiagramSourceInput,
+  subject_id: z.uuid(),
+  view_id: z.uuid(),
+});
+
+/**
  * ModelDiff
  */
 export const zModelDiff = z.object({
@@ -648,11 +825,49 @@ export const zDraftBaseReview = z.object({
 });
 
 /**
+ * DraftPublicationReview
+ */
+export const zDraftPublicationReview = z.object({
+  current_draft_base: zGitSha.nullable(),
+  current_draft_digest: z.string(),
+  current_draft_version: z.int(),
+  diff: zModelDiff,
+  draft_base: zGitSha.nullable(),
+  draft_digest: z.string(),
+  draft_version: z.int(),
+  expected_head: zGitSha,
+  head_model_digest: z.string(),
+  requires_base_review: z.boolean(),
+  reviewed_diff_digest: z.string(),
+  task_id: z.uuid(),
+});
+
+/**
+ * ModelObjectUsage
+ */
+export const zModelObjectUsage = z.object({
+  instance_id: z.uuid(),
+  label: z.string(),
+  view_id: z.uuid(),
+  view_name: z.string(),
+});
+
+/**
  * ModelStatus
  */
 export const zModelStatus = z.object({
   available: z.boolean(),
   model: z.string(),
+});
+
+/**
+ * ModelViewReference
+ */
+export const zModelViewReference = z.object({
+  direction: z.enum(['include', 'included_by']),
+  reference_id: z.uuid(),
+  view_id: z.uuid(),
+  view_name: z.string(),
 });
 
 /**
@@ -679,6 +894,44 @@ export const zObjectKind = z.enum([
 ]);
 
 /**
+ * CatalogObject
+ */
+export const zCatalogObject = z.object({
+  attributes: z.array(zAttribute).max(50).optional().default([]),
+  id: z.uuid(),
+  kind: zObjectKind,
+  name: zCatalogName,
+  owner_id: z.uuid().nullish(),
+  platform_id: z.uuid().nullish(),
+  storage_id: z.uuid().nullish(),
+});
+
+/**
+ * ArchitectureCatalog
+ */
+export const zArchitectureCatalog = z.object({
+  objects: z.array(zCatalogObject).min(1).max(200),
+});
+
+/**
+ * DataDiagramNode
+ */
+export const zDataDiagramNode = z.object({
+  id: z.uuid(),
+  kind: zObjectKind,
+  name: z.string(),
+});
+
+/**
+ * DataDiagram
+ */
+export const zDataDiagram = z.object({
+  edges: z.array(zDataDiagramEdge),
+  nodes: z.array(zDataDiagramNode),
+  views: z.array(zDiagramViewChoice),
+});
+
+/**
  * DiagramNode
  */
 export const zDiagramNode = z.object({
@@ -691,6 +944,29 @@ export const zDiagramNode = z.object({
 });
 
 /**
+ * ImportCatalog
+ */
+export const zImportCatalog = z.object({
+  catalog: zArchitectureCatalog,
+  expected_analysis_id: z.uuid(),
+  expected_cycle: z.int().gte(0),
+  expected_digest: zCatalogDigest,
+  expected_version: z.int().gte(1),
+  object_ids: z.array(z.uuid()).min(1).max(200),
+  operation_id: z.uuid(),
+  view_name: zCatalogName,
+});
+
+/**
+ * InteractionDiagram
+ */
+export const zInteractionDiagram = z.object({
+  edges: z.array(zInteractionDiagramEdge),
+  nodes: z.array(zDataDiagramNode),
+  views: z.array(zDiagramViewChoice),
+});
+
+/**
  * OperationOutcome
  */
 export const zOperationOutcome = z.enum(['pending', 'succeeded', 'conflict', 'rejected']);
@@ -699,6 +975,137 @@ export const zOperationOutcome = z.enum(['pending', 'succeeded', 'conflict', 're
  * OperationStage
  */
 export const zOperationStage = z.enum(['prepared', 'git_prepared', 'git_published', 'completed']);
+
+/**
+ * OverviewActionKind
+ */
+export const zOverviewActionKind = z.enum([
+  'upload_documents',
+  'view_documents',
+  'start_analysis',
+  'answer_question',
+  'view_analysis',
+  'view_architecture',
+]);
+
+/**
+ * OverviewAnalysisArtifact
+ */
+export const zOverviewAnalysisArtifact = z.object({
+  artifact: z.enum(['A-01', 'A-06', 'A-07']),
+  href: z.string(),
+});
+
+/**
+ * OverviewArchitectureView
+ */
+export const zOverviewArchitectureView = z.object({
+  href: z.string(),
+  id: z.uuid(),
+  kind: z.string(),
+  name: z.string(),
+});
+
+/**
+ * OverviewArchitecture
+ */
+export const zOverviewArchitecture = z.object({
+  analysis_id: z.uuid().nullable(),
+  available_artifacts: z.array(zOverviewAnalysisArtifact),
+  cycle: z.int().nullable(),
+  draft_version: z.int(),
+  expected_artifacts_count: z.literal(7).default(7),
+  has_more_views: z.boolean(),
+  last_valid_version: z.int().nullable(),
+  ready_artifacts_count: z.literal(0).default(0),
+  selected_analysis_matches: z.boolean(),
+  valid: z.boolean(),
+  views: z.array(zOverviewArchitectureView),
+  views_count: z.int(),
+});
+
+/**
+ * OverviewIdentity
+ */
+export const zOverviewIdentity = z.object({
+  id: z.uuid(),
+  title: z.string(),
+});
+
+/**
+ * OverviewLinks
+ */
+export const zOverviewLinks = z.object({
+  analysis: z.string().nullable(),
+  architecture: z.string(),
+  documents: z.string().default('/documents'),
+  questions: z.string(),
+});
+
+/**
+ * OverviewMetricKind
+ */
+export const zOverviewMetricKind = z.enum(['requirements', 'questions', 'views', 'artifacts']);
+
+/**
+ * OverviewMetric
+ */
+export const zOverviewMetric = z.object({
+  count: z.int().gte(0),
+  expected_count: z.int().nullable(),
+  href: z.string(),
+  kind: zOverviewMetricKind,
+});
+
+/**
+ * OverviewRequirement
+ */
+export const zOverviewRequirement = z.object({
+  id: z.uuid(),
+  text: z.string(),
+});
+
+/**
+ * OverviewQuestion
+ */
+export const zOverviewQuestion = z.object({
+  basis: z.string(),
+  blocking: z.boolean(),
+  dependent_decision: z.string(),
+  href: z.string(),
+  id: z.uuid(),
+  requirement_ids: z.array(z.uuid()),
+  requirements: z.array(zOverviewRequirement),
+  revision: z.int(),
+  text: z.string(),
+});
+
+/**
+ * OverviewAction
+ */
+export const zOverviewAction = z.object({
+  href: z.string(),
+  kind: zOverviewActionKind,
+  question: zOverviewQuestion.nullable(),
+  question_id: z.uuid().nullable(),
+});
+
+/**
+ * PrepareBrdAddendum
+ */
+export const zPrepareBrdAddendum = z.object({
+  decisions: z.array(zAddendumDecisionPin).min(1).max(100),
+});
+
+/**
+ * ProjectSummary
+ */
+export const zProjectSummary = z.object({
+  can_create_tasks: z.boolean().optional().default(false),
+  project_id: z.uuid(),
+  title: z.string(),
+  workspace_id: z.uuid(),
+});
 
 /**
  * ProjectedNode
@@ -860,6 +1267,22 @@ export const zProposalStatus = z.enum([
 ]);
 
 /**
+ * ProposalIndexItem
+ */
+export const zProposalIndexItem = z.object({
+  base_digest: z.string(),
+  base_version: z.int(),
+  chat_id: z.uuid(),
+  created_at: z.iso.datetime({ offset: true }),
+  parent_proposal_id: z.uuid().nullable(),
+  proposal_id: z.uuid(),
+  request_text: z.string(),
+  requirement: zProposalRequirement,
+  status: zProposalStatus,
+  task_id: z.uuid(),
+});
+
+/**
  * ProposalProgress
  */
 export const zProposalProgress = z.object({
@@ -911,16 +1334,21 @@ export const zProposalView = z.object({
   chat_id: z.uuid(),
   coverage: z.array(z.string()).default([]),
   created_at: z.iso.datetime({ offset: true }),
+  data_subject_id: z.uuid().nullable(),
   decided_at: z.iso.datetime({ offset: true }).nullable(),
   decision_actor_id: z.uuid().nullable(),
   decision_actor_name: z.string().nullable(),
   dependent_decision: z.string().nullable(),
+  design_scope: z
+    .enum(['component_responsibility', 'data_flows', 'interactions'])
+    .default('component_responsibility'),
   diagnostics: z.array(z.string()).default([]),
   diff: z.array(zProposalDelta).default([]),
   evidence: z.array(zProposalEvidence).default([]),
   feedback: z.string().nullable(),
   gap: z.string().nullable(),
   input_digest: z.string().nullable(),
+  interaction_subject_id: z.uuid().nullable(),
   message_id: z.uuid(),
   model_profile: z.string().default(''),
   observed_head: z.string(),
@@ -932,6 +1360,7 @@ export const zProposalView = z.object({
   request_text: z.string(),
   requirement: zProposalRequirement,
   review_digest: z.string().nullable(),
+  source_sketch_id: z.uuid().nullable(),
   stale_base: zProposalStaleBase.nullable(),
   status: zProposalStatus,
   task_id: z.uuid(),
@@ -1164,6 +1593,22 @@ export const zRevisionEnvelope = z.object({
 });
 
 /**
+ * RevisionFile
+ */
+export const zRevisionFile = z.object({
+  content: z.string(),
+  path: z.string(),
+});
+
+/**
+ * RevisionFiles
+ */
+export const zRevisionFiles = z.object({
+  files: z.array(zRevisionFile),
+  revision: zGitRevisionEnvelope,
+});
+
+/**
  * RiskView
  */
 export const zRiskView = z.object({
@@ -1266,6 +1711,26 @@ export const zExtractionMatches = z.object({
 });
 
 /**
+ * OverviewAnalysis
+ */
+export const zOverviewAnalysis = z.object({
+  created_at: z.iso.datetime({ offset: true }),
+  cycle: z.int(),
+  href: z.string(),
+  id: z.uuid(),
+  model: z.string(),
+  status: zRunStatus,
+});
+
+/**
+ * OverviewAnalyses
+ */
+export const zOverviewAnalyses = z.object({
+  has_more: z.boolean(),
+  items: z.array(zOverviewAnalysis),
+});
+
+/**
  * RunView
  */
 export const zRunView = z.object({
@@ -1302,12 +1767,128 @@ export const zRunSnapshotEvent = z.object({
 });
 
 /**
+ * SaveBrdAddendum
+ */
+export const zSaveBrdAddendum = z.object({
+  decisions: z.array(zAddendumDecisionPin).min(1).max(100),
+  operation_id: z.uuid(),
+  text: z.string().min(1).max(50000),
+});
+
+/**
+ * SelectedDraftPublication
+ */
+export const zSelectedDraftPublication = z.object({
+  expected_current_version: z.int().gte(1),
+  reviewed_diff_digest: z.string().regex(/^[0-9a-f]{64}$/),
+  selected_draft_digest: z.string().regex(/^[0-9a-f]{64}$/),
+});
+
+/**
+ * SelectedOverviewAnalysis
+ */
+export const zSelectedOverviewAnalysis = z.object({
+  analysis_scope: z.string().default(''),
+  blocking_questions_count: z.int(),
+  coverage_complete: z.boolean(),
+  created_at: z.iso.datetime({ offset: true }),
+  cycle: z.int(),
+  href: z.string(),
+  id: z.uuid(),
+  model: z.string(),
+  open_questions_count: z.int(),
+  open_risks_count: z.int().default(0),
+  questions_count: z.int(),
+  requirements_count: z.int(),
+  resume_pending: z.boolean(),
+  resume_version: z.int(),
+  status: zRunStatus,
+});
+
+/**
  * SetRelationshipTargetCommand
  */
 export const zSetRelationshipTargetCommand = z.object({
   kind: z.literal('set_relationship_target'),
   relationship_id: z.uuid(),
   target_id: z.uuid(),
+});
+
+/**
+ * SketchEdgeKind
+ */
+export const zSketchEdgeKind = z.enum(['flow', 'call', 'read', 'write']);
+
+/**
+ * SketchEvidence
+ */
+export const zSketchEvidence = z.object({
+  quote: z.string().min(1).max(2000),
+  ref: z.string().regex(/^S[1-9][0-9]*$/),
+});
+
+export const zSketchKey = z.string().regex(/^[a-z][a-z0-9_-]{0,47}$/);
+
+/**
+ * SketchKind
+ */
+export const zSketchKind = z.enum(['data_flow', 'intersystem']);
+
+/**
+ * SketchCommand
+ */
+export const zSketchCommand = z.object({
+  instruction: z.string().min(1).max(4000),
+  kind: zSketchKind,
+  operation_id: z.uuid(),
+  parent_sketch_id: z.uuid().nullish(),
+  source: zDiagramSourceInput,
+});
+
+export const zSketchLabel = z.string().min(1).max(180);
+
+/**
+ * SketchEdge
+ */
+export const zSketchEdge = z.object({
+  condition: z.string().max(300).default(''),
+  data: z.string().max(300).default(''),
+  evidence: z.array(zSketchEvidence).min(1).max(8),
+  frequency: z.string().max(180).default(''),
+  id: zSketchKey,
+  kind: zSketchEdgeKind,
+  label: zSketchLabel,
+  protocol: z.string().max(180).default(''),
+  purpose: z.string().max(500).default(''),
+  security: z.string().max(300).default(''),
+  source: zSketchKey,
+  target: zSketchKey,
+});
+
+/**
+ * SketchNodeKind
+ */
+export const zSketchNodeKind = z.enum([
+  'system',
+  'component',
+  'platform',
+  'actor',
+  'data',
+  'interface',
+]);
+
+export const zSketchText = z.string().min(1).max(2000);
+
+/**
+ * SketchNode
+ */
+export const zSketchNode = z.object({
+  description: zSketchText,
+  evidence: z.array(zSketchEvidence).min(1).max(8),
+  existing_object_id: z.uuid().nullable(),
+  id: zSketchKey,
+  kind: zSketchNodeKind,
+  label: zSketchLabel,
 });
 
 /**
@@ -1481,6 +2062,8 @@ export const zSourceSubject = z.object({
 export const zDiscussionSubject = z.discriminatedUnion('kind', [
   zRequirementSubject,
   zSourceSubject,
+  zDecisionSubject,
+  zModelDataSubject,
 ]);
 
 /**
@@ -1513,16 +2096,23 @@ export const zResumeRun = z.object({
  */
 export const zStartProposal = z.object({
   confirm_evidence: z.literal(true),
+  data_subject_id: z.uuid().nullish(),
+  design_scope: z
+    .enum(['component_responsibility', 'data_flows', 'interactions'])
+    .optional()
+    .default('component_responsibility'),
   expected_base_head: zGitSha.nullish(),
   expected_digest: zProposalDigest,
   expected_observed_head: zGitSha.nullish(),
   expected_version: z.int().gte(1),
   feedback: zProposalText.nullish(),
+  interaction_subject_id: z.uuid().nullish(),
   operation_id: z.uuid(),
   parent_proposal_id: z.uuid().nullish(),
   request_text: zProposalText,
   requirement_id: z.uuid(),
   requirement_revision: z.int().gte(1),
+  source_sketch_id: z.uuid().nullish(),
   view_id: z.uuid(),
 });
 
@@ -1558,10 +2148,12 @@ export const zStructuredMode = z.enum(['native_json_schema', 'json_text']);
  */
 export const zModelProfile = z.object({
   context_window: z.int(),
+  input_limit: z.int().nullable(),
   mode: zStructuredMode,
   name: z.string(),
   output_limit: z.int(),
   service_tokens: z.int().default(0),
+  shared_context: z.boolean().default(true),
 });
 
 /**
@@ -1586,12 +2178,16 @@ export const zStoredModelProfile = z.object({
   base_url: z.string(),
   concurrency: z.int(),
   context_window: z.int(),
+  input_limit: z.int().nullable(),
   model: z.string(),
   output_limit: z.int(),
+  response_expansion: z.number().nullable(),
   retry: zStoredRetryProfile,
   service_tokens: z.int(),
+  shared_context: z.boolean().default(true),
   structured_mode: zStructuredMode,
   temperature: z.number(),
+  tokenizer_encoding: z.string().nullable(),
 });
 
 /**
@@ -1723,6 +2319,47 @@ export const zArchitectureObjectOutput = z.object({
 });
 
 /**
+ * DataFlowRow
+ */
+export const zDataFlowRow = z.object({
+  access_mode: zAccessMode,
+  attributes: z.array(zAttribute),
+  data_sets: z.array(zDataEntity),
+  id: z.uuid(),
+  interaction_id: z.uuid().nullable(),
+  interface: zDataEntity.nullable(),
+  name: z.string(),
+  periodicity: z.string().nullable(),
+  provenance: zProvenance,
+  readiness: z.string().nullable(),
+  revision: z.int(),
+  source: zDataEntity,
+  target: zDataEntity,
+  transfer_window: z.string().nullable(),
+  usages: z.array(zModelObjectUsage),
+});
+
+/**
+ * DataSetRow
+ */
+export const zDataSetRow = z.object({
+  attributes: z.array(zAttribute),
+  classification: z.string().nullable(),
+  composition: z.string().nullable(),
+  id: z.uuid(),
+  name: z.string(),
+  owner: zDataEntity.nullable(),
+  periodicity: z.string().nullable(),
+  platform: zDataEntity.nullable(),
+  provenance: zProvenance,
+  readiness: z.string().nullable(),
+  retention_period: z.string().nullable(),
+  revision: z.int(),
+  storage: zDataEntity.nullable(),
+  storage_description: z.string().nullable(),
+});
+
+/**
  * Decision
  */
 export const zDecision = z.object({
@@ -1738,6 +2375,115 @@ export const zDecision = z.object({
   rule_refs: z.array(zEntityRevision).default([]),
   status: zDecisionStatus.default('proposed'),
   subject_refs: z.array(zSubjectRef).default([]),
+});
+
+/**
+ * DecisionMemoryEntry
+ */
+export const zDecisionMemoryEntry = z.object({
+  applicable: z.boolean(),
+  decision: zDecision,
+  display_title: z.string(),
+  missing_links: z.array(z.string()),
+  origin: zDecisionOrigin.nullable(),
+  rationale: z.string(),
+  requirements: z.array(zRequirement),
+  rules: z.array(zArchitectureRule),
+  sources: z.array(zSourcePin),
+});
+
+/**
+ * DecisionMemoryDetail
+ */
+export const zDecisionMemoryDetail = z.object({
+  created_at: z.iso.datetime({ offset: true }),
+  entry: zDecisionMemoryEntry,
+  model_digest: z.string(),
+  task_id: z.uuid(),
+  version: z.int(),
+});
+
+/**
+ * DecisionMemoryView
+ */
+export const zDecisionMemoryView = z.object({
+  accepted_grounds: z.array(zEntityRevision),
+  created_at: z.iso.datetime({ offset: true }),
+  decisions: z.array(zDecisionMemoryEntry),
+  model_digest: z.string(),
+  task_id: z.uuid(),
+  version: z.int(),
+});
+
+/**
+ * InterfaceRow
+ */
+export const zInterfaceRow = z.object({
+  attributes: z.array(zAttribute),
+  id: z.uuid(),
+  name: z.string(),
+  owner: zDataEntity.nullable(),
+  port: z.string().nullable(),
+  protocol: z.string().nullable(),
+  provenance: zProvenance,
+  revision: z.int(),
+  security: z.string().nullable(),
+});
+
+/**
+ * InteractionRow
+ */
+export const zInteractionRow = z.object({
+  attributes: z.array(zAttribute),
+  flows: z.array(zDataFlowRow),
+  id: z.uuid(),
+  initiator: zDataEntity,
+  interface: zInterfaceRow.nullable(),
+  mode: z.string().nullable(),
+  name: z.string(),
+  port: z.string().nullable(),
+  protocol: z.string().nullable(),
+  provenance: zProvenance,
+  receiver: zDataEntity,
+  revision: z.int(),
+  security: z.string().nullable(),
+  usages: z.array(zModelObjectUsage),
+});
+
+/**
+ * ModelData
+ */
+export const zModelData = z.object({
+  data_sets: z.array(zDataSetRow),
+  diagram: zDataDiagram,
+  flows: z.array(zDataFlowRow),
+  model_digest: z.string(),
+  revision_label: z.string(),
+  source: zDiagramSourceOutput,
+  sources: z.array(zProposalSource),
+  task_id: z.uuid(),
+});
+
+/**
+ * ModelViewObject
+ */
+export const zModelViewObject = z.object({
+  object: zArchitectureObjectOutput,
+  usages: z.array(zModelObjectUsage),
+});
+
+/**
+ * ModelView
+ */
+export const zModelView = z.object({
+  model_digest: z.string(),
+  objects: z.array(zModelViewObject),
+  projection: zPlantUmlProjection,
+  references: z.array(zModelViewReference),
+  revision_label: z.string(),
+  source: zDiagramSourceOutput,
+  svg: z.string(),
+  svg_digest: z.string(),
 });
 
 /**
@@ -1793,6 +2539,77 @@ export const zRelationshipOutput = z.object({
 });
 
 /**
+ * SketchSource
+ */
+export const zSketchSource = z.object({
+  pin: zSourcePin.nullable(),
+  ref: z.string().regex(/^S[1-9][0-9]*$/),
+  subject: zSubjectRef.nullable(),
+  text: z.string().min(1).max(20000),
+});
+
+/**
+ * SketchGraph
+ */
+export const zSketchGraph = z.object({
+  edges: z.array(zSketchEdge).min(1).max(80),
+  kind: zSketchKind,
+  nodes: z.array(zSketchNode).min(2).max(40),
+  notes: z.array(zSketchText).max(16).default([]),
+  sources: z.array(zSketchSource).min(1).max(512),
+  title: zSketchLabel,
+});
+
+/**
+ * SketchView
+ */
+export const zSketchView = z.object({
+  chat_id: z.uuid(),
+  created_at: z.iso.datetime({ offset: true }),
+  graph: zSketchGraph,
+  instruction: z.string(),
+  kind: zSketchKind,
+  message_id: z.uuid(),
+  model_digest: z.string(),
+  parent_sketch_id: z.uuid().nullable(),
+  puml: z.string(),
+  revision_label: z.string(),
+  sketch_id: z.uuid(),
+  source: zDiagramSourceOutput,
+  svg_digest: z.string(),
+  task_id: z.uuid(),
+  version: z.int().gte(1),
+});
+
+/**
+ * SystemRow
+ */
+export const zSystemRow = z.object({
+  attributes: z.array(zAttribute),
+  id: z.uuid(),
+  kind: zObjectKind,
+  name: z.string(),
+  owner: zDataEntity.nullable(),
+  provenance: zProvenance,
+  revision: z.int(),
+});
+
+/**
+ * ModelInteractions
+ */
+export const zModelInteractions = z.object({
+  diagram: zInteractionDiagram,
+  interactions: z.array(zInteractionRow),
+  interfaces: z.array(zInterfaceRow),
+  model_digest: z.string(),
+  revision_label: z.string(),
+  source: zDiagramSourceOutput,
+  sources: z.array(zProposalSource),
+  systems: z.array(zSystemRow),
+  task_id: z.uuid(),
+});
+
+/**
  * TaskArchitectureScope
  */
 export const zTaskArchitectureScope = z.object({
@@ -1839,6 +2656,30 @@ export const zTaskArchitectureStatus = z.object({
   pending_operations: z.array(z.uuid()),
   published_draft_version: z.int().nullable(),
   published_head: z.string().nullable(),
+});
+
+/**
+ * TaskOverview
+ */
+export const zTaskOverview = z.object({
+  analyses: zOverviewAnalyses,
+  architecture: zOverviewArchitecture.nullable(),
+  documents_count: z.int(),
+  links: zOverviewLinks,
+  metrics: z.array(zOverviewMetric),
+  next_action: zOverviewAction,
+  project: zOverviewIdentity,
+  questions: z.array(zOverviewQuestion).max(2),
+  selected_analysis: zSelectedOverviewAnalysis.nullable(),
+  task: zOverviewIdentity,
+});
+
+/**
+ * TaskSummary
+ */
+export const zTaskSummary = z.object({
+  binding: zTaskBinding,
+  title: z.string(),
 });
 
 export const zText = z.string().min(1).max(16000);
@@ -1935,6 +2776,33 @@ export const zDecisionResult = z.object({
 });
 
 /**
+ * AddendumBasis
+ */
+export const zAddendumBasis = z.object({
+  decision: zDecisionResult,
+  question: zClarificationQuestion,
+});
+
+/**
+ * BrdAddendumView
+ */
+export const zBrdAddendumView = z.object({
+  author: z.string(),
+  author_id: z.uuid(),
+  basis: z.array(zAddendumBasis),
+  created_at: z.iso.datetime({ offset: true }),
+  id: z.uuid(),
+  operation_id: z.uuid(),
+  sha256: z.string(),
+  size: z.int(),
+  source_sha256: z.string(),
+  source_version_id: z.uuid(),
+  storage_key: z.string(),
+  task_id: z.uuid(),
+  text: z.string(),
+});
+
+/**
  * ClarificationView
  */
 export const zClarificationView = z.object({
@@ -1954,6 +2822,15 @@ export const zClarificationView = z.object({
 });
 
 /**
+ * PreparedBrdAddendum
+ */
+export const zPreparedBrdAddendum = z.object({
+  basis: z.array(zAddendumBasis),
+  source: zDocumentVersionView,
+  text: z.string(),
+});
+
+/**
  * PublishDraft
  */
 export const zPublishDraft = z.object({
@@ -1961,6 +2838,7 @@ export const zPublishDraft = z.object({
   expected_head: zGitSha,
   operation_id: z.uuid(),
   reason: zText,
+  selection: zSelectedDraftPublication.nullish(),
 });
 
 /**
@@ -2313,6 +3191,27 @@ export const zOperationView = z.object({
 });
 
 /**
+ * PublicationHistoryEntry
+ */
+export const zPublicationHistoryEntry = z.object({
+  author_name: z.string(),
+  created_at: z.iso.datetime({ offset: true }),
+  observed_head: z.string().nullable(),
+  operation: zOperationView,
+  reason: z.string(),
+});
+
+/**
+ * RepositoryHistory
+ */
+export const zRepositoryHistory = z.object({
+  drafts: z.array(zDraftHistoryEntry),
+  observed_main_head: zGitSha.nullable(),
+  publications: z.array(zPublicationHistoryEntry),
+  status: zTaskArchitectureStatus,
+});
+
+/**
  * RevisionView
  */
 export const zRevisionView = z.object({
@@ -2410,6 +3309,17 @@ export const zStartApiChatsChatIdRunsPostPath = z.object({
  */
 export const zStartApiChatsChatIdRunsPostResponse = zRunView;
 
+export const zChangeStateApiChatsChatIdStatePostBody = zChangeDiscussionState;
+
+export const zChangeStateApiChatsChatIdStatePostPath = z.object({
+  chat_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zChangeStateApiChatsChatIdStatePostResponse = zDiscussionStateView;
+
 export const zOperationApiClarificationOperationsOperationIdGetPath = z.object({
   operation_id: z.uuid(),
 });
@@ -2464,6 +3374,54 @@ export const zGetVersionApiDocumentVersionsVersionIdGetPath = z.object({
  * Successful Response
  */
 export const zGetVersionApiDocumentVersionsVersionIdGetResponse = zDocumentVersionView;
+
+export const zPrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostBody =
+  zPrepareBrdAddendum;
+
+export const zPrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostPath = z.object({
+  version_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zPrepareAddendumApiDocumentVersionsVersionIdAddendumPreparePostResponse =
+  zPreparedBrdAddendum;
+
+export const zAddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetPath = z.object({
+  version_id: z.uuid(),
+});
+
+/**
+ * Response Addendum Sources Api Document Versions  Version Id  Addendum Sources Get
+ *
+ * Successful Response
+ */
+export const zAddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponse =
+  z.array(zAddendumBasis);
+
+export const zListAddendumsApiDocumentVersionsVersionIdAddendumsGetPath = z.object({
+  version_id: z.uuid(),
+});
+
+/**
+ * Response List Addendums Api Document Versions  Version Id  Addendums Get
+ *
+ * Successful Response
+ */
+export const zListAddendumsApiDocumentVersionsVersionIdAddendumsGetResponse =
+  z.array(zBrdAddendumView);
+
+export const zSaveAddendumApiDocumentVersionsVersionIdAddendumsPostBody = zSaveBrdAddendum;
+
+export const zSaveAddendumApiDocumentVersionsVersionIdAddendumsPostPath = z.object({
+  version_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zSaveAddendumApiDocumentVersionsVersionIdAddendumsPostResponse = zBrdAddendumView;
 
 export const zContentApiDocumentVersionsVersionIdContentGetPath = z.object({
   version_id: z.uuid(),
@@ -2624,6 +3582,26 @@ export const zResumeApiExtractionsRunIdResumePostPath = z.object({
  */
 export const zResumeApiExtractionsRunIdResumePostResponse = zCommandResult;
 
+export const zRetryAvailabilityApiExtractionsRunIdRetryGetPath = z.object({
+  run_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRetryAvailabilityApiExtractionsRunIdRetryGetResponse = zExtractionRetryAvailability;
+
+export const zRetryExtractionApiExtractionsRunIdRetryPostBody = zExtractionRetry;
+
+export const zRetryExtractionApiExtractionsRunIdRetryPostPath = z.object({
+  run_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRetryExtractionApiExtractionsRunIdRetryPostResponse = zExtractionRetryReceipt;
+
 export const zGetStatusApiExtractionsRunIdStatusGetPath = z.object({
   run_id: z.uuid(),
 });
@@ -2682,6 +3660,24 @@ export const zSavePreferencesApiPreferencesPutBody = zPreferencesInput;
  * Successful Response
  */
 export const zSavePreferencesApiPreferencesPutResponse = zPreferencesOutput;
+
+/**
+ * Response Projects Api Projects Get
+ *
+ * Successful Response
+ */
+export const zProjectsApiProjectsGetResponse = z.array(zProjectSummary);
+
+export const zTasksApiProjectsProjectIdTasksGetPath = z.object({
+  project_id: z.uuid(),
+});
+
+/**
+ * Response Tasks Api Projects  Project Id  Tasks Get
+ *
+ * Successful Response
+ */
+export const zTasksApiProjectsProjectIdTasksGetResponse = z.array(zTaskSummary);
 
 export const zPrepareTaskApiProjectsProjectIdTasksPostBody = zCreateTask;
 
@@ -2805,6 +3801,17 @@ export const zImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostPat
  */
 export const zImportAnalysisApiTasksTaskIdArchitectureDraftImportAnalysisPostResponse = zDraftView;
 
+export const zImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostBody = zImportCatalog;
+
+export const zImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zImportCatalogApiTasksTaskIdArchitectureDraftImportCatalogPostResponse = zDraftView;
+
 export const zGetLastValidApiTasksTaskIdArchitectureDraftLastValidGetPath = z.object({
   task_id: z.uuid(),
 });
@@ -2886,6 +3893,15 @@ export const zDiffApiTasksTaskIdArchitectureDiffGetQuery = z.object({
  */
 export const zDiffApiTasksTaskIdArchitectureDiffGetResponse = zModelDiff;
 
+export const zHistoryApiTasksTaskIdArchitectureHistoryGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zHistoryApiTasksTaskIdArchitectureHistoryGetResponse = zRepositoryHistory;
+
 export const zInitializeApiTasksTaskIdArchitectureInitializePostBody = zInitializeArchitecture;
 
 export const zInitializeApiTasksTaskIdArchitectureInitializePostPath = z.object({
@@ -2907,6 +3923,21 @@ export const zGetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetPath
  */
 export const zGetOperationApiTasksTaskIdArchitectureOperationsOperationIdGetResponse =
   zOperationView;
+
+export const zPublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zPublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetQuery = z.object({
+  draft_version: z.int().gte(1),
+  head: z.string().regex(/^[0-9a-f]{40}$/),
+});
+
+/**
+ * Successful Response
+ */
+export const zPublicationReviewApiTasksTaskIdArchitecturePublicationReviewGetResponse =
+  zDraftPublicationReview;
 
 export const zPublishApiTasksTaskIdArchitecturePublicationsPostBody = zPublishDraft;
 
@@ -2946,6 +3977,16 @@ export const zGetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifact
 export const zGetArtifactApiTasksTaskIdArchitectureRevisionsShaArtifactsArtifactGetResponse =
   zGitArtifactView;
 
+export const zRevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetPath = z.object({
+  task_id: z.uuid(),
+  sha: z.string().regex(/^[0-9a-f]{40}$/),
+});
+
+/**
+ * Successful Response
+ */
+export const zRevisionFilesApiTasksTaskIdArchitectureRevisionsShaFilesGetResponse = zRevisionFiles;
+
 export const zRevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetPath =
   z.object({
     task_id: z.uuid(),
@@ -2961,6 +4002,62 @@ export const zRevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceI
  */
 export const zRevisionSourceApiTasksTaskIdArchitectureRevisionsShaSourcesSourceIdPartGetResponse =
   z.union([zDocumentVersionView, zStoredParse]);
+
+export const zResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostBody = zResolveAssumption;
+
+export const zResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostPath = z.object({
+  assumption_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zResolveApiTasksTaskIdAssumptionsAssumptionIdResolvePostResponse = zDecisionResult;
+
+export const zChatsApiTasksTaskIdChatsGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Chats Api Tasks  Task Id  Chats Get
+ *
+ * Successful Response
+ */
+export const zChatsApiTasksTaskIdChatsGetResponse = z.array(zChatView);
+
+export const zCreateChatApiTasksTaskIdChatsPostBody = zChatCreate;
+
+export const zCreateChatApiTasksTaskIdChatsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateChatApiTasksTaskIdChatsPostResponse = zChatView;
+
+export const zSnapshotApiTasksTaskIdChatsChatIdGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zSnapshotApiTasksTaskIdChatsChatIdGetResponse = zChatSnapshot;
+
+export const zUpdateChatApiTasksTaskIdChatsChatIdPatchBody = zChatUpdate;
+
+export const zUpdateChatApiTasksTaskIdChatsChatIdPatchPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zUpdateChatApiTasksTaskIdChatsChatIdPatchResponse = zChatView;
 
 export const zMessagesApiTasksTaskIdChatsChatIdDiagramsGetPath = z.object({
   chat_id: z.uuid(),
@@ -2985,6 +4082,31 @@ export const zCreateApiTasksTaskIdChatsChatIdDiagramsPostPath = z.object({
  * Successful Response
  */
 export const zCreateApiTasksTaskIdChatsChatIdDiagramsPostResponse = zDiagramView;
+
+export const zSubjectApiTasksTaskIdChatsChatIdDiscussionGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Subject Api Tasks  Task Id  Chats  Chat Id  Discussion Get
+ *
+ * Successful Response
+ */
+export const zSubjectApiTasksTaskIdChatsChatIdDiscussionGetResponse = zDiscussionView.nullable();
+
+export const zClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Clarifications Api Tasks  Task Id  Chats  Chat Id  Discussion Clarifications Get
+ *
+ * Successful Response
+ */
+export const zClarificationsApiTasksTaskIdChatsChatIdDiscussionClarificationsGetResponse =
+  zClarificationView.nullable();
 
 export const zChoicesApiTasksTaskIdChatsChatIdProposalChoicesGetPath = z.object({
   chat_id: z.uuid(),
@@ -3019,6 +4141,96 @@ export const zStartApiTasksTaskIdChatsChatIdProposalsPostPath = z.object({
  * Successful Response
  */
 export const zStartApiTasksTaskIdChatsChatIdProposalsPostResponse = zProposalReceipt;
+
+export const zStartApiTasksTaskIdChatsChatIdRunsPostBody = zStartRun;
+
+export const zStartApiTasksTaskIdChatsChatIdRunsPostPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zStartApiTasksTaskIdChatsChatIdRunsPostResponse = zRunView;
+
+export const zHistoryApiTasksTaskIdChatsChatIdSketchesGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response History Api Tasks  Task Id  Chats  Chat Id  Sketches Get
+ *
+ * Successful Response
+ */
+export const zHistoryApiTasksTaskIdChatsChatIdSketchesGetResponse = z.array(zSketchView);
+
+export const zCreateApiTasksTaskIdChatsChatIdSketchesPostBody = zSketchCommand;
+
+export const zCreateApiTasksTaskIdChatsChatIdSketchesPostPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateApiTasksTaskIdChatsChatIdSketchesPostResponse = zSketchView;
+
+export const zChangeStateApiTasksTaskIdChatsChatIdStatePostBody = zChangeDiscussionState;
+
+export const zChangeStateApiTasksTaskIdChatsChatIdStatePostPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zChangeStateApiTasksTaskIdChatsChatIdStatePostResponse = zDiscussionStateView;
+
+export const zOperationApiTasksTaskIdClarificationOperationsOperationIdGetPath = z.object({
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Operation Api Tasks  Task Id  Clarification Operations  Operation Id  Get
+ *
+ * Successful Response
+ */
+export const zOperationApiTasksTaskIdClarificationOperationsOperationIdGetResponse = z.union([
+  zDecisionResult,
+  zCommandResult,
+]);
+
+export const zMemoryApiTasksTaskIdDecisionMemoryGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zMemoryApiTasksTaskIdDecisionMemoryGetQuery = z.object({
+  version: z.int().gte(1).nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zMemoryApiTasksTaskIdDecisionMemoryGetResponse = zDecisionMemoryView;
+
+export const zDecisionApiTasksTaskIdDecisionMemoryDecisionIdGetPath = z.object({
+  decision_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+export const zDecisionApiTasksTaskIdDecisionMemoryDecisionIdGetQuery = z.object({
+  version: z.int().gte(1).nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDecisionApiTasksTaskIdDecisionMemoryDecisionIdGetResponse = zDecisionMemoryDetail;
 
 export const zSourcesApiTasksTaskIdDiagramSourcesGetPath = z.object({
   task_id: z.uuid(),
@@ -3064,10 +4276,485 @@ export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetPath = z.
   task_id: z.uuid(),
 });
 
+export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetQuery = z.object({
+  download: z.boolean().optional().default(false),
+});
+
 /**
  * Successful Response
  */
 export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetResponse = z.string();
+
+export const zOperationApiTasksTaskIdDiscussionOperationsOperationIdGetPath = z.object({
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zOperationApiTasksTaskIdDiscussionOperationsOperationIdGetResponse = zChatView;
+
+export const zCreateApiTasksTaskIdDiscussionsPostBody = zCreateDiscussion;
+
+export const zCreateApiTasksTaskIdDiscussionsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateApiTasksTaskIdDiscussionsPostResponse = zChatView;
+
+export const zRecoverApiTasksTaskIdDocumentUploadsRecoverPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Recover Api Tasks  Task Id  Document Uploads Recover Post
+ *
+ * Successful Response
+ */
+export const zRecoverApiTasksTaskIdDocumentUploadsRecoverPostResponse =
+  z.array(zUploadOperationView);
+
+export const zGetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetPath = z.object({
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetUploadOperationApiTasksTaskIdDocumentUploadsOperationIdGetResponse =
+  zUploadOperationView;
+
+export const zGetVersionApiTasksTaskIdDocumentVersionsVersionIdGetPath = z.object({
+  version_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetVersionApiTasksTaskIdDocumentVersionsVersionIdGetResponse = zDocumentVersionView;
+
+export const zPrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostBody =
+  zPrepareBrdAddendum;
+
+export const zPrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostPath =
+  z.object({
+    version_id: z.uuid(),
+    task_id: z.uuid(),
+  });
+
+/**
+ * Successful Response
+ */
+export const zPrepareAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumPreparePostResponse =
+  zPreparedBrdAddendum;
+
+export const zAddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetPath =
+  z.object({
+    version_id: z.uuid(),
+    task_id: z.uuid(),
+  });
+
+/**
+ * Response Addendum Sources Api Tasks  Task Id  Document Versions  Version Id  Addendum Sources Get
+ *
+ * Successful Response
+ */
+export const zAddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponse =
+  z.array(zAddendumBasis);
+
+export const zListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetPath = z.object({
+  version_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response List Addendums Api Tasks  Task Id  Document Versions  Version Id  Addendums Get
+ *
+ * Successful Response
+ */
+export const zListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetResponse =
+  z.array(zBrdAddendumView);
+
+export const zSaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostBody =
+  zSaveBrdAddendum;
+
+export const zSaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostPath = z.object({
+  version_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zSaveAddendumApiTasksTaskIdDocumentVersionsVersionIdAddendumsPostResponse =
+  zBrdAddendumView;
+
+export const zContentApiTasksTaskIdDocumentVersionsVersionIdContentGetPath = z.object({
+  version_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zContentApiTasksTaskIdDocumentVersionsVersionIdContentGetResponse = z.string();
+
+export const zGetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetPath = z.object({
+  version_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetResponse =
+  zParsedDocument;
+
+export const zDocumentsApiTasksTaskIdDocumentsGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Documents Api Tasks  Task Id  Documents Get
+ *
+ * Successful Response
+ */
+export const zDocumentsApiTasksTaskIdDocumentsGetResponse = z.array(zDocumentView);
+
+export const zUploadApiTasksTaskIdDocumentsPostBody = z.string();
+
+export const zUploadApiTasksTaskIdDocumentsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zUploadApiTasksTaskIdDocumentsPostQuery = z.object({
+  operation_id: z.uuid(),
+  filename: z.string().min(1).max(255),
+});
+
+/**
+ * Successful Response
+ */
+export const zUploadApiTasksTaskIdDocumentsPostResponse = zDocumentVersionView;
+
+export const zListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetPath = z.object({
+  file_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response List Versions Api Tasks  Task Id  Documents  File Id  Versions Get
+ *
+ * Successful Response
+ */
+export const zListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetResponse =
+  z.array(zDocumentVersionView);
+
+export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostBody = z.string();
+
+export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostPath = z.object({
+  file_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostQuery = z.object({
+  operation_id: z.uuid(),
+  filename: z.string().min(1).max(255),
+});
+
+/**
+ * Successful Response
+ */
+export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponse = zDocumentVersionView;
+
+export const zGetOperationApiTasksTaskIdExtractionOperationsOperationIdGetPath = z.object({
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetOperationApiTasksTaskIdExtractionOperationsOperationIdGetResponse =
+  zExtractionView;
+
+export const zListExtractionsApiTasksTaskIdExtractionsGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response List Extractions Api Tasks  Task Id  Extractions Get
+ *
+ * Successful Response
+ */
+export const zListExtractionsApiTasksTaskIdExtractionsGetResponse = z.array(zExtractionView);
+
+export const zStartApiTasksTaskIdExtractionsPostBody = zExtractionStart;
+
+export const zStartApiTasksTaskIdExtractionsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zStartApiTasksTaskIdExtractionsPostResponse = zExtractionView;
+
+export const zHistoryApiTasksTaskIdExtractionsHistoryGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zHistoryApiTasksTaskIdExtractionsHistoryGetQuery = z.object({
+  limit: z.int().gte(1).lte(100).optional().default(50),
+  offset: z.int().gte(0).optional().default(0),
+});
+
+/**
+ * Successful Response
+ */
+export const zHistoryApiTasksTaskIdExtractionsHistoryGetResponse = zExtractionHistory;
+
+export const zMatchingApiTasksTaskIdExtractionsMatchingGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zMatchingApiTasksTaskIdExtractionsMatchingGetQuery = z.object({
+  version_ids: z.array(z.uuid()).min(1).max(20),
+  analysis_scope: z.string().max(1000),
+  answer_history_mode: z.enum(['reuse', 'new']).optional().default('reuse'),
+  answer_history_id: z.uuid().nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zMatchingApiTasksTaskIdExtractionsMatchingGetResponse = zExtractionMatches;
+
+export const zGetApiTasksTaskIdExtractionsRunIdGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetApiTasksTaskIdExtractionsRunIdGetResponse = zExtractionView;
+
+export const zCancelApiTasksTaskIdExtractionsRunIdCancelPostPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCancelApiTasksTaskIdExtractionsRunIdCancelPostResponse = zExtractionView;
+
+export const zClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zClarificationsApiTasksTaskIdExtractionsRunIdClarificationsGetResponse =
+  zClarificationView;
+
+export const zAnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostBody =
+  zAnswerClarification;
+
+export const zAnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostPath = z.object({
+  run_id: z.uuid(),
+  question_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zAnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponse =
+  zDecisionResult;
+
+export const zResumeApiTasksTaskIdExtractionsRunIdResumePostBody = zResumeRun;
+
+export const zResumeApiTasksTaskIdExtractionsRunIdResumePostPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zResumeApiTasksTaskIdExtractionsRunIdResumePostResponse = zCommandResult;
+
+export const zRetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRetryAvailabilityApiTasksTaskIdExtractionsRunIdRetryGetResponse =
+  zExtractionRetryAvailability;
+
+export const zRetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostBody = zExtractionRetry;
+
+export const zRetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRetryExtractionApiTasksTaskIdExtractionsRunIdRetryPostResponse =
+  zExtractionRetryReceipt;
+
+export const zGetStatusApiTasksTaskIdExtractionsRunIdStatusGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetStatusApiTasksTaskIdExtractionsRunIdStatusGetResponse = zExtractionSummary;
+
+export const zListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetPath = z.object({
+  message_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response List Attachments Api Tasks  Task Id  Messages  Message Id  Document Versions Get
+ *
+ * Successful Response
+ */
+export const zListAttachmentsApiTasksTaskIdMessagesMessageIdDocumentVersionsGetResponse =
+  z.array(zDocumentVersionView);
+
+export const zAttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostBody =
+  zAttachDocument;
+
+export const zAttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostPath = z.object({
+  message_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zAttachDocumentApiTasksTaskIdMessagesMessageIdDocumentVersionsPostResponse =
+  zDocumentVersionView;
+
+/**
+ * Body
+ */
+export const zDataApiTasksTaskIdModelDataPostBody = z.discriminatedUnion('kind', [
+  zDraftDiagramSourceInput,
+  zGitDiagramSourceInput,
+]);
+
+export const zDataApiTasksTaskIdModelDataPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDataApiTasksTaskIdModelDataPostResponse = zModelData;
+
+/**
+ * Body
+ */
+export const zExportDataApiTasksTaskIdModelDataExportPostBody = z.discriminatedUnion('kind', [
+  zDraftDiagramSourceInput,
+  zGitDiagramSourceInput,
+]);
+
+export const zExportDataApiTasksTaskIdModelDataExportPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zExportDataApiTasksTaskIdModelDataExportPostResponse = z.string();
+
+/**
+ * Body
+ */
+export const zInteractionsApiTasksTaskIdModelInteractionsPostBody = z.discriminatedUnion('kind', [
+  zDraftDiagramSourceInput,
+  zGitDiagramSourceInput,
+]);
+
+export const zInteractionsApiTasksTaskIdModelInteractionsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zInteractionsApiTasksTaskIdModelInteractionsPostResponse = zModelInteractions;
+
+/**
+ * Body
+ */
+export const zExportInteractionsApiTasksTaskIdModelInteractionsExportPostBody =
+  z.discriminatedUnion('kind', [zDraftDiagramSourceInput, zGitDiagramSourceInput]);
+
+export const zExportInteractionsApiTasksTaskIdModelInteractionsExportPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zExportInteractionsApiTasksTaskIdModelInteractionsExportPostResponse = z.string();
+
+export const zModelViewApiTasksTaskIdModelViewPostBody = zDiagramSelection;
+
+export const zModelViewApiTasksTaskIdModelViewPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zModelViewApiTasksTaskIdModelViewPostResponse = zModelView;
+
+export const zGetOverviewApiTasksTaskIdOverviewGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+export const zGetOverviewApiTasksTaskIdOverviewGetQuery = z.object({
+  run_id: z.uuid().nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetOverviewApiTasksTaskIdOverviewGetResponse = zTaskOverview;
+
+export const zIndexApiTasksTaskIdProposalsGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Index Api Tasks  Task Id  Proposals Get
+ *
+ * Successful Response
+ */
+export const zIndexApiTasksTaskIdProposalsGetResponse = z.array(zProposalIndexItem);
 
 export const zGetApiTasksTaskIdProposalsProposalIdGetPath = z.object({
   proposal_id: z.uuid(),
@@ -3151,3 +4838,58 @@ export const zProgressApiTasksTaskIdProposalsProposalIdStatusGetPath = z.object(
  * Successful Response
  */
 export const zProgressApiTasksTaskIdProposalsProposalIdStatusGetResponse = zProposalProgress;
+
+export const zRunApiTasksTaskIdRunsRunIdGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRunApiTasksTaskIdRunsRunIdGetResponse = zRunView;
+
+export const zCancelApiTasksTaskIdRunsRunIdCancelPostPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCancelApiTasksTaskIdRunsRunIdCancelPostResponse = zRunView;
+
+export const zStreamApiTasksTaskIdRunsRunIdEventsGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zStreamApiTasksTaskIdRunsRunIdEventsGetResponse = z.string();
+
+export const zGetApiTasksTaskIdSketchesSketchIdGetPath = z.object({
+  sketch_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetApiTasksTaskIdSketchesSketchIdGetResponse = zSketchView;
+
+export const zDownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetPath = z.object({
+  sketch_id: z.uuid(),
+  file_format: z.enum(['svg', 'puml']),
+  task_id: z.uuid(),
+});
+
+export const zDownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetQuery = z.object({
+  download: z.boolean().optional().default(false),
+});
+
+/**
+ * Successful Response
+ */
+export const zDownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponse = z.string();

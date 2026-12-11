@@ -1,10 +1,13 @@
+import { useMemo } from 'react';
 import { z } from 'zod';
-import { scopeKey } from '../../shared/api/client';
-import { sessionStore } from '../../shared/ui/session-storage';
+import { scopeKey } from '../../shared/api/scope/task-address';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { commandStore } from '../../shared/storage/command-store';
+import { sessionStore } from '../../shared/storage/session-storage';
+import { readStoredCommand } from '../../shared/storage/stored-command';
 
-const prefix = `${scopeKey.join(':')}:documents`;
 const draftSchema = z.object({ versionIds: z.array(z.string()), scope: z.string() });
-const extractionCommandSchema = z.object({
+export const extractionCommandSchema = z.object({
   operation_id: z.uuid(),
   version_ids: z.array(z.string()),
   analysis_scope: z.string(),
@@ -19,40 +22,6 @@ const uploadDescriptionSchema = z.object({
   sha256: z.string(),
 });
 export type UploadDescription = z.infer<typeof uploadDescriptionSchema>;
-
-function readSaved<T>(key: string, schema: z.ZodType<T>): T | null {
-  try {
-    const value: unknown = JSON.parse(sessionStore.get(key) ?? 'null');
-    return schema.safeParse(value).data ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export const analysisDraft = {
-  read: () => readSaved(`${prefix}:draft`, draftSchema) ?? { versionIds: [], scope: '' },
-  save: (draft: z.infer<typeof draftSchema>) =>
-    sessionStore.set(`${prefix}:draft`, JSON.stringify(draft)),
-};
-export const extractionCommand = {
-  read: () => readSaved(`${prefix}:analysis`, extractionCommandSchema),
-  save: (command: z.infer<typeof extractionCommandSchema>) =>
-    sessionStore.set(`${prefix}:analysis`, JSON.stringify(command)),
-  clear: (operationId: string) => {
-    if (extractionCommand.read()?.operation_id === operationId)
-      sessionStore.remove(`${prefix}:analysis`);
-  },
-};
-export const uploadDescription = {
-  read: (fileId: string | null) =>
-    readSaved(`${prefix}:upload:${fileId ?? 'new'}`, uploadDescriptionSchema),
-  save: (command: UploadDescription) =>
-    sessionStore.set(`${prefix}:upload:${command.fileId ?? 'new'}`, JSON.stringify(command)),
-  clear: (command: UploadDescription) => {
-    if (uploadDescription.read(command.fileId)?.operationId === command.operationId)
-      sessionStore.remove(`${prefix}:upload:${command.fileId ?? 'new'}`);
-  },
-};
 
 export async function describeUpload(
   file: File,
@@ -81,4 +50,31 @@ export function sameUpload(left: UploadDescription, right: UploadDescription): b
     left.size === right.size &&
     left.sha256 === right.sha256
   );
+}
+
+function createSavedWork(scopeKey: readonly unknown[]) {
+  const prefix = `${scopeKey.join(':')}:documents`;
+  const analysisDraft = {
+    read: () => readStoredCommand(`${prefix}:draft`, draftSchema) ?? { versionIds: [], scope: '' },
+    save: (draft: z.infer<typeof draftSchema>) =>
+      sessionStore.set(`${prefix}:draft`, JSON.stringify(draft)),
+  };
+  const extractionCommand = commandStore(`${prefix}:analysis`, extractionCommandSchema);
+  const uploadDescription = {
+    read: (fileId: string | null) =>
+      readStoredCommand(`${prefix}:upload:${fileId ?? 'new'}`, uploadDescriptionSchema),
+    save: (command: UploadDescription) =>
+      sessionStore.set(`${prefix}:upload:${command.fileId ?? 'new'}`, JSON.stringify(command)),
+    clear: (command: UploadDescription) => {
+      if (uploadDescription.read(command.fileId)?.operationId === command.operationId)
+        sessionStore.remove(`${prefix}:upload:${command.fileId ?? 'new'}`);
+    },
+  };
+
+  return { analysisDraft, extractionCommand, uploadDescription };
+}
+export const { analysisDraft, extractionCommand, uploadDescription } = createSavedWork(scopeKey);
+export function useSavedWork() {
+  const { key } = useTaskScope();
+  return useMemo(() => createSavedWork(key), [key]);
 }

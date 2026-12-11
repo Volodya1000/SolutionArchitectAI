@@ -1,0 +1,7 @@
+{
+  "eligible": true,
+  "attempts_used": 0,
+  "max_attempts": 2,
+  "expected_requests": 4,
+  "reason": null
+}

@@ -15,7 +15,7 @@ from backend.test_helpers.proposals import proposal_record, proposal_stores, rea
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
-from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     recover_proposals,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
@@ -140,6 +140,7 @@ async def test_task_and_chat_isolation_hides_attempts_in_shared_workspace(
     async with proposal_stores(
         analysis_sessions, ActorContext.local(neighbor_task)
     ).open() as store:
+        assert await store.index() == ()
         assert await store.messages(neighbor_chat) == ()
         with pytest.raises(Missing, match="proposal"):
             await store.get(record.view.proposal_id)

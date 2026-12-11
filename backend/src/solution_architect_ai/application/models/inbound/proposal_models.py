@@ -39,6 +39,11 @@ class ProposalAction(StrEnum):
 
 class StartProposal(DTO):
     operation_id: UUID
+    design_scope: Literal["component_responsibility", "data_flows", "interactions"] = (
+        "component_responsibility"
+    )
+    data_subject_id: UUID | None = None
+    interaction_subject_id: UUID | None = None
     request_text: ProposalText
     expected_version: Annotated[int, Field(ge=1)]
     expected_digest: ProposalDigest
@@ -50,6 +55,7 @@ class StartProposal(DTO):
     feedback: ProposalText | None = None
     expected_base_head: GitSha | None = None
     expected_observed_head: GitSha | None = None
+    source_sketch_id: UUID | None = None
 
     @field_validator("confirm_evidence", mode="before")
     @classmethod
@@ -60,6 +66,10 @@ class StartProposal(DTO):
 
     @model_validator(mode="after")
     def revision_feedback(self) -> Self:
+        if self.data_subject_id is not None and self.design_scope != "data_flows":
+            raise ValueError("A data subject requires data_flows scope")
+        if self.interaction_subject_id is not None and self.design_scope != "interactions":
+            raise ValueError("An interaction subject requires interactions scope")
         if (self.parent_proposal_id is None) != (self.feedback is None):
             raise ValueError("A revision requires both parent_proposal_id and feedback")
         if (self.expected_base_head is None) != (self.expected_observed_head is None):
@@ -103,6 +113,19 @@ class ProposalChoices(DTO):
     observed_head: str
     requirements: tuple[ProposalRequirement, ...]
     views: tuple[ProposalViewChoice, ...]
+
+
+class ProposalIndexItem(DTO):
+    proposal_id: UUID
+    task_id: UUID
+    chat_id: UUID
+    parent_proposal_id: UUID | None
+    request_text: str
+    status: ProposalStatus
+    base_version: int
+    base_digest: str
+    requirement: ProposalRequirement
+    created_at: datetime
 
 
 class ProposalDelta(DTO):
@@ -164,6 +187,11 @@ class ProposalProgress(DTO):
 
 
 class ProposalIdentity(DTO):
+    data_subject_id: UUID | None = None
+    interaction_subject_id: UUID | None = None
+    design_scope: Literal["component_responsibility", "data_flows", "interactions"] = (
+        "component_responsibility"
+    )
     proposal_id: UUID
     message_id: UUID
     task_id: UUID
@@ -173,6 +201,7 @@ class ProposalIdentity(DTO):
     author_name: str
     created_at: datetime
     feedback: str | None = None
+    source_sketch_id: UUID | None = None
 
 
 class ProposalBasis(DTO):
@@ -193,6 +222,11 @@ class ProposalDecisionAudit(DTO):
 
 
 class ProposalView(DTO):
+    data_subject_id: UUID | None = None
+    interaction_subject_id: UUID | None = None
+    design_scope: Literal["component_responsibility", "data_flows", "interactions"] = (
+        "component_responsibility"
+    )
     proposal_id: UUID
     message_id: UUID
     task_id: UUID
@@ -234,6 +268,7 @@ class ProposalView(DTO):
     decision_actor_name: str | None = None
     decided_at: datetime | None = None
     applicability_review_available: bool = False
+    source_sketch_id: UUID | None = None
 
     @classmethod
     def started(

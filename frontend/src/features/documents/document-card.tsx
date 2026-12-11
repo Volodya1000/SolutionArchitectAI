@@ -1,12 +1,15 @@
+import { documentVersionsOptions } from '../../shared/api/queries/document-queries';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { scopeKey } from '../../shared/api/client';
-import { documentVersions, type Document, type DocumentVersion } from '../../shared/api/documents';
+import { useSearchParams } from 'react-router';
+import { type Document, type DocumentVersion } from '../../shared/api/resources/documents';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
-import { QueryError } from '../../shared/ui/query-error';
-import { LatestVersionChoice } from './latest-version-choice';
-import { UploadForm } from './upload-form';
+import { QueryError } from '../../shared/ui/feedback/query-error';
+import { documentVersionLabel } from '../../shared/ui/labels/resource-labels';
+import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
+import { UploadForm } from './upload/upload-form';
+import { LatestVersionChoice } from './versions/latest-version-choice';
 
 export function DocumentCard({
   document,
@@ -17,10 +20,10 @@ export function DocumentCard({
   selected: ReadonlySet<string>;
   toggle: (id: string) => void;
 }) {
+  const scope = useTaskScope();
   const [expanded, setExpanded] = useState(false);
   const versions = useQuery({
-    queryKey: [...scopeKey, 'documents', document.file_id, 'versions'],
-    queryFn: () => documentVersions(document.file_id),
+    ...documentVersionsOptions(scope, document.file_id),
     enabled: expanded,
   });
   return (
@@ -61,7 +64,7 @@ export function DocumentCard({
           )}
           {versions.data && (
             <div className="table-scroll">
-              <table className="workspace-table">
+              <table className="workspace-table document-version-table">
                 <caption className="sr-only">Версии {document.name}</caption>
                 <thead>
                   <tr>
@@ -76,6 +79,7 @@ export function DocumentCard({
                     <VersionRow
                       key={version.version_id}
                       version={version}
+                      versions={versions.data}
                       selected={selected.has(version.version_id)}
                       toggle={toggle}
                     />
@@ -93,10 +97,12 @@ export function DocumentCard({
 
 function VersionRow({
   version,
+  versions,
   selected,
   toggle,
 }: {
   version: DocumentVersion;
+  versions: DocumentVersion[];
   selected: boolean;
   toggle: (id: string) => void;
 }) {
@@ -111,13 +117,13 @@ function VersionRow({
         <input
           type="checkbox"
           checked={selected}
-          aria-label={`Анализировать ${version.original_name} · ${id}`}
+          aria-label={`Анализировать ${documentVersionLabel(version, versions)}`}
           onChange={() => toggle(id)}
         />
       </td>
       <td>
         <Link className="text-link" to={`/documents?${destination.toString()}`}>
-          {version.original_name} · {id.slice(0, 8)}
+          {documentVersionLabel(version, versions)}
         </Link>
       </td>
       <td>

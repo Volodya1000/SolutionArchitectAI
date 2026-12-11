@@ -9,7 +9,7 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.internal.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
@@ -29,6 +29,7 @@ from solution_architect_ai.application.internal.validation.validation_errors imp
     EvidenceValidationFailure,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
+    LocatorView,
     RequirementView,
     SourceRef,
 )
@@ -38,7 +39,7 @@ from solution_architect_ai.application.models.inbound.model_profile import (
 )
 from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.application.models.outbound.structured_models import StructuredResponse
-from solution_architect_ai.domain.documents import ParsedDocument
+from solution_architect_ai.domain.documents import ParsedDocument, SourceLocator
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 from solution_architect_ai.infrastructure.llm.response_decoder import decode_response
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
@@ -53,6 +54,7 @@ def candidate_context(
     document: ParsedDocument = DocumentParser().parse(
         uuid4(), uuid4(), SOURCE_TEXT.encode(), "requirements.md", "text/markdown"
     )
+    locator: SourceLocator = document.fragments[0].locator
     requirement: RequirementView = RequirementView(
         id=uuid4(),
         category=RequirementCategory.FUNCTIONAL,
@@ -64,7 +66,13 @@ def candidate_context(
                 version_id=document.version_id,
                 sha256=document.sha256,
                 fragment_id=str(document.fragments[0].fragment_id),
-                locator=None,
+                locator=LocatorView(
+                    kind=locator.kind.value,
+                    start=locator.start,
+                    end=locator.end,
+                    section=locator.section,
+                    path=locator.path,
+                ),
                 quote=quote,
                 status=status,
                 reason=reason,

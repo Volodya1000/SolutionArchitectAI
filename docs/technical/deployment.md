@@ -194,6 +194,23 @@ backend/migrate одного проекта использует один image.
 
 Браузер обращается к относительному `/api`; Vite proxy/Nginx маршрутизирует запросы backend через Compose DNS. Deep links SPA возвращают index.html, API errors сохраняют собственные статус/JSON. SSE требует отключить buffering и согласовать proxy idle timeout; отмена server run — отдельный API. Backend не передаёт ключи в браузер. Для отдельного dev frontend задаётся конкретный CORS origin, не wildcard с credentials.
 
+Nginx использует `API_PROXY_READ_TIMEOUT` (необязательная переменная `.env`/контейнера),
+по умолчанию `3660s`: максимальный разрешённый бюджет генерации backend `3600s`
+и минута на завершение ответа. Текущий профиль `config/app.yaml` задаёт `600s` на
+вызов LLM и `1800s` на операцию. Proxy не читает YAML приложения: default покрывает
+весь допустимый диапазон. Это timeout между чтениями upstream, а не ограничение
+общей длительности SSE; heartbeat сохраняет соединение. Значение ниже бюджета
+синхронной операции может преждевременно вернуть `504`.
+
+Собственные ошибки Nginx для распознанных API URI возвращают JSON `{"code":"..."}`
+с исходным статусом: например, `413/document_too_large`, `502/backend_unavailable`,
+`504/backend_timeout`. У них `Cache-Control: private, no-store`, `nosniff` и
+`Referrer-Policy: same-origin`. Лимит тела `20m` соответствует лимиту файлов backend
+в 20 МиБ. `proxy_intercept_errors off` сохраняет тела и дополнительные поля ошибок
+FastAPI. При наличии upstream Cache-Control Nginx не добавляет второй заголовок;
+fallback действует только на API без такого поля. Ошибки frontend остаются HTML.
+Подробности и проверки: [HTTP-ответы Presentation](http-responses.md).
+
 Локальная разработка использует bind mounts кода и hot reload; поставляемые образы — immutable multi-stage images, статический frontend без Node runtime, backend без dev tools/reload. Версии и lock-файлы фиксируются при реализации. Порты локальной разработки публикуются на loopback. Удалённая эксплуатация требует отдельно согласованных auth/access/data правил; этот документ их не утверждает.
 
 Dishka lifespan закрывает clients/pools/tasks. Alembic migrations и первый `AsyncPostgresSaver.setup()` выполняются до readiness управляемой инициализацией, а не конкурентно каждым worker. [Compose service_healthy](https://docs.docker.com/compose/how-tos/startup-order/) задаёт ожидание PostgreSQL; сам порядок старта готовности не гарантирует. Readiness проверяет schema version, DB/Git/file access и pending recovery. Liveness проверяет процесс; LLM availability показывается отдельно degraded, не скрывает историю. Health check не запускает генерацию/JVM каждый раз.

@@ -10,6 +10,7 @@ from solution_architect_ai.presentation.dependencies.architecture import (
     ReadArchitecture,
     ReadDraftProjection,
     ReadDraftRevision,
+    WriteCatalogImport,
     WriteDraftEdit,
     WriteDraftImport,
 )
@@ -52,3 +53,8 @@ async def get_revision(request: ReadDraftRevision) -> DraftView:
 @router.get("/views/{view_id}")
 async def get_view(request: ReadDraftProjection) -> ViewProjection:
     return await request.service.projection(request.view_id, request.version)
+
+
+@router.post("/import-catalog")
+async def import_catalog(request: WriteCatalogImport) -> DraftView:
+    return await request.service.import_catalog(request.body)

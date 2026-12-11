@@ -1,0 +1,600 @@
+{
+  "version": 1,
+  "source": "docs/pdf/example.pdf, physical pages2–5 only (I–II)",
+  "purpose": "Independent evaluator checklist; never input to generating model",
+  "pre_registered_from_source_before_reading_run_outputs": true,
+  "requirements": [
+    {
+      "code": "R-01",
+      "conditions": [
+        {
+          "id": "R-01.1",
+          "condition": "Новые продажи в течение дня",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-01.2",
+          "condition": "Не более минуты при штатной работе",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-01.3",
+          "condition": "При сбое/паузе действует восстановление R-06; минутная задержка временно не применяется",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "R-02",
+      "conditions": [
+        {
+          "id": "R-02.1",
+          "condition": "Полный справочник каждый день в 06:00 UTC",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-02.2",
+          "condition": "Обновление закончено до 06:15 UTC",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-02.3",
+          "condition": "Справочник доступен до обработки продаж",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "R-03",
+      "conditions": [
+        {
+          "id": "R-03.1",
+          "condition": "30 календарных дней включая текущий по UTC",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-03.2",
+          "condition": "Источник задаёт дату продажи",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-03.3",
+          "condition": "С начала дня отчёты исключают продажи вне окна",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-03.4",
+          "condition": "Удаление вне окна из рабочего хранилища до 00:05 UTC",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-03.5",
+          "condition": "Повторно доставленные продажи старше окна не сохраняются",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-03.6",
+          "condition": "После восстановления очистка до открытия доступа",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-03.7",
+          "condition": "Один номер продажи не создаёт дубль",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "R-04",
+      "conditions": [
+        {
+          "id": "R-04.1",
+          "condition": "Выбор дня в пределах 30-дневного окна",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-04.2",
+          "condition": "Только подразделения с продажами",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-04.3",
+          "condition": "Наименование, количество и общая сумма",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-04.4",
+          "condition": "Пустая сводка при отсутствии продаж",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-04.5",
+          "condition": "Отклонение даты вне окна с допустимым диапазоном",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "R-05",
+      "conditions": [
+        {
+          "id": "R-05.1",
+          "condition": "CSV: Дата, Подразделение, Количество продаж, Сумма",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-05.2",
+          "condition": "Расчёт на момент запроса",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-05.3",
+          "condition": "Пустая сводка — только заголовок",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "R-06",
+      "conditions": [
+        {
+          "id": "R-06.1",
+          "condition": "Сохранение полученных данных при сбое",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-06.2",
+          "condition": "Состояние и время последней успешной обработки",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-06.3",
+          "condition": "Не терять ожидающие продажи",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-06.4",
+          "condition": "При неизвестном подразделении пауза",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-06.5",
+          "condition": "Причина паузы показана",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-06.6",
+          "condition": "Уведомить эксплуатацию",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-06.7",
+          "condition": "Эксплуатация исправляет справочник",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-06.8",
+          "condition": "Возобновить с ранее не обработанной продажи",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-06.9",
+          "condition": "Исправление и накопленные продажи обработаны до 4 часов с начала сбоя",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "R-07",
+      "conditions": [
+        {
+          "id": "R-07.1",
+          "condition": "Аналитик передаёт CSV назначенной внешней системе",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-07.2",
+          "condition": "Подтверждение внешнего приёма либо Передача не подтверждена",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "R-07.3",
+          "condition": "Автоматические повторы не требуются",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "N-01",
+      "conditions": [
+        {
+          "id": "N-01.1",
+          "condition": "До 5000 продаж за день",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "N-01.2",
+          "condition": "20 подразделений",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "N-01.3",
+          "condition": "10 одновременных аналитиков",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "N-01.4",
+          "condition": "Сводка или CSV не более 5 секунд",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "N-02",
+      "conditions": [
+        {
+          "id": "N-02.1",
+          "condition": "Рабочие дни 08:00–18:00",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "N-02.2",
+          "condition": "Доступность 99,5%",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "N-02.3",
+          "condition": "Восстановление до 4 часов",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "N-02.4",
+          "condition": "Допустимая потеря до 24 часов",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "N-03",
+      "conditions": [
+        {
+          "id": "N-03.1",
+          "condition": "Продажи и сводка — конфиденциальные финансовые данные",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "N-03.2",
+          "condition": "Персональных сведений нет",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "N-03.3",
+          "condition": "Справочник и состояние загрузки — внутренние служебные",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "N-03.4",
+          "condition": "Каждый пользовательский запрос — сотрудник с подтверждённой ролью Аналитик",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "code": "SEC-01",
+      "conditions": [
+        {
+          "id": "SEC-01.1",
+          "condition": "TLS для всех соединений",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "SEC-01.2",
+          "condition": "Протокол/порт из каталога",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "SEC-02",
+      "conditions": [
+        {
+          "id": "SEC-02.1",
+          "condition": "Сервис проверяет каждый пользовательский запрос",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "SEC-02.2",
+          "condition": "Браузер не обращается к источникам/БД напрямую",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "SEC-03",
+      "conditions": [
+        {
+          "id": "SEC-03.1",
+          "condition": "Права сервисов по назначению",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "SEC-03.2",
+          "condition": "Без сессий и содержимого отчётов в журналах",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "SEC-04",
+      "conditions": [
+        {
+          "id": "SEC-04.1",
+          "condition": "Только назначенный внешний получатель",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "SEC-04.2",
+          "condition": "Защищённый канал с клиентским сертификатом и проверкой получателя",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "SEC-04.3",
+          "condition": "Обычный канал запрещён",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "SEC-05",
+      "conditions": [
+        {
+          "id": "SEC-05.1",
+          "condition": "2FA также для финансовой сводки без персональных данных",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "SEC-05.2",
+          "condition": "Без подтверждённого второго фактора отказ",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "SEC-06",
+      "conditions": [
+        {
+          "id": "SEC-06.1",
+          "condition": "Внешние запросы/передачи через proxy",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "SEC-06.2",
+          "condition": "Прямой выход запрещён",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "SEC-06.3",
+          "condition": "Также ответы и служебные данные",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "SEC-07",
+      "conditions": [
+        {
+          "id": "SEC-07.1",
+          "condition": "Для рабочего профиля технологический proxy",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "SEC-07.2",
+          "condition": "Бизнес proxy только для клиентов24/7",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "SEC-07.3",
+          "condition": "Профиль из требований",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "SEC-08",
+      "conditions": [
+        {
+          "id": "SEC-08.1",
+          "condition": "Конфиденциальные финансовые данные требуют защиты внешней передачи",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "SEC-08.2",
+          "condition": "HTTPS/TLS и сквозной клиентский сертификат удовлетворяют шифрованию",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "ARCH-01",
+      "conditions": [
+        {
+          "id": "ARCH-01.1",
+          "condition": "При соответствии переиспользовать корпоративные сервисы, брокер, БД",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "ARCH-01.2",
+          "condition": "Новая платформа с обоснованием",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "ARCH-02",
+      "conditions": [
+        {
+          "id": "ARCH-02.1",
+          "condition": "Дневная загрузка отделена от пользовательского обслуживания",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "VIEW-01",
+      "conditions": [
+        {
+          "id": "VIEW-01.1",
+          "condition": "Логические системы/сервисы Application Component",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "VIEW-01.2",
+          "condition": "Хранимые данные Data Object",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "VIEW-01.3",
+          "condition": "Передача Flow, чтение/запись Access",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "VIEW-01.4",
+          "condition": "ПО СУБД System Software",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "VIEW-01.5",
+          "condition": "Направленная Association обозначает инициатора",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "code": "CONTEXT",
+      "conditions": [
+        {
+          "id": "CONTEXT.1",
+          "condition": "Все даты/расписания UTC",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "CONTEXT.2",
+          "condition": "Резервные копии7суток;30дней относится рабочему набору",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "CONTEXT.3",
+          "condition": "Справочник полный к05:45",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "CONTEXT.4",
+          "condition": "Брокер хранит события не менее7суток; at least once",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "CONTEXT.5",
+          "condition": "ACK продажи после надёжного сохранения",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "CONTEXT.6",
+          "condition": "Источник справочника только чтение",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "CONTEXT.7",
+          "condition": "Исключений в этом примере нет",
+          "status": "not_evaluated",
+          "evidence": []
+        },
+        {
+          "id": "CONTEXT.8",
+          "condition": "HTTP CONNECT к proxy443, отдельный сквозной TLS; proxy не расшифровывает данные",
+          "status": "not_evaluated",
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,17 @@
-import { questionBlocksCompletion, type ClarificationView } from '../../shared/api/clarifications';
-import { useClarifications } from '../../shared/api/use-clarifications';
-import { QueryError } from '../../shared/ui/query-error';
-import { AnswerForm } from './answer-form';
-import { HumanDecision } from './decision';
-import { QuestionDetails } from './question-details';
-import { ClarificationRisks } from './risks';
+import {
+  questionBlocksCompletion,
+  type ClarificationView,
+  type Question,
+} from '../../shared/api/resources/clarifications';
+import { useClarifications } from '../../shared/api/queries/use-clarifications';
+import { QueryError } from '../../shared/ui/feedback/query-error';
+import { AnswerForm } from './answers/answer-form';
+import { HumanDecision } from './questions/decision';
+import { QuestionDetails } from './questions/question-details';
+import { ClarificationRisks } from './questions/risks';
 import { ConflictDiagnostics } from './conflict-diagnostics';
+
+export type QuestionFilter = 'all' | 'open' | 'blocking';
 
 export function Clarifications({ runId }: { runId: string }) {
   const query = useClarifications(runId);
@@ -45,33 +51,33 @@ export function ClarificationContent({ view }: { view: ClarificationView }) {
 
 export function ClarificationQuestions({
   view,
-  compactSources = false,
-  openOnly = false,
+  filter = 'all',
   tabbed = false,
+  selectedQuestionId = null,
 }: {
   view: ClarificationView;
   compactSources?: boolean;
-  openOnly?: boolean;
+  filter?: QuestionFilter;
   tabbed?: boolean;
+  selectedQuestionId?: string | null;
 }) {
   const questions = view.questions.filter(
-    (question) => !openOnly || questionBlocksCompletion(question),
+    (question) => question.id === selectedQuestionId || matchesQuestionFilter(question, filter),
   );
   const blockers = view.questions.filter(questionBlocksCompletion).length;
   return (
     <section className="clarifications" aria-label="Уточнения требований">
-      <div className="section-heading">
+      <div className="section-heading" hidden={tabbed}>
         <h2>Уточнения A-01</h2>
         <span className="notice" role="status">
           Блокирующих вопросов: {blockers}
         </span>
       </div>
-      <p className="notice">
-        Цикл {view.cycle + 1}
-        {view.resume_pending ? ' · Продолжение поставлено в очередь' : ''}
-      </p>
-      {questions.length === 0 && <p className="notice">Открытых вопросов нет.</p>}
-      <ConflictDiagnostics view={view} />
+      {view.resume_pending && <p className="notice">Продолжение поставлено в очередь</p>}
+      {questions.length === 0 && (
+        <p className="notice">{emptyQuestionsMessage(view.questions.length, filter)}</p>
+      )}
+      <ConflictDiagnostics view={view} headingLevel={tabbed ? 2 : 3} />
       {questions.map((question) => (
         <section
           className="surface-card clarification-card"
@@ -80,11 +86,7 @@ export function ClarificationQuestions({
           tabIndex={-1}
           key={question.id}
         >
-          <QuestionDetails
-            question={question}
-            runId={view.run_id}
-            compactSources={compactSources}
-          />
+          <QuestionDetails question={question} runId={view.run_id} headingLevel={tabbed ? 2 : 3} />
           {view.decisions
             .filter((decision) => decision.question_id === question.id)
             .map((decision) => (
@@ -118,15 +120,27 @@ export function ClarificationQuestions({
           )}
         </section>
       ))}
-      <details>
-        <summary>Завершённые циклы: {view.completed_cycles.length}</summary>
-        <p className="version-meta">История {view.history_id}</p>
-        {view.completed_cycles.map((cycle) => (
-          <p key={cycle.cycle}>
-            Цикл {cycle.cycle + 1} · {new Date(cycle.completed_at).toLocaleString('ru-RU')}
-          </p>
-        ))}
-      </details>
+      {view.completed_cycles.length > 0 && (
+        <details>
+          <summary>Завершённые циклы: {view.completed_cycles.length}</summary>
+          <p className="version-meta">История {view.history_id}</p>
+          {view.completed_cycles.map((cycle) => (
+            <p key={cycle.cycle}>
+              Цикл {cycle.cycle + 1} · {new Date(cycle.completed_at).toLocaleString('ru-RU')}
+            </p>
+          ))}
+        </details>
+      )}
     </section>
   );
+}
+
+function matchesQuestionFilter(question: Question, filter: QuestionFilter): boolean {
+  if (filter === 'open') return question.status === 'open';
+  return filter !== 'blocking' || questionBlocksCompletion(question);
+}
+
+function emptyQuestionsMessage(total: number, filter: QuestionFilter): string {
+  if (total === 0) return 'Вопросов пока нет.';
+  return filter === 'blocking' ? 'Блокирующих вопросов нет.' : 'Открытых вопросов нет.';
 }

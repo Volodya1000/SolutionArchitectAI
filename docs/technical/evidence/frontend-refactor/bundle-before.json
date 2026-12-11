@@ -1,0 +1,27 @@
+{
+  "initialJavaScript": {
+    "bytes": 1451169,
+    "gzip": 412835
+  },
+  "coldRouteJavaScript:overview": {
+    "bytes": 1451169,
+    "gzip": 412835
+  },
+  "allJavaScript": {
+    "bytes": 1451169,
+    "gzip": 412835
+  },
+  "entireBuild": {
+    "bytes": 1534212,
+    "gzip": 429638
+  },
+  "chunkCount": 1,
+  "chunks": [
+    {
+      "file": "assets/index-EHGn3gCU.js",
+      "bytes": 1451169,
+      "gzip": 412835,
+      "initial": true
+    }
+  ]
+}

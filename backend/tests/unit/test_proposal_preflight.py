@@ -16,11 +16,11 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext

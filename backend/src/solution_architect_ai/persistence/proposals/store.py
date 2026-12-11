@@ -10,7 +10,7 @@ from solution_architect_ai.application.errors.proposal_errors import (
     ProposalErrorCode,
     ProposalFailure,
 )
-from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     deadline_termination,
     proposal_receipt,
     require_transition,
@@ -21,6 +21,7 @@ from solution_architect_ai.application.internal.context.actor_context import (
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
+    ProposalIndexItem,
     ProposalProgress,
     ProposalReceipt,
     ProposalStatus,
@@ -42,6 +43,7 @@ from solution_architect_ai.persistence.proposals.mapping import (
 )
 from solution_architect_ai.persistence.proposals.models import ProposalCommandRow, ProposalRow
 from solution_architect_ai.persistence.queries import Queries
+from solution_architect_ai.persistence.stored_data import read_stored_json
 
 
 class SqlAlchemyProposalStore:
@@ -170,6 +172,9 @@ class SqlAlchemyProposalStore:
         replay: ProposalReceipt | None = await self.replay(record.command.operation_id, digest)
         if replay is not None:
             return replay, False
+        await Queries(self.session, task_id=self.actor.task_id).chat_row(
+            record.view.chat_id, require_open=True
+        )
         if record.command.parent_proposal_id is not None:
             parent: ProposalRecord = await self.get(record.command.parent_proposal_id, lock=True)
             if (
@@ -286,6 +291,35 @@ class SqlAlchemyProposalStore:
         ensure_can_write(self.actor)
         await self._update_view(view)
         await self._receipt(view, operation_id, digest, action)
+
+    async def index(self) -> tuple[ProposalIndexItem, ...]:
+        rows: tuple[ProposalRow, ...] = tuple(
+            await self.session.scalars(
+                select(ProposalRow)
+                .join(MessageRow, MessageRow.id == ProposalRow.id)
+                .where(
+                    ProposalRow.task_id == self.actor.task_id,
+                    ProposalRow.workspace_id == self.workspace_id,
+                )
+                .order_by(
+                    cast(ProposalRow.view_json, JSONB)["created_at"].as_string().desc(),
+                    ProposalRow.id.desc(),
+                )
+            )
+        )
+        return tuple(
+            ProposalIndexItem.model_validate(
+                read_stored_json(
+                    ProposalView,
+                    row.view_json,
+                    failure=ProposalFailure(
+                        ProposalErrorCode.SNAPSHOT_CORRUPT, "Список предложений недоступен"
+                    ),
+                ).model_dump(),
+                extra="ignore",
+            )
+            for row in rows
+        )
 
     async def messages(self, chat_id: UUID) -> tuple[UUID, ...]:
         await self.chat(chat_id)

@@ -10,6 +10,9 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
+from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    ClarificationSet,
+)
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.validation.validation_errors import (
@@ -22,6 +25,9 @@ from solution_architect_ai.application.models.inbound.chat_dto import MessageVie
 from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.conflict_assessment_models import (
+    ConflictAssessmentVerdict,
 )
 from solution_architect_ai.application.models.outbound.structured_models import (
     BudgetUsage,
@@ -191,6 +197,55 @@ async def test_zero_correction_retries_never_accepts_invalid_json_or_coerces_typ
     assert len(model.requests) == 1
 
 
+@pytest.mark.parametrize(
+    ("text", "field_path", "error_type"),
+    [
+        (
+            '{"questions":[{"gap_key":"date","text":"Which date?",'
+            '"basis":"unspecified","dependent_decision":"date validation",'
+            '"blocking":"private response value","requirement_ids":["r0"],'
+            '"evidence":[{"fragment_id":"f0","quote":"private source quote"}]}]}',
+            "questions.0.blocking",
+            "bool_type",
+        ),
+        ('{"questions":[],"private_credential_field":"private value"}', "field", "extra_forbidden"),
+    ],
+)
+def test_schema_failure_logs_only_declared_field_path_and_error_type(
+    text: str, field_path: str, error_type: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    with pytest.raises(StructuredGenerationFailure) as raised:
+        decode_response(StructuredResponse(text=text, finish_reason="stop"), ClarificationSet)
+
+    assert raised.value.reason == StructuredErrorCode.SCHEMA_INVALID
+    assert caplog.messages == [
+        "structured_schema_validation_failed schema=ClarificationSet "
+        f"field={field_path} error_type={error_type}"
+    ]
+    assert "private" not in caplog.text
+
+
+def test_conflict_schema_invariant_logs_no_reason_or_validation_message(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    with pytest.raises(StructuredGenerationFailure) as raised:
+        decode_response(
+            StructuredResponse(
+                text='{"status":"refuted","reason":"private reason","evidence":[]}',
+                finish_reason="stop",
+            ),
+            ConflictAssessmentVerdict,
+        )
+
+    assert raised.value.reason == StructuredErrorCode.SCHEMA_INVALID
+    assert caplog.messages == [
+        "structured_schema_validation_failed schema=ConflictAssessmentVerdict "
+        "field=$ error_type=value_error"
+    ]
+    assert "private" not in caplog.text
+    assert "resolving source statement" not in caplog.text
+
+
 @pytest.mark.anyio
 async def test_cancelled_budget_never_starts_a_request() -> None:
     model: ScriptedModel = ScriptedModel(['{"count":2}'])
@@ -331,6 +386,10 @@ async def test_budget_is_persisted_before_adapter_and_restorable_without_reset()
         (StructuredResponse[Answer]("", "stop"), StructuredErrorCode.EMPTY_RESPONSE),
         (StructuredResponse[Answer](" ", "stop"), StructuredErrorCode.EMPTY_RESPONSE),
         (StructuredResponse[Answer]('{"count":', "length"), StructuredErrorCode.TRUNCATED_RESPONSE),
+        (
+            StructuredResponse[Answer]('{"count":2}', "length"),
+            StructuredErrorCode.TRUNCATED_RESPONSE,
+        ),
         (StructuredResponse[Answer]('{"count":2}', None), StructuredErrorCode.INVALID_RESPONSE),
         (
             StructuredResponse[Answer]('{"count":2}', "tool_calls"),

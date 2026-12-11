@@ -1,21 +1,27 @@
+import { documentListOptions } from '../../shared/api/queries/document-queries';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { scopeKey } from '../../shared/api/client';
-import { documentList } from '../../shared/api/documents';
-import { QueryError } from '../../shared/ui/query-error';
-import { AnalysisForm } from './analysis-form';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { QueryError } from '../../shared/ui/feedback/query-error';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
+import { AnalysisForm } from './analysis/analysis-form';
 import { DocumentCard } from './document-card';
-import { UploadForm } from './upload-form';
-import { VersionViewer } from './version-viewer';
-import { analysisDraft } from './saved-work';
+import { useSavedWork } from './saved-work';
+import { UploadForm } from './upload/upload-form';
+import { VersionViewer } from './versions/version-viewer';
 
 export function Documents() {
+  const { analysisDraft } = useSavedWork();
+  const scope = useTaskScope();
   const [search] = useSearchParams();
   const [draft, setDraft] = useState(analysisDraft.read);
   const selected: ReadonlySet<string> = new Set(draft.versionIds);
-  const documents = useQuery({ queryKey: [...scopeKey, 'documents'], queryFn: documentList });
   const versionId = search.get('version');
+  const documents = useQuery({
+    ...documentListOptions(scope),
+    enabled: !versionId,
+  });
   function toggle(id: string) {
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
@@ -26,12 +32,29 @@ export function Documents() {
     analysisDraft.save(next);
     setDraft(next);
   }
+  if (versionId) {
+    const listAddress = new URLSearchParams(search);
+    listAddress.delete('version');
+    listAddress.delete('fragment');
+    listAddress.delete('addendum');
+    return (
+      <div className="workspace-content">
+        <div className="page-intro">
+          <h1>Источник BRD</h1>
+          <TaskLink className="text-link" to={`/documents?${listAddress.toString()}`}>
+            Все документы
+          </TaskLink>
+        </div>
+        <VersionViewer key={versionId} versionId={versionId} fragmentId={search.get('fragment')} />
+      </div>
+    );
+  }
   return (
     <div className="workspace-content">
       <div className="page-intro">
-        <span className="eyebrow">ИСТОЧНИКИ ТРЕБОВАНИЙ</span>
-        <h1>Документы</h1>
-        <p>Каждая редакция сохраняет свой оригинал, контрольную сумму и адресуемые фрагменты.</p>
+        {!versionId && <span className="eyebrow">ИСТОЧНИКИ ТРЕБОВАНИЙ</span>}
+        <h1>{versionId ? 'Источник BRD' : 'Документы'}</h1>
+        {!versionId && <p>Загрузите исходные требования или откройте сохранённую версию.</p>}
       </div>
       <section className="surface-card document-card" aria-label="Загрузка документа">
         <UploadForm />
@@ -64,9 +87,6 @@ export function Documents() {
         scope={draft.scope}
         setScope={(scope) => updateDraft({ ...draft, scope })}
       />
-      {versionId && (
-        <VersionViewer key={versionId} versionId={versionId} fragmentId={search.get('fragment')} />
-      )}
     </div>
   );
 }

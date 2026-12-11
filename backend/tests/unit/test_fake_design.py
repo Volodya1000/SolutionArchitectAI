@@ -12,9 +12,11 @@ from backend.test_helpers.model_http_clients import model_http_clients
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
-from solution_architect_ai.application.internal.architecture.design_context import build_context
-from solution_architect_ai.application.internal.architecture.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design_validation import (
+from solution_architect_ai.application.internal.architecture.design.design_context import (
+    build_context,
+)
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.design.design_validation import (
     validate_design,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (

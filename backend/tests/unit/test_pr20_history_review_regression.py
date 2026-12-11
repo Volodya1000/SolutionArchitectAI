@@ -12,10 +12,10 @@ from backend.test_helpers.bounded_review_model import CrossSectionModel
 from backend.test_helpers.clarification_models import referenced_requirement
 from backend.test_helpers.document_builders import document
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.internal.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
-from solution_architect_ai.application.internal.context.clarification_history_matcher import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_history_matcher import (
     ClarificationHistoryMatcher,
 )
 from solution_architect_ai.application.internal.context.context_models import ContextFragment
@@ -36,7 +36,7 @@ from solution_architect_ai.application.internal.policies.generation_policy impor
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
     validate_source_review,
 )
-from solution_architect_ai.application.internal.workflows.clarification_review import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_review import (
     ClarificationReview,
 )
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (

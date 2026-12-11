@@ -32,7 +32,7 @@ from solution_architect_ai.application.errors.chat_errors import (
 )
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
-from solution_architect_ai.application.internal.context.discussion_context_builder import (
+from solution_architect_ai.application.internal.context.discussion.discussion_context_builder import (
     DiscussionContextBuilder,
 )
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy

@@ -1,19 +1,32 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
-import { questionBlocksCompletion, type ClarificationView } from '../../shared/api/clarifications';
-import { type Extraction, type Requirement } from '../../shared/api/extractions';
-import { useClarifications } from '../../shared/api/use-clarifications';
+import {
+  questionBlocksCompletion,
+  type ClarificationView,
+} from '../../shared/api/resources/clarifications';
+import { type Extraction, type Requirement } from '../../shared/api/resources/extractions';
+import { useClarifications } from '../../shared/api/queries/use-clarifications';
 import { Button } from '../../shared/ui/button';
-import { QueryError } from '../../shared/ui/query-error';
-import { ClarificationQuestions, ClarificationRisks } from '../clarifications';
+import { QueryError } from '../../shared/ui/feedback/query-error';
+import { ClarificationQuestions, ClarificationRisks, type QuestionFilter } from '../clarifications';
+import { DesignEntry } from './design-entry';
 import { ExtractionResult } from './extraction-result';
 import { ResultTabs, type ResultTab } from './result-tabs';
+import { resultLocation } from './result-location';
+import { QuestionsPanel } from './questions-panel';
 
-export function RunResult({ run }: { run: Extraction }) {
+export function RunResult({
+  run,
+  questionsPage = false,
+}: {
+  run: Extraction;
+  questionsPage?: boolean;
+}) {
   const query = useClarifications(run.id, true, run.status);
   const [search, setSearch] = useSearchParams();
-  const openOnly = search.get('questions') === 'blocking';
-  const tab = selectedTab(search.get('tab'));
+  const location = useLocation();
+  const { tab, questionId, targetId } = resultLocation(search, location.hash);
+  const filter = questionFilter(search.get('questions'));
   const view = query.data;
   const requirements: Requirement[] = view?.initialized ? view.requirements : run.requirements;
   const blockers = view?.questions.filter(questionBlocksCompletion) ?? [];
@@ -21,35 +34,36 @@ export function RunResult({ run }: { run: Extraction }) {
     const parameters = new URLSearchParams(search);
     parameters.set('run', run.id);
     parameters.set('tab', next);
+    parameters.delete('question');
+    parameters.delete('risk');
     if (onlyBlockers) parameters.set('questions', 'blocking');
     else parameters.delete('questions');
     void setSearch(parameters);
   }
   const firstBlocker = blockers[0]?.id;
-  const location = useLocation();
+  const focusedTarget = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
-    if (target) {
+    const blocker = tab === 'clarifications' && filter === 'blocking' ? firstBlocker : null;
+    const id = targetId ?? (blocker ? `question-${blocker}` : null);
+    const target = id ? document.getElementById(id) : null;
+    if (target && target !== focusedTarget.current) {
       target.scrollIntoView?.({ block: 'center' });
       target.focus();
-      return;
     }
-    if (tab === 'clarifications' && openOnly && firstBlocker)
-      document.getElementById(`question-${firstBlocker}`)?.focus();
-  }, [tab, openOnly, firstBlocker, location.hash, view]);
+    focusedTarget.current = target;
+  }, [tab, filter, firstBlocker, targetId, view]);
+  if (questionsPage) return <QuestionResult query={query} />;
   return (
     <div className="run-result">
-      <WaitingNotice
-        count={blockers.length}
-        open={() => {
-          select('clarifications', true);
-        }}
-      />
-      <ResultTabs
-        selected={tab}
-        select={(next) => select(next)}
-        counts={tabCounts(view, requirements)}
-      />
+      <DesignEntry run={run} view={view} />
+      <div className="register-result-context">
+        <ResultTabs
+          selected={tab}
+          select={(next) => select(next)}
+          counts={tabCounts(view, requirements)}
+        />
+        {view && <span className="notice">Цикл {view.cycle + 1}</span>}
+      </div>
       {query.isError && (
         <QueryError
           error={query.error}
@@ -72,18 +86,21 @@ export function RunResult({ run }: { run: Extraction }) {
               run={run}
               query={query}
               requirements={requirements}
-              openOnly={openOnly}
+              filter={filter}
+              questionId={questionId}
               showAll={() => select('clarifications')}
             />
           )}
         </section>
-      ))}
+      ))}{' '}
+      <WaitingNotice
+        count={blockers.length}
+        open={() => {
+          select('clarifications', true);
+        }}
+      />
     </div>
   );
-}
-
-function selectedTab(value: string | null): ResultTab {
-  return value === 'clarifications' || value === 'risks' ? value : 'requirements';
 }
 
 function tabCounts(view: ClarificationView | undefined, requirements: Requirement[]) {
@@ -92,6 +109,10 @@ function tabCounts(view: ClarificationView | undefined, requirements: Requiremen
     clarifications: view?.questions.length ?? 0,
     risks: view?.risks.length ?? 0,
   };
+}
+
+function questionFilter(value: string | null): QuestionFilter {
+  return value === 'blocking' || value === 'open' ? value : 'all';
 }
 
 function WaitingNotice({ count, open }: { count: number; open: () => void }) {
@@ -116,14 +137,16 @@ function ResultPanel({
   run,
   query,
   requirements,
-  openOnly,
+  filter,
+  questionId,
   showAll,
 }: {
   tab: ResultTab;
   run: Extraction;
   query: ReturnType<typeof useClarifications>;
   requirements: Requirement[];
-  openOnly: boolean;
+  filter: QuestionFilter;
+  questionId: string | null;
   showAll: () => void;
 }) {
   if (tab === 'requirements')
@@ -139,13 +162,53 @@ function ResultPanel({
   if (!query.data) return null;
   if (tab === 'risks') return <ClarificationRisks view={query.data} tabbed />;
   return (
+    <QuestionPanel view={query.data} filter={filter} questionId={questionId} showAll={showAll} />
+  );
+}
+
+function QuestionPanel({
+  view,
+  filter,
+  questionId,
+  showAll,
+}: {
+  view: ClarificationView;
+  filter: QuestionFilter;
+  questionId: string | null;
+  showAll: () => void;
+}) {
+  const missingQuestion =
+    questionId !== null && !view.questions.some((question) => question.id === questionId);
+  return (
     <>
-      {openOnly && (
+      {missingQuestion && (
+        <p className="notice error-text" role="alert">
+          Вопрос не найден в выбранном анализе. Он мог измениться после продолжения анализа.
+        </p>
+      )}
+      {(filter !== 'all' || missingQuestion) && (
         <Button type="button" variant="ghost" onClick={showAll}>
           Показать все вопросы
         </Button>
       )}
-      <ClarificationQuestions view={query.data} openOnly={openOnly} tabbed />
+      <ClarificationQuestions view={view} filter={filter} selectedQuestionId={questionId} tabbed />
     </>
+  );
+}
+
+function QuestionResult({ query }: { query: ReturnType<typeof useClarifications> }) {
+  return (
+    <div className="run-result">
+      {query.isPending && <p role="status">Загружаем уточнения…</p>}
+      {query.isError && (
+        <QueryError
+          error={query.error}
+          retry={() => {
+            void query.refetch();
+          }}
+        />
+      )}
+      {query.data && <QuestionsPanel view={query.data} />}
+    </div>
   );
 }

@@ -1,19 +1,28 @@
-import { categories, type Requirement } from '../../shared/api/extractions';
+import { parseCodedRow } from '../../shared/ui/content/display-text';
+import { ReadableContent } from '../../shared/ui/content/readable-content';
+import { requirementLabel } from '../../shared/ui/labels/resource-labels';
+import { categories, type Requirement } from '../../shared/api/resources/extractions';
 import { Evidence } from './evidence';
 import { DiscussButton } from '../clarifications';
 import { useSearchParams } from 'react-router';
 import { useEffect } from 'react';
-import type { Decision, Question } from '../../shared/api/clarifications';
+import {
+  questionBlocksCompletion,
+  type Decision,
+  type Question,
+} from '../../shared/api/resources/clarifications';
 import { RequirementClarifications } from './requirement-clarifications';
 
 export function RequirementTable({
   requirements,
   runId,
+  allRequirements = requirements,
   questions = [],
   decisions = [],
 }: {
   requirements: Requirement[];
   runId: string;
+  allRequirements?: Requirement[];
   questions?: Question[];
   decisions?: Decision[];
 }) {
@@ -27,14 +36,15 @@ export function RequirementTable({
   if (requirements.length === 0)
     return <p className="notice">В выбранной категории пока нет кандидатов требований.</p>;
   return (
-    <div className="table-scroll">
+    <div className="table-scroll register-scroll" aria-label="Таблица требований">
       <table className="workspace-table requirements-table">
         <caption className="sr-only">Кандидаты требований</caption>
         <thead>
           <tr>
-            <th>Категория</th>
+            <th>ID / категория</th>
             <th>Требование</th>
-            <th>Происхождение</th>
+            <th>Состояние</th>
+            <th>Источник и обсуждение</th>
           </tr>
         </thead>
         <tbody>
@@ -46,26 +56,46 @@ export function RequirementTable({
               tabIndex={-1}
             >
               <td>
+                <span className="requirement-id">
+                  {requirementLabel(
+                    requirement,
+                    allRequirements.findIndex((item) => item.id === requirement.id),
+                  )}
+                </span>
                 <span className="category-label">{categories[requirement.category]}</span>
               </td>
               <td>
-                <p className="requirement-text">{requirement.normalized_text}</p>
+                <ReadableContent
+                  className="requirement-text readable-content"
+                  text={requirement.normalized_text}
+                  showCode={
+                    parseCodedRow(requirement.normalized_text)?.code !==
+                    requirementLabel(
+                      requirement,
+                      allRequirements.findIndex((item) => item.id === requirement.id),
+                    )
+                  }
+                />
                 <RequirementClarifications
                   runId={runId}
                   requirementId={requirement.id}
-                  originalText={requirement.original_text}
                   questions={questions}
                   decisions={decisions}
                 />
-                <DiscussButton
-                  subject={{ kind: 'requirement', run_id: runId, requirement_id: requirement.id }}
-                />
+              </td>
+              <td>
+                <span className="register-status">
+                  {requirementState(requirement.id, questions, decisions)}
+                </span>
               </td>
               <td>
                 <Evidence
                   sources={requirement.sources}
                   originalText={requirement.original_text}
                   runId={runId}
+                />
+                <DiscussButton
+                  subject={{ kind: 'requirement', run_id: runId, requirement_id: requirement.id }}
                 />
               </td>
             </tr>
@@ -74,4 +104,24 @@ export function RequirementTable({
       </table>
     </div>
   );
+}
+
+function requirementState(id: string, questions: Question[], decisions: Decision[]): string {
+  const related = questions.filter((question) => question.requirement_ids.includes(id));
+  if (related.some(questionBlocksCompletion)) return 'Требуется решение';
+  if (related.some((question) => question.status === 'open')) return 'Открытый вопрос';
+  const current = decisions.filter((decision) =>
+    related.some(
+      (question) =>
+        question.id === decision.question_id && question.revision === decision.question_revision,
+    ),
+  );
+  if (current.some((decision) => decision.resolution === 'rejected')) return 'Требуется пересмотр';
+  if (
+    current.some((decision) => decision.kind === 'assumption' && decision.resolution === 'pending')
+  )
+    return 'Допущение · открытый риск';
+  if (current.some((decision) => decision.kind === 'answer')) return 'Ответ архитектора';
+  if (current.some((decision) => decision.kind === 'assumption')) return 'Допущение подтверждено';
+  return 'Кандидат из документа';
 }

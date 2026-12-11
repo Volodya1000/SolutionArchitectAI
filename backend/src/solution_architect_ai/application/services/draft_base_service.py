@@ -3,19 +3,22 @@ from datetime import UTC, datetime
 from hashlib import sha256
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.architecture_reads import (
+from solution_architect_ai.application.internal.architecture.publication.publication_journal import (
+    lookup_publication,
+    request_digest,
+)
+from solution_architect_ai.application.internal.architecture.workspace.architecture_reads import (
     read_authorized_revision,
     read_draft,
 )
-from solution_architect_ai.application.internal.architecture.draft_mapping import draft_view
-from solution_architect_ai.application.internal.architecture.draft_validation import (
+from solution_architect_ai.application.internal.architecture.workspace.draft_base_candidate import (
+    base_candidate,
+)
+from solution_architect_ai.application.internal.architecture.workspace.draft_mapping import (
+    draft_view,
+)
+from solution_architect_ai.application.internal.architecture.workspace.draft_validation import (
     validate_draft_for_save,
-)
-from solution_architect_ai.application.internal.architecture.publication_identity import (
-    request_digest,
-)
-from solution_architect_ai.application.internal.architecture.publication_lookup import (
-    lookup_publication,
 )
 from solution_architect_ai.application.internal.context.actor_context import ensure_can_write
 from solution_architect_ai.application.internal.context.architecture_task_context import (
@@ -39,13 +42,14 @@ from solution_architect_ai.application.models.outbound.publication_models import
     CommandKind,
     PublicationIntent,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
     ArchitectureStore,
     RepositoryLock,
 )
-from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
 
@@ -162,7 +166,9 @@ class DraftBaseService:
                 command.model_dump_json(),
             )
             operation: ArchitectureOperation = await store.publication.prepare_operation(intent)
-            candidate: ArchitectureModel = invalidate_changes(head.model, model)
+            candidate: ArchitectureModel = await base_candidate(
+                store, self._codec, current, head, model
+            )
             canonical: str = self._codec.encode(candidate)
             revision: DraftRevision = await store.append(
                 binding.task_id,

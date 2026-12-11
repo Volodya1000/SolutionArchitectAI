@@ -1,21 +1,28 @@
 import { ComposerPrimitive, useAui, useAuiState } from '@assistant-ui/react';
 import { ArrowUp, Square } from 'lucide-react';
 import { useEffect } from 'react';
-import { MESSAGE_LIMIT, MESSAGE_LIMIT_HINT, messageLength } from '../../shared/api/validation';
-import { sessionStore } from '../../shared/ui/session-storage';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import {
+  MESSAGE_LIMIT,
+  MESSAGE_LIMIT_HINT,
+  messageLength,
+} from '../../shared/api/errors/validation';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { Button } from '../../shared/ui/button';
+import { chatDraftKey } from './pending-command';
 import type { useChat } from './use-chat';
 
 type ChatState = ReturnType<typeof useChat>;
 
 function SendErrors({ state }: { state: ChatState }) {
+  const { taskId } = useTaskScope();
   const aui = useAui();
   const chatId = state.query.data?.chat.id;
   useEffect(() => {
     if (!state.send.isError || !chatId || aui.composer.getState().text) return;
-    const draft = sessionStore.get(`draft:${chatId}`);
+    const draft = sessionStore.get(chatDraftKey(taskId, chatId));
     if (draft) aui.composer.setText(draft);
-  }, [aui, chatId, state.send.isError]);
+  }, [aui, chatId, state.send.isError, taskId]);
   if (!state.send.isError && !state.cancel.isError) return null;
   const retry = () => {
     if (!state.pending.current) return;
@@ -39,12 +46,13 @@ function SendErrors({ state }: { state: ChatState }) {
 }
 
 export function Composer({ state, chatId }: { state: ChatState; chatId: string }) {
+  const { taskId } = useTaskScope();
   const aui = useAui();
   const text = useAuiState((s) => s.composer.text);
   const tooLong = messageLength(text) > MESSAGE_LIMIT;
   useEffect(() => {
-    aui.composer.setText(sessionStore.get(`draft:${chatId}`) ?? '');
-  }, [aui, chatId]);
+    aui.composer.setText(sessionStore.get(chatDraftKey(taskId, chatId)) ?? '');
+  }, [aui, chatId, taskId]);
   return (
     <div className="composer-area">
       {state.connectionError && (
@@ -63,7 +71,7 @@ export function Composer({ state, chatId }: { state: ChatState; chatId: string }
           aria-invalid={tooLong}
           placeholder="Опишите задачу или задайте вопрос…"
           className="composer-input"
-          onChange={(event) => sessionStore.set(`draft:${chatId}`, event.target.value)}
+          onChange={(event) => sessionStore.set(chatDraftKey(taskId, chatId), event.target.value)}
           onKeyDown={(event) => {
             if ((tooLong || state.send.isPending) && event.key === 'Enter' && !event.shiftKey)
               event.preventDefault();

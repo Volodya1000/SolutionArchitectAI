@@ -1,9 +1,13 @@
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
+from pydantic import Field
+
+from solution_architect_ai.application.models.inbound.diagram_models import DiagramSource
 from solution_architect_ai.application.models.inbound.proposal_models import ProposalStatus
+from solution_architect_ai.application.models.inbound.sketch_graph_models import SketchGraph
 from solution_architect_ai.domain.architecture.analysis import AnalysisSourceVersion
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectRef
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -44,6 +48,7 @@ class DesignAlias:
     pins: tuple[SourcePin, ...] = ()
     roles: tuple[str, ...] = ()
     analysis_ref: DesignAnalysisRef | None = None
+    source_ids: Annotated[tuple[UUID, ...], Field(exclude_if=lambda value: not value)] = ()
 
 
 @dataclass(frozen=True)
@@ -87,7 +92,8 @@ class PreviousProposal:
 
 
 @dataclass(frozen=True)
-class DesignContext:
+# Frozen manifest keeps the compatible per-scope subject pins explicit.
+class DesignContext:  # pylint: disable=too-many-instance-attributes
     model: ArchitectureModel
     requirement_ref: EntityRevision
     view_id: UUID
@@ -98,3 +104,18 @@ class DesignContext:
     input_digest: str
     coverage: tuple[str, ...]
     previous_proposal: PreviousProposal | None = None
+    design_scope: Literal["component_responsibility", "data_flows", "interactions"] = (
+        "component_responsibility"
+    )
+    data_subject_id: UUID | None = None
+    interaction_subject_id: UUID | None = None
+
+
+@dataclass(frozen=True)
+class ProposalSketchContext:
+    sketch_id: UUID
+    parent_sketch_id: UUID | None
+    version: int
+    source: DiagramSource
+    model_digest: str
+    graph: SketchGraph

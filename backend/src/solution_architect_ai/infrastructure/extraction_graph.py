@@ -14,8 +14,11 @@ from psycopg_pool import PoolTimeout
 
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.internal.workflows.clarification_workflow import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_workflow import (
     ClarificationWorkflow,
+)
+from solution_architect_ai.application.internal.workflows.extraction.extraction_steps import (
+    ExtractionSteps,
 )
 from solution_architect_ai.application.internal.workflows.extraction.policy import (
     STAGE_SEQUENCE,
@@ -31,7 +34,6 @@ from solution_architect_ai.application.internal.workflows.extraction.policy impo
 from solution_architect_ai.application.internal.workflows.extraction.workflow import (
     ExtractionWorkflow,
 )
-from solution_architect_ai.application.internal.workflows.extraction_steps import ExtractionSteps
 
 
 class StageNode(Protocol):

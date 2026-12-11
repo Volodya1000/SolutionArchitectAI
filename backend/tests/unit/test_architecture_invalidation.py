@@ -11,10 +11,8 @@ from solution_architect_ai.domain.architecture.checks import (
 )
 from solution_architect_ai.domain.architecture.commands import MoveViewNode, PutObject, RenameObject
 from solution_architect_ai.domain.architecture.common import EntityRevision, SubjectKind, SubjectRef
-from solution_architect_ai.domain.architecture.invalidation import (
-    dependent_subjects,
-    invalidate_changes,
-)
+from solution_architect_ai.domain.architecture.dependency_graph import dependent_subjects
+from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
 from solution_architect_ai.domain.architecture.model import (
     Approval,
     ApprovalStatus,

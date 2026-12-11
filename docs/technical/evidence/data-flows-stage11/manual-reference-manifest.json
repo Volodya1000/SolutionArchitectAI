@@ -1,0 +1,72 @@
+{
+  "scenario": "manual_reporting_reference",
+  "llm_generation": false,
+  "task_id": "10000000-0000-4000-8000-000000000002",
+  "source": {
+    "digest": "4744e6dbaf3252bb5df6c0bd58e62c4d7ab073b67d788107699a3f144e701859",
+    "kind": "draft",
+    "version": 1
+  },
+  "data_sets": 9,
+  "flows": 15,
+  "directory_flow": {
+    "access_mode": "not_applicable",
+    "attributes": [
+      {
+        "name": "когда",
+        "value": "При запуске и ежедневно в 06:00"
+      }
+    ],
+    "data_sets": [
+      {
+        "id": "dac61d76-0104-5d85-b002-014e4f94e9e8",
+        "name": "Справочник подразделений"
+      }
+    ],
+    "id": "ac43febd-a535-5f14-b35e-7a95bcc0a51e",
+    "name": "получение_справочника",
+    "periodicity": "При запуске и ежедневно в 06:00",
+    "provenance": {
+      "author": "Ручной эталон",
+      "basis": [
+        "R-02"
+      ],
+      "decision_refs": [],
+      "fragment": null,
+      "kind": "Следствие требований и контекста",
+      "requirement_refs": [
+        {
+          "id": "0dbdff21-beae-5b93-a5b9-66428db8375f",
+          "revision": 1
+        }
+      ],
+      "rule_refs": [],
+      "source_ids": [
+        "27974ee3-8617-520d-8cdc-33f6b8c19d10",
+        "3c47067a-a700-5583-9b3a-f32a985befc5",
+        "61428da0-2c11-5489-893f-cb1a99b17241"
+      ],
+      "subject_refs": []
+    },
+    "readiness": null,
+    "revision": 1,
+    "source": {
+      "id": "53a1efa1-ad5a-5bc3-9388-cef60cf6a8c8",
+      "name": "Система учёта подразделений"
+    },
+    "target": {
+      "id": "755c8bdc-9f7f-56e2-8336-c56286d476a6",
+      "name": "Сервис загрузки данных"
+    },
+    "transfer_window": null,
+    "usages": [
+      {
+        "instance_id": "5052837e-5e76-5211-b826-fd2a4db6dd47",
+        "label": "получение_справочника",
+        "view_id": "a52a3729-c766-5cdb-b6fe-b550dca6b807",
+        "view_name": "Потоки данных"
+      }
+    ]
+  },
+  "captures": "1440×900 and 390×900; light and dark; catalog, matrix, selected arrow"
+}

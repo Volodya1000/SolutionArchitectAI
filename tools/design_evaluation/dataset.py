@@ -6,7 +6,7 @@ from uuid import UUID
 
 from pydantic import JsonValue, TypeAdapter, ValidationError
 
-from solution_architect_ai.application.internal.architecture.design_serialization import (
+from solution_architect_ai.application.internal.architecture.design.design_serialization import (
     JSON_ADAPTER,
     canonical_payload,
 )

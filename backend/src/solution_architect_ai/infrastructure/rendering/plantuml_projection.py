@@ -15,6 +15,7 @@ from solution_architect_ai.domain.architecture.model import (
     ArchitectureObject,
     ObjectKind,
     Relationship,
+    RelationshipKind,
     View,
     ViewEdge,
     ViewNode,
@@ -81,7 +82,7 @@ def project_diagram(
         for index, node in enumerate(sorted(view.nodes, key=lambda n: n.id), 1)
     )
     edges: tuple[DiagramEdge, ...] = tuple(
-        _edge(edge, relationships[edge.relationship_id], index)
+        _edge(edge, relationships[edge.relationship_id], index, objects)
         for index, edge in enumerate(sorted(view.edges, key=lambda e: e.id), 1)
     )
     lines: list[str] = [
@@ -132,16 +133,43 @@ def _node(node: ViewNode, obj: ArchitectureObject, index: int) -> DiagramNode:
     )
 
 
-def _edge(edge: ViewEdge, relation: Relationship, index: int) -> DiagramEdge:
+def _edge(
+    edge: ViewEdge, relation: Relationship, index: int, objects: dict[UUID, ArchitectureObject]
+) -> DiagramEdge:
     return DiagramEdge(
         marker=f"E{index}",
         instance_id=edge.id,
         entity_id=relation.id,
         name=relation.name,
-        label=edge.label_override if edge.label_override is not None else relation.name,
+        label=interaction_label(
+            edge.label_override if edge.label_override is not None else relation.name,
+            relation,
+            objects,
+        ),
         kind=relation.kind,
         source_id=relation.source_id,
         target_id=relation.target_id,
         source_node_id=edge.source_node_id,
         target_node_id=edge.target_node_id,
+    )
+
+
+def interaction_label(
+    label: str, relation: Relationship, objects: dict[UUID, ArchitectureObject]
+) -> str:
+    if relation.kind != RelationshipKind.INTERACTION or relation.semantics.interface_id is None:
+        return label
+    interface: ArchitectureObject | None = objects.get(relation.semantics.interface_id)
+    if interface is None:
+        return label
+    properties: dict[str, str] = {
+        item.name: str(item.value)
+        for item in interface.attributes
+        if item.name in {"protocol", "port", "security"} and item.value is not None
+    }
+    transport: str = "/".join(properties[key] for key in ("protocol", "port") if key in properties)
+    return " · ".join(
+        value
+        for value in (label, interface.name, transport, properties.get("security", ""))
+        if value
     )

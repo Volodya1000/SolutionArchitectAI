@@ -4,9 +4,11 @@ from typing import Protocol
 from uuid import UUID
 
 from solution_architect_ai.application.models.inbound.chat_dto import (
+    ChangeDiscussionState,
     ChatSnapshot,
     ChatUpdate,
     ChatView,
+    DiscussionStateView,
     MessageView,
     ModelStatus,
     Preferences,
@@ -33,6 +35,9 @@ class ChatStore(Protocol):
 
     async def create_chat(self, title: str | None) -> ChatView: ...
     async def update_chat(self, chat_id: UUID, command: ChatUpdate) -> ChatView: ...
+    async def change_discussion_state(
+        self, chat_id: UUID, command: ChangeDiscussionState
+    ) -> DiscussionStateView: ...
     async def start(self, chat_id: UUID, command: StartRun, model: str, digest: str) -> RunView: ...
     async def set_status(
         self, run_id: UUID, target: RunStatus, error: RunErrorCode | None = None

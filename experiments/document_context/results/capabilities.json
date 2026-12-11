@@ -1,0 +1,14 @@
+{
+  "observed_date": "2026-12-11",
+  "model": "gemini-3.1-flash-lite",
+  "version": "3.1-flash-lite-05-2026",
+  "inputTokenLimit": 1048576,
+  "outputTokenLimit": 65536,
+  "supportedGenerationMethods": [
+    "generateContent",
+    "countTokens",
+    "createCachedContent",
+    "batchGenerateContent"
+  ],
+  "source": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite"
+}

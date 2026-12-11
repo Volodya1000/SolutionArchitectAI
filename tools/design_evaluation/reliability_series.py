@@ -15,8 +15,8 @@ import httpx
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, JsonValue, SecretStr, TypeAdapter
 
-from solution_architect_ai.application.internal.architecture.design_preview import preview
-from solution_architect_ai.application.internal.architecture.proposal_mapping import (
+from solution_architect_ai.application.internal.architecture.design.design_preview import preview
+from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
     ProposalTextFields,
     proposal_text_fields,
 )

@@ -1,9 +1,9 @@
 import {
+  clarificationModelProfileFixture,
+  fixtureHash,
   fixtureId,
   storedModelProfileFixture,
-  fixtureHash,
-  clarificationModelProfileFixture,
-} from '@/shared/api/test-network-fixtures';
+} from '../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -11,11 +11,11 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { Requirements } from '../features/requirements';
 import { Documents } from '../features/documents';
-import { mockExtractions } from '../shared/api/extraction-test-fixtures';
-import { sessionStore } from '../shared/ui/session-storage';
-import { WorkspaceHeading } from './workspace-content';
+import { Requirements } from '../features/requirements';
+import { mockExtractions } from '../shared/api/resources/extraction-test-fixtures';
+import { sessionStore } from '../shared/storage/session-storage';
+import { WorkspaceHeading } from './workspace/workspace-heading';
 
 const requirement = {
   id: fixtureId('r1'),
@@ -153,6 +153,7 @@ function show() {
       <MemoryRouter initialEntries={[`/requirements?run=${fixtureId('selected-run')}`]}>
         <Routes>
           <Route path="/requirements" element={<Requirements />} />
+          <Route path="/questions" element={<Requirements questionsPage />} />
           <Route path="/documents" element={<Documents />} />
         </Routes>
       </MemoryRouter>
@@ -160,7 +161,7 @@ function show() {
   );
 }
 
-it('shows counted tabs and a waiting notice before the list that opens only blockers', async () => {
+it('keeps the register before the waiting notice and opens only blockers', async () => {
   show();
   const table = await screen.findByRole('table', { name: 'Кандидаты требований' });
   expect(screen.getByRole('tab', { name: 'Требования 1' })).toHaveAttribute(
@@ -173,7 +174,7 @@ it('shows counted tabs and a waiting notice before the list that opens only bloc
   );
   expect(screen.getByRole('tab', { name: 'Риски 1' })).toBeVisible();
   const notice = screen.getByRole('region', { name: 'Анализ ожидает решения' });
-  expect(notice.compareDocumentPosition(table) & 4).toBe(4);
+  expect(table.compareDocumentPosition(notice) & 4).toBe(4);
   await userEvent.click(
     within(notice).getByRole('button', { name: 'Открыть блокирующие вопросы' }),
   );
@@ -193,6 +194,7 @@ it('supports keyboard tab navigation without losing the selected analysis', asyn
   await userEvent.keyboard('{ArrowRight}');
   expect(screen.getByRole('tab', { name: 'Уточнения 2' })).toHaveFocus();
   expect(screen.getByRole('tab', { name: 'Уточнения 2' })).toHaveAttribute('aria-selected', 'true');
+  await userEvent.click(screen.getByText('Об анализе требований'));
   expect(
     screen.getByRole('link', { name: 'Выбрать документы для нового анализа' }),
   ).toHaveAttribute('href', `/documents?run=${fixtureId('selected-run')}`);
@@ -288,6 +290,7 @@ it.each([false, true])(
   async (newHistory) => {
     show();
     await screen.findByText('Хранить отчёты');
+    await userEvent.click(screen.getByText('Об анализе требований'));
     await userEvent.click(
       screen.getByRole('link', { name: 'Выбрать документы для нового анализа' }),
     );

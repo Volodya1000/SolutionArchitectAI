@@ -1,6 +1,6 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-4"
+PROMPT_VERSION: Final[str] = "clarify-5"
 CONTRACT_VERSION: Final[str] = "clarification-1"
 SYSTEM_PROMPT: Final[str] = (
     "Review requirements for genuinely unresolved conditions. Return ClarificationSet JSON. "
@@ -29,4 +29,6 @@ SYSTEM_PROMPT: Final[str] = (
     "candidate's quote, not authentic source text. An unverified candidate quote is not "
     "confirmed and must not be copied as evidence for a new question. Copy new evidence.quote "
     "only from fragments[].text. Take fragment_id and quote from the same fragments object."
+    " context_only fragments supply neighboring or cited evidence; they are not additional "
+    "primary review coverage. An unavailable source is unverified; never infer its text."
 )

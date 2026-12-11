@@ -142,3 +142,162 @@
   color: var(--accent);
   font-weight: 600;
 }
+.fragment-identity code {
+  overflow-wrap: anywhere;
+}
+.fragment-identity dd {
+  margin: 4px 0 10px;
+}
+
+.brd-addendums {
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+
+.addendum-selection {
+  margin: 18px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.addendum-selection label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 13px;
+}
+
+.addendum-selection label span span,
+.addendum-selection small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.addendum-editor textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px 0 16px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--input);
+  font: inherit;
+  resize: vertical;
+}
+
+.saved-addendum {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.brd-addendums summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.addendum-text,
+.addendum-evidence p,
+.addendum-evidence blockquote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.addendum-evidence {
+  padding-inline-start: 20px;
+}
+
+.addendum-evidence li {
+  margin-block: 16px;
+}
+
+.addendum-evidence small {
+  color: var(--muted);
+}
+
+.addendum-evidence blockquote {
+  margin-inline: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--border);
+}
+
+.addendum-editor .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.addendum-selection label > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.source-table {
+  margin-top: 20px;
+}
+
+.source-cell-text {
+  white-space: pre-wrap;
+}
+
+@media (max-width: 680px) {
+  .document-version-table,
+  .document-version-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .document-version-table thead {
+    display: none;
+  }
+
+  .document-version-table tr {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 8px 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .document-version-table td {
+    display: block;
+    grid-column: 2;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .document-version-table td:first-child {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    min-width: 0;
+  }
+
+  .document-version-table td:last-child::before {
+    content: 'Загружена: ';
+  }
+}
+
+.source-paragraph {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding-inline: 0;
+}
+.document-context {
+  margin-block: 1rem;
+}
+
+.source-viewer .selected-fragment {
+  margin-block: 0.85rem;
+}

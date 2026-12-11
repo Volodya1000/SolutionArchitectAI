@@ -1,14 +1,17 @@
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  cancelExtraction,
   extractionActive,
   type Extraction,
   type ExtractionSummary,
-} from '../../shared/api/extractions';
-import { recordExtraction } from '../../shared/api/use-extraction-history';
-import { errorText } from '../../shared/api/resource-client';
+  useExtractionApi,
+} from '../../shared/api/resources/extractions';
+import { recordExtraction } from '../../shared/api/queries/use-extraction-history';
+import { errorText } from '../../shared/api/transport/resource-client';
 import { Button } from '../../shared/ui/button';
-import { PipelineChanges } from '../../shared/ui/pipeline-changes';
+import { PipelineChanges } from '../../shared/ui/content/pipeline-changes';
+import { ExtractionTechnicalDetails, ExtractionWarnings } from './extraction-status-details';
+import { ExtractionCoverageNotice } from './coverage-notice';
 
 const statusText: Readonly<Record<Extraction['status'], string>> = {
   queued: 'Извлечение в очереди',
@@ -27,12 +30,15 @@ export function RunStatus({
   run: ExtractionSummary;
   coverage: Extraction['coverage'] | undefined;
 }) {
+  const { cancelExtraction } = useExtractionApi();
+  const { key: scopeKey } = useTaskScope();
+  const warnings = coverage?.warnings ?? [];
   const client = useQueryClient();
   const cancel = useMutation({
     retry: false,
     mutationFn: () => cancelExtraction(run.id),
     onSuccess: (updated) => {
-      recordExtraction(client, updated);
+      recordExtraction(client, updated, scopeKey);
     },
   });
   return (
@@ -57,29 +63,21 @@ export function RunStatus({
         value={run.progress.completed_parts}
         max={Math.max(run.progress.total_parts, 1)}
       />
-      {coverage && (
-        <p className={coverage.complete ? 'notice' : 'notice evidence-warning'}>
-          {coverage.complete
-            ? 'Весь текст документа обработан.'
-            : `Неполное покрытие: ${coverage.processed_fragments} из ${coverage.total_fragments} фрагментов. Результат может содержать пропуски.`}
-        </p>
-      )}
-      {(coverage?.warnings ?? []).map((warning) => (
-        <p className="notice evidence-warning" key={warning}>
-          {warning === 'cross_part_semantic_review_required'
-            ? 'Противоречия между частями документа не проверены.'
-            : `Ограничение обработки источника: ${warning}`}
-        </p>
-      ))}
+      <ExtractionCoverageNotice coverage={coverage} />
+      <ExtractionWarnings warnings={warnings} />
       <p className="notice">
         Модель: {run.model} · {new Date(run.created_at).toLocaleString('ru-RU')}
       </p>
       {run.error_code && (
         <p className="notice error-text" role="alert">
-          {errorText(run.error_code)}
+          {errorText(
+            run.error_code,
+            'Анализ не завершён. Результат остаётся неполным; причина ошибки доступна в технических сведениях.',
+          )}
         </p>
       )}
       <PipelineChanges run={run} />
+      <ExtractionTechnicalDetails run={run} warnings={warnings} />
       {cancel.isError && (
         <p className="notice error-text" role="alert">
           {cancel.error.message}

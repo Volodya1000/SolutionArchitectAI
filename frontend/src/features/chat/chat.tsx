@@ -1,38 +1,46 @@
+import { discussionOptions } from '../../shared/api/queries/discussion-queries';
 import {
   AssistantRuntimeProvider,
   ThreadPrimitive,
   useExternalStoreRuntime,
 } from '@assistant-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
-import { type Message, type Snapshot } from '../../shared/api/client';
+import { type Message, type Snapshot } from '../../shared/api/contracts/chat-contracts';
+import { diagramMessages } from '../../shared/api/resources/diagrams';
+import { proposalMessages } from '../../shared/api/resources/proposals';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
-import { AssistantMessage, UserMessage } from './messages';
-import { Composer } from './composer';
-import { useChat } from './use-chat';
+import { QueryStatus } from '../../shared/ui/feedback/query-status';
 import { DiscussionHeader } from '../clarifications';
-import { useQuery } from '@tanstack/react-query';
-import { diagramMessages } from '../../shared/api/diagrams';
-import { scopeKey } from '../../shared/api/client';
-import { DiagramPicker } from './diagram-picker';
-import { proposalMessages } from '../../shared/api/proposals';
-import { ProposalPicker } from './proposal-picker';
+import { TaskMemoryLink } from '../decision-memory';
+import { DiagramPicker } from '../diagrams';
+import { ProposalPicker } from '../proposals';
+import { SketchPicker, useSketchIndex } from '../sketches';
+import { Composer } from './composer';
+import { DiscussionLifecycle } from './discussion-lifecycle';
+import { AssistantMessage, UserMessage } from './messages';
+import { useChat } from './use-chat';
 
 type ChatState = ReturnType<typeof useChat>;
 
 function useDiagramIndex(snapshot: Snapshot | undefined, chatId: string) {
+  const { key: scopeKey } = useTaskScope();
   const taskId = snapshot?.chat.task_id ?? '';
   return useQuery({
-    queryKey: [...scopeKey, 'diagram-messages', taskId, chatId],
+    queryKey: taskKeys(scopeKey).diagramMessages(taskId, chatId),
     queryFn: () => diagramMessages(taskId, chatId),
     enabled: Boolean(snapshot),
   });
 }
 
 function useProposalIndex(snapshot: Snapshot | undefined, chatId: string) {
+  const { key: scopeKey } = useTaskScope();
   const taskId = snapshot?.chat.task_id ?? '';
   return useQuery({
-    queryKey: [...scopeKey, 'proposal-messages', taskId, chatId],
+    queryKey: taskKeys(scopeKey).proposalMessages(taskId, chatId),
     queryFn: () => proposalMessages(taskId, chatId),
     enabled: Boolean(snapshot),
   });
@@ -43,6 +51,10 @@ export function Chat({ chatId }: { chatId: string }) {
   const taskId = state.query.data?.chat.task_id ?? '';
   const diagramIndex = useDiagramIndex(state.query.data, chatId);
   const proposalIndex = useProposalIndex(state.query.data, chatId);
+  const sketchIndex = useSketchIndex(taskId, chatId, Boolean(state.query.data));
+  const sketchesByMessage = new Map(
+    sketchIndex.data?.map((sketch) => [sketch.message_id, sketch.sketch_id]),
+  );
   const runsByMessage = useMemo(
     () => new Map(state.query.data?.runs.map((run) => [run.assistant_message_id, run])),
     [state.query.data?.runs],
@@ -60,6 +72,8 @@ export function Chat({ chatId }: { chatId: string }) {
           run: runsByMessage.get(message.id),
           diagram: diagramIndex.data?.includes(message.id) ?? false,
           proposal: proposalIndex.data?.includes(message.id) ?? false,
+          sketchId: sketchesByMessage.get(message.id),
+          readOnly: state.query.data?.chat.state === 'closed',
           taskId,
           messageId: message.id,
         },
@@ -100,6 +114,7 @@ export function Chat({ chatId }: { chatId: string }) {
         chatId={chatId}
         diagramIndex={diagramIndex}
         proposalIndex={proposalIndex}
+        sketchIndex={sketchIndex}
       />
     </AssistantRuntimeProvider>
   );
@@ -112,7 +127,7 @@ function Welcome() {
         <Sparkles size={26} />
       </div>
       <span className="eyebrow">ОТ ТРЕБОВАНИЙ К РЕШЕНИЯМ</span>
-      <h1>Обсудим вашу архитектуру</h1>
+      <h2>Обсудим вашу архитектуру</h2>
       <p>
         Опишите задачу, исследуйте варианты и уточните границы системы. История этого диалога
         сохранится.
@@ -131,21 +146,42 @@ function Conversation({
   chatId,
   diagramIndex,
   proposalIndex,
+  sketchIndex,
 }: {
   state: ChatState;
   chatId: string;
   diagramIndex: ReturnType<typeof useDiagramIndex>;
   proposalIndex: ReturnType<typeof useProposalIndex>;
+  sketchIndex: ReturnType<typeof useSketchIndex>;
 }) {
   const data = state.query.data;
+  const closed = data?.chat.state === 'closed';
   return (
-    <div className="discussion-workspace">
+    <div className="discussion-workspace" data-empty={data?.messages.length === 0}>
       <DiscussionHeader chatId={chatId} />
       <div className="chat-column">
-        <DiagramHistoryStatus query={diagramIndex} />
-        <ProposalHistoryStatus query={proposalIndex} />
-        {data && <DiagramPicker key={chatId} taskId={data.chat.task_id} chatId={chatId} />}
-        {data && <ProposalPicker key={chatId} taskId={data.chat.task_id} chatId={chatId} />}
+        <div className="conversation-toolbar">
+          {data && <DiscussionLifecycle chat={data.chat} running={Boolean(state.run)} />}
+          <TaskMemoryLink chatId={chatId} compact />
+        </div>
+        <QueryStatus
+          query={diagramIndex}
+          failure="Не удалось открыть сохранённые схемы."
+          retryLabel="Повторить загрузку схем"
+          loading="Загружаем сохранённые схемы…"
+        />
+        <QueryStatus
+          query={proposalIndex}
+          failure="Не удалось открыть сохранённые предложения."
+          retryLabel="Повторить загрузку предложений"
+          loading="Загружаем сохранённые предложения…"
+        />
+        <QueryStatus
+          query={sketchIndex}
+          failure="Не удалось открыть сохранённые эскизы."
+          retryLabel="Повторить загрузку эскизов"
+        />
+        <ChatTools data={data} chatId={chatId} />
         <ThreadPrimitive.Root className="thread">
           {state.query.isError && (
             <div className="notice error-text" role="alert">
@@ -166,51 +202,36 @@ function Conversation({
             aria-label="История сообщений"
             tabIndex={0}
           >
+            <h2 className="sr-only">История сообщений</h2>
             {data?.messages.length === 0 && <Welcome />}
             <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
           </ThreadPrimitive.Viewport>
-          <Composer state={state} chatId={chatId} />
+          {!closed && <Composer state={state} chatId={chatId} />}
         </ThreadPrimitive.Root>
       </div>
     </div>
   );
 }
 
-function ProposalHistoryStatus({ query }: { query: ReturnType<typeof useProposalIndex> }) {
-  if (query.isError)
-    return (
-      <div role="alert" className="notice">
-        Не удалось открыть сохранённые предложения.{' '}
-        <Button
-          variant="ghost"
-          onClick={() => {
-            void query.refetch();
-          }}
-        >
-          Повторить загрузку предложений
-        </Button>
-      </div>
-    );
-  if (query.fetchStatus === 'fetching')
-    return <p role="status">Загружаем сохранённые предложения…</p>;
-  return null;
-}
-
-function DiagramHistoryStatus({ query }: { query: ReturnType<typeof useDiagramIndex> }) {
-  if (query.isError)
-    return (
-      <div role="alert" className="notice">
-        Не удалось открыть сохранённые схемы.{' '}
-        <Button
-          variant="ghost"
-          onClick={() => {
-            void query.refetch();
-          }}
-        >
-          Повторить загрузку схем
-        </Button>
-      </div>
-    );
-  if (query.fetchStatus === 'fetching') return <p role="status">Загружаем сохранённые схемы…</p>;
-  return null;
+function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: string }) {
+  const scope = useTaskScope();
+  const discussion = useQuery({
+    ...discussionOptions(scope, chatId),
+    enabled: Boolean(data),
+    retry: false,
+  });
+  if (!data || data.chat.state === 'closed') return null;
+  return (
+    <div className="chat-tools" role="group" aria-label="Действия с моделью">
+      <DiagramPicker key={`diagram:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
+      <ProposalPicker
+        key={`proposal:${chatId}`}
+        taskId={data.chat.task_id}
+        chatId={chatId}
+        discussion={discussion.data}
+        disabled={!discussion.isSuccess}
+      />
+      <SketchPicker key={`sketch:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
+    </div>
+  );
 }

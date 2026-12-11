@@ -1,10 +1,13 @@
 from dataclasses import replace
 from datetime import UTC, datetime
+from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
 
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
+    SourcePinService,
     evidence_matches,
     metadata_matches,
 )
@@ -12,6 +15,8 @@ from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     StoredParse,
 )
+from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
+from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.architecture.source_identity import evidence_identity
 from solution_architect_ai.domain.documents import (
@@ -165,3 +170,43 @@ def test_unknown_saved_parser_cannot_be_approved_by_matching_pin(
         replace(pin, parser_version="documents-v99"),
         StoredParse(document=document, digest=saved.digest),
     )
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("corrupt", [None, "metadata", "identity", "evidence"])
+async def test_bulk_pinned_reads_verify_each_claim_and_parse_each_version_once(
+    source: tuple[SourcePin, DocumentVersionView, StoredParse],
+    corrupt: str | None,
+) -> None:
+    pin: SourcePin
+    version: DocumentVersionView
+    saved: StoredParse
+    pin, version, saved = source
+    quote: str = "Sales"
+    if corrupt == "evidence":
+        quote = "Unrelated text"
+    second: SourcePin = replace(
+        pin,
+        id=evidence_identity(
+            pin.document_id, pin.version_id, pin.sha256, pin.fragment_id, pin.locator, quote
+        ),
+        quote=quote,
+    )
+    if corrupt == "metadata":
+        second = replace(second, size_bytes=999)
+    if corrupt == "identity":
+        second = replace(second, id=UUID(int=999))
+    documents: Mock = Mock(spec=DocumentService)
+    documents.get_version_in_workspace.return_value = version
+    documents.get_parse_in_workspace.return_value = saved
+    service: SourcePinService = SourcePinService(documents)
+    scope: RepositoryScope = RepositoryScope(UUID(int=5), UUID(int=6))
+
+    if corrupt is None:
+        assert await service.read_pinned_parses(scope, (pin, second)) == (saved,)
+    else:
+        with pytest.raises(ArchitectureFailure) as failure:
+            await service.read_pinned_parses(scope, (pin, second))
+        assert failure.value.code == "source_pin_unverifiable"
+    documents.get_version_in_workspace.assert_awaited_once_with(pin.version_id, scope.workspace_id)
+    documents.get_parse_in_workspace.assert_awaited_once_with(pin.version_id, scope.workspace_id)

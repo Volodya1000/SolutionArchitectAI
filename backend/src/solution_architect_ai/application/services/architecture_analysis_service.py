@@ -4,14 +4,18 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.architecture.analysis_mapping import (
+from solution_architect_ai.application.internal.architecture.analysis.analysis_mapping import (
     requirement_input,
     snapshot_model,
 )
-from solution_architect_ai.application.internal.architecture.draft_mapping import draft_view
-from solution_architect_ai.application.internal.architecture.source_models import SourceVerification
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_models import (
+    SourceVerification,
+)
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
+)
+from solution_architect_ai.application.internal.architecture.workspace.draft_mapping import (
+    draft_view,
 )
 from solution_architect_ai.application.internal.context.actor_context import (
     ActorContext,
@@ -31,8 +35,10 @@ from solution_architect_ai.application.models.outbound.architecture_models impor
     DraftRevision,
 )
 from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (

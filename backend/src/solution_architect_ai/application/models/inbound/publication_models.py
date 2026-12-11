@@ -9,6 +9,7 @@ from solution_architect_ai.application.models.inbound.architecture_dto import (
     DraftView,
 )
 from solution_architect_ai.application.models.inbound.chat_dto import Text
+from solution_architect_ai.application.models.inbound.git_models import ModelDiff
 from solution_architect_ai.application.models.inbound.task_models import GitSha, TaskBinding
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
 
@@ -33,11 +34,33 @@ class RecoveryStatus(StrEnum):
     RECONCILIATION_REQUIRED = "reconciliation_required"
 
 
+class SelectedDraftPublication(ArchitectureDTO):
+    expected_current_version: Annotated[int, Field(ge=1)]
+    selected_draft_digest: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+    reviewed_diff_digest: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+
+
+class DraftPublicationReview(ArchitectureDTO):
+    task_id: UUID
+    draft_version: int
+    draft_base: GitSha | None
+    draft_digest: str
+    current_draft_version: int
+    current_draft_base: GitSha | None
+    current_draft_digest: str
+    expected_head: GitSha
+    head_model_digest: str
+    diff: ModelDiff
+    requires_base_review: bool
+    reviewed_diff_digest: str
+
+
 class PublishDraft(ArchitectureDTO):
     operation_id: UUID
     draft_version: Annotated[int, Field(ge=1)]
     expected_head: GitSha
     reason: Text
+    selection: SelectedDraftPublication | None = None
 
     @field_validator("reason")
     @classmethod

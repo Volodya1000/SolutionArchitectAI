@@ -1,17 +1,18 @@
-import json
 from datetime import UTC, datetime
-from hashlib import sha256
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel
-from sqlalchemy import Select, and_, or_, select, text
+from sqlalchemy import Select, and_, or_, select
 
 from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import (
     ClarificationConflict as Conflict,
 )
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.internal.context.mandatory_conflict_questions import (
+from solution_architect_ai.application.internal.context.clarifications.answer_validation import (
+    check_answer_revision,
+    check_sources,
+)
+from solution_architect_ai.application.internal.context.clarifications.mandatory_conflict_questions import (
     uncovered_conflicts,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
@@ -23,7 +24,6 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ResolveAssumption,
     ResumeRun,
     RiskView,
-    SourceVersion,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
@@ -34,7 +34,6 @@ from solution_architect_ai.application.models.outbound.clarification_review_mode
 )
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.clarifications.clarification_models import (
-    ClarificationOperationRow,
     ClarificationRunRow,
     DecisionRow,
     QuestionLinkRow,
@@ -45,6 +44,7 @@ from solution_architect_ai.persistence.clarifications.clarification_models impor
 from solution_architect_ai.persistence.clarifications.clarification_queries import (
     ClarificationQueries,
 )
+from solution_architect_ai.persistence.clarifications.operation_log import ClarificationOperationLog
 from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.stored_data import read_stored_json
 
@@ -52,6 +52,9 @@ from solution_architect_ai.persistence.stored_data import read_stored_json
 class ClarificationCommands:
     def __init__(self, clarification_queries: ClarificationQueries) -> None:
         self.clarification_queries: ClarificationQueries = clarification_queries
+        self._operations: ClarificationOperationLog = ClarificationOperationLog(
+            clarification_queries.session, clarification_queries.actor
+        )
 
     async def review_mandatory_answer(
         self, run_id: UUID, decision: DecisionResult, verdict: SourceReviewVerdict
@@ -89,52 +92,12 @@ class ClarificationCommands:
         snapshot.mandatory_conflict_resolved = True
         revision.snapshot_json = snapshot.model_dump_json()
 
-    async def replay(
-        self, operation_id: UUID, kind: str, target: UUID, command: BaseModel
-    ) -> str | None:
-        self.clarification_queries.require_writer()
-        digest: str = self.digest(kind, target, command)
-        await self.clarification_queries.session.execute(
-            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
-            {"key": f"{self.clarification_queries.actor.task_id}:{operation_id}"},
-        )
-        row: ClarificationOperationRow | None = await self.clarification_queries.session.get(
-            ClarificationOperationRow, (self.clarification_queries.actor.task_id, operation_id)
-        )
-        if row is not None:
-            if row.digest != digest:
-                raise Conflict("operation_payload_changed")
-            return row.result_json
-        return None
-
-    @staticmethod
-    def digest(kind: str, target: UUID, command: BaseModel) -> str:
-        return sha256(
-            json.dumps(
-                {"kind": kind, "target": str(target), "command": command.model_dump(mode="json")},
-                sort_keys=True,
-            ).encode()
-        ).hexdigest()
-
-    def record(
-        self, kind: str, target: UUID, command: BaseModel, result: DecisionResult | CommandResult
-    ) -> None:
-        self.clarification_queries.session.add(
-            ClarificationOperationRow(
-                task_id=self.clarification_queries.actor.task_id,
-                operation_id=result.operation_id,
-                digest=self.digest(kind, target, command),
-                kind=kind,
-                result_json=result.model_dump_json(),
-            )
-        )
-
     async def answer(
         self, run_id: UUID, question_id: UUID, command: AnswerClarification
     ) -> DecisionResult:
         await self.clarification_queries.extraction(run_id)
         operation_kind: str = f"answer:{run_id}"
-        previous: str | None = await self.replay(
+        previous: str | None = await self._operations.replay(
             command.operation_id, operation_kind, question_id, command
         )
         if previous is not None:
@@ -150,11 +113,11 @@ class ClarificationCommands:
         bound_question: ClarificationQuestion = await self.clarification_queries.bound_question(
             run_id, question_id
         )
-        self.check_answer_revision(bound_question, command)
+        check_answer_revision(bound_question, command)
         extraction: ExtractionRow = await self.clarification_queries.extraction(run_id)
         if extraction.status in {RunStatus.CANCELLED, RunStatus.CANCELLING, RunStatus.FAILED}:
             raise Conflict("extraction_not_resumable")
-        self.check_sources(bound_question, command.source_versions)
+        check_sources(bound_question, command.source_versions)
         if bound_question.status == "assumed":
             await self.replace_blocked_assumption(run_id, bound_question, extraction)
             revision = await self.clarification_queries.question(run_id, question_id, lock=True)
@@ -195,14 +158,14 @@ class ClarificationCommands:
         revision.status, revision.snapshot_json = question.status, question.model_dump_json()
         state.resume_pending = True
         state.resume_version += 1
-        self.record(operation_kind, question_id, command, decision)
+        self._operations.record(operation_kind, question_id, command, decision)
         return decision
 
     async def preflight_answer(
         self, run_id: UUID, question_id: UUID, command: AnswerClarification
     ) -> DecisionResult | None:
         extraction: ExtractionRow = await self.clarification_queries.extraction(run_id)
-        previous: str | None = await self.replay(
+        previous: str | None = await self._operations.replay(
             command.operation_id, f"answer:{run_id}", question_id, command
         )
         if previous is not None:
@@ -214,8 +177,8 @@ class ClarificationCommands:
         question: ClarificationQuestion = await self.clarification_queries.bound_question(
             run_id, question_id
         )
-        self.check_answer_revision(question, command)
-        self.check_sources(question, command.source_versions)
+        check_answer_revision(question, command)
+        check_sources(question, command.source_versions)
         selected: ExtractionStart = read_stored_json(
             ExtractionStart,
             extraction.command_json,
@@ -226,20 +189,6 @@ class ClarificationCommands:
         ):
             raise Conflict("source_versions_changed")
         return None
-
-    @staticmethod
-    def check_answer_revision(
-        question: ClarificationQuestion, command: AnswerClarification
-    ) -> None:
-        replacement: bool = (
-            question.status == "assumed"
-            and question.mandatory_conflict is not None
-            and command.kind == "answer"
-        )
-        if question.revision != command.expected_question_revision or (
-            question.status != "open" and not replacement
-        ):
-            raise Conflict("stale_question_revision")
 
     async def replace_blocked_assumption(
         self, run_id: UUID, question: ClarificationQuestion, extraction: ExtractionRow
@@ -258,7 +207,9 @@ class ClarificationCommands:
 
     async def preflight_resume(self, run_id: UUID, command: ResumeRun) -> CommandResult | None:
         await self.clarification_queries.extraction(run_id)
-        previous: str | None = await self.replay(command.operation_id, "resume", run_id, command)
+        previous: str | None = await self._operations.replay(
+            command.operation_id, "resume", run_id, command
+        )
         return (
             read_stored_json(
                 CommandResult,
@@ -268,14 +219,6 @@ class ClarificationCommands:
             if previous is not None
             else None
         )
-
-    @staticmethod
-    def check_sources(question: ClarificationQuestion, sources: list[SourceVersion]) -> None:
-        expected: set[tuple[UUID | None, str | None]] = {
-            (source.version_id, source.sha256) for source in question.sources
-        }
-        if {(source.version_id, source.sha256) for source in sources} != expected:
-            raise Conflict("source_versions_changed")
 
     def save_risk(self, decision: DecisionResult) -> None:
         if decision.assumption is not None and decision.risk_id is not None:
@@ -295,7 +238,9 @@ class ClarificationCommands:
 
     async def resume(self, run_id: UUID, command: ResumeRun) -> CommandResult:
         await self.clarification_queries.extraction(run_id)
-        previous: str | None = await self.replay(command.operation_id, "resume", run_id, command)
+        previous: str | None = await self._operations.replay(
+            command.operation_id, "resume", run_id, command
+        )
         if previous is not None:
             return read_stored_json(
                 CommandResult,
@@ -327,7 +272,7 @@ class ClarificationCommands:
         result: CommandResult = CommandResult(
             operation_id=command.operation_id, run_id=run_id, cycle=state.cycle
         )
-        self.record("resume", run_id, command, result)
+        self._operations.record("resume", run_id, command, result)
         return result
 
     async def resolve(self, decision_id: UUID, command: ResolveAssumption) -> DecisionResult:
@@ -337,7 +282,7 @@ class ClarificationCommands:
         if decision_row is None:
             raise Missing("assumption")
         await self.clarification_queries.extraction(decision_row.run_id)
-        previous: str | None = await self.replay(
+        previous: str | None = await self._operations.replay(
             command.operation_id, "resolve", decision_id, command
         )
         if previous is not None:
@@ -389,7 +334,7 @@ class ClarificationCommands:
         if command.resolution == "reject" or question.mandatory_conflict is not None:
             await self.reopen(decision, command.reason, extractions)
         result: DecisionResult = decision.model_copy(update={"operation_id": command.operation_id})
-        self.record("resolve", decision_id, command, result)
+        self._operations.record("resolve", decision_id, command, result)
         return result
 
     async def _lock_resolution_runs(

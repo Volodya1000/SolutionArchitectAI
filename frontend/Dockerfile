@@ -14,7 +14,7 @@ FROM nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc
 COPY --chmod=644 frontend/nginx.conf /etc/nginx/templates/nginx.conf.template
 COPY --chmod=755 frontend/container-defaults.envsh /docker-entrypoint.d/15-app-defaults.envsh
 COPY --from=build /app/dist /usr/share/nginx/html
-ENV NGINX_ENVSUBST_OUTPUT_DIR=/tmp/nginx NGINX_ENVSUBST_FILTER="^(BACKEND_PORT|FRONTEND_PORT)$"
+ENV NGINX_ENVSUBST_OUTPUT_DIR=/tmp/nginx NGINX_ENVSUBST_FILTER="^(BACKEND_PORT|FRONTEND_PORT|API_PROXY_READ_TIMEOUT)$"
 RUN chmod 755 /etc/nginx/templates && chmod -R a+rX /usr/share/nginx/html \
     && mkdir -p /tmp/nginx && chown 101:101 /tmp/nginx
 USER 101

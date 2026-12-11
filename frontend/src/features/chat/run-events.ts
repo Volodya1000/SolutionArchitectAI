@@ -1,15 +1,16 @@
 import type { QueryClient } from '@tanstack/react-query';
+import type { z } from 'zod';
+import type { chatSchema } from '../../shared/api/contracts/chat-contracts';
 import {
   envelopeSchema,
-  scopeKey,
   terminal,
-  type Snapshot,
   type Run,
-} from '../../shared/api/client';
+  type Snapshot,
+} from '../../shared/api/contracts/chat-contracts';
+import { applyChatMetadata, mergeChatMetadata } from '../../shared/api/contracts/chat-metadata';
 import { zChatTitleEvent } from '../../shared/api/generated/zod.gen';
-import { applyChatMetadata, mergeChatMetadata } from '../../shared/api/chat-metadata';
-import type { chatSchema } from '../../shared/api/client';
-import type { z } from 'zod';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { legacyTaskScope, type TaskScope } from '../../shared/api/scope/task-context';
 import { mergeSnapshot } from './stream';
 
 export function subscribeToRun(
@@ -17,8 +18,10 @@ export function subscribeToRun(
   chatId: string,
   runId: string,
   connectionError: (value: boolean) => void,
+  scope: TaskScope = legacyTaskScope,
 ): () => void {
-  const key = [...scopeKey, 'chat', chatId];
+  const scopeKey = scope.key;
+  const key = taskKeys(scopeKey).chat(chatId);
   let events: EventSource;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
@@ -70,9 +73,14 @@ export function subscribeToRun(
     const chatEvent = zChatTitleEvent.safeParse(raw);
     if (!chatEvent.success) return false;
     const incoming = chatEvent.data.payload;
-    if (chatEvent.data.run_id !== runId || incoming.id !== chatId) return true;
+    if (
+      chatEvent.data.run_id !== runId ||
+      incoming.id !== chatId ||
+      (scope.explicit && incoming.task_id !== scope.taskId)
+    )
+      return true;
     const known = client
-      .getQueryData<z.infer<typeof chatSchema>[]>([...scopeKey, 'chats'])
+      .getQueryData<z.infer<typeof chatSchema>[]>(taskKeys(scopeKey).chats())
       ?.find((saved) => saved.id === chatId);
     const latest = mergeChatMetadata(known, incoming);
     const chat = known
@@ -83,7 +91,7 @@ export function subscribeToRun(
           title_revision: latest.title_revision,
         }
       : latest;
-    client.setQueryData<z.infer<typeof chatSchema>[]>([...scopeKey, 'chats'], (current) =>
+    client.setQueryData<z.infer<typeof chatSchema>[]>(taskKeys(scopeKey).chats(), (current) =>
       current?.map((saved) => (saved.id === chat.id ? mergeChatMetadata(saved, chat) : saved)),
     );
     client.setQueryData<Snapshot>(key, (current) => applyChatMetadata(current, chat));
@@ -104,7 +112,7 @@ export function subscribeToRun(
 
   function connect() {
     if (disposed) return;
-    events = new EventSource(`/api/runs/${runId}/events`);
+    events = new EventSource(scope.url(`/runs/${runId}/events`));
     events.onmessage = receive;
     events.onerror = recover;
   }

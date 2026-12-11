@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from dishka.integrations.fastapi import DishkaRoute
-from fastapi import APIRouter, Response
+from fastapi import APIRouter
 
 from solution_architect_ai.application.models.inbound.applicability_models import (
     ApplicabilityView,
@@ -11,6 +11,7 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalChoices,
     ProposalCommand,
+    ProposalIndexItem,
     ProposalProgress,
     ProposalReceipt,
     ProposalView,
@@ -23,9 +24,13 @@ router: APIRouter = APIRouter(
 )
 
 
+@router.get("/proposals")
+async def index(service: ReadProposal) -> tuple[ProposalIndexItem, ...]:
+    return await service.index()
+
+
 @router.get("/chats/{chat_id}/proposal-choices")
-async def choices(chat_id: UUID, response: Response, service: ReadProposal) -> ProposalChoices:
-    response.headers["Cache-Control"] = "no-store"
+async def choices(chat_id: UUID, service: ReadProposal) -> ProposalChoices:
     return await service.choices(chat_id)
 
 
@@ -45,8 +50,7 @@ async def progress(proposal_id: UUID, service: ReadProposal) -> ProposalProgress
 
 
 @router.get("/proposals/{proposal_id}")
-async def get(proposal_id: UUID, response: Response, service: ReadProposal) -> ProposalView:
-    response.headers["Cache-Control"] = "no-store"
+async def get(proposal_id: UUID, service: ReadProposal) -> ProposalView:
     return await service.get(proposal_id)
 
 
@@ -58,10 +62,7 @@ async def reject(
 
 
 @router.get("/proposals/{proposal_id}/applicability")
-async def applicability(
-    proposal_id: UUID, response: Response, service: ReadProposal
-) -> ApplicabilityView:
-    response.headers["Cache-Control"] = "no-store"
+async def applicability(proposal_id: UUID, service: ReadProposal) -> ApplicabilityView:
     return await service.applicability(proposal_id)
 
 

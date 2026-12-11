@@ -1,6 +1,6 @@
-import { Link } from 'react-router';
-import { locatorText } from '../../shared/api/documents';
-import type { SourceRef } from '../../shared/api/extractions';
+import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
+import { sourceLabel } from '../../shared/ui/content/display-text';
+import type { SourceRef } from '../../shared/api/resources/extractions';
 
 export function Evidence({
   sources,
@@ -26,15 +26,15 @@ export function Evidence({
                 className="text-link"
                 to={`/documents?version=${encodeURIComponent(source.version_id)}&fragment=${encodeURIComponent(source.fragment_id)}&run=${encodeURIComponent(runId)}`}
               >
-                Источник · {locatorText(source.locator)}
+                Источник · {sourceLabel(source)}
               </Link>
             ) : (
               <p className="notice">Подтверждающий фрагмент недоступен.</p>
             )}
             {source.quote.trim() && (
               <details>
-                <summary>Цитата из документа</summary>
-                <blockquote>{source.quote}</blockquote>
+                <summary>Оригинал цитаты</summary>
+                <pre className="source-original">{source.quote}</pre>
                 <details>
                   <summary>Технические сведения</summary>
                   <p className="version-meta">Версия {source.version_id}</p>
@@ -47,8 +47,8 @@ export function Evidence({
       </ul>
       {!hasQuote && (
         <details>
-          <summary>Исходная формулировка</summary>
-          <blockquote>{originalText}</blockquote>
+          <summary>Оригинал формулировки</summary>
+          <pre className="source-original">{originalText}</pre>
         </details>
       )}
     </>

@@ -53,8 +53,8 @@ from solution_architect_ai.application.services.requirements_extraction_service 
     RequirementsExtractionService,
 )
 from solution_architect_ai.config.models import LLMSettings
+from solution_architect_ai.di.database import database_url
 from solution_architect_ai.di.main import bootstrap
-from solution_architect_ai.di.providers import database_url
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
 from solution_architect_ai.infrastructure.storage.local_files_storage import LocalFileStorage

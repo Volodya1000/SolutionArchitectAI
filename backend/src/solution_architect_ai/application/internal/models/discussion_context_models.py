@@ -6,6 +6,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     DecisionResult,
     RiskView,
 )
+from solution_architect_ai.application.models.inbound.data_models import ModelDataDiscussion
 from solution_architect_ai.application.models.inbound.discussion_models import DiscussionView
 from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
@@ -38,3 +39,4 @@ class DiscussionModelContext(DTO):
     source_fragments: list[SourceRef]
     context_manifest: DiscussionContextManifest
     analysis: DiscussionAnalysisContext | None
+    model_data: ModelDataDiscussion | None = None

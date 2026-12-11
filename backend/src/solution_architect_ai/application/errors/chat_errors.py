@@ -15,6 +15,10 @@ class Conflict(ChatError):
         self.code: str = code
 
 
+class DiscussionStateConflict(Conflict):
+    pass
+
+
 class StorageUnavailable(ChatError):
     pass
 

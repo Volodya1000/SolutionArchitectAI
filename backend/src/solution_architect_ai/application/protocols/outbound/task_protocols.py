@@ -1,11 +1,22 @@
 from typing import Protocol
 from uuid import UUID
 
-from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.inbound.task_models import (
+    CreateTask,
+    ProjectSummary,
+    TaskBinding,
+    TaskSummary,
+)
 from solution_architect_ai.application.models.outbound.task_models import ProjectScope, TaskIntent
 
 
 class TaskStore(Protocol):
+    async def list_projects(self, allowed_workspace_id: UUID) -> list[ProjectSummary]: ...
+
+    async def list_tasks(
+        self, project_id: UUID, allowed_workspace_id: UUID
+    ) -> list[TaskSummary]: ...
+
     async def resolve_task(
         self, task_id: UUID, actor_id: UUID, allowed_workspace_id: UUID
     ) -> TaskBinding: ...

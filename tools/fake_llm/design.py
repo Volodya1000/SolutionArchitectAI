@@ -92,8 +92,44 @@ class Proposal(TypedDict):
     unknown_conditions: list[str]
 
 
+class FlowOperation(TypedDict):
+    tag: Literal["upsert_data_flow"]
+    local_key: str
+    existing_ref: str | None
+    name: str
+    source_ref: str
+    target_ref: str
+    data_refs: list[str]
+    access_mode: Literal["not_applicable", "read", "write", "read_write"]
+    periodicity: str
+    transfer_window: str
+    readiness: str
+    evidence: list[Citation]
+
+
+class SetOperation(TypedDict):
+    tag: Literal["upsert_data_set"]
+    local_key: str
+    existing_ref: None
+    name: str
+    owner_ref: str
+    storage_ref: None
+    periodicity: str
+    readiness: str
+    evidence: list[Citation]
+
+
+class DataProposal(TypedDict):
+    tag: Literal["propose_data_flow"]
+    requirement_ref: str
+    operations: list[FlowOperation | SetOperation]
+    rationale: Claim
+    alternative: Alternative
+    unknown_conditions: list[str]
+
+
 class DesignAnswer(TypedDict):
-    result: Proposal | NeedsInput
+    result: Proposal | DataProposal | NeedsInput
 
 
 def record(value: object) -> dict[str, object]:
@@ -129,7 +165,11 @@ def request_manifest(body: object) -> dict[str, object] | None:
         except ValueError:
             continue
         candidate: dict[str, object] = record(payload)
-        if candidate.get("context_version") in ("design-context-1", "design-context-revision-1"):
+        if candidate.get("context_version") in (
+            "design-context-1",
+            "design-context-revision-1",
+            "design-context-data-1",
+        ):
             return candidate
     return None
 
@@ -168,7 +208,10 @@ def catalog_fact(alias: dict[str, object], value: dict[str, object]) -> CatalogF
         if item.get("name") in {"responsibility", "responsibilities"}
         for fact in strings(item.get("value"))
     )
-    responsibilities = (*responsibilities, *strings(record(value.get("provenance")).get("basis")))
+    responsibilities = (
+        *responsibilities,
+        *strings(record(value.get("provenance")).get("basis")),
+    )
     return CatalogFact(
         str(alias["alias"]),
         str(value["id"]),
@@ -365,7 +408,8 @@ def proposed_result(manifest: DesignManifest, chosen: CatalogFact | None) -> Des
                 else "Предоставленные факты не подтверждают выбор этого компонента для операции.",
                 "evidence": [
                     citation(
-                        item.alias, item.responsibilities[0] if item.responsibilities else item.text
+                        item.alias,
+                        item.responsibilities[0] if item.responsibilities else item.text,
                     )
                 ],
             },
@@ -421,6 +465,8 @@ def design_answer(body: object) -> str | None:
     manifest: DesignManifest | None = parse_manifest(payload)
     if manifest is None:
         return json.dumps(needs_input(None), ensure_ascii=False)
+    if payload.get("design_scope") == "data_flows":
+        return json.dumps(data_answer(payload, manifest), ensure_ascii=False)
     if len(manifest.basis) > 14:
         return json.dumps(needs_input(manifest), ensure_ascii=False)
     matches: tuple[CatalogFact, ...] = tuple(
@@ -432,3 +478,190 @@ def design_answer(body: object) -> str | None:
     elif not matches and can_create(manifest):
         result = proposed_result(manifest, None)
     return json.dumps(result, ensure_ascii=False)
+
+
+def data_basis(payload: dict[str, object], manifest: DesignManifest) -> list[Citation]:
+    model: dict[str, object] = record(payload.get("model"))
+    aliases: tuple[dict[str, object], ...] = records(payload.get("aliases"))
+    evidence: list[Citation] = [citation(manifest.requirement_alias, manifest.requirement_text)]
+    kind: str
+    field: str
+    values: tuple[dict[str, object], ...]
+    for kind, field, values in (
+        (
+            "requirement",
+            "original_text",
+            tuple(
+                item
+                for item in records(model.get("requirements"))
+                if item.get("category") in {"constraint", "non_functional"}
+            ),
+        ),
+        (
+            "rule",
+            "text",
+            tuple(item for item in records(model.get("rules")) if item.get("mandatory") is True),
+        ),
+    ):
+        for value in values:
+            basis: CatalogBasis | None = basis_fact(aliases, value, kind, field)
+            if basis is not None and basis.alias != manifest.requirement_alias:
+                evidence.append(citation(basis.alias, basis.text))
+    return evidence
+
+
+def data_answer(payload: dict[str, object], manifest: DesignManifest) -> DesignAnswer:
+    """Engineering fixture: fixed 08:00 window/readiness, never a semantic model result."""
+    model: dict[str, object] = record(payload.get("model"))
+    selected: object = payload.get("data_subject_id")
+    selected_view: dict[str, object] = next(
+        (item for item in records(model.get("views")) if item.get("id") == payload.get("view_id")),
+        {},
+    )
+    viewed: set[object] = {
+        item.get("relationship_id") for item in records(selected_view.get("edges"))
+    }
+    flows: tuple[dict[str, object], ...] = tuple(
+        item
+        for item in records(model.get("relationships"))
+        if item.get("kind") == "data_flow"
+        and (
+            (selected is None and item.get("id") in viewed)
+            or item.get("id") == selected
+            or selected in strings(record(item.get("semantics")).get("data_ids"))
+        )
+    )
+    aliases: dict[str, str] = {
+        str(record(item.get("ref")).get("id")): str(item.get("alias"))
+        for item in records(payload.get("aliases"))
+        if item.get("analysis_ref") is None
+    }
+    evidence: list[Citation] = data_basis(payload, manifest)
+    if len(evidence) > 14:
+        return needs_input(manifest)
+    if not flows:
+        return new_data_answer(manifest, evidence)
+    flow: dict[str, object] = min(flows, key=lambda item: str(item.get("id")))
+    semantics: dict[str, object] = record(flow.get("semantics"))
+    data_ids: tuple[str, ...] = strings(semantics.get("data_ids"))
+    access: object = semantics.get("access_mode")
+    if not data_ids or access not in {"not_applicable", "read", "write", "read_write"}:
+        return needs_input(manifest)
+    periodicity: str = flow_periodicity(flow)
+    return {
+        "result": {
+            "tag": "propose_data_flow",
+            "requirement_ref": manifest.requirement_alias,
+            "operations": [
+                {
+                    "tag": "upsert_data_flow",
+                    "local_key": "selected-flow",
+                    "existing_ref": aliases[str(flow["id"])],
+                    "name": str(flow["name"]),
+                    "source_ref": aliases[str(flow["source_id"])],
+                    "target_ref": aliases[str(flow["target_id"])],
+                    "data_refs": [aliases[identifier] for identifier in data_ids],
+                    "access_mode": flow_access(access),
+                    "periodicity": periodicity,
+                    "transfer_window": "08:00-09:00",
+                    "readiness": "Справочник должен быть готов до обработки продаж.",
+                    "evidence": evidence,
+                }
+            ],
+            "rationale": {
+                "statement": "Синтетический проверочный вариант: окно 08:00-09:00 и явная готовность справочника; остальные свойства сохранены.",
+                "evidence": evidence,
+            },
+            "alternative": {
+                "description": "Сохранить прежнее окно передачи.",
+                "consequences": "Условие готовности требует отдельной проверки архитектором.",
+                "boundaries": "Другие потоки, данные и кодировка сохраняются.",
+                "evidence": evidence,
+            },
+            "unknown_conditions": [],
+        }
+    }
+
+
+def new_data_answer(manifest: DesignManifest, evidence: list[Citation]) -> DesignAnswer:
+    producers: tuple[CatalogFact, ...] = tuple(
+        item for item in manifest.components if "data_source" in item.roles
+    )
+    consumers: tuple[CatalogFact, ...] = tuple(
+        item for item in manifest.components if "data_target" in item.roles
+    )
+    if len(producers) != 1 or len(consumers) != 1 or producers[0].id == consumers[0].id:
+        return needs_input(manifest)
+    producer: CatalogFact = producers[0]
+    consumer: CatalogFact = consumers[0]
+    evidence = [
+        *evidence,
+        citation(producer.alias, producer.text[:2000]),
+        citation(consumer.alias, consumer.text[:2000]),
+    ]
+    return {
+        "result": {
+            "tag": "propose_data_flow",
+            "requirement_ref": manifest.requirement_alias,
+            "operations": [
+                {
+                    "tag": "upsert_data_set",
+                    "local_key": "reference-data",
+                    "existing_ref": None,
+                    "name": "Справочные данные тестового сценария",
+                    "owner_ref": consumer.alias,
+                    "storage_ref": None,
+                    "periodicity": "Ежедневно",
+                    "readiness": "Справочник должен быть готов до обработки продаж.",
+                    "evidence": evidence,
+                },
+                {
+                    "tag": "upsert_data_flow",
+                    "local_key": "reference-flow",
+                    "existing_ref": None,
+                    "name": "Передача справочных данных",
+                    "source_ref": producer.alias,
+                    "target_ref": consumer.alias,
+                    "data_refs": ["reference-data"],
+                    "access_mode": "not_applicable",
+                    "periodicity": "Ежедневно",
+                    "transfer_window": "08:00-09:00",
+                    "readiness": "Справочник должен быть готов до обработки продаж.",
+                    "evidence": evidence,
+                },
+            ],
+            "rationale": {
+                "statement": "Синтетический проверочный вариант: временный справочник передаётся от источника к обработчику ежедневно в окне 08:00-09:00.",
+                "evidence": evidence,
+            },
+            "alternative": {
+                "description": "Сохранить ручную передачу справочника.",
+                "consequences": "Потребуется оператор; готовность перед обработкой проверяется отдельно.",
+                "boundaries": "Существующие потоки и данные остаются без изменений.",
+                "evidence": evidence,
+            },
+            "unknown_conditions": [],
+        }
+    }
+
+
+def flow_periodicity(flow: dict[str, object]) -> str:
+    return next(
+        (
+            str(item["value"])
+            for item in records(flow.get("attributes"))
+            if item.get("name") in {"periodicity", "периодичность", "когда"}
+            and isinstance(item.get("value"), str)
+        ),
+        "По подтверждённому расписанию",
+    )
+
+
+def flow_access(value: object) -> Literal["not_applicable", "read", "write", "read_write"]:
+    if value == "read":
+        return "read"
+    if value == "write":
+        return "write"
+    if value == "read_write":
+        return "read_write"
+    return "not_applicable"

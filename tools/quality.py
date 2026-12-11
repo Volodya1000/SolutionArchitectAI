@@ -95,6 +95,7 @@ def backend_static(env: dict[str, str]) -> None:
         env,
     )
     run("SQLAlchemy mock boundaries", python_tool("tools.check_sqlalchemy_mocks"), env)
+    run("resource construction boundaries", python_tool("tools.check_resource_construction"), env)
     run("Ruff format", python_tool("ruff", "format", "--check", "--config", CONFIG, *TARGETS), env)
     run(
         "Mypy strict: source, tests, tools",

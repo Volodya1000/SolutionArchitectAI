@@ -108,8 +108,8 @@ Coverage получен локально на быстрых и интеграц
 | Критерий | Статус и доказательство |
 | --- | --- |
 | A-01, A-07 | Выполнено. Сценарий create/initialize и replay в [WorkspacePublicationService](../../backend/src/solution_architect_ai/application/services/workspace_publication_service.py). Атомарность и сбой Git проверяет [task branch recovery](../../backend/tests/integration/test_task_branch_recovery.py). |
-| A-02, A-03, A-04 | Выполнено. Один контекст в [DI](../../backend/src/solution_architect_ai/di/architecture.py), [proposal factory](../../backend/src/solution_architect_ai/di/proposals.py) и [регрессиях сборки](../../backend/tests/unit/test_publication_dependency_resolution.py). |
-| A-05, A-08 | Выполнено. Явные зависимости и общие [операции чтения](../../backend/src/solution_architect_ai/application/internal/architecture/architecture_reads.py) заменили цепочки полей. [Preflight](../../backend/tests/unit/test_proposal_preflight.py) проверяет идентичность источников. |
+| A-02, A-03, A-04 | Выполнено. Один контекст в [DI](../../backend/src/solution_architect_ai/di/providers/architecture.py), [proposal factory](../../backend/src/solution_architect_ai/di/providers/proposals.py) и [регрессиях сборки](../../backend/tests/unit/test_publication_dependency_resolution.py). |
+| A-05, A-08 | Выполнено. Явные зависимости и общие [операции чтения](../../backend/src/solution_architect_ai/application/internal/architecture/workspace/architecture_reads.py) заменили цепочки полей. [Preflight](../../backend/tests/unit/test_proposal_preflight.py) проверяет идентичность источников. |
 | A-06, A-09 | Выполнено. [Inbound](../../backend/src/solution_architect_ai/application/protocols/inbound/architecture_protocols.py) описывает сборку сервисов. [Recovery](../../backend/src/solution_architect_ai/application/protocols/outbound/architecture_recovery_protocols.py) специализирован. DI использует штатные `alias` и `provide`. |
 | A-10 | Выполнено в границах 6A. [DiagramStore](../../backend/src/solution_architect_ai/persistence/diagrams.py) закреплён за task ID. Остальные различия перечислены выше. |
 | Clean Architecture, простота и зависимости | Выполнено. Шесть import-linter контрактов, строгий Mypy, Ruff, Pylint, Bandit и WPS231 прошли штатный backend-static. |
@@ -153,7 +153,7 @@ Coverage получен локально на быстрых и интеграц
 
 ### Разделение ответственности и конкурентные гарантии
 
-[proposal_lifecycle.py](../../backend/src/solution_architect_ai/application/internal/architecture/proposal_lifecycle.py)
+[proposal_lifecycle.py](../../backend/src/solution_architect_ai/application/internal/architecture/proposals/proposal_lifecycle.py)
 содержит `DEADLINE_TERMINATION`, `RESTART_TERMINATION`, общую deadline-политику
 для позднего результата и `recover_proposals`. Это существующий lifecycle,
 без нового сервиса, framework или событий. Frozen `ProposalTermination`

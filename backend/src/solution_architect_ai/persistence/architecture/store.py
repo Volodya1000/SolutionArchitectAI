@@ -2,12 +2,12 @@ from hashlib import sha256
 from uuid import UUID
 
 from pydantic import TypeAdapter
-from sqlalchemy import Select, delete, select
+from sqlalchemy import Select, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.errors.chat_errors import Missing, StoredDataCorrupt
+from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
@@ -18,7 +18,7 @@ from solution_architect_ai.application.models.outbound.analysis_models import (
 )
 from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
 from solution_architect_ai.application.protocols.outbound.publication_protocols import (
@@ -37,18 +37,20 @@ from solution_architect_ai.persistence.architecture.models import (
     AnalysisRequirementMappingRow,
     ArchitectureDraftRow,
     ArchitectureRevisionRow,
-    SourcePublicationPinRow,
-    SourceReservationRow,
+    CatalogImportRow,
 )
 from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
 from solution_architect_ai.persistence.architecture.operation_store import (
     SqlAlchemyPublicationStore,
 )
-from solution_architect_ai.persistence.documents.document_store import SqlAlchemyDocumentStore
+from solution_architect_ai.persistence.architecture.revision_queries import revision_value
+from solution_architect_ai.persistence.architecture.source_reservations import (
+    finalize_source_pins,
+    reserve_sources,
+)
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow, WorkspaceRepositoryRow
 from solution_architect_ai.persistence.proposals.mapping import proposal_record
 from solution_architect_ai.persistence.proposals.models import ProposalRow
-from solution_architect_ai.persistence.stored_data import read_stored_json_value
 
 
 def analysis_payload_digest(actor: ActorContext, command: ImportAnalysis) -> str:
@@ -63,26 +65,35 @@ def next_draft_base(task: TaskRow | None, current: DraftRevision | None) -> str 
     return task.head_sha if task is not None and task.git_state == "ready" else None
 
 
-def revision_value(row: ArchitectureRevisionRow) -> DraftRevision:
-    return DraftRevision(
-        row.task_id,
-        row.version,
-        row.last_valid_version,
-        row.raw_bytes.decode("utf-8"),
-        row.canonical_json,
-        read_stored_json_value(
-            TypeAdapter(ValidationResult),
-            row.validation_json,
-            failure=StoredDataCorrupt("stored_architecture_validation_corrupt"),
-        ),
-        row.author_id,
-        row.author_name,
-        row.created_at,
-        row.base_head,
-    )
-
-
 class SqlAlchemyArchitectureStore:
+    async def find_catalog_import(
+        self, workspace_id: UUID, operation_id: UUID, digest: str
+    ) -> DraftRevision | None:
+        await self.authorize_workspace(workspace_id, write=True)
+        row: CatalogImportRow | None = await self.session.get(
+            CatalogImportRow, (workspace_id, operation_id)
+        )
+        if row is None:
+            return None
+        if row.task_id != self.actor.task_id or row.payload_digest != digest:
+            raise ArchitectureFailure("operation_conflict", "Catalogue command changed")
+        return await self.revision(self.actor.task_id, row.draft_version)
+
+    async def save_catalog_import(
+        self, workspace_id: UUID, operation_id: UUID, digest: str, version: int
+    ) -> None:
+        await self.authorize_workspace(workspace_id, write=True)
+        self.session.add(
+            CatalogImportRow(
+                workspace_id=workspace_id,
+                operation_id=operation_id,
+                task_id=self.actor.task_id,
+                payload_digest=digest,
+                draft_version=version,
+            )
+        )
+        await self.session.flush()
+
     async def accepted_proposals(self) -> tuple[ProposalRecord, ...]:
         workspace_id: UUID = await self.workspace_id(self.actor.task_id)
         await self.authorize_workspace(workspace_id)
@@ -291,68 +302,16 @@ class SqlAlchemyArchitectureStore:
     async def reserve_sources(self, operation_id: UUID, version_ids: tuple[UUID, ...]) -> None:
         workspace_id: UUID = await self.workspace_id(self.actor.task_id)
         await self.authorize_workspace(workspace_id, write=True)
-        repository_id: UUID | None = await self.session.scalar(
-            select(WorkspaceRepositoryRow.repository_id).where(
-                WorkspaceRepositoryRow.workspace_id == workspace_id
-            )
+        await reserve_sources(
+            self.session, self.actor.task_id, workspace_id, operation_id, version_ids
         )
-        if repository_id is None:
-            raise Missing("repository")
-        documents: SqlAlchemyDocumentStore = SqlAlchemyDocumentStore(
-            self.session, task_id=self.actor.task_id
-        )
-        version_id: UUID
-        for version_id in sorted(set(version_ids), key=str):
-            await documents.get_version_in_workspace(version_id, workspace_id)
-            if await documents.get_parse_in_workspace(version_id, workspace_id) is None:
-                raise Missing("document_parse")
-            await self.session.execute(
-                insert(SourceReservationRow)
-                .values(
-                    workspace_id=workspace_id,
-                    operation_id=operation_id,
-                    version_id=version_id,
-                    repository_id=repository_id,
-                )
-                .on_conflict_do_nothing()
-            )
 
     async def finalize_source_pins(self, operation_id: UUID, commit_sha: str) -> None:
         workspace_id: UUID = await self.workspace_id(self.actor.task_id)
         await self.authorize_workspace(workspace_id)
         if not self.actor.can_write:
             raise PermissionDenied("architecture_write_denied")
-        if len(commit_sha) != 40 or any(
-            character not in "0123456789abcdef" for character in commit_sha
-        ):
-            raise ArchitectureFailure("invalid_commit_sha", "Expected a full Git commit SHA")
-        rows: list[SourceReservationRow] = list(
-            await self.session.scalars(
-                select(SourceReservationRow)
-                .where(
-                    SourceReservationRow.workspace_id == workspace_id,
-                    SourceReservationRow.operation_id == operation_id,
-                )
-                .with_for_update()
-            )
-        )
-        row: SourceReservationRow
-        for row in rows:
-            await self.session.execute(
-                insert(SourcePublicationPinRow)
-                .values(
-                    repository_id=row.repository_id,
-                    commit_sha=commit_sha,
-                    version_id=row.version_id,
-                )
-                .on_conflict_do_nothing()
-            )
-        await self.session.execute(
-            delete(SourceReservationRow).where(
-                SourceReservationRow.workspace_id == workspace_id,
-                SourceReservationRow.operation_id == operation_id,
-            )
-        )
+        await finalize_source_pins(self.session, workspace_id, operation_id, commit_sha)
 
     async def authorize(self, task_id: UUID, *, write: bool = False) -> None:
         task: TaskRow | None = await self.session.get(TaskRow, task_id)

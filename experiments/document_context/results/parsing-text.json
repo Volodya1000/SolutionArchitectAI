@@ -1,0 +1,128 @@
+{
+  "docling-md": {
+    "parse_seconds": 4.347515247000047,
+    "peak_rss_kib": 457920,
+    "text_characters": 5157,
+    "fragments": 36,
+    "gold_word_multiset_recall": 1.0,
+    "requirement_markers": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16"
+    ],
+    "chunks": {
+      "hierarchical": 17,
+      "hybrid_utf8_bytes_128": 120,
+      "hybrid_utf8_bytes_512": 21,
+      "hybrid_utf8_bytes_4096": 4
+    },
+    "tables": [
+      {
+        "rows": 5,
+        "columns": 3,
+        "cells": 15,
+        "column_headers": [
+          "ID",
+          "Rule / Правило",
+          "Scope"
+        ],
+        "merged_cells": 0
+      }
+    ]
+  },
+  "docling-txt": {
+    "parse_seconds": 3.5207008890001816,
+    "peak_rss_kib": 450168,
+    "text_characters": 5231,
+    "fragments": 31,
+    "gold_word_multiset_recall": 1.0,
+    "requirement_markers": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16"
+    ],
+    "chunks": {
+      "hierarchical": 31,
+      "hybrid_utf8_bytes_128": 77,
+      "hybrid_utf8_bytes_512": 19,
+      "hybrid_utf8_bytes_4096": 2
+    },
+    "tables": []
+  },
+  "main-md": {
+    "parse_seconds": 0.0035449049998987903,
+    "peak_rss_kib": 62528,
+    "text_characters": 5252,
+    "fragments": 31,
+    "gold_word_multiset_recall": 1.0,
+    "requirement_markers": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16"
+    ]
+  },
+  "main-txt": {
+    "parse_seconds": 0.0021555240000452613,
+    "peak_rss_kib": 61956,
+    "text_characters": 5252,
+    "fragments": 31,
+    "gold_word_multiset_recall": 1.0,
+    "requirement_markers": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16"
+    ]
+  }
+}

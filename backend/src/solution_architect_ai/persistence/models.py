@@ -1,9 +1,10 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from solution_architect_ai.domain.discussions import DiscussionState
 from solution_architect_ai.domain.runs import RunStatus
 
 
@@ -57,14 +58,28 @@ class TaskRow(Base):
 
 class ChatRow(Base):
     __tablename__: str = "chats"
+    __table_args__: tuple[CheckConstraint, ...] = (
+        CheckConstraint("state IN ('open', 'closed')", name="ck_chats_state"),
+        CheckConstraint("state_revision >= 0", name="ck_chats_state_revision"),
+    )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     task_id: Mapped[UUID] = mapped_column(ForeignKey("tasks.id"))
     title: Mapped[str] = mapped_column(String(120))
     pinned: Mapped[bool] = mapped_column(default=False)
     title_generation_status: Mapped[str | None]
     title_revision: Mapped[int] = mapped_column(default=0)
+    state: Mapped[str] = mapped_column(default=DiscussionState.OPEN.value, server_default="open")
+    state_revision: Mapped[int] = mapped_column(default=0, server_default="0")
     title_claimed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class DiscussionStateOperationRow(Base):
+    __tablename__: str = "discussion_state_operations"
+    operation_id: Mapped[UUID] = mapped_column(primary_key=True)
+    chat_id: Mapped[UUID] = mapped_column(ForeignKey("chats.id"), index=True)
+    command_json: Mapped[str]
+    result_json: Mapped[str]
 
 
 class MessageRow(Base):
