@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
-import { diagramSources, type DiagramSource } from '../../shared/api/diagrams';
+import { diagramSources, diagramSourceKey, type DiagramSource } from '../../shared/api/diagrams';
 import { useTaskScope } from '../../shared/api/task-context';
 import {
   sketchError,
@@ -64,9 +64,7 @@ function useSketchDraft(props: SketchFormProps, command: SketchCommandState) {
   const [instruction, setInstruction] = useState(
     () => command.pending?.instruction ?? sessionStore.get(key) ?? '',
   );
-  const [sourceKey, setSourceKey] = useState(() =>
-    JSON.stringify(command.pending?.source ?? props.parent?.source ?? null),
-  );
+  const [sourceKey, setSourceKey] = useState(() => initialSourceKey(command, props.parent));
   const changeInstruction = (text: string) => {
     setInstruction(text);
     sessionStore.set(key, text);
@@ -74,12 +72,19 @@ function useSketchDraft(props: SketchFormProps, command: SketchCommandState) {
   return { instruction, changeInstruction, sourceKey, setSourceKey };
 }
 
+function initialSourceKey(command: SketchCommandState, parent: SketchView | undefined): string {
+  const source = command.pending?.source ?? parent?.source;
+  return source ? diagramSourceKey(source) : '';
+}
+
 function selectedSource(
   parent: SketchView | undefined,
   choices: SourceChoices | undefined,
   key: string,
 ): DiagramSource | undefined {
-  return parent?.source ?? choices?.find((choice) => JSON.stringify(choice.source) === key)?.source;
+  return (
+    parent?.source ?? choices?.find((choice) => diagramSourceKey(choice.source) === key)?.source
+  );
 }
 
 function SketchFormFields(props: SketchFormProps & { command: SketchCommandState }) {
@@ -147,9 +152,9 @@ function SketchSourceChoice({
     <label>
       Редакция для эскиза
       <select value={selected} onChange={(event) => select(event.target.value)}>
-        <option value="null">Выберите редакцию</option>
+        <option value="">Выберите редакцию</option>
         {sources?.map((choice) => (
-          <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
+          <option key={diagramSourceKey(choice.source)} value={diagramSourceKey(choice.source)}>
             {choice.source.kind === 'git'
               ? revisionLabel(choice.label, choice.source.sha)
               : choice.label}

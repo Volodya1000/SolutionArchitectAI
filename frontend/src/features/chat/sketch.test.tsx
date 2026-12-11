@@ -48,7 +48,7 @@ async function fillSketch(button = 'Показать потоки данных')
   await userEvent.click(screen.getByRole('button', { name: button }));
   await userEvent.selectOptions(
     await screen.findByRole('combobox', { name: 'Редакция для эскиза' }),
-    JSON.stringify(sketchFixture.source),
+    await screen.findByRole('option', { name: 'Черновик №7' }),
   );
   await userEvent.type(
     screen.getByRole('textbox', { name: 'Что показать на эскизе' }),
