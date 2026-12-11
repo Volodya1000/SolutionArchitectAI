@@ -1,5 +1,6 @@
 import type { ModelView } from '../../shared/api/diagrams';
 import type { DataFlowRow, ModelData } from '../../shared/api/model-data';
+import type { InteractionRow, ModelInteractions } from '../../shared/api/model-interactions';
 import { Button } from '../../shared/ui/button';
 import { DiagramViewer } from '../../shared/ui/diagram-viewer';
 import { ObjectDetails } from './object-details';
@@ -9,6 +10,13 @@ import { DataDetails } from './data-details';
 import { selectedFlowImage } from './selected-flow';
 import { SelectedFlow, DataViewActions } from './data-view-actions';
 import { isInteractionView } from './model-format';
+import {
+  InteractionCatalog,
+  InteractionMatrix,
+  type InteractionSelection,
+} from './interaction-tables';
+import { InteractionDetails } from './interaction-details';
+import { InteractionViewActions, SelectedInteraction } from './interaction-actions';
 
 type Selection = (values: Record<string, string | undefined>) => void;
 type ViewProps = {
@@ -17,9 +25,13 @@ type ViewProps = {
   select: Selection;
   changeView: (id: string, object?: string) => void;
   data: ModelData | undefined;
+  interactions: ModelInteractions | undefined;
   search: URLSearchParams;
 };
-type ContentProps = ViewProps & { showFlow: (flow: DataFlowRow) => void };
+type ContentProps = ViewProps & {
+  showFlow: (flow: DataFlowRow) => void;
+  showInteraction: (row: InteractionRow) => void;
+};
 
 export function SelectedModelView(props: ViewProps) {
   const { view, select } = props;
@@ -35,19 +47,47 @@ export function SelectedModelView(props: ViewProps) {
         data: undefined,
         relation: undefined,
         object: undefined,
+        interaction: undefined,
+        interface: undefined,
+        system: undefined,
+        section: 'data',
       });
   };
+  const showInteraction = (row: InteractionRow) => {
+    const usage =
+      row.usages.find((item) => item.view_id === view.projection.view_id) ?? row.usages[0];
+    if (usage)
+      select({
+        view: usage.view_id,
+        tab: 'diagram',
+        section: 'interactions',
+        edge: row.id,
+        interaction: undefined,
+        interface: undefined,
+        system: undefined,
+        data: undefined,
+        relation: undefined,
+        object: undefined,
+      });
+  };
+  const content = { ...props, showFlow, showInteraction };
   return (
     <section className="model-panel" aria-label={view.projection.view_name}>
       <h2>{view.projection.view_name}</h2>
+      <ArtifactAccess {...props} />
       <ViewTabs tab={props.tab} select={select} />
       <CatalogAccess {...props} />
-      <ViewContent {...props} data={data} showFlow={showFlow} />
-      {props.data && <DataViewActions data={props.data} view={view} />}
+      <ViewContent {...content} />
+      {showsInteractions(props) && props.interactions ? (
+        <InteractionViewActions interactions={props.interactions} view={view} />
+      ) : !showsInteractions(props) ? (
+        props.data && <DataViewActions data={props.data} view={view} />
+      ) : null}
       <ViewReferences view={view} changeView={props.changeView} />
       <ViewProvenance view={view} />
       <ObjectDialog {...props} />
-      {data && <DataDialog {...props} data={data} showFlow={showFlow} />}
+      {data && <DataDialog {...content} data={data} />}
+      {props.interactions && <InteractionDialog {...content} interactions={props.interactions} />}
     </section>
   );
 }
@@ -83,6 +123,7 @@ function ViewContent(props: ContentProps) {
         <ModelCatalog view={view} openObject={openObject} compact />
       </>
     );
+  if (showsInteractions(props)) return <InteractionContent {...props} />;
   if (showsDataTable(props)) {
     if (!data) return null;
     const open = (kind: 'data' | 'flow', id: string) =>
@@ -100,12 +141,82 @@ function ViewContent(props: ContentProps) {
   );
 }
 
+function InteractionContent(props: ContentProps) {
+  if (!props.interactions) return null;
+  const open = (kind: InteractionSelection, id: string) =>
+    props.select({
+      interaction: undefined,
+      interface: undefined,
+      system: undefined,
+      data: undefined,
+      relation: undefined,
+      object: undefined,
+      [kind]: id,
+    });
+  const table = {
+    interactions: props.interactions,
+    open,
+    showFlow: props.showFlow,
+    showInteraction: props.showInteraction,
+  };
+  return props.tab === 'matrix' ? (
+    <InteractionMatrix {...table} />
+  ) : (
+    <InteractionCatalog {...table} />
+  );
+}
+
+function showsInteractions({ view, search }: ViewProps): boolean {
+  if (search.get('section')) return search.get('section') === 'interactions';
+  return isInteractionView(view);
+}
+
+function ArtifactAccess(props: ViewProps) {
+  if (!props.interactions) return null;
+  const callViews = props.interactions.diagram.views;
+  const separateViews = props.data?.diagram.views.some((dataView) =>
+    callViews.some((callView) => callView.id !== dataView.id),
+  );
+  if (separateViews && !isMixedView(props.view)) return null;
+  const selected = showsInteractions(props);
+  const choose = (section: 'data' | 'interactions') => {
+    const views =
+      section === 'interactions' ? props.interactions?.diagram.views : props.data?.diagram.views;
+    const current = views?.find((item) => item.id === props.view.projection.view_id) ?? views?.[0];
+    props.select({
+      section,
+      view: current?.id ?? props.view.projection.view_id,
+      edge: undefined,
+      interaction: undefined,
+      interface: undefined,
+      system: undefined,
+      data: undefined,
+      relation: undefined,
+      object: undefined,
+      catalog: undefined,
+    });
+  };
+  return (
+    <div className="model-artifact-access" role="group" aria-label="Артефакты выбранной редакции">
+      <Button variant="outline" aria-pressed={!selected} onClick={() => choose('data')}>
+        Данные и потоки · A-02/A-03
+      </Button>
+      <Button variant="outline" aria-pressed={selected} onClick={() => choose('interactions')}>
+        Системы и вызовы · A-04/A-05
+      </Button>
+    </div>
+  );
+}
+
 function showsDataTable({ data, view, tab, search }: ViewProps): boolean {
   if (!data || data.data_sets.length + data.flows.length === 0) return false;
+  if (search.get('section') === 'data') return true;
   return !isInteractionView(view) || (tab === 'catalog' && search.get('catalog') === 'data');
 }
 
-function CatalogAccess({ data, view, tab, search, select }: ViewProps) {
+function CatalogAccess(props: ViewProps) {
+  const { data, view, tab, search, select } = props;
+  if (showsInteractions(props)) return null;
   if (tab !== 'catalog' || !data?.data_sets.length || !isInteractionView(view)) return null;
   const selected = search.get('catalog') === 'data';
   return (
@@ -117,25 +228,22 @@ function CatalogAccess({ data, view, tab, search, select }: ViewProps) {
   );
 }
 
-function ViewDiagram({ view, data, search, select }: ViewProps) {
+function ViewDiagram(props: ContentProps) {
+  const { view, data, interactions, search } = props;
   const selected = selectedFlowImage(view, search.get('edge'));
   const flowView = data?.diagram.views.some((item) => item.id === view.projection.view_id);
+  const calls = showsInteractions(props);
+  if (calls && !interactions?.diagram.views.some((item) => item.id === view.projection.view_id))
+    return (
+      <p className="interaction-direction-note">
+        В этом представлении выбранной редакции ещё нет схемы взаимодействий. Откройте матрицу
+        вызовов или подготовьте предложение по принятому основанию.
+      </p>
+    );
   return (
     <>
-      {data && flowView && (
-        <>
-          <div className="data-table-heading">
-            <span className="data-artifact">A-03</span>
-            <p>Стрелки показывают направление передачи данных.</p>
-          </div>
-          <SelectedFlow
-            data={data}
-            edgeId={search.get('edge')}
-            highlighted={selected.highlighted}
-            clear={() => select({ edge: undefined })}
-          />
-        </>
-      )}
+      {(calls || flowView) && <DiagramMeaning view={view} calls={calls} />}
+      <DiagramSelection {...props} highlighted={selected.highlighted} />
       <DiagramViewer
         title={view.projection.view_name}
         src={svgImage(selected.svg)}
@@ -145,6 +253,62 @@ function ViewDiagram({ view, data, search, select }: ViewProps) {
         focusPoint={selected.focusPoint}
       />
     </>
+  );
+}
+
+function DiagramSelection(props: ContentProps & { highlighted: boolean }) {
+  const { view, data, interactions, search, select, showFlow, highlighted } = props;
+  const calls = showsInteractions(props);
+  const flowView = data?.diagram.views.some((item) => item.id === view.projection.view_id);
+  return (
+    <>
+      {calls && interactions && (
+        <>
+          <SelectedInteraction
+            interactions={interactions}
+            edgeId={search.get('edge')}
+            highlighted={highlighted}
+            clear={() => select({ edge: undefined })}
+            open={(row) => select({ interaction: row.id })}
+            showFlow={showFlow}
+          />
+        </>
+      )}
+      {!calls && data && flowView && (
+        <>
+          <SelectedFlow
+            data={data}
+            edgeId={search.get('edge')}
+            highlighted={highlighted}
+            clear={() => select({ edge: undefined })}
+            open={() => select({ relation: search.get('edge') ?? undefined })}
+          />
+        </>
+      )}
+    </>
+  );
+}
+
+function DiagramMeaning({ view, calls }: { view: ModelView; calls: boolean }) {
+  const mixed = isMixedView(view);
+  return (
+    <div className="data-table-heading">
+      <span className="data-artifact">{mixed ? 'A-03 / A-05' : calls ? 'A-05' : 'A-03'}</span>
+      <p>
+        {mixed
+          ? 'Смешанное представление. Стрелки вызовов направлены от инициатора к получателю; стрелки потоков — по движению данных. Направления могут различаться.'
+          : calls
+            ? 'Стрелки показывают направление вызова: инициатор → получатель.'
+            : 'Стрелки показывают направление передачи данных.'}
+      </p>
+    </div>
+  );
+}
+
+function isMixedView(view: ModelView): boolean {
+  return (
+    view.projection.edges.some((edge) => edge.kind === 'interaction') &&
+    view.projection.edges.some((edge) => edge.kind === 'data_flow')
   );
 }
 
@@ -183,6 +347,33 @@ function DataDialog({ data, view, search, select, showFlow }: ContentProps & { d
       viewId={view.projection.view_id}
       close={() => select({ data: undefined, relation: undefined })}
       showFlow={showFlow}
+      showInteraction={(id) =>
+        select({
+          section: 'interactions',
+          tab: 'matrix',
+          interaction: id,
+          relation: undefined,
+          data: undefined,
+          edge: undefined,
+        })
+      }
+    />
+  );
+}
+
+function InteractionDialog(props: ContentProps & { interactions: ModelInteractions }) {
+  const { search, select } = props;
+  const kind = (['interaction', 'interface', 'system'] as const).find((key) => search.has(key));
+  if (!kind) return null;
+  return (
+    <InteractionDetails
+      interactions={props.interactions}
+      selected={{ kind, id: search.get(kind)! }}
+      viewId={props.view.projection.view_id}
+      close={() => select({ interaction: undefined, interface: undefined, system: undefined })}
+      openInterface={(id) => select({ interface: id, interaction: undefined, system: undefined })}
+      showInteraction={props.showInteraction}
+      showFlow={props.showFlow}
     />
   );
 }

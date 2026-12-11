@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { DataSetRow, DataFlowRow, ModelData } from '../../shared/api/model-data';
-import { useTaskScope } from '../../shared/api/task-context';
 import { Button } from '../../shared/ui/button';
 import { displayText } from '../../shared/ui/display-text';
-import { OriginalText, ReadableContent } from '../../shared/ui/readable-content';
+import { OriginalText } from '../../shared/ui/readable-content';
+import { ModelEvidence } from './model-evidence';
 import { accessName, attributeName, formatValue, modelName } from './model-format';
 import { DataDiscussButton, DataProposal } from './data-discussion';
 import { dataChangeContext, isTechnicalBasis } from './data-context';
@@ -15,12 +15,14 @@ export function DataDetails({
   viewId,
   close,
   showFlow,
+  showInteraction,
 }: {
   data: ModelData;
   selected: { kind: 'data' | 'flow'; id: string };
   viewId: string;
   close: () => void;
   showFlow: (flow: DataFlowRow) => void;
+  showInteraction?: ((id: string) => void) | undefined;
 }) {
   const row =
     selected.kind === 'data'
@@ -35,6 +37,7 @@ export function DataDetails({
       viewId={viewId}
       close={close}
       showFlow={showFlow}
+      showInteraction={showInteraction}
     />
   );
 }
@@ -45,12 +48,14 @@ function DataDetailDialog({
   viewId,
   close,
   showFlow,
+  showInteraction,
 }: {
   data: ModelData;
   row: DataSetRow | DataFlowRow;
   viewId: string;
   close: () => void;
   showFlow: (flow: DataFlowRow) => void;
+  showInteraction?: ((id: string) => void) | undefined;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [proposing, setProposing] = useState(false);
@@ -77,8 +82,15 @@ function DataDetailDialog({
         </Button>
       </div>
       {'source' in row ? <FlowProperties row={row} /> : <DataSetProperties row={row} />}
+      {'source' in row && row.interaction_id && showInteraction && (
+        <div className="data-detail-actions">
+          <Button variant="outline" onClick={() => showInteraction(row.interaction_id!)}>
+            Открыть связанный вызов{row.interface ? ` · ${modelName(row.interface.name)}` : ''}
+          </Button>
+        </div>
+      )}
       <ExtraProperties row={row} />
-      <DataProvenance data={data} row={row} />
+      <ModelEvidence data={data} row={row} />
       <div className="data-detail-actions">
         {'source' in row && (
           <Button
@@ -169,42 +181,6 @@ function ExtraProperties({ row }: { row: DataSetRow | DataFlowRow }) {
           ))}
       </dl>
     </details>
-  );
-}
-
-function DataProvenance({ data, row }: { data: ModelData; row: DataSetRow | DataFlowRow }) {
-  const scope = useTaskScope();
-  const sources = data.sources.filter((source) => row.provenance.source_ids.includes(source.id));
-  return (
-    <section className="data-evidence" aria-label="Основание данных">
-      <h3>Основание</h3>
-      {row.provenance.fragment && <ReadableContent text={row.provenance.fragment} />}
-      {row.provenance.basis
-        ?.filter((basis) => !isTechnicalBasis(basis))
-        .map((basis, index) => (
-          <ReadableContent key={index} text={basis} />
-        ))}
-      {sources.map((source) => (
-        <div key={source.id}>
-          {source.quote && (
-            <blockquote>
-              <ReadableContent text={source.quote} />
-            </blockquote>
-          )}
-          {source.view_url && (
-            <a href={scope.href(source.view_url)} target="_blank" rel="noreferrer">
-              Открыть источник · {displayText(source.locator)}
-            </a>
-          )}
-        </div>
-      ))}
-      {sources.length === 0 && (
-        <p className="data-muted">
-          Источник прямо не связан с этим объектом. Основание изменения нужно проверить в
-          предложении.
-        </p>
-      )}
-    </section>
   );
 }
 

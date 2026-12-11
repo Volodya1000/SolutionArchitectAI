@@ -101,6 +101,19 @@ function view(id: string): ModelView {
 }
 
 const server = setupServer(
+  http.post('/api/tasks/:task/model-interactions', () =>
+    HttpResponse.json({
+      task_id: task,
+      source: source,
+      revision_label: 'Черновик',
+      model_digest: source.digest,
+      systems: [],
+      interfaces: [],
+      interactions: [],
+      sources: [],
+      diagram: { nodes: [], edges: [], views: [] },
+    }),
+  ),
   http.get('/api/tasks/:task/diagram-sources', () =>
     HttpResponse.json([{ source, label: 'Черновик №1' }]),
   ),

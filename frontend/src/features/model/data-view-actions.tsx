@@ -5,17 +5,20 @@ import { Button } from '../../shared/ui/button';
 import { modelName } from './model-format';
 import { displayText } from '../../shared/ui/display-text';
 import { DataDiscussButton, DataProposal, type DataChangeContext } from './data-discussion';
+import { ModelExportButton } from './model-export';
 
 export function SelectedFlow({
   data,
   edgeId,
   highlighted,
   clear,
+  open,
 }: {
   data: ModelData;
   edgeId: string | null;
   highlighted: boolean;
   clear: () => void;
+  open: () => void;
 }) {
   const region = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -49,6 +52,11 @@ export function SelectedFlow({
             Не удалось выделить стрелку в изображении этого вида. Проверьте матрицу и исходник.
           </p>
         )}
+        <div className="data-detail-actions">
+          <Button variant="outline" onClick={open}>
+            Свойства и основание
+          </Button>
+        </div>
       </div>
       <Button variant="ghost" onClick={clear}>
         Снять выделение
@@ -70,6 +78,7 @@ export function DataViewActions({ data, view }: { data: ModelData; view: ModelVi
   return (
     <div className="data-view-actions">
       <div className="data-detail-actions">
+        <ModelExportButton source={data.source} artifact="data" />
         <DataDiscussButton context={context} />
         <Button
           variant="outline"

@@ -19,8 +19,22 @@ import {
   secondFlowId,
 } from './model-data-test-fixtures';
 import { fixtureId } from '../../shared/api/test-network-fixtures';
+import { modelInteractions } from './model-interaction-test-fixtures';
 
 const server = setupServer(
+  http.post('/api/tasks/:task/model-interactions', () =>
+    HttpResponse.json({
+      task_id: modelData.task_id,
+      source: modelSource,
+      revision_label: 'Черновик',
+      model_digest: modelSource.digest,
+      systems: [],
+      interfaces: [],
+      interactions: [],
+      sources: [],
+      diagram: { nodes: [], edges: [], views: [] },
+    }),
+  ),
   http.get(
     '/api/tasks/:task/discussion-operations/:operation',
     () => new HttpResponse(null, { status: 404 }),
@@ -191,7 +205,7 @@ it('lists unplaced data flows and explains that no diagram arrow is available', 
   expect(within(matrix).getAllByText('Не включён в вид')).toHaveLength(2);
 });
 
-it('preserves a pure interaction matrix and object catalog while keeping the dataset catalog reachable', async () => {
+it('shows the call catalog and matrix while keeping the dataset catalog reachable', async () => {
   const callsId = fixtureId('calls-view');
   const callView = {
     ...dataModelView,
@@ -210,6 +224,12 @@ it('preserves a pure interaction matrix and object catalog while keeping the dat
     },
   };
   server.use(
+    http.post('/api/tasks/:task/model-interactions', () =>
+      HttpResponse.json({
+        ...modelInteractions,
+        interactions: [modelInteractions.interactions[0]!],
+      }),
+    ),
     http.post('/api/tasks/:task/diagram-views', () =>
       HttpResponse.json({
         views: [
@@ -226,16 +246,16 @@ it('preserves a pure interaction matrix and object catalog while keeping the dat
   mount('matrix');
   await screen.findByRole('region', { name: 'Матрица потоков данных' });
   await userEvent.click(screen.getByRole('button', { name: /^Взаимодействия/ }));
-  const matrix = await screen.findByRole('region', { name: 'Матрица связей' });
+  const matrix = await screen.findByRole('region', { name: 'Матрица вызовов' });
   expect(within(matrix).getAllByRole('row')).toHaveLength(2);
   expect(within(matrix).getByText('Запрос справочника')).toBeVisible();
   expect(screen.queryByRole('region', { name: 'Матрица потоков данных' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Каталог объектов' }));
-  expect(screen.getByRole('region', { name: 'Объекты выбранного вида' })).toHaveTextContent(
+  expect(screen.getByRole('region', { name: 'Каталог систем и интерфейсов' })).toHaveTextContent(
     'Сервис загрузки данных',
   );
   expect(screen.queryByRole('region', { name: 'Каталог наборов данных' })).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Каталог данных выбранной редакции' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Потоки данных/ }));
   expect(screen.getByRole('region', { name: 'Каталог наборов данных' })).toHaveTextContent(
     'Внутренние данные',
   );
@@ -270,6 +290,7 @@ it('starts a persisted discussion with the exact historical dataset source inste
     expect.objectContaining({
       subject: {
         kind: 'model_data',
+        design_scope: 'data_flows',
         source: modelSource,
         subject_id: referenceId,
         view_id: dataViewId,
