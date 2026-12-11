@@ -1,3 +1,5 @@
+import re
+from typing import Final
 from uuid import UUID
 
 from pydantic import ValidationError
@@ -19,6 +21,11 @@ from solution_architect_ai.application.models.inbound.sketch_graph_models import
 from solution_architect_ai.application.models.outbound.sketch_models import SketchGenerationContext
 from solution_architect_ai.domain.architecture.common import SubjectKind, SubjectRef
 from solution_architect_ai.domain.architecture.model import ArchitectureObject
+
+_PORT_ONLY_SECURITY: Final[re.Pattern[str]] = re.compile(
+    r"(?:(?:tcp|udp|ports?|порт|порта|порты|портов|порту)|[0-9]|[\s:=/#(),;.\-])+",
+    re.IGNORECASE,
+)
 
 
 def validated_sketch(
@@ -118,8 +125,15 @@ def _validate_transport_metadata(edges: tuple[SketchEdge, ...]) -> None:
     index: int
     for index, edge in enumerate(edges):
         security: str = edge.security.strip()
-        if security.isascii() and security.isdecimal() and 0 < int(security) <= 65535:
+        if _is_port_only_security(security):
             raise EvidenceValidationFailure(
                 f"edges.{index}.security",
                 "security_is_bare_port_put_documented_port_in_protocol",
             )
+
+
+def _is_port_only_security(value: str) -> bool:
+    if _PORT_ONLY_SECURITY.fullmatch(value) is None:
+        return False
+    numbers: list[str] = re.findall(r"[0-9]+", value)
+    return bool(numbers) and all(0 < int(number) <= 65535 for number in numbers)

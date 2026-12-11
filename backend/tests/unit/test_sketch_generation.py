@@ -589,7 +589,20 @@ async def test_graph_correction_identifies_exact_field_without_echoing_input(
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("port", ["443", " 8443 "])
+@pytest.mark.parametrize(
+    "port",
+    [
+        "443",
+        " 8443 ",
+        "порт 443",
+        "Port: 8443",
+        "TCP port 8443",
+        "UDP 5353",
+        "443/TCP",
+        "порт TCP 8443",
+    ],
+    ids=["numeric", "spaced", "cyrillic", "english", "tcp", "udp", "suffix", "mixed"],
+)
 async def test_new_generation_corrects_bare_port_in_security_without_rejecting_history(
     port: str,
 ) -> None:
@@ -710,3 +723,29 @@ def test_revision_source_alias_map_uses_identity_instead_of_historical_alias(
     assert payload["previous_source_refs"] == {"S1": "S7" if same_origin else None}
     assert payload["previous_graph"] == historical.model_dump(mode="json", exclude={"sources"})
     assert historical.model_dump_json() == before
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "security", ["TLS 1.3", "mTLS; port 8443", "IPsec", "AES-256", "HTTPS (TLS) / TCP 443"]
+)
+async def test_generation_preserves_protection_text_containing_transport_details(
+    security: str,
+) -> None:
+    source_text: str = SOURCE_TEXT + " Защита канала: " + security
+    evidence: tuple[SketchEvidence, ...] = (SketchEvidence(ref="S1", quote=source_text),)
+    response: SketchResponse = response_fixture()
+    edge: SketchEdge = SketchEdge(
+        **{
+            **response.edges[0].model_dump(),
+            "security": security,
+            "evidence": evidence,
+        }
+    )
+    response = SketchResponse(**{**response.model_dump(), "edges": (edge,)})
+    model: ScriptedModel = ScriptedModel([response.model_dump_json()])
+    result: SketchGraph = await agent_fixture(model).generate_sketch(
+        context_fixture(source_text), response.kind, "Покажи защиту"
+    )
+    assert result.edges[0].security == security
+    assert len(model.requests) == 1

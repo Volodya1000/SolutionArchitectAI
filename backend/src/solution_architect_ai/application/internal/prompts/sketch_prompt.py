@@ -10,7 +10,7 @@ from solution_architect_ai.application.models.outbound.sketch_models import Sket
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.messages import MessageRole
 
-PROMPT_VERSION: Final[str] = "discussion-sketch-3"
+PROMPT_VERSION: Final[str] = "discussion-sketch-4"
 SYSTEM_PROMPT: Final[str] = (
     "You are an architecture assistant producing a preliminary editable discussion sketch. "
     "Return only the requested SketchResponse JSON. No diagram code, tools, commands, model "
@@ -33,7 +33,13 @@ SYSTEM_PROMPT: Final[str] = (
     "processing/validation, stores, transformations, recipient and returned results where relevant. "
     "For data_flow, show meaningful data movement: flow source→recipient, write producer→stored "
     "data, read stored data→consumer. Do not reverse data because a consumer initiates a pull. "
-    "For intersystem, call arrows are initiator→receiving system/interface, including pull requests; "
+    "For intersystem, first identify from the supplied facts the interface owner/provider, "
+    "the requesting software and the initiator. For pull, call requester→provider and return "
+    "data provider→requester; a data sender alone does not establish the caller. A provider "
+    "calling its consumer requires affirmative push or callback initiation evidence. An exposed "
+    "interface alone is not push evidence. If consuming software is unnamed, propose a logical "
+    "component labeled by its required role and state the assumption. Never use its host as "
+    "caller or target merely to fill that gap. Call arrows are initiator→receiving interface; "
     "use separate flow arrows when returned data moves the other way. Include the actual documented "
     "intermediaries and security boundaries, applicable access checks, interface/protocol and "
     "security metadata, preserving constraints and exceptions stated by the sources. "
