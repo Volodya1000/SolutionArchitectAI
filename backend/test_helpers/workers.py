@@ -1,5 +1,5 @@
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
-from solution_architect_ai.application.internal.workflows.chat_generation import (
+from solution_architect_ai.application.internal.workflows.chat.chat_generation import (
     ChatGenerationWorkflow,
 )
 from solution_architect_ai.application.internal.workflows.generation_runtime import (

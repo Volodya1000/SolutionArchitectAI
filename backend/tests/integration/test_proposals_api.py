@@ -16,14 +16,14 @@ from backend.test_helpers.architecture_resources import PublicationResources, pu
 from backend.test_helpers.proposals import WORKSPACE, proposal_record, proposal_stores, ready_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
-from solution_architect_ai.application.internal.architecture.proposal_lifecycle import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     command_digest,
 )
-from solution_architect_ai.application.internal.architecture.proposal_preflight import (
+from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
 )
 from solution_architect_ai.application.internal.documents.document_identity import parse_digest

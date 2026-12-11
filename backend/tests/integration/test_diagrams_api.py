@@ -13,7 +13,7 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
-from solution_architect_ai.application.internal.context.chat_context_builder import (
+from solution_architect_ai.application.internal.context.chat.chat_context_builder import (
     generation_messages,
 )
 from solution_architect_ai.application.models.inbound.chat_dto import ChatSnapshot

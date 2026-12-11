@@ -8,13 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from solution_architect_ai.application.internal.agents.sketch_generation_agent import (
     SketchGenerationAgent as StructuredSketchGenerationAgent,
 )
-from solution_architect_ai.application.internal.architecture.diagram_snapshot import (
-    DiagramSnapshotReader,
-)
-from solution_architect_ai.application.internal.architecture.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
     PublicationRuntime,
 )
-from solution_architect_ai.application.internal.architecture.sketch_runtime import SketchRuntime
+from solution_architect_ai.application.internal.architecture.sketches.sketch_runtime import (
+    SketchRuntime,
+)
+from solution_architect_ai.application.internal.architecture.workspace.diagram_snapshot import (
+    DiagramSnapshotReader,
+)
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
@@ -27,7 +29,7 @@ from solution_architect_ai.application.models.inbound.model_profile import (
     StructuredMode,
 )
 from solution_architect_ai.application.protocols.inbound.sketch_protocols import TaskSketchFactory
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
 from solution_architect_ai.application.protocols.outbound.sketch_protocols import (

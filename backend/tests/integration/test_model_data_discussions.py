@@ -13,8 +13,10 @@ import pytest
 from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
 from backend.test_helpers.data_flows import REFERENCE, REFERENCE_FLOW, data_model
 from backend.test_helpers.workers import chat_worker
-from solution_architect_ai.application.internal.architecture.design_serialization import digest_text
-from solution_architect_ai.application.internal.context.discussion_context_builder import (
+from solution_architect_ai.application.internal.architecture.design.design_serialization import (
+    digest_text,
+)
+from solution_architect_ai.application.internal.context.discussion.discussion_context_builder import (
     DiscussionContextBuilder,
 )
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy

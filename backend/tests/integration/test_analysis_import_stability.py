@@ -11,8 +11,10 @@ from pydantic import TypeAdapter
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.test_helpers.architecture_analysis_http import complete_reporting_analysis
-from solution_architect_ai.application.internal.architecture.source_models import SourceVerification
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_models import (
+    SourceVerification,
+)
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
 )
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView

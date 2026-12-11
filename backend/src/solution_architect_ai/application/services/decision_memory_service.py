@@ -3,8 +3,10 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.architecture.architecture_reads import read_draft
-from solution_architect_ai.application.internal.architecture.decision_memory import (
+from solution_architect_ai.application.internal.architecture.workspace.architecture_reads import (
+    read_draft,
+)
+from solution_architect_ai.application.internal.architecture.workspace.decision_memory import (
     OriginIndex,
     decision_entry,
     origin_index,
@@ -17,9 +19,11 @@ from solution_architect_ai.application.models.inbound.decision_memory_models imp
     DecisionMemoryView,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
+from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
-    ArchitectureStore,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureCatalogReader,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -29,9 +33,12 @@ from solution_architect_ai.domain.architecture.common import EntityRevision
 
 class DecisionMemoryService:
     def __init__(
-        self, context: StoreContext[ArchitectureStore], codec: ArchitectureCodec, task_id: UUID
+        self,
+        context: StoreContext[ArchitectureCatalogReader],
+        codec: ArchitectureCodec,
+        task_id: UUID,
     ) -> None:
-        self._context: StoreContext[ArchitectureStore] = context
+        self._context: StoreContext[ArchitectureCatalogReader] = context
         self._codec: ArchitectureCodec = codec
         self._task_id: UUID = task_id
 
@@ -41,7 +48,7 @@ class DecisionMemoryService:
             raise ArchitectureFailure(
                 "draft_not_restorable", "Decision snapshot cannot be resolved"
             )
-        store: ArchitectureStore
+        store: ArchitectureCatalogReader
         proposals: tuple[ProposalRecord, ...] = ()
         if draft.model.decisions:
             async with self._context.open() as store:

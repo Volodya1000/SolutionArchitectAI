@@ -15,7 +15,7 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
 )
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
     evidence_matches,
 )

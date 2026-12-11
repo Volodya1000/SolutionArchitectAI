@@ -7,15 +7,17 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.internal.architecture.diagram_snapshot import (
-    DiagramSnapshotReader,
+from solution_architect_ai.application.internal.architecture.sketches.sketch_runtime import (
+    SketchRuntime,
 )
-from solution_architect_ai.application.internal.architecture.sketch_runtime import SketchRuntime
-from solution_architect_ai.application.internal.architecture.sketch_sources import (
+from solution_architect_ai.application.internal.architecture.sketches.sketch_sources import (
     sketch_source_fragments,
 )
-from solution_architect_ai.application.internal.architecture.source_pin_service import (
+from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
+)
+from solution_architect_ai.application.internal.architecture.workspace.diagram_snapshot import (
+    DiagramSnapshotReader,
 )
 from solution_architect_ai.application.internal.context.actor_context import ensure_can_write
 from solution_architect_ai.application.internal.context.architecture_task_context import (

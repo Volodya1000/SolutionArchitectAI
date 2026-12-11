@@ -26,10 +26,12 @@ from solution_architect_ai.application.errors.document_errors import (
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.errors.extraction_retry_errors import ExtractionRetryConflict
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
-from solution_architect_ai.application.internal.workflows.extraction_context_assembler import (
+from solution_architect_ai.application.internal.workflows.extraction.extraction_context_assembler import (
     ExtractionContextAssembler,
 )
-from solution_architect_ai.application.internal.workflows.extraction_steps import ExtractionSteps
+from solution_architect_ai.application.internal.workflows.extraction.extraction_steps import (
+    ExtractionSteps,
+)
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.models.inbound.extraction_retry_models import (

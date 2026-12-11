@@ -42,7 +42,7 @@
 
 ## Task 2: Clarification agent and source verification
 
-**Files:** Create `application/agents/clarification_agent.py`, `application/prompts/clarification_prompt.py`, `application/context/clarification_context_builder.py`; extend clarification DTOs/protocols/DI and `tools/fake_llm/server.py`.
+**Files:** Create `application/agents/clarification_agent.py`, `application/prompts/clarification_prompt.py`, `application/context/clarifications/clarification_context_builder.py`; extend clarification DTOs/protocols/DI and `tools/fake_llm/server.py`.
 
 **Interfaces:** `ClarificationAgent.clarify(context: ClarificationContext, budget: ExecutionBudget) -> ClarificationSet`. Context contains selected source fragments, requirements, history questions/answers, and prompt/profile versions. `ClarificationWorkflow.prepare_questions(run_id: UUID) -> None` saves validated results idempotently. Application assigns question UUIDs; the agent references stable existing gap keys and typed source evidence.
 

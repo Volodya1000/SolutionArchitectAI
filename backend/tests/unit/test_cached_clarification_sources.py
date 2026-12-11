@@ -6,14 +6,14 @@ import pytest
 from backend.test_helpers.clarification_models import referenced_requirement
 from backend.test_helpers.document_builders import document
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.internal.context.clarification_context_builder import (
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
 from solution_architect_ai.application.internal.context.context_models import ContextFragment
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.internal.workflows.clarification_review_cache import (
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_review_cache import (
     validate_cached_questions,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (

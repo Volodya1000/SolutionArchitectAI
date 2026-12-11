@@ -4,7 +4,7 @@ from typing import Final
 import pytest
 from markdown_it import MarkdownIt
 
-from solution_architect_ai.application.internal.context.discussion_citations import (
+from solution_architect_ai.application.internal.context.discussion.discussion_citations import (
     DiscussionCitationStream,
 )
 

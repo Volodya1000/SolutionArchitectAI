@@ -7,7 +7,9 @@ from pydantic import JsonValue, TypeAdapter
 from backend.test_helpers.data_flows import alias
 from backend.test_helpers.interaction_wire import restored_table, restored_text
 from backend.test_helpers.interactions import interaction_record
-from solution_architect_ai.application.internal.architecture.design_context import build_context
+from solution_architect_ai.application.internal.architecture.design.design_context import (
+    build_context,
+)
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.prompts.design_prompt import design_messages
 from solution_architect_ai.domain.architecture.model import ArchitectureModel

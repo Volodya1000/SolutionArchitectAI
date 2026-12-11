@@ -1,7 +1,7 @@
 from collections.abc import Awaitable, Callable
 from uuid import UUID
 
-from solution_architect_ai.application.internal.architecture.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.context.actor_context import (

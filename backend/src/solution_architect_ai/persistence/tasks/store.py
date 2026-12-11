@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.architecture.publication_identity import (
+from solution_architect_ai.application.internal.architecture.publication.publication_journal import (
     request_digest,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
