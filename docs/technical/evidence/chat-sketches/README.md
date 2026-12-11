@@ -116,3 +116,8 @@ labels. At 200% in the detail view, the 1072 × 370 px image fits a 1314 × 394 
 canvas, with 24 px minimum labels. Neither view clips the diagram or exposes a
 UUID or SHA in the visible page or SVG text. No image correction or raw model
 export is included.
+
+The attempted genuine parent-linked readiness edit did not produce a saved
+variant 2. It was canceled after timeout and repeated port-field validation
+failures. The successful variant 2 and proposal acceptance checks above use the
+explicitly labeled local simulator.
