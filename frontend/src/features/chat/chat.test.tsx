@@ -109,6 +109,63 @@ it('restores persisted sketch cards from the chat index after a new page load', 
   expect(detailReads).toBe(0);
 });
 
+it('shows a returned sketch while an earlier empty history request is still pending', async () => {
+  const sketch = { ...sketchFixture, chat_id: fixtureId('a') };
+  let releaseInitial = () => {};
+  const initialResponse = new Promise<void>((resolve) => {
+    releaseInitial = resolve;
+  });
+  let reads = 0;
+  server.use(
+    http.get('/api/tasks/:task/chats/:chat/sketches', async () => {
+      reads += 1;
+      if (reads === 1) {
+        await initialResponse;
+        return HttpResponse.json([]);
+      }
+      return HttpResponse.json([sketch]);
+    }),
+    http.get('/api/tasks/:task/diagram-sources', () =>
+      HttpResponse.json([{ source: sketch.source, label: 'Черновик №7' }]),
+    ),
+    http.post('/api/tasks/:task/chats/:chat/sketches', () => {
+      snapshot = {
+        ...empty,
+        messages: [
+          {
+            id: sketch.message_id,
+            role: 'assistant',
+            content: 'Сохранённый эскиз после повтора',
+            position: 1,
+            incomplete: false,
+          },
+        ],
+      };
+      return HttpResponse.json(sketch);
+    }),
+  );
+  show();
+  try {
+    await waitFor(() => expect(reads).toBe(1));
+    await userEvent.click(screen.getByRole('button', { name: 'Показать потоки данных' }));
+    await userEvent.selectOptions(
+      await screen.findByRole('combobox', { name: 'Редакция для эскиза' }),
+      await screen.findByRole('option', { name: 'Черновик №7' }),
+    );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Что показать на эскизе' }),
+      'Покажи сохранённый поток.',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Подготовить эскиз' }));
+    expect(
+      await screen.findByRole('figure', { name: `Эскиз: ${sketch.graph.title} · вариант 1` }),
+    ).toBeVisible();
+    expect(screen.queryByText('Сохранённый эскиз после повтора')).not.toBeInTheDocument();
+  } finally {
+    releaseInitial();
+  }
+});
+
 it('keeps historical model labels per answer and marks an unrecorded model honestly', async () => {
   const first = acceptQuestion();
   snapshot = {

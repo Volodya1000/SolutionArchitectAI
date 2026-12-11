@@ -65,6 +65,7 @@ export function ProposalForm({
           storageKey={key}
           revising={Boolean(parent)}
         />
+        <ProposalSketchChoice parent={parent} draft={draft} setDraft={setDraft} storageKey={key} />
         {choices.isSuccess && (
           <ProposalChoiceFields
             choices={choices.data}
@@ -111,6 +112,7 @@ type ProposalDraft = {
   requirementId: string;
   viewId: string;
   confirmed: string | null;
+  includeParentSketch: boolean;
 };
 type DraftFields = { draft: ProposalDraft; setDraft: Dispatch<SetStateAction<ProposalDraft>> };
 
@@ -142,7 +144,36 @@ function initialDraft(
     requirementId: '',
     viewId: '',
     confirmed: null,
+    includeParentSketch: sessionStore.get(`${key}:source-sketch`) !== 'omit',
   };
+}
+
+function ProposalSketchChoice({
+  parent,
+  draft,
+  setDraft,
+  storageKey,
+}: DraftFields & { parent: ProposalView | undefined; storageKey: string }) {
+  if (!parent?.source_sketch_id) return null;
+  return (
+    <div>
+      <label className="proposal-confirm">
+        <input
+          type="checkbox"
+          checked={draft.includeParentSketch}
+          onChange={(event) => {
+            setDraft({ ...draft, includeParentSketch: event.target.checked, confirmed: null });
+            sessionStore.set(
+              `${storageKey}:source-sketch`,
+              event.target.checked ? 'include' : 'omit',
+            );
+          }}
+        />
+        Использовать исходный эскиз предложения
+      </label>
+      <p>Если база изменилась, можно подготовить исправление без прежнего эскиза.</p>
+    </div>
+  );
 }
 
 function ProposalRequest({
@@ -266,7 +297,7 @@ function ProposalSubmit({
       confirm_evidence: true,
       parent_proposal_id: parent?.proposal_id ?? null,
       feedback: parent ? draft.feedback.trim() : null,
-      source_sketch_id: sourceSketchId ?? parent?.source_sketch_id ?? undefined,
+      source_sketch_id: proposalSketchSource(sourceSketchId, parent, draft.includeParentSketch),
     });
   };
   return (
@@ -274,6 +305,16 @@ function ProposalSubmit({
       {parent ? 'Получить исправленное предложение' : 'Получить предложение'}
     </Button>
   );
+}
+
+function proposalSketchSource(
+  selected: string | undefined,
+  parent: ProposalView | undefined,
+  includeParent: boolean,
+): string | null | undefined {
+  if (selected) return selected;
+  if (!parent?.source_sketch_id) return undefined;
+  return includeParent ? parent.source_sketch_id : null;
 }
 
 function proposalEvidenceKey(choices: ProposalChoices, draft: ProposalDraft): string {

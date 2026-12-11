@@ -8,6 +8,7 @@ import {
   sketchCommandSchema,
   sketchOutcomeUnknown,
   type SketchCommand,
+  type SketchView,
 } from '../../shared/api/sketches';
 import { readStoredCommand, saveStoredCommand } from '../../shared/ui/stored-command';
 
@@ -72,6 +73,13 @@ export function useSketchCommand(taskId: string, chatId: string, parentId?: stri
     },
     onSuccess: async (sketch) => {
       client.setQueryData([...scopeKey, 'sketch', taskId, sketch.sketch_id], sketch);
+      client.setQueryData<SketchView[]>(
+        [...scopeKey, 'sketches', taskId, chatId],
+        (current = []) => [
+          ...current.filter((saved) => saved.sketch_id !== sketch.sketch_id),
+          sketch,
+        ],
+      );
       await Promise.all([
         client.invalidateQueries({ queryKey: [...scopeKey, 'sketches', taskId, chatId] }),
         client.invalidateQueries({ queryKey: [...scopeKey, 'chat', chatId] }),
