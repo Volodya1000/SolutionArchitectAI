@@ -176,8 +176,8 @@ OpenAPI до/после совпадает побайтово; SHA-256:
 | clarification_commands | 495 | 430 | operation log и чистые answer rules |
 | clarification_queries | 486 | 407 | question revisions |
 
-Уменьшение точек входа не равно уменьшению всего кода: итог — 545 модулей,
-45 281 строк  2 112 функций/методов и 779 классов. Рост связан с явными импортами,
+Уменьшение точек входа не равно уменьшению всего кода: итог — 546 модулей,
+45 593 строки, 2 124 функции/метода и 779 классов. Рост связан с явными импортами,
 узкими протоколами и фасадными делегированиями; это стоимость разделения границ.
 Максимальный файл уменьшился с 670 до 528 строк; максимальная функция осталась
 100 строк (как на обновлённой main), McCabe — 9, функций с более чем шестью аргументами и циклов — 0.
@@ -194,11 +194,12 @@ OpenAPI до/после совпадает побайтово; SHA-256:
 
 После рефакторинга:
 
-- полный unit/adapter-набор: 1 414 passed, 1 skipped;
+- до обновления main unit/adapter-набор: 1 414 passed, 1 skipped;
+- после объединения main GitHub Actions backend-unit: 1 446 passed, 1 skipped;
 - focused compatibility/reference/registry/graph checks: passed;
 - OpenAPI: byte-identical;
 - окончательный путь fault injection генерации проверен повторным набором из 40 integration-тестов: passed;
-- после обновления main полный набор выполняется повторно; актуальные результаты,
+- актуальные результаты полного integration-набора,
   combined coverage и CI публикуются в [PR 70](https://github.com/Volodya1000/SolutionArchitectAI/pull/70).
 
 В полном integration-наборе есть SQL transaction boundaries, конкурентные запросы,
