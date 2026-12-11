@@ -24,7 +24,14 @@ class FileStorage(Protocol):
 class DocumentParser(Protocol):
     def validate(self, content: bytes, filename: str, mime_type: str) -> str: ...
     def parse(
-        self, file_id: UUID, version_id: UUID, content: bytes, filename: str, mime_type: str
+        self,
+        file_id: UUID,
+        version_id: UUID,
+        content: bytes,
+        filename: str,
+        mime_type: str,
+        *,
+        parser_version: str | None = None,
     ) -> ParsedDocument: ...
 
 

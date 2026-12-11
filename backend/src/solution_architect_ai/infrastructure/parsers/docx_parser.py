@@ -17,6 +17,7 @@ from solution_architect_ai.application.errors.document_errors import (
     DocumentFailure,
 )
 from solution_architect_ai.domain.documents import (
+    DOCX_PARSER_VERSION,
     DocumentFragment,
     LocatorKind,
     ParsedDocument,
@@ -27,6 +28,7 @@ from solution_architect_ai.infrastructure.parsers.document_fragments import (
     collect_fragments,
     fragment,
 )
+from solution_architect_ai.infrastructure.parsers.docx_headings import is_heading
 
 _UNSUPPORTED_TAGS: Final[tuple[str, ...]] = (
     "w:ins",
@@ -87,13 +89,21 @@ def validate_entry(entry: ZipInfo) -> None:
         raise DocumentFailure(DocumentErrorCode.UNSUPPORTED_CONTENT)
 
 
-def parse_docx(file_id: UUID, version_id: UUID, content: bytes) -> ParsedDocument:
+def parse_docx(
+    file_id: UUID,
+    version_id: UUID,
+    content: bytes,
+    *,
+    parser_version: str = DOCX_PARSER_VERSION,
+) -> ParsedDocument:
     try:
         validate_archive(content)
         document: DocxDocument = Document(BytesIO(content))
         reject_unsupported(document)
         fragments: tuple[DocumentFragment, ...] = collect_fragments(
-            walk_blocks(document.iter_inner_content(), version_id, "body", "")
+            walk_blocks(
+                document.iter_inner_content(), version_id, "body", "", parser_version=parser_version
+            )
         )
     except (BadZipFile, KeyError, ValueError, SyntaxError):
         raise DocumentFailure(DocumentErrorCode.PARSE_FAILED) from None
@@ -103,7 +113,7 @@ def parse_docx(file_id: UUID, version_id: UUID, content: bytes) -> ParsedDocumen
         file_id,
         version_id,
         sha256(content).hexdigest(),
-        PARSER_VERSION,
+        parser_version,
         "\n".join(item.text for item in fragments),
         fragments,
     )
@@ -140,35 +150,58 @@ def headers(document: DocxDocument) -> Iterator[_Header | _Footer]:
 
 
 def walk_blocks(
-    blocks: Iterator[Paragraph | Table], version_id: UUID, path: str, section: str
+    blocks: Iterator[Paragraph | Table],
+    version_id: UUID,
+    path: str,
+    section: str,
+    *,
+    parser_version: str,
 ) -> Iterator[DocumentFragment]:
     index: int
     block: Paragraph | Table
     for index, block in enumerate(blocks, 1):
         location: str = f"{path}/block/{index}"
         if isinstance(block, Table):
-            yield from walk_table(block, version_id, location, section)
+            yield from walk_table(
+                block, version_id, location, section, parser_version=parser_version
+            )
             continue
-        if block.style is not None and block.style.name.startswith("Heading"):
+        if is_heading(block, legacy=parser_version == PARSER_VERSION):
             section = block.text
         item: DocumentFragment | None = paragraph_fragment(
-            block, version_id, location, section, index
+            block, version_id, location, section, index, parser_version=parser_version
         )
         if item is not None:
             yield item
 
 
 def paragraph_fragment(
-    block: Paragraph, version_id: UUID, path: str, section: str, index: int
+    block: Paragraph,
+    version_id: UUID,
+    path: str,
+    section: str,
+    index: int,
+    *,
+    parser_version: str,
 ) -> DocumentFragment | None:
     if not block.text.strip():
         return None
     kind: LocatorKind = LocatorKind.TABLE_CELL if "/cell/" in path else LocatorKind.PARAGRAPH
-    return fragment(version_id, block.text, SourceLocator(kind, index, index, section, path))
+    return fragment(
+        version_id,
+        block.text,
+        SourceLocator(kind, index, index, section, path),
+        parser_version=parser_version,
+    )
 
 
 def walk_table(
-    table: Table, version_id: UUID, path: str, section: str
+    table: Table,
+    version_id: UUID,
+    path: str,
+    section: str,
+    *,
+    parser_version: str,
 ) -> Iterator[DocumentFragment]:
     row_index: int
     row: _Row
@@ -181,7 +214,13 @@ def walk_table(
                 seen.add(id(cell))
                 cell_path: str = f"{path}/row/{row_index}/cell/{cell_index}"
                 context: str = cell_context(table, row, row_index, cell_index, section)
-                yield from walk_blocks(cell.iter_inner_content(), version_id, cell_path, context)
+                yield from walk_blocks(
+                    cell.iter_inner_content(),
+                    version_id,
+                    cell_path,
+                    context,
+                    parser_version=parser_version,
+                )
 
 
 def cell_context(table: Table, row: _Row, row_index: int, cell_index: int, section: str) -> str:
