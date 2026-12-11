@@ -2,7 +2,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from dishka.integrations.fastapi import DishkaRoute, FromDishka, inject
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Query, Response
 
 from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramChoice,
@@ -15,6 +15,7 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
 )
 from solution_architect_ai.application.protocols.inbound.diagram_protocols import TaskDiagramFactory
 from solution_architect_ai.application.services.diagram_service import DiagramService
+from solution_architect_ai.presentation.file_responses import DIAGRAM_FILE_SPEC, diagram_response
 
 
 @inject
@@ -65,26 +66,19 @@ async def diagram(message_id: UUID, service: ReadDiagram) -> DiagramView:
 @router.get(
     "/diagrams/{message_id}/files/{file_format}",
     response_class=Response,
-    responses={
-        200: {
-            "content": {
-                "image/svg+xml": {"schema": {"type": "string", "format": "binary"}},
-                "text/plain": {"schema": {"type": "string", "format": "binary"}},
-            }
-        }
-    },
+    responses={200: DIAGRAM_FILE_SPEC},
 )
 async def download(
-    message_id: UUID, file_format: Literal["svg", "puml"], service: ReadDiagram
+    message_id: UUID,
+    file_format: Literal["svg", "puml"],
+    service: ReadDiagram,
+    as_attachment: Annotated[bool, Query(alias="download")] = False,
 ) -> Response:
     result, preview = await service.get(message_id)
-    return Response(
-        content=preview if file_format == "svg" else result.projection.puml,
-        media_type="image/svg+xml" if file_format == "svg" else "text/plain; charset=utf-8",
-        headers={
-            "Content-Disposition": f'inline; filename="view-{result.projection.view_id}-{message_id}.{file_format}"',
-            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "private, no-store",
-        },
+    return diagram_response(
+        preview,
+        result.projection.puml,
+        f"view-{result.projection.view_id}-{message_id}",
+        file_format,
+        download=as_attachment,
     )

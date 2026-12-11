@@ -74,6 +74,9 @@ Application задаёт этапы extraction, фиксированные пе�
 
 ## HTTP и DI
 
+Файловые ответы, их OpenAPI-контракты и общая политика API описаны в
+[HTTP-ответах Presentation](http-responses.md).
+
 Роутеры находятся в `presentation/routers`; HTTP-обработчики ошибок — в Presentation. Контроллер получает прикладной сервис и адаптирует HTTP/SSE/поток файла, без прямого доступа к store или LLM. Architecture Depends разрешают сервис в task scope, сохраняя различие чтения и записи и валидацию HTTP-запроса. Application не знает FastAPI или Dishka.
 
 DI связывает исходящие порты с адаптерами, задаёт scopes и lifecycle workers.

@@ -3998,6 +3998,10 @@ export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetPath = z.
   task_id: z.uuid(),
 });
 
+export const zDownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetQuery = z.object({
+  download: z.boolean().optional().default(false),
+});
+
 /**
  * Successful Response
  */
@@ -4512,3 +4516,12 @@ export const zDownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetPath = z.o
   file_format: z.enum(['svg', 'puml']),
   task_id: z.uuid(),
 });
+
+export const zDownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetQuery = z.object({
+  download: z.boolean().optional().default(false),
+});
+
+/**
+ * Successful Response
+ */
+export const zDownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponse = z.string();

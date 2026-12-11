@@ -165,7 +165,11 @@ async def title_events(
     "/runs/{run_id}/events",
     response_class=EventStreamResponse,
     response_model=RunSnapshotEvent | ChatTitleEvent,
-    responses={404: {"model": APIError}, 503: {"model": APIError}},
+    responses={
+        200: {"headers": {"X-Accel-Buffering": {"schema": {"type": "string", "const": "no"}}}},
+        404: {"model": APIError},
+        503: {"model": APIError},
+    },
 )
 async def stream(
     run_id: UUID, request: Request, service: Annotated[ChatService, Depends(chat_service)]
@@ -174,7 +178,7 @@ async def stream(
     return StreamingResponse(
         events(run_id, service.run, request, chat_lookup=service.chat),
         media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        headers={"X-Accel-Buffering": "no"},
     )
 
 

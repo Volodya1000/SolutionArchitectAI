@@ -12705,7 +12705,12 @@ export type DownloadApiTasksTaskIdDiagramsMessageIdFilesFileFormatGetData = {
      */
     task_id: string;
   };
-  query?: never;
+  query?: {
+    /**
+     * Download
+     */
+    download?: boolean;
+  };
   url: '/api/tasks/{task_id}/diagrams/{message_id}/files/{file_format}';
 };
 
@@ -15744,7 +15749,12 @@ export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetData = {
      */
     task_id: string;
   };
-  query?: never;
+  query?: {
+    /**
+     * Download
+     */
+    download?: boolean;
+  };
   url: '/api/tasks/{task_id}/sketches/{sketch_id}/files/{file_format}';
 };
 
@@ -15796,5 +15806,8 @@ export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponses = 
   /**
    * Successful Response
    */
-  200: unknown;
+  200: Blob | File;
 };
+
+export type DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponse =
+  DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponses[keyof DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponses];

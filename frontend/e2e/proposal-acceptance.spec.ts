@@ -272,6 +272,16 @@ async function addPinnedDiagram(page: Page, ready: Proposal, label: string) {
   );
   expect(svg.ok()).toBe(true);
   expect(svg.headers()['content-type']).toContain('image/svg+xml');
+  expect(svg.headers()['cache-control']).toBe('private, no-store');
+  expect(svg.headers()['content-security-policy']).toBe(
+    "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+  );
+  expect(
+    svg
+      .headersArray()
+      .filter((header) => header.name.toLowerCase() === 'x-content-type-options')
+      .map((header) => header.value),
+  ).toEqual(['nosniff']);
   expect(
     createHash('sha256')
       .update(await svg.body())

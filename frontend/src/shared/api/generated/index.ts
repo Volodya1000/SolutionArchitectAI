@@ -292,6 +292,7 @@ export type {
   DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetData,
   DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetError,
   DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetErrors,
+  DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponse,
   DownloadApiTasksTaskIdSketchesSketchIdFilesFileFormatGetResponses,
   DraftBaseReview,
   DraftCommand,
