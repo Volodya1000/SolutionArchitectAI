@@ -6,7 +6,7 @@ import {
   zRepositoryHistory,
   zTaskSummary,
 } from '../src/shared/api/generated/zod.gen';
-import { fixtureId } from '../src/shared/api/test-network-fixtures';
+import { fixtureId } from '../src/shared/api/resources/test-network-fixtures';
 
 export const taskId = fixtureId('repository-readability-browser');
 export const head = 'b'.repeat(40);

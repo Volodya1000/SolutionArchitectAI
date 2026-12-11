@@ -1,17 +1,22 @@
-import { chatDraftKey } from './pending-command';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { runSchema, snapshotSchema, terminal, type Snapshot } from '../../shared/api/client';
-import { useTaskScope } from '../../shared/api/task-context';
-import { mergeChatMetadata } from '../../shared/api/chat-metadata';
-import { sessionStore } from '../../shared/ui/session-storage';
+import {
+  runSchema,
+  snapshotSchema,
+  terminal,
+  type Snapshot,
+} from '../../shared/api/contracts/chat-contracts';
+import { mergeChatMetadata } from '../../shared/api/contracts/chat-metadata';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import {
   InputValidationError,
   MESSAGE_LIMIT,
   MESSAGE_LIMIT_HINT,
   messageLength,
-} from '../../shared/api/validation';
-import { readPending, savePending } from './pending-command';
+} from '../../shared/api/errors/validation';
+import { sessionStore } from '../../shared/storage/session-storage';
+import { chatDraftKey, readPending, savePending } from './pending-command';
 import { subscribeToRun } from './run-events';
 import { reconcileHistory } from './stream';
 
@@ -35,7 +40,7 @@ function useHistoryTitle(snapshot: Snapshot | undefined) {
   const chatMetadata = snapshot?.chat;
   useEffect(() => {
     if (!chatMetadata) return;
-    client.setQueryData<Snapshot['chat'][]>([...scopeKey, 'chats'], (current) =>
+    client.setQueryData<Snapshot['chat'][]>(taskKeys(scopeKey).chats(), (current) =>
       current?.map((saved) => {
         if (saved.id !== chatMetadata.id) return saved;
         return mergeChatMetadata(saved, {
@@ -56,7 +61,7 @@ export function useChat(chatId: string) {
   const { key: scopeKey, request } = scope;
   const online = useOnline();
   const client = useQueryClient();
-  const key = [...scopeKey, 'chat', chatId];
+  const key = taskKeys(scopeKey).chat(chatId);
   const query = useQuery({
     queryKey: key,
     queryFn: () => request(`/chats/${chatId}`, snapshotSchema),
@@ -96,7 +101,7 @@ export function useChat(chatId: string) {
         savePending(chatId, null, scope.taskId);
       }
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: [...scopeKey, 'chats'] }),
+    onSuccess: () => client.invalidateQueries({ queryKey: taskKeys(scopeKey).chats() }),
     onSettled: refresh,
   });
   const cancel = useMutation({

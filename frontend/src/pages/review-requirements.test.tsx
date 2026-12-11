@@ -1,9 +1,9 @@
 import {
+  clarificationModelProfileFixture,
+  fixtureHash,
   fixtureId,
   storedModelProfileFixture,
-  fixtureHash,
-  clarificationModelProfileFixture,
-} from '@/shared/api/test-network-fixtures';
+} from '../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -11,11 +11,11 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { Requirements } from '../features/requirements';
 import { Documents } from '../features/documents';
-import { mockExtractions } from '../shared/api/extraction-test-fixtures';
-import { sessionStore } from '../shared/ui/session-storage';
-import { WorkspaceHeading } from './workspace-content';
+import { Requirements } from '../features/requirements';
+import { mockExtractions } from '../shared/api/resources/extraction-test-fixtures';
+import { sessionStore } from '../shared/storage/session-storage';
+import { WorkspaceHeading } from './workspace/workspace-heading';
 
 const requirement = {
   id: fixtureId('r1'),

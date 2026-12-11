@@ -9,12 +9,12 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import {
   extractionRetrySchema,
   type ExtractionRetryCommand,
-} from '../../shared/api/extraction-retry';
-import type { ExtractionSummary } from '../../shared/api/extractions';
-import { TaskContext, createTaskScope } from '../../shared/api/task-context';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
-import { useExtractionStatus } from '../../shared/api/use-extraction-history';
-import { sessionStore } from '../../shared/ui/session-storage';
+} from '../../shared/api/resources/extraction-retry';
+import type { ExtractionSummary } from '../../shared/api/resources/extractions';
+import { TaskContext, createTaskScope } from '../../shared/api/scope/task-context';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
+import { useExtractionStatus } from '../../shared/api/queries/use-extraction-history';
+import { sessionStore } from '../../shared/storage/session-storage';
 import { ExtractionRetry } from './extraction-retry';
 import { Requirements } from './requirements';
 import {

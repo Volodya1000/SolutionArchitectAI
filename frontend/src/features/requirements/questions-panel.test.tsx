@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { expect, it } from 'vitest';
-import { clarificationSchema } from '../../shared/api/clarifications';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
+import { clarificationSchema } from '../../shared/api/resources/clarifications';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { QuestionsPanel } from './questions-panel';
 
 it('opens an answered question by its address under the open filter and preserves its outstanding risk', async () => {

@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 import { Upload } from 'lucide-react';
-import type { RepositoryHistory } from '../../shared/api/repository';
+import type { RepositoryHistory } from '../../shared/api/resources/repository';
 import {
   publicationError,
   publicationFailure,
   publicationReceipt,
   terminalPublication,
-} from '../../shared/api/publications';
+} from '../../shared/api/resources/publications';
 import { Button } from '../../shared/ui/button';
 import { usePublication } from './use-publication';
 import { useRepositoryPublication } from './publication-controller';

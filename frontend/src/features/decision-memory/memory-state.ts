@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { readDecision, readDecisionMemory } from '../../shared/api/decision-memory';
-import { repositoryHistory } from '../../shared/api/repository';
-import { useTaskScope } from '../../shared/api/task-context';
+import { readDecision, readDecisionMemory } from '../../shared/api/resources/decision-memory';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { repositoryHistoryOptions } from '../../shared/api/queries/workspace-queries';
 import { memoryChat, memoryVersion } from './memory-address';
 
 export function useMemoryState() {
@@ -14,8 +14,7 @@ export function useMemoryState() {
   const version = memoryVersion(search.get('version'));
   const invalidVersion = search.has('version') && version === undefined;
   const history = useQuery({
-    queryKey: [...scope.key, 'repository-history'],
-    queryFn: () => repositoryHistory(scope.taskId),
+    ...repositoryHistoryOptions(scope),
     retry: false,
   });
   const index = useQuery({

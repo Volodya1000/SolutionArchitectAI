@@ -57,7 +57,7 @@ Playwright подставляет ответы публичных `/api/*`; Post
 Из `frontend`, с pnpm 12.21.0 и Vite на порту 5176:
 
 ```sh
-pnpm exec vitest run src/features/requirements/extraction-retry.test.tsx src/features/requirements/run-status-readability.test.tsx src/features/requirements/run-result-refresh.test.tsx src/pages/workspace-requirements.test.tsx
+pnpm exec vitest run src/features/requirements/extraction-retry.test.tsx src/features/requirements/run-status-readability.test.tsx src/features/requirements/run-result-refresh.test.tsx src/pages/workspace/workspace-requirements.test.tsx
 SAA_APP_URL=http://127.0.0.1:5176 PLAYWRIGHT_EXECUTABLE_PATH=/usr/bin/chromium EXTRACTION_RETRY_SCREENSHOT_DIR=../docs/technical/evidence/extraction-bounded-retry pnpm exec playwright test e2e/extraction-retry.spec.ts
 ```
 

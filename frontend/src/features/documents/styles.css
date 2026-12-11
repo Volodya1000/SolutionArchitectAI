@@ -142,6 +142,12 @@
   color: var(--accent);
   font-weight: 600;
 }
+.fragment-identity code {
+  overflow-wrap: anywhere;
+}
+.fragment-identity dd {
+  margin: 4px 0 10px;
+}
 
 .brd-addendums {
   border-top: 1px solid var(--border);

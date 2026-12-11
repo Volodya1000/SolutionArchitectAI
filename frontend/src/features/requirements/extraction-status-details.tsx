@@ -1,5 +1,5 @@
-import type { ExtractionSummary } from '../../shared/api/extractions';
-import { parserWarningText } from '../../shared/api/documents';
+import type { ExtractionSummary } from '../../shared/api/resources/extractions';
+import { parserWarningText } from '../../shared/api/resources/documents';
 
 function warningText(warning: string): string | null {
   if (warning === 'cross_part_semantic_review_required')

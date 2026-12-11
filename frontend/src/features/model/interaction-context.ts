@@ -1,5 +1,5 @@
-import type { DiagramSource } from '../../shared/api/diagrams';
-import type { InteractionRow, InterfaceRow } from '../../shared/api/model-interactions';
+import type { DiagramSource } from '../../shared/api/resources/diagrams';
+import type { InteractionRow, InterfaceRow } from '../../shared/api/resources/model-interactions';
 import type { DataChangeContext } from './data-discussion';
 import { modelName } from './model-format';
 

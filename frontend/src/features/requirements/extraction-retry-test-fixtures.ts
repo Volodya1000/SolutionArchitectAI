@@ -1,6 +1,9 @@
-import { extractionSchema } from '../../shared/api/extractions';
-import type { ExtractionRetryAvailability } from '../../shared/api/extraction-retry';
-import { fixtureId, storedModelProfileFixture } from '../../shared/api/test-network-fixtures';
+import { extractionSchema } from '../../shared/api/resources/extractions';
+import type { ExtractionRetryAvailability } from '../../shared/api/resources/extraction-retry';
+import {
+  fixtureId,
+  storedModelProfileFixture,
+} from '../../shared/api/resources/test-network-fixtures';
 
 export const retryTaskId = fixtureId('extraction-retry-task');
 export const otherRetryTaskId = fixtureId('other-extraction-retry-task');

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
-import type { DataSetRow, DataFlowRow, ModelData } from '../../shared/api/model-data';
+import type { DataSetRow, DataFlowRow, ModelData } from '../../shared/api/resources/model-data';
 import { Button } from '../../shared/ui/button';
-import { displayText } from '../../shared/ui/display-text';
-import { OriginalText } from '../../shared/ui/readable-content';
+import { displayText } from '../../shared/ui/content/display-text';
+import { OriginalText } from '../../shared/ui/content/readable-content';
 import { ModelEvidence } from './model-evidence';
 import { accessName, attributeName, formatValue, modelName } from './model-format';
 import { DataDiscussButton, DataProposal } from './data-discussion';

@@ -1,9 +1,9 @@
-import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chatSchema, snapshotSchema } from '../src/shared/api/client';
-import { parsedSchema, versionSchema } from '../src/shared/api/documents';
-import { discussionSchema } from '../src/shared/api/discussions';
-import { defaultTaskId } from '../src/shared/api/task-address';
+import { expect, test } from '@playwright/test';
+import { chatSchema, snapshotSchema } from '../src/shared/api/contracts/chat-contracts';
+import { discussionSchema } from '../src/shared/api/resources/discussions';
+import { parsedSchema, versionSchema } from '../src/shared/api/resources/documents';
+import { defaultTaskId } from '../src/shared/api/scope/task-address';
 import { send, waitForCompletedResponse } from './chat-helpers';
 
 test('named topic starts from the list, survives reload and keeps its distinct name', async ({

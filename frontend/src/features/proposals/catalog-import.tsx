@@ -3,9 +3,9 @@ import {
   catalogSchema,
   type ArchitectureCatalog,
   type DraftView,
-} from '../../shared/api/architecture-entry';
+} from '../../shared/api/resources/architecture-entry';
 import { Button } from '../../shared/ui/button';
-import { displayText } from '../../shared/ui/display-text';
+import { displayText } from '../../shared/ui/content/display-text';
 import { downloadCatalogTemplate } from './catalog-template';
 import { type useEntryCommand } from './use-entry-command';
 

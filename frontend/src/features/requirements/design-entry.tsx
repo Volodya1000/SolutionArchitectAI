@@ -1,6 +1,9 @@
-import { questionBlocksCompletion, type ClarificationView } from '../../shared/api/clarifications';
-import { type Extraction } from '../../shared/api/extractions';
-import { TaskLink } from '../../shared/ui/task-link';
+import {
+  questionBlocksCompletion,
+  type ClarificationView,
+} from '../../shared/api/resources/clarifications';
+import { type Extraction } from '../../shared/api/resources/extractions';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 
 export function DesignEntry({
   run,

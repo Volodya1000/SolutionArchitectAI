@@ -1,15 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   extractionRetrySchema,
   useExtractionRetryApi,
   retryDefinitelyRejected,
   type ExtractionRetryCommand,
-} from '../../shared/api/extraction-retry';
-import type { ExtractionSummary } from '../../shared/api/extractions';
-import { useTaskScope } from '../../shared/api/task-context';
-import { extractionStatusKey } from '../../shared/api/use-extraction-history';
-import { readStoredCommand, saveStoredCommand } from '../../shared/ui/stored-command';
+} from '../../shared/api/resources/extraction-retry';
+import type { ExtractionSummary } from '../../shared/api/resources/extractions';
+import { useTaskScope } from '../../shared/api/scope/task-context';
+import { extractionStatusKey } from '../../shared/api/queries/use-extraction-history';
+import { useCommandMutation } from '../../shared/hooks/use-command-mutation';
+import { taskKeys } from '../../shared/api/queries/query-keys';
 
 export function useExtractionRetry(runId: string, status: ExtractionSummary['status'] | undefined) {
   const scope = useTaskScope();
@@ -17,33 +17,17 @@ export function useExtractionRetry(runId: string, status: ExtractionSummary['sta
   const { retryExtraction, readRetryAvailability } = useExtractionRetryApi();
   const key = `extraction-retry:${scope.taskId}:${runId}`;
   const queryKey = [...scope.key, 'extraction-retry', runId];
-  const [pending, setPending] = useState(() => readStoredCommand(key, extractionRetrySchema));
-  const clear = (command: ExtractionRetryCommand) => {
-    if (readStoredCommand(key, extractionRetrySchema)?.operation_id !== command.operation_id)
-      return;
-    saveStoredCommand(key, null);
-    setPending(null);
-  };
-  const mutation = useMutation({
-    retry: false,
-    mutationFn: async (command: ExtractionRetryCommand) => {
-      saveStoredCommand(key, command);
-      setPending(command);
-      try {
-        const receipt = await retryExtraction(runId, command);
-        clear(command);
-        return receipt;
-      } catch (error) {
-        if (retryDefinitelyRejected(error)) clear(command);
-        throw error;
-      }
-    },
+  const { pending, mutation } = useCommandMutation({
+    key,
+    schema: extractionRetrySchema,
+    outcomeUnknown: (error) => !retryDefinitelyRejected(error),
+    execute: (command: ExtractionRetryCommand) => retryExtraction(runId, command),
     onSuccess: async () => {
       await Promise.all([
         client.invalidateQueries({ queryKey: extractionStatusKey(runId, scope.key), exact: true }),
-        client.invalidateQueries({ queryKey: [...scope.key, 'extraction', runId], exact: true }),
-        client.invalidateQueries({ queryKey: [...scope.key, 'extraction-history'] }),
-        client.invalidateQueries({ queryKey: [...scope.key, 'overview'] }),
+        client.invalidateQueries({ queryKey: taskKeys(scope.key).extraction(runId), exact: true }),
+        client.invalidateQueries({ queryKey: taskKeys(scope.key).extractionHistory() }),
+        client.invalidateQueries({ queryKey: taskKeys(scope.key).overview() }),
         client.invalidateQueries({ queryKey, exact: true }),
       ]);
     },

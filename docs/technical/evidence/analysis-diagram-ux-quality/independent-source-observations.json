@@ -1,0 +1,58 @@
+[
+  {
+    "width": 1440,
+    "theme": "light",
+    "height": 900,
+    "docW": 1440,
+    "docH": 900,
+    "windowY": 0,
+    "sourceLabel": "Страница 1 · строка 34",
+    "path": "../.build/iteration2-source-review/real-source-1440-light.png",
+    "blocked": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "height": 900,
+    "docW": 1440,
+    "docH": 900,
+    "windowY": 0,
+    "sourceLabel": "Страница 1 · строка 34",
+    "path": "../.build/iteration2-source-review/real-source-1440-dark.png",
+    "blocked": []
+  },
+  {
+    "width": 1440,
+    "parsedHashes": [
+      "aa967b4fb1a27b01d1ee95174166a2e7ab5647219d6632be516d18caf5820ef9"
+    ]
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "height": 900,
+    "docW": 390,
+    "docH": 900,
+    "windowY": 0,
+    "sourceLabel": "Страница 1 · строка 34",
+    "path": "../.build/iteration2-source-review/real-source-390-light.png",
+    "blocked": []
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "height": 900,
+    "docW": 390,
+    "docH": 900,
+    "windowY": 0,
+    "sourceLabel": "Страница 1 · строка 34",
+    "path": "../.build/iteration2-source-review/real-source-390-dark.png",
+    "blocked": []
+  },
+  {
+    "width": 390,
+    "parsedHashes": [
+      "aa967b4fb1a27b01d1ee95174166a2e7ab5647219d6632be516d18caf5820ef9"
+    ]
+  }
+]

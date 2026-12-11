@@ -3,7 +3,7 @@ import {
   clarificationModelProfileFixture,
   fixtureHash,
   fixtureId,
-} from '../src/shared/api/test-network-fixtures';
+} from '../src/shared/api/resources/test-network-fixtures';
 import { extractionPath, responses, retryAvailable, run } from './extraction-retry-fixtures';
 
 export const failedReviewRun = zExtractionView.parse({

@@ -1,6 +1,6 @@
-import { TaskLink as Link } from '../../shared/ui/task-link';
-import { sourceLabel } from '../../shared/ui/display-text';
-import type { SourceRef } from '../../shared/api/extractions';
+import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
+import { sourceLabel } from '../../shared/ui/content/display-text';
+import type { SourceRef } from '../../shared/api/resources/extractions';
 
 export function Evidence({
   sources,

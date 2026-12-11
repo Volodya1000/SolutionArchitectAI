@@ -1,7 +1,7 @@
-import { displayText, sameDisplayText } from '../../shared/ui/display-text';
+import { displayText, sameDisplayText } from '../../shared/ui/content/display-text';
 import { Activity, ChevronRight } from 'lucide-react';
-import { TaskLink as Link } from '../../shared/ui/task-link';
-import type { TaskOverviewData } from '../../shared/api/overview';
+import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
+import type { TaskOverviewData } from '../../shared/api/resources/overview';
 
 export function Attention({ overview }: { overview: TaskOverviewData }) {
   const questions = overview.questions.filter(

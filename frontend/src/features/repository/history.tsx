@@ -1,8 +1,8 @@
 import { History } from 'lucide-react';
-import type { RepositoryHistory } from '../../shared/api/repository';
-import { publicationFailure, publicationReceipt } from '../../shared/api/publications';
+import type { RepositoryHistory } from '../../shared/api/resources/repository';
+import { publicationFailure, publicationReceipt } from '../../shared/api/resources/publications';
 import { Button } from '../../shared/ui/button';
-import { ReadableContent } from '../../shared/ui/readable-content';
+import { ReadableContent } from '../../shared/ui/content/readable-content';
 import type { SnapshotSelection } from './snapshot';
 
 const outcomes = {

@@ -2,13 +2,13 @@ import {
   questionBlocksCompletion,
   type ClarificationView,
   type Question,
-} from '../../shared/api/clarifications';
-import { useClarifications } from '../../shared/api/use-clarifications';
-import { QueryError } from '../../shared/ui/query-error';
-import { AnswerForm } from './answer-form';
-import { HumanDecision } from './decision';
-import { QuestionDetails } from './question-details';
-import { ClarificationRisks } from './risks';
+} from '../../shared/api/resources/clarifications';
+import { useClarifications } from '../../shared/api/queries/use-clarifications';
+import { QueryError } from '../../shared/ui/feedback/query-error';
+import { AnswerForm } from './answers/answer-form';
+import { HumanDecision } from './questions/decision';
+import { QuestionDetails } from './questions/question-details';
+import { ClarificationRisks } from './questions/risks';
 import { ConflictDiagnostics } from './conflict-diagnostics';
 
 export type QuestionFilter = 'all' | 'open' | 'blocking';

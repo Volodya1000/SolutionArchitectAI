@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
-import { questionBlocksCompletion, type ClarificationView } from '../../shared/api/clarifications';
-import { type Extraction, type Requirement } from '../../shared/api/extractions';
-import { useClarifications } from '../../shared/api/use-clarifications';
+import {
+  questionBlocksCompletion,
+  type ClarificationView,
+} from '../../shared/api/resources/clarifications';
+import { type Extraction, type Requirement } from '../../shared/api/resources/extractions';
+import { useClarifications } from '../../shared/api/queries/use-clarifications';
 import { Button } from '../../shared/ui/button';
-import { QueryError } from '../../shared/ui/query-error';
+import { QueryError } from '../../shared/ui/feedback/query-error';
 import { ClarificationQuestions, ClarificationRisks, type QuestionFilter } from '../clarifications';
 import { DesignEntry } from './design-entry';
 import { ExtractionResult } from './extraction-result';

@@ -1,4 +1,4 @@
-import type { DecisionMemory, MemoryEntry } from '../../shared/api/decision-memory';
+import type { DecisionMemory, MemoryEntry } from '../../shared/api/resources/decision-memory';
 
 export const taskId = '10000000-0000-4000-8000-000000000002';
 export const firstChatId = '20000000-0000-4000-8000-000000000001';

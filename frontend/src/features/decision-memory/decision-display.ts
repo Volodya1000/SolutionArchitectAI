@@ -1,11 +1,11 @@
-import type { MemoryEntry } from '../../shared/api/decision-memory';
+import type { MemoryEntry } from '../../shared/api/resources/decision-memory';
 import {
   displayText,
   displayTitle,
   displaySegments,
   parseCodedRow,
   sameDisplayText,
-} from '../../shared/ui/display-text';
+} from '../../shared/ui/content/display-text';
 
 export type MemorySource = MemoryEntry['sources'][number];
 type NarrativeItem = {

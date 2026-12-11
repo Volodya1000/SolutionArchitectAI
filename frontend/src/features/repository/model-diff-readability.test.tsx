@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import type { ModelDiff } from '../../shared/api/generated/types.gen';
 import { RepositoryDiffSummary, RepositoryModelDiff } from './model-diff';
 

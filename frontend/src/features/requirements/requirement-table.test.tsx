@@ -3,8 +3,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { expect, it } from 'vitest';
-import type { Requirement } from '../../shared/api/extractions';
-import { fixtureId } from '../../shared/api/test-network-fixtures';
+import type { Requirement } from '../../shared/api/resources/extractions';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { ExtractionResult } from './extraction-result';
 
 it('keeps local candidate labels stable through filtering and preserves source links', async () => {

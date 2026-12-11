@@ -2,11 +2,11 @@ import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { preferencesSchema } from '../src/shared/api/client';
+import { preferencesSchema } from '../src/shared/api/contracts/preferences';
 import {
   extractionRetrySchema,
   type ExtractionRetryCommand,
-} from '../src/shared/api/extraction-retry';
+} from '../src/shared/api/resources/extraction-retry';
 import {
   extractionPath,
   responses,

@@ -1,4 +1,4 @@
-import type { MemoryEntry } from '../../shared/api/decision-memory';
+import type { MemoryEntry } from '../../shared/api/resources/decision-memory';
 
 const labels = {
   proposed: 'Гипотеза · не принята',
