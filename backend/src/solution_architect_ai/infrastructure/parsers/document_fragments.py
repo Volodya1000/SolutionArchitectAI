@@ -13,8 +13,10 @@ MAX_PARSED_CHARACTERS: Final[int] = 2_000_000
 MAX_FRAGMENTS: Final[int] = 20_000
 
 
-def fragment(version_id: UUID, text: str, locator: SourceLocator) -> DocumentFragment:
-    identity: str = f"{PARSER_VERSION}/{locator.kind}/{locator.start}/{locator.end}/{locator.path}"
+def fragment(
+    version_id: UUID, text: str, locator: SourceLocator, *, parser_version: str = PARSER_VERSION
+) -> DocumentFragment:
+    identity: str = f"{parser_version}/{locator.kind}/{locator.start}/{locator.end}/{locator.path}"
     return DocumentFragment(uuid5(version_id, identity), text, locator)
 
 

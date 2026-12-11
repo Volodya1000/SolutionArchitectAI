@@ -1,7 +1,10 @@
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
+from typing import Final
 from uuid import UUID
+
+DOCX_PARSER_VERSION: Final[str] = "documents-docx-v2"
 
 
 class LocatorKind(StrEnum):
