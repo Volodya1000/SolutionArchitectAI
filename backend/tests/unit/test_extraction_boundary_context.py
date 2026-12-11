@@ -285,9 +285,16 @@ def test_unknown_citation_remains_unverified_for_human_review() -> None:
     assert set(mapped.fragment_ids) == primary_ids(part)
 
 
-def test_previous_clarification_plan_identity_is_rejected_even_with_unchanged_primary_parts() -> (
-    None
-):
+@pytest.mark.parametrize(
+    "previous_digest",
+    [
+        "6bd3526dfc5ee275c80ff0b9bf62a0fbc3e0df0259222bc8e6dd28c2d809390b",
+        "e8734813791da624fdb1074ec322c37519554d4a26669d9d818b50f7769847d9",
+    ],
+)
+def test_previous_analysis_plan_identity_is_rejected_even_with_unchanged_primary_parts(
+    previous_digest: str,
+) -> None:
     fragment: DocumentFragment = DocumentFragment(
         UUID(int=102),
         "The service retains source records.",
@@ -297,8 +304,8 @@ def test_previous_clarification_plan_identity_is_rejected_even_with_unchanged_pr
         UUID(int=100), UUID(int=101), HASH, "boundary-test", fragment.text, (fragment,)
     )
     pack: ContextPack = builder().build((source,), "")
-    # Captured at e6684e6 before clarification evidence closure, using this exact fixture/profile.
-    previous_digest: str = "6bd3526dfc5ee275c80ff0b9bf62a0fbc3e0df0259222bc8e6dd28c2d809390b"
+    # Captured at e6684e6 (pre-closure) and 7f412be (pre-normalization contract),
+    # using this exact fixture/profile; source ownership is unchanged.
     saved: PartResult = PartResult(
         part_id="b0547b4f846839440e9f75db6507df7652e13dbaec0aa0da6509fa5ea2ea9546",
         requirements=[],
