@@ -1,15 +1,15 @@
 from uuid import UUID
 
-from solution_architect_ai.application.internal.architecture.design.component_candidate import (
-    assignment_statement,
-)
 from solution_architect_ai.application.internal.architecture.design.design_creation_review import (
     creation_review_issue,
 )
 from solution_architect_ai.application.internal.architecture.design.design_decisions import (
     assignment_decisions,
 )
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
+from solution_architect_ai.application.internal.architecture.review.component_preview import (
+    assignment_statement,
+)
+from solution_architect_ai.application.internal.architecture.serialization import (
     digest_text,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (

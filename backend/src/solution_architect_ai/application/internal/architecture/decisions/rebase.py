@@ -1,15 +1,13 @@
 """Keep exact accepted evidence only across publication of its own verified prefix."""
 
-from solution_architect_ai.application.internal.architecture.publication.applicability_publication import (
+from solution_architect_ai.application.internal.architecture.decisions.accepted_assignments import (
+    accepted_assignment,
+)
+from solution_architect_ai.application.internal.architecture.decisions.verification import (
     matches_addition_chain,
     verify_draft_applicability,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_assignments import (
-    accepted_assignment,
-)
-from solution_architect_ai.application.internal.architecture.publication.publication_review import (
-    draft_digest,
-)
+from solution_architect_ai.application.internal.architecture.serialization import draft_digest
 from solution_architect_ai.application.models.inbound.publication_models import (
     OperationOutcome,
     OperationStage,
@@ -24,8 +22,8 @@ from solution_architect_ai.application.models.outbound.publication_models import
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitecturePublicationStore,
 )
 from solution_architect_ai.domain.architecture.invalidation import invalidate_changes
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -47,7 +45,7 @@ def _published_prefix(
 
 
 async def _accepted_prefix(
-    store: ArchitectureStore, current: DraftRevision, head: Revision
+    store: ArchitecturePublicationStore, current: DraftRevision, head: Revision
 ) -> DraftRevision | None:
     operation: ArchitectureOperation | None = await store.publication.published_operation(
         current.task_id, head.sha
@@ -65,7 +63,7 @@ async def _accepted_prefix(
 
 
 async def base_candidate(
-    store: ArchitectureStore,
+    store: ArchitecturePublicationStore,
     codec: ArchitectureCodec,
     current: DraftRevision,
     head: Revision,

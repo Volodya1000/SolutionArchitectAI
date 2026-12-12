@@ -16,12 +16,16 @@ import httpx
 from langchain_openai import ChatOpenAI
 from pydantic import JsonValue, SecretStr, TypeAdapter
 
-from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design.design_references import (
+from solution_architect_ai.application.errors.structured_errors import (
+    StructuredGenerationFailure,
+)
+from solution_architect_ai.application.internal.architecture.evidence.references import (
     DesignReferenceResolver,
 )
-from solution_architect_ai.application.internal.architecture.design.design_validation import (
+from solution_architect_ai.application.internal.architecture.review.preview import (
+    preview,
+)
+from solution_architect_ai.application.internal.architecture.review.response_validation import (
     validate_design,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
@@ -29,25 +33,39 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     DesignProposal,
     DesignResponse,
 )
-from solution_architect_ai.application.internal.models.design_context_models import DesignContext
-from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
-from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
-from solution_architect_ai.application.internal.prompts.design_prompt import design_messages
-from solution_architect_ai.application.internal.prompts.structured_prompt import CORRECTION_PROMPT
+from solution_architect_ai.application.internal.models.design_context_models import (
+    DesignContext,
+)
+from solution_architect_ai.application.internal.models.design_preview_models import (
+    DesignPreview,
+)
+from solution_architect_ai.application.internal.models.execution_budget import (
+    ExecutionBudget,
+)
+from solution_architect_ai.application.internal.prompts.design_prompt import (
+    design_messages,
+)
+from solution_architect_ai.application.internal.prompts.structured_prompt import (
+    CORRECTION_PROMPT,
+)
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
 )
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
-from solution_architect_ai.application.models.inbound.model_profile import StructuredMode
+from solution_architect_ai.application.models.inbound.model_profile import (
+    StructuredMode,
+)
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredMessage,
     StructuredRequest,
 )
 from solution_architect_ai.domain.architecture.model import ObjectKind
 from solution_architect_ai.domain.messages import MessageRole
-from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
+from solution_architect_ai.infrastructure.llm.structured_model import (
+    LangChainStructuredModel,
+)
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
 from tools.design_evaluation.dataset import load_dataset
 from tools.design_evaluation.reliability_transport import (

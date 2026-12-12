@@ -1,23 +1,23 @@
 from dataclasses import replace
 from uuid import UUID, uuid5
 
-from solution_architect_ai.application.internal.architecture.design.candidate_diff import (
-    describe_candidate,
+from solution_architect_ai.application.internal.architecture.applicability.review import (
+    review_check,
 )
-from solution_architect_ai.application.internal.architecture.design.design_provenance import (
-    cited_provenance,
-)
-from solution_architect_ai.application.internal.architecture.design.design_references import (
-    DesignReferenceResolver,
-)
-from solution_architect_ai.application.internal.architecture.design.design_rules import (
+from solution_architect_ai.application.internal.architecture.applicability.roles import (
     responsibility_role,
 )
-from solution_architect_ai.application.internal.architecture.design.preview_validation import (
-    identifier_conflict,
+from solution_architect_ai.application.internal.architecture.evidence.provenance import (
+    cited_provenance,
 )
-from solution_architect_ai.application.internal.architecture.publication.applicability_review import (
-    review_check,
+from solution_architect_ai.application.internal.architecture.evidence.references import (
+    DesignReferenceResolver,
+)
+from solution_architect_ai.application.internal.architecture.review.candidate_diff import (
+    describe_candidate,
+)
+from solution_architect_ai.application.internal.architecture.review.validation import (
+    identifier_conflict,
 )
 from solution_architect_ai.application.internal.models.applicability_models import (
     ApplicabilityReview,

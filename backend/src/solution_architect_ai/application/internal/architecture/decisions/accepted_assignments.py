@@ -6,12 +6,6 @@ from uuid import UUID, uuid5
 from pydantic import TypeAdapter
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.design.component_candidate import (
-    chosen_component,
-)
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
-    digest_text,
-)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     validated_candidate,
 )
@@ -22,6 +16,12 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
 from solution_architect_ai.application.internal.architecture.proposals.proposal_review_context import (
     proposal_context,
     saved_applicability,
+)
+from solution_architect_ai.application.internal.architecture.review.component_preview import (
+    chosen_component,
+)
+from solution_architect_ai.application.internal.architecture.serialization import (
+    digest_text,
 )
 from solution_architect_ai.application.internal.models.applicability_models import (
     ApplicabilityReview,

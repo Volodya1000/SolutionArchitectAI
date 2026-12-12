@@ -6,17 +6,27 @@ from pathlib import Path
 from uuid import uuid5
 from zipfile import ZipFile
 
-from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design.design_validation import (
+from solution_architect_ai.application.errors.structured_errors import (
+    StructuredGenerationFailure,
+)
+from solution_architect_ai.application.internal.architecture.review.preview import (
+    preview,
+)
+from solution_architect_ai.application.internal.architecture.review.response_validation import (
     validate_design,
 )
-from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
-from solution_architect_ai.application.internal.models.design_context_models import DesignContext
+from solution_architect_ai.application.internal.models.design_agent_models import (
+    DesignResponse,
+)
+from solution_architect_ai.application.internal.models.design_context_models import (
+    DesignContext,
+)
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
 )
-from solution_architect_ai.application.models.outbound.structured_models import StructuredResponse
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredResponse,
+)
 from solution_architect_ai.infrastructure.llm.response_decoder import decode_response
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
 from tools.design_evaluation.dataset import EvaluationCase, load_dataset

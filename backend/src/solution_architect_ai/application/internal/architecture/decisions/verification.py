@@ -3,18 +3,18 @@
 from uuid import UUID, uuid5
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.design.independent_assignment import (
+from solution_architect_ai.application.internal.architecture.applicability.review import (
+    VALIDATOR,
+)
+from solution_architect_ai.application.internal.architecture.decisions.accepted_assignments import (
+    AcceptedAssignment,
+    accepted_assignment,
+)
+from solution_architect_ai.application.internal.architecture.decisions.independent_assignment import (
     independent_addition,
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_review_context import (
     saved_applicability,
-)
-from solution_architect_ai.application.internal.architecture.publication.applicability_review import (
-    VALIDATOR,
-)
-from solution_architect_ai.application.internal.architecture.publication.publication_assignments import (
-    AcceptedAssignment,
-    accepted_assignment,
 )
 from solution_architect_ai.application.internal.models.applicability_models import (
     ApplicabilityReview,
@@ -24,14 +24,14 @@ from solution_architect_ai.application.models.outbound.proposal_models import Pr
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureCatalogReader,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
 
 async def verify_applicability_acceptance(
-    store: ArchitectureStore, model: ArchitectureModel, codec: ArchitectureCodec
+    store: ArchitectureCatalogReader, model: ArchitectureModel, codec: ArchitectureCodec
 ) -> None:
     records: tuple[ProposalRecord, ...] = await store.accepted_proposals()
     checks: set[UUID] = {item.id for item in model.checks if item.validator_id == VALIDATOR}
@@ -126,7 +126,7 @@ def _verified_chain(
 
 
 async def verify_draft_applicability(
-    store: ArchitectureStore, revision: DraftRevision, codec: ArchitectureCodec
+    store: ArchitectureCatalogReader, revision: DraftRevision, codec: ArchitectureCodec
 ) -> None:
     model: ArchitectureModel | None = codec.decode(
         revision.canonical_json or revision.raw_json

@@ -1,7 +1,7 @@
 from uuid import UUID
 
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureModelRegistry,
 )
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -26,7 +26,7 @@ def validate_draft_model(model: ArchitectureModel, workspace_id: UUID) -> Valida
 
 
 async def validate_draft_for_save(
-    store: ArchitectureStore, model: ArchitectureModel, workspace_id: UUID
+    store: ArchitectureModelRegistry, model: ArchitectureModel, workspace_id: UUID
 ) -> ValidationResult:
     result: ValidationResult = validate_draft_model(model, workspace_id)
     if model.workspace_id != workspace_id:

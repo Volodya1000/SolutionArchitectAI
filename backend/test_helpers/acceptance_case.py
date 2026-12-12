@@ -23,7 +23,7 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
     ProposalPreflight,
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.context.architecture_task_context import (
@@ -37,6 +37,9 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureProposalReader,
 )
 from solution_architect_ai.application.services.task_service import TaskAccess
 from solution_architect_ai.di.providers.architecture import TaskContextResolver
@@ -52,7 +55,7 @@ class ControlledPreflight(ProposalPreflight):
 
     def __init__(
         self,
-        task: ArchitectureTaskContext,
+        task: ArchitectureTaskContext[ArchitectureProposalReader],
         codec: ArchitectureCodec,
         publication: PublicationRuntime,
         base: VerifiedProposalBase,
@@ -152,7 +155,7 @@ async def acceptance_resources(
         resolver: TaskContextResolver = await resources.app.state.dishka_container.get(
             TaskContextResolver
         )
-        task: ArchitectureTaskContext = await resolver.resolve(
+        task: ArchitectureTaskContext[ArchitectureProposalReader] = await resolver.resolve(
             resources.binding.task_id, TaskAccess.READ
         )
         publication: PublicationRuntime = await resources.app.state.dishka_container.get(

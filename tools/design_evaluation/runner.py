@@ -8,27 +8,43 @@ from uuid import UUID, uuid5
 
 from pydantic import BaseModel, TypeAdapter
 
-from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
+from solution_architect_ai.application.errors.structured_errors import (
+    StructuredGenerationFailure,
+)
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
 from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
 )
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design.design_validation import (
+from solution_architect_ai.application.internal.architecture.review.preview import (
+    preview,
+)
+from solution_architect_ai.application.internal.architecture.review.response_validation import (
     validate_design,
 )
-from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
-from solution_architect_ai.application.internal.models.design_context_models import DesignContext
+from solution_architect_ai.application.internal.models.design_agent_models import (
+    DesignResponse,
+)
+from solution_architect_ai.application.internal.models.design_context_models import (
+    DesignContext,
+)
 from solution_architect_ai.application.internal.models.design_preview_models import (
     DesignPreview,
     DesignPreviewStatus,
 )
-from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
-from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
-from solution_architect_ai.application.internal.prompts.design_prompt import design_messages
-from solution_architect_ai.application.internal.prompts.structured_prompt import render_messages
+from solution_architect_ai.application.internal.models.execution_budget import (
+    ExecutionBudget,
+)
+from solution_architect_ai.application.internal.policies.generation_policy import (
+    GenerationPolicy,
+)
+from solution_architect_ai.application.internal.prompts.design_prompt import (
+    design_messages,
+)
+from solution_architect_ai.application.internal.prompts.structured_prompt import (
+    render_messages,
+)
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
 )
@@ -44,7 +60,9 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 from solution_architect_ai.application.protocols.outbound.structured_protocols import (
     StructuredModel,
 )
-from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.concurrency.execution import (
+    AsyncioTechnicalExecution,
+)
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.llm.response_decoder import (
     PydanticResponseDecoder,

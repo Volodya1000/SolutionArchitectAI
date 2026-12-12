@@ -38,8 +38,8 @@ from solution_architect_ai.application.models.outbound.task_models import Reposi
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureAnalysisStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -53,13 +53,13 @@ from solution_architect_ai.domain.architecture.requirements import Requirement
 class ArchitectureAnalysisService:
     def __init__(
         self,
-        architecture_store_context: StoreContext[ArchitectureStore],
+        architecture_store_context: StoreContext[ArchitectureAnalysisStore],
         architecture_codec: ArchitectureCodec,
         actor: ActorContext,
         scope: RepositoryScope,
         source_pin_service: SourcePinService,
     ) -> None:
-        self.architecture_store_context: StoreContext[ArchitectureStore] = (
+        self.architecture_store_context: StoreContext[ArchitectureAnalysisStore] = (
             architecture_store_context
         )
         self.architecture_codec: ArchitectureCodec = architecture_codec
@@ -70,7 +70,7 @@ class ArchitectureAnalysisService:
     async def import_analysis(self, command: ImportAnalysis) -> DraftView:
         task_id: UUID = self.actor.task_id
         ensure_can_write(self.actor)
-        store: ArchitectureStore
+        store: ArchitectureAnalysisStore
         async with self.architecture_store_context.open() as store:
             replay: DraftRevision | None = await store.find_analysis_import(
                 task_id, self.scope.workspace_id, command
@@ -114,7 +114,7 @@ class ArchitectureAnalysisService:
 
     async def _replay_frozen_cycle(
         self,
-        store: ArchitectureStore,
+        store: ArchitectureAnalysisStore,
         task_id: UUID,
         command: ImportAnalysis,
         selected: AnalysisSnapshotInput,
@@ -148,7 +148,7 @@ class ArchitectureAnalysisService:
         self, run_id: UUID, cycle: int, artifact: Literal["A-01", "A-06", "A-07"]
     ) -> AnalysisArtifactView:
         task_id: UUID = self.actor.task_id
-        store: ArchitectureStore
+        store: ArchitectureAnalysisStore
         async with self.architecture_store_context.open() as store:
             revision: DraftRevision = await store.analysis_revision(task_id, run_id, cycle)
             publications: tuple[

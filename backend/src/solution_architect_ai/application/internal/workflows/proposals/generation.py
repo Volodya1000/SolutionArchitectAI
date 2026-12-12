@@ -17,7 +17,6 @@ from solution_architect_ai.application.errors.structured_errors import Structure
 from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
 )
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
 from solution_architect_ai.application.internal.architecture.design.design_selection import (
     focus_data_subject,
     focus_interaction_subject,
@@ -48,6 +47,7 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
 from solution_architect_ai.application.internal.architecture.proposals.proposal_runtime import (
     ProposalRuntime,
 )
+from solution_architect_ai.application.internal.architecture.review.preview import preview
 from solution_architect_ai.application.internal.architecture.sketches.sketch_proposal_context import (
     attach_sketch,
 )
@@ -79,6 +79,9 @@ from solution_architect_ai.application.models.outbound.proposal_models import Pr
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureProposalReader,
+)
 from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -97,13 +100,13 @@ class ProposalGenerationWorkflow:
         context: StoreContext[ProposalStore],
         preflight: ProposalPreflight,
         runtime: ProposalRuntime,
-        task: ArchitectureTaskContext,
+        task: ArchitectureTaskContext[ArchitectureProposalReader],
         codec: ArchitectureCodec,
     ) -> None:
         self.context: StoreContext[ProposalStore] = context
         self.preflight: ProposalPreflight = preflight
         self.runtime: ProposalRuntime = runtime
-        self.task: ArchitectureTaskContext = task
+        self.task: ArchitectureTaskContext[ArchitectureProposalReader] = task
         self.actor: ActorContext = task.actor
         self.codec: ArchitectureCodec = codec
 

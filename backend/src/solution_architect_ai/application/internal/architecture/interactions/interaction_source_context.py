@@ -2,7 +2,7 @@
 
 from pydantic import JsonValue
 
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
+from solution_architect_ai.application.internal.architecture.serialization import (
     canonical_json,
 )
 

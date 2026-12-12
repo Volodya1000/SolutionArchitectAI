@@ -1,11 +1,11 @@
-from solution_architect_ai.application.internal.architecture.design.design_evidence import (
+from solution_architect_ai.application.internal.architecture.applicability.roles import (
+    validate_role_assignment,
+)
+from solution_architect_ai.application.internal.architecture.evidence.citations import (
     validate_citations,
 )
-from solution_architect_ai.application.internal.architecture.design.design_references import (
+from solution_architect_ai.application.internal.architecture.evidence.references import (
     DesignReferenceResolver,
-)
-from solution_architect_ai.application.internal.architecture.design.design_rules import (
-    validate_role_assignment,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     CandidateAssessment,

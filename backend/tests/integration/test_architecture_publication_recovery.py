@@ -30,8 +30,8 @@ from solution_architect_ai.application.models.outbound.git_models import (
 from solution_architect_ai.application.models.outbound.publication_models import (
     ArchitectureOperation,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitecturePublicationStore,
 )
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
@@ -58,7 +58,7 @@ async def test_recovery_rejects_a_stored_operation_outside_the_live_task_scope(
             reason="Preserve journal scope",
         )
         await resources.publish(command)
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         async with resources.service.context.open() as store:
             operation: ArchitectureOperation | None = await store.publication.find_operation(
                 resources.scope.workspace_id, command.operation_id

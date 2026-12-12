@@ -1,9 +1,9 @@
 from uuid import UUID
 
-from solution_architect_ai.application.internal.architecture.design.design_rules import (
+from solution_architect_ai.application.internal.architecture.applicability.roles import (
     DesignRuleFailure,
 )
-from solution_architect_ai.application.internal.architecture.design.design_validation import (
+from solution_architect_ai.application.internal.architecture.review.response_validation import (
     validate_design,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (

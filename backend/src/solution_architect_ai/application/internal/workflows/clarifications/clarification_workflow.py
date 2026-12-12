@@ -52,6 +52,9 @@ from solution_architect_ai.application.models.outbound.clarification_review_mode
     SourceReviewVerdict,
 )
 from solution_architect_ai.application.models.outbound.structured_models import BudgetUsage
+from solution_architect_ai.application.protocols.inbound.document_protocols import (
+    DocumentContentReader,
+)
 from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
     ClarificationStore,
 )
@@ -61,7 +64,6 @@ from solution_architect_ai.application.protocols.outbound.extraction_protocols i
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
-from solution_architect_ai.application.services.document_service import DocumentService
 
 
 @dataclass
@@ -72,7 +74,7 @@ class ClarificationWorkflow:
     extraction_budget_builder: ExtractionBudgetBuilder
     extraction_policy: ExtractionPolicy
     clarification_agent: ClarificationAgent
-    documents_service: DocumentService
+    documents_service: DocumentContentReader
 
     async def get(self, run_id: UUID) -> ClarificationView:
         store: ClarificationStore

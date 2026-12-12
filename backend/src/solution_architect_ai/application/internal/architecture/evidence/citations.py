@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from solution_architect_ai.application.internal.architecture.design.design_references import (
+from solution_architect_ai.application.internal.architecture.evidence.references import (
     DesignReferenceResolver,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (

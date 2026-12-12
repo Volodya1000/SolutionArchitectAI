@@ -32,8 +32,8 @@ from solution_architect_ai.application.models.outbound.proposal_models import (
     ProposalRecord,
     ProposalTermination,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.proposal_protocols import (
+    ProposalArchitectureStore,
 )
 from solution_architect_ai.domain.proposals import ProposalTransition
 from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
@@ -53,7 +53,9 @@ class SqlAlchemyProposalStore:
         self.session: AsyncSession = session
         self.actor: ActorContext = actor
         self.workspace_id: UUID = workspace_id
-        self.architecture: ArchitectureStore = SqlAlchemyArchitectureStore(session, actor=actor)
+        self.architecture: ProposalArchitectureStore = SqlAlchemyArchitectureStore(
+            session, actor=actor
+        )
 
     async def lock_commands(self) -> None:
         ensure_can_write(self.actor)

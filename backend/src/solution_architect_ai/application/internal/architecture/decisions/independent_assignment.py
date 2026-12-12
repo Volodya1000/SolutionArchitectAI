@@ -9,12 +9,12 @@ inter-assignment dependencies do not qualify.
 from dataclasses import replace
 from uuid import UUID, uuid5
 
-from solution_architect_ai.application.internal.architecture.design.design_rules import (
+from solution_architect_ai.application.internal.architecture.applicability.roles import (
     ROLE_VALIDATOR,
     forbidden_roles,
     responsibility_role,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_assignments import (
+from solution_architect_ai.application.internal.architecture.decisions.accepted_assignments import (
     AcceptedAssignment,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import ReuseComponent

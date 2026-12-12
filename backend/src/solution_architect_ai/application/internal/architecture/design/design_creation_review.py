@@ -1,6 +1,6 @@
 """Proof boundary for creation: prose cannot establish absence of reusable responsibility."""
 
-from solution_architect_ai.application.internal.architecture.design.design_rules import (
+from solution_architect_ai.application.internal.architecture.applicability.roles import (
     DesignRuleFailure,
     validate_role_assignment,
 )

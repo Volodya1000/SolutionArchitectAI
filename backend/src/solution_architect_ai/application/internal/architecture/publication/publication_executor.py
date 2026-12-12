@@ -9,7 +9,7 @@ from solution_architect_ai.application.internal.architecture.publication.publica
 from solution_architect_ai.application.internal.architecture.publication.publication_preparer import (
     PublicationPreparer,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.context.architecture_task_context import (
@@ -33,19 +33,19 @@ from solution_architect_ai.application.models.outbound.git_models import (
 from solution_architect_ai.application.models.outbound.publication_models import (
     ArchitectureOperation,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitecturePublicationStore,
 )
 
 
 class PublicationExecutor:
     def __init__(
         self,
-        task: ArchitectureTaskContext,
+        task: ArchitectureTaskContext[ArchitecturePublicationStore],
         runtime: PublicationRuntime,
         preparer: PublicationPreparer,
     ) -> None:
-        self.task: ArchitectureTaskContext = task
+        self.task: ArchitectureTaskContext[ArchitecturePublicationStore] = task
         self.runtime: PublicationRuntime = runtime
         self.preparer: PublicationPreparer = preparer
 
@@ -64,7 +64,7 @@ class PublicationExecutor:
             ),
             conflict=error.code == "git_head_conflict",
         )
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         async with self.task.store_context.open() as store:
             binding: TaskBinding = await store.publication.lock_task(self.task.scope.workspace_id)
             if evidence is not None:
@@ -175,7 +175,7 @@ class PublicationExecutor:
         frozen: FrozenCommit | None = operation.frozen
         if frozen is None:
             raise ArchitectureFailure("operation_corrupt", "Publication recipe is absent")
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         if evidence.head_sha != frozen.planned_sha:
             async with self.task.store_context.open() as store:
                 accessible: bool = await store.publication.revision_accessible(

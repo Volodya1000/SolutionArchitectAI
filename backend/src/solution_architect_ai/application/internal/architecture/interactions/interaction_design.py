@@ -3,6 +3,9 @@
 from dataclasses import replace
 from uuid import UUID, uuid5
 
+from solution_architect_ai.application.internal.architecture.applicability.review import (
+    review_subjects_check,
+)
 from solution_architect_ai.application.internal.architecture.data.data_attributes import (
     merged_attributes,
 )
@@ -10,14 +13,11 @@ from solution_architect_ai.application.internal.architecture.data.data_design im
     allocated_id,
     put_flow_in_views,
 )
-from solution_architect_ai.application.internal.architecture.design.design_provenance import (
+from solution_architect_ai.application.internal.architecture.evidence.provenance import (
     cited_provenance,
 )
-from solution_architect_ai.application.internal.architecture.design.design_references import (
+from solution_architect_ai.application.internal.architecture.evidence.references import (
     DesignReferenceResolver,
-)
-from solution_architect_ai.application.internal.architecture.publication.applicability_review import (
-    review_subjects_check,
 )
 from solution_architect_ai.application.internal.models.applicability_models import (
     ApplicabilityReview,

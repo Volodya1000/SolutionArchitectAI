@@ -6,12 +6,16 @@ from uuid import UUID
 
 from pydantic import JsonValue, TypeAdapter, ValidationError
 
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
+from solution_architect_ai.application.internal.architecture.serialization import (
     JSON_ADAPTER,
     canonical_payload,
 )
-from solution_architect_ai.application.internal.documents.document_identity import parse_digest
-from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
+from solution_architect_ai.application.internal.documents.document_identity import (
+    parse_digest,
+)
+from solution_architect_ai.application.models.outbound.architecture_models import (
+    DecodedModel,
+)
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import SourcePin

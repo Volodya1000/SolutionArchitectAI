@@ -4,7 +4,7 @@ from uuid import UUID
 import pytest
 
 from backend.test_helpers.data_flows import data_record
-from solution_architect_ai.application.internal.architecture.design.design_references import (
+from solution_architect_ai.application.internal.architecture.evidence.references import (
     DesignReferenceResolver,
 )
 from solution_architect_ai.application.internal.models.design_context_models import (

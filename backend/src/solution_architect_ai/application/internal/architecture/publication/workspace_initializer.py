@@ -5,14 +5,14 @@ from uuid import UUID
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.internal.architecture.publication.publication_journal import (
     lookup_publication,
-    request_digest,
 )
 from solution_architect_ai.application.internal.architecture.publication.publication_mapping import (
     replay_result,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
+from solution_architect_ai.application.internal.architecture.serialization import request_digest
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
@@ -32,19 +32,23 @@ from solution_architect_ai.application.models.outbound.publication_models import
     CommandKind,
     PublicationIntent,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitecturePublicationStore,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
 
 class WorkspaceInitializer:
-    def __init__(self, task: ArchitectureTaskContext, runtime: PublicationRuntime) -> None:
-        self.task: ArchitectureTaskContext = task
+    def __init__(
+        self,
+        task: ArchitectureTaskContext[ArchitecturePublicationStore],
+        runtime: PublicationRuntime,
+    ) -> None:
+        self.task: ArchitectureTaskContext[ArchitecturePublicationStore] = task
         self.runtime: PublicationRuntime = runtime
 
     async def provision_workspace(self, seed: ArchitectureModel | None = None) -> str:
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         async with self.task.store_context.open() as store:
             ready: bool = await store.publication.repository_is_ready(self.task.scope.workspace_id)
         head: str = (
@@ -80,7 +84,7 @@ class WorkspaceInitializer:
                 base: str = await self.runtime.repository.read_head(
                     self.task.scope, "refs/heads/main"
                 )
-                store: ArchitectureStore
+                store: ArchitecturePublicationStore
                 async with self.task.store_context.open() as store:
                     binding: TaskBinding = await store.publication.lock_task(
                         self.task.scope.workspace_id
@@ -144,7 +148,7 @@ class WorkspaceInitializer:
             if observed != base
             else None,
         )
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         async with self.task.store_context.open() as store:
             await store.publication.lock_task(self.task.scope.workspace_id)
             await store.publication.complete_operation(operation, observed)

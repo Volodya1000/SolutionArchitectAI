@@ -15,13 +15,13 @@ from solution_architect_ai.application.internal.context.extraction.extraction_co
 )
 from solution_architect_ai.application.internal.policies.extraction_policy import ExtractionPolicy
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionStart
+from solution_architect_ai.application.protocols.inbound.document_protocols import DocumentReader
 from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
     ExtractionStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
-from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.documents import ParsedDocument
 
 
@@ -29,12 +29,12 @@ class ExtractionContextAssembler:
     def __init__(
         self,
         extraction_store_context: StoreContext[ExtractionStore],
-        documents_service: DocumentService,
+        documents_service: DocumentReader,
         extraction_context_builder: ExtractionContextBuilder,
         extraction_policy: ExtractionPolicy,
     ) -> None:
         self.extraction_store_context: StoreContext[ExtractionStore] = extraction_store_context
-        self.documents_service: DocumentService = documents_service
+        self.documents_service: DocumentReader = documents_service
         self.extraction_context_builder: ExtractionContextBuilder = extraction_context_builder
         self.extraction_policy: ExtractionPolicy = extraction_policy
         self.contexts: dict[UUID, tuple[tuple[str, str, ContextPolicy], ContextPack]] = {}

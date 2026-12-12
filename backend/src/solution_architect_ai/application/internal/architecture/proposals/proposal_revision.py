@@ -13,15 +13,15 @@ from solution_architect_ai.application.internal.architecture.design.design_manif
     DesignContextManifest,
     serialize_manifest,
 )
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
-    canonical_json,
-    digest_text,
-)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     require_transition,
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight_sources import (
     required_source_pins,
+)
+from solution_architect_ai.application.internal.architecture.serialization import (
+    canonical_json,
+    digest_text,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     CreateInternalComponent,

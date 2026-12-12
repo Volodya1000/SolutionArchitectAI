@@ -14,7 +14,6 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from pydantic import TypeAdapter
 
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     validated_candidate,
 )
@@ -26,6 +25,9 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
     ProposalBasePins,
     VerifiedProposalBase,
 )
+from solution_architect_ai.application.internal.architecture.review.preview import (
+    preview,
+)
 from solution_architect_ai.application.internal.models.design_agent_models import (
     DesignResponse,
 )
@@ -35,7 +37,9 @@ from solution_architect_ai.application.internal.models.design_context_models imp
 from solution_architect_ai.application.internal.models.design_preview_models import (
     DesignPreview,
 )
-from solution_architect_ai.application.internal.models.proposal_state import ProposalState
+from solution_architect_ai.application.internal.models.proposal_state import (
+    ProposalState,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalView,
     StartProposal,

@@ -4,7 +4,7 @@ from hashlib import sha256
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.publication.applicability_publication import (
+from solution_architect_ai.application.internal.architecture.decisions.verification import (
     verify_applicability_acceptance,
     verify_draft_applicability,
 )
@@ -16,14 +16,14 @@ from solution_architect_ai.application.internal.architecture.publication.publica
     save_publication,
 )
 from solution_architect_ai.application.internal.architecture.publication.publication_review import (
-    draft_digest,
     publication_command_json,
     publication_review,
     verify_publication_review,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
+from solution_architect_ai.application.internal.architecture.serialization import draft_digest
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
@@ -53,10 +53,8 @@ from solution_architect_ai.application.models.outbound.publication_models import
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
-)
 from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitecturePublicationStore,
     ArchitectureSourcePins,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -65,9 +63,12 @@ from solution_architect_ai.domain.architecture.requirements import SourcePin
 
 class PublicationPreparer:
     def __init__(
-        self, task: ArchitectureTaskContext, codec: ArchitectureCodec, runtime: PublicationRuntime
+        self,
+        task: ArchitectureTaskContext[ArchitecturePublicationStore],
+        codec: ArchitectureCodec,
+        runtime: PublicationRuntime,
     ) -> None:
-        self.task: ArchitectureTaskContext = task
+        self.task: ArchitectureTaskContext[ArchitecturePublicationStore] = task
         self.codec: ArchitectureCodec = codec
         self.runtime: PublicationRuntime = runtime
 
@@ -75,7 +76,7 @@ class PublicationPreparer:
         observed: str = await self.runtime.repository.read_head(
             self.task.scope, self.task.binding.branch_ref or ""
         )
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         async with self.task.store_context.open() as store:
             binding: TaskBinding = await store.publication.lock_task(self.task.scope.workspace_id)
             if binding.git_state != TaskGitState.READY:
@@ -111,7 +112,7 @@ class PublicationPreparer:
             return operation
 
     async def _select_revision(
-        self, store: ArchitectureStore, binding: TaskBinding, command: PublishDraft
+        self, store: ArchitecturePublicationStore, binding: TaskBinding, command: PublishDraft
     ) -> DraftRevision:
         current: DraftRevision | None = await store.current(binding.task_id, lock=True)
         expected: int = (
@@ -133,7 +134,7 @@ class PublicationPreparer:
 
     async def _record_head_conflict(
         self,
-        store: ArchitectureStore,
+        store: ArchitecturePublicationStore,
         binding: TaskBinding,
         command: PublishDraft,
         digest: str,
@@ -188,7 +189,7 @@ class PublicationPreparer:
 
     async def freeze(self, operation: ArchitectureOperation) -> ArchitectureOperation:
         intent: PublicationIntent = operation.intent
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         async with self.task.store_context.open() as store:
             revision: DraftRevision = await store.revision(
                 intent.binding.task_id, intent.draft_version or 0

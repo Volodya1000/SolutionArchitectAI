@@ -13,11 +13,11 @@ from backend.test_helpers.architecture_resources import PublicationResources
 from backend.test_helpers.interactions import interaction_record
 from backend.test_helpers.proposal_acceptance import acceptance_record
 from backend.test_helpers.proposals import WORKSPACE
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
-    JSON_ADAPTER,
-)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     VerifiedProposalBase,
+)
+from solution_architect_ai.application.internal.architecture.serialization import (
+    JSON_ADAPTER,
 )
 from solution_architect_ai.application.internal.documents.document_identity import parse_digest
 from solution_architect_ai.application.internal.models.design_agent_models import (

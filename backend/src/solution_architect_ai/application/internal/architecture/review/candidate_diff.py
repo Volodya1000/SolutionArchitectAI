@@ -4,14 +4,14 @@ from uuid import UUID
 
 from pydantic import TypeAdapter
 
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
+from solution_architect_ai.application.internal.architecture.interactions.interaction_consistency import (
+    interaction_link_issues,
+)
+from solution_architect_ai.application.internal.architecture.serialization import (
     canonical_payload,
     digest_text,
     model_payload,
     model_records,
-)
-from solution_architect_ai.application.internal.architecture.interactions.interaction_consistency import (
-    interaction_link_issues,
 )
 from solution_architect_ai.application.internal.models.design_context_models import (
     DesignContext,

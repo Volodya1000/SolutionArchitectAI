@@ -1,9 +1,9 @@
 from uuid import UUID
 
-from solution_architect_ai.application.internal.architecture.design.design_evidence import (
+from solution_architect_ai.application.internal.architecture.evidence.citations import (
     validate_citations,
 )
-from solution_architect_ai.application.internal.architecture.design.design_references import (
+from solution_architect_ai.application.internal.architecture.evidence.references import (
     DesignReferenceResolver,
     OperationReferenceRegistry,
 )

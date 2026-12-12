@@ -3,6 +3,7 @@
 from hashlib import sha256
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.serialization import draft_digest
 from solution_architect_ai.application.models.inbound.publication_models import (
     DraftPublicationReview,
     PublishDraft,
@@ -18,10 +19,6 @@ from solution_architect_ai.application.protocols.outbound.architecture_repositor
     ArchitectureDraftRepository,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
-
-
-def draft_digest(revision: DraftRevision) -> str:
-    return sha256((revision.canonical_json or revision.raw_json).encode()).hexdigest()
 
 
 def publication_command_json(command: PublishDraft) -> str:

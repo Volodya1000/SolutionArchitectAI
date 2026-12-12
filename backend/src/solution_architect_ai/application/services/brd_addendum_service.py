@@ -25,6 +25,9 @@ from solution_architect_ai.application.models.inbound.brd_addendum_models import
 )
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.outbound.document_models import StagedFile
+from solution_architect_ai.application.protocols.inbound.document_protocols import (
+    DocumentVersionReader,
+)
 from solution_architect_ai.application.protocols.outbound.brd_addendum_protocols import (
     BrdAddendumStore,
 )
@@ -32,19 +35,18 @@ from solution_architect_ai.application.protocols.outbound.document_protocols imp
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
-from solution_architect_ai.application.services.document_service import DocumentService
 
 
 class BrdAddendumService:
     def __init__(
         self,
         addendum_store_context: StoreContext[BrdAddendumStore],
-        documents: DocumentService,
+        documents: DocumentVersionReader,
         files_storage: FileStorage,
         actor: ActorContext,
     ) -> None:
         self.store_context: StoreContext[BrdAddendumStore] = addendum_store_context
-        self.documents: DocumentService = documents
+        self.documents: DocumentVersionReader = documents
         self.files_storage: FileStorage = files_storage
         self.actor: ActorContext = actor
 

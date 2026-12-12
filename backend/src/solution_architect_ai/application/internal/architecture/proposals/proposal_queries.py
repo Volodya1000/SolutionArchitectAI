@@ -30,6 +30,9 @@ from solution_architect_ai.application.models.outbound.proposal_models import Pr
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureProposalReader,
+)
 from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -43,12 +46,12 @@ class ProposalQueries:
         self,
         context: StoreContext[ProposalStore],
         preflight: ProposalPreflight,
-        task: ArchitectureTaskContext,
+        task: ArchitectureTaskContext[ArchitectureProposalReader],
         codec: ArchitectureCodec,
     ) -> None:
         self.context: StoreContext[ProposalStore] = context
         self.preflight: ProposalPreflight = preflight
-        self.task: ArchitectureTaskContext = task
+        self.task: ArchitectureTaskContext[ArchitectureProposalReader] = task
         self.codec: ArchitectureCodec = codec
 
     async def choices(self, chat_id: UUID) -> ProposalChoices:

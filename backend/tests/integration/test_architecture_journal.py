@@ -22,8 +22,8 @@ from solution_architect_ai.application.models.inbound.publication_models import 
 from solution_architect_ai.application.models.outbound.publication_models import (
     ArchitectureOperation,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitecturePublicationStore,
 )
 from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
 from solution_architect_ai.persistence.architecture.operation_store import operation_value
@@ -90,7 +90,7 @@ async def test_branch_intent_exclusion_is_durable_before_any_git_write(
                 assert row is not None
                 operation = operation_value(row)
                 assert not operation.inputs_ready
-            store: ArchitectureStore
+            store: ArchitecturePublicationStore
             async with resources.service.context.open() as store:
                 await store.publication.lock_task(resources.scope.workspace_id)
                 with pytest.raises(ArchitectureFailure) as caught:

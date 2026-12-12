@@ -15,23 +15,39 @@ import httpx
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, JsonValue, SecretStr, TypeAdapter
 
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
 from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
     ProposalTextFields,
     proposal_text_fields,
 )
-from solution_architect_ai.application.internal.models.design_context_models import DesignContext
-from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.architecture.review.preview import (
+    preview,
+)
+from solution_architect_ai.application.internal.models.design_context_models import (
+    DesignContext,
+)
+from solution_architect_ai.application.internal.models.design_preview_models import (
+    DesignPreview,
+)
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredRequest,
     StructuredResponse,
 )
-from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
+from solution_architect_ai.infrastructure.llm.structured_model import (
+    LangChainStructuredModel,
+)
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
-from tools.design_evaluation.dataset import EvaluationCase, EvaluationDataset, load_dataset
+from tools.design_evaluation.dataset import (
+    EvaluationCase,
+    EvaluationDataset,
+    load_dataset,
+)
 from tools.design_evaluation.reliability_controls import control_case
 from tools.design_evaluation.reliability_transport import PacedModel
-from tools.design_evaluation.run_models import EvaluationProfile, EvaluationReport, RunResult
+from tools.design_evaluation.run_models import (
+    EvaluationProfile,
+    EvaluationReport,
+    RunResult,
+)
 from tools.design_evaluation.runner import (
     PROPOSAL_NAMESPACE,
     ObservedModel,

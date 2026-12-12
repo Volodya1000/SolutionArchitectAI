@@ -6,23 +6,23 @@ from uuid import UUID, uuid4
 import pytest
 
 from backend.test_helpers.proposal_acceptance import acceptance_record, acceptance_response
-from solution_architect_ai.application.internal.architecture.design.component_candidate import (
-    chosen_component,
+from solution_architect_ai.application.internal.architecture.applicability.review import (
+    ambiguous_obligations,
+    applicability_snapshot,
+    checked_review,
 )
 from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
 )
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design.preview_validation import (
-    checked_proposal,
-)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.publication.applicability_review import (
-    ambiguous_obligations,
-    applicability_snapshot,
-    checked_review,
+from solution_architect_ai.application.internal.architecture.review.component_preview import (
+    chosen_component,
+)
+from solution_architect_ai.application.internal.architecture.review.preview import preview
+from solution_architect_ai.application.internal.architecture.review.validation import (
+    checked_proposal,
 )
 from solution_architect_ai.application.internal.models.applicability_models import (
     ApplicabilityAudit,

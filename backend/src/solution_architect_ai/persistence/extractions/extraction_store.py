@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
 from solution_architect_ai.application.errors.document_errors import DocumentErrorCode
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
-from solution_architect_ai.application.internal.agents.extraction_result_merger import (
+from solution_architect_ai.application.internal.policies.extraction_results import (
     merge_extraction_results,
 )
 from solution_architect_ai.application.internal.prompts.extraction_pipeline import (

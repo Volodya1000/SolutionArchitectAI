@@ -5,15 +5,14 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.design.component_candidate import (
-    chosen_component,
-)
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design.design_readiness import (
+from solution_architect_ai.application.internal.architecture.applicability.readiness import (
     support_issue,
 )
-from solution_architect_ai.application.internal.architecture.design.preview_validation import (
-    checked_proposal,
+from solution_architect_ai.application.internal.architecture.applicability.review import (
+    ambiguous_obligations,
+    applicability_snapshot,
+    checked_review,
+    current_review,
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     locked_base,
@@ -35,13 +34,14 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
     proposal_context,
     saved_applicability,
 )
-from solution_architect_ai.application.internal.architecture.publication.applicability_review import (
-    ambiguous_obligations,
-    applicability_snapshot,
-    checked_review,
-    current_review,
+from solution_architect_ai.application.internal.architecture.review.component_preview import (
+    chosen_component,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.review.preview import preview
+from solution_architect_ai.application.internal.architecture.review.validation import (
+    checked_proposal,
+)
+from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.context.actor_context import ensure_can_write
@@ -80,6 +80,9 @@ from solution_architect_ai.application.models.outbound.architecture_models impor
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureProposalReader,
 )
 from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
@@ -179,13 +182,13 @@ class ProposalApplicability:
         self,
         context: StoreContext[ProposalStore],
         preflight: ProposalPreflight,
-        task: ArchitectureTaskContext,
+        task: ArchitectureTaskContext[ArchitectureProposalReader],
         codec: ArchitectureCodec,
         publication: PublicationRuntime,
     ) -> None:
         self.context: StoreContext[ProposalStore] = context
         self.preflight: ProposalPreflight = preflight
-        self.task: ArchitectureTaskContext = task
+        self.task: ArchitectureTaskContext[ArchitectureProposalReader] = task
         self.codec: ArchitectureCodec = codec
         self.publication: PublicationRuntime = publication
 

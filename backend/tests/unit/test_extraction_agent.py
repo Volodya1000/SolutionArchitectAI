@@ -14,9 +14,6 @@ from solution_architect_ai.application.internal.agents.extraction_result_mapper 
     requirement_view,
     verify_result,
 )
-from solution_architect_ai.application.internal.agents.extraction_result_merger import (
-    merge_extraction_results,
-)
 from solution_architect_ai.application.internal.agents.requirements_extraction_agent import (
     RequirementsExtractionAgent,
 )
@@ -38,6 +35,9 @@ from solution_architect_ai.application.internal.models.extraction_output import 
     ExtractedGap,
     ExtractedRequirement,
     RequirementsExtraction,
+)
+from solution_architect_ai.application.internal.policies.extraction_results import (
+    merge_extraction_results,
 )
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.validation.evidence import (

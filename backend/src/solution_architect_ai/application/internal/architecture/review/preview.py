@@ -1,27 +1,27 @@
 from uuid import UUID, uuid5
 
-from solution_architect_ai.application.internal.architecture.data.data_design import data_candidate
-from solution_architect_ai.application.internal.architecture.design.assignment_review import (
-    assignment_review,
-)
-from solution_architect_ai.application.internal.architecture.design.candidate_diff import (
-    describe_candidate,
-)
-from solution_architect_ai.application.internal.architecture.design.component_candidate import (
-    assignment_candidate,
-    chosen_component,
-)
-from solution_architect_ai.application.internal.architecture.design.design_readiness import (
+from solution_architect_ai.application.internal.architecture.applicability.readiness import (
     readiness_issues,
 )
-from solution_architect_ai.application.internal.architecture.design.preview_validation import (
-    checked_proposal,
+from solution_architect_ai.application.internal.architecture.applicability.review import (
+    current_review,
 )
+from solution_architect_ai.application.internal.architecture.data.data_design import data_candidate
 from solution_architect_ai.application.internal.architecture.interactions.interaction_design import (
     interaction_candidate,
 )
-from solution_architect_ai.application.internal.architecture.publication.applicability_review import (
-    current_review,
+from solution_architect_ai.application.internal.architecture.review.assignment_review import (
+    assignment_review,
+)
+from solution_architect_ai.application.internal.architecture.review.candidate_diff import (
+    describe_candidate,
+)
+from solution_architect_ai.application.internal.architecture.review.component_preview import (
+    assignment_candidate,
+    chosen_component,
+)
+from solution_architect_ai.application.internal.architecture.review.validation import (
+    checked_proposal,
 )
 from solution_architect_ai.application.internal.models.applicability_models import (
     ApplicabilityReview,

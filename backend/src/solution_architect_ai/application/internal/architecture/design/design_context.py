@@ -18,13 +18,13 @@ from solution_architect_ai.application.internal.architecture.design.design_manif
 from solution_architect_ai.application.internal.architecture.design.design_selection import (
     validate_context_selection,
 )
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
-    digest_text,
-    model_payload,
-)
 from solution_architect_ai.application.internal.architecture.interactions.interaction_model_context import (
     interaction_aliases,
     interaction_model_input,
+)
+from solution_architect_ai.application.internal.architecture.serialization import (
+    digest_text,
+    model_payload,
 )
 from solution_architect_ai.application.internal.models.design_context_models import (
     DesignAlias,

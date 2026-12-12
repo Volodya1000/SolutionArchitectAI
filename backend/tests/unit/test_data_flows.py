@@ -15,16 +15,16 @@ from backend.test_helpers.data_flows import (
     data_response,
 )
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.applicability.review import (
+    applicability_snapshot,
+    checked_review,
+)
 from solution_architect_ai.application.internal.architecture.data.data_attributes import (
     attribute_text,
     merged_attributes,
 )
 from solution_architect_ai.application.internal.architecture.data.data_discussion import (
     data_discussion,
-)
-from solution_architect_ai.application.internal.architecture.data.data_projection import (
-    data_html,
-    model_data,
 )
 from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
@@ -33,12 +33,12 @@ from solution_architect_ai.application.internal.architecture.design.design_manif
     MANIFEST_ADAPTER,
     DesignContextManifest,
 )
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
 from solution_architect_ai.application.internal.architecture.design.design_selection import (
     focus_data_subject,
 )
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
-    JSON_ADAPTER,
+from solution_architect_ai.application.internal.architecture.proposals.data_projection import (
+    data_html,
+    model_data,
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     validated_candidate,
@@ -46,9 +46,9 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
 from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     VerifiedProposalBase,
 )
-from solution_architect_ai.application.internal.architecture.publication.applicability_review import (
-    applicability_snapshot,
-    checked_review,
+from solution_architect_ai.application.internal.architecture.review.preview import preview
+from solution_architect_ai.application.internal.architecture.serialization import (
+    JSON_ADAPTER,
 )
 from solution_architect_ai.application.internal.models.applicability_models import (
     ApplicabilityAudit,

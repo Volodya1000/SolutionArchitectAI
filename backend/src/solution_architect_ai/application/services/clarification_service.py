@@ -10,25 +10,27 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ResumeRun,
     SourceVersion,
 )
+from solution_architect_ai.application.protocols.inbound.document_protocols import (
+    DocumentContentReader,
+)
 from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
     ClarificationStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
-from solution_architect_ai.application.services.document_service import DocumentService
 
 
 class ClarificationService:
     def __init__(
         self,
         clarification_store_context: StoreContext[ClarificationStore],
-        documents_service: DocumentService,
+        documents_service: DocumentContentReader,
     ) -> None:
         self.clarification_store_context: StoreContext[ClarificationStore] = (
             clarification_store_context
         )
-        self.documents_service: DocumentService = documents_service
+        self.documents_service: DocumentContentReader = documents_service
 
     async def get(self, run_id: UUID) -> ClarificationView:
         store: ClarificationStore

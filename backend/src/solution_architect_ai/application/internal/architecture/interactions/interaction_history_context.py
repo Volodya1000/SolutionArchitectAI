@@ -1,13 +1,13 @@
 from pydantic import JsonValue
 
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
+from solution_architect_ai.application.internal.architecture.interactions.interaction_model_context import (
+    compact_values,
+)
+from solution_architect_ai.application.internal.architecture.serialization import (
     JSON_ADAPTER,
     canonical_json,
     model_payload,
     model_records,
-)
-from solution_architect_ai.application.internal.architecture.interactions.interaction_model_context import (
-    compact_values,
 )
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,

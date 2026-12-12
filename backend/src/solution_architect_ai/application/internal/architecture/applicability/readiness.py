@@ -7,7 +7,7 @@ of this assignment. Only the existing role policy can establish rule applicabili
 neither codes, names, text mentions nor a citation establish it.
 """
 
-from solution_architect_ai.application.internal.architecture.design.design_rules import (
+from solution_architect_ai.application.internal.architecture.applicability.roles import (
     ROLE_VALIDATOR,
     forbidden_roles,
     responsibility_role,

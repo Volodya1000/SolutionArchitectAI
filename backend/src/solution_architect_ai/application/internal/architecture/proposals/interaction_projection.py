@@ -6,7 +6,7 @@ from uuid import UUID
 from solution_architect_ai.application.internal.architecture.data.data_attributes import (
     attribute_text,
 )
-from solution_architect_ai.application.internal.architecture.data.data_projection import (
+from solution_architect_ai.application.internal.architecture.proposals.data_projection import (
     entity,
     flow_row,
     snapshot_label,
