@@ -1,0 +1,32 @@
+digraph "classes_architecture-capabilities" {
+rankdir=BT
+charset="utf-8"
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureAnalysisStore" [color="black", fontcolor="black", label=<ArchitectureAnalysisStore>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureCatalogReader" [color="black", fontcolor="black", label=<ArchitectureCatalogReader>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureCatalogStore" [color="black", fontcolor="black", label=<ArchitectureCatalogStore>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureModelRegistry" [color="black", fontcolor="black", label=<ArchitectureModelRegistry>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureProposalReader" [color="black", fontcolor="black", label=<ArchitectureProposalReader>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitecturePublicationStore" [color="black", fontcolor="black", label=<ArchitecturePublicationStore>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureReadStore" [color="black", fontcolor="black", label=<ArchitectureReadStore>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_protocols.ArchitectureRepository" [color="black", fontcolor="black", label=<ArchitectureRepository>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureRevisionRegistry" [color="black", fontcolor="black", label=<ArchitectureRevisionRegistry>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureSourcePins" [color="black", fontcolor="black", label=<ArchitectureSourcePins>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_protocols.ArchitectureStore" [color="black", fontcolor="black", label=<ArchitectureStore>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.DraftReader" [color="black", fontcolor="black", label=<DraftReader>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.DraftWriter" [color="black", fontcolor="black", label=<DraftWriter>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_protocols.RepositoryLock" [color="black", fontcolor="black", label=<RepositoryLock>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.outbound.architecture_protocols.ArchitectureStore" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureAnalysisStore" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_protocols.ArchitectureStore" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureCatalogStore" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureAnalysisStore" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureRevisionRegistry" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureAnalysisStore" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.DraftWriter" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureCatalogReader" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.DraftReader" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureCatalogStore" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureRevisionRegistry" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureCatalogStore" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.DraftWriter" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureProposalReader" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureReadStore" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitecturePublicationStore" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureCatalogReader" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitecturePublicationStore" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureModelRegistry" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitecturePublicationStore" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureSourcePins" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitecturePublicationStore" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.DraftWriter" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.ArchitectureReadStore" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.DraftReader" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.outbound.architecture_store_protocols.DraftWriter" -> "solution_architect_ai.application.protocols.outbound.architecture_store_protocols.DraftReader" [arrowhead="empty", arrowtail="none"];
+}

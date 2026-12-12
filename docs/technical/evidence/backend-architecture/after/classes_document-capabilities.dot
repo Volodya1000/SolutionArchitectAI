@@ -1,0 +1,26 @@
+digraph "classes_document-capabilities" {
+rankdir=BT
+charset="utf-8"
+"solution_architect_ai.application.services.brd_addendum_service.BrdAddendumService" [color="black", fontcolor="black", label=<BrdAddendumService>, shape="record", style="solid"];
+"solution_architect_ai.application.services.clarification_service.ClarificationService" [color="black", fontcolor="black", label=<ClarificationService>, shape="record", style="solid"];
+"solution_architect_ai.application.services.discussion_service.DiscussionService" [color="black", fontcolor="black", label=<DiscussionService>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.DocumentContentReader" [color="black", fontcolor="black", label=<DocumentContentReader>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.DocumentReader" [color="black", fontcolor="black", label=<DocumentReader>, shape="record", style="solid"];
+"solution_architect_ai.application.services.document_service.DocumentService" [color="black", fontcolor="black", label=<DocumentService>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.DocumentVersionReader" [color="black", fontcolor="black", label=<DocumentVersionReader>, shape="record", style="solid"];
+"solution_architect_ai.application.internal.workflows.extraction.extraction_context_assembler.ExtractionContextAssembler" [color="black", fontcolor="black", label=<ExtractionContextAssembler>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.ParsedDocumentReader" [color="black", fontcolor="black", label=<ParsedDocumentReader>, shape="record", style="solid"];
+"solution_architect_ai.application.services.requirements_extraction_service.RequirementsExtractionService" [color="black", fontcolor="black", label=<RequirementsExtractionService>, shape="record", style="solid"];
+"solution_architect_ai.application.internal.architecture.sources.source_pin_service.SourcePinService" [color="black", fontcolor="black", label=<SourcePinService>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.WorkspaceDocumentReader" [color="black", fontcolor="black", label=<WorkspaceDocumentReader>, shape="record", style="solid"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.DocumentContentReader" -> "solution_architect_ai.application.protocols.inbound.document_protocols.DocumentVersionReader" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.DocumentReader" -> "solution_architect_ai.application.protocols.inbound.document_protocols.DocumentContentReader" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.DocumentReader" -> "solution_architect_ai.application.protocols.inbound.document_protocols.ParsedDocumentReader" [arrowhead="empty", arrowtail="none"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.DocumentContentReader" -> "solution_architect_ai.application.services.clarification_service.ClarificationService" [arrowhead="odiamond", arrowtail="none", fontcolor="green", label="documents_service", style="solid"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.DocumentReader" -> "solution_architect_ai.application.internal.workflows.extraction.extraction_context_assembler.ExtractionContextAssembler" [arrowhead="odiamond", arrowtail="none", fontcolor="green", label="documents_service", style="solid"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.DocumentVersionReader" -> "solution_architect_ai.application.services.brd_addendum_service.BrdAddendumService" [arrowhead="odiamond", arrowtail="none", fontcolor="green", label="documents", style="solid"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.DocumentVersionReader" -> "solution_architect_ai.application.services.requirements_extraction_service.RequirementsExtractionService" [arrowhead="odiamond", arrowtail="none", fontcolor="green", label="documents_service", style="solid"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.ParsedDocumentReader" -> "solution_architect_ai.application.services.discussion_service.DiscussionService" [arrowhead="odiamond", arrowtail="none", fontcolor="green", label="documents_service", style="solid"];
+"solution_architect_ai.application.protocols.inbound.document_protocols.WorkspaceDocumentReader" -> "solution_architect_ai.application.internal.architecture.sources.source_pin_service.SourcePinService" [arrowhead="odiamond", arrowtail="none", fontcolor="green", label="document_service", style="solid"];
+"solution_architect_ai.application.services.clarification_service.ClarificationService" -> "solution_architect_ai.application.services.discussion_service.DiscussionService" [arrowhead="odiamond", arrowtail="none", fontcolor="green", label="clarification_service", style="solid"];
+}

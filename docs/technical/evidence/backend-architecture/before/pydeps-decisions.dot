@@ -1,0 +1,18 @@
+
+digraph G {
+    concentrate = true;
+
+    rankdir = RL;
+    node [style=filled,fillcolor="#ffffff",fontcolor="#000000",fontname=Helvetica,fontsize=10];
+
+    solution_architect_ai_application_internal_architecture_proposals [fillcolor="blue",fontcolor="white",label="proposals",shape="box"];
+    solution_architect_ai_application_internal_architecture_publication [fillcolor="blue",fontcolor="white",label="publication",shape="box"];
+    solution_architect_ai_application_internal_architecture_sources [fillcolor="#cc3333",fontcolor="#ffffff",label="sources"];
+    solution_architect_ai_application_internal_architecture_workspace [fillcolor="blue",fontcolor="white",label="workspace",shape="box"];
+    solution_architect_ai_application_internal_architecture_publication -> solution_architect_ai_application_internal_architecture_proposals [fillcolor="blue",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_proposals -> solution_architect_ai_application_internal_architecture_publication [fillcolor="blue",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_workspace -> solution_architect_ai_application_internal_architecture_publication [fillcolor="blue",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_proposals -> solution_architect_ai_application_internal_architecture_sources [fillcolor="blue",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_publication -> solution_architect_ai_application_internal_architecture_sources [fillcolor="blue",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_proposals -> solution_architect_ai_application_internal_architecture_workspace [fillcolor="blue",minlen="0",weight="4"];
+}
