@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import Field, field_validator, model_validator
 
-from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalDigest,
     ProposalSource,

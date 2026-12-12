@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, ClassVar, Self
 
 from pydantic import ConfigDict
 
-from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.dto import DTO
 
 
 def _validated_construct[ModelT: DTO](

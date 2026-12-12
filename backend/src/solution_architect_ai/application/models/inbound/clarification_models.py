@@ -6,7 +6,8 @@ from uuid import UUID
 
 from pydantic import Field, StringConstraints, model_validator
 
-from solution_architect_ai.application.models.inbound.chat_dto import DTO, Text
+from solution_architect_ai.application.models.dto import DTO
+from solution_architect_ai.application.models.inbound.chat_dto import Text
 from solution_architect_ai.application.models.inbound.conflict_assessment_models import (
     ConflictAssessment,
 )

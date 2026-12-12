@@ -18,7 +18,7 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
     ContextSource,
     RequirementContext,
 )
-from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
     SourceReviewVerdict,
 )

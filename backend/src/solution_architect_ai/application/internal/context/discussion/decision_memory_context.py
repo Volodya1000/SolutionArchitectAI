@@ -7,7 +7,8 @@ from uuid import UUID, uuid4
 from solution_architect_ai.application.internal.context.chat.chat_context_builder import (
     pending_question_index,
 )
-from solution_architect_ai.application.models.inbound.chat_dto import DTO, MessageView
+from solution_architect_ai.application.models.dto import DTO
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.application.models.inbound.decision_memory_models import (
     DecisionMemoryEntry,
     DecisionMemoryView,

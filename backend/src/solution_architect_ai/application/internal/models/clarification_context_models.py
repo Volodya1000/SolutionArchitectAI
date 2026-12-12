@@ -7,7 +7,7 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
 )
-from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AssumptionDetails,
     ClarificationQuestion,

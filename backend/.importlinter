@@ -20,6 +20,7 @@ target_modules =
 allowed_modules =
     solution_architect_ai.application.services
     solution_architect_ai.application.models.inbound
+    solution_architect_ai.application.models.dto
     solution_architect_ai.application.protocols.inbound
     solution_architect_ai.application.errors
 

@@ -11,8 +11,8 @@ from pydantic import JsonValue, TypeAdapter
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.architecture_dto import ImportDraft
-from solution_architect_ai.application.models.inbound.chat_dto import DTO
 from solution_architect_ai.application.models.inbound.publication_models import (
     PublicationResult,
     PublishDraft,
