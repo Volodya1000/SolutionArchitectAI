@@ -190,7 +190,7 @@ def test_interface_change_keeps_call_flow_ids_and_historical_snapshot() -> None:
         protocol="HTTPS",
         port=8443,
         security="TLS mutual authentication",
-        evidence=[
+        evidence=(
             DesignCitation(
                 ref=next(
                     item.alias
@@ -199,17 +199,17 @@ def test_interface_change_keeps_call_flow_ids_and_historical_snapshot() -> None:
                     and item.ref.id == context.model.sources[-1].id
                 ),
                 quote=TRANSPORT_QUOTE,
-            )
-        ],
+            ),
+        ),
     )
     update: DesignResponse = DesignResponse(
         result=DesignInteractionProposal(
             tag="propose_interactions",
             requirement_ref=alias(context, context.requirement_ref.id),
-            operations=[operation],
+            operations=(operation,),
             rationale=response.result.rationale,
             alternative=response.result.alternative,
-            unknown_conditions=[],
+            unknown_conditions=(),
         )
     )
     changed: DesignPreview = preview(context, update, uuid4(), JsonArchitectureCodec())
@@ -326,7 +326,7 @@ def test_exception_without_its_exact_verified_source_and_relevant_scope_blocks_c
     use: DesignExceptionUse = DesignExceptionUse(
         rule_ref=alias(context, rule.id),
         exception_id=exception.id,
-        scope_refs=[alias(context, receiver)],
+        scope_refs=(alias(context, receiver),),
         source_ref=next(
             item.alias
             for item in context.aliases
@@ -456,7 +456,7 @@ def test_data_upsert_cannot_leave_a_call_link_with_incompatible_endpoints() -> N
         result=DesignDataProposal(
             tag="propose_data_flow",
             requirement_ref=alias(context, context.requirement_ref.id),
-            operations=[
+            operations=(
                 DataFlowOperation(
                     tag="upsert_data_flow",
                     local_key="reference",
@@ -464,35 +464,35 @@ def test_data_upsert_cannot_leave_a_call_link_with_incompatible_endpoints() -> N
                     name=flow.name,
                     source_ref=alias(context, flow.source_id),
                     target_ref=alias(context, unrelated.id),
-                    data_refs=[alias(context, item) for item in flow.semantics.data_ids],
+                    data_refs=tuple(alias(context, item) for item in flow.semantics.data_ids),
                     access_mode="read",
                     periodicity="On change",
-                    evidence=[
+                    evidence=(
                         DesignCitation(
                             ref=alias(context, context.requirement_ref.id), quote="Load daily."
-                        )
-                    ],
-                )
-            ],
+                        ),
+                    ),
+                ),
+            ),
             rationale=DesignClaim(
                 statement="Change reference target.",
-                evidence=[
+                evidence=(
                     DesignCitation(
                         ref=alias(context, context.requirement_ref.id), quote="Load daily."
-                    )
-                ],
+                    ),
+                ),
             ),
             alternative=DesignAlternative(
                 description="Keep the target.",
                 consequences="No change.",
                 boundaries="Existing data remains.",
-                evidence=[
+                evidence=(
                     DesignCitation(
                         ref=alias(context, context.requirement_ref.id), quote="Load daily."
-                    )
-                ],
+                    ),
+                ),
             ),
-            unknown_conditions=[],
+            unknown_conditions=(),
         )
     )
     stopped: DesignPreview = preview(context, response, uuid4(), JsonArchitectureCodec())
@@ -546,8 +546,8 @@ def test_existing_mediated_call_can_rebind_interface_without_changing_endpoints(
         receiver_ref=alias(context, call.target_id),
         interface_ref=alias(context, contract.id),
         mode="Synchronous",
-        flow_refs=[alias(context, mediated.id)] if repeat_link else [],
-        evidence=response.result.rationale.evidence,
+        flow_refs=tuple([alias(context, mediated.id)] if repeat_link else []),
+        evidence=tuple(response.result.rationale.evidence),
     )
     result: DesignPreview = preview(
         context,

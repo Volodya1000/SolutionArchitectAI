@@ -42,6 +42,9 @@ def test_old_snapshot_exposes_exact_command_even_when_result_has_no_requirements
         prompt_version=PROMPT_VERSION,
     )
     row: ExtractionRow = ExtractionRow(
+        id=snapshot.id,
+        operation_id=command.operation_id,
+        status=snapshot.status,
         command_json=command.model_dump_json(),
         snapshot_json=snapshot.model_dump_json(
             exclude={"version_ids", "analysis_scope", "configuration_current"}

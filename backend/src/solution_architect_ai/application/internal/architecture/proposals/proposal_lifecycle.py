@@ -25,6 +25,7 @@ from solution_architect_ai.application.protocols.outbound.proposal_protocols imp
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
+from solution_architect_ai.domain.proposals import action_target, available_actions
 
 DEADLINE_EXCEEDED: Final[str] = "deadline_exceeded"
 DEADLINE_TERMINATION: Final[ProposalTermination] = ProposalTermination(
@@ -51,24 +52,8 @@ async def recover_proposals(
         await store.recover(termination, expired_before=cutoff)
 
 
-_TRANSITIONS: Final[dict[ProposalStatus, dict[ProposalAction, ProposalStatus]]] = {
-    ProposalStatus.RUNNING: {ProposalAction.CANCEL: ProposalStatus.CANCELLED},
-    ProposalStatus.READY: {
-        ProposalAction.REJECT: ProposalStatus.REJECTED,
-        ProposalAction.REVISE: ProposalStatus.SUPERSEDED,
-        ProposalAction.ACCEPT: ProposalStatus.ACCEPTED,
-    },
-    ProposalStatus.NEEDS_INPUT: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
-    ProposalStatus.INVALID: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
-    ProposalStatus.STALE: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
-    ProposalStatus.FAILED: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
-    ProposalStatus.INTERRUPTED: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
-    ProposalStatus.CANCELLED: {ProposalAction.REVISE: ProposalStatus.SUPERSEDED},
-}
-
-
-def require_transition(state: ProposalStatus, action: ProposalAction) -> ProposalStatus:
-    target: ProposalStatus | None = _TRANSITIONS.get(state, {}).get(action)
+def require_transition(state: ProposalStatus, action: ProposalAction | str) -> ProposalStatus:
+    target: ProposalStatus | None = action_target(state, action)
     if target is None:
         raise ProposalFailure(
             ProposalErrorCode.STATE_CONFLICT, "Предложение уже решено или действие недоступно"
@@ -81,7 +66,7 @@ def proposal_actions(
 ) -> tuple[ProposalAction, ...]:
     return tuple(
         action
-        for action in _TRANSITIONS.get(state, {})
+        for action in available_actions(state)
         if write and (action != ProposalAction.ACCEPT or accept)
     )
 

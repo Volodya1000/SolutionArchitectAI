@@ -32,6 +32,7 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
     SourceReviewVerdict,
 )
+from solution_architect_ai.domain.architecture.analysis import ResolutionAudit
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,
@@ -307,12 +308,14 @@ class ClarificationCommands:
             or decision.revision != command.expected_revision
         ):
             raise Conflict("stale_assumption_revision")
-        decision.resolution = "confirmed" if command.resolution == "confirm" else "rejected"
-        decision.resolution_reason, decision.revision = command.reason, decision.revision + 1
-        decision.resolved_by, decision.resolved_author, decision.resolved_at = (
-            self.clarification_queries.actor.id,
-            self.clarification_queries.actor.name,
-            datetime.now(UTC),
+        decision = decision.resolve(
+            "confirmed" if command.resolution == "confirm" else "rejected",
+            ResolutionAudit(
+                command.reason,
+                self.clarification_queries.actor.id,
+                self.clarification_queries.actor.name,
+                datetime.now(UTC),
+            ),
         )
         decision_row.snapshot_json = decision.model_dump_json()
         risk_row: RiskRow | None = await self.clarification_queries.session.scalar(
@@ -325,8 +328,7 @@ class ClarificationCommands:
             risk_row.snapshot_json,
             failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
         )
-        risk.status = "closed" if command.resolution == "confirm" else "realized"
-        risk.resolution_reason = command.reason
+        risk = decision.resolved_risk(risk)
         risk_row.snapshot_json = risk.model_dump_json()
         question: ClarificationQuestion = await self.clarification_queries.bound_question(
             decision.run_id, decision.question_id

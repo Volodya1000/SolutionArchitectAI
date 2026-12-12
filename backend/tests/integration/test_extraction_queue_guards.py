@@ -127,6 +127,11 @@ async def test_legacy_unavailable_history_fails_only_its_run(
         operation_id=uuid4(), version_ids=[version.version_id], answer_history_id=uuid4()
     )
     async with engine.begin() as connection:
+        original_operation_id: UUID | None = await connection.scalar(
+            select(ExtractionRow.operation_id).where(ExtractionRow.id == run.id)
+        )
+        assert original_operation_id is not None
+        command = command.model_copy(update={"operation_id": original_operation_id})
         await connection.execute(
             update(ExtractionRow)
             .where(ExtractionRow.id == run.id)

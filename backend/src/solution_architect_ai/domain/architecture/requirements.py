@@ -2,6 +2,11 @@ from dataclasses import dataclass, field
 from uuid import UUID
 
 from solution_architect_ai.domain.architecture.common import EntityRevision
+from solution_architect_ai.domain.architecture.evidence import (
+    CompleteEvidenceReference,
+    DocumentVersionIdentity,
+    ParseIdentity,
+)
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 
@@ -30,6 +35,25 @@ class SourcePin:  # pylint: disable=too-many-instance-attributes
     external_version_id: str | None = None
     evidence_status: EvidenceStatus = EvidenceStatus.UNVERIFIED
     evidence_reason: str | None = None
+
+    def complete_evidence(self) -> CompleteEvidenceReference:
+        if (
+            self.fragment_id is None
+            or self.locator is None
+            or self.quote is None
+            or self.parser_version is None
+            or self.parse_digest is None
+        ):
+            raise ValueError(
+                "Complete evidence requires a fragment, locator, quote and parse identity"
+            )
+        return CompleteEvidenceReference(
+            DocumentVersionIdentity(self.document_id, self.version_id, self.sha256),
+            self.fragment_id,
+            self.locator,
+            self.quote,
+            ParseIdentity(self.parser_version, self.parse_digest),
+        )
 
 
 @dataclass(frozen=True)

@@ -28,6 +28,7 @@ from solution_architect_ai.application.models.outbound.evidence_models import Ev
 from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.architecture.checks import CheckOutcome
+from solution_architect_ai.domain.architecture.evidence import CompleteEvidenceReference
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.architecture.source_identity import (
     evidence_identity,
@@ -68,38 +69,36 @@ def parser_version_supported(saved: StoredParse, version: DocumentVersionView | 
 def evidence_matches(
     pin: SourcePin, saved: StoredParse, version: DocumentVersionView | None = None
 ) -> bool:
+    try:
+        reference: CompleteEvidenceReference = pin.complete_evidence()
+    except ValueError:
+        return False
     fragment: DocumentFragment | None = next(
         (item for item in saved.document.fragments if item.fragment_id == pin.fragment_id), None
     )
     if fragment is None:
         return False
-    valid_range: bool = 1 <= fragment.locator.start <= fragment.locator.end
     return (
         parser_version_supported(saved, version)
         and pin.parser_version == saved.document.parser_version
         and pin.parse_digest == saved.digest
         and pin.locator == fragment.locator
-        and valid_range
         and (
             fragment.locator.kind != LocatorKind.LINES
             or fragment.locator.end <= len(saved.document.text.splitlines())
         )
-        and pin.quote is not None
-        and bool(pin.quote.strip())
-        and _quote_matches(pin, fragment)
+        and _quote_matches(reference, fragment)
     )
 
 
-def _quote_matches(pin: SourcePin, fragment: DocumentFragment) -> bool:
-    if pin.quote is None:
-        return False
+def _quote_matches(reference: CompleteEvidenceReference, fragment: DocumentFragment) -> bool:
     context: ContextPart = ContextPart(
         "source-pin",
         (
             ContextFragment(
-                pin.document_id,
-                pin.version_id,
-                pin.sha256,
+                reference.document.document_id,
+                reference.document.version_id,
+                reference.document.sha256,
                 fragment.fragment_id,
                 fragment.locator,
                 fragment.text,
@@ -112,7 +111,7 @@ def _quote_matches(pin: SourcePin, fragment: DocumentFragment) -> bool:
     try:
         return (
             verify_evidence(
-                Evidence(fragment_id=str(fragment.fragment_id), quote=pin.quote), context
+                Evidence(fragment_id=str(fragment.fragment_id), quote=reference.quote), context
             ).status
             == EvidenceStatus.VERIFIED
         )

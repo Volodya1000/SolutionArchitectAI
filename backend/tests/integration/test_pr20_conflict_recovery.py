@@ -136,7 +136,7 @@ async def restore_legacy_confirmation(
         risk: RiskRow | None = await store.session.get(RiskRow, assumption.risk_id)
         assert row is not None
         assert risk is not None
-        assumption.resolution = "confirmed"
+        assumption = assumption.model_copy(update={"resolution": "confirmed"})
         row.snapshot_json = assumption.model_dump_json()
         risk.snapshot_json = (
             (await store.get(run_id))

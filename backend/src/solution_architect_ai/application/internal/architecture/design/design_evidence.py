@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 from solution_architect_ai.application.internal.architecture.design.design_references import (
     DesignReferenceResolver,
 )
@@ -13,7 +15,7 @@ from solution_architect_ai.application.internal.validation.validation_errors imp
 
 
 def validate_citations(
-    citations: list[DesignCitation],
+    citations: Sequence[DesignCitation],
     references: DesignReferenceResolver,
     field: str,
 ) -> None:

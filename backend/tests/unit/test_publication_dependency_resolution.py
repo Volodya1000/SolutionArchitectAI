@@ -254,7 +254,7 @@ def task_resolver(*, can_write: bool, git_state: TaskGitState) -> tuple[TaskCont
     actor: ActorContext = replace(ActorContext.local(TASK), can_write=can_write)
     store: Mock = Mock(spec=TaskStore)
     store.resolve_task.return_value = TaskBinding(
-        TASK, UUID(int=3), UUID(int=4), UUID(int=5), None, SHA, SHA, git_state
+        TASK, UUID(int=3), UUID(int=4), UUID(int=5), f"refs/heads/task/{TASK}", SHA, SHA, git_state
     )
     context: MagicMock = MagicMock(spec=StoreContext)
     context.open.return_value.__aenter__.return_value = store

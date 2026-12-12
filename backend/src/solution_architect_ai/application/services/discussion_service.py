@@ -18,6 +18,7 @@ from solution_architect_ai.application.models.inbound.diagram_models import Draf
 from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
     DecisionSubject,
+    DiscussionSubject,
     DiscussionView,
     ModelDataSubject,
     RequirementSubject,
@@ -79,24 +80,12 @@ class DiscussionService:
             return await store.create(command, binding)
 
     async def model_context(self, view: DiscussionView) -> ModelDataDiscussion | None:
-        if view.kind != "model_data":
+        subject: DiscussionSubject = view.subject
+        if not isinstance(subject, ModelDataSubject):
             return None
-        if (
-            self.model_data is None
-            or view.model_source is None
-            or view.model_subject_id is None
-            or view.model_view_id is None
-        ):
+        if self.model_data is None:
             raise Missing("model_data_subject")
-        return await self.model_data.discussion(
-            ModelDataSubject(
-                kind="model_data",
-                source=view.model_source,
-                subject_id=view.model_subject_id,
-                view_id=view.model_view_id,
-                design_scope=view.model_design_scope or "data_flows",
-            )
-        )
+        return await self.model_data.discussion(subject)
 
     async def _model_binding(self, subject: ModelDataSubject) -> DiscussionBinding:
         if self.model_data is None:

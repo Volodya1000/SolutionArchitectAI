@@ -27,6 +27,8 @@ def historical_import(match: re.Match[str], checkout: Path) -> str:
     module: str = match.group(1)
     candidates: tuple[str, ...] = (
         module,
+        module.replace(".di.providers.app", ".di.providers"),
+        module.replace(".di.providers.", ".di."),
         module.replace(
             "infrastructure.workers.extraction_worker", "application.workflows.extraction_worker"
         ),

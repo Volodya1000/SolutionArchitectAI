@@ -18,5 +18,11 @@ class EvidenceStatus(StrEnum):
     UNVERIFIED = "unverified"
 
 
+class RequirementStatus(StrEnum):
+    NEEDS_REVIEW = "needs_review"
+    ACCEPTED = "accepted"
+    DOCUMENTARY_INPUT = "Задано входными требованиями"
+
+
 class CoverageWarning(StrEnum):
     CROSS_PART_REVIEW = "cross_part_semantic_review_required"

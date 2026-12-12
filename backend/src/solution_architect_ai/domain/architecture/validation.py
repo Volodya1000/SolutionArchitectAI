@@ -216,6 +216,10 @@ class StructureValidator:
                 self.unique(records)
             if not isfinite(view.scale) or view.scale <= 0:
                 self.issue(view.id, "scale", "invalid_layout", "Scale must be positive and finite")
+            if not isfinite(view.renderer.scale) or view.renderer.scale <= 0:
+                self.issue(
+                    view.id, "renderer.scale", "invalid_layout", "Scale must be positive and finite"
+                )
             self.view_nodes(view)
             self.edges(view)
 

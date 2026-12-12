@@ -1,0 +1,42 @@
+{
+  "baseline_sha": "3f746ffc58e2154d3083b5e0da0ddb7f61972964",
+  "method": "Required backend-unit and backend-integration branch coverage combined with unchanged tools.combine_coverage and backend/pyproject.toml. Final unit includes all final source and added boundary cases; full integration predates only proposal predecessor guard, which is additionally exercised by 113 passing integration tests and unit coverage. GitHub Actions checks the exact final head independently.",
+  "baseline": {
+    "covered_lines": 19466,
+    "num_statements": 20242,
+    "percent_covered": 93.93586005830903,
+    "percent_covered_display": "93.94",
+    "missing_lines": 776,
+    "excluded_lines": 547,
+    "percent_statements_covered": 96.16638672067978,
+    "percent_statements_covered_display": "96.17",
+    "num_branches": 3768,
+    "num_partial_branches": 546,
+    "covered_branches": 3088,
+    "missing_branches": 680,
+    "percent_branches_covered": 81.95329087048832,
+    "percent_branches_covered_display": "81.95"
+  },
+  "final_local": {
+    "covered_lines": 20145,
+    "num_statements": 20919,
+    "percent_covered": 94.21527360192424,
+    "percent_covered_display": "94.22",
+    "missing_lines": 774,
+    "excluded_lines": 547,
+    "percent_statements_covered": 96.30001434102968,
+    "percent_statements_covered_display": "96.30",
+    "num_branches": 4026,
+    "num_partial_branches": 541,
+    "covered_branches": 3357,
+    "missing_branches": 669,
+    "percent_branches_covered": 83.38301043219076,
+    "percent_branches_covered_display": "83.38"
+  },
+  "no_decrease": {
+    "percent_covered": true,
+    "percent_statements_covered": true,
+    "percent_branches_covered": true
+  },
+  "threshold_changed": false
+}

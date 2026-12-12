@@ -1,0 +1,176 @@
+{
+  "records": [
+    {
+      "log": "red-additional.log",
+      "sha256": "32c8d0d43d99bd895515340c3de0803e35559e9a3b6b04c8b8ee2c54a101b270",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_additional_invariants.py::test_discussion_subject_requires_its_own_identity[source]",
+        "backend/tests/unit/test_backend_additional_invariants.py::test_discussion_subject_requires_its_own_identity[requirement]",
+        "backend/tests/unit/test_backend_additional_invariants.py::test_discussion_subject_requires_its_own_identity[decision]",
+        "backend/tests/unit/test_backend_additional_invariants.py::test_discussion_subject_requires_its_own_identity[model_data]",
+        "backend/tests/unit/test_backend_additional_invariants.py::test_documentary_source_remains_a_candidate_without_complete_evidence"
+      ],
+      "summary": null
+    },
+    {
+      "log": "red-analysis-values.log",
+      "sha256": "42009d2b6b2f8687e287cb72eded884fc7b8ddee14d7b1dade67cb80b331fecd",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_answer_invariants.py::test_imported_question_does_not_lose_revision_or_status_constraints[0-open]",
+        "backend/tests/unit/test_backend_answer_invariants.py::test_imported_question_does_not_lose_revision_or_status_constraints[1-impossible]",
+        "backend/tests/unit/test_backend_answer_invariants.py::test_imported_analysis_counters_cannot_be_negative[-1-0]",
+        "backend/tests/unit/test_backend_answer_invariants.py::test_imported_analysis_counters_cannot_be_negative[0--1]"
+      ],
+      "summary": null
+    },
+    {
+      "log": "red-answers.log",
+      "sha256": "cb3eee0b0a380ed63bda9bcf553eb83150b8d0d13edd58e481ef70a3fbc96e9a",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_answer_invariants.py::test_decision_result_rejects_invalid_content_and_resolution[changes0]",
+        "backend/tests/unit/test_backend_answer_invariants.py::test_decision_result_rejects_invalid_content_and_resolution[changes1]",
+        "backend/tests/unit/test_backend_answer_invariants.py::test_decision_result_rejects_invalid_content_and_resolution[changes2]",
+        "backend/tests/unit/test_backend_answer_invariants.py::test_decision_result_rejects_invalid_content_and_resolution[changes3]",
+        "backend/tests/unit/test_backend_answer_invariants.py::test_decision_result_rejects_invalid_content_and_resolution[changes4]",
+        "backend/tests/unit/test_backend_answer_invariants.py::test_decision_copy_revalidates_content",
+        "backend/tests/unit/test_backend_answer_invariants.py::test_imported_analysis_retains_broken_answer_with_diagnostics"
+      ],
+      "summary": null
+    },
+    {
+      "log": "red-context.log",
+      "sha256": "a0487ffa157c338d597d5994a230bfb82ddb2f003e30daff077165953b2bc911",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_state_invariants.py::test_context_copy_cannot_detach_digest_from_manifest"
+      ],
+      "summary": null
+    },
+    {
+      "log": "red-copy-apis.log",
+      "sha256": "320b2420a2690203e75c95cda187a169c33126cd7bf5da7bb76a011eb20d9ee8",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_answer_invariants.py::test_trusted_construct_api_cannot_skip_business_validation",
+        "backend/tests/unit/test_backend_answer_invariants.py::test_legacy_copy_api_cannot_skip_business_validation"
+      ],
+      "summary": null
+    },
+    {
+      "log": "red-extraction.log",
+      "sha256": "0df1c654f0113ccedc5c047136756cd4420be22a73f23466db6e503b2992d6c5",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_extraction_invariants.py::test_extraction_hydration_rejects_contradictory_projections[id]",
+        "backend/tests/unit/test_backend_extraction_invariants.py::test_extraction_hydration_rejects_contradictory_projections[status]",
+        "backend/tests/unit/test_backend_extraction_invariants.py::test_extraction_hydration_rejects_contradictory_projections[operation_id]"
+      ],
+      "summary": null
+    },
+    {
+      "log": "red-initialization-result.log",
+      "sha256": "3707975e39a740dcaaf239c0f77d2d96fa4cf75f608e703359f8c37dc3b71be6",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_invariant_contracts.py::test_succeeded_initialization_cannot_replay_an_unready_binding"
+      ],
+      "summary": null
+    },
+    {
+      "log": "red-internal-immutability.log",
+      "sha256": "132563f074af8fed8a0a2fc0e082c76922e97970c2490646f653b16edc66a3c2",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_invariant_contracts.py::test_internal_proposal_state_rejects_mutable_actions",
+        "backend/tests/unit/test_backend_state_invariants.py::test_context_rejects_mutable_aliases_in_a_completed_snapshot"
+      ],
+      "summary": "============================== 2 failed in 1.86s ==============================="
+    },
+    {
+      "log": "red-journal.log",
+      "sha256": "ed55a04fe572d3c98dc81d60ab528edafa491d41560621564784abedb112a543",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_journal_invariants.py::test_completed_journal_requires_a_terminal_outcome",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_completed_pending_cannot_be_restored_from_journal",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_hydration_rejects_sql_json_disagreement[state]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_hydration_rejects_sql_json_disagreement[id]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_hydration_rejects_sql_json_disagreement[task_id]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_hydration_rejects_sql_json_disagreement[chat_id]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_hydration_rejects_sql_json_disagreement[parent_id]"
+      ],
+      "summary": null
+    },
+    {
+      "log": "red-receipt-audit.log",
+      "sha256": "a0b3986294bc916c8e2c86cee1b3a221f1a87eac3fa6f35dc321a4a5fb3a9049",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_invariant_contracts.py::test_acceptance_receipt_must_extend_its_reviewed_base",
+        "backend/tests/unit/test_backend_invariant_contracts.py::test_decision_reason_cannot_be_lost_without_its_audit"
+      ],
+      "summary": null
+    },
+    {
+      "log": "red-validation-marker.log",
+      "sha256": "73dc93fc833252952af0afcd136f100b9d62e6d46159a347884aef627373d43b",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_additional_invariants.py::test_validation_view_cannot_disagree_with_its_issues[True]",
+        "backend/tests/unit/test_backend_additional_invariants.py::test_validation_view_cannot_disagree_with_its_issues[False]",
+        "backend/tests/unit/test_backend_additional_invariants.py::test_rehydrated_draft_does_not_trust_an_obsolete_valid_marker"
+      ],
+      "summary": null
+    },
+    {
+      "log": "red-values-state.log",
+      "sha256": "b32ecddfac3c67870e490d7625a18f60a63efb43692d6a4b30002ae4b62492a7",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_value_invariants.py::test_imported_nonpositive_revisions_remain_editable_but_invalid[0-objects]",
+        "backend/tests/unit/test_backend_value_invariants.py::test_imported_nonpositive_revisions_remain_editable_but_invalid[0-relationships]",
+        "backend/tests/unit/test_backend_value_invariants.py::test_imported_nonpositive_revisions_remain_editable_but_invalid[0-decisions]",
+        "backend/tests/unit/test_backend_value_invariants.py::test_imported_nonpositive_revisions_remain_editable_but_invalid[-1-objects]",
+        "backend/tests/unit/test_backend_value_invariants.py::test_imported_nonpositive_revisions_remain_editable_but_invalid[-1-relationships]",
+        "backend/tests/unit/test_backend_value_invariants.py::test_imported_nonpositive_revisions_remain_editable_but_invalid[-1-decisions]",
+        "backend/tests/unit/test_backend_value_invariants.py::test_visual_identity_cannot_collide_with_runtime_catalogue",
+        "backend/tests/unit/test_backend_value_invariants.py::test_imported_coverage_counts_are_diagnosed[coverage0]",
+        "backend/tests/unit/test_backend_value_invariants.py::test_imported_coverage_counts_are_diagnosed[coverage1]",
+        "backend/tests/unit/test_backend_value_invariants.py::test_imported_coverage_counts_are_diagnosed[coverage2]",
+        "backend/tests/unit/test_backend_value_invariants.py::test_unknown_requirement_status_and_invalid_renderer_scale_are_diagnosed",
+        "backend/tests/unit/test_backend_value_invariants.py::test_config_rejects_output_budget_consumed_by_service_tokens",
+        "backend/tests/unit/test_backend_value_invariants.py::test_chat_text_rejects_postgresql_nul[before\\x00after]",
+        "backend/tests/unit/test_backend_value_invariants.py::test_chat_text_rejects_postgresql_nul[\\x00]",
+        "backend/tests/unit/test_backend_state_invariants.py::test_acceptance_cannot_be_created_without_receipt_and_audit",
+        "backend/tests/unit/test_backend_state_invariants.py::test_proposal_copy_cannot_bypass_receipt_validation",
+        "backend/tests/unit/test_backend_state_invariants.py::test_proposal_cannot_be_mutated_after_validation",
+        "backend/tests/unit/test_backend_state_invariants.py::test_ready_preview_requires_a_candidate_and_review",
+        "backend/tests/unit/test_backend_state_invariants.py::test_task_ready_requires_complete_git_identity",
+        "backend/tests/unit/test_backend_state_invariants.py::test_task_replace_and_json_restore_revalidate_git_identity",
+        "backend/tests/unit/test_backend_state_invariants.py::test_design_claim_owns_immutable_nonempty_evidence"
+      ],
+      "summary": null
+    },
+    {
+      "log": "red-journal-projections.log",
+      "sha256": "9d5ffaa170d9f413ddd49b71e5d62c2bf58b6eba03b1e462d56962b6e4305efa",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_journal_invariants.py::test_journal_hydration_rejects_conflicting_sql_projections[created_at-value12]"
+      ],
+      "summary": "========================= 1 failed, 16 passed in 1.29s ========================="
+    },
+    {
+      "log": "red-proposal-history.log",
+      "sha256": "637cb6f001e9c58c394299120312171ad96c1d1fed5bad51661ef0658975a40f",
+      "method": "successor guard disabled only in an isolated pytest process using an external temporary plugin; product source never mutated",
+      "failed_tests": [
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_writer_cannot_reopen_a_decided_state_via_dataclass_replace",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_writer_cannot_rewrite_a_completed_acceptance_receipt",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_unready_proposal_writer_cannot_complete_with_a_human_decision[running-accepted]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_unready_proposal_writer_cannot_complete_with_a_human_decision[running-rejected]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_unready_proposal_writer_cannot_complete_with_a_human_decision[needs_input-accepted]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_unready_proposal_writer_cannot_complete_with_a_human_decision[needs_input-rejected]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_writer_cannot_reset_a_generated_state_to_running",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_writer_preserves_its_original_identity_and_basis[changes0]",
+        "backend/tests/unit/test_backend_journal_invariants.py::test_proposal_writer_preserves_its_original_identity_and_basis[changes1]"
+      ],
+      "summary": "================== 9 failed, 1 passed, 25 deselected in 2.52s =================="
+    }
+  ],
+  "interpretation": "See reproductions.md: failed test setup or absence of a new API is not counted as a product defect. Receipt/audit tests also use reversible guard removal.",
+  "excluded_hypotheses": [
+    "ProposalText NUL is JSON-safe; no restriction added",
+    "Historical draft diagnostics are pinned by business contract; a saved valid marker is not a current checked-graph certificate. The obsolete-marker experiment is excluded."
+  ]
+}

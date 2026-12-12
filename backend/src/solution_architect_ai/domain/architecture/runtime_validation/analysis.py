@@ -29,6 +29,15 @@ def scope_and_analysis(validation: RuntimeValidationContext) -> None:
     analysis: AnalysisSnapshot | None = validation.model.analysis
     if analysis is None:
         return
+    if analysis.cycle < 0 or analysis.resume_version < 0:
+        validation.issues.append(
+            ValidationIssue(
+                "invalid_analysis",
+                analysis.run_id,
+                "analysis",
+                "Analysis counters must be nonnegative",
+            )
+        )
     validation.revision_refs(
         None,
         "analysis.requirement_refs",
@@ -49,6 +58,13 @@ def snapshot_links(validation: RuntimeValidationContext, snapshot: AnalysisSnaps
     selected_ids: set[UUID] = {ref.id for ref in snapshot.requirement_refs}
     question: AnalysisQuestion
     requirement_id: UUID
+    for question in (*snapshot.questions, *snapshot.question_history):
+        try:
+            question.validate_local()
+        except ValueError as error:
+            validation.issues.append(
+                ValidationIssue("invalid_question", question.id, "analysis.questions", str(error))
+            )
     for question in snapshot.questions:
         for requirement_id in question.requirement_ids:
             validation.reference(
@@ -69,6 +85,14 @@ def _snapshot_answer_links(
     risks: dict[UUID, AnalysisRisk] = {risk.id: risk for risk in snapshot.risks}
     answer: AnalysisAnswer
     for answer in snapshot.answers:
+        try:
+            answer.validate_local()
+        except ValueError as error:
+            validation.issues.append(
+                ValidationIssue(
+                    "invalid_answer", answer.decision_id, "analysis.answers", str(error)
+                )
+            )
         _snapshot_answer_question(validation, answer, question_ids, question_pairs)
         if answer.risk_id is not None:
             validation.reference(
@@ -115,6 +139,15 @@ def _snapshot_risk_links(validation: RuntimeValidationContext, snapshot: Analysi
     }
     risk: AnalysisRisk
     for risk in snapshot.risks:
+        if risk.status not in {"open", "closed", "realized"}:
+            validation.issues.append(
+                ValidationIssue(
+                    "invalid_status",
+                    risk.id,
+                    "analysis.risks.status",
+                    "Unknown analysis risk status",
+                )
+            )
         validation.reference(risk.id, "analysis.risks.decision_id", risk.decision_id, answers)
         answer: AnalysisAnswer | None = answers.get(risk.decision_id)
         if answer is not None and answer.risk_id != risk.id:

@@ -5,6 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
+from solution_architect_ai.token_budget import TokenBudget
+
 
 class Section(BaseModel):
     model_config: ClassVar[ConfigDict] = ConfigDict(
@@ -80,9 +82,13 @@ class LLMSettings(Section):
             raise ValueError("LLM endpoint must be an HTTP URL")
         if url.username or url.password or url.query or url.fragment:
             raise ValueError("LLM URL cannot contain credentials, query or fragment")
-        available: int = self.context_window - (self.output_limit if self.shared_context else 0)
-        if min(available, self.input_limit or available) <= self.service_tokens:
-            raise ValueError("output limit leaves no input budget")
+        TokenBudget(
+            self.context_window,
+            self.output_limit,
+            self.service_tokens,
+            self.input_limit,
+            self.shared_context,
+        )
         return self
 
 

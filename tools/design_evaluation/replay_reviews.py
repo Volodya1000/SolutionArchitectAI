@@ -35,6 +35,7 @@ from solution_architect_ai.application.internal.models.design_context_models imp
 from solution_architect_ai.application.internal.models.design_preview_models import (
     DesignPreview,
 )
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalView,
     StartProposal,
@@ -106,7 +107,7 @@ def review_envelope(case: EvaluationCase, run: RunResult) -> ProposalRecord:
     )
     pins_json: str = PINS.dump_json(pins).decode()
     record: ProposalRecord = ProposalRecord(
-        preview_view(initial, response, checked, pins_json, context),
+        ProposalState.from_view(preview_view(initial, response, checked, pins_json, context)),
         command,
         codec.encode(case.model),
         pins_json,

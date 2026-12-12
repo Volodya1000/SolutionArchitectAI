@@ -8,6 +8,7 @@ from solution_architect_ai.application.models.inbound.model_profile import (
 )
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.documents import SourceLocator
+from solution_architect_ai.token_budget import TokenBudget
 
 
 @dataclass(frozen=True)
@@ -22,11 +23,17 @@ class ContextPolicy:
     response_expansion: float = 2.0
 
     def __post_init__(self) -> None:
-        invalid_reserves: bool = (
-            self.service_tokens < 0
-            or self.correction_retries < 0
-            or self.output_limit <= self.service_tokens
-        )
+        try:
+            TokenBudget(
+                self.context_window,
+                self.output_limit,
+                self.service_tokens,
+                self.input_limit,
+                self.shared_context,
+            )
+        except ValueError as error:
+            raise ValueError(f"Invalid context policy: {error}") from error
+        invalid_reserves: bool = self.correction_retries < 0
         invalid_estimate: bool = self.response_expansion <= 0 or not isfinite(
             self.response_expansion
         )

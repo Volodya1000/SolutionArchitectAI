@@ -357,10 +357,10 @@ def test_applicable_data_rule_needs_full_citation_and_persisted_human_semantic_r
     assert isinstance(response.result, DesignDataProposal)
     rationale: DesignClaim = DesignClaim(
         statement=response.result.rationale.statement,
-        evidence=[
+        evidence=(
             *response.result.rationale.evidence,
             DesignCitation(ref=alias(scoped, rule.id), quote="Load daily."),
-        ],
+        ),
     )
     cited: DesignResponse = DesignResponse(
         result=DesignDataProposal.model_validate(
@@ -572,10 +572,10 @@ def test_cited_decision_revision_reaches_new_data_and_its_accepted_decision() ->
     assert isinstance(response.result, DesignDataProposal)
     rationale: DesignClaim = DesignClaim(
         statement=response.result.rationale.statement,
-        evidence=[
+        evidence=(
             *response.result.rationale.evidence,
             DesignCitation(ref=alias(context, cited.id), quote=cited.proposal),
-        ],
+        ),
     )
     operation: DataSetOperation = DataSetOperation.model_validate(
         response.result.operations[0].model_dump()
@@ -723,10 +723,10 @@ def test_other_cited_requirement_remains_a_typed_dependency_when_its_source_pin_
     assert isinstance(response.result, DesignDataProposal)
     rationale: DesignClaim = DesignClaim(
         statement=response.result.rationale.statement,
-        evidence=[
+        evidence=(
             *response.result.rationale.evidence,
             DesignCitation(ref=alias(context, other.id), quote="Load daily."),
-        ],
+        ),
     )
     operation: DataSetOperation = DataSetOperation.model_validate(
         response.result.operations[0].model_dump()

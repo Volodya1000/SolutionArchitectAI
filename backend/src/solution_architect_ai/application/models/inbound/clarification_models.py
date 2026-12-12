@@ -14,12 +14,19 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
     SourceRef,
 )
+from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
+from solution_architect_ai.domain.architecture.analysis import (
+    AnalysisAnswer,
+    AnalysisAssumption,
+    AnalysisSourceVersion,
+    ResolutionAudit,
+)
 
 type QuestionStatus = Literal["open", "answered", "assumed"]
 
 
-class SourceVersion(DTO):
+class SourceVersion(ImmutableDTO):
     version_id: UUID
     sha256: Annotated[str, StringConstraints(pattern="^[0-9a-f]{64}$")]
 
@@ -30,7 +37,7 @@ def normalize_versions(sources: list[SourceVersion]) -> list[SourceVersion]:
     return sorted(sources, key=lambda source: str(source.version_id))
 
 
-class AssumptionDetails(DTO):
+class AssumptionDetails(ImmutableDTO):
     responsible: Text
     verification_condition: Text
     consequences: Text
@@ -98,7 +105,7 @@ class ResolveAssumption(DTO):
     reason: Text
 
 
-class DecisionResult(DTO):
+class DecisionResult(ImmutableDTO):
     operation_id: UUID
     run_id: UUID
     question_id: UUID
@@ -110,8 +117,8 @@ class DecisionResult(DTO):
     author_id: UUID
     author: str
     created_at: datetime
-    requirement_ids: list[UUID]
-    source_versions: list[SourceVersion] = Field(default_factory=list)
+    requirement_ids: tuple[UUID, ...]
+    source_versions: tuple[SourceVersion, ...] = Field(default_factory=tuple)
     assumption: AssumptionDetails | None = None
     risk_id: UUID | None = None
     resolution: Literal["pending", "confirmed", "rejected"] = "pending"
@@ -121,8 +128,79 @@ class DecisionResult(DTO):
     resolved_author: str | None = None
     resolved_at: datetime | None = None
 
+    def to_analysis_answer(self) -> AnalysisAnswer:
+        return AnalysisAnswer(
+            self.operation_id,
+            self.run_id,
+            self.question_id,
+            self.question_revision,
+            self.decision_id,
+            self.kind,
+            self.text,
+            self.basis,
+            self.author_id,
+            self.author,
+            self.created_at,
+            self.requirement_ids,
+            tuple(
+                AnalysisSourceVersion(item.version_id, item.sha256) for item in self.source_versions
+            ),
+            AnalysisAssumption(
+                self.assumption.responsible,
+                self.assumption.verification_condition,
+                self.assumption.consequences,
+                self.assumption.mitigation,
+            )
+            if self.assumption is not None
+            else None,
+            self.risk_id,
+            self.resolution,
+            self.resolution_reason,
+            self.revision,
+            self.resolved_by,
+            self.resolved_author,
+            self.resolved_at,
+        )
 
-class RiskView(DTO):
+    @model_validator(mode="after")
+    def validate_state(self) -> DecisionResult:
+        self.to_analysis_answer().validate_local()
+        return self
+
+    def resolve(
+        self, status: Literal["confirmed", "rejected"], audit: ResolutionAudit
+    ) -> DecisionResult:
+        if self.kind != "assumption" or self.resolution != "pending":
+            raise ValueError("Only a pending assumption can be resolved")
+        return self.model_copy(
+            update={
+                "resolution": status,
+                "resolution_reason": audit.reason,
+                "revision": self.revision + 1,
+                "resolved_by": audit.actor_id,
+                "resolved_author": audit.author,
+                "resolved_at": audit.at,
+            }
+        )
+
+    def resolved_risk(self, risk: RiskView) -> RiskView:
+        if (
+            self.kind != "assumption"
+            or self.resolution == "pending"
+            or self.resolution_reason is None
+        ):
+            raise ValueError("Risk resolution requires a resolved assumption")
+        if self.risk_id != risk.id or self.decision_id != risk.decision_id:
+            raise ValueError("Risk and decision identities differ")
+        return risk.model_copy(
+            update={
+                "status": "closed" if self.resolution == "confirmed" else "realized",
+                "resolution_reason": self.resolution_reason,
+            }
+        )
+
+
+class RiskView(ImmutableDTO):
     id: UUID
     decision_id: UUID
     consequences: str

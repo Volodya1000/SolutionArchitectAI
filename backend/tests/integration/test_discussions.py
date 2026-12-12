@@ -147,7 +147,7 @@ async def test_requirement_discussion_without_questions_is_pinned_after_upload(
         ClarificationService(resources.clarifications, resources.documents),
     ).get(chat.id)
     assert reopened is not None
-    assert reopened.version_ids == [version.version_id]
+    assert reopened.version_ids == (version.version_id,)
     assert reopened.analysis_id == run_id
     assert reopened.requirement_id == requirement_id
     assert str(run_id) in reopened.backlink
@@ -321,7 +321,7 @@ async def test_http_discussion_roundtrip_and_rejects_forged_author(resources: Re
             assert reopened.status_code == 200
             view: DiscussionView = DiscussionView.model_validate_json(reopened.content)
             assert view.fragment_id == parsed.fragments[0].fragment_id
-            assert view.version_ids == [version.version_id]
+            assert view.version_ids == (version.version_id,)
             recovered: httpx.Response = await client.get(
                 f"/api/discussion-operations/{command.operation_id}"
             )

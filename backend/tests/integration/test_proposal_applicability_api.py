@@ -505,10 +505,10 @@ async def test_supported_applicable_condition_accepts_after_explicit_semantic_re
         )
         rationale: DesignClaim = DesignClaim(
             statement=response.result.rationale.statement,
-            evidence=[
+            evidence=(
                 *response.result.rationale.evidence,
                 DesignCitation(ref=reference, quote=requirement.original_text),
-            ],
+            ),
         )
         return DesignResponse.model_validate(
             response.model_dump()

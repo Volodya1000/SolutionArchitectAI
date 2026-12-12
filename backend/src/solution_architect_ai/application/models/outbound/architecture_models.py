@@ -4,12 +4,19 @@ from uuid import UUID
 
 from solution_architect_ai.domain.architecture.diagnostics import ValidationResult
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
+from solution_architect_ai.domain.architecture.validated_model import ValidatedArchitectureModel
 
 
 @dataclass(frozen=True)
 class DecodedModel:
     model: ArchitectureModel | None
     validation: ValidationResult
+
+    @property
+    def validated(self) -> ValidatedArchitectureModel | None:
+        if self.model is None or not self.validation.valid:
+            return None
+        return ValidatedArchitectureModel(self.model)
 
 
 @dataclass(frozen=True)

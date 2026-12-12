@@ -65,7 +65,7 @@ def test_nested_env_overrides_yaml_without_reading_developer_dotenv(
 ) -> None:
     (tmp_path / "config").mkdir()
     (tmp_path / "config/app.yaml").write_text(
-        "llm:\n  model: yaml-model\n  output_limit: 80\n", encoding="utf-8"
+        "llm:\n  model: yaml-model\n  output_limit: 80\n  service_tokens: 0\n", encoding="utf-8"
     )
     (tmp_path / ".env").write_text("SAA_LLM__MODEL=developer-model\n", encoding="utf-8")
     monkeypatch.setenv("SAA_LLM__OUTPUT_LIMIT", "120")

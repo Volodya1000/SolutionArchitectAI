@@ -1,6 +1,10 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
+from typing import Annotated, ClassVar
 
+from pydantic import BeforeValidator, ConfigDict, Field, PlainSerializer
+
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalStatus,
     ProposalView,
@@ -15,9 +19,27 @@ class ProposalTermination:
     diagnostic: str
 
 
+def _read_state(value: object) -> ProposalState:
+    return (
+        value
+        if isinstance(value, ProposalState)
+        else ProposalState.from_view(ProposalView.model_validate(value))
+    )
+
+
+def _write_state(value: ProposalState) -> ProposalView:
+    return value.to_view()
+
+
 @dataclass(frozen=True)
 class ProposalRecord:
-    view: ProposalView
+    __pydantic_config__: ClassVar[ConfigDict] = ConfigDict(serialize_by_alias=True)
+    state: Annotated[
+        ProposalState,
+        BeforeValidator(_read_state),
+        PlainSerializer(_write_state, return_type=ProposalView),
+        Field(alias="view"),
+    ]
     command: StartProposal
     base_json: str
     pins_json: str
@@ -27,3 +49,10 @@ class ProposalRecord:
     candidate_json: str | None = None
     response_json: str | None = None
     applicability_json: str | None = None
+
+    @property
+    def view(self) -> ProposalView:
+        return self.state.to_view()
+
+    def with_view(self, view: ProposalView) -> "ProposalRecord":
+        return replace(self, state=ProposalState.from_view(view))

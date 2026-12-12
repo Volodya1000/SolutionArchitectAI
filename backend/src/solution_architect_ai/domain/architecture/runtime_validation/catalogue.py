@@ -4,6 +4,7 @@ from solution_architect_ai.domain.architecture.checks import CheckResult
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureObject,
+    Decision,
     ObjectKind,
     Relationship,
     Source,
@@ -20,6 +21,8 @@ from solution_architect_ai.domain.architecture.runtime_validation.sources import
     source_fact,
     validate_pin,
 )
+from solution_architect_ai.domain.requirements import RequirementStatus
+from solution_architect_ai.domain.values import FragmentCoverage, PositiveRevision
 
 
 def catalogue(validation: RuntimeValidationContext) -> None:
@@ -35,6 +38,12 @@ def catalogue(validation: RuntimeValidationContext) -> None:
         )
         for item in collection
     }
+    seen.update(
+        item.id
+        for view in validation.model.views
+        for collection in (view.nodes, view.edges, view.references, view.groups)
+        for item in collection
+    )
     collection: tuple[Requirement | ArchitectureRule | CheckResult, ...]
     item: Requirement | ArchitectureRule | CheckResult
     for collection in (
@@ -64,7 +73,46 @@ def catalogue(validation: RuntimeValidationContext) -> None:
         if isinstance(source, SourcePin):
             validate_pin(validation, source.id, source, field_prefix="sources")
     _platforms(validation)
+    _local_values(validation)
     _requirement_evidence(validation)
+
+
+def _local_values(validation: RuntimeValidationContext) -> None:
+    record: ArchitectureObject | Relationship | Decision | Requirement | ArchitectureRule
+    records: tuple[
+        ArchitectureObject | Relationship | Decision | Requirement | ArchitectureRule, ...
+    ] = (
+        *validation.model.objects,
+        *validation.model.relationships,
+        *validation.model.decisions,
+        *validation.model.requirements,
+        *validation.model.rules,
+    )
+    for record in records:
+        try:
+            PositiveRevision(record.revision)
+        except ValueError as error:
+            validation.issues.append(
+                ValidationIssue("invalid_revision", record.id, "revision", str(error))
+            )
+    requirement: Requirement
+    for requirement in validation.model.requirements:
+        try:
+            FragmentCoverage(
+                requirement.coverage.total_fragments,
+                requirement.coverage.processed_fragments,
+                requirement.coverage.complete,
+            )
+        except ValueError as error:
+            validation.issues.append(
+                ValidationIssue("invalid_coverage", requirement.id, "coverage", str(error))
+            )
+        if requirement.status not in frozenset(RequirementStatus):
+            validation.issues.append(
+                ValidationIssue(
+                    "invalid_status", requirement.id, "status", "Unknown requirement status"
+                )
+            )
 
 
 def _requirement_evidence(validation: RuntimeValidationContext) -> None:
@@ -75,15 +123,6 @@ def _requirement_evidence(validation: RuntimeValidationContext) -> None:
     )
     pin: SourcePin
     for requirement_or_rule in requirements_and_rules:
-        if requirement_or_rule.revision < 1:
-            validation.issues.append(
-                ValidationIssue(
-                    "invalid_revision",
-                    requirement_or_rule.id,
-                    "revision",
-                    "Revision must be positive",
-                )
-            )
         for pin in requirement_or_rule.evidence:
             validate_pin(validation, requirement_or_rule.id, pin)
 

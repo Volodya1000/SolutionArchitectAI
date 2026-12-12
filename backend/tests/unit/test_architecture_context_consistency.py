@@ -42,7 +42,14 @@ from solution_architect_ai.application.services.draft_base_service import DraftB
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
 
 BINDING: Final[TaskBinding] = TaskBinding(
-    UUID(int=1), UUID(int=2), UUID(int=3), UUID(int=4), None, None, None, TaskGitState.READY
+    UUID(int=1),
+    UUID(int=2),
+    UUID(int=3),
+    UUID(int=4),
+    f"refs/heads/task/{UUID(int=1)}",
+    "a" * 40,
+    "b" * 40,
+    TaskGitState.READY,
 )
 
 

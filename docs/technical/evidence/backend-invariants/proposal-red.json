@@ -1,0 +1,26 @@
+{
+  "tested_source_sha": "d500168061fa4ca7090210e9d44278383da4bed5",
+  "command": "backend/.venv/bin/python -m pytest backend/tests/unit/test_proposal_transition_policy.py -q",
+  "result": "17 failed in 1.51s",
+  "failure": "All 17 cases: DID NOT RAISE; construction and setup completed successfully",
+  "raw_log_sha256": "2607d41910f6cd49fee3245fdbe8f1566574387bc062b2333bd7646e244a96d3",
+  "failed_cases": [
+    "test_stopped_generation_cannot_become_ready_at_writer[replace-cancelled]",
+    "test_stopped_generation_cannot_become_ready_at_writer[replace-failed]",
+    "test_stopped_generation_cannot_become_ready_at_writer[replace-interrupted]",
+    "test_stopped_generation_cannot_become_ready_at_writer[model_copy-cancelled]",
+    "test_stopped_generation_cannot_become_ready_at_writer[model_copy-failed]",
+    "test_stopped_generation_cannot_become_ready_at_writer[model_copy-interrupted]",
+    "test_stopped_generation_cannot_become_ready_at_writer[constructor-cancelled]",
+    "test_stopped_generation_cannot_become_ready_at_writer[constructor-failed]",
+    "test_stopped_generation_cannot_become_ready_at_writer[constructor-interrupted]",
+    "test_acceptance_cannot_substitute_previously_reviewed_result[changes0]",
+    "test_acceptance_cannot_substitute_previously_reviewed_result[changes1]",
+    "test_acceptance_cannot_substitute_previously_reviewed_result[changes2]",
+    "test_acceptance_cannot_substitute_previously_reviewed_result[changes3]",
+    "test_rejection_requires_a_meaningful_reason_in_state_and_wire[None]",
+    "test_rejection_requires_a_meaningful_reason_in_state_and_wire[]",
+    "test_rejection_requires_a_meaningful_reason_in_state_and_wire[ ]",
+    "test_rejection_requires_a_meaningful_reason_in_state_and_wire[\\n\\t]"
+  ]
+}

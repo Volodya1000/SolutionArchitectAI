@@ -1,4 +1,3 @@
-from dataclasses import replace
 from datetime import UTC, datetime
 from hashlib import sha256
 
@@ -30,10 +29,6 @@ from solution_architect_ai.application.models.inbound.architecture_history_model
     DraftBaseReview,
 )
 from solution_architect_ai.application.models.inbound.git_models import ModelDiff
-from solution_architect_ai.application.models.inbound.publication_models import (
-    OperationOutcome,
-    OperationStage,
-)
 from solution_architect_ai.application.models.inbound.task_models import TaskBinding, TaskGitState
 from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
 from solution_architect_ai.application.models.outbound.git_models import Revision
@@ -181,13 +176,5 @@ class DraftBaseService:
                 base_head=command.new_head,
             )
             result: DraftView = draft_view(revision, self._codec)
-            await store.publication.save_operation(
-                replace(
-                    operation,
-                    inputs_ready=True,
-                    stage=OperationStage.COMPLETED,
-                    outcome=OperationOutcome.SUCCEEDED,
-                    result=result,
-                )
-            )
+            await store.publication.save_operation(operation.succeed(result))
             return result

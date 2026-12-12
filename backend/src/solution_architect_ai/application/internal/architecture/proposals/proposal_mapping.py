@@ -222,7 +222,7 @@ def _proposal_evidence(
     result: DesignProposal | DesignDataProposal | DesignInteractionProposal | DesignNeedsInput = (
         response.result
     )
-    claims: list[tuple[str, list[DesignCitation]]] = []
+    claims: list[tuple[str, tuple[DesignCitation, ...]]] = []
     if isinstance(result, DesignProposal | DesignDataProposal | DesignInteractionProposal):
         claims = [
             (result.rationale.statement, result.rationale.evidence),
@@ -240,7 +240,7 @@ def _proposal_evidence(
     aliases: dict[str, DesignAlias] = {alias.alias: alias for alias in context.aliases}
     references: list[ProposalEvidence] = []
     claim: str
-    citations: list[DesignCitation]
+    citations: tuple[DesignCitation, ...]
     citation: DesignCitation
     for claim, citations in claims:
         for citation in citations:

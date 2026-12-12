@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalDelta,
     ProposalRequirement,
@@ -57,31 +58,33 @@ def proposal_record(
     )
     created_at: datetime = datetime.now(UTC)
     return ProposalRecord(
-        ProposalView(
-            proposal_id=proposal_id,
-            message_id=proposal_id,
-            task_id=task_id,
-            chat_id=chat_id,
-            parent_proposal_id=command.parent_proposal_id,
-            request_text=command.request_text,
-            status=ProposalStatus.RUNNING,
-            base_version=command.expected_version,
-            base_digest=command.expected_digest,
-            base_head="b" * 40,
-            observed_head="c" * 40,
-            input_digest="d" * 64,
-            requirement=ProposalRequirement(
-                id=command.requirement_id,
-                revision=command.requirement_revision,
-                code="R-01",
-                title="Daily ingestion",
-                text="Load sales within one minute, except during recovery.",
-                sources=(),
-            ),
-            view_id=command.view_id,
-            author_name="Proposal persistence test architect",
-            created_at=created_at,
-            feedback=command.feedback,
+        ProposalState.from_view(
+            ProposalView(
+                proposal_id=proposal_id,
+                message_id=proposal_id,
+                task_id=task_id,
+                chat_id=chat_id,
+                parent_proposal_id=command.parent_proposal_id,
+                request_text=command.request_text,
+                status=ProposalStatus.RUNNING,
+                base_version=command.expected_version,
+                base_digest=command.expected_digest,
+                base_head="b" * 40,
+                observed_head="c" * 40,
+                input_digest="d" * 64,
+                requirement=ProposalRequirement(
+                    id=command.requirement_id,
+                    revision=command.requirement_revision,
+                    code="R-01",
+                    title="Daily ingestion",
+                    text="Load sales within one minute, except during recovery.",
+                    sources=(),
+                ),
+                view_id=command.view_id,
+                author_name="Proposal persistence test architect",
+                created_at=created_at,
+                feedback=command.feedback,
+            )
         ),
         command,
         encode_model(base or ArchitectureModel(WORKSPACE, "Saved proposal base")),
@@ -95,20 +98,35 @@ def proposal_record(
 def ready_record(record: ProposalRecord) -> ProposalRecord:
     return replace(
         record,
-        view=record.view.model_copy(
-            update={
-                "status": ProposalStatus.READY,
-                "rationale": "The ingestion component owns daily sales loading.",
-                "alternative": "A separate worker adds another deployment to maintain.",
-                "candidate_digest": "e" * 64,
-                "review_digest": "f" * 64,
-                "diff": (
-                    ProposalDelta(
-                        path="/decisions/ingestion", before=None, after="Sales ingestion owns R-01"
+        state=ProposalState.from_view(
+            record.view.model_copy(
+                update={
+                    "status": ProposalStatus.READY,
+                    "rationale": "The ingestion component owns daily sales loading.",
+                    "alternative": "A separate worker adds another deployment to maintain.",
+                    "candidate_digest": "e" * 64,
+                    "review_digest": "f" * 64,
+                    "diff": (
+                        ProposalDelta(
+                            path="/decisions/ingestion",
+                            before=None,
+                            after="Sales ingestion owns R-01",
+                        ),
                     ),
-                ),
-            }
+                }
+            )
         ),
         candidate_json='{"candidate":"checked immutable candidate"}',
         response_json='{"rationale":"checked immutable model response"}',
+    )
+
+
+def running_record(record: ProposalRecord) -> ProposalRecord:
+    return record.with_view(
+        ProposalView.started(
+            record.state.identity,
+            record.state.basis,
+            record.state.generation.coverage,
+            record.state.generation.model_profile,
+        )
     )

@@ -23,12 +23,10 @@ from solution_architect_ai.application.models.outbound.analysis_models import (
 )
 from solution_architect_ai.domain.architecture.analysis import (
     AnalysisAnswer,
-    AnalysisAssumption,
     AnalysisEvidence,
     AnalysisQuestion,
     AnalysisRisk,
     AnalysisSnapshot,
-    AnalysisSourceVersion,
 )
 from solution_architect_ai.domain.architecture.checks import (
     CheckOrigin,
@@ -174,42 +172,7 @@ def _analysis_question(question: ClarificationQuestion) -> AnalysisQuestion:
 
 
 def _analysis_answer(answer: DecisionResult) -> AnalysisAnswer:
-    assumption: AnalysisAssumption | None = (
-        AnalysisAssumption(
-            answer.assumption.responsible,
-            answer.assumption.verification_condition,
-            answer.assumption.consequences,
-            answer.assumption.mitigation,
-        )
-        if answer.assumption is not None
-        else None
-    )
-    return AnalysisAnswer(
-        answer.operation_id,
-        answer.run_id,
-        answer.question_id,
-        answer.question_revision,
-        answer.decision_id,
-        answer.kind,
-        answer.text,
-        answer.basis,
-        answer.author_id,
-        answer.author,
-        answer.created_at,
-        tuple(answer.requirement_ids),
-        tuple(
-            AnalysisSourceVersion(source.version_id, source.sha256)
-            for source in answer.source_versions
-        ),
-        assumption,
-        answer.risk_id,
-        answer.resolution,
-        answer.resolution_reason,
-        answer.revision,
-        answer.resolved_by,
-        answer.resolved_author,
-        answer.resolved_at,
-    )
+    return answer.to_analysis_answer()
 
 
 def _freeze_analysis(

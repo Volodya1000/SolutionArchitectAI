@@ -1,0 +1,24 @@
+{
+  "baseline_sha": "3f746ffc58e2154d3083b5e0da0ddb7f61972964",
+  "openapi": {
+    "byte_identical": true,
+    "before_sha256": "2d7c34f768ac5aa5971464e11ead788d4c7c71683703d76d6da8c9d0c9174907",
+    "after_sha256": "2d7c34f768ac5aa5971464e11ead788d4c7c71683703d76d6da8c9d0c9174907"
+  },
+  "llm_schemas": {
+    "byte_identical": true,
+    "before_sha256": "3a0c8dcda6c387b5756ba739733948b33cc8b4bf284f6ee7872719e461663dca",
+    "after_sha256": "3a0c8dcda6c387b5756ba739733948b33cc8b4bf284f6ee7872719e461663dca"
+  },
+  "audit_source": {
+    "attachment_sha256": "1b6a00d21134e46cce1348ea734dad3c9443859ded14a1f0bdff1c5c1b4c2019",
+    "committed_rendering_sha256": "6554fcdb637d1540b64a3a29903460e28e5f77a290ee9913317e2f3d965491a5",
+    "format_only_changes": [
+      "inline code quoting of __post_init__",
+      "angle brackets around three documentation URLs"
+    ]
+  },
+  "historical_fixtures": {
+    "backend/tests/fixtures/backend_refactor/design.json": "86ebf1aa72bd0081452e2428be0f96fe322bdd0a108995c3fd9e864aa3af625b"
+  }
+}

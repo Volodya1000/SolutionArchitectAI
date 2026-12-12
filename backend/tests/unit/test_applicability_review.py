@@ -264,12 +264,12 @@ def test_applicable_condition_requires_verified_linkage_and_separate_human_judgm
             | {
                 "rationale": DesignClaim(
                     statement=result.rationale.statement,
-                    evidence=[
+                    evidence=(
                         *result.rationale.evidence,
                         DesignCitation(
                             ref=alias, quote=context.model.requirements[1].original_text
                         ),
-                    ],
+                    ),
                 ).model_dump()
             }
         }

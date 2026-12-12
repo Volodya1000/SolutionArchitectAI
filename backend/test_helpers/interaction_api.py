@@ -126,7 +126,7 @@ class InteractionModelBoundary:
                 protocol="HTTPS",
                 port=8443,
                 security="TLS",
-                evidence=response.result.rationale.evidence,
+                evidence=tuple(response.result.rationale.evidence),
             )
             response = DesignResponse(
                 result=DesignInteractionProposal.model_validate(

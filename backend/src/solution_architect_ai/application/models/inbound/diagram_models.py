@@ -4,6 +4,7 @@ from uuid import UUID
 from pydantic import Field
 
 from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureObject,
     ObjectKind,
@@ -11,13 +12,13 @@ from solution_architect_ai.domain.architecture.model import (
 )
 
 
-class DraftDiagramSource(DTO):
+class DraftDiagramSource(ImmutableDTO):
     kind: Literal["draft"] = "draft"
     version: Annotated[int, Field(ge=1)]
     digest: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
 
 
-class GitDiagramSource(DTO):
+class GitDiagramSource(ImmutableDTO):
     kind: Literal["git"] = "git"
     sha: Annotated[str, Field(pattern="^[0-9a-f]{40}$")]
 

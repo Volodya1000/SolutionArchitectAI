@@ -55,8 +55,8 @@ def decision_question(context: DesignContext) -> DesignResponse | None:
             question=f"Обсудить сохранение ответственности или отдельный формальный пересмотр решения {decision.id} revision {decision.revision}?",
             gap=f"Принятое решение {decision.id} revision {decision.revision} уже учитывает требование {context.requirement_ref.id}. Область ответственности принятого решения нельзя молча заменить или продублировать; актуальность: {decision.freshness}.",
             dependent_decision="Сохранить принятое назначение. Перенос или независимость новой области требует явного решения архитектора; этот процесс не пересматривает принятые решения.",
-            available_evidence=[DesignCitation(ref=alias.alias, quote=quote)]
-            if quote.strip()
-            else [],
+            available_evidence=tuple(
+                [DesignCitation(ref=alias.alias, quote=quote)] if quote.strip() else []
+            ),
         )
     )

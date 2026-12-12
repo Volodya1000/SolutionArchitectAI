@@ -12,6 +12,7 @@ from solution_architect_ai.application.errors.proposal_errors import (
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     deadline_termination,
+    proposal_actions,
     proposal_receipt,
     require_transition,
 )
@@ -34,6 +35,7 @@ from solution_architect_ai.application.models.outbound.proposal_models import (
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureStore,
 )
+from solution_architect_ai.domain.proposals import ProposalTransition
 from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
 from solution_architect_ai.persistence.models import MessageRow, WorkspaceRepositoryRow
 from solution_architect_ai.persistence.proposals.mapping import (
@@ -106,9 +108,11 @@ class SqlAlchemyProposalStore:
             chat_id=row.chat_id,
             status=status,
             base_version=row[2],
-            actions=(ProposalAction.CANCEL,)
-            if status == ProposalStatus.RUNNING and self.actor.can_write
-            else (),
+            actions=tuple(
+                action
+                for action in proposal_actions(status, write=self.actor.can_write)
+                if action == ProposalAction.CANCEL
+            ),
         )
 
     async def replay(self, operation_id: UUID, digest: str) -> ProposalReceipt | None:
@@ -159,7 +163,7 @@ class SqlAlchemyProposalStore:
     ) -> None:
         ensure_can_write(self.actor)
         row: ProposalRow = await self._lock_attempt(record.view.proposal_id)
-        write_view(row, record.view)
+        write_view(row, record.view, transition=ProposalTransition.APPLICABILITY)
         row.applicability_json = record.applicability_json
         row.candidate_json = record.candidate_json
         await self.session.flush()
@@ -222,9 +226,7 @@ class SqlAlchemyProposalStore:
         return proposal_receipt(record.view), True
 
     async def _update_view(self, view: ProposalView) -> ProposalRow:
-        row: ProposalRow | None = await self.session.get(ProposalRow, view.proposal_id)
-        if row is None:
-            raise Missing("proposal")
+        row: ProposalRow = await self._lock_attempt(view.proposal_id)
         write_view(row, view)
         await self.session.flush()
         return row
@@ -239,7 +241,7 @@ class SqlAlchemyProposalStore:
         if termination is not None:
             terminate_attempt(row, termination)
             return False
-        write_view(row, record.view)
+        write_view(row, record.view, transition=ProposalTransition.GENERATION)
         row.candidate_json = record.candidate_json
         row.response_json = record.response_json
         await self.session.flush()

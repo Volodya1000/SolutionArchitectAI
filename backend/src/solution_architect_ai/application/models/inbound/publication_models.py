@@ -2,7 +2,7 @@ from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from solution_architect_ai.application.models.inbound.architecture_dto import (
     ArchitectureDTO,
@@ -10,6 +10,7 @@ from solution_architect_ai.application.models.inbound.architecture_dto import (
 )
 from solution_architect_ai.application.models.inbound.chat_dto import Text
 from solution_architect_ai.application.models.inbound.git_models import ModelDiff
+from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 from solution_architect_ai.application.models.inbound.task_models import GitSha, TaskBinding
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
 
@@ -74,7 +75,7 @@ class InitializeArchitecture(ArchitectureDTO):
     operation_id: UUID
 
 
-class PublicationResult(ArchitectureDTO):
+class PublicationResult(ImmutableDTO):
     operation_id: UUID
     task_id: UUID
     draft_version: int
@@ -82,8 +83,18 @@ class PublicationResult(ArchitectureDTO):
     tree_sha: GitSha
     model_digest: str
 
+    @model_validator(mode="after")
+    def validate_result(self) -> "PublicationResult":
+        if (
+            self.draft_version < 1
+            or len(self.model_digest) != 64
+            or any(char not in "0123456789abcdef" for char in self.model_digest)
+        ):
+            raise ValueError("Publication requires a positive draft version and SHA-256 digest")
+        return self
 
-class OperationFailure(ArchitectureDTO):
+
+class OperationFailure(ImmutableDTO):
     operation_id: UUID
     status_code: int
     code: str

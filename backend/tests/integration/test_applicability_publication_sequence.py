@@ -97,7 +97,7 @@ def scoped_control(context: DesignContext) -> DesignResponse:
     )
     claim: DesignClaim = DesignClaim(
         statement=f"Assign the existing {role} responsibility to {component.name}.",
-        evidence=[
+        evidence=(
             DesignCitation(ref=selected.alias, quote=requirement.original_text),
             DesignCitation(ref=target.alias, quote=target.pins[0].quote or ""),
             *(
@@ -110,7 +110,7 @@ def scoped_control(context: DesignContext) -> DesignResponse:
                 for alias in context.aliases
                 if alias.ref.kind == SubjectKind.RULE
             ),
-        ],
+        ),
     )
     return DesignResponse(
         result=DesignProposal(
@@ -118,14 +118,14 @@ def scoped_control(context: DesignContext) -> DesignResponse:
             requirement_ref=selected.alias,
             choice=ReuseComponent(tag="reuse_component", existing_ref=target.alias),
             rationale=claim,
-            considered_candidates=[CandidateAssessment(existing_ref=target.alias, reason=claim)],
+            considered_candidates=(CandidateAssessment(existing_ref=target.alias, reason=claim),),
             alternative=DesignAlternative(
                 description="Another independently owned component.",
                 consequences="Additional operations.",
                 boundaries="No source or catalogue changes.",
-                evidence=claim.evidence,
+                evidence=tuple(claim.evidence),
             ),
-            unknown_conditions=[],
+            unknown_conditions=(),
         )
     )
 

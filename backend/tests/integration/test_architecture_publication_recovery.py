@@ -65,11 +65,12 @@ async def test_recovery_rejects_a_stored_operation_outside_the_live_task_scope(
             )
         assert operation is not None
         original: TaskBinding = operation.intent.binding
+        with pytest.raises(ValueError, match="Git branch must belong to the task"):
+            replace(original, branch_ref="refs/heads/main")
         changed: TaskBinding
         for changed in (
             replace(original, workspace_id=uuid4()),
             replace(original, repository_id=uuid4()),
-            replace(original, branch_ref="refs/heads/main"),
         ):
             mismatched: ArchitectureOperation = replace(
                 operation, intent=replace(operation.intent, binding=changed)

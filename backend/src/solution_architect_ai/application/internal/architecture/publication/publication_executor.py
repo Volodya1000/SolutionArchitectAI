@@ -55,18 +55,14 @@ class PublicationExecutor:
         error: ArchitectureFailure,
         evidence: PublicationEvidence | None = None,
     ) -> ArchitectureOperation:
-        operation = replace(
-            operation,
-            stage=OperationStage.COMPLETED,
-            outcome=OperationOutcome.CONFLICT
-            if error.code == "git_head_conflict"
-            else OperationOutcome.REJECTED,
-            error=OperationFailure(
+        operation = operation.reject(
+            OperationFailure(
                 operation_id=operation.intent.operation_id,
                 status_code=409 if error.code == "git_head_conflict" else 422,
                 code=error.code,
                 message=str(error),
             ),
+            conflict=error.code == "git_head_conflict",
         )
         store: ArchitectureStore
         async with self.task.store_context.open() as store:
@@ -139,7 +135,7 @@ class PublicationExecutor:
         await self.runtime.events.reached("after_commit_write", frozen.operation_id)
         await self.runtime.repository.stage_commit(self.task.scope, frozen)
         await self.runtime.events.reached("after_staging_ref", frozen.operation_id)
-        operation = replace(operation, stage=OperationStage.GIT_PREPARED)
+        operation = operation.mark_git_prepared()
         await save_publication(self.task.store_context, self.task.scope.workspace_id, operation)
         published: PublishRefResult = await self.runtime.repository.publish_ref(
             self.task.scope,
@@ -191,7 +187,7 @@ class PublicationExecutor:
                     reconciliation_required=True,
                     diagnostic="Unregistered external branch HEAD",
                 )
-        operation = replace(operation, stage=OperationStage.GIT_PUBLISHED, evidence=evidence)
+        operation = operation.mark_published(evidence)
         await save_publication(self.task.store_context, self.task.scope.workspace_id, operation)
         result: PublicationResult = PublicationResult(
             operation_id=frozen.operation_id,
@@ -201,11 +197,8 @@ class PublicationExecutor:
             tree_sha=frozen.tree_sha,
             model_digest=frozen.model_digest,
         )
-        operation = replace(
-            operation,
-            stage=OperationStage.COMPLETED,
-            outcome=OperationOutcome.SUCCEEDED,
-            result=result,
+        operation = operation.succeed(
+            result,
             recovery_status=RecoveryStatus.RECONCILIATION_REQUIRED
             if evidence.reconciliation_required
             else RecoveryStatus.READY,

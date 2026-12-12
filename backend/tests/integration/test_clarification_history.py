@@ -84,8 +84,8 @@ async def test_reused_open_question_binds_current_version_and_accepts_answer(
         command: AnswerClarification = answer_command(question)
         assert await store.preflight_answer(second_id, question.id, command) is None
         decision: DecisionResult = await store.answer(second_id, question.id, command)
-        assert decision.requirement_ids == [current_requirement.id]
-        assert decision.source_versions == command.source_versions
+        assert decision.requirement_ids == (current_requirement.id,)
+        assert decision.source_versions == tuple(command.source_versions)
     async with decision_stores.open() as store:
         first: ClarificationView = await store.get(first_id)
         second: ClarificationView = await store.get(second_id)
@@ -121,10 +121,10 @@ async def test_empty_agent_result_carries_applicable_answer_and_preserves_origin
         assert view.questions[0].requirement_ids == [current_requirement.id]
         assert view.questions[0].sources[0].version_id == current_source.version_id
         assert view.decisions[0].run_id == first_id
-        assert view.decisions[0].requirement_ids == [original_requirement.id]
-        assert view.decisions[0].source_versions == [
-            SourceVersion(version_id=source.version_id, sha256=source.sha256)
-        ]
+        assert view.decisions[0].requirement_ids == (original_requirement.id,)
+        assert view.decisions[0].source_versions == (
+            SourceVersion(version_id=source.version_id, sha256=source.sha256),
+        )
 
 
 async def test_reused_decision_keeps_origin_requirement_ids(
@@ -140,7 +140,7 @@ async def test_reused_decision_keeps_origin_requirement_ids(
     store: SqlAlchemyClarificationStore
     async with decision_stores.open() as store:
         view: ClarificationView = await store.get(second_id)
-        assert view.decisions[0].requirement_ids == [original_requirement.id]
+        assert view.decisions[0].requirement_ids == (original_requirement.id,)
         assert view.requirements[0].normalized_text == ORIGINAL + "\n" + "Повторить запрос"
 
 

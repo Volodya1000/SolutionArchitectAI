@@ -140,8 +140,8 @@ class DiscussionInputBuilder:
             and question.revision == decision.question_revision
             and decision.resolution != "rejected"
         )
-        identifiers: list[UUID] = (
-            question.requirement_ids
+        identifiers: tuple[UUID, ...] = (
+            tuple(question.requirement_ids)
             if applies and question is not None
             else decision.requirement_ids
         )

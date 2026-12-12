@@ -5,7 +5,9 @@ import pytest
 
 from backend.test_helpers.data_flows import REFERENCE_FLOW, data_record
 from backend.test_helpers.proposal_acceptance import acceptance_record, sketch_reviewed_record
+from backend.test_helpers.proposals import running_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
 )
@@ -19,6 +21,8 @@ from solution_architect_ai.application.internal.architecture.design.design_seria
     digest_text,
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
+    locked_base,
+    require_review,
     validated_candidate,
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_applicability import (
@@ -38,6 +42,8 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_revision import (
     attach_previous_proposal,
+    previous_proposal,
+    require_revision_parent,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
 from solution_architect_ai.application.internal.models.design_context_models import (
@@ -46,16 +52,97 @@ from solution_architect_ai.application.internal.models.design_context_models imp
     ProposalSketchContext,
 )
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalCommand,
     ProposalStatus,
     ProposalView,
     StartProposal,
 )
 from solution_architect_ai.application.models.inbound.sketch_models import SketchView
+from solution_architect_ai.application.models.inbound.task_models import (
+    TaskArchitectureStatus,
+    TaskBinding,
+    TaskGitState,
+)
+from solution_architect_ai.application.models.outbound.architecture_models import DraftRevision
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"expected_version": 2},
+        {"expected_review_digest": None},
+        {"expected_review_digest": "0" * 64},
+    ],
+)
+def test_human_decision_requires_the_exact_previously_reviewed_card(
+    changes: dict[str, object],
+) -> None:
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
+    command: ProposalCommand = ProposalCommand(
+        operation_id=uuid4(),
+        expected_version=base.pins.version,
+        expected_review_digest=record.view.review_digest,
+    )
+    require_review(record, command)
+    with pytest.raises(ArchitectureFailure) as error:
+        require_review(record, command.model_copy(update=changes))
+    assert error.value.code == "proposal_review_conflict"
+
+
+@pytest.mark.parametrize("missing_draft", [False, True])
+def test_acceptance_rechecks_missing_draft_and_reconciled_head(missing_draft: bool) -> None:
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
+    codec: JsonArchitectureCodec = JsonArchitectureCodec()
+    binding: TaskBinding = TaskBinding(
+        record.view.task_id,
+        uuid4(),
+        base.model.workspace_id,
+        uuid4(),
+        f"refs/heads/task/{record.view.task_id}",
+        base.pins.base_main_sha,
+        base.pins.recorded_head,
+        TaskGitState.READY,
+    )
+    revision: DraftRevision = DraftRevision(
+        record.view.task_id,
+        base.pins.version,
+        base.pins.version,
+        record.base_json,
+        record.base_json,
+        codec.decode(record.base_json).validation,
+        uuid4(),
+        "Architect",
+        record.view.created_at,
+        base.pins.literal_base_head,
+    )
+    status: TaskArchitectureStatus = TaskArchitectureStatus(
+        binding, base.pins.observed_head, None, None, revision.version, revision.base_head, ()
+    )
+    checked: VerifiedProposalBase = locked_base(record, revision, status, binding, base, codec)
+    assert checked.pins == base.pins
+    assert codec.encode(checked.model) == record.base_json
+    selected: DraftRevision | None = None if missing_draft else revision
+    if not missing_draft:
+        status = replace(
+            status,
+            binding=replace(binding, head_sha="b" * 40),
+            observed_head="b" * 40,
+            published_draft_version=revision.version,
+            published_head="b" * 40,
+        )
+    with pytest.raises(ArchitectureFailure) as error:
+        locked_base(record, selected, status, binding, base, codec)
+    assert error.value.code == "proposal_base_changed"
 
 
 def test_exact_candidate_revalidates_the_saved_model_with_preallocated_ids() -> None:
@@ -73,6 +160,89 @@ def test_exact_candidate_revalidates_the_saved_model_with_preallocated_ids() -> 
     assert {item.id: item for item in candidate.objects} == {
         item.id: item for item in base.model.objects
     }
+
+
+@pytest.mark.parametrize("payload", ["{", "{}", "null"])
+def test_acceptance_cannot_use_a_corrupt_applicability_audit(payload: str) -> None:
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
+    with pytest.raises(ArchitectureFailure, match="Проверка применимости повреждена") as error:
+        validated_candidate(
+            replace(record, applicability_json=payload), base, JsonArchitectureCodec()
+        )
+    assert error.value.code == "proposal_review_conflict"
+
+
+@pytest.mark.parametrize(
+    "status", [ProposalStatus.FAILED, ProposalStatus.INTERRUPTED, ProposalStatus.CANCELLED]
+)
+def test_retry_retains_feedback_when_the_parent_has_no_generation_result(
+    status: ProposalStatus,
+) -> None:
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
+    parent: ProposalRecord = replace(
+        running_record(record),
+        state=replace(running_record(record).state, status=status),
+        candidate_json=None,
+        response_json=None,
+    )
+    context: DesignContext = build_context(
+        base.model,
+        base.pins.requirement_refs[0],
+        record.command.view_id,
+        record.command.request_text,
+    )
+    previous: PreviousProposal = previous_proposal(
+        parent, context, "Retry with clarified ownership"
+    )
+    assert previous == PreviousProposal(
+        status, "Retry with clarified ownership", None, None, None, None, (), ()
+    )
+    revised: DesignContext = attach_previous_proposal(context, previous)
+    assert revised.previous_proposal == previous
+    assert revised.input_digest != context.input_digest
+
+
+@pytest.mark.parametrize("field", ["context_json", "response_json"])
+def test_retry_cannot_replace_a_corrupt_parent_snapshot(field: str) -> None:
+    record: ProposalRecord
+    base: VerifiedProposalBase
+    record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
+    context: DesignContext = build_context(
+        base.model,
+        base.pins.requirement_refs[0],
+        record.command.view_id,
+        record.command.request_text,
+    )
+    damaged: ProposalRecord = (
+        replace(record, context_json="{}")
+        if field == "context_json"
+        else replace(record, response_json="{")
+    )
+    with pytest.raises(
+        ArchitectureFailure, match="Сохранённый результат предложения недоступен"
+    ) as error:
+        previous_proposal(damaged, context, "Retry with clarified ownership")
+    assert error.value.code == "proposal_snapshot_corrupt"
+
+
+@pytest.mark.parametrize("field", ["chat", "requirement", "scope"])
+def test_revision_cannot_replace_a_parent_from_another_review_scope(field: str) -> None:
+    record: ProposalRecord
+    _base: VerifiedProposalBase
+    record, _base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
+    command: StartProposal = record.command
+    if field == "requirement":
+        command = command.model_copy(update={"requirement_id": uuid4()})
+    elif field == "scope":
+        command = command.model_copy(update={"design_scope": "data_flows"})
+    with pytest.raises(Missing, match="parent_proposal"):
+        require_revision_parent(
+            record, uuid4() if field == "chat" else record.view.chat_id, command
+        )
 
 
 @pytest.mark.parametrize("revised", [False, True])
@@ -121,8 +291,10 @@ def test_reconstructed_review_cannot_substitute_a_sketch_or_its_source_basis(mis
     record = replace(
         record,
         context_json=encoded,
-        view=ProposalView.model_validate(
-            record.view.model_dump() | {"input_digest": digest_text(encoded)}
+        state=ProposalState.from_view(
+            ProposalView.model_validate(
+                record.view.model_dump() | {"input_digest": digest_text(encoded)}
+            )
         ),
     )
 
@@ -175,7 +347,9 @@ def test_revised_candidate_reproduces_the_frozen_previous_proposal_context() -> 
         command=command,
         context_json=context.manifest_json,
         candidate_json=codec.encode(candidate.candidate),
-        view=preview_view(initial, response, candidate, record.pins_json, context),
+        state=ProposalState.from_view(
+            preview_view(initial, response, candidate, record.pins_json, context)
+        ),
     )
 
     accepted: ArchitectureModel = validated_candidate(record, base, codec)
@@ -208,8 +382,12 @@ def test_modified_visible_review_cannot_be_accepted(field: str) -> None:
     record: ProposalRecord
     base: VerifiedProposalBase
     record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
-    changed: ProposalRecord = replace(
-        record, view=record.view.model_copy(update={field: () if field == "diff" else "b" * 64})
+    if field == "diff":
+        with pytest.raises(ValueError, match="READY requires"):
+            record.view.model_copy(update={"diff": ()})
+        return
+    changed: ProposalRecord = record.with_view(
+        record.view.model_copy(update={"review_digest": "b" * 64})
     )
     with pytest.raises(ArchitectureFailure) as error:
         validated_candidate(changed, base, JsonArchitectureCodec())
@@ -228,8 +406,10 @@ def test_data_scope_and_selected_flow_survive_frozen_sketch_handoff_and_acceptan
         command=StartProposal.model_validate(
             record.command.model_dump() | {"data_subject_id": REFERENCE_FLOW}
         ),
-        view=ProposalView.model_validate(
-            record.view.model_dump() | {"data_subject_id": REFERENCE_FLOW}
+        state=ProposalState.from_view(
+            ProposalView.model_validate(
+                record.view.model_dump() | {"data_subject_id": REFERENCE_FLOW}
+            )
         ),
     )
     sketch: SketchView

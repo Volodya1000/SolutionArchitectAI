@@ -29,19 +29,11 @@ from solution_architect_ai.persistence.architecture.operation_store import (
     SqlAlchemyPublicationStore,
 )
 from solution_architect_ai.persistence.models import ProjectRow, TaskRow, WorkspaceRepositoryRow
+from solution_architect_ai.persistence.tasks.binding_mapping import read_task_binding
 
 
 def task_binding(task: TaskRow, scope: ProjectScope) -> TaskBinding:
-    return TaskBinding(
-        task.id,
-        task.project_id,
-        scope.workspace_id,
-        scope.repository_id,
-        task.branch_ref,
-        task.base_main_sha,
-        task.head_sha,
-        TaskGitState(task.git_state),
-    )
+    return read_task_binding(task, scope.workspace_id, scope.repository_id)
 
 
 class SqlAlchemyTaskStore:

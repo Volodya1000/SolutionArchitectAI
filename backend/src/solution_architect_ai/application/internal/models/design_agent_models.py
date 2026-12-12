@@ -1,17 +1,34 @@
 from typing import Annotated, ClassVar, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, field_validator
+from pydantic import ConfigDict, Field, JsonValue, TypeAdapter, field_validator, model_validator
 from pydantic.json_schema import GenerateJsonSchema, JsonSchemaMode
+
+from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 
 type DesignText = Annotated[str, Field(min_length=1, max_length=2000)]
 type DesignRef = Annotated[str, Field(min_length=1, max_length=32, pattern=r"^[A-Z][1-9][0-9]*$")]
 
 
-class DesignRecord(BaseModel):
+class DesignRecord(ImmutableDTO):
     model_config: ClassVar[ConfigDict] = ConfigDict(
-        extra="forbid", frozen=True, strict=True, str_strip_whitespace=True, allow_inf_nan=False
+        extra="forbid",
+        frozen=True,
+        strict=True,
+        str_strip_whitespace=True,
+        allow_inf_nan=False,
+        from_attributes=False,
+        json_schema_serialization_defaults_required=False,
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def immutable_arrays(cls, value: object) -> object:
+        if isinstance(value, dict):
+            return {
+                key: tuple(item) if isinstance(item, list) else item for key, item in value.items()
+            }
+        return value
 
 
 class DesignCitation(DesignRecord):
@@ -29,7 +46,7 @@ class DesignCitation(DesignRecord):
 
 class DesignClaim(DesignRecord):
     statement: DesignText
-    evidence: Annotated[list[DesignCitation], Field(min_length=1, max_length=16)]
+    evidence: Annotated[tuple[DesignCitation, ...], Field(min_length=1, max_length=16)]
 
 
 class ReuseComponent(DesignRecord):
@@ -60,7 +77,7 @@ class DesignAlternative(DesignRecord):
     description: DesignText
     consequences: DesignText
     boundaries: DesignText
-    evidence: Annotated[list[DesignCitation], Field(min_length=1, max_length=16)]
+    evidence: Annotated[tuple[DesignCitation, ...], Field(min_length=1, max_length=16)]
 
 
 class DesignProposal(DesignRecord):
@@ -68,9 +85,9 @@ class DesignProposal(DesignRecord):
     requirement_ref: DesignRef
     choice: ComponentChoice
     rationale: DesignClaim
-    considered_candidates: Annotated[list[CandidateAssessment], Field(max_length=30)]
+    considered_candidates: Annotated[tuple[CandidateAssessment, ...], Field(max_length=30)]
     alternative: DesignAlternative
-    unknown_conditions: Annotated[list[DesignText], Field(max_length=10)]
+    unknown_conditions: Annotated[tuple[DesignText, ...], Field(max_length=10)]
 
 
 class DesignNeedsInput(DesignRecord):
@@ -78,7 +95,7 @@ class DesignNeedsInput(DesignRecord):
     question: DesignText
     gap: DesignText
     dependent_decision: DesignText
-    available_evidence: Annotated[list[DesignCitation], Field(max_length=16)]
+    available_evidence: Annotated[tuple[DesignCitation, ...], Field(max_length=16)]
 
 
 class DataSetOperation(DesignRecord):
@@ -92,10 +109,10 @@ class DataSetOperation(DesignRecord):
     readiness: DesignText | None = None
     classification: DesignText | None = None
     retention_period: DesignText | None = None
-    clear_fields: list[Literal["readiness", "classification", "retention_period"]] = Field(
-        default_factory=list
+    clear_fields: tuple[Literal["readiness", "classification", "retention_period"], ...] = Field(
+        default_factory=tuple
     )
-    evidence: Annotated[list[DesignCitation], Field(min_length=1, max_length=16)]
+    evidence: Annotated[tuple[DesignCitation, ...], Field(min_length=1, max_length=16)]
 
 
 class DataFlowOperation(DesignRecord):
@@ -105,13 +122,13 @@ class DataFlowOperation(DesignRecord):
     name: Annotated[str, Field(min_length=1, max_length=200)]
     source_ref: DesignRef
     target_ref: DesignRef
-    data_refs: Annotated[list[str], Field(min_length=1, max_length=16)]
+    data_refs: Annotated[tuple[str, ...], Field(min_length=1, max_length=16)]
     access_mode: Literal["not_applicable", "read", "write", "read_write"]
     periodicity: DesignText
     transfer_window: DesignText | None = None
     readiness: DesignText | None = None
-    clear_fields: list[Literal["transfer_window", "readiness"]] = Field(default_factory=list)
-    evidence: Annotated[list[DesignCitation], Field(min_length=1, max_length=16)]
+    clear_fields: tuple[Literal["transfer_window", "readiness"], ...] = Field(default_factory=tuple)
+    evidence: Annotated[tuple[DesignCitation, ...], Field(min_length=1, max_length=16)]
 
 
 type DataOperation = Annotated[DataSetOperation | DataFlowOperation, Field(discriminator="tag")]
@@ -120,10 +137,10 @@ type DataOperation = Annotated[DataSetOperation | DataFlowOperation, Field(discr
 class DesignDataProposal(DesignRecord):
     tag: Literal["propose_data_flow"]
     requirement_ref: DesignRef
-    operations: Annotated[list[DataOperation], Field(min_length=1, max_length=4)]
+    operations: Annotated[tuple[DataOperation, ...], Field(min_length=1, max_length=4)]
     rationale: DesignClaim
     alternative: DesignAlternative
-    unknown_conditions: Annotated[list[DesignText], Field(max_length=10)]
+    unknown_conditions: Annotated[tuple[DesignText, ...], Field(max_length=10)]
 
 
 class InterfaceOperation(DesignRecord):
@@ -135,7 +152,7 @@ class InterfaceOperation(DesignRecord):
     protocol: Annotated[str, Field(min_length=1, max_length=100)]
     port: Annotated[int, Field(ge=1, le=65535)] | None
     security: DesignText
-    evidence: Annotated[list[DesignCitation], Field(min_length=1, max_length=16)]
+    evidence: Annotated[tuple[DesignCitation, ...], Field(min_length=1, max_length=16)]
 
 
 class InteractionOperation(DesignRecord):
@@ -148,13 +165,13 @@ class InteractionOperation(DesignRecord):
     interface_ref: Annotated[str, Field(min_length=1, max_length=48)]
     mode: DesignText
     flow_refs: Annotated[
-        list[DesignRef],
+        tuple[DesignRef, ...],
         Field(
             max_length=16,
             description="Add direct/reverse endpoint-pair links; retain existing links.",
         ),
     ]
-    evidence: Annotated[list[DesignCitation], Field(min_length=1, max_length=16)]
+    evidence: Annotated[tuple[DesignCitation, ...], Field(min_length=1, max_length=16)]
 
 
 type InteractionOperationChoice = Annotated[
@@ -165,21 +182,21 @@ type InteractionOperationChoice = Annotated[
 class DesignExceptionUse(DesignRecord):
     rule_ref: DesignRef
     exception_id: UUID
-    scope_refs: Annotated[list[DesignRef], Field(min_length=1, max_length=8)]
+    scope_refs: Annotated[tuple[DesignRef, ...], Field(min_length=1, max_length=8)]
     source_ref: DesignRef
     quote: DesignText
 
 
 class DesignInteractionProposal(DesignRecord):
     tag: Literal["propose_interactions"]
-    exception_uses: Annotated[list[DesignExceptionUse], Field(max_length=8)] = Field(
-        default_factory=list
+    exception_uses: Annotated[tuple[DesignExceptionUse, ...], Field(max_length=8)] = Field(
+        default_factory=tuple
     )
     requirement_ref: DesignRef
-    operations: Annotated[list[InteractionOperationChoice], Field(min_length=1, max_length=4)]
+    operations: Annotated[tuple[InteractionOperationChoice, ...], Field(min_length=1, max_length=4)]
     rationale: DesignClaim
     alternative: DesignAlternative
-    unknown_conditions: Annotated[list[DesignText], Field(max_length=10)]
+    unknown_conditions: Annotated[tuple[DesignText, ...], Field(max_length=10)]
 
 
 class InteractionDesignResponse(DesignRecord):
