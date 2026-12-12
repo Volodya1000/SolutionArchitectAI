@@ -11,24 +11,35 @@ test('manual rename during an answer, durable pin and unpin', async ({ page }, t
   test.setTimeout(90000);
   await page.goto('/');
   const first = await createChat(page);
-  await send(page, '# **Платежи** [slow]');
-  await openDiscussions(page);
-  await expect(page.getByRole('link', { name: 'Новый чат', exact: true })).toBeVisible();
-  await page.getByLabel('Действия чата: Новый чат', { exact: true }).click();
-  await page.getByRole('textbox', { name: 'Название чата' }).fill('План платежей');
-  await page.getByRole('button', { name: 'Сохранить название' }).click();
-  await expect(page.getByRole('link', { name: /^План платежей/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Закрепить чат', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Открепить чат', exact: true })).toBeVisible();
+  const fakeUrl = process.env['SAA_TEST_LLM_URL'];
+  const token = crypto.randomUUID();
+  const marker = fakeUrl ? `[answer:hold:${token}]` : '[slow]';
+  await send(page, `# **Платежи** ${marker}`);
+  await expect.poll(async () => (await fetchChatState(page, first)).runs[0]?.content).toBeTruthy();
+  try {
+    await openDiscussions(page);
+    await expect(page.getByRole('link', { name: 'Новый чат', exact: true })).toBeVisible();
+    await page.getByLabel('Действия чата: Новый чат', { exact: true }).click();
+    await page.getByRole('textbox', { name: 'Название чата' }).fill('План платежей');
+    await page.getByRole('button', { name: 'Сохранить название' }).click();
+    await expect(page.getByRole('link', { name: /^План платежей/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Закрепить чат', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Открепить чат', exact: true })).toBeVisible();
+    expect((await fetchChatState(page, first)).runs[0]?.status).toBe('running');
+  } finally {
+    if (fakeUrl) {
+      expect(new URL(fakeUrl).hostname).toBe('127.0.0.1');
+      const release = await page.request.post(`${fakeUrl}/test/answer/release/${token}`);
+      expect(release.ok()).toBe(true);
+    }
+  }
   await expect
     .poll(async () => (await fetchChatState(page, first)).runs[0]?.status, { timeout: 60000 })
     .toBe('completed');
   await page.reload();
   await expect(page.getByRole('link', { name: /^План платежей/ })).toBeVisible();
   const second = await createChat(page);
-  await expect(page.getByRole('region', { name: 'История сообщений' })).not.toContainText(
-    'Платежи [slow]',
-  );
+  await expect(page.getByRole('region', { name: 'История сообщений' })).not.toContainText(marker);
   await openDiscussions(page);
   const chats = page.getByRole('navigation', { name: 'Чаты' });
   await expect(chats.getByRole('link').first()).toHaveAttribute('href', new URL(first).pathname);

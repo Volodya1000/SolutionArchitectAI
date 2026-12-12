@@ -354,18 +354,36 @@ async def test_shutdown_and_restart_preserve_partial_history_without_replaying()
 async def test_manual_title_survives_late_answer_and_replay(client: httpx.AsyncClient) -> None:
     created: httpx.Response = await client.post("/api/chats", json={})
     chat: UUID = ChatView.model_validate_json(created.content).id
-    command: dict[str, str] = {"command_id": str(uuid4()), "content": "# **Платежи** [slow]"}
+    token: UUID = uuid4()
+    command: dict[str, str] = {
+        "command_id": str(uuid4()),
+        "content": f"# **Платежи** [answer:hold:{token}]",
+    }
     response: httpx.Response = await client.post(f"/api/chats/{chat}/runs", json=command)
     run: UUID = RunView.model_validate_json(response.content).id
-    assert (await chat_history(client, chat)).chat.title == "Новый чат"
-
-    renamed: httpx.Response = await client.patch(
-        f"/api/chats/{chat}", json={"title": "  Мой план  "}
-    )
-    assert renamed.status_code == 200
-    assert renamed.json()["title"] == "Мой план"
-    await wait_terminal(client, run, wait_seconds=60)
-    await client.post(f"/api/chats/{chat}/runs", json=command)
+    async with asyncio.timeout(15):
+        while True:
+            snapshot: ChatSnapshot = await chat_history(client, chat)
+            if snapshot.runs[0].content:
+                break
+            await asyncio.sleep(0.03)
+    fake_url: str = os.environ["SAA_LLM__BASE_URL"].removesuffix("/v1")
+    assert fake_url.startswith("http://127.0.0.1:")
+    try:
+        assert snapshot.chat.title == "Новый чат"
+        renamed: httpx.Response = await client.patch(
+            f"/api/chats/{chat}", json={"title": "  Мой план  "}
+        )
+        assert renamed.status_code == 200
+        assert renamed.json()["title"] == "Мой план"
+        assert (await chat_history(client, chat)).runs[0].status == RunStatus.RUNNING
+    finally:
+        async with httpx.AsyncClient() as provider:
+            release: httpx.Response = await provider.post(f"{fake_url}/test/answer/release/{token}")
+            release.raise_for_status()
+    assert (await wait_terminal(client, run)).status == RunStatus.COMPLETED
+    replay: httpx.Response = await client.post(f"/api/chats/{chat}/runs", json=command)
+    assert RunView.model_validate_json(replay.content, strict=True).id == run
     assert (await chat_history(client, chat)).chat.title == "Мой план"
 
 

@@ -2,8 +2,10 @@
 
 import json
 import os
+import re
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Event
 from typing import Final, Literal, TypedDict
 
 from tools.fake_llm.design import design_answer
@@ -11,6 +13,7 @@ from tools.fake_llm.sketches import sketch_answer
 from tools.fake_llm.titles import TITLE_CONTROLS, title_answer, title_request
 
 LISTEN_HOST: Final[str] = "0.0.0.0"  # nosec B104
+HELD_ANSWERS: Final[dict[str, Event]] = {}
 MODEL: Final[str] = "fake-chat"
 MANDATORY_CONFLICT_MARKER: Final[str] = "[clarification:mandatory-conflict]"
 type FinishReason = Literal["length", "stop"]
@@ -386,6 +389,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(payload).encode())
 
     def do_POST(self) -> None:
+        if self.path.startswith("/test/answer/release/"):
+            release: Event | None = HELD_ANSWERS.get(self.path.rsplit("/", 1)[-1])
+            if release is None:
+                self.send_error(404)
+                return
+            release.set()
+            self.send_response(204)
+            self.end_headers()
+            return
         if self.path.startswith("/test/title/release/"):
             TITLE_CONTROLS.release(self.path.rsplit("/", 1)[-1])
             self.send_response(200)
@@ -468,6 +480,10 @@ class Handler(BaseHTTPRequestHandler):
             answer *= 40
         if prompt == "Reply with exactly: OK":
             answer = "OK"
+        hold: re.Match[str] | None = re.search(r"\[answer:hold:([a-z0-9-]+)\]", prompt)
+        if hold is not None:
+            self.hold_answer(hold[1], answer[:8])
+            answer = answer[8:]
         offset: int
         for offset in range(0, len(answer), 8):
             self.chunk({"content": answer[offset : offset + 8]}, None)
@@ -478,6 +494,16 @@ class Handler(BaseHTTPRequestHandler):
         self.chunk({}, "length" if "[truncated]" in prompt else "stop")
         self.wfile.write(b"data: [DONE]\n\n")
         self.wfile.flush()
+
+    def hold_answer(self, token: str, first_chunk: str) -> None:
+        release: Event = Event()
+        HELD_ANSWERS[token] = release
+        try:
+            self.chunk({"content": first_chunk}, None)
+            if not release.wait(30):
+                raise ConnectionResetError("Test did not release the answer")
+        finally:
+            del HELD_ANSWERS[token]
 
     def chunk(self, delta: dict[str, str], finish: FinishReason | None) -> None:
         choice: CompletionChoice = {
