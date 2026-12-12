@@ -13,7 +13,7 @@ COPY tools/__init__.py tools/diagram_demo.py tools/diagram_demo_model.py tools/d
 COPY tools/design_demo_data /app/tools/design_demo_data
 RUN --mount=type=secret,id=proxy_ca \
     if [ -s /run/secrets/proxy_ca ]; then export SSL_CERT_FILE=/run/secrets/proxy_ca; fi; \
-    uv sync --locked --no-dev
+    uv sync --locked --no-dev && chmod -R g=u /app
 ENV PATH="/app/backend/.venv/bin:$PATH" SAA_CONFIG_ROOT=/app
 USER 10001:0
 CMD ["python", "-m", "solution_architect_ai.di.container"]
