@@ -294,6 +294,21 @@ it.each([
   },
 );
 
+it('discards a stale request count and asks to refresh before a new retry', async () => {
+  server.use(
+    http.post(`${root}/retry`, () =>
+      HttpResponse.json({ code: 'expected_requests_changed' }, { status: 409 }),
+    ),
+  );
+  show();
+  await userEvent.click(await screen.findByRole('button', { name: action }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Число запросов анализа изменилось');
+  expect(screen.queryByRole('button', { name: verify })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: action })).not.toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Обновить условия повтора' })).toBeEnabled();
+  expect(sessionStore.get(`extraction-retry:${retryTaskId}:${failedExtraction.id}`)).toBeNull();
+});
+
 it('explains a definitive unsupported response without retaining an uncertain command or suggesting another attempt', async () => {
   server.use(
     http.post(`${root}/retry`, () =>
