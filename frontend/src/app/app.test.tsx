@@ -24,7 +24,6 @@ const server = setupServer(
       config_digest: 'test-profile',
       mode: 'fake',
       structured_mode: 'native_json_schema',
-      output_limit: 6912,
     }),
   ),
   http.get('/api/chats/:id/discussion', () => HttpResponse.json(null)),

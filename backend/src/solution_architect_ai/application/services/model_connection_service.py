@@ -65,15 +65,15 @@ class ModelConnectionService:
             await self.runtime.execution.run(self._chat, timeout=60)
         except (GenerationFailure, TimeoutError) as error:
             return ModelCheckResult(
-                chat_ok=False, structured_ok=False, requests=1, error=diagnostic_error(error)
+                chat_ok=False, structured_ok=False, error=diagnostic_error(error)
             )
         try:
             await self.runtime.execution.run(self._structured, timeout=60)
         except (GenerationFailure, TimeoutError) as error:
             return ModelCheckResult(
-                chat_ok=True, structured_ok=False, requests=2, error=diagnostic_error(error)
+                chat_ok=True, structured_ok=False, error=diagnostic_error(error)
             )
-        return ModelCheckResult(chat_ok=True, structured_ok=True, requests=2)
+        return ModelCheckResult(chat_ok=True, structured_ok=True)
 
     async def _chat(self) -> None:
         async with self.runtime.capacity.hold():

@@ -35,7 +35,7 @@ test('a provisioned project creates independent tasks and retains BRD and chat a
   await page.locator('summary').filter({ hasText: 'fake-chat' }).click();
   const connection = page.getByRole('region', { name: 'Подключение модели' });
   await expect(connection).toContainText('Fake');
-  await connection.getByRole('button', { name: 'Разрешить до 2 запросов и проверить' }).click();
+  await connection.getByRole('button', { name: 'Проверить подключение' }).click();
   await expect(connection.getByRole('status')).toContainText('Чат: успешно. JSON: успешно.');
   await page.locator('summary').filter({ hasText: 'fake-chat' }).click();
   const chat = await createChat(page);

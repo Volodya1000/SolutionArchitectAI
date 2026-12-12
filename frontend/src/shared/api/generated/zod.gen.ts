@@ -234,7 +234,6 @@ export const zChatUpdate = z.object({
  * CheckModel
  */
 export const zCheckModel = z.object({
-  authorized_requests: z.literal(2),
   config_digest: z.string(),
   endpoint: z.string(),
   model: z.string(),
@@ -805,7 +804,6 @@ export const zMessageView = z.object({
 export const zModelCheckResult = z.object({
   chat_ok: z.boolean(),
   error: z.string().nullable(),
-  requests: z.int(),
   structured_ok: z.boolean(),
 });
 
@@ -2172,7 +2170,6 @@ export const zModelConnection = z.object({
   endpoint: z.string(),
   mode: z.enum(['local', 'external', 'fake']),
   model: z.string(),
-  output_limit: z.int(),
   structured_mode: zStructuredMode,
 });
 

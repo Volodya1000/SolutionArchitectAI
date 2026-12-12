@@ -34,7 +34,6 @@ export function ModelConnectionIndicator() {
           config_digest: connection?.config_digest,
           model: connection?.model,
           endpoint: connection?.endpoint,
-          authorized_requests: 2,
         }),
       }),
     retry: false,
@@ -61,12 +60,7 @@ export function ModelConnectionIndicator() {
         </p>
         <p>Структурированный режим: {connection.structured_mode}</p>
         {connection.mode === 'fake' && <p>Тестовая модель. Качество анализа BRD не проверяется.</p>}
-        <p>
-          Проба чата и JSON без BRD: до 2 запросов, без повторов и запросов метаданных. Лимит ответа
-          каждого запроса: {connection.output_limit} токенов. Для внешней модели это расходует ваш
-          бюджет.
-        </p>
-        <p>До успешной пробы подключение не подтверждено.</p>
+        <p>Проверка чата и структурированного ответа без передачи документов.</p>
         <p>Настройка: ./start.sh configure, затем ./start.sh. Ключ вводится скрыто.</p>
         <Button
           variant="ghost"
@@ -79,7 +73,7 @@ export function ModelConnectionIndicator() {
           Обновить профиль
         </Button>
         <Button disabled={check.isPending} onClick={() => check.mutate()}>
-          {check.isPending ? 'Проверяем…' : 'Разрешить до 2 запросов и проверить'}
+          {check.isPending ? 'Проверяем…' : 'Проверить подключение'}
         </Button>
         <ModelCheckStatus data={check.data} failed={check.isError} />
       </section>
@@ -105,7 +99,7 @@ function ModelCheckStatus({
   return (
     <p role="status">
       Чат: {data.chat_ok ? 'успешно' : 'не пройден'}. JSON:{' '}
-      {data.structured_ok ? 'успешно' : 'не пройден'}. Запросов: {data.requests}.
+      {data.structured_ok ? 'успешно' : 'не пройден'}.
       {data.error &&
         ` ${errors[data.error] ?? 'Получен несовместимый ответ. Проверьте модель и структурированный режим.'}`}
     </p>

@@ -112,7 +112,7 @@ case "$action" in
     curl --noproxy '*' -fsS --max-time 10 "$address/" >/dev/null || fail 'Интерфейс недоступен. Выполните ./start.sh status.'
     projects="$(curl --noproxy '*' -fsS --max-time 15 "$address/api/projects")"
     [[ "$projects" == *'"can_create_tasks":true'* ]] || fail 'Подготовка проекта не завершена. Откройте меню проекта в приложении: там указаны причина и восстановление. Не удаляйте volumes.'
-    printf 'Готово за %s с: %s\nОткройте меню проекта → Новая задача → Документы → загрузите BRD.\nВ индикаторе модели проверьте режим и явно разрешите пробу в пределах своего бюджета.\nОстановка: ./start.sh stop. Данные в volumes %s_{postgres-data,git-data,file-data}.\n' "$((SECONDS-started))" "$address" "$project"
+    printf 'Готово за %s с: %s\nОткройте меню проекта → Новая задача → Документы → загрузите BRD.\nВ индикаторе модели проверьте режим и нажмите «Проверить подключение».\nОстановка: ./start.sh stop. Данные в volumes %s_{postgres-data,git-data,file-data}.\n' "$((SECONDS-started))" "$address" "$project"
     ;;
   *) fail 'Использование: ./start.sh [start|stop|status|configure|update]' ;;
 esac

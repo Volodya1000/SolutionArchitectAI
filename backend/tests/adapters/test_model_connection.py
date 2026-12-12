@@ -45,7 +45,7 @@ class ProbeTransport(Provider):
         (0, 200, "llm_connection", 1),
     ],
 )
-async def test_probe_has_explicit_budget_no_metadata_no_brd_and_sanitized_errors(
+async def test_connection_check_needs_no_budget_approval_and_sanitizes_errors(
     tmp_path: Path,
     chat_status: int,
     structured_status: int,
@@ -117,7 +117,6 @@ async def test_probe_has_explicit_budget_no_metadata_no_brd_and_sanitized_errors
                     "endpoint": "https://probe.invalid/v1",
                     "mode": "external",
                     "structured_mode": "native_json_schema",
-                    "output_limit": 512,
                 }
                 assert not requests
                 blocked: httpx.Response = await client.post(
@@ -125,18 +124,6 @@ async def test_probe_has_explicit_budget_no_metadata_no_brd_and_sanitized_errors
                     json={
                         "model": "probe-model",
                         "endpoint": "https://probe.invalid/v1",
-                        "authorized_requests": 0,
-                        "config_digest": digest,
-                    },
-                )
-                assert blocked.status_code == 422
-                assert not requests
-                blocked = await client.post(
-                    "/api/model/check",
-                    json={
-                        "model": "probe-model",
-                        "endpoint": "https://probe.invalid/v1",
-                        "authorized_requests": 2,
                         "config_digest": "outdated-profile",
                     },
                 )
@@ -147,7 +134,6 @@ async def test_probe_has_explicit_budget_no_metadata_no_brd_and_sanitized_errors
                     json={
                         "model": "probe-model",
                         "endpoint": "https://probe.invalid/v1",
-                        "authorized_requests": 2,
                         "config_digest": digest,
                     },
                 )
@@ -155,7 +141,6 @@ async def test_probe_has_explicit_budget_no_metadata_no_brd_and_sanitized_errors
                 assert result.json() == {
                     "chat_ok": chat_status == 200,
                     "structured_ok": expected_error is None,
-                    "requests": expected_requests,
                     "error": expected_error,
                 }
                 assert "private-test-key" not in result.text + info.text

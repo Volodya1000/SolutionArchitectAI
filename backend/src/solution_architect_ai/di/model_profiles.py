@@ -49,5 +49,4 @@ def connection_info(settings: LLMSettings) -> ModelConnection:
         endpoint=settings.base_url,
         mode=mode,
         structured_mode=StructuredMode(settings.structured_mode),
-        output_limit=settings.output_limit,
     )

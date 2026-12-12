@@ -85,7 +85,6 @@ for (const width of [1440, 390, 360]) {
         endpoint: 'http://fake-llm:8000/v1',
         mode: 'fake',
         structured_mode: 'native_json_schema',
-        output_limit: 6912,
         config_digest: 'fixture',
       },
       '/api/chats': [snapshot.chat],

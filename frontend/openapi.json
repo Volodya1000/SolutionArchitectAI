@@ -2004,11 +2004,6 @@
       "CheckModel": {
         "additionalProperties": false,
         "properties": {
-          "authorized_requests": {
-            "const": 2,
-            "title": "Authorized Requests",
-            "type": "integer"
-          },
           "config_digest": {
             "title": "Config Digest",
             "type": "string"
@@ -2022,7 +2017,7 @@
             "type": "string"
           }
         },
-        "required": ["config_digest", "model", "endpoint", "authorized_requests"],
+        "required": ["config_digest", "model", "endpoint"],
         "title": "CheckModel",
         "type": "object"
       },
@@ -5976,16 +5971,12 @@
             ],
             "title": "Error"
           },
-          "requests": {
-            "title": "Requests",
-            "type": "integer"
-          },
           "structured_ok": {
             "title": "Structured Ok",
             "type": "boolean"
           }
         },
-        "required": ["chat_ok", "structured_ok", "requests", "error"],
+        "required": ["chat_ok", "structured_ok", "error"],
         "title": "ModelCheckResult",
         "type": "object"
       },
@@ -6009,22 +6000,11 @@
             "title": "Model",
             "type": "string"
           },
-          "output_limit": {
-            "title": "Output Limit",
-            "type": "integer"
-          },
           "structured_mode": {
             "$ref": "#/components/schemas/StructuredMode"
           }
         },
-        "required": [
-          "config_digest",
-          "model",
-          "endpoint",
-          "mode",
-          "structured_mode",
-          "output_limit"
-        ],
+        "required": ["config_digest", "model", "endpoint", "mode", "structured_mode"],
         "title": "ModelConnection",
         "type": "object"
       },

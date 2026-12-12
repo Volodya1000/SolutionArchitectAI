@@ -65,7 +65,6 @@ async function prepare(page: Page): Promise<void> {
       endpoint: 'http://fake-llm:8000/v1',
       mode: 'fake',
       structured_mode: 'native_json_schema',
-      output_limit: 6912,
       config_digest: 'fixture',
     },
     '/api/preferences': { theme: 'light' },

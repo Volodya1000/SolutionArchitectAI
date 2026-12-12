@@ -1080,10 +1080,6 @@ export type ChatView = {
  */
 export type CheckModel = {
   /**
-   * Authorized Requests
-   */
-  authorized_requests: 2;
-  /**
    * Config Digest
    */
   config_digest: string;
@@ -3315,10 +3311,6 @@ export type ModelCheckResult = {
    */
   error: string | null;
   /**
-   * Requests
-   */
-  requests: number;
-  /**
    * Structured Ok
    */
   structured_ok: boolean;
@@ -3344,10 +3336,6 @@ export type ModelConnection = {
    * Model
    */
   model: string;
-  /**
-   * Output Limit
-   */
-  output_limit: number;
   structured_mode: StructuredMode;
 };
 

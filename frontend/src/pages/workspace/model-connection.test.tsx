@@ -11,7 +11,7 @@ beforeAll(() => server.listen());
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-it('shows the configured destination without provider calls and authorizes only the displayed profile', async () => {
+it('shows the destination and checks the displayed profile on demand without budget approval', async () => {
   let checks = 0;
   let profile = 'first';
   server.use(
@@ -19,10 +19,9 @@ it('shows the configured destination without provider calls and authorizes only 
       HttpResponse.json({
         config_digest: profile,
         model: 'local-model',
-        endpoint: 'http://gpu-box:1234/v1',
+        endpoint: profile === 'first' ? 'http://gpu-box:1234/v1' : 'http://gpu-box:4321/v1',
         mode: 'local',
         structured_mode: 'native_json_schema',
-        output_limit: profile === 'first' ? 512 : 1024,
       }),
     ),
     http.post('/api/model/check', async ({ request }) => {
@@ -30,10 +29,9 @@ it('shows the configured destination without provider calls and authorizes only 
       expect(await request.json()).toEqual({
         config_digest: profile,
         model: 'local-model',
-        endpoint: 'http://gpu-box:1234/v1',
-        authorized_requests: 2,
+        endpoint: profile === 'first' ? 'http://gpu-box:1234/v1' : 'http://gpu-box:4321/v1',
       });
-      return HttpResponse.json({ chat_ok: true, structured_ok: true, requests: 2, error: null });
+      return HttpResponse.json({ chat_ok: true, structured_ok: true, error: null });
     }),
   );
   render(
@@ -43,20 +41,15 @@ it('shows the configured destination without provider calls and authorizes only 
   );
   await userEvent.click(await screen.findByText('local-model · Локальная'));
   expect(screen.getByText(/http:\/\/gpu-box:1234\/v1/)).toBeVisible();
-  expect(screen.getByText(/512 токенов/)).toBeVisible();
   expect(checks).toBe(0);
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Разрешить до 2 запросов и проверить' }),
-  );
+  await userEvent.click(screen.getByRole('button', { name: 'Проверить подключение' }));
   expect(await screen.findByRole('status')).toHaveTextContent('Чат: успешно. JSON: успешно.');
   profile = 'changed';
   await userEvent.click(screen.getByRole('button', { name: 'Обновить профиль' }));
-  expect(await screen.findByText(/1024 токенов/)).toBeVisible();
+  expect(await screen.findByText(/http:\/\/gpu-box:4321\/v1/)).toBeVisible();
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
   expect(checks).toBe(1);
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Разрешить до 2 запросов и проверить' }),
-  );
+  await userEvent.click(screen.getByRole('button', { name: 'Проверить подключение' }));
   expect(await screen.findByRole('status')).toHaveTextContent('Чат: успешно. JSON: успешно.');
   expect(checks).toBe(2);
 });
