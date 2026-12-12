@@ -29,11 +29,12 @@ def check() -> None:
         raise RuntimeError("Git is required to list tracked Markdown files")
 
     result: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603
-        [git, "ls-files", "*.md"], cwd=root, check=True, capture_output=True, text=True
+        [git, "ls-files", "-z", "*.md"], cwd=root, check=True, capture_output=True, text=True
     )
     failures: list[str] = [
         failure
-        for name in result.stdout.splitlines()
+        for name in result.stdout.split("\0")
+        if name
         for failure in broken_links(root / name, name)
     ]
     if failures:

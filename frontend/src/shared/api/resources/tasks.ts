@@ -14,3 +14,5 @@ export const createTask = (projectId: string, command: { operation_id: string; t
     method: 'POST',
     body: JSON.stringify(command),
   });
+
+export type ProjectSummary = z.infer<typeof zProjectSummary>;

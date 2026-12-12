@@ -2,7 +2,8 @@ import { Check, ChevronDown, FolderClosed, Plus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../shared/ui/button';
 import { useTaskNavigate, useTaskScope } from '../../shared/api/scope/task-context';
-import type { ProjectSummary, TaskSummary } from '../../shared/api/generated/types.gen';
+import type { TaskSummary } from '../../shared/api/generated/types.gen';
+import type { ProjectSummary } from '../../shared/api/resources/tasks';
 import type { TaskSelection } from './task-selection';
 import { CreateTaskForm } from './task-create';
 
@@ -225,6 +226,16 @@ function TaskOptions({
         </p>
       )}
       {selection.ready && tasks.length === 0 && <p className="notice">В проекте пока нет задач.</p>}
+      {project.setup_error && (
+        <p role="alert" className="notice">
+          Хранилище проекта недоступно ({project.setup_error}). Остановите приложение и проверьте
+          подключение git-data. При потере восстановите согласованную резервную копию git-data, БД и
+          file-data. После исправления перезапустите приложение. Не удаляйте volumes.{' '}
+          <Button variant="ghost" onClick={() => void selection.projects.refetch()}>
+            Проверить состояние
+          </Button>
+        </p>
+      )}
       {project.can_create_tasks && (
         <Button className="create-task-button" variant="outline" onClick={create}>
           <Plus size={15} aria-hidden="true" />

@@ -1,0 +1,170 @@
+#0 building with "saa-p02-baseline-20261212" instance using docker-container driver
+
+#1 [internal] load build definition from backend-before.Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 1.50kB 0.1s done
+#1 DONE 0.3s
+
+#2 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 217B 0.0s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#6 resolve ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d 0.0s done
+#6 DONE 0.1s
+
+#7 [base 1/9] FROM docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+#7 resolve docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86 0.0s done
+#7 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 63.57kB 0.1s done
+#5 DONE 0.1s
+
+#8 [base 3/9] RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [base 4/9] WORKDIR /app/backend
+#9 CACHED
+
+#10 [base 2/9] COPY --from=ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d /uv /bin/uv
+#10 CACHED
+
+#11 [base 5/9] COPY backend/pyproject.toml backend/uv.lock backend/.python-version backend/alembic.ini ./
+#11 CACHED
+
+#12 [base 6/9] COPY backend/src ./src
+#12 DONE 0.3s
+
+#13 [base 7/9] COPY tools/__init__.py tools/diagram_demo.py tools/diagram_demo_model.py tools/design_demo.py tools/design_demo_model.py tools/llm_smoke.py /app/tools/
+#13 DONE 1.2s
+
+#14 [base 8/9] COPY tools/design_demo_data /app/tools/design_demo_data
+#14 DONE 0.6s
+
+#15 [base 9/9] RUN --mount=type=secret,id=proxy_ca     if [ -s /run/secrets/proxy_ca ]; then export SSL_CERT_FILE=/run/secrets/proxy_ca; fi;     uv sync --locked --no-dev && mkdir -p /data/git /data/files && chmod -R g=u /data /app
+#15 19.92 Using CPython 3.13.9 interpreter at: /usr/local/bin/python3.13
+#15 19.92 Creating virtual environment at: .venv
+#15 19.94 Resolved 115 packages in 3ms
+#15 20.04    Building solution-architect-ai @ file:///app/backend
+#15 21.07 Downloading openai (2.3MiB)
+#15 21.07 Downloading langsmith (1.1MiB)
+#15 21.07 Downloading lxml (5.0MiB)
+#15 21.08 Downloading pydantic-core (2.2MiB)
+#15 21.08 Downloading sqlalchemy (4.5MiB)
+#15 21.15 Downloading zstandard (5.3MiB)
+#15 21.16 Downloading psycopg-binary (3.7MiB)
+#15 21.16 Downloading uvloop (4.3MiB)
+#15 21.16 Downloading tiktoken (1.1MiB)
+#15 23.04  Downloaded langsmith
+#15 23.06  Downloaded tiktoken
+#15 23.59  Downloaded pydantic-core
+#15 23.81  Downloaded openai
+#15 24.67  Downloaded psycopg-binary
+#15 24.75  Downloaded uvloop
+#15 24.81  Downloaded sqlalchemy
+#15 24.89  Downloaded zstandard
+#15 24.90  Downloaded lxml
+#15 25.46       Built solution-architect-ai @ file:///app/backend
+#15 25.47 Prepared 70 packages in 5.52s
+#15 29.13 Installed 70 packages in 3.65s
+#15 30.99 Bytecode compiled 4584 files in 1.86s
+#15 30.99  + alembic==1.20.1
+#15 30.99  + annotated-doc==0.0.7
+#15 30.99  + annotated-types==0.8.0
+#15 30.99  + anyio==4.16.0
+#15 30.99  + certifi==2026.11.20
+#15 30.99  + charset-normalizer==3.5.3
+#15 30.99  + click==8.5.1
+#15 30.99  + dishka==1.10.1
+#15 30.99  + distro==1.9.0
+#15 30.99  + fastapi==0.165.0
+#15 30.99  + greenlet==3.5.6
+#15 30.99  + h11==0.16.0
+#15 30.99  + httpcore==1.0.9
+#15 30.99  + httpcore2==2.16.2
+#15 30.99  + httptools==0.9.0
+#15 30.99  + httpx==0.28.1
+#15 30.99  + httpx2==2.16.2
+#15 30.99  + idna==3.20
+#15 30.99  + jiter==0.19.0
+#15 30.99  + jsonpatch==1.48
+#15 30.99  + jsonpointer==3.12
+#15 30.99  + langchain-core==1.8.4
+#15 30.99  + langchain-openai==1.8.5
+#15 31.00  + langchain-protocol==0.0.22
+#15 31.00  + langgraph==1.2.24
+#15 31.00  + langgraph-checkpoint==4.3.2
+#15 31.00  + langgraph-checkpoint-postgres==3.3.0
+#15 31.00  + langgraph-prebuilt==1.1.3
+#15 31.00  + langgraph-sdk==0.4.16
+#15 31.00  + langsmith==0.16.12
+#15 31.00  + lxml==6.1.3
+#15 31.00  + mako==1.4.3
+#15 31.00  + markdown-it-py==4.3.0
+#15 31.00  + markupsafe==3.0.4
+#15 31.00  + mdurl==0.1.2
+#15 31.00  + meteorjson==3.13.0
+#15 31.00  + openai==3.59.0
+#15 31.00  + opentelemetry-api==1.45.2
+#15 31.00  + ormsgpack==1.13.1
+#15 31.00  + packaging==26.4
+#15 31.00  + psycopg==3.3.9
+#15 31.00  + psycopg-binary==3.3.9
+#15 31.00  + psycopg-pool==3.3.3
+#15 31.00  + pydantic==2.14.4
+#15 31.00  + pydantic-core==2.50.5
+#15 31.00  + pydantic-settings==2.16.3
+#15 31.00  + pypdf==6.21.4
+#15 31.00  + python-docx==1.2.0
+#15 31.00  + python-dotenv==1.2.4
+#15 31.00  + pyyaml==6.0.4
+#15 31.00  + regex==2026.11.24
+#15 31.00  + requests==2.34.2
+#15 31.00  + requests-toolbelt==1.0.0
+#15 31.00  + sniffio==1.3.1
+#15 31.00  + solution-architect-ai==0.1.0 (from file:///app/backend)
+#15 31.00  + sqlalchemy==2.1.9
+#15 31.00  + starlette==1.10.0
+#15 31.00  + tenacity==9.2.1
+#15 31.00  + tiktoken==0.14.0
+#15 31.00  + truststore==0.10.5
+#15 31.00  + typing-extensions==4.16.0
+#15 31.00  + typing-inspection==0.4.5
+#15 31.00  + urllib3==2.8.0
+#15 31.00  + uuid-utils==0.19.0
+#15 31.00  + uvicorn==0.54.0
+#15 31.00  + uvloop==0.23.0
+#15 31.00  + watchfiles==1.3.0
+#15 31.00  + websockets==17.4
+#15 31.00  + xxhash==4.1.0
+#15 31.00  + zstandard==0.25.0
+#15 DONE 37.5s
+
+#16 exporting to oci image format
+#16 exporting layers
+#16 exporting layers 13.2s done
+#16 exporting manifest sha256:4ccd445e75ebaabba169fdc4670a5a7277efc94693f5b4456f8dc50c25d47394
+#16 exporting manifest sha256:4ccd445e75ebaabba169fdc4670a5a7277efc94693f5b4456f8dc50c25d47394 0.2s done
+#16 exporting config sha256:4665cc346bcbf9eb64fad2172518e134f5aa57dadb89f2330a527ba5b67bec86
+#16 exporting config sha256:4665cc346bcbf9eb64fad2172518e134f5aa57dadb89f2330a527ba5b67bec86 0.2s done
+#16 sending tarball
+#16 ...
+
+#17 importing to docker
+#17 DONE 0.0s
+
+#16 exporting to oci image format
+#16 sending tarball 19.7s done
+#16 DONE 33.4s
+
+View build details: docker-desktop://dashboard/build/saa-p02-baseline-20261212/saa-p02-baseline-202612120/q8ok0m07zbyyccjm7mr82h2je

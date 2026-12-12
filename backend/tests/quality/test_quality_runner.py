@@ -9,6 +9,16 @@ from tools import quality
 from tools.quality_runtime import RuntimeEnvironment
 
 
+def test_quality_runner_selects_test_mode_and_excludes_real_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SAA_MODE", "production")
+    monkeypatch.setenv("SAA_LLM__API_KEY", "private-developer-key")
+    environment: dict[str, str] = quality.clean_environment()
+    assert environment["SAA_MODE"] == "test"
+    assert "SAA_LLM__API_KEY" not in environment
+
+
 @pytest.fixture(name="commands")
 def recorded_commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     monkeypatch.delenv("QUALITY_COVERAGE", raising=False)

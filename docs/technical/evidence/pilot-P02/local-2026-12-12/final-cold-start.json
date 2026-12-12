@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-12-12T16:53:56.736015+00:00",
+  "imagesBefore": 0,
+  "volumesBefore": 0,
+  "buildCacheBytesBefore": 0,
+  "daemon": "saa-p02-final-engine-20261212",
+  "lastImageBuiltSeconds": 222.629,
+  "firstContainerCreatingSeconds": 222.7,
+  "exitCode": 1,
+  "applicationReadySeconds": 315.838,
+  "finishedAt": "2026-12-12T16:59:12.582177+00:00"
+}

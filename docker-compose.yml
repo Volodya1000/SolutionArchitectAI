@@ -11,9 +11,10 @@ services:
       SAA_SERVER__HOST: ${SAA_SERVER__HOST:-0.0.0.0}
       SAA_SERVER__PORT: ${SAA_SERVER__PORT:-8000}
       SAA_DATABASE__CREDENTIALS__PASSWORD: ${SAA_DATABASE__CREDENTIALS__PASSWORD:-local-development-only}
-      SAA_LLM__BASE_URL: ${SAA_LLM__BASE_URL:-http://fake-llm:8000/v1}
-      SAA_LLM__MODEL: ${SAA_LLM__MODEL:-fake-chat}
-      SAA_LLM__API_KEY: ${SAA_LLM__API_KEY:-local-no-external-key}
+      SAA_LLM__BASE_URL: ${SAA_LLM__BASE_URL:-}
+      SAA_LLM__MODEL: ${SAA_LLM__MODEL:-}
+      SAA_LLM__API_KEY: ${SAA_LLM__API_KEY:-}
+      SAA_LLM__CONNECTION_MODE:
       SAA_LLM__TRUST_ENV:
       SAA_LLM__CONTEXT_WINDOW:
       SAA_LLM__OUTPUT_LIMIT:

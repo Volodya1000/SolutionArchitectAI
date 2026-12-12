@@ -1,0 +1,460 @@
+{
+  "sourceCommit": "f164c43949975c29e1c59a66e7910b2e1c4d09d9",
+  "installationStartedAt": "2026-12-12T16:31:58.102177+00:00",
+  "automation": true,
+  "humanAcceptance": false,
+  "browser": "159.0.4402.55",
+  "stages": [
+    {
+      "stage": "ui-opened",
+      "at": "2026-12-12T16:36:20.023Z"
+    },
+    {
+      "stage": "gemini-chat-json-verified",
+      "at": "2026-12-12T16:36:22.758Z",
+      "seconds": 2.399
+    },
+    {
+      "stage": "first-task-ready-with-real-model",
+      "at": "2026-12-12T16:36:23.266Z",
+      "seconds": 265.164,
+      "task": "/tasks/52e5c32a-af57-4b6c-a2d7-87f9b08de636"
+    },
+    {
+      "stage": "ordinary-chat-completed",
+      "at": "2026-12-12T16:36:25.742Z",
+      "seconds": 1.397
+    },
+    {
+      "stage": "brd-b-uploaded",
+      "at": "2026-12-12T16:36:27.029Z",
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821"
+    },
+    {
+      "stage": "real-brd-analysis-started",
+      "at": "2026-12-12T16:36:27.162Z",
+      "runId": "80814884-e1a0-41a5-bc12-7094ff941e66"
+    },
+    {
+      "stage": "failed",
+      "at": "2026-12-12T16:36:28.291Z",
+      "error": "Error: No verified requirement: failed/unsupported"
+    }
+  ],
+  "profile": {
+    "config_digest": "3e6854aa9b8be9bfc3dca2616342986e3d8f2d57d4c620c28cb19d63ea6c7b5e",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "mode": "external",
+    "structured_mode": "native_json_schema"
+  },
+  "probe": {
+    "chat_ok": true,
+    "structured_ok": true,
+    "error": null
+  },
+  "probeSeconds": 2.399,
+  "firstTask": {
+    "task_id": "52e5c32a-af57-4b6c-a2d7-87f9b08de636",
+    "project_id": "10000000-0000-4000-8000-000000000001",
+    "workspace_id": "10000000-0000-4000-8000-000000000004",
+    "repository_id": "03be73f0-3a09-49f5-a1cc-7a99634e11e4",
+    "branch_ref": "refs/heads/task/52e5c32a-af57-4b6c-a2d7-87f9b08de636",
+    "base_main_sha": "53be497ac1fd647cbaf00133eb74d62c2ab72b98",
+    "head_sha": "53be497ac1fd647cbaf00133eb74d62c2ab72b98",
+    "git_state": "ready"
+  },
+  "k1Seconds": 265.164,
+  "chatUrl": "/tasks/52e5c32a-af57-4b6c-a2d7-87f9b08de636/chats/5a8964e8-ca18-457f-9f3e-1e80bfe18c9d",
+  "chatSeconds": 1.397,
+  "chatSnapshot": {
+    "chat": {
+      "id": "5a8964e8-ca18-457f-9f3e-1e80bfe18c9d",
+      "task_id": "52e5c32a-af57-4b6c-a2d7-87f9b08de636",
+      "title": "Новый чат",
+      "pinned": false,
+      "title_state": "running",
+      "title_revision": 1,
+      "state": "open",
+      "state_revision": 0,
+      "created_at": "2026-12-12T16:36:23.387538Z"
+    },
+    "messages": [
+      {
+        "id": "ad8514c1-9b74-4c4e-a18c-d149b3187871",
+        "role": "user",
+        "content": "Ответь одной короткой фразой по-русски: подключение Gemini работает.",
+        "position": 1,
+        "incomplete": false
+      },
+      {
+        "id": "e73bc115-743f-4b10-84cb-ea3a1a9e72a1",
+        "role": "assistant",
+        "content": "Подключение Gemini работает.",
+        "position": 2,
+        "incomplete": false
+      }
+    ],
+    "runs": [
+      {
+        "id": "c43a5c70-0d42-4cb4-8daf-84ddc5b3de91",
+        "chat_id": "5a8964e8-ca18-457f-9f3e-1e80bfe18c9d",
+        "assistant_message_id": "e73bc115-743f-4b10-84cb-ea3a1a9e72a1",
+        "status": "completed",
+        "sequence": 3,
+        "content": "Подключение Gemini работает.",
+        "incomplete": false,
+        "error_code": null,
+        "model": "gemini-3.1-flash-lite",
+        "config_digest": "a69b5df525a1142078f204f481797f62fcf28826db46e3efa73c51fd511adb3d",
+        "created_at": "2026-12-12T16:36:24.355176Z"
+      }
+    ]
+  },
+  "documents": [
+    {
+      "file_id": "675f3308-97f5-48b9-81bd-c47570348452",
+      "task_id": "52e5c32a-af57-4b6c-a2d7-87f9b08de636",
+      "name": "rooms.md",
+      "created_at": "2026-12-12T16:36:26.689734Z",
+      "latest_version": {
+        "file_id": "675f3308-97f5-48b9-81bd-c47570348452",
+        "version_id": "d199ef67-ae85-493b-9cee-3780ef29468a",
+        "task_id": "52e5c32a-af57-4b6c-a2d7-87f9b08de636",
+        "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+        "mime_type": "text/markdown",
+        "size": 2392,
+        "original_name": "rooms.md",
+        "uploaded_at": "2026-12-12T16:36:26.693059Z",
+        "storage_key": "52e5c32a-af57-4b6c-a2d7-87f9b08de636/d199ef67-ae85-493b-9cee-3780ef29468a"
+      }
+    }
+  ],
+  "input": {
+    "path": "docs/technical/pilot/inputs/rooms.md",
+    "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821"
+  },
+  "parsed": {
+    "file_id": "675f3308-97f5-48b9-81bd-c47570348452",
+    "version_id": "d199ef67-ae85-493b-9cee-3780ef29468a",
+    "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+    "parser_version": "documents-v1",
+    "text": "# Бронирование переговорных\n\nРедакция 1.0. Синтетические бизнес-требования.\n\nСотрудник выбирает переговорную, видит свободные интервалы и бронирует\nпомещение. Организатор может отменить свою бронь. Другим сотрудникам видна\nзанятость, но не тема встречи и не имя организатора.\n\n## Правила бронирования\n\nБронь начинается в рабочий день между 09:00 и 17:30 по местному времени\nофиса и заканчивается не позднее 18:00. Продолжительность кратна 30 минутам,\nминимум 30 минут, максимум 2 часа. Смежные интервалы разрешены.\nПри одновременном запросе одного интервала на одну комнату подтверждение\nполучает только один сотрудник. Второй видит конфликт и обновлённую занятость.\n\n## Доступные сведения\n\nЕдиный корпоративный справочник помещений уже работает. Он возвращает код\nкомнаты, название, офис, часовой пояс и вместимость по запросу через HTTPS\nна порту 443. Справочник доступен только для чтения. Брони в нём не хранятся.\nВход сотрудника обеспечивает действующая корпоративная система авторизации.\nИнтеграция с календарями и отправка уведомлений в эту редакцию не входят.\n\n## Качество обслуживания\n\nПри 50 одновременных пользователях список свободных комнат должен открываться\nне более чем за 2 секунды для 95% запросов. При недоступности справочника\nсоздание новых броней приостанавливается, уже подтверждённые сохраняются.\n",
+    "fragments": [
+      {
+        "fragment_id": "8bdca2cf-e049-5f7b-b396-0114e447b250",
+        "text": "# Бронирование переговорных",
+        "locator": {
+          "kind": "lines",
+          "start": 1,
+          "end": 1,
+          "section": "Бронирование переговорных",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "cced3304-7976-5ed2-8477-72290dfe9588",
+        "text": "Редакция 1.0. Синтетические бизнес-требования.",
+        "locator": {
+          "kind": "lines",
+          "start": 3,
+          "end": 3,
+          "section": "Бронирование переговорных",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "aff7ce26-f459-5276-aeee-a4a3778520d8",
+        "text": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует",
+        "locator": {
+          "kind": "lines",
+          "start": 5,
+          "end": 5,
+          "section": "Бронирование переговорных",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "1a1d596d-83f3-5987-a253-a2eef0437532",
+        "text": "помещение. Организатор может отменить свою бронь. Другим сотрудникам видна",
+        "locator": {
+          "kind": "lines",
+          "start": 6,
+          "end": 6,
+          "section": "Бронирование переговорных",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "ecf4a7f5-b551-57ae-9f8c-2c9b9462618d",
+        "text": "занятость, но не тема встречи и не имя организатора.",
+        "locator": {
+          "kind": "lines",
+          "start": 7,
+          "end": 7,
+          "section": "Бронирование переговорных",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "d136da65-137b-5765-a564-515f082c05ce",
+        "text": "## Правила бронирования",
+        "locator": {
+          "kind": "lines",
+          "start": 9,
+          "end": 9,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "7b88dc5f-8498-5df2-85a7-8f1b27725f69",
+        "text": "Бронь начинается в рабочий день между 09:00 и 17:30 по местному времени",
+        "locator": {
+          "kind": "lines",
+          "start": 11,
+          "end": 11,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "a84c9351-67e5-55d3-8be8-6ca21731f180",
+        "text": "офиса и заканчивается не позднее 18:00. Продолжительность кратна 30 минутам,",
+        "locator": {
+          "kind": "lines",
+          "start": 12,
+          "end": 12,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "88db6a01-968e-5514-8709-57e65266e1c2",
+        "text": "минимум 30 минут, максимум 2 часа. Смежные интервалы разрешены.",
+        "locator": {
+          "kind": "lines",
+          "start": 13,
+          "end": 13,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "a32bc1b6-4181-5723-a340-eef9e0dea3ad",
+        "text": "При одновременном запросе одного интервала на одну комнату подтверждение",
+        "locator": {
+          "kind": "lines",
+          "start": 14,
+          "end": 14,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "e819c3f7-7e73-5d86-9c47-2a5ec85c1d10",
+        "text": "получает только один сотрудник. Второй видит конфликт и обновлённую занятость.",
+        "locator": {
+          "kind": "lines",
+          "start": 15,
+          "end": 15,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "951b29c5-e219-5f3b-95a4-b54c5c831def",
+        "text": "## Доступные сведения",
+        "locator": {
+          "kind": "lines",
+          "start": 17,
+          "end": 17,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "bdd1b6fc-2938-5a2d-93d0-7c10dd08c1a3",
+        "text": "Единый корпоративный справочник помещений уже работает. Он возвращает код",
+        "locator": {
+          "kind": "lines",
+          "start": 19,
+          "end": 19,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "5b901287-c114-5fed-ab72-4a08e970fc12",
+        "text": "комнаты, название, офис, часовой пояс и вместимость по запросу через HTTPS",
+        "locator": {
+          "kind": "lines",
+          "start": 20,
+          "end": 20,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "55244329-10be-569f-8f69-951785e327c0",
+        "text": "на порту 443. Справочник доступен только для чтения. Брони в нём не хранятся.",
+        "locator": {
+          "kind": "lines",
+          "start": 21,
+          "end": 21,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "683c46b6-c0cc-5553-8e0c-7ee7932586b2",
+        "text": "Вход сотрудника обеспечивает действующая корпоративная система авторизации.",
+        "locator": {
+          "kind": "lines",
+          "start": 22,
+          "end": 22,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "78e7a268-0e98-5da1-8444-f7b0e416240f",
+        "text": "Интеграция с календарями и отправка уведомлений в эту редакцию не входят.",
+        "locator": {
+          "kind": "lines",
+          "start": 23,
+          "end": 23,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "1bed5d6e-cec2-5ac1-bcd0-22b428bcc563",
+        "text": "## Качество обслуживания",
+        "locator": {
+          "kind": "lines",
+          "start": 25,
+          "end": 25,
+          "section": "Качество обслуживания",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "fbe0947f-4b03-5c34-a149-c95cb5fa1e1b",
+        "text": "При 50 одновременных пользователях список свободных комнат должен открываться",
+        "locator": {
+          "kind": "lines",
+          "start": 27,
+          "end": 27,
+          "section": "Качество обслуживания",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "3368c913-08da-5197-8aad-80b8d508f7f3",
+        "text": "не более чем за 2 секунды для 95% запросов. При недоступности справочника",
+        "locator": {
+          "kind": "lines",
+          "start": 28,
+          "end": 28,
+          "section": "Качество обслуживания",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "e271b5c7-f160-57f7-b3b3-4c21b4848db4",
+        "text": "создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+        "locator": {
+          "kind": "lines",
+          "start": 29,
+          "end": 29,
+          "section": "Качество обслуживания",
+          "path": ""
+        }
+      }
+    ],
+    "warnings": [],
+    "structure": {
+      "tables": []
+    }
+  },
+  "runId": "80814884-e1a0-41a5-bc12-7094ff941e66",
+  "analysisStartedAt": "2026-12-12T16:36:27.030Z",
+  "extraction": {
+    "id": "80814884-e1a0-41a5-bc12-7094ff941e66",
+    "status": "failed",
+    "progress": {
+      "completed_parts": 0,
+      "total_parts": 1
+    },
+    "error_code": "unsupported",
+    "created_at": "2026-12-12T16:36:27.123561Z",
+    "model": "gemini-3.1-flash-lite",
+    "version_ids": [
+      "d199ef67-ae85-493b-9cee-3780ef29468a"
+    ],
+    "analysis_scope": "",
+    "configuration_current": true,
+    "pipeline_versions": {
+      "extraction_prompt_version": "extract-5",
+      "extraction_contract_version": "requirements-1",
+      "clarification_prompt_version": "clarify-5",
+      "clarification_contract_version": "clarification-1",
+      "clarification_review_prompt_version": "clarify-review-2",
+      "conflict_assessment_prompt_version": "conflict-assessment-1",
+      "structured_prompt_version": "structured-4",
+      "extraction_context_contract_version": "adaptive-context-1"
+    },
+    "current_pipeline_versions": {
+      "extraction_prompt_version": "extract-5",
+      "extraction_contract_version": "requirements-1",
+      "clarification_prompt_version": "clarify-5",
+      "clarification_contract_version": "clarification-1",
+      "clarification_review_prompt_version": "clarify-review-2",
+      "conflict_assessment_prompt_version": "conflict-assessment-1",
+      "structured_prompt_version": "structured-4",
+      "extraction_context_contract_version": "adaptive-context-1"
+    },
+    "model_profile": {
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+      "model": "gemini-3.1-flash-lite",
+      "context_window": 12288,
+      "output_limit": 6912,
+      "input_limit": null,
+      "shared_context": true,
+      "response_expansion": 2,
+      "tokenizer_encoding": null,
+      "temperature": 0.2,
+      "approximate_chars_per_token": 2,
+      "concurrency": 1,
+      "structured_mode": "native_json_schema",
+      "service_tokens": 256,
+      "retry": {
+        "network_retries": 1,
+        "validation_retries": 2,
+        "max_total_requests": 128,
+        "deadline_seconds": 1800,
+        "request_timeout_seconds": 600,
+        "backoff_initial": 0.25,
+        "backoff_max": 2,
+        "jitter": 0.1
+      }
+    },
+    "contract_version": "requirements-1",
+    "prompt_version": "extract-5",
+    "coverage": {
+      "complete": false,
+      "total_fragments": 21,
+      "processed_fragments": 0,
+      "warnings": []
+    },
+    "requirements": [],
+    "requests": 1,
+    "network_failures": 0,
+    "corrections": 0,
+    "elapsed_seconds": 0.565261,
+    "candidates_saved": false
+  },
+  "passed": false,
+  "error": "Error: No verified requirement: failed/unsupported"
+}

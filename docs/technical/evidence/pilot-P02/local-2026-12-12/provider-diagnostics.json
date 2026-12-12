@@ -1,0 +1,30 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+  "nativeExtraction": {
+    "httpStatus": 400,
+    "status": "INVALID_ARGUMENT",
+    "exceptionType": "OpenAIInvalidRequestError",
+    "messageSummary": "The specified schema produces a constraint that has too many states for serving; long bounded nested arrays are among the provider-reported causes.",
+    "simpleStructuredProbePassed": true
+  },
+  "resolution": "Explicitly configure the existing json_text adapter; retain Pydantic/domain/citation validation. No automatic fallback or model substitution.",
+  "rateLimitedAnalysisAttempts": [
+    "1d3b51fb-8af3-487f-9f63-fbf207ee51f2",
+    "eb876483-2cdb-48e3-a4bb-6a469f9b0863"
+  ],
+  "privateProfileOnly": {
+    "structured_mode": "json_text",
+    "retry_backoff_initial": 60,
+    "retry_backoff_max": 60,
+    "context_limit_tokens": 12288,
+    "max_output_tokens": 6912
+  },
+  "productionRetryDefaultsChanged": false,
+  "successfulFinalRun": {
+    "runId": "427286fc-7731-47ed-8710-28326d5d0f8d",
+    "requests": 19,
+    "networkFailures": 1,
+    "workflowSeconds": 89.768187
+  }
+}

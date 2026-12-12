@@ -1,0 +1,70 @@
+#0 building with "saa-p02-baseline-20261212" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.67kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 217B done
+#4 DONE 0.0s
+
+#5 FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#5 resolve ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d 0.0s done
+#5 DONE 0.0s
+
+#6 [base  1/10] FROM docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+#6 resolve docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 63.52kB 0.0s done
+#7 DONE 0.0s
+
+#8 [base  3/10] RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [base  5/10] COPY backend/pyproject.toml backend/uv.lock backend/.python-version backend/alembic.ini ./
+#9 CACHED
+
+#10 [base  9/10] COPY tools/design_demo_data /app/tools/design_demo_data
+#10 CACHED
+
+#11 [base  2/10] COPY --from=ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d /uv /bin/uv
+#11 CACHED
+
+#12 [base  4/10] WORKDIR /app/backend
+#12 CACHED
+
+#13 [base  8/10] COPY tools/__init__.py tools/diagram_demo.py tools/diagram_demo_model.py tools/design_demo.py tools/design_demo_model.py tools/llm_smoke.py /app/tools/
+#13 CACHED
+
+#14 [base  6/10] RUN --mount=type=secret,id=proxy_ca     if [ -s /run/secrets/proxy_ca ]; then export SSL_CERT_FILE=/run/secrets/proxy_ca; fi;     uv sync --locked --no-dev --no-install-project     && mkdir -p /data/git /data/files && chmod -R g=u /data /app
+#14 CACHED
+
+#15 [base  7/10] COPY backend/src ./src
+#15 CACHED
+
+#16 [base 10/10] RUN --mount=type=secret,id=proxy_ca     if [ -s /run/secrets/proxy_ca ]; then export SSL_CERT_FILE=/run/secrets/proxy_ca; fi;     uv sync --locked --no-dev
+#16 CACHED
+
+#17 exporting to oci image format
+#17 exporting layers done
+#17 exporting manifest sha256:3f25072bde9c926f2e5560cab937b4ff0f5ff2258f14e4d73220c002d9123051 done
+#17 exporting config sha256:f1a33253d577a15601e651fb7bbe7a1e783aa112ee7578b48da5348870b7447a done
+#17 sending tarball
+#17 ...
+
+#18 importing to docker
+#18 DONE 0.0s
+
+#17 exporting to oci image format
+#17 sending tarball 18.3s done
+#17 DONE 18.3s
+
+View build details: docker-desktop://dashboard/build/saa-p02-baseline-20261212/saa-p02-baseline-202612120/2njqyy7qlq1c4t016ntuek72z

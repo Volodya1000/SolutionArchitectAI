@@ -1,0 +1,1 @@
+Порт 3000 занят. Освободите его или задайте соответствующий COMPOSE_FRONTEND_PORT, COMPOSE_BACKEND_PORT, COMPOSE_POSTGRES_PORT или COMPOSE_FAKE_LLM_PORT в .env и повторите запуск. Данные не изменены.

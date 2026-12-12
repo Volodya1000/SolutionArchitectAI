@@ -1,0 +1,92 @@
+{
+  "measuredAtUtc": "2026-12-12T17:42:24.8427817Z",
+  "os": "Майкрософт Windows Server 2022 Standard",
+  "osVersion": "10.0.20348",
+  "architecture": "64-разрядная",
+  "processor": "Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz",
+  "cores": 14,
+  "logicalProcessors": 28,
+  "physicalMemoryBytes": 137272311808,
+  "dockerDesktopVersion": "4.100.1.247138",
+  "docker": {
+    "Client": {
+      "Version": "29.9.3",
+      "ApiVersion": "1.56",
+      "DefaultAPIVersion": "1.56",
+      "GitCommit": "5457199",
+      "GoVersion": "go1.26.10",
+      "Os": "windows",
+      "Arch": "amd64",
+      "BuildTime": "Tue Nov  3 21:46:10 2026",
+      "Context": "desktop-linux"
+    },
+    "Server": {
+      "Platform": {
+        "Name": "Docker Desktop 4.100.1 (247138)"
+      },
+      "Version": "29.9.3",
+      "ApiVersion": "1.56",
+      "MinAPIVersion": "1.40",
+      "Os": "linux",
+      "Arch": "amd64",
+      "Components": [
+        {
+          "Name": "Engine",
+          "Version": "29.9.3",
+          "Details": {
+            "ApiVersion": "1.56",
+            "Arch": "amd64",
+            "BuildTime": "Tue Nov  3 21:41:42 2026",
+            "Experimental": "false",
+            "GitCommit": "70efc0e",
+            "GoVersion": "go1.26.10",
+            "KernelVersion": "6.6.87.2-microsoft-standard-WSL2",
+            "MinAPIVersion": "1.40",
+            "Module": "github.com/moby/moby/v2",
+            "ModuleVersion": "v2.0.0+unknown",
+            "Os": "linux"
+          }
+        },
+        {
+          "Name": "containerd",
+          "Version": "v2.4.2",
+          "Details": {
+            "GitCommit": "b7a25261e029d68978bbf290df0a62fc819b3c51"
+          }
+        },
+        {
+          "Name": "runc",
+          "Version": "1.5.3",
+          "Details": {
+            "GitCommit": "v1.5.3-0-g46365c62"
+          }
+        },
+        {
+          "Name": "docker-init",
+          "Version": "0.19.0",
+          "Details": {
+            "GitCommit": "de40ad0"
+          }
+        }
+      ],
+      "GitCommit": "70efc0e",
+      "GoVersion": "go1.26.10",
+      "KernelVersion": "6.6.87.2-microsoft-standard-WSL2",
+      "BuildTime": "2026-11-03T21:41:42.000000000+00:00"
+    }
+  },
+  "dockerInfo": {
+    "cpus": 28,
+    "memoryBytes": 67340701696,
+    "storageDriver": "overlayfs",
+    "operatingSystem": "Docker Desktop"
+  },
+  "composeVersion": "5.7.1",
+  "buildxVersion": "github.com/docker/buildx v0.38.1 0dbe87f36ed472fe36b6796c3f70b4210a731fc5",
+  "wsl": "NAME              STATE           VERSION\r\n\r\n* Ubuntu            Running         2\r\n\r\n  docker-desktop    Running         2",
+  "wslKernel": "6.6.87.2-microsoft-standard-WSL2",
+  "wslUbuntu": "PRETTY_NAME=\"Ubuntu 24.04.3 LTS\"",
+  "nodeVersion": "v26.13.1",
+  "pnpmVersion": "12.21.0",
+  "uvVersion": "uv 0.13.9 (6b2d39dcc 2026-11-17 x86_64-pc-windows-msvc)"
+}

@@ -1076,6 +1076,24 @@ export type ChatView = {
 };
 
 /**
+ * CheckModel
+ */
+export type CheckModel = {
+  /**
+   * Config Digest
+   */
+  config_digest: string;
+  /**
+   * Endpoint
+   */
+  endpoint: string;
+  /**
+   * Model
+   */
+  model: string;
+};
+
+/**
  * CheckOrigin
  */
 export type CheckOrigin = 'runtime' | 'documentary_manual' | 'analysis';
@@ -3281,6 +3299,47 @@ export type MessageView = {
 };
 
 /**
+ * ModelCheckResult
+ */
+export type ModelCheckResult = {
+  /**
+   * Chat Ok
+   */
+  chat_ok: boolean;
+  /**
+   * Error
+   */
+  error: string | null;
+  /**
+   * Structured Ok
+   */
+  structured_ok: boolean;
+};
+
+/**
+ * ModelConnection
+ */
+export type ModelConnection = {
+  /**
+   * Config Digest
+   */
+  config_digest: string;
+  /**
+   * Endpoint
+   */
+  endpoint: string;
+  /**
+   * Mode
+   */
+  mode: 'local' | 'external' | 'fake';
+  /**
+   * Model
+   */
+  model: string;
+  structured_mode: StructuredMode;
+};
+
+/**
  * ModelData
  */
 export type ModelData = {
@@ -4028,6 +4087,10 @@ export type ProjectSummary = {
    * Project Id
    */
   project_id: string;
+  /**
+   * Setup Error
+   */
+  setup_error?: string | null;
   /**
    * Title
    */
@@ -10502,6 +10565,168 @@ export type ModelStatusApiModelGetResponses = {
 
 export type ModelStatusApiModelGetResponse =
   ModelStatusApiModelGetResponses[keyof ModelStatusApiModelGetResponses];
+
+export type CheckModelApiModelCheckPostData = {
+  body: CheckModel;
+  path?: never;
+  query?: never;
+  url: '/api/model/check';
+};
+
+export type CheckModelApiModelCheckPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Check Model Api Model Check Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type CheckModelApiModelCheckPostError =
+  CheckModelApiModelCheckPostErrors[keyof CheckModelApiModelCheckPostErrors];
+
+export type CheckModelApiModelCheckPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ModelCheckResult;
+};
+
+export type CheckModelApiModelCheckPostResponse =
+  CheckModelApiModelCheckPostResponses[keyof CheckModelApiModelCheckPostResponses];
+
+export type ModelConnectionApiModelConnectionGetData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/model/connection';
+};
+
+export type ModelConnectionApiModelConnectionGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Model Connection Api Model Connection Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ModelConnectionApiModelConnectionGetError =
+  ModelConnectionApiModelConnectionGetErrors[keyof ModelConnectionApiModelConnectionGetErrors];
+
+export type ModelConnectionApiModelConnectionGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ModelConnection;
+};
+
+export type ModelConnectionApiModelConnectionGetResponse =
+  ModelConnectionApiModelConnectionGetResponses[keyof ModelConnectionApiModelConnectionGetResponses];
 
 export type PreferencesApiPreferencesGetData = {
   body?: never;

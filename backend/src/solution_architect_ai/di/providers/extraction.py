@@ -59,6 +59,7 @@ from solution_architect_ai.application.models.inbound.model_profile import (
 from solution_architect_ai.application.protocols.outbound.capacity_protocols import (
     HeartbeatScheduler,
 )
+from solution_architect_ai.application.protocols.outbound.chat_protocols import LLM
 from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
     ClarificationStore,
 )
@@ -84,13 +85,16 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.application.services.extraction_retry_service import (
     ExtractionRetryService,
 )
+from solution_architect_ai.application.services.model_connection_service import (
+    ModelConnectionService,
+)
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
 from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.config.settings import Settings
 from solution_architect_ai.di.database import database_url
-from solution_architect_ai.di.model_profiles import generation_profile
+from solution_architect_ai.di.model_profiles import connection_info, generation_profile
 from solution_architect_ai.di.providers.clarifications import ClarificationProvider
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
@@ -112,6 +116,24 @@ def profile_digest(settings: Settings) -> str:
 
 
 class ExtractionProvider(ClarificationProvider):
+    @provide(scope=Scope.APP)
+    def model_connection_service(
+        self,
+        settings: Settings,
+        chat: LLM,
+        structured: StructuredModel,
+        decoder: ResponseDecoder,
+        runtime: GenerationRuntime,
+    ) -> ModelConnectionService:
+        return ModelConnectionService(
+            connection_info(settings.llm),
+            generation_profile(settings.llm),
+            chat,
+            structured,
+            decoder,
+            runtime,
+        )
+
     @provide(scope=Scope.APP)
     def extraction_retry_store_context(
         self, database_sessions: async_sessionmaker[AsyncSession], actor: ActorContext

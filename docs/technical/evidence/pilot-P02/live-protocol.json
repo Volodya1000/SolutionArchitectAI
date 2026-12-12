@@ -1,0 +1,111 @@
+{
+  "authorizedMaximum": 30,
+  "model": "gemini-3.1-flash-lite",
+  "metadataRequests": 0,
+  "sdkRetries": 0,
+  "probe": {
+    "chat_ok": false,
+    "structured_ok": false,
+    "requests": 1,
+    "error": "llm_unavailable",
+    "httpStatus": 200,
+    "seconds": 1.0269906640000002
+  },
+  "p01B": {
+    "status": "blocked_model_unavailable_before_analysis",
+    "brdUploaded": true,
+    "analysisStarted": false,
+    "brdSentToModel": false,
+    "requests": 0,
+    "taskPath": "/tasks/f1a1dc08-1ce1-4681-8cc3-66350eb92848/documents",
+    "reloadPreservedDocument": true,
+    "parsedFragments": 21,
+    "originalHashVerified": true,
+    "captureCorrections": [
+      "Waited for task navigation before upload; retained synthetic duplicate in the migration task.",
+      "Used file_id/version_id for readback, correcting the initial capture script."
+    ]
+  },
+  "profile": {
+    "config_digest": "bb02ee5458c2c5142a17012b8625489aef4e10a6de41bc1766650e63f124cd1a",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "mode": "external",
+    "structured_mode": "native_json_schema",
+    "output_limit": 6912
+  },
+  "browser": "156.0.8078.79",
+  "binding": {
+    "task_id": "f1a1dc08-1ce1-4681-8cc3-66350eb92848",
+    "project_id": "10000000-0000-4000-8000-000000000001",
+    "workspace_id": "10000000-0000-4000-8000-000000000004",
+    "repository_id": "d561d714-236e-4a51-83cf-7cb507e5d9ab",
+    "branch_ref": "refs/heads/task/f1a1dc08-1ce1-4681-8cc3-66350eb92848",
+    "base_main_sha": "c884e433e9c1b277792e1cc6ab13a2b4d329faa9",
+    "head_sha": "c884e433e9c1b277792e1cc6ab13a2b4d329faa9",
+    "git_state": "ready"
+  },
+  "input": {
+    "path": "docs/technical/pilot/inputs/rooms.md",
+    "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821"
+  },
+  "documents": [
+    {
+      "file_id": "56142f26-84c7-4a1a-82ca-548366d444bc",
+      "task_id": "f1a1dc08-1ce1-4681-8cc3-66350eb92848",
+      "name": "rooms.md",
+      "created_at": "2026-12-12T13:31:53.878780Z",
+      "latest_version": {
+        "file_id": "56142f26-84c7-4a1a-82ca-548366d444bc",
+        "version_id": "9a6a5fce-379b-44b8-b2eb-e6dd4a8bd723",
+        "task_id": "f1a1dc08-1ce1-4681-8cc3-66350eb92848",
+        "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+        "mime_type": "text/markdown",
+        "size": 2392,
+        "original_name": "rooms.md",
+        "uploaded_at": "2026-12-12T13:31:53.880386Z",
+        "storage_key": "f1a1dc08-1ce1-4681-8cc3-66350eb92848/9a6a5fce-379b-44b8-b2eb-e6dd4a8bd723"
+      }
+    }
+  ],
+  "secondsToUploadedBRD": 375.5693928222656,
+  "actualTotalRequests": 1,
+  "remainingAuthorizedRequests": 29,
+  "providerHttpStatus": 503,
+  "backendSourceCommit": "558d461",
+  "backendSourceDigest": "c17978f2ef6c30a7ab31c6579a1626d14e2534ea14cf6970f5a2b9e565f7fa04",
+  "backendImage": "sha256:537cb8579aab2ed0718425bf39fbbe205cf60dfe8a1c47a6df2be2b9caf0a33e",
+  "frontendImage": "sha256:30d10442dc39d729a780cc0438644a55d9adec3ef13b7f531655ab012945c63f",
+  "finalLayouts": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "overflow": false,
+      "model": "gemini-3.1-flash-lite"
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "overflow": false,
+      "model": "gemini-3.1-flash-lite"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "overflow": false,
+      "model": "gemini-3.1-flash-lite"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "overflow": false,
+      "model": "gemini-3.1-flash-lite"
+    }
+  ],
+  "systemThemeVerified": true,
+  "finalUpdate": {
+    "seconds": 126,
+    "documentPreserved": true,
+    "additionalModelRequests": 0
+  }
+}

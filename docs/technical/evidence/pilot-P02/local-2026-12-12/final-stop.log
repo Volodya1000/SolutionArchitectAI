@@ -1,0 +1,13 @@
+ Container saa-p02-final-20261212-plantuml-1 Stopping
+ Container saa-p02-final-20261212-fake-llm-1 Stopping
+ Container saa-p02-final-20261212-frontend-1 Stopping
+ Container saa-p02-final-20261212-frontend-1 Stopped
+ Container saa-p02-final-20261212-backend-1 Stopping
+ Container saa-p02-final-20261212-backend-1 Stopped
+ Container saa-p02-final-20261212-migrate-1 Stopping
+ Container saa-p02-final-20261212-migrate-1 Stopped
+ Container saa-p02-final-20261212-postgres-1 Stopping
+ Container saa-p02-final-20261212-postgres-1 Stopped
+ Container saa-p02-final-20261212-plantuml-1 Stopped
+ Container saa-p02-final-20261212-fake-llm-1 Stopped
+Остановлено. Все volumes сохранены. Повторный запуск: ./start.sh

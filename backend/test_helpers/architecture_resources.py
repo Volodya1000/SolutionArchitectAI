@@ -76,6 +76,14 @@ async def publication_resources(
     monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path / "files"))
     gate: PublicationGate = PublicationGate(observer)
     app: FastAPI = create_app(publication_observer=gate)
+    if seed is not None:
+        seeded_factory: ScopedArchitectureFactory = await app.state.dishka_container.get(
+            ScopedArchitectureFactory
+        )
+        seeded_service: ArchitecturePublicationService = await seeded_factory.publication_for_task(
+            DEFAULT_TASK_ID
+        )
+        await seeded_service.provision_workspace(seed)
     async with app.router.lifespan_context(app):
         factory: ScopedArchitectureFactory = await app.state.dishka_container.get(
             ScopedArchitectureFactory

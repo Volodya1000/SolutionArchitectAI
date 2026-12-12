@@ -231,6 +231,15 @@ export const zChatUpdate = z.object({
 });
 
 /**
+ * CheckModel
+ */
+export const zCheckModel = z.object({
+  config_digest: z.string(),
+  endpoint: z.string(),
+  model: z.string(),
+});
+
+/**
  * CheckOrigin
  */
 export const zCheckOrigin = z.enum(['runtime', 'documentary_manual', 'analysis']);
@@ -790,6 +799,15 @@ export const zMessageView = z.object({
 });
 
 /**
+ * ModelCheckResult
+ */
+export const zModelCheckResult = z.object({
+  chat_ok: z.boolean(),
+  error: z.string().nullable(),
+  structured_ok: z.boolean(),
+});
+
+/**
  * ModelDataSubject
  */
 export const zModelDataSubject = z.object({
@@ -1103,6 +1121,7 @@ export const zPrepareBrdAddendum = z.object({
 export const zProjectSummary = z.object({
   can_create_tasks: z.boolean().optional().default(false),
   project_id: z.uuid(),
+  setup_error: z.string().nullish(),
   title: z.string(),
   workspace_id: z.uuid(),
 });
@@ -2142,6 +2161,17 @@ export const zStoredRetryProfile = z.object({
  * StructuredMode
  */
 export const zStructuredMode = z.enum(['native_json_schema', 'json_text']);
+
+/**
+ * ModelConnection
+ */
+export const zModelConnection = z.object({
+  config_digest: z.string(),
+  endpoint: z.string(),
+  mode: z.enum(['local', 'external', 'fake']),
+  model: z.string(),
+  structured_mode: zStructuredMode,
+});
 
 /**
  * ModelProfile
@@ -3648,6 +3678,18 @@ export const zAttachDocumentApiMessagesMessageIdDocumentVersionsPostResponse = z
  * Successful Response
  */
 export const zModelStatusApiModelGetResponse = zModelStatus;
+
+export const zCheckModelApiModelCheckPostBody = zCheckModel;
+
+/**
+ * Successful Response
+ */
+export const zCheckModelApiModelCheckPostResponse = zModelCheckResult;
+
+/**
+ * Successful Response
+ */
+export const zModelConnectionApiModelConnectionGetResponse = zModelConnection;
 
 /**
  * Successful Response

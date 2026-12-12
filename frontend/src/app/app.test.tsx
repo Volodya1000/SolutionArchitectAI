@@ -17,7 +17,15 @@ const original = {
 const created = { ...original, id: fixtureId('new-chat'), title: 'Новый чат' };
 const server = setupServer(
   http.get('/api/preferences', () => HttpResponse.json({ theme: 'system' })),
-  http.get('/api/model', () => HttpResponse.json({ model: 'fake-chat', available: true })),
+  http.get('/api/model/connection', () =>
+    HttpResponse.json({
+      model: 'fake-chat',
+      endpoint: 'http://fake-llm:8000',
+      config_digest: 'test-profile',
+      mode: 'fake',
+      structured_mode: 'native_json_schema',
+    }),
+  ),
   http.get('/api/chats/:id/discussion', () => HttpResponse.json(null)),
 );
 

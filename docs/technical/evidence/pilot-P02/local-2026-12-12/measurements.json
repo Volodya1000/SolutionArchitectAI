@@ -1,0 +1,57 @@
+{
+  "sourceCommit": "39d72f041759912de23a8e4e93e2d0a38c49e234",
+  "automation": true,
+  "humanAcceptance": false,
+  "clock": "UTC timestamps and monotonic wall time; seconds",
+  "coldBuildAllApplicationImagesSeconds": 222.629,
+  "initialColdStartup": {
+    "seconds": 315.838,
+    "passed": false,
+    "failure": "database_unavailable during SQL readiness acknowledgement; committed ready state observed; normal retry succeeded"
+  },
+  "normalRetryWithBuiltImagesSeconds": 28.343,
+  "k1": {
+    "seconds": 580.952,
+    "thresholdSeconds": 1200,
+    "passedTechnical": true,
+    "start": "2026-12-12T16:53:56.736015+00:00",
+    "end": "2026-12-12T17:03:37.688Z",
+    "includes": [
+      "cold image builds and pulls",
+      "migrations and Git preparation",
+      "failed first startup",
+      "diagnosis and normal retry",
+      "successful real chat and JSON probe",
+      "first new task"
+    ],
+    "prerequisites": [
+      "running Docker",
+      "extracted delivery",
+      "preconfigured private external model profile",
+      "CLI prerequisites already installed"
+    ]
+  },
+  "finalModelProbeSeconds": 1.728,
+  "ordinaryChatSeconds": 1.399,
+  "successfulB": {
+    "runId": "427286fc-7731-47ed-8710-28326d5d0f8d",
+    "firstUsefulApiSeconds": 4.26,
+    "firstUsefulUiUpperBoundSeconds": 220.23,
+    "thresholdSeconds": 300,
+    "passedTechnical": true,
+    "workflowSeconds": 89.768187,
+    "status": "waiting_input",
+    "candidates": 8,
+    "coveredFragments": 21,
+    "semanticScope": "first requirement and its two source quotes independently checked; no claim of complete semantic acceptance"
+  },
+  "stopSeconds": 11.662,
+  "restartExistingContainersSeconds": 32.186,
+  "upgradeCommandSeconds": 75.038,
+  "upgradeIncludingStopBackupAndComparisonSeconds": 97.051,
+  "actualProductionImages": {
+    "backendBytes": 672634074,
+    "frontendBytes": 104357175
+  },
+  "cacheComparison": "cache-benchmark.json; initial comparison builds reuse base cache and are not the cold installation"
+}

@@ -18,7 +18,15 @@ const savedChat = {
 };
 const server = setupServer(
   http.get('/api/chats', () => HttpResponse.json([savedChat])),
-  http.get('/api/model', () => HttpResponse.json({ model: 'fake-chat', available: true })),
+  http.get('/api/model/connection', () =>
+    HttpResponse.json({
+      model: 'fake-chat',
+      endpoint: 'http://fake-llm:8000',
+      config_digest: 'test-profile',
+      mode: 'fake',
+      structured_mode: 'native_json_schema',
+    }),
+  ),
   http.get('/api/preferences', () => HttpResponse.json({ theme: 'system' })),
 );
 
@@ -55,18 +63,18 @@ it('shows loading states and saved chat navigation when the model is unavailable
       await pending;
       return HttpResponse.json([savedChat]);
     }),
-    http.get('/api/model', async () => {
+    http.get('/api/model/connection', async () => {
       await pending;
-      return HttpResponse.json({ model: 'fake-chat', available: false });
+      return new HttpResponse(null, { status: 503 });
     }),
   );
 
   showWorkspace();
 
   expect(await screen.findByText('Загружаем чаты…')).toBeVisible();
-  expect(screen.getByText('Проверяем API модели…')).toBeVisible();
+  expect(screen.getByText('Загружаем профиль…')).toBeVisible();
   respond();
-  expect(await screen.findByText('Модель недоступна')).toBeVisible();
+  expect(await screen.findByText('Профиль недоступен')).toBeVisible();
   expect(await screen.findByRole('link', { name: savedChat.title })).toBeVisible();
 });
 

@@ -5,7 +5,7 @@ from typing import Final
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from solution_architect_ai.config.models import LLMSettings, RetryConfig
+from solution_architect_ai.config.models import LLMSettings, Mode, RetryConfig
 from solution_architect_ai.config.settings import Settings, load_settings
 
 BIND_ALL_HOST: Final[str] = "0.0.0.0"  # nosec B104
@@ -105,6 +105,7 @@ def test_unknown_prefixed_env_does_not_hide_typo(
 def test_nested_secret_file_is_loaded_and_conflicting_env_is_rejected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setenv("SAA_LLM__CONNECTION_MODE", "fake")
     secret_dir: Path = tmp_path / "secrets"
     secret_dir.mkdir()
     (secret_dir / "SAA_DATABASE__CREDENTIALS__PASSWORD").write_text(
@@ -117,6 +118,45 @@ def test_nested_secret_file_is_loaded_and_conflicting_env_is_rejected(
     with pytest.raises(ValueError, match=r".+") as error:
         load_settings(tmp_path, "production")
     assert "another-secret" not in str(error.value)
+
+
+@pytest.mark.parametrize("mode", ["production", "development"])
+def test_interactive_application_rejects_an_implicit_fake_profile(
+    tmp_path: Path, mode: Mode
+) -> None:
+    with pytest.raises(ValueError, match="SAA_LLM__CONNECTION_MODE"):
+        load_settings(tmp_path, mode)
+
+
+def test_automated_test_mode_can_use_the_default_fake_profile(tmp_path: Path) -> None:
+    assert load_settings(tmp_path, "test").llm.model == "fake-chat"
+
+
+@pytest.mark.parametrize(
+    ("endpoint", "model", "key"),
+    [
+        ("http://fake-llm:8000/v1", "fake-chat", "private-test-key"),
+        ("https://provider.invalid/v1", "fake-chat", "private-test-key"),
+        ("https://provider.invalid/v1", "real-model", ""),
+        ("https://provider.invalid/v1", "real-model", "local-no-external-key"),
+        ("https://provider.invalid/v1", "", "private-test-key"),
+        ("https://provider.invalid/v1", " ", "private-test-key"),
+    ],
+)
+def test_external_profile_requires_real_endpoint_model_and_key(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    endpoint: str,
+    model: str,
+    key: str,
+) -> None:
+    monkeypatch.setenv("SAA_LLM__CONNECTION_MODE", "external")
+    monkeypatch.setenv("SAA_LLM__BASE_URL", endpoint)
+    monkeypatch.setenv("SAA_LLM__MODEL", model)
+    monkeypatch.setenv("SAA_LLM__API_KEY", key)
+    with pytest.raises(ValueError, match="Invalid configuration") as error:
+        load_settings(tmp_path, "production")
+    assert "private-test-key" not in str(error.value)
 
 
 def test_invalid_yaml_traceback_does_not_expose_values(tmp_path: Path) -> None:

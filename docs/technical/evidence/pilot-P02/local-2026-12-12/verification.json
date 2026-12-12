@@ -1,0 +1,77 @@
+{
+  "productionCommit": "39d72f041759912de23a8e4e93e2d0a38c49e234",
+  "local": [
+    {
+      "check": "backend-unit before final review fixes",
+      "passed": 2141,
+      "skipped": 1,
+      "scopeNote": "Earlier candidate; reviewed follow-ups covered below and by final mandatory CI"
+    },
+    {
+      "check": "review-targeted launcher/settings/model API/quality runtime",
+      "passed": 80
+    },
+    {
+      "check": "frontend model connection and task navigation",
+      "passed": 11
+    },
+    {
+      "check": "real PostgreSQL/Git clean installation after production fixes",
+      "passed": 10
+    },
+    {
+      "check": "additional partial-uninitialized-Git regression",
+      "passed": 1,
+      "redGreen": "reversible targeted mutation failed, source restored, test passed in 4.22 seconds"
+    },
+    {
+      "check": "Git infrastructure",
+      "passed": 36
+    },
+    {
+      "check": "production fake E2E on final production source",
+      "passed": 1,
+      "seconds": 9.6,
+      "separateFromRealGeminiAcceptance": true
+    },
+    {
+      "check": "backend-static on final production source",
+      "passed": true,
+      "includes": [
+        "Ruff",
+        "strict Mypy",
+        "Pylint",
+        "Bandit",
+        "15 import contracts",
+        "complexity/depth gates"
+      ]
+    },
+    {
+      "check": "frontend-static",
+      "passed": true
+    },
+    {
+      "check": "additional test Ruff/format/Mypy/Pylint/flake8",
+      "passed": true
+    },
+    {
+      "check": "repository-static: actionlint, typos, yamllint, markdownlint, local links",
+      "passed": true
+    }
+  ],
+  "independentReview": {
+    "base": "9777bf7bd103305f8fe32c0e17781f3fc1b8e94f",
+    "reviewedHead": "8d1c3e952e9f745bd174f9e20f3bd945c120dbdf",
+    "readOnlySeparateWorktree": true,
+    "critical": 0,
+    "important": 3,
+    "minor": 1,
+    "confirmedFindingsResolvedIn": "39d72f041759912de23a8e4e93e2d0a38c49e234",
+    "humanAcceptance": false
+  },
+  "mandatoryCi": {
+    "sourceOfTruth": "Quality workflow verify on the final PR head",
+    "url": "https://github.com/Volodya1000/SolutionArchitectAI/pull/78/checks",
+    "note": "Final result is recorded in PR metadata after the evidence commit; this file does not assert unexecuted CI success."
+  }
+}

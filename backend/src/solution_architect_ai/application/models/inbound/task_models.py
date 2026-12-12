@@ -90,6 +90,7 @@ class ProjectSummary:
     workspace_id: UUID
     title: str
     can_create_tasks: bool = False
+    setup_error: str | None = None
 
 
 @dataclass(frozen=True)

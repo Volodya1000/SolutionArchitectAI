@@ -1,0 +1,172 @@
+{
+  "browser": "156.0.8078.79",
+  "base": "9777bf7",
+  "model": "fake-chat",
+  "metadataRequestsToRealModel": 0,
+  "before": {
+    "projects": [
+      {
+        "project_id": "10000000-0000-4000-8000-000000000001",
+        "workspace_id": "10000000-0000-4000-8000-000000000004",
+        "title": "Локальный проект",
+        "can_create_tasks": false
+      }
+    ],
+    "status": 409,
+    "error": {
+      "code": "reconciliation_required",
+      "message": "Repository volume is missing"
+    }
+  },
+  "durableBeforeRestart": {
+    "projects": [
+      {
+        "project_id": "10000000-0000-4000-8000-000000000001",
+        "workspace_id": "10000000-0000-4000-8000-000000000004",
+        "title": "Локальный проект",
+        "can_create_tasks": true,
+        "setup_error": null
+      }
+    ],
+    "tasks": [
+      {
+        "binding": {
+          "task_id": "3fe9bc53-e6fc-4444-8ddc-428cc1981173",
+          "project_id": "10000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000004",
+          "repository_id": "368e581b-b46a-4cba-b27a-c8b2cc8b7db7",
+          "branch_ref": "refs/heads/task/3fe9bc53-e6fc-4444-8ddc-428cc1981173",
+          "base_main_sha": "86fb0c054fab76d89ec1b798b302d3e3538a4507",
+          "head_sha": "86fb0c054fab76d89ec1b798b302d3e3538a4507",
+          "git_state": "ready"
+        },
+        "title": "Вторая задача 4cf47e81-003b-461b-b493-f9b798ecfc20"
+      },
+      {
+        "binding": {
+          "task_id": "10000000-0000-4000-8000-000000000002",
+          "project_id": "10000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000004",
+          "repository_id": "368e581b-b46a-4cba-b27a-c8b2cc8b7db7",
+          "branch_ref": null,
+          "base_main_sha": null,
+          "head_sha": null,
+          "git_state": "uninitialized"
+        },
+        "title": "Обсуждение архитектуры"
+      },
+      {
+        "binding": {
+          "task_id": "c9cbab40-69ca-4b91-90da-116c9625e745",
+          "project_id": "10000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000004",
+          "repository_id": "368e581b-b46a-4cba-b27a-c8b2cc8b7db7",
+          "branch_ref": "refs/heads/task/c9cbab40-69ca-4b91-90da-116c9625e745",
+          "base_main_sha": "86fb0c054fab76d89ec1b798b302d3e3538a4507",
+          "head_sha": "86fb0c054fab76d89ec1b798b302d3e3538a4507",
+          "git_state": "ready"
+        },
+        "title": "Первая задача c5de197e-90de-4aae-a5e6-3cbb554c1880"
+      }
+    ],
+    "documents": [
+      {
+        "file_id": "569f0420-2060-4c38-8330-7a3ec3f03754",
+        "task_id": "c9cbab40-69ca-4b91-90da-116c9625e745",
+        "name": "rooms.md",
+        "created_at": "2026-12-12T12:59:43.148568Z",
+        "latest_version": {
+          "file_id": "569f0420-2060-4c38-8330-7a3ec3f03754",
+          "version_id": "e56babc1-8409-4e96-8f45-2eb9bb7a3202",
+          "task_id": "c9cbab40-69ca-4b91-90da-116c9625e745",
+          "sha256": "aa5bfb185c77f38725273200046ac4d3e3acde1e830dd1f5757ae04b8a1a415d",
+          "mime_type": "text/markdown",
+          "size": 119,
+          "original_name": "rooms.md",
+          "uploaded_at": "2026-12-12T12:59:43.151538Z",
+          "storage_key": "c9cbab40-69ca-4b91-90da-116c9625e745/e56babc1-8409-4e96-8f45-2eb9bb7a3202"
+        }
+      }
+    ],
+    "chat": {
+      "chat": {
+        "id": "bdfe1165-18c0-4ece-8e5e-952cc32cdd03",
+        "task_id": "c9cbab40-69ca-4b91-90da-116c9625e745",
+        "title": "Границы платёжного сервиса",
+        "pinned": false,
+        "title_state": "completed",
+        "title_revision": 2,
+        "state": "open",
+        "state_revision": 0,
+        "created_at": "2026-12-12T12:59:44.918148Z"
+      },
+      "messages": [
+        {
+          "id": "0e611177-20d0-4eb2-8358-bf057ca8c3c4",
+          "role": "user",
+          "content": "История первой задачи после установки",
+          "position": 1,
+          "incomplete": false
+        },
+        {
+          "id": "f4c485b3-b7d3-4d98-b5dd-8c5fe7ee1cf8",
+          "role": "assistant",
+          "content": "Это ответ локальной тестовой модели. Разделите ответственность компонентов, зафиксируйте требования и проверьте границы взаимодействий. История первой задачи после установки",
+          "position": 2,
+          "incomplete": false
+        }
+      ],
+      "runs": [
+        {
+          "id": "55646ab3-d40e-4a7a-9f9a-c4c2a8c13628",
+          "chat_id": "bdfe1165-18c0-4ece-8e5e-952cc32cdd03",
+          "assistant_message_id": "f4c485b3-b7d3-4d98-b5dd-8c5fe7ee1cf8",
+          "status": "completed",
+          "sequence": 24,
+          "content": "Это ответ локальной тестовой модели. Разделите ответственность компонентов, зафиксируйте требования и проверьте границы взаимодействий. История первой задачи после установки",
+          "incomplete": false,
+          "error_code": null,
+          "model": "fake-chat",
+          "config_digest": "f8ef1ae1505a0abc4eb4b4ecd4c4f66e74316e128263057c5ba5da969e8e29d3",
+          "created_at": "2026-12-12T12:59:46.091820Z"
+        }
+      ]
+    }
+  },
+  "firstTaskPath": "/tasks/c9cbab40-69ca-4b91-90da-116c9625e745",
+  "layouts": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "overflow": false
+    }
+  ],
+  "restart": {
+    "seconds": 30,
+    "sameTasks": true,
+    "sameDocuments": true,
+    "sameChatMessagesAndRuns": true,
+    "sameGitRefs": true
+  },
+  "loss": {
+    "createStatus": 409,
+    "noTaskAdded": true,
+    "code": "reconciliation_required",
+    "restoredWithoutRefChanges": true
+  }
+}

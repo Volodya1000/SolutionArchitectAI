@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from pydantic import TypeAdapter
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
@@ -146,7 +146,15 @@ class SqlAlchemyPublicationStore:
             return True
         task_id: UUID | None = await self.session.scalar(
             select(TaskRow.id)
-            .where(TaskRow.repository_id == repository.repository_id, TaskRow.head_sha.is_not(None))
+            .where(
+                TaskRow.repository_id == repository.repository_id,
+                or_(
+                    TaskRow.branch_ref.is_not(None),
+                    TaskRow.base_main_sha.is_not(None),
+                    TaskRow.head_sha.is_not(None),
+                    TaskRow.published_head.is_not(None),
+                ),
+            )
             .limit(1)
         )
         return task_id is not None

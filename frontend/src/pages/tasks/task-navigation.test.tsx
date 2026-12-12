@@ -112,7 +112,15 @@ const server = setupServer(
     HttpResponse.json({ items: [], has_more: false }),
   ),
   http.get('/api/tasks/:id/chats', () => HttpResponse.json([])),
-  http.get('/api/model', () => HttpResponse.json({ model: 'fake-chat', available: true })),
+  http.get('/api/model/connection', () =>
+    HttpResponse.json({
+      model: 'fake-chat',
+      endpoint: 'http://fake-llm:8000',
+      config_digest: 'test-profile',
+      mode: 'fake',
+      structured_mode: 'native_json_schema',
+    }),
+  ),
   http.get('/api/preferences', () => HttpResponse.json({ theme: 'system' })),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

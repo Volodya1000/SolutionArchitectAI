@@ -1,0 +1,35 @@
+Запуск. Первая сборка может занять несколько минут…
+ Container saa-p02-final-20261212-fake-llm-1 Starting
+ Container saa-p02-final-20261212-plantuml-1 Starting
+ Container saa-p02-final-20261212-postgres-1 Starting
+ Container saa-p02-final-20261212-fake-llm-1 Started
+ Container saa-p02-final-20261212-plantuml-1 Started
+ Container saa-p02-final-20261212-postgres-1 Started
+ Container saa-p02-final-20261212-postgres-1 Waiting
+ Container saa-p02-final-20261212-postgres-1 Healthy
+ Container saa-p02-final-20261212-migrate-1 Starting
+ Container saa-p02-final-20261212-migrate-1 Started
+ Container saa-p02-final-20261212-migrate-1 Waiting
+ Container saa-p02-final-20261212-migrate-1 Exited
+ Container saa-p02-final-20261212-backend-1 Starting
+ Container saa-p02-final-20261212-backend-1 Started
+ Container saa-p02-final-20261212-backend-1 Waiting
+ Container saa-p02-final-20261212-backend-1 Healthy
+ Container saa-p02-final-20261212-frontend-1 Starting
+ Container saa-p02-final-20261212-frontend-1 Started
+ Container saa-p02-final-20261212-fake-llm-1 Waiting
+ Container saa-p02-final-20261212-backend-1 Waiting
+ Container saa-p02-final-20261212-migrate-1 Waiting
+ Container saa-p02-final-20261212-frontend-1 Waiting
+ Container saa-p02-final-20261212-plantuml-1 Waiting
+ Container saa-p02-final-20261212-postgres-1 Waiting
+ Container saa-p02-final-20261212-migrate-1 Exited
+ Container saa-p02-final-20261212-plantuml-1 Healthy
+ Container saa-p02-final-20261212-fake-llm-1 Healthy
+ Container saa-p02-final-20261212-backend-1 Healthy
+ Container saa-p02-final-20261212-postgres-1 Healthy
+ Container saa-p02-final-20261212-frontend-1 Healthy
+Готово за 31 с: http://127.0.0.1:3000
+Откройте меню проекта → Новая задача → Документы → загрузите BRD.
+В индикаторе модели проверьте режим и нажмите «Проверить подключение».
+Остановка: ./start.sh stop. Данные в volumes saa-p02-final-20261212_{postgres-data,git-data,file-data}.

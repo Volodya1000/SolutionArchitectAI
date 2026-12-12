@@ -357,6 +357,8 @@ def discussion_citation(fragment: object, analysis_id: object) -> str | None:
 
 
 def task_answer(body: dict[str, object], prompt: str) -> str:
+    if prompt == 'Return JSON: {"count": 7}':
+        return '{"count": 7}'
     if title_request(body):
         return json.dumps(title_answer(prompt), ensure_ascii=False)
     for payload in request_payloads(body):
@@ -464,6 +466,8 @@ class Handler(BaseHTTPRequestHandler):
             answer = grounded
         if "[slow]" in prompt:
             answer *= 40
+        if prompt == "Reply with exactly: OK":
+            answer = "OK"
         offset: int
         for offset in range(0, len(answer), 8):
             self.chunk({"content": answer[offset : offset + 8]}, None)

@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from hashlib import sha256
 from pathlib import Path
 from subprocess import CompletedProcess  # nosec B404 - Result typing for local Git plumbing.
+from tempfile import TemporaryDirectory
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
@@ -53,40 +54,55 @@ class LocalArchitectureRepository:
         self.lock: LocalRepositoryLock = LocalRepositoryLock(root)
 
     async def provision(self, scope: RepositoryScope, model: ArchitectureModel) -> str:
-        async with self.lock.acquire(scope.repository_id):
-            path: Path = self.commands.repository_path(scope.repository_id)
-            if await asyncio.to_thread(path.exists):
-                head: str = await self.read_head(scope, "refs/heads/main")
-                await self.read_revision(scope, head)
-                return head
-            if model.workspace_id != scope.workspace_id:
-                raise ArchitectureFailure(
-                    "workspace_mismatch", "Seed Workspace does not match repository"
-                )
-            await self.commands.run(
-                scope.repository_id, ("init", "--bare", "--object-format=sha1", str(path))
+        # Callers hold RepositoryLock across the SQL evidence check and this write.
+        path: Path = self.commands.repository_path(scope.repository_id)
+        if await asyncio.to_thread(path.exists):
+            head: str = await self.read_head(scope, "refs/heads/main")
+            await self.read_revision(scope, head)
+            return head
+        if model.workspace_id != scope.workspace_id:
+            raise ArchitectureFailure(
+                "workspace_mismatch", "Seed Workspace does not match repository"
             )
-            seed: FrozenCommit = self.plan_commit(
-                scope,
-                model,
-                CommitMetadata(
-                    UUID(int=0),
-                    UUID(int=0),
-                    0,
-                    "",
-                    "0" * 64,
-                    UUID(int=0),
-                    "Server",
-                    "Initialize Workspace",
-                    0,
-                    "+0000",
-                ),
+        # A crash leaves only an unreferenced staging directory, never a partial live repository.
+        await asyncio.to_thread(self.commands.root.mkdir, parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=".provision-", dir=self.commands.root) as temporary:
+            staged: LocalArchitectureRepository = LocalArchitectureRepository(
+                Path(temporary), self.codec
             )
-            await self.write_objects(scope, seed)
-            await self.commands.run(
-                scope.repository_id, ("update-ref", "refs/heads/main", seed.planned_sha, "0" * 40)
+            head = await staged.write_seed(scope, model)
+            await staged.read_revision(scope, head)
+            await asyncio.to_thread(
+                staged.commands.repository_path(scope.repository_id).rename, path
             )
-            return seed.planned_sha
+        return head
+
+    async def write_seed(self, scope: RepositoryScope, model: ArchitectureModel) -> str:
+        path: Path = self.commands.repository_path(scope.repository_id)
+        await self.commands.run(
+            scope.repository_id, ("init", "--bare", "--object-format=sha1", str(path))
+        )
+        seed: FrozenCommit = self.plan_commit(
+            scope,
+            model,
+            CommitMetadata(
+                UUID(int=0),
+                UUID(int=0),
+                0,
+                "",
+                "0" * 64,
+                UUID(int=0),
+                "Server",
+                "Initialize Workspace",
+                0,
+                "+0000",
+            ),
+        )
+        await self.write_objects(scope, seed)
+        await self.commands.run(
+            scope.repository_id, ("update-ref", "refs/heads/main", seed.planned_sha, "0" * 40)
+        )
+        return seed.planned_sha
 
     async def ensure_repository(self, scope: RepositoryScope) -> None:
         if not await asyncio.to_thread(self.commands.repository_path(scope.repository_id).is_dir):
@@ -101,7 +117,9 @@ class LocalArchitectureRepository:
 
     async def read_head(self, scope: RepositoryScope, branch_ref: str) -> str:
         await self.ensure_repository(scope)
-        value: str | None = await self.commands.ref(scope.repository_id, require_branch(branch_ref))
+        value: str | None = await self.commands.ref(
+            scope.repository_id, require_branch(branch_ref) + "^{commit}"
+        )
         if value is None:
             raise ArchitectureFailure("git_unavailable", "Task ref is unavailable")
         return value
@@ -320,12 +338,7 @@ class LocalArchitectureRepository:
             )
         ancestry_code: int = 1
         if present:
-            ancestry: CompletedProcess[bytes] = await self.commands.run(
-                scope.repository_id,
-                ("merge-base", "--is-ancestor", frozen.planned_sha, head),
-                check=False,
-            )
-            ancestry_code = ancestry.returncode
+            ancestry_code = await self._get_ancestry_code(scope, frozen.planned_sha, head)
         if ancestry_code not in (0, 1):
             return PublicationEvidence(
                 present,
@@ -353,6 +366,15 @@ class LocalArchitectureRepository:
             reconciliation,
             "Git publication evidence is inconsistent" if reconciliation else None,
         )
+
+    async def _get_ancestry_code(self, scope: RepositoryScope, base_sha: str, head_sha: str) -> int:
+        ancestry: CompletedProcess[bytes] = await self.commands.run(
+            scope.repository_id,
+            ("merge-base", "--is-ancestor", base_sha, head_sha),
+            check=False,
+        )
+        # Git 2.43 also returns 1 for broken ancestry, with an error on stderr.
+        return ancestry.returncode if not ancestry.stderr else -1
 
     async def inspect_commit(
         self, scope: RepositoryScope, frozen: FrozenCommit

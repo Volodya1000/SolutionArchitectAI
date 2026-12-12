@@ -1,0 +1,17 @@
+{
+  "fromSourceCommit": "f164c43949975c29e1c59a66e7910b2e1c4d09d9",
+  "toSourceCommit": "39d72f041759912de23a8e4e93e2d0a38c49e234",
+  "beforeImage": "sha256:80a1bb71b0ca660e6c1eaa5980c52726fb30b27e7430a1a524219761e25a8014",
+  "afterImage": "sha256:95750acaf47eb0a23c91064017f601f97299257a5f39b22056008f9d912123a4",
+  "backupSeconds": 2.516,
+  "backupBytes": 7312674,
+  "backupSha256": "582b22f24a766b04479629ea2f6f106532ce60c5ee367206039af5e1736be022",
+  "backupVolumes": [
+    "postgres-data",
+    "git-data",
+    "file-data"
+  ],
+  "totalSeconds": 97.051,
+  "publicDataAndGitRefsUnchanged": true,
+  "privateEnvironmentBackedUp": true
+}

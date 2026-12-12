@@ -1,0 +1,7 @@
+{
+  "stand": "upgrade",
+  "action": "update",
+  "seconds": 75.038,
+  "exitCode": 0,
+  "log": "upgrade-update.log"
+}
