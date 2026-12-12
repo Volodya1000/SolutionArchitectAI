@@ -323,9 +323,17 @@ def test_human_actions_follow_the_same_policy(
     )
     if action in expected:
         assert require_transition(status, action) == expected[action]
+        assert require_transition(status, action.value) == expected[action]
     else:
         with pytest.raises(ProposalFailure, match="Предложение уже решено"):
             require_transition(status, action)
+        with pytest.raises(ProposalFailure, match="Предложение уже решено"):
+            require_transition(status, action.value)
+
+
+def test_unknown_legacy_action_is_a_state_conflict() -> None:
+    with pytest.raises(ProposalFailure, match="Предложение уже решено"):
+        require_transition(ProposalStatus.READY, "unknown")
 
 
 @pytest.mark.parametrize("status", list(ProposalStatus))

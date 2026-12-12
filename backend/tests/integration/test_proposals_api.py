@@ -459,7 +459,6 @@ async def test_read_revalidates_real_historical_source_without_disclosing_paths_
         state=ProposalState.from_view(
             record.view.model_copy(
                 update={
-                    "status": ProposalStatus.FAILED,
                     "requirement": record.view.requirement.model_copy(
                         update={
                             "sources": (
@@ -474,9 +473,13 @@ async def test_read_revalidates_real_historical_source_without_disclosing_paths_
         ),
     )
     await proposal_api.save(record)
+    store: SqlAlchemyProposalStore
+    async with proposal_stores(proposal_api.resources.sessions).open() as store:
+        await store.fail(record.view.proposal_id, ProposalStatus.FAILED, "Generation stopped")
     url: str = f"{proposal_api.root}/proposals/{record.view.proposal_id}"
     first: httpx.Response = await proposal_api.client.get(url)
     assert first.status_code == 200, first.text
+    assert first.json()["status"] == "failed"
     assert first.json()["requirement"]["sources"] == [
         {"id": str(pin.id), "quote": pin.quote, "locator": str(pin.locator), "view_url": None}
     ]

@@ -105,8 +105,10 @@ def validate_proposal_transition(
         raise ValueError("Invalid proposal status transition: cannot change state")
 
 
-def action_target(status: ProposalStatus, action: ProposalAction) -> ProposalStatus | None:
-    return next(iter(transition_targets(status, ProposalTransition(action.value))), None)
+def action_target(status: ProposalStatus, action: ProposalAction | str) -> ProposalStatus | None:
+    if action not in ProposalAction:
+        return None
+    return next(iter(transition_targets(status, ProposalTransition(action))), None)
 
 
 def available_actions(status: ProposalStatus) -> tuple[ProposalAction, ...]:

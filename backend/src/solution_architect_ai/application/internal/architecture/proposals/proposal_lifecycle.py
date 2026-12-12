@@ -52,7 +52,7 @@ async def recover_proposals(
         await store.recover(termination, expired_before=cutoff)
 
 
-def require_transition(state: ProposalStatus, action: ProposalAction) -> ProposalStatus:
+def require_transition(state: ProposalStatus, action: ProposalAction | str) -> ProposalStatus:
     target: ProposalStatus | None = action_target(state, action)
     if target is None:
         raise ProposalFailure(
