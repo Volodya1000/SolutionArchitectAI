@@ -145,12 +145,12 @@ DI связывает исходящие порты с адаптерами, з�
 общий `AppProvider` — в `di/providers/app.py`. Остальные модули DI разделены
 по назначению:
 
-| Модуль | Ответственность и основание расположения |
-| --- | --- |
-| `di/main.py` | Composition Root: связывает провайдеры, HTTP-приложение и lifecycle фоновых workers. |
-| `di/server.py`, `di/container.py` | Точки запуска того же Composition Root через Uvicorn и контейнерный runtime. |
-| `di/migrate.py` | Отдельная точка сборки ресурсов для Alembic и LangGraph checkpoint migrations. Сами миграции остаются в Persistence. |
-| `di/database.py` | Преобразует типизированные настройки Config в URL SQLAlchemy для провайдеров и миграций. Эта связь относится к Composition Root; Persistence не импортирует Config. |
+| Модуль                            | Ответственность и основание расположения                                                                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `di/main.py`                      | Composition Root: связывает провайдеры, HTTP-приложение и lifecycle фоновых workers.                                                                                |
+| `di/server.py`, `di/container.py` | Точки запуска того же Composition Root через Uvicorn и контейнерный runtime.                                                                                        |
+| `di/migrate.py`                   | Отдельная точка сборки ресурсов для Alembic и LangGraph checkpoint migrations. Сами миграции остаются в Persistence.                                                |
+| `di/database.py`                  | Преобразует типизированные настройки Config в URL SQLAlchemy для провайдеров и миграций. Эта связь относится к Composition Root; Persistence не импортирует Config. |
 
 `LLMHttpClients` описывает пару HTTP-клиентов адаптеров LLM и находится в
 `infrastructure/llm/http_clients.py`. Их создание и закрытие по-прежнему
@@ -170,14 +170,14 @@ scoped-фабрики остаются в `di/providers`: они связыва�
 
 Дополнительные контракты закрепляют границы внутри слоёв:
 
-| Область | Ограничение |
-| --- | --- |
-| `di/providers` | Не зависит от `di.main`, `di.server`, `di.container`, `di.migrate` или Presentation. |
-| `config` | Не зависит от Application и Domain; независимость от остальных адаптеров уже задаёт контракт слоёв. |
-| `application/models/inbound`, `application/errors` | Не зависят от services, internal, protocols и outbound DTO. |
-| Весь продуктовый backend | Не зависит от `backend.tests`, `backend.test_helpers`, `pytest` и `tools`. Инструменты включены в граф как отдельный корневой пакет. |
-| Application и Domain | Помимо прежних SDK запрещены `httpx`, `openai`, `uvicorn`, `starlette`, `alembic`, `pydantic_settings`. Pydantic разрешён в Application. |
-| DI, Config, Domain, Presentation, Infrastructure, inbound DTO и ошибки | `acyclic_siblings` запрещает циклы между модулями и подпакетами этих областей, включая `TYPE_CHECKING`-импорты. |
+| Область                                                                | Ограничение                                                                                                                              |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `di/providers`                                                         | Не зависит от `di.main`, `di.server`, `di.container`, `di.migrate` или Presentation.                                                     |
+| `config`                                                               | Не зависит от Application и Domain; независимость от остальных адаптеров уже задаёт контракт слоёв.                                      |
+| `application/models/inbound`, `application/errors`                     | Не зависят от services, internal, protocols и outbound DTO.                                                                              |
+| Весь продуктовый backend                                               | Не зависит от `backend.tests`, `backend.test_helpers`, `pytest` и `tools`. Инструменты включены в граф как отдельный корневой пакет.     |
+| Application и Domain                                                   | Помимо прежних SDK запрещены `httpx`, `openai`, `uvicorn`, `starlette`, `alembic`, `pydantic_settings`. Pydantic разрешён в Application. |
+| DI, Config, Domain, Presentation, Infrastructure, inbound DTO и ошибки | `acyclic_siblings` запрещает циклы между модулями и подпакетами этих областей, включая `TYPE_CHECKING`-импорты.                          |
 
 Глобальный запрет циклов пакетов не применяется к Application и Persistence:
 там остаются взаимные зависимости групп с направленным графом отдельных

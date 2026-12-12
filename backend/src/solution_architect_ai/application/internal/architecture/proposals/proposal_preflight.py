@@ -47,6 +47,7 @@ from solution_architect_ai.application.protocols.outbound.architecture_protocols
 )
 from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
     ArchitectureProposalReader,
+    ArchitectureReadStore,
 )
 from solution_architect_ai.application.protocols.outbound.sketch_store_protocols import SketchStore
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
@@ -129,7 +130,7 @@ class ProposalPreflight:
             sketch, _ = await store.get(sketch_id)
         return sketch
 
-    async def _status(self, store: ArchitectureProposalReader) -> TaskArchitectureStatus:
+    async def _status(self, store: ArchitectureReadStore) -> TaskArchitectureStatus:
         status: TaskArchitectureStatus = await store.publication.architecture_status(
             self._task.binding.workspace_id
         )
@@ -137,9 +138,7 @@ class ProposalPreflight:
         validate_proposal_binding(status, self._task.binding)
         return status
 
-    async def verify_admission(
-        self, store: ArchitectureProposalReader, pins: ProposalBasePins
-    ) -> None:
+    async def verify_admission(self, store: ArchitectureReadStore, pins: ProposalBasePins) -> None:
         status: TaskArchitectureStatus = await self._status(store)
         current: DraftRevision | None = await store.current(self._task.binding.task_id, lock=True)
         if current is None:

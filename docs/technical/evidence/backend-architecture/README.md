@@ -4,24 +4,24 @@
 проверенный через GitHub и `git fetch origin main` 12 декабря 2026 года.
 Это merge PR #74 поверх исследованного `d382ce5`. Доменные инварианты,
 `ProposalState`, неизменяемые завершённые DTO и правила переходов из #74
-сохранены; они не реализовывались повторно. После рефакторинга код зафиксирован
-на **6924eac**; отдельный коммит добавляет этот отчёт, проверки и анализаторы.
+сохранены; они не реализовывались повторно. Снимок графа после выделения компонентов
+зафиксирован на **6924eac**; отдельный коммит добавляет этот отчёт, проверки и анализаторы.
 
 ## Обнаруженные проблемы и изменения
 
-| Проблема на актуальном main | Решение и ответственность | Потребители |
-| --- | --- | --- |
-| Общая база `DTO` объявлена в чате | `application/models/dto.py`; прежний `ConfigDict` без изменений, прямые импорты без реэкспорта | Inbound/outbound DTO, внутренние модели, HTTP-only ответы |
-| Канонизация и digest находятся в `design` | `architecture/serialization.py`: канонический JSON, границы записей модели, digest модели/черновика/команды | Design, data, interactions, proposals, publication, task persistence |
-| Ссылки, цитаты и provenance ошибочно принадлежат одному виду проектирования | `architecture/evidence`: индексы ссылок, точные цитаты, происхождение оснований | Component, data и interaction candidates |
-| Общая применимость зависит от publication | `architecture/applicability`: формальная role policy, готовность оснований, полное серверное подтверждение каталога | Review, proposals, все три вида кандидатов, accepted-decision proofs |
-| Preview разных видов операций находится в component design | `architecture/review`: диспетчер проверки, построение component preview, diff, готовность и digest review | Proposals и воспроизведение принятых решений |
-| Data/interactions зависят от proposals ради HTTP-проекций | Проекции перенесены в `architecture/proposals` | Proposal HTTP-модели; вычисление кандидатов остаётся в data/interactions |
-| Независимость назначений в design зависит от publication | `architecture/decisions`: точное воспроизведение принятия, проверка независимого добавления, сохранение доказательств при rebase | Publication и DraftBaseService |
-| `PublicationRuntime` связывает proposals с пакетом публикации | `architecture/runtime.py` описывает существующий набор ресурсов исполнения | Proposal acceptance/applicability и publication; без фасада вызовов |
-| Сервисы используют полный `ArchitectureStore` | Специализированные capability protocols, единый SQLAlchemy-адаптер | См. таблицу ниже |
-| Потребители чтения зависят от загрузки/восстановления `DocumentService` | Узкие документные контракты; Dishka aliases возвращают ту же реализацию в том же scope | См. таблицу ниже |
-| Persistence выбирает готовый анализ и формирует результат извлечения | Чистые Application rules вызываются под прежними блокировками | `analysis_queries`, `extraction_store`, `clarification_commands` |
+| Проблема на актуальном main                                                 | Решение и ответственность                                                                                                        | Потребители                                                              |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Общая база `DTO` объявлена в чате                                           | `application/models/dto.py`; прежний `ConfigDict` без изменений, прямые импорты без реэкспорта                                   | Inbound/outbound DTO, внутренние модели, HTTP-only ответы                |
+| Канонизация и digest находятся в `design`                                   | `architecture/serialization.py`: канонический JSON, границы записей модели, digest модели/черновика/команды                      | Design, data, interactions, proposals, publication, task persistence     |
+| Ссылки, цитаты и provenance ошибочно принадлежат одному виду проектирования | `architecture/evidence`: индексы ссылок, точные цитаты, происхождение оснований                                                  | Component, data и interaction candidates                                 |
+| Общая применимость зависит от publication                                   | `architecture/applicability`: формальная role policy, готовность оснований, полное серверное подтверждение каталога              | Review, proposals, все три вида кандидатов, accepted-decision proofs     |
+| Preview разных видов операций находится в component design                  | `architecture/review`: диспетчер проверки, построение component preview, diff, готовность и digest review                        | Proposals и воспроизведение принятых решений                             |
+| Data/interactions зависят от proposals ради HTTP-проекций                   | Проекции перенесены в `architecture/proposals`                                                                                   | Proposal HTTP-модели; вычисление кандидатов остаётся в data/interactions |
+| Независимость назначений в design зависит от publication                    | `architecture/decisions`: точное воспроизведение принятия, проверка независимого добавления, сохранение доказательств при rebase | Publication и DraftBaseService                                           |
+| `PublicationRuntime` связывает proposals с пакетом публикации               | `architecture/runtime.py` описывает существующий набор ресурсов исполнения                                                       | Proposal acceptance/applicability и publication; без фасада вызовов      |
+| Сервисы используют полный `ArchitectureStore`                               | Специализированные capability protocols, единый SQLAlchemy-адаптер                                                               | См. таблицу ниже                                                         |
+| Потребители чтения зависят от загрузки/восстановления `DocumentService`     | Узкие документные контракты; Dishka aliases возвращают ту же реализацию в том же scope                                           | См. таблицу ниже                                                         |
+| Persistence выбирает готовый анализ и формирует результат извлечения        | Чистые Application rules вызываются под прежними блокировками                                                                    | `analysis_queries`, `extraction_store`, `clarification_commands`         |
 
 Функциональное Domain остаётся самостоятельным: неизменяемые значения и чистые
 функции, без ORM, HTTP, Pydantic или искусственных сущностей/иерархий.
@@ -33,14 +33,14 @@
 
 ## Аудит публичных DTO
 
-| Тип | Решение | Обоснование |
-| --- | --- | --- |
-| `ParsedDocument`, fragments, locators, table/structure types | Совместное доменное и обменное представление | Неизменяемое дерево документа — результат parsed endpoint и часть `StoredParse`; скрываемых полей или иной публичной структуры нет |
-| `ArchitectureModel` | Стабильный общий формат Domain, HTTP и Git | Одна и та же структура обменивается через API, сохраняется в JSON и Git-артефактах; формальный дубликат добавил бы риск расхождения форматов |
-| `ArchitectureObject`, `Relationship`, вложенные enum/value types | Используются внутри общего архитектурного формата | Входы `PutObject`/`PutRelationship` уже передают эти записи, а domain validation проверяет целостность графа; дополнительного преобразования или сокрытия данных нет |
-| `DraftView` | Сохранён существующий отдельный DTO | Прикладная оболочка добавляет версии, автора, исходный JSON, диагностику и base head; вложенный `model` остаётся согласованным форматом `ArchitectureModel` |
-| Другие domain types в `models.inbound` | Сохранены устойчивые enum/value types, идентичности, диагностика и проекции | Они имеют тот же смысл и wire representation; команды уже отдельно ограничивают версии, координаты и размер ввода |
-| `ActorContext`, ресурсы исполнения, agent responses | Остаются внутренними | HTTP не получает серверные права и внутренние зависимости |
+| Тип                                                              | Решение                                                                     | Обоснование                                                                                                                                                          |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ParsedDocument`, fragments, locators, table/structure types     | Совместное доменное и обменное представление                                | Неизменяемое дерево документа — результат parsed endpoint и часть `StoredParse`; скрываемых полей или иной публичной структуры нет                                   |
+| `ArchitectureModel`                                              | Стабильный общий формат Domain, HTTP и Git                                  | Одна и та же структура обменивается через API, сохраняется в JSON и Git-артефактах; формальный дубликат добавил бы риск расхождения форматов                         |
+| `ArchitectureObject`, `Relationship`, вложенные enum/value types | Используются внутри общего архитектурного формата                           | Входы `PutObject`/`PutRelationship` уже передают эти записи, а domain validation проверяет целостность графа; дополнительного преобразования или сокрытия данных нет |
+| `DraftView`                                                      | Сохранён существующий отдельный DTO                                         | Прикладная оболочка добавляет версии, автора, исходный JSON, диагностику и base head; вложенный `model` остаётся согласованным форматом `ArchitectureModel`          |
+| Другие domain types в `models.inbound`                           | Сохранены устойчивые enum/value types, идентичности, диагностика и проекции | Они имеют тот же смысл и wire representation; команды уже отдельно ограничивают версии, координаты и размер ввода                                                    |
+| `ActorContext`, ресурсы исполнения, agent responses              | Остаются внутренними                                                        | HTTP не получает серверные права и внутренние зависимости                                                                                                            |
 
 Прямой импорт Presentation → Domain разрешён только для `domain.documents`.
 Новая проверка отклоняет прямой доступ к архитектурным правилам даже внутри
@@ -50,20 +50,20 @@
 
 ## Контракты потребителей
 
-| Потребитель | Контракт |
-| --- | --- |
-| `ArchitectureService` | `ArchitectureCatalogStore`; дополнен чтением принятой analysis revision, которое уже использует catalog import |
-| `ArchitectureAnalysisService` | `ArchitectureAnalysisStore`; публикации доступны через `PublicationReader` для artifact envelope |
+| Потребитель                                                        | Контракт                                                                                                       |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `ArchitectureService`                                              | `ArchitectureCatalogStore`; дополнен чтением принятой analysis revision, которое уже использует catalog import |
+| `ArchitectureAnalysisService`                                      | `ArchitectureAnalysisStore`; публикации доступны через `PublicationReader` для artifact envelope               |
 | `ArchitecturePublicationService`, `DraftBaseService` и их workflow | `ArchitecturePublicationStore`: необходимые draft/registry/source-pin/publication возможности одной транзакции |
-| Proposal preflight и чтение оснований | `ArchitectureProposalReader` |
-| Proposal acceptance transaction | `ProposalArchitectureStore`: catalog write/registry и публикационная блокировка |
-| Draft validation | `ArchitectureModelRegistry`, только две операции над ревизиями модели |
-| Decision memory, history, draft reads | Существующие `ArchitectureCatalogReader`, `ArchitectureReadStore`, `DraftReader` сохранены |
-| `DiscussionService` | `ParsedDocumentReader` |
-| `RequirementsExtractionService`, `BrdAddendumService` | `DocumentVersionReader` |
-| `ClarificationService` и clarification workflow | `DocumentContentReader`, metadata и проверка содержимого |
-| Extraction context/finalization | `DocumentReader`, объединение parsing/content/metadata без upload/recovery |
-| `SourcePinService` | `WorkspaceDocumentReader`, чтение версии, сохранённого parse и bytes в авторизованном workspace |
+| Proposal preflight и чтение оснований                              | `ArchitectureProposalReader`                                                                                   |
+| Proposal acceptance transaction                                    | `ProposalArchitectureStore`: draft write/model registry и публикационная блокировка                            |
+| Draft validation                                                   | `ArchitectureModelRegistry`, только две операции над ревизиями модели                                          |
+| Decision memory, history, draft reads                              | Существующие `ArchitectureCatalogReader`, `ArchitectureReadStore`, `DraftReader` сохранены                     |
+| `DiscussionService`                                                | `ParsedDocumentReader`                                                                                         |
+| `RequirementsExtractionService`, `BrdAddendumService`              | `DocumentVersionReader`                                                                                        |
+| `ClarificationService` и clarification workflow                    | `DocumentContentReader`, metadata и проверка содержимого                                                       |
+| Extraction context/finalization                                    | `DocumentReader`, объединение parsing/content/metadata без upload/recovery                                     |
+| `SourcePinService`                                                 | `WorkspaceDocumentReader`, чтение версии, сохранённого parse и bytes в авторизованном workspace                |
 
 Полный `ArchitectureStore` остаётся у Composition Root/адаптеров.
 `ArchitectureTaskContext` имеет параметр типа возможностей и по умолчанию
@@ -114,16 +114,16 @@
 неупорядоченная пара с обоими направлениями. Цикл посчитан как одна strongly
 connected component; число всех возможных циклических маршрутов не используется.
 
-| Одинаковые правила группировки | До | После |
-| --- | ---: | ---: |
-| Все прямые module edges, runtime | 2681 | 2714 |
-| Все прямые module edges, включая TYPE_CHECKING | 2688 | 2721 |
-| Прямые связи девяти исходных architecture features | 23 | 13 |
-| Все package edges внутри architecture, включая выделенные компоненты | 23 | 42 |
-| Взаимные пары architecture packages | 4 | 0 |
-| Циклические компоненты architecture packages | 1 | 0 |
-| Циклические компоненты отдельных модулей, runtime / с TYPE_CHECKING | 0 / 0 | 0 / 0 |
-| Межслойные package edges, глубина 2 | 14 | 14 |
+| Одинаковые правила группировки                                       |    До | После |
+| -------------------------------------------------------------------- | ----: | ----: |
+| Все прямые module edges, runtime                                     |  2681 |  2714 |
+| Все прямые module edges, включая TYPE_CHECKING                       |  2688 |  2721 |
+| Прямые связи девяти исходных architecture features                   |    23 |    13 |
+| Все package edges внутри architecture, включая выделенные компоненты |    23 |    42 |
+| Взаимные пары architecture packages                                  |     4 |     0 |
+| Циклические компоненты architecture packages                         |     1 |     0 |
+| Циклические компоненты отдельных модулей, runtime / с TYPE_CHECKING  | 0 / 0 | 0 / 0 |
+| Межслойные package edges, глубина 2                                  |    14 |    14 |
 
 Четыре исходные взаимные пары: data↔design, design↔interactions,
 design↔publication, proposals↔publication. Одна исходная циклическая компонента
@@ -136,12 +136,12 @@ decisions и контрактов чтения. Он не выдаётся за 
 Полные списки рёбер: [до](before/metrics.json), [после](after/metrics.json).
 Схемы тематические; стрелка Pydeps направлена от потребителя к зависимости.
 
-| Тема | До | После |
-| --- | --- | --- |
-| Pydeps: candidates/evidence/applicability | [SVG](before/pydeps-candidates.svg), [PNG](before/pydeps-candidates.png) | [SVG](after/pydeps-candidates.svg), [PNG](after/pydeps-candidates.png) |
-| Pydeps: decisions/publication | [SVG](before/pydeps-decisions.svg), [PNG](before/pydeps-decisions.png) | [SVG](after/pydeps-decisions.svg), [PNG](after/pydeps-decisions.png) |
-| Pyreverse: architecture capabilities | [SVG](before/classes_architecture-capabilities.svg), [PNG](before/classes_architecture-capabilities.png) | [SVG](after/classes_architecture-capabilities.svg), [PNG](after/classes_architecture-capabilities.png) |
-| Pyreverse: document consumers | [SVG](before/classes_document-capabilities.svg), [PNG](before/classes_document-capabilities.png) | [SVG](after/classes_document-capabilities.svg), [PNG](after/classes_document-capabilities.png) |
+| Тема                                      | До                                                                                                       | После                                                                                                  |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Pydeps: candidates/evidence/applicability | [SVG](before/pydeps-candidates.svg), [PNG](before/pydeps-candidates.png)                                 | [SVG](after/pydeps-candidates.svg), [PNG](after/pydeps-candidates.png)                                 |
+| Pydeps: decisions/publication             | [SVG](before/pydeps-decisions.svg), [PNG](before/pydeps-decisions.png)                                   | [SVG](after/pydeps-decisions.svg), [PNG](after/pydeps-decisions.png)                                   |
+| Pyreverse: architecture capabilities      | [SVG](before/classes_architecture-capabilities.svg), [PNG](before/classes_architecture-capabilities.png) | [SVG](after/classes_architecture-capabilities.svg), [PNG](after/classes_architecture-capabilities.png) |
+| Pyreverse: document consumers             | [SVG](before/classes_document-capabilities.svg), [PNG](before/classes_document-capabilities.png)         | [SVG](after/classes_document-capabilities.svg), [PNG](after/classes_document-capabilities.png)         |
 
 ## Воспроизведение
 

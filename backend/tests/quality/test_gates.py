@@ -73,10 +73,13 @@ def test_import_contract_rejects_a_domain_to_persistence_dependency(tmp_path: Pa
     name: str
     for name in (
         "domain",
+        "domain.documents",
         "application",
         "application.services",
         "application.models",
         "application.models.inbound",
+        "application.models.inbound.chat_dto",
+        "application.models.dto",
         "application.protocols",
         "application.protocols.inbound",
         "application.errors",
@@ -91,6 +94,16 @@ def test_import_contract_rejects_a_domain_to_persistence_dependency(tmp_path: Pa
         "di.container",
         "di.migrate",
         "application.internal",
+        "application.internal.architecture",
+        "application.internal.architecture.evidence",
+        "application.internal.architecture.applicability",
+        "application.internal.architecture.design",
+        "application.internal.architecture.data",
+        "application.internal.architecture.interactions",
+        "application.internal.architecture.proposals",
+        "application.internal.architecture.publication",
+        "application.internal.architecture.review",
+        "application.internal.architecture.decisions",
         "application.models.outbound",
     ):
         directory: Path = package.joinpath(*name.split("."))
