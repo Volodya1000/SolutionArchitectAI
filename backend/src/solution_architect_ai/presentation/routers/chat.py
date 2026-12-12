@@ -4,7 +4,7 @@ from time import monotonic
 from typing import Annotated
 from uuid import UUID
 
-from dishka.integrations.fastapi import DishkaRoute
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
@@ -22,7 +22,15 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
     RunView,
     StartRun,
 )
+from solution_architect_ai.application.models.inbound.model_connection import (
+    CheckModel,
+    ModelCheckResult,
+    ModelConnection,
+)
 from solution_architect_ai.application.services.chat_service import ChatService
+from solution_architect_ai.application.services.model_connection_service import (
+    ModelConnectionService,
+)
 from solution_architect_ai.presentation.api_models import APIError, ApiFailure, HealthStatus
 from solution_architect_ai.presentation.dependencies.conversations import chat_service, task_scope
 
@@ -37,6 +45,18 @@ class EventStreamResponse(StreamingResponse):
 @global_router.get("/model")
 async def model_status(service: Annotated[ChatService, Depends(chat_service)]) -> ModelStatus:
     return await service.model_status()
+
+
+@global_router.get("/model/connection")
+async def model_connection(service: FromDishka[ModelConnectionService]) -> ModelConnection:
+    return service.connection
+
+
+@global_router.post("/model/check")
+async def check_model(
+    body: CheckModel, service: FromDishka[ModelConnectionService]
+) -> ModelCheckResult:
+    return await service.check(body)
 
 
 @routes.get("/chats", responses={503: {"model": APIError}})

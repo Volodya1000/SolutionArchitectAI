@@ -33,7 +33,7 @@ async def get_task(task_id: UUID, service: FromDishka[TaskService]) -> TaskBindi
 
 
 @router.get("/projects")
-async def projects(service: FromDishka[TaskService]) -> list[ProjectSummary]:
+async def projects(service: FromDishka[WorkspacePublicationService]) -> list[ProjectSummary]:
     return await service.list_projects()
 
 

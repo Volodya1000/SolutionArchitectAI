@@ -2,3 +2,41 @@
 @import '../styles/navigation.css';
 @import '../styles/discussions.css';
 @import '../styles/tasks.css';
+
+.model-connection {
+  position: relative;
+}
+.model-connection summary {
+  cursor: pointer;
+  display: flex;
+  max-width: 12rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.model-connection-panel {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 50;
+  width: min(25rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 24px #0003;
+  overflow-wrap: anywhere;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+.model-connection-panel p {
+  margin: 0.65rem 0;
+}
+.model-connection-panel button {
+  white-space: normal;
+}
+
+@media (max-width: 680px) {
+  .model-connection summary { max-width: 7rem; font-size: 10px; }
+  .model-connection-panel { position: fixed; right: 1rem; top: 5rem; }
+}

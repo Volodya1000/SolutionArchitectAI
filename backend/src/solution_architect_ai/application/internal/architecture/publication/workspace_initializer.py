@@ -3,6 +3,9 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.publication.provisioning import (
+    provision_repository,
+)
 from solution_architect_ai.application.internal.architecture.publication.publication_journal import (
     lookup_publication,
 )
@@ -48,21 +51,9 @@ class WorkspaceInitializer:
         self.runtime: PublicationRuntime = runtime
 
     async def provision_workspace(self, seed: ArchitectureModel | None = None) -> str:
-        store: ArchitecturePublicationStore
-        async with self.task.store_context.open() as store:
-            ready: bool = await store.publication.repository_is_ready(self.task.scope.workspace_id)
-        head: str = (
-            await self.runtime.repository.read_head(self.task.scope, "refs/heads/main")
-            if ready
-            else await self.runtime.repository.provision(
-                self.task.scope,
-                seed or ArchitectureModel(self.task.scope.workspace_id, "Workspace architecture"),
-            )
+        return await provision_repository(
+            self.task.store_context, self.runtime, self.task.scope, seed
         )
-        async with self.task.store_context.open() as store:
-            await store.publication.lock_task(self.task.scope.workspace_id)
-            await store.publication.mark_repository_ready(self.task.scope.workspace_id)
-        return head
 
     async def initialize_owned(
         self, operation_id: UUID, creation: CreateTask | None

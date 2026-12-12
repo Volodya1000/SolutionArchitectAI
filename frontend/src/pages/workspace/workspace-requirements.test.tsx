@@ -66,7 +66,15 @@ const run = {
 };
 const server = setupServer(
   http.get('/api/chats', () => HttpResponse.json([])),
-  http.get('/api/model', () => HttpResponse.json({ model: 'fake', available: true })),
+  http.get('/api/model/connection', () =>
+    HttpResponse.json({
+      model: 'fake',
+      endpoint: 'http://fake-llm:8000',
+      mode: 'fake',
+      structured_mode: 'native_json_schema',
+      output_limit: 6912,
+    }),
+  ),
   http.get('/api/preferences', () => HttpResponse.json({ theme: 'system' })),
   ...mockExtractions([run]),
   http.get('/api/extractions/:id', () => HttpResponse.json(run)),

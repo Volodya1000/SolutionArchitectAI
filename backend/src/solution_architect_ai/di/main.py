@@ -14,6 +14,9 @@ from solution_architect_ai.application.protocols.outbound.proposal_protocols imp
 from solution_architect_ai.application.protocols.outbound.publication_events import (
     PublicationObserver,
 )
+from solution_architect_ai.application.services.workspace_publication_service import (
+    WorkspacePublicationService,
+)
 from solution_architect_ai.config.models import Mode
 from solution_architect_ai.config.settings import Settings, load_settings
 from solution_architect_ai.di.providers.app import AppProvider
@@ -67,6 +70,10 @@ def create_app(*, publication_observer: PublicationObserver | None = None) -> Fa
         required_tasks: list[asyncio.Task[None]] = []
         _app.state.worker_tasks = required_tasks
         try:
+            workspace: WorkspacePublicationService = await container.get(
+                WorkspacePublicationService
+            )
+            await workspace.list_projects()
             async with workers(container, required_tasks):
                 yield
         finally:

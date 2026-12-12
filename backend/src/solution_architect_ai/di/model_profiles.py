@@ -1,3 +1,8 @@
+from ipaddress import ip_address
+from typing import Literal
+from urllib.parse import SplitResult, urlsplit
+
+from solution_architect_ai.application.models.inbound.model_connection import ModelConnection
 from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
@@ -14,4 +19,27 @@ def generation_profile(settings: LLMSettings, *, output_limit: int | None = None
         settings.service_tokens,
         settings.input_limit,
         settings.shared_context,
+    )
+
+
+def connection_info(settings: LLMSettings) -> ModelConnection:
+    endpoint: SplitResult = urlsplit(settings.base_url)
+    host: str = endpoint.hostname or ""
+    mode: Literal["local", "external", "fake"] = "external"
+    if host == "fake-llm":
+        mode = "fake"
+    elif host in {"localhost", "127.0.0.1", "::1", "host.docker.internal", "vllm"}:
+        mode = "local"
+    else:
+        try:
+            if ip_address(host).is_private:
+                mode = "local"
+        except ValueError:
+            pass
+    return ModelConnection(
+        model=settings.model,
+        endpoint=f"{endpoint.scheme}://{endpoint.netloc}",
+        mode=mode,
+        structured_mode=StructuredMode(settings.structured_mode),
+        output_limit=settings.output_limit,
     )

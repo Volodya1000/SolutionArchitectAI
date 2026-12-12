@@ -49,7 +49,15 @@ const parsed = {
 };
 const server = setupServer(
   http.get('/api/chats', () => HttpResponse.json([])),
-  http.get('/api/model', () => HttpResponse.json({ model: 'fake-chat', available: true })),
+  http.get('/api/model/connection', () =>
+    HttpResponse.json({
+      model: 'fake-chat',
+      endpoint: 'http://fake-llm:8000',
+      mode: 'fake',
+      structured_mode: 'native_json_schema',
+      output_limit: 6912,
+    }),
+  ),
   http.get('/api/preferences', () => HttpResponse.json({ theme: 'system' })),
   http.get('/api/documents', () => HttpResponse.json([{ ...document, latest_version: version }])),
   http.get('/api/documents/:id/versions', () => HttpResponse.json([version])),

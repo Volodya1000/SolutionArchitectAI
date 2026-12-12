@@ -1,10 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { ModelConnectionIndicator } from './model-connection';
 import { SunMoon } from 'lucide-react';
 import { type ReactNode } from 'react';
-import { request } from '../../shared/api/transport/client';
-import { modelStatusSchema } from '../../shared/api/contracts/model-status';
 import { themeSchema } from '../../shared/api/contracts/preferences';
-import { useTaskScope } from '../../shared/api/scope/task-context';
 import { useTheme } from '../../shared/ui/theme/theme-context';
 import { TaskPicker } from '../tasks/task-picker';
 import { type TaskSelection } from '../tasks/task-selection';
@@ -57,24 +54,7 @@ export function ThemeSelect() {
 }
 
 export function ModelIndicator() {
-  const { key: scopeKey } = useTaskScope();
-  const status = useQuery({
-    queryKey: [...scopeKey, 'model'],
-    queryFn: () => request('/model', modelStatusSchema),
-    retry: false,
-    refetchInterval: 30000,
-  });
-  const label = status.isPending
-    ? 'Проверяем API модели…'
-    : status.data?.available
-      ? status.data.model
-      : 'Модель недоступна';
-  return (
-    <span className="local-badge" role="status">
-      <span />
-      {label}
-    </span>
-  );
+  return <ModelConnectionIndicator />;
 }
 
 export function WorkspaceGate({

@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Supported entry point: Debian 13, Docker Engine + Compose v2, curl, iproute2.
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+set +x
+umask 077
+project="${SAA_COMPOSE_PROJECT:-solution-architect-ai}"
+config="${SAA_ENV_FILE:-.env}"
+action="${1:-start}"
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+[[ "$project" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || fail 'Некорректное имя установки.'
+command -v docker >/dev/null || fail 'Docker не найден. Установите Docker Engine и Compose v2.'
+docker info >/dev/null 2>&1 || fail 'Docker недоступен. Запустите Docker и проверьте права доступа к его сокету.'
+docker compose version >/dev/null 2>&1 || fail 'Нужен Docker Compose v2.'
+compose() { docker compose --project-name "$project" --env-file "$config" "$@"; }
+configure() {
+  local mode endpoint model key
+  printf 'Режим: 1 — внешняя модель, 2 — локальная, 3 — fake (только демонстрация)\n'
+  read -r -p 'Выберите 1, 2 или 3: ' mode
+  if [[ "$mode" == 3 ]]; then
+    endpoint='http://fake-llm:8000/v1'; model='fake-chat'; key='local-no-external-key'
+  else
+    [[ "$mode" == 1 || "$mode" == 2 ]] || fail 'Выберите режим 1, 2 или 3.'
+    read -r -p 'OpenAI-compatible URL с /v1 (без ключа): ' endpoint
+    [[ "$endpoint" =~ ^https?://[a-zA-Z0-9.:_-]+(/[a-zA-Z0-9._/-]*)?$ ]] || fail 'Нужен HTTP(S) URL без ключа, query, пробелов и userinfo.'
+    [[ "$endpoint" != *fake-llm* ]] || fail 'Для fake выберите режим 3.'
+    read -r -p 'Имя модели: ' model
+    [[ "$model" =~ ^[a-zA-Z0-9._:/-]+$ ]] || fail 'Некорректное имя модели.'
+    read -r -s -p 'API-ключ (скрыт; для локальной можно Enter): ' key
+    printf '\n'
+    [[ "$key" != *"'"* && "$key" != *$'\r'* ]] || fail 'Недопустимый символ в ключе.'
+    [[ -n "$key" || "$mode" == 2 ]] || fail 'Для внешней модели нужен API-ключ.'
+    key="${key:-local-no-external-key}"
+  fi
+  [[ ! -L "$config" ]] || fail 'Файл настроек не должен быть символьной ссылкой.'
+  local temporary
+  temporary="$(mktemp "${config}.XXXXXX")"
+  if [[ -f "$config" ]]; then
+    sed '/^SAA_LLM__\(BASE_URL\|MODEL\|API_KEY\)=/d' "$config" > "$temporary"
+  fi
+  printf "SAA_LLM__BASE_URL='%s'\nSAA_LLM__MODEL='%s'\nSAA_LLM__API_KEY='%s'\n" "$endpoint" "$model" "$key" >> "$temporary"
+  chmod 600 "$temporary"
+  mv -- "$temporary" "$config"
+  printf 'Настройки сохранены приватно. Запустите ./start.sh. Запросы к модели ещё не выполнялись.\n'
+}
+if [[ "$action" == configure ]]; then configure; exit; fi
+if [[ ! -f "$config" ]]; then
+  [[ -t 0 ]] || fail 'Нет настроек. Выполните ./start.sh configure в терминале.'
+  configure
+fi
+# Compose inherits environment ahead of dotenv. Explicit settings must win over an old shell profile.
+while IFS='=' read -r variable _; do
+  [[ "$variable" == SAA_LLM__* ]] && unset "$variable"
+done < <(env)
+# Read only the four numeric port keys; never source or evaluate the dotenv file.
+while IFS='=' read -r variable value; do
+  case "$variable" in
+    COMPOSE_FRONTEND_PORT|COMPOSE_BACKEND_PORT|COMPOSE_POSTGRES_PORT|COMPOSE_FAKE_LLM_PORT)
+      value="${value//\'/}"; value="${value//\"/}"
+      [[ "$value" =~ ^[0-9]+$ ]] || fail 'Некорректный порт в .env.'
+      [[ -v "$variable" ]] || export "$variable=$value"
+      ;;
+  esac
+done < "$config"
+export COMPOSE_BIND_HOST=127.0.0.1
+export COMPOSE_FRONTEND_PORT="${COMPOSE_FRONTEND_PORT:-3000}"
+export COMPOSE_BACKEND_PORT="${COMPOSE_BACKEND_PORT:-18000}"
+export COMPOSE_POSTGRES_PORT="${COMPOSE_POSTGRES_PORT:-15433}"
+export COMPOSE_FAKE_LLM_PORT="${COMPOSE_FAKE_LLM_PORT:-18001}"
+case "$action" in
+  stop)
+    compose stop
+    printf 'Остановлено. Все volumes сохранены. Повторный запуск: ./start.sh\n'
+    ;;
+  status) compose ps ;;
+  start)
+    command -v curl >/dev/null || fail 'Нужен curl (пакет Debian curl).'
+    command -v ss >/dev/null || fail 'Нужен ss (пакет Debian iproute2).'
+    started=$SECONDS
+    for pair in "frontend:$COMPOSE_FRONTEND_PORT" "backend:$COMPOSE_BACKEND_PORT" "postgres:$COMPOSE_POSTGRES_PORT" "fake-llm:$COMPOSE_FAKE_LLM_PORT"; do
+      service="${pair%%:*}"; port="${pair##*:}"
+      [[ "$port" =~ ^[0-9]+$ && "$port" -gt 1024 && "$port" -lt 65536 ]] || fail 'Порт должен быть числом от 1025 до 65535.'
+      if [[ -n "$(ss -H -ltn "sport = :$port")" && -z "$(compose ps --status running -q "$service")" ]]; then
+        fail "Порт $port занят. Освободите его или задайте соответствующий COMPOSE_FRONTEND_PORT, COMPOSE_BACKEND_PORT, COMPOSE_POSTGRES_PORT или COMPOSE_FAKE_LLM_PORT в .env и повторите запуск. Данные не изменены."
+      fi
+    done
+    printf 'Сборка и запуск. Первый запуск может занять несколько минут…\n'
+    if ! compose up -d --build --wait --wait-timeout 240; then
+      fail 'Запуск не завершён. Проверьте Docker, доступ к registry, свободное место и порты. Данные сохранены. Повторите ./start.sh; состояние: ./start.sh status. При ошибке миграции сохраните volumes и обратитесь к сопровождению; не выполняйте down -v.'
+    fi
+    address="http://127.0.0.1:$COMPOSE_FRONTEND_PORT"
+    curl --noproxy '*' -fsS --max-time 10 "$address/api/health/ready" >/dev/null || fail 'API недоступен. Выполните ./start.sh status.'
+    curl --noproxy '*' -fsS --max-time 10 "$address/" >/dev/null || fail 'Интерфейс недоступен. Выполните ./start.sh status.'
+    projects="$(curl --noproxy '*' -fsS --max-time 15 "$address/api/projects")"
+    [[ "$projects" == *'"can_create_tasks":true'* ]] || fail 'Подготовка проекта не завершена. Откройте меню проекта в приложении: там указаны причина и восстановление. Не удаляйте volumes.'
+    printf 'Готово за %s с: %s\nОткройте меню проекта → Новая задача → Документы → загрузите BRD.\nВ индикаторе модели проверьте режим и явно разрешите пробу в пределах своего бюджета.\nОстановка: ./start.sh stop. Данные в volumes %s_{postgres-data,git-data,file-data}.\n' "$((SECONDS-started))" "$address" "$project"
+    ;;
+  *) fail 'Использование: ./start.sh [start|stop|status|configure]' ;;
+esac

@@ -1,6 +1,11 @@
 from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from uuid import UUID
 
+from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.publication.provisioning import (
+    provision_repository,
+)
 from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
@@ -8,7 +13,11 @@ from solution_architect_ai.application.internal.context.actor_context import (
     ActorContext,
     ensure_can_write,
 )
-from solution_architect_ai.application.models.inbound.task_models import CreateTask, TaskBinding
+from solution_architect_ai.application.models.inbound.task_models import (
+    CreateTask,
+    ProjectSummary,
+    TaskBinding,
+)
 from solution_architect_ai.application.models.outbound.publication_models import (
     ArchitectureOperation,
 )
@@ -31,7 +40,6 @@ from solution_architect_ai.application.protocols.outbound.task_protocols import 
 from solution_architect_ai.application.services.architecture_publication_service import (
     ArchitecturePublicationService,
 )
-from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
 
 class WorkspacePublicationService:
@@ -48,6 +56,7 @@ class WorkspacePublicationService:
         self._task_store: StoreContext[TaskStore] = task_store
         self._actor: ActorContext = actor
         self._workspace_id: UUID = workspace_id
+        self._runtime: PublicationRuntime = runtime
         self._repository: ArchitectureRepository = runtime.repository
         self._lock: RepositoryLock = runtime.lock
         self._publication_for_task: Callable[[UUID], Awaitable[ArchitecturePublicationService]] = (
@@ -55,6 +64,7 @@ class WorkspacePublicationService:
         )
 
     async def create_task(self, project_id: UUID, command: CreateTask) -> TaskBinding:
+        await self.provision_project(project_id)
         binding: TaskBinding = await self._prepare_task(project_id, command)
         publication: ArchitecturePublicationService = await self._publication_for_task(
             binding.task_id
@@ -64,19 +74,29 @@ class WorkspacePublicationService:
     async def provision_project(self, project_id: UUID) -> str:
         project: ProjectScope = await self._project_scope(project_id)
         scope: RepositoryScope = RepositoryScope(project.workspace_id, project.repository_id)
-        store: ArchitecturePublicationStore
-        async with self._context.open() as store:
-            ready: bool = await store.publication.repository_is_ready(scope.workspace_id)
-        head: str = (
-            await self._repository.read_head(scope, "refs/heads/main")
-            if ready
-            else await self._repository.provision(
-                scope, ArchitectureModel(scope.workspace_id, "Workspace architecture")
-            )
-        )
-        async with self._context.open() as store:
-            await store.publication.mark_repository_ready(scope.workspace_id)
-        return head
+        return await provision_repository(self._context, self._runtime, scope)
+
+    async def list_projects(self) -> list[ProjectSummary]:
+        store: TaskStore
+        async with self._task_store.open() as store:
+            projects: list[ProjectSummary] = await store.list_projects(self._workspace_id)
+        results: list[ProjectSummary] = []
+        project: ProjectSummary
+        for project in projects:
+            if not self._actor.can_write:
+                results.append(project)
+                continue
+            try:
+                await self.provision_project(project.project_id)
+            except ArchitectureFailure as error:
+                results.append(replace(project, can_create_tasks=False, setup_error=error.code))
+            except (OSError, TimeoutError):
+                results.append(
+                    replace(project, can_create_tasks=False, setup_error="storage_unavailable")
+                )
+            else:
+                results.append(replace(project, can_create_tasks=True))
+        return results
 
     async def _prepare_task(self, project_id: UUID, command: CreateTask) -> TaskBinding:
         scope: ProjectScope = await self._project_scope(project_id)
