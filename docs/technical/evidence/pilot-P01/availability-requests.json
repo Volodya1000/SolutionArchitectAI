@@ -1,0 +1,248 @@
+{
+  "source": "docker compose -p saa-pilot-p01 logs --timestamps --no-color backend; filtered GET /api/model only",
+  "count": 21,
+  "requests": [
+    {
+      "timestamp": "2026-12-12T11:59:14.834721309Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T11:59:39.976026565Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:17.913160144Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:18.383508421Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:18.977368532Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:19.564331063Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:20.370435554Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:20.749193023Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:21.453479395Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:21.867865860Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:12.948565391Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:13.441008010Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:14.071477379Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:14.532105497Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:15.135718811Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:15.616885910Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:16.167914217Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:16.679467842Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:17.143801585Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:17.493103767Z",
+      "request": "GET /api/model",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:17.816040778Z",
+      "request": "GET /api/model",
+      "status": 200
+    }
+  ],
+  "upstream_completed_count": 22,
+  "upstream_completed_requests": [
+    {
+      "timestamp": "2026-12-12T11:59:14.829435203Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T11:59:39.968682713Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:17.908315048Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:18.378960397Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:18.972343079Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:19.562991189Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:20.365585370Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:20.746823643Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:21.452301886Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:01:21.864395034Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:12.945674252Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:13.436291683Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:14.068065938Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:14.529771130Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:15.133156004Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:15.614417956Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:16.165610856Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:16.677018411Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:17.141490848Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:17.490545687Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:17.816033477Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    },
+    {
+      "timestamp": "2026-12-12T12:02:18.108186314Z",
+      "method": "GET",
+      "resource": "provider models list",
+      "status": 200
+    }
+  ],
+  "upstream_generation_log_lines": 0,
+  "upper_bound_from_navigations": 23
+}
