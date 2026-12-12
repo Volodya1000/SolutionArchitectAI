@@ -99,9 +99,8 @@ class LLMSettings(Section):
             or self.model != "fake-chat"
         ):
             raise ValueError("LLM connection mode does not match the fake endpoint")
-        if (
-            self.connection_mode in {"local", "external"}
-            and (url.hostname == "fake-llm" or self.model == "fake-chat")
+        if self.connection_mode in {"local", "external"} and (
+            url.hostname == "fake-llm" or self.model == "fake-chat"
         ):
             raise ValueError("LLM connection mode does not match the fake endpoint")
         if self.connection_mode == "external" and (
