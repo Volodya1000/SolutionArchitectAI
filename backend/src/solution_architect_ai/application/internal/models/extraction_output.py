@@ -6,7 +6,7 @@ from pydantic import Field, model_validator
 from solution_architect_ai.application.internal.validation.source_language import (
     validate_source_language,
 )
-from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.outbound.evidence_models import Content, Evidence
 from solution_architect_ai.domain.requirements import RequirementCategory
 

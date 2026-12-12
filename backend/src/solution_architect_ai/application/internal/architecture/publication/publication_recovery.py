@@ -12,11 +12,11 @@ from solution_architect_ai.application.internal.architecture.publication.publica
 from solution_architect_ai.application.internal.architecture.publication.publication_mapping import (
     operation_view,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
-    PublicationRuntime,
-)
 from solution_architect_ai.application.internal.architecture.publication.workspace_initializer import (
     WorkspaceInitializer,
+)
+from solution_architect_ai.application.internal.architecture.runtime import (
+    PublicationRuntime,
 )
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
@@ -30,20 +30,20 @@ from solution_architect_ai.application.models.outbound.publication_models import
     ArchitectureOperation,
     CommandKind,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitecturePublicationStore,
 )
 
 
 async def recover_publication(
-    task: ArchitectureTaskContext,
+    task: ArchitectureTaskContext[ArchitecturePublicationStore],
     runtime: PublicationRuntime,
     initializer: WorkspaceInitializer,
     executor: PublicationExecutor,
     operation_id: UUID,
 ) -> OperationView:
     async with runtime.lock.acquire(task.scope.repository_id):
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         async with task.store_context.open() as store:
             await store.publication.lock_task(task.scope.workspace_id)
             operation: ArchitectureOperation | None = await store.publication.find_operation(

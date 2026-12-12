@@ -2,16 +2,16 @@ from datetime import UTC, datetime
 from hashlib import sha256
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.decisions.rebase import (
+    base_candidate,
+)
 from solution_architect_ai.application.internal.architecture.publication.publication_journal import (
     lookup_publication,
-    request_digest,
 )
+from solution_architect_ai.application.internal.architecture.serialization import request_digest
 from solution_architect_ai.application.internal.architecture.workspace.architecture_reads import (
     read_authorized_revision,
     read_draft,
-)
-from solution_architect_ai.application.internal.architecture.workspace.draft_base_candidate import (
-    base_candidate,
 )
 from solution_architect_ai.application.internal.architecture.workspace.draft_mapping import (
     draft_view,
@@ -42,8 +42,10 @@ from solution_architect_ai.application.protocols.outbound.architecture_codec_pro
 )
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
-    ArchitectureStore,
     RepositoryLock,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitecturePublicationStore,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
@@ -51,12 +53,12 @@ from solution_architect_ai.domain.architecture.model import ArchitectureModel
 class DraftBaseService:
     def __init__(
         self,
-        context: ArchitectureTaskContext,
+        context: ArchitectureTaskContext[ArchitecturePublicationStore],
         codec: ArchitectureCodec,
         repository: ArchitectureRepository,
         lock: RepositoryLock,
     ) -> None:
-        self._task: ArchitectureTaskContext = context
+        self._task: ArchitectureTaskContext[ArchitecturePublicationStore] = context
         self._codec: ArchitectureCodec = codec
         self._repository: ArchitectureRepository = repository
         self._lock: RepositoryLock = lock
@@ -130,7 +132,7 @@ class DraftBaseService:
     async def _append_accepted_base(
         self, command: AcceptDraftBase, digest: str, review: DraftBaseReview, head: Revision
     ) -> DraftView:
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         async with self._task.store_context.open() as store:
             binding: TaskBinding = await store.publication.lock_task(self._task.scope.workspace_id)
             if binding.git_state != TaskGitState.READY or binding.head_sha != command.new_head:

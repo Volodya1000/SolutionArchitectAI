@@ -44,7 +44,10 @@ from solution_architect_ai.application.protocols.outbound.architecture_codec_pro
 )
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
-    ArchitectureStore,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureProposalReader,
+    ArchitectureReadStore,
 )
 from solution_architect_ai.application.protocols.outbound.sketch_store_protocols import SketchStore
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
@@ -106,13 +109,13 @@ def _base_pins(
 class ProposalPreflight:
     def __init__(
         self,
-        task: ArchitectureTaskContext,
+        task: ArchitectureTaskContext[ArchitectureProposalReader],
         codec: ArchitectureCodec,
         repository: ArchitectureRepository,
         sources: SourcePinService,
         sketches: StoreContext[SketchStore] | None = None,
     ) -> None:
-        self._task: ArchitectureTaskContext = task
+        self._task: ArchitectureTaskContext[ArchitectureProposalReader] = task
         self._codec: ArchitectureCodec = codec
         self._repository: ArchitectureRepository = repository
         self._sources: SourcePinService = sources
@@ -127,7 +130,7 @@ class ProposalPreflight:
             sketch, _ = await store.get(sketch_id)
         return sketch
 
-    async def _status(self, store: ArchitectureStore) -> TaskArchitectureStatus:
+    async def _status(self, store: ArchitectureReadStore) -> TaskArchitectureStatus:
         status: TaskArchitectureStatus = await store.publication.architecture_status(
             self._task.binding.workspace_id
         )
@@ -135,7 +138,7 @@ class ProposalPreflight:
         validate_proposal_binding(status, self._task.binding)
         return status
 
-    async def verify_admission(self, store: ArchitectureStore, pins: ProposalBasePins) -> None:
+    async def verify_admission(self, store: ArchitectureReadStore, pins: ProposalBasePins) -> None:
         status: TaskArchitectureStatus = await self._status(store)
         current: DraftRevision | None = await store.current(self._task.binding.task_id, lock=True)
         if current is None:
@@ -149,7 +152,7 @@ class ProposalPreflight:
         requirement_ref: EntityRevision | None = None,
         view_id: UUID | None = None,
     ) -> VerifiedProposalBase:
-        store: ArchitectureStore
+        store: ArchitectureProposalReader
         async with self._task.store_context.open() as store:
             status: TaskArchitectureStatus = await self._status(store)
             revision: DraftRevision | None = await store.current(self._task.binding.task_id)
@@ -184,7 +187,7 @@ class ProposalPreflight:
 
     async def _verify_analysis(
         self,
-        store: ArchitectureStore,
+        store: ArchitectureProposalReader,
         model: ArchitectureModel,
         requirement_ref: EntityRevision | None,
     ) -> tuple[EntityRevision, ...]:

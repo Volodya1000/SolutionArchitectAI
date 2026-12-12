@@ -23,3 +23,9 @@
 Dockerfile text eol=lf
 
 *.pdf binary
+
+# Reproducible analyzer outputs are separate from handwritten architecture changes.
+docs/technical/evidence/backend-architecture/**/metrics.json linguist-generated=true
+docs/technical/evidence/backend-architecture/**/*.dot linguist-generated=true
+docs/technical/evidence/backend-architecture/**/*.svg linguist-generated=true
+docs/technical/evidence/backend-architecture/**/*.png linguist-generated=true

@@ -37,12 +37,13 @@ Journal проверяет результат своей команды и не�
 
 ## Публичная граница Application
 
-Presentation может прямо импортировать только четыре дерева пакетов:
+Presentation может прямо импортировать публичные деревья пакетов и нейтральную базу DTO:
 
 - `application.services`: прикладные операции для внешнего потребителя;
 - `application.models.inbound`: команды, запросы и результаты этих операций;
 - `application.protocols.inbound`: входящие контракты, включая получение task-scoped сервисов;
-- `application.errors`: прикладные ошибки.
+- `application.errors`: прикладные ошибки;
+- `application.models.dto`: общий Pydantic `DTO`, не зависящий от чатов.
 
 DI имеет доступ к внутренней реализации для сборки зависимостей. Запрет прямого импорта не запрещает сервису транзитивно зависеть от внутреннего workflow.
 
@@ -66,7 +67,36 @@ DI имеет доступ к внутренней реализации для �
 
 `APIError`, `HealthStatus`, `DraftFailure`, `DocumentErrorView` используются исключительно HTTP-адаптером и находятся в существующем `presentation/api_models.py`. Их имена и конфигурация сериализации сохранены. Inbound модели upload/publication recovery, task bindings, extraction provenance и `StoredParse` остаются: это реальные результаты публичных операций и HTTP-схем, а не повод создавать копии DTO. Inbound protocols задают фабрики task-scoped сервисов, без технических исходящих интерфейсов.
 
-`ParsedDocument` намеренно доступен Presentation как неизменяемый доменный value object документа с fragments/locators/table semantics. Он возвращается parsed endpoint и входит в `StoredParse`; скрывать его за полным дубликатом или формальным реэкспортом Application архитектурной пользы не даёт. Зависимость Presentation → Domain соответствует направлению слоёв. HTTP-представление ошибки при этом остаётся ответственностью Presentation.
+`ParsedDocument` намеренно доступен Presentation как неизменяемый доменный value object документа с fragments/locators/table semantics. Он возвращается parsed endpoint и входит в `StoredParse`; скрывать его за полным дубликатом или формальным реэкспортом Application архитектурной пользы не даёт. Import Linter разрешает прямой доступ Presentation к Domain только через `domain.documents`; архитектурная логика не входит в эту границу. HTTP-представление ошибки при этом остаётся ответственностью Presentation.
+
+## Общая архитектурная логика и узкие контракты
+
+`internal/architecture/serialization.py` задаёт каноническое представление и digest.
+Пакет `evidence` проверяет архитектурные ссылки, цитаты и provenance;
+`applicability` отвечает за формальные правила, готовность и серверный human review.
+`review` координирует preview component/data/interaction candidates.
+`decisions` воспроизводит точные принятые решения, проверяет независимые добавления
+и сохранение оснований при rebase. HTTP-проекции кандидатов принадлежат `proposals`.
+Соседние пакеты `internal/architecture` ацикличны; shared evidence/applicability
+не импортируют feature workflows. Полный module graph также проверяется на циклы.
+
+`ArchitectureService` принимает `ArchitectureCatalogStore`, analysis service —
+`ArchitectureAnalysisStore`, publication/base workflows —
+`ArchitecturePublicationStore`. Полный `ArchitectureStore` остаётся у адаптеров
+и Composition Root. Контекст задачи параметризован capability protocol.
+`DocumentService` реализует контракты чтения parsed document, content/metadata
+и workspace evidence; потребители получают нужный набор, HTTP сохраняет полный сервис.
+
+`ArchitectureModel`, `ArchitectureObject`, `Relationship` и вложенные value types
+намеренно совмещают Domain и стабильный формат HTTP/Git. `DraftView` — отдельная
+прикладная оболочка с версиями и диагностикой; зеркальная копия `model` не нужна.
+Полное обоснование DTO, persistence rules, протоколов и измерения до/после
+находятся в [аудите границ](evidence/backend-architecture/README.md).
+
+Проверки готовности analysis snapshot и clarification resume, дедупликация
+и сборка результата extraction находятся в чистых функциях Application.
+Адаптеры вызывают их внутри прежних транзакций после существующих блокировок.
+Проверенное состояние не выходит за транзакционную границу перед записью.
 
 ## Генерация и исполнение
 
@@ -115,12 +145,12 @@ DI связывает исходящие порты с адаптерами, з�
 общий `AppProvider` — в `di/providers/app.py`. Остальные модули DI разделены
 по назначению:
 
-| Модуль | Ответственность и основание расположения |
-| --- | --- |
-| `di/main.py` | Composition Root: связывает провайдеры, HTTP-приложение и lifecycle фоновых workers. |
-| `di/server.py`, `di/container.py` | Точки запуска того же Composition Root через Uvicorn и контейнерный runtime. |
-| `di/migrate.py` | Отдельная точка сборки ресурсов для Alembic и LangGraph checkpoint migrations. Сами миграции остаются в Persistence. |
-| `di/database.py` | Преобразует типизированные настройки Config в URL SQLAlchemy для провайдеров и миграций. Эта связь относится к Composition Root; Persistence не импортирует Config. |
+| Модуль                            | Ответственность и основание расположения                                                                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `di/main.py`                      | Composition Root: связывает провайдеры, HTTP-приложение и lifecycle фоновых workers.                                                                                |
+| `di/server.py`, `di/container.py` | Точки запуска того же Composition Root через Uvicorn и контейнерный runtime.                                                                                        |
+| `di/migrate.py`                   | Отдельная точка сборки ресурсов для Alembic и LangGraph checkpoint migrations. Сами миграции остаются в Persistence.                                                |
+| `di/database.py`                  | Преобразует типизированные настройки Config в URL SQLAlchemy для провайдеров и миграций. Эта связь относится к Composition Root; Persistence не импортирует Config. |
 
 `LLMHttpClients` описывает пару HTTP-клиентов адаптеров LLM и находится в
 `infrastructure/llm/http_clients.py`. Их создание и закрытие по-прежнему
@@ -140,14 +170,14 @@ scoped-фабрики остаются в `di/providers`: они связыва�
 
 Дополнительные контракты закрепляют границы внутри слоёв:
 
-| Область | Ограничение |
-| --- | --- |
-| `di/providers` | Не зависит от `di.main`, `di.server`, `di.container`, `di.migrate` или Presentation. |
-| `config` | Не зависит от Application и Domain; независимость от остальных адаптеров уже задаёт контракт слоёв. |
-| `application/models/inbound`, `application/errors` | Не зависят от services, internal, protocols и outbound DTO. |
-| Весь продуктовый backend | Не зависит от `backend.tests`, `backend.test_helpers`, `pytest` и `tools`. Инструменты включены в граф как отдельный корневой пакет. |
-| Application и Domain | Помимо прежних SDK запрещены `httpx`, `openai`, `uvicorn`, `starlette`, `alembic`, `pydantic_settings`. Pydantic разрешён в Application. |
-| DI, Config, Domain, Presentation, Infrastructure, inbound DTO и ошибки | `acyclic_siblings` запрещает циклы между модулями и подпакетами этих областей, включая `TYPE_CHECKING`-импорты. |
+| Область                                                                | Ограничение                                                                                                                              |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `di/providers`                                                         | Не зависит от `di.main`, `di.server`, `di.container`, `di.migrate` или Presentation.                                                     |
+| `config`                                                               | Не зависит от Application и Domain; независимость от остальных адаптеров уже задаёт контракт слоёв.                                      |
+| `application/models/inbound`, `application/errors`                     | Не зависят от services, internal, protocols и outbound DTO.                                                                              |
+| Весь продуктовый backend                                               | Не зависит от `backend.tests`, `backend.test_helpers`, `pytest` и `tools`. Инструменты включены в граф как отдельный корневой пакет.     |
+| Application и Domain                                                   | Помимо прежних SDK запрещены `httpx`, `openai`, `uvicorn`, `starlette`, `alembic`, `pydantic_settings`. Pydantic разрешён в Application. |
+| DI, Config, Domain, Presentation, Infrastructure, inbound DTO и ошибки | `acyclic_siblings` запрещает циклы между модулями и подпакетами этих областей, включая `TYPE_CHECKING`-импорты.                          |
 
 Глобальный запрет циклов пакетов не применяется к Application и Persistence:
 там остаются взаимные зависимости групп с направленным графом отдельных

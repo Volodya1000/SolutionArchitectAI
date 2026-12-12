@@ -41,6 +41,9 @@ from solution_architect_ai.application.protocols.outbound.architecture_protocols
     ArchitectureRepository,
     ArchitectureStore,
 )
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureProposalReader,
+)
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.architecture.analysis import AnalysisQuestion, AnalysisSnapshot
 from solution_architect_ai.domain.architecture.common import EntityRevision, Provenance
@@ -299,7 +302,7 @@ def preflight_fixture() -> PreflightFixture:
     sources: SourcePinService = SourcePinService(documents)
     repository: Mock = Mock(spec=ArchitectureRepository)
     repository.read_head = AsyncMock(return_value=HEAD)
-    task: ArchitectureTaskContext = ArchitectureTaskContext(
+    task: ArchitectureTaskContext[ArchitectureProposalReader] = ArchitectureTaskContext(
         BINDING, ActorContext.local(BINDING.task_id), context
     )
     return PreflightFixture(

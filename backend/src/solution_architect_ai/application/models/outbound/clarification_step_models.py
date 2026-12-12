@@ -2,7 +2,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, TypeAdapter
 
-from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )

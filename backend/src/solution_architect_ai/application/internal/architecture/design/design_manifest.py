@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import Field, JsonValue, TypeAdapter
 
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
+from solution_architect_ai.application.internal.architecture.serialization import (
     JSON_ADAPTER,
     canonical_json,
     canonical_payload,

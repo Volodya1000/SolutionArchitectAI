@@ -4,7 +4,7 @@ from typing import Final
 
 from pydantic import JsonValue
 
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
+from solution_architect_ai.application.internal.architecture.serialization import (
     model_payload,
 )
 from solution_architect_ai.domain.architecture.model import ArchitectureModel

@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import Field, StringConstraints
 
-from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.extraction_pipeline_models import (
     ExtractionPipelineVersions,
 )

@@ -24,6 +24,7 @@ def check_contract(root: Path, source: str, *, importer: str = "presentation.nes
     layer: str
     for layer in (
         "domain",
+        "domain.documents",
         "application",
         "presentation",
         "infrastructure",
@@ -46,6 +47,18 @@ def check_contract(root: Path, source: str, *, importer: str = "presentation.nes
         "errors",
         "internal",
         "new_private",
+        "internal.architecture",
+        "internal.architecture.evidence",
+        "internal.architecture.applicability",
+        "internal.architecture.design",
+        "internal.architecture.data",
+        "internal.architecture.interactions",
+        "internal.architecture.proposals",
+        "internal.architecture.publication",
+        "internal.architecture.review",
+        "internal.architecture.decisions",
+        "models.dto",
+        "models.inbound.chat_dto",
         "protocols.outbound",
     ):
         if not root.joinpath(
@@ -446,3 +459,53 @@ def test_mypy_accepts_explicit_reexports_so_the_architecture_policy_still_matter
         tmp_path, "Port", explicit_reexport=True
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("type_checking", [False, True])
+def test_shared_evidence_cannot_import_feature_workflows(
+    tmp_path: Path, type_checking: bool
+) -> None:
+    dependency: str = (
+        "from solution_architect_ai.application.internal.architecture.design import probe\n"
+    )
+    source: str = (
+        "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    " + dependency
+        if type_checking
+        else dependency
+    )
+
+    output: str = check_contract(
+        tmp_path, source, importer="application.internal.architecture.evidence"
+    )
+
+    assert (
+        "Candidate evidence and applicability are independent of feature workflows BROKEN" in output
+    )
+
+
+def test_new_architecture_package_cycle_is_rejected(tmp_path: Path) -> None:
+    write_package(
+        tmp_path,
+        "solution_architect_ai.application.internal.architecture.data",
+        "from solution_architect_ai.application.internal.architecture.interactions import probe\n",
+    )
+
+    output: str = check_contract(
+        tmp_path,
+        "from solution_architect_ai.application.internal.architecture.data import probe\n",
+        importer="application.internal.architecture.interactions",
+    )
+
+    assert "Architecture capabilities and features are acyclic BROKEN" in output
+
+
+def test_presentation_cannot_call_internal_domain_rules(tmp_path: Path) -> None:
+    write_package(tmp_path, "solution_architect_ai.domain.architecture", "VALUE: int = 1\n")
+
+    output: str = check_contract(
+        tmp_path, "from solution_architect_ai.domain.architecture.probe import VALUE\n"
+    )
+
+    assert (
+        "Presentation uses only the documented Domain document exchange contract BROKEN" in output
+    )

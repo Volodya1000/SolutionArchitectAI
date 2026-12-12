@@ -4,10 +4,10 @@ from hashlib import sha256
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
-from solution_architect_ai.application.internal.architecture.design.candidate_diff import full_diff
 from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
 )
+from solution_architect_ai.application.internal.architecture.review.candidate_diff import full_diff
 from solution_architect_ai.application.internal.architecture.workspace.architecture_reads import (
     read_architecture_status,
 )
@@ -30,7 +30,10 @@ from solution_architect_ai.application.protocols.outbound.architecture_codec_pro
 )
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
-    ArchitectureStore,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureProposalReader,
+    DraftReader,
 )
 
 
@@ -38,12 +41,12 @@ async def read_stale_base(
     record: ProposalRecord,
     preflight: ProposalPreflight,
     diagnostic: str,
-    task: ArchitectureTaskContext,
+    task: ArchitectureTaskContext[ArchitectureProposalReader],
     codec: ArchitectureCodec,
     repository: ArchitectureRepository,
 ) -> ProposalStaleBase | None:
     """Read sources before any writer lock; never read content from an external Git SHA."""
-    store: ArchitectureStore
+    store: DraftReader
     async with task.store_context.open() as store:
         current: DraftRevision | None = await store.current(task.binding.task_id)
     if current is None:
@@ -79,7 +82,7 @@ async def read_stale_base(
 async def verify_stale_view(
     view: ProposalView,
     preflight: ProposalPreflight,
-    task: ArchitectureTaskContext,
+    task: ArchitectureTaskContext[ArchitectureProposalReader],
     codec: ArchitectureCodec,
 ) -> ProposalView:
     """A stored comparison may cite sources introduced after the original proposal."""
@@ -106,10 +109,10 @@ async def _verify_comparison_sources(
     view: ProposalView,
     comparison: ProposalStaleBase,
     preflight: ProposalPreflight,
-    task: ArchitectureTaskContext,
+    task: ArchitectureTaskContext[ArchitectureProposalReader],
     codec: ArchitectureCodec,
 ) -> None:
-    store: ArchitectureStore
+    store: DraftReader
     async with task.store_context.open() as store:
         revision: DraftRevision = await store.revision(view.task_id, comparison.version)
     canonical: str = revision.canonical_json or revision.raw_json

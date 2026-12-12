@@ -7,7 +7,7 @@ from solution_architect_ai.application.internal.architecture.design.design_manif
     DesignContextManifest,
     serialize_manifest,
 )
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
+from solution_architect_ai.application.internal.architecture.serialization import (
     digest_text,
 )
 from solution_architect_ai.application.internal.models.design_context_models import (

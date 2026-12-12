@@ -26,7 +26,9 @@ from solution_architect_ai.application.models.inbound.document_dto import (
 )
 from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
-from solution_architect_ai.application.services.document_service import DocumentService
+from solution_architect_ai.application.protocols.inbound.document_protocols import (
+    WorkspaceDocumentReader,
+)
 from solution_architect_ai.domain.architecture.checks import CheckOutcome
 from solution_architect_ai.domain.architecture.evidence import CompleteEvidenceReference
 from solution_architect_ai.domain.architecture.requirements import SourcePin
@@ -120,8 +122,8 @@ def _quote_matches(reference: CompleteEvidenceReference, fragment: DocumentFragm
 
 
 class SourcePinService:
-    def __init__(self, document_service: DocumentService) -> None:
-        self.document_service: DocumentService = document_service
+    def __init__(self, document_service: WorkspaceDocumentReader) -> None:
+        self.document_service: WorkspaceDocumentReader = document_service
 
     async def read_pinned_parses(
         self, scope: RepositoryScope, pins: tuple[SourcePin, ...]

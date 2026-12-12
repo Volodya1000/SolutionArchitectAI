@@ -31,6 +31,9 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
     SourceRef,
 )
 from solution_architect_ai.application.models.outbound.discussion_models import DiscussionBinding
+from solution_architect_ai.application.protocols.inbound.document_protocols import (
+    ParsedDocumentReader,
+)
 from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
     DiscussionStore,
     ModelDataReader,
@@ -40,7 +43,6 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
 )
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.decision_memory_service import DecisionMemoryService
-from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument
 from solution_architect_ai.domain.requirements import EvidenceStatus
@@ -50,13 +52,13 @@ class DiscussionService:
     def __init__(
         self,
         discussion_store_context: StoreContext[DiscussionStore],
-        documents_service: DocumentService,
+        documents_service: ParsedDocumentReader,
         clarification_service: ClarificationService,
         decision_memory: DecisionMemoryService | None = None,
         model_data: ModelDataReader | None = None,
     ) -> None:
         self.discussion_store_context: StoreContext[DiscussionStore] = discussion_store_context
-        self.documents_service: DocumentService = documents_service
+        self.documents_service: ParsedDocumentReader = documents_service
         self.clarification_service: ClarificationService = clarification_service
         self.decision_memory: DecisionMemoryService | None = decision_memory
         self.model_data: ModelDataReader | None = model_data

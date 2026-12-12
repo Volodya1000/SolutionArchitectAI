@@ -3,10 +3,8 @@ from dataclasses import dataclass
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.task_models import TaskBinding
 from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
-)
 from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureReadStore,
     DraftReader,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
@@ -15,7 +13,7 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
 
 
 @dataclass(frozen=True, slots=True)
-class ArchitectureTaskContext[StoreT: DraftReader = ArchitectureStore]:
+class ArchitectureTaskContext[StoreT: DraftReader = ArchitectureReadStore]:
     binding: TaskBinding
     actor: ActorContext
     store_context: StoreContext[StoreT]

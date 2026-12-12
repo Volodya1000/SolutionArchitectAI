@@ -1,10 +1,17 @@
 from functools import partial
 
-from dishka import Provider, Scope, provide
+from dishka import Provider, Scope, alias, provide
 from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.protocols.inbound.document_protocols import (
+    DocumentContentReader,
+    DocumentReader,
+    DocumentVersionReader,
+    ParsedDocumentReader,
+    WorkspaceDocumentReader,
+)
 from solution_architect_ai.application.protocols.outbound.brd_addendum_protocols import (
     BrdAddendumStore,
 )
@@ -50,6 +57,19 @@ class DocumentProvider(Provider):
     )
 
     document_service: CompositeDependencySource = provide(DocumentService, scope=Scope.APP)
+    parsed_document_reader: CompositeDependencySource = alias(
+        DocumentService, provides=ParsedDocumentReader
+    )
+    document_version_reader: CompositeDependencySource = alias(
+        DocumentService, provides=DocumentVersionReader
+    )
+    document_content_reader: CompositeDependencySource = alias(
+        DocumentService, provides=DocumentContentReader
+    )
+    document_reader: CompositeDependencySource = alias(DocumentService, provides=DocumentReader)
+    workspacedocument_reader: CompositeDependencySource = alias(
+        DocumentService, provides=WorkspaceDocumentReader
+    )
 
     @provide(scope=Scope.APP)
     def addendum_store_context(

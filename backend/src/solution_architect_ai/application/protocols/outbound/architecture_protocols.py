@@ -15,7 +15,13 @@ from solution_architect_ai.application.protocols.outbound.publication_protocols 
 )
 
 
-class ArchitectureStore(ArchitectureCatalogStore, ArchitectureAnalysisStore, Protocol):
+class ArchitectureStore(
+    ArchitectureCatalogStore,
+    ArchitectureAnalysisStore,
+    Protocol,
+):
+    """Complete adapter contract, used only at composition and implementation boundaries."""
+
     @property
     def publication(self) -> PublicationStore: ...
 

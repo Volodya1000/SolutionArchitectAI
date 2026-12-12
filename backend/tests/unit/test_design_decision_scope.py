@@ -10,10 +10,10 @@ from solution_architect_ai.application.internal.architecture.design.design_conte
 from solution_architect_ai.application.internal.architecture.design.design_decisions import (
     decision_question,
 )
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
 from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     VerifiedProposalBase,
 )
+from solution_architect_ai.application.internal.architecture.review.preview import preview
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview

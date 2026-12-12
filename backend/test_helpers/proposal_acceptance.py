@@ -11,7 +11,6 @@ from backend.test_helpers.proposals import running_record
 from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
 )
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
 from solution_architect_ai.application.internal.architecture.design.design_selection import (
     focus_data_subject,
 )
@@ -26,6 +25,7 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
 from solution_architect_ai.application.internal.architecture.proposals.proposal_revision import (
     attach_previous_proposal,
 )
+from solution_architect_ai.application.internal.architecture.review.preview import preview
 from solution_architect_ai.application.internal.architecture.sketches.sketch_proposal_context import (
     attach_sketch,
 )

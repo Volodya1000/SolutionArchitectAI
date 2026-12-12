@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.overview_models import (
     OverviewIdentity,
     OverviewRequirement,

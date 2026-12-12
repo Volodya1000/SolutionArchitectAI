@@ -15,11 +15,6 @@ from solution_architect_ai.application.internal.architecture.design.design_manif
     MANIFEST_ADAPTER,
     DesignContextManifest,
 )
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
-    canonical_payload,
-    digest_text,
-)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     locked_base,
     require_review,
@@ -44,6 +39,11 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
     attach_previous_proposal,
     previous_proposal,
     require_revision_parent,
+)
+from solution_architect_ai.application.internal.architecture.review.preview import preview
+from solution_architect_ai.application.internal.architecture.serialization import (
+    canonical_payload,
+    digest_text,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
 from solution_architect_ai.application.internal.models.design_context_models import (

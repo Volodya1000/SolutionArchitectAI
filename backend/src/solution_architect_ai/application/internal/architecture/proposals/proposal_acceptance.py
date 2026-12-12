@@ -22,7 +22,7 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
     read_stale_base,
     verify_stale_view,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.architecture.workspace.draft_validation import (
@@ -53,6 +53,9 @@ from solution_architect_ai.application.models.outbound.task_models import Reposi
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureProposalReader,
+)
 from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalStore
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -67,14 +70,14 @@ class ProposalAcceptance:
         self,
         context: StoreContext[ProposalStore],
         preflight: ProposalPreflight,
-        task: ArchitectureTaskContext,
+        task: ArchitectureTaskContext[ArchitectureProposalReader],
         codec: ArchitectureCodec,
         publication: PublicationRuntime,
     ) -> None:
         self.context: StoreContext[ProposalStore] = context
         self.preflight: ProposalPreflight = preflight
         self.publication: PublicationRuntime = publication
-        self.task: ArchitectureTaskContext = task
+        self.task: ArchitectureTaskContext[ArchitectureProposalReader] = task
         self.actor: ActorContext = task.actor
         self.codec: ArchitectureCodec = codec
 

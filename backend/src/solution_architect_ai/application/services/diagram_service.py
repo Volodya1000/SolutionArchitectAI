@@ -5,14 +5,14 @@ from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.internal.architecture.data.data_discussion import (
     data_discussion,
 )
-from solution_architect_ai.application.internal.architecture.data.data_projection import (
-    data_html,
-    model_data,
-)
 from solution_architect_ai.application.internal.architecture.interactions.interaction_discussion import (
     interaction_discussion,
 )
-from solution_architect_ai.application.internal.architecture.interactions.interaction_projection import (
+from solution_architect_ai.application.internal.architecture.proposals.data_projection import (
+    data_html,
+    model_data,
+)
+from solution_architect_ai.application.internal.architecture.proposals.interaction_projection import (
     interactions_html,
     model_interactions,
 )

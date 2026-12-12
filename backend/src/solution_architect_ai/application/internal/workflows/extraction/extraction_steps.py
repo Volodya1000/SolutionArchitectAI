@@ -18,13 +18,13 @@ from solution_architect_ai.application.internal.workflows.extraction.extraction_
 from solution_architect_ai.application.internal.workflows.extraction.extraction_part_extractor import (
     ExtractionPartExtractor,
 )
+from solution_architect_ai.application.protocols.inbound.document_protocols import DocumentReader
 from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
     ExtractionStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
-from solution_architect_ai.application.services.document_service import DocumentService
 
 
 @dataclass
@@ -40,7 +40,7 @@ class ExtractionSteps:
         return self.extraction_context_assembler.extraction_store_context
 
     @property
-    def documents_service(self) -> DocumentService:
+    def documents_service(self) -> DocumentReader:
         return self.extraction_context_assembler.documents_service
 
     @property

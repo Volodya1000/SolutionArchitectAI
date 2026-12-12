@@ -6,7 +6,8 @@ from uuid import UUID
 
 from pydantic import StringConstraints
 
-from solution_architect_ai.application.models.inbound.chat_dto import DTO, Text
+from solution_architect_ai.application.models.dto import DTO
+from solution_architect_ai.application.models.inbound.chat_dto import Text
 
 type GitSha = Annotated[str, StringConstraints(pattern="^[0-9a-f]{40}$")]
 

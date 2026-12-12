@@ -1,7 +1,7 @@
 from collections.abc import Awaitable, Callable
 from uuid import UUID
 
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.context.actor_context import (
@@ -19,8 +19,10 @@ from solution_architect_ai.application.models.outbound.task_models import (
 )
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
-    ArchitectureStore,
     RepositoryLock,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitecturePublicationStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -35,14 +37,14 @@ from solution_architect_ai.domain.architecture.model import ArchitectureModel
 class WorkspacePublicationService:
     def __init__(
         self,
-        context: StoreContext[ArchitectureStore],
+        context: StoreContext[ArchitecturePublicationStore],
         task_store: StoreContext[TaskStore],
         actor: ActorContext,
         workspace_id: UUID,
         runtime: PublicationRuntime,
         publication_for_task: Callable[[UUID], Awaitable[ArchitecturePublicationService]],
     ) -> None:
-        self._context: StoreContext[ArchitectureStore] = context
+        self._context: StoreContext[ArchitecturePublicationStore] = context
         self._task_store: StoreContext[TaskStore] = task_store
         self._actor: ActorContext = actor
         self._workspace_id: UUID = workspace_id
@@ -62,7 +64,7 @@ class WorkspacePublicationService:
     async def provision_project(self, project_id: UUID) -> str:
         project: ProjectScope = await self._project_scope(project_id)
         scope: RepositoryScope = RepositoryScope(project.workspace_id, project.repository_id)
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         async with self._context.open() as store:
             ready: bool = await store.publication.repository_is_ready(scope.workspace_id)
         head: str = (
@@ -93,7 +95,7 @@ class WorkspacePublicationService:
                 return intent.binding
 
     async def pending_publications(self) -> tuple[ArchitectureOperation, ...]:
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         async with self._context.open() as store:
             return await store.publication.pending_operations(self._workspace_id)
 

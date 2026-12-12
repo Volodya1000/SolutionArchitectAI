@@ -1,9 +1,10 @@
 from datetime import datetime
-from typing import Annotated, ClassVar, Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AfterValidator, Field, StringConstraints
 
+from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.domain.discussions import DiscussionState
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
@@ -27,14 +28,6 @@ type Text = Annotated[
     StringConstraints(strip_whitespace=True, min_length=1, max_length=16000),
     AfterValidator(database_text),
 ]
-
-
-class DTO(BaseModel):
-    model_config: ClassVar[ConfigDict] = ConfigDict(
-        extra="forbid",
-        from_attributes=True,
-        json_schema_serialization_defaults_required=True,
-    )
 
 
 type ChatTitle = Annotated[

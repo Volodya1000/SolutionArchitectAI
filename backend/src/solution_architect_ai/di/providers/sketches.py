@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from solution_architect_ai.application.internal.agents.sketch_generation_agent import (
     SketchGenerationAgent as StructuredSketchGenerationAgent,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.architecture.sketches.sketch_runtime import (

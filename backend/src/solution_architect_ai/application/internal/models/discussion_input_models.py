@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AssumptionDetails,
     QuestionStatus,

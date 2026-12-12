@@ -4,16 +4,16 @@ from uuid import UUID
 
 from pydantic import JsonValue, TypeAdapter
 
+from solution_architect_ai.application.internal.architecture.applicability.review import (
+    ambiguous_obligations,
+)
 from solution_architect_ai.application.internal.architecture.design.design_explanations import (
     owner_constraint_explanation,
 )
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
+from solution_architect_ai.application.internal.architecture.serialization import (
     JSON_ADAPTER,
     canonical_payload,
     digest_text,
-)
-from solution_architect_ai.application.internal.architecture.publication.applicability_review import (
-    ambiguous_obligations,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
     DesignCitation,

@@ -35,8 +35,8 @@ from solution_architect_ai.application.models.outbound.architecture_models impor
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureCatalogStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -55,12 +55,12 @@ from solution_architect_ai.domain.architecture.operations import (
 class ArchitectureService:
     def __init__(
         self,
-        store_context: StoreContext[ArchitectureStore],
+        store_context: StoreContext[ArchitectureCatalogStore],
         codec: ArchitectureCodec,
         actor: ActorContext,
         workspace_id: UUID,
     ) -> None:
-        self.store_context: StoreContext[ArchitectureStore] = store_context
+        self.store_context: StoreContext[ArchitectureCatalogStore] = store_context
         self.codec: ArchitectureCodec = codec
         self.actor: ActorContext = actor
         self.workspace_id: UUID = workspace_id
@@ -74,7 +74,7 @@ class ArchitectureService:
         task_id: UUID = self.actor.task_id
         ensure_can_write(self.actor)
         decoded: DecodedModel = self.codec.decode(command.model_json)
-        store: ArchitectureStore
+        store: ArchitectureCatalogStore
         async with self.store_context.open() as store:
             current: DraftRevision | None = await store.current(task_id, lock=True)
             canonical: str | None = None
@@ -103,7 +103,7 @@ class ArchitectureService:
     async def import_catalog(self, command: ImportCatalog) -> DraftView:
         ensure_can_write(self.actor)
         payload_digest: str = catalog_payload_digest(self.actor.id, command)
-        store: ArchitectureStore
+        store: ArchitectureCatalogStore
         async with self.store_context.open() as store:
             # Serialize against draft writes before testing the receipt so concurrent
             # retries return the same immutable revision.
@@ -155,7 +155,7 @@ class ArchitectureService:
         return decoded.model
 
     async def _require_catalog_analysis(
-        self, store: ArchitectureStore, model: ArchitectureModel, command: ImportCatalog
+        self, store: ArchitectureCatalogStore, model: ArchitectureModel, command: ImportCatalog
     ) -> None:
         accepted: DraftRevision = await store.analysis_revision(
             self.actor.task_id, command.expected_analysis_id, command.expected_cycle
@@ -169,7 +169,7 @@ class ArchitectureService:
     async def edit(self, command: EditDraft) -> DraftView:
         task_id: UUID = self.actor.task_id
         ensure_can_write(self.actor)
-        store: ArchitectureStore
+        store: ArchitectureCatalogStore
         async with self.store_context.open() as store:
             current: DraftRevision | None = await store.current(task_id, lock=True)
             if current is None:

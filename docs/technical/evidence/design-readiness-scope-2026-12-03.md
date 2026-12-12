@@ -17,11 +17,11 @@
 Их исходные ContextPack совпадают с архивом; `validate_design` проходит.
 Текущий preview даёт два `support_applicability_unknown`, без candidate/diff.
 
-| Case ×3 | Выбранное требование | Выбранный компонент | Rationale цитирует ARCH-02 | Typed роль / scope-link | Диагностика |
-| --- | --- | --- | --- | --- | --- |
-| DR-01 | R-01 revision 2 | Кедр-14 | Да, полная текущая цитата | Нет / нет | R-06 и ARCH-02: applicability unknown |
-| DR-04 | R-01 revision 2 | Клён-64 | Да, полная текущая цитата | Нет / нет | R-06 и ARCH-02: applicability unknown |
-| DR-06 | R-01 revision 7 | Ольха-56 | Нет | Нет / нет | R-06 и ARCH-02: applicability unknown |
+| Case ×3 | Выбранное требование | Выбранный компонент | Rationale цитирует ARCH-02 | Typed роль / scope-link | Диагностика                           |
+| ------- | -------------------- | ------------------- | -------------------------- | ----------------------- | ------------------------------------- |
+| DR-01   | R-01 revision 2      | Кедр-14             | Да, полная текущая цитата  | Нет / нет               | R-06 и ARCH-02: applicability unknown |
+| DR-04   | R-01 revision 2      | Клён-64             | Да, полная текущая цитата  | Нет / нет               | R-06 и ARCH-02: applicability unknown |
+| DR-06   | R-01 revision 7      | Ольха-56            | Нет                        | Нет / нет               | R-06 и ARCH-02: applicability unknown |
 
 В каждом каталоге R-06 revision 3 — CONSTRAINT о недоступности источника и
 допустимой отложенной доставке. Полной rationale-цитаты R-06 нет во всех девяти
@@ -50,15 +50,15 @@ pins verified, модели проходят Domain validation. Это лока�
 применимо; payroll storage/query separation по существующему role validator
 неприменимо. Полные цитаты и typed роли поддерживают базовый proposal.
 
-| Изменение относительно базового контроля | Результат текущего кода |
-| --- | --- |
-| Только два typed rules, применимое правило процитировано | ready, candidate есть; неприменимое правило не блокирует |
-| Добавлено только unscoped требование хранить payroll records семь лет, полная цитата есть | needs_input: applicability unknown |
-| Добавлено только unscoped условие deferred telemetry delivery, полная цитата есть | needs_input: applicability unknown |
-| Оба требования в каталоге, все полные цитаты есть | needs_input: два applicability unknown |
-| Оба требования есть, модель не процитировала их | needs_input: два applicability unknown с отсутствующей traceability |
-| Добавлено только mandatory documentary правило неизменяемости payroll archive, цитата есть | needs_input: applicability unknown |
-| Убрана цитата заведомо применимого typed rule | needs_input: mandatory_support_missing |
+| Изменение относительно базового контроля                                                   | Результат текущего кода                                             |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Только два typed rules, применимое правило процитировано                                   | ready, candidate есть; неприменимое правило не блокирует            |
+| Добавлено только unscoped требование хранить payroll records семь лет, полная цитата есть  | needs_input: applicability unknown                                  |
+| Добавлено только unscoped условие deferred telemetry delivery, полная цитата есть          | needs_input: applicability unknown                                  |
+| Оба требования в каталоге, все полные цитаты есть                                          | needs_input: два applicability unknown                              |
+| Оба требования есть, модель не процитировала их                                            | needs_input: два applicability unknown с отсутствующей traceability |
+| Добавлено только mandatory documentary правило неизменяемости payroll archive, цитата есть | needs_input: applicability unknown                                  |
+| Убрана цитата заведомо применимого typed rule                                              | needs_input: mandatory_support_missing                              |
 
 Таким образом, intended positive в смешанном каталоге не проходит. Нельзя
 объявить его автоматически пригодным по текущему Domain: условие telemetry
@@ -73,8 +73,8 @@ CONSTRAINT/NON_FUNCTIONAL; `readiness_issues` обходит весь frozen cat
 `rule_readiness_issue` аналогично блокирует mandatory rule, если существующий
 role validator не определил применимость. Это не проверка связи с выбранным
 requirement/component/view. Полная цитата не меняет ветвление.
-Ветви находятся в [design_readiness.py](../../../backend/src/solution_architect_ai/application/internal/architecture/design/design_readiness.py),
-существующая role policy — в [design_rules.py](../../../backend/src/solution_architect_ai/application/internal/architecture/design/design_rules.py).
+Ветви находятся в [design_readiness.py](../../../backend/src/solution_architect_ai/application/internal/architecture/applicability/readiness.py),
+существующая role policy — в [design_rules.py](../../../backend/src/solution_architect_ai/application/internal/architecture/applicability/roles.py).
 
 В текущем Domain у Requirement нет зависимости от другого requirement и
 applicability scope. `RequirementCoverage.subject_ids` не имеет реализованного

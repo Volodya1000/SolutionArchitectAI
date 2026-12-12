@@ -15,7 +15,7 @@ from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.internal.architecture.proposals.proposal_runtime import (
     ProposalRuntime,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (

@@ -10,12 +10,14 @@ from solution_architect_ai.application.internal.architecture.analysis.analysis_m
     source_catalogue,
     source_pin_id,
 )
+from solution_architect_ai.application.internal.architecture.analysis.analysis_readiness import (
+    validate_analysis_selection,
+)
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
     ClarificationView,
-    CompletedCycle,
 )
 from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
@@ -23,13 +25,11 @@ from solution_architect_ai.application.models.inbound.document_dto import (
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionView,
-    RequirementView,
     SourceRef,
 )
 from solution_architect_ai.application.models.outbound.analysis_models import AnalysisSnapshotInput
 from solution_architect_ai.domain.architecture.requirements import SourcePin
 from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
-from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     QuestionRevisionRow,
 )
@@ -50,27 +50,7 @@ async def read_analysis_input(
         session, task_id=actor.task_id
     ).get(command.run_id)
     clarification: ClarificationView = await queries.get(command.run_id)
-    if (
-        extraction.status != RunStatus.COMPLETED
-        or not extraction.coverage.complete
-        or not clarification.initialized
-        or clarification.resume_pending
-    ):
-        raise ArchitectureFailure(
-            "analysis_version_conflict", "Select a complete, unchanged analysis cycle"
-        )
-    if (
-        clarification.cycle != command.expected_cycle
-        or clarification.resume_version != command.expected_resume_version
-        or not any(
-            cycle.cycle == command.expected_cycle for cycle in clarification.completed_cycles
-        )
-        or any(question.blocks_completion for question in clarification.questions)
-    ):
-        raise ArchitectureFailure(
-            "analysis_version_conflict", "Select a complete, unchanged analysis cycle"
-        )
-    validate_completion_records(clarification)
+    validate_analysis_selection(extraction, clarification, command)
     documents: SqlAlchemyDocumentStore = SqlAlchemyDocumentStore(session, task_id=actor.task_id)
     pins: list[SourcePin] = []
     history: tuple[ClarificationQuestion, ...] = await read_question_history(session, clarification)
@@ -92,57 +72,6 @@ async def read_analysis_input(
         history,
     )
     return replace(selected, input_digest=snapshot_input_digest(selected))
-
-
-def validate_completion_records(clarification: ClarificationView) -> None:
-    completions: tuple[CompletedCycle, ...] = tuple(
-        cycle for cycle in clarification.completed_cycles if cycle.cycle == clarification.cycle
-    )
-    if len(completions) != 1:
-        raise ArchitectureFailure(
-            "analysis_version_conflict", "Select one unchanged completed cycle"
-        )
-    completed: CompletedCycle = completions[0]
-    if not completion_decisions_match(
-        completed, clarification
-    ) or not completion_requirements_match(completed, clarification):
-        # Legacy completion records do not freeze decision/risk bodies. Refuse a
-        # detectable later mutation instead of assigning it the old completed_at.
-        raise ArchitectureFailure(
-            "analysis_version_conflict",
-            "Analysis records changed after the selected cycle completed",
-        )
-
-
-def completion_decisions_match(completed: CompletedCycle, clarification: ClarificationView) -> bool:
-    decision_ids: set[UUID] = {decision.decision_id for decision in clarification.decisions}
-    if (
-        decision_ids != set(completed.decision_ids)
-        or len(decision_ids) != len(completed.decision_ids)
-        or len(decision_ids) != len(clarification.decisions)
-    ):
-        return False
-    return all(
-        decision.created_at <= completed.completed_at
-        and (decision.resolved_at is None or decision.resolved_at <= completed.completed_at)
-        for decision in clarification.decisions
-    )
-
-
-def completion_requirements_match(
-    completed: CompletedCycle, clarification: ClarificationView
-) -> bool:
-    frozen: dict[UUID, RequirementView] = {
-        requirement.id: requirement for requirement in completed.requirements
-    }
-    current: dict[UUID, RequirementView] = {
-        requirement.id: requirement for requirement in clarification.requirements
-    }
-    return (
-        frozen == current
-        and len(frozen) == len(completed.requirements)
-        and len(current) == len(clarification.requirements)
-    )
 
 
 async def read_question_history(

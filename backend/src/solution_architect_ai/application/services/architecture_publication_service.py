@@ -9,7 +9,6 @@ from solution_architect_ai.application.internal.architecture.publication.publica
 )
 from solution_architect_ai.application.internal.architecture.publication.publication_journal import (
     lookup_publication,
-    request_digest,
 )
 from solution_architect_ai.application.internal.architecture.publication.publication_mapping import (
     operation_view,
@@ -25,12 +24,13 @@ from solution_architect_ai.application.internal.architecture.publication.publica
     publication_command_json,
     publication_review,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
-    PublicationRuntime,
-)
 from solution_architect_ai.application.internal.architecture.publication.workspace_initializer import (
     WorkspaceInitializer,
 )
+from solution_architect_ai.application.internal.architecture.runtime import (
+    PublicationRuntime,
+)
+from solution_architect_ai.application.internal.architecture.serialization import request_digest
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
@@ -55,8 +55,8 @@ from solution_architect_ai.application.models.outbound.task_models import Reposi
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitecturePublicationStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -67,13 +67,13 @@ from solution_architect_ai.domain.architecture.model import ArchitectureModel
 class ArchitecturePublicationService:
     def __init__(
         self,
-        context: StoreContext[ArchitectureStore],
+        context: StoreContext[ArchitecturePublicationStore],
         codec: ArchitectureCodec,
         actor: ActorContext,
         binding: TaskBinding,
         runtime: PublicationRuntime,
     ) -> None:
-        self.context: StoreContext[ArchitectureStore] = context
+        self.context: StoreContext[ArchitecturePublicationStore] = context
         self.codec: ArchitectureCodec = codec
         self.actor: ActorContext = actor
         self.binding: TaskBinding = binding
@@ -81,11 +81,11 @@ class ArchitecturePublicationService:
         self.scope: RepositoryScope = RepositoryScope(binding.workspace_id, binding.repository_id)
 
     @property
-    def _task(self) -> ArchitectureTaskContext:
+    def _task(self) -> ArchitectureTaskContext[ArchitecturePublicationStore]:
         return ArchitectureTaskContext(self.binding, self.actor, self.context)
 
     def _executor(self) -> PublicationExecutor:
-        task: ArchitectureTaskContext = self._task
+        task: ArchitectureTaskContext[ArchitecturePublicationStore] = self._task
         return PublicationExecutor(
             task, self.runtime, PublicationPreparer(task, self.codec, self.runtime)
         )
@@ -124,7 +124,7 @@ class ArchitecturePublicationService:
             observed: str = await self.runtime.repository.read_head(
                 self.scope, self.binding.branch_ref or ""
             )
-            store: ArchitectureStore
+            store: ArchitecturePublicationStore
             async with self.context.open() as store:
                 binding: TaskBinding = await store.publication.lock_task(self.scope.workspace_id)
                 if binding.git_state != TaskGitState.READY:
@@ -165,7 +165,7 @@ class ArchitecturePublicationService:
             return result
 
     async def get_operation(self, operation_id: UUID) -> OperationView:
-        store: ArchitectureStore
+        store: ArchitecturePublicationStore
         async with self.context.open() as store:
             operation: ArchitectureOperation | None = await store.publication.find_operation(
                 self.scope.workspace_id, operation_id
@@ -175,7 +175,7 @@ class ArchitecturePublicationService:
         return operation_view(operation)
 
     async def recover_operation(self, operation_id: UUID) -> OperationView:
-        task: ArchitectureTaskContext = self._task
+        task: ArchitectureTaskContext[ArchitecturePublicationStore] = self._task
         return await recover_publication(
             task,
             self.runtime,

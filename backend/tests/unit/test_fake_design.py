@@ -15,8 +15,8 @@ from solution_architect_ai.application.internal.agents.architecture_design_agent
 from solution_architect_ai.application.internal.architecture.design.design_context import (
     build_context,
 )
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
-from solution_architect_ai.application.internal.architecture.design.design_validation import (
+from solution_architect_ai.application.internal.architecture.review.preview import preview
+from solution_architect_ai.application.internal.architecture.review.response_validation import (
     validate_design,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (

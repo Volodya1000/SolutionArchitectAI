@@ -20,13 +20,15 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
 from solution_architect_ai.application.models.outbound.extraction_models import (
     StoredExtractionMatches,
 )
+from solution_architect_ai.application.protocols.inbound.document_protocols import (
+    DocumentVersionReader,
+)
 from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
     ExtractionStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
-from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.runs import RunStatus
 
 
@@ -34,12 +36,12 @@ class RequirementsExtractionService:
     def __init__(
         self,
         extraction_store_context: StoreContext[ExtractionStore],
-        documents_service: DocumentService,
+        documents_service: DocumentVersionReader,
         model_profile: StoredModelProfile,
         config_digest: str,
     ) -> None:
         self.extraction_store_context: StoreContext[ExtractionStore] = extraction_store_context
-        self.documents_service: DocumentService = documents_service
+        self.documents_service: DocumentVersionReader = documents_service
         self.model_profile: StoredModelProfile = model_profile
         self.config_digest: str = config_digest
 

@@ -27,7 +27,7 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
 from solution_architect_ai.application.internal.architecture.proposals.proposal_runtime import (
     ProposalRuntime,
 )
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
@@ -45,6 +45,9 @@ from solution_architect_ai.application.protocols.inbound.proposal_protocols impo
 )
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
+)
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureProposalReader,
 )
 from solution_architect_ai.application.protocols.outbound.execution_protocols import (
     TechnicalExecution,
@@ -88,7 +91,7 @@ class ScopedProposalFactory:
         self._publication: PublicationRuntime = publication
 
     async def for_task(self, task_id: UUID, *, write: bool = False) -> ProposalService:
-        task: ArchitectureTaskContext = await self._resolver.resolve(
+        task: ArchitectureTaskContext[ArchitectureProposalReader] = await self._resolver.resolve(
             task_id, TaskAccess.WRITE if write else TaskAccess.READ
         )
         context: StoreContext[ProposalStore] = SqlAlchemyStoreContext(

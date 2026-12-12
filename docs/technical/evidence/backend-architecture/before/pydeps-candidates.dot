@@ -1,0 +1,16 @@
+
+digraph G {
+    concentrate = true;
+
+    rankdir = RL;
+    node [style=filled,fillcolor="#ffffff",fontcolor="#000000",fontname=Helvetica,fontsize=10];
+
+    solution_architect_ai_application_internal_architecture_data [fillcolor="blue",fontcolor="white",label="data",shape="box"];
+    solution_architect_ai_application_internal_architecture_design [fillcolor="blue",fontcolor="white",label="design",shape="box"];
+    solution_architect_ai_application_internal_architecture_interactions [fillcolor="blue",fontcolor="white",label="interactions",shape="box"];
+    solution_architect_ai_application_internal_architecture_design -> solution_architect_ai_application_internal_architecture_data [fillcolor="blue",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_interactions -> solution_architect_ai_application_internal_architecture_data [fillcolor="blue",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_data -> solution_architect_ai_application_internal_architecture_design [fillcolor="blue",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_interactions -> solution_architect_ai_application_internal_architecture_design [fillcolor="blue",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_design -> solution_architect_ai_application_internal_architecture_interactions [fillcolor="blue",minlen="0",weight="4"];
+}

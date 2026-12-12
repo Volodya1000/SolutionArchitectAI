@@ -1,9 +1,5 @@
 from pydantic import JsonValue
 
-from solution_architect_ai.application.internal.architecture.design.design_serialization import (
-    JSON_ADAPTER,
-    canonical_json,
-)
 from solution_architect_ai.application.internal.architecture.interactions.interaction_history_context import (
     prompt_history,
 )
@@ -12,6 +8,10 @@ from solution_architect_ai.application.internal.architecture.interactions.intera
 )
 from solution_architect_ai.application.internal.architecture.interactions.interaction_table_context import (
     prompt_tables,
+)
+from solution_architect_ai.application.internal.architecture.serialization import (
+    JSON_ADAPTER,
+    canonical_json,
 )
 from solution_architect_ai.application.internal.models.design_context_models import (
     DesignAlias,

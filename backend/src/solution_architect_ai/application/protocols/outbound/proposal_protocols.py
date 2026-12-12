@@ -15,13 +15,25 @@ from solution_architect_ai.application.models.outbound.proposal_models import (
     ProposalRecord,
     ProposalTermination,
 )
-from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
-    ArchitectureStore,
+from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
+    ArchitectureModelRegistry,
+    DraftWriter,
+)
+from solution_architect_ai.application.protocols.outbound.publication_protocols import (
+    PublicationStore,
 )
 
 
+class ProposalArchitectureStore(DraftWriter, ArchitectureModelRegistry, Protocol):
+    """Capabilities used inside the proposal acceptance transaction."""
+
+    @property
+    def publication(self) -> PublicationStore: ...
+
+
 class ProposalStore(Protocol):
-    architecture: ArchitectureStore
+    @property
+    def architecture(self) -> ProposalArchitectureStore: ...
 
     async def lock_commands(self) -> None: ...
 

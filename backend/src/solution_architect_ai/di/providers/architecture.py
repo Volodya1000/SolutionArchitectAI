@@ -7,7 +7,7 @@ from dishka import Provider, Scope, alias, provide
 from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from solution_architect_ai.application.internal.architecture.publication.publication_runtime import (
+from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
 )
 from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
@@ -37,6 +37,7 @@ from solution_architect_ai.application.protocols.outbound.architecture_codec_pro
 )
 from solution_architect_ai.application.protocols.outbound.architecture_protocols import (
     ArchitectureRepository,
+    ArchitectureStore,
 )
 from solution_architect_ai.application.protocols.outbound.architecture_recovery_protocols import (
     RecoveryFactory,
@@ -93,17 +94,21 @@ class TaskContextResolver:
         self._actor: ActorContext = actor
         self._tasks: TaskService = task_service
 
-    async def resolve(self, task_id: UUID, access: TaskAccess) -> ArchitectureTaskContext:
+    async def resolve(
+        self, task_id: UUID, access: TaskAccess
+    ) -> ArchitectureTaskContext[ArchitectureStore]:
         binding: TaskBinding = await self._tasks.authorize(task_id, access)
         return self._bind(binding, replace(self._actor, task_id=binding.task_id))
 
     async def resolve_for_recovery(
         self, operation: ArchitectureOperation
-    ) -> ArchitectureTaskContext:
+    ) -> ArchitectureTaskContext[ArchitectureStore]:
         binding: TaskBinding = await self._tasks.authorize_recovery(operation.intent.binding)
         return self._bind(binding, operation.intent.actor)
 
-    def _bind(self, binding: TaskBinding, actor: ActorContext) -> ArchitectureTaskContext:
+    def _bind(
+        self, binding: TaskBinding, actor: ActorContext
+    ) -> ArchitectureTaskContext[ArchitectureStore]:
         return ArchitectureTaskContext(
             binding,
             actor,
@@ -127,24 +132,28 @@ class ScopedArchitectureFactory:
     async def service_for_recovery(
         self, operation: ArchitectureOperation
     ) -> ArchitecturePublicationService:
-        context: ArchitectureTaskContext = await self._resolver.resolve_for_recovery(operation)
+        context: ArchitectureTaskContext[
+            ArchitectureStore
+        ] = await self._resolver.resolve_for_recovery(operation)
         return self._publication(context)
 
     async def publication_for_task(
         self, task_id: UUID, *, write: bool = False
     ) -> ArchitecturePublicationService:
-        context: ArchitectureTaskContext = await self._resolver.resolve(
+        context: ArchitectureTaskContext[ArchitectureStore] = await self._resolver.resolve(
             task_id, TaskAccess.WRITE if write else TaskAccess.READ
         )
         return self._publication(context)
 
-    def _publication(self, context: ArchitectureTaskContext) -> ArchitecturePublicationService:
+    def _publication(
+        self, context: ArchitectureTaskContext[ArchitectureStore]
+    ) -> ArchitecturePublicationService:
         return ArchitecturePublicationService(
             context.store_context, self._codec, context.actor, context.binding, self._runtime
         )
 
     async def for_task(self, task_id: UUID, *, write: bool = False) -> ArchitectureService:
-        context: ArchitectureTaskContext = await self._resolver.resolve(
+        context: ArchitectureTaskContext[ArchitectureStore] = await self._resolver.resolve(
             task_id, TaskAccess.DRAFT_WRITE if write else TaskAccess.READ
         )
         return ArchitectureService(
@@ -152,17 +161,21 @@ class ScopedArchitectureFactory:
         )
 
     async def memory_for_task(self, task_id: UUID) -> DecisionMemoryService:
-        context: ArchitectureTaskContext = await self._resolver.resolve(task_id, TaskAccess.READ)
+        context: ArchitectureTaskContext[ArchitectureStore] = await self._resolver.resolve(
+            task_id, TaskAccess.READ
+        )
         return DecisionMemoryService(context.store_context, self._codec, context.actor.task_id)
 
     async def history_for_task(self, task_id: UUID) -> ArchitectureHistoryService:
-        context: ArchitectureTaskContext = await self._resolver.resolve(task_id, TaskAccess.READ)
+        context: ArchitectureTaskContext[ArchitectureStore] = await self._resolver.resolve(
+            task_id, TaskAccess.READ
+        )
         return ArchitectureHistoryService(
             context, self._codec, self._runtime.repository, self._runtime.sources
         )
 
     async def base_for_task(self, task_id: UUID, *, write: bool = False) -> DraftBaseService:
-        context: ArchitectureTaskContext = await self._resolver.resolve(
+        context: ArchitectureTaskContext[ArchitectureStore] = await self._resolver.resolve(
             task_id, TaskAccess.WRITE if write else TaskAccess.READ
         )
         return DraftBaseService(context, self._codec, self._runtime.repository, self._runtime.lock)
@@ -170,7 +183,7 @@ class ScopedArchitectureFactory:
     async def analysis_for_task(
         self, task_id: UUID, *, write: bool = False
     ) -> ArchitectureAnalysisService:
-        context: ArchitectureTaskContext = await self._resolver.resolve(
+        context: ArchitectureTaskContext[ArchitectureStore] = await self._resolver.resolve(
             task_id, TaskAccess.DRAFT_WRITE if write else TaskAccess.READ
         )
         return ArchitectureAnalysisService(

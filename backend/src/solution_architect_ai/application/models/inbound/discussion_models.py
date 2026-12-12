@@ -3,7 +3,7 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
-from solution_architect_ai.application.models.inbound.chat_dto import DTO
+from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.diagram_models import DiagramSource
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 

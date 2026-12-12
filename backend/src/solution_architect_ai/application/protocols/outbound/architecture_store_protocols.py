@@ -16,6 +16,7 @@ from solution_architect_ai.application.protocols.outbound.architecture_codec_pro
 )
 from solution_architect_ai.application.protocols.outbound.publication_protocols import (
     PublicationReader,
+    PublicationStore,
 )
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -40,6 +41,15 @@ class DraftWriter(DraftReader, Protocol):
     ) -> DraftRevision: ...
 
 
+class ArchitectureModelRegistry(Protocol):
+    async def register_model_revisions(
+        self, workspace_id: UUID, model: ArchitectureModel
+    ) -> tuple[ValidationIssue, ...]: ...
+    async def validate_registered_revisions(
+        self, workspace_id: UUID, model: ArchitectureModel
+    ) -> tuple[ValidationIssue, ...]: ...
+
+
 class ArchitectureRevisionRegistry(Protocol):
     async def register_model_revisions(
         self, workspace_id: UUID, model: ArchitectureModel
@@ -47,6 +57,7 @@ class ArchitectureRevisionRegistry(Protocol):
     async def validate_registered_revisions(
         self, workspace_id: UUID, model: ArchitectureModel
     ) -> tuple[ValidationIssue, ...]: ...
+
     async def register_requirement_revision(
         self, workspace_id: UUID, requirement: RequirementInput
     ) -> Requirement: ...
@@ -60,6 +71,8 @@ class ArchitectureCatalogReader(DraftReader, Protocol):
 
 
 class ArchitectureCatalogStore(DraftWriter, ArchitectureRevisionRegistry, Protocol):
+    async def analysis_revision(self, task_id: UUID, run_id: UUID, cycle: int) -> DraftRevision: ...
+
     async def find_catalog_import(
         self, workspace_id: UUID, operation_id: UUID, digest: str
     ) -> DraftRevision | None: ...
@@ -71,6 +84,9 @@ class ArchitectureCatalogStore(DraftWriter, ArchitectureRevisionRegistry, Protoc
 
 
 class ArchitectureAnalysisStore(DraftWriter, ArchitectureRevisionRegistry, Protocol):
+    @property
+    def publication(self) -> PublicationReader: ...
+
     async def analysis_input(
         self, task_id: UUID, workspace_id: UUID, command: ImportAnalysis
     ) -> AnalysisSnapshotInput: ...
@@ -97,3 +113,24 @@ class ArchitectureSourcePins(Protocol):
 class ArchitectureReadStore(DraftReader, Protocol):
     @property
     def publication(self) -> PublicationReader: ...
+
+
+class ArchitecturePublicationStore(
+    ArchitectureCatalogReader,
+    DraftWriter,
+    ArchitectureSourcePins,
+    ArchitectureModelRegistry,
+    Protocol,
+):
+    """One transactional adapter for publication, draft rebasing and source reservations."""
+
+    @property
+    def publication(self) -> PublicationStore: ...
+
+
+class ArchitectureProposalReader(ArchitectureReadStore, Protocol):
+    async def analysis_revision(self, task_id: UUID, run_id: UUID, cycle: int) -> DraftRevision: ...
+
+    async def validate_registered_revisions(
+        self, workspace_id: UUID, model: ArchitectureModel
+    ) -> tuple[ValidationIssue, ...]: ...

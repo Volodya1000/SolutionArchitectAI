@@ -2,7 +2,8 @@ from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
-from solution_architect_ai.application.models.inbound.chat_dto import DTO, Text
+from solution_architect_ai.application.models.dto import DTO
+from solution_architect_ai.application.models.inbound.chat_dto import Text
 from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 
 

@@ -5,7 +5,6 @@ from hashlib import sha256
 from pydantic import TypeAdapter, ValidationError
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.design.design_preview import preview
 from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
     preview_view,
 )
@@ -22,6 +21,7 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
     proposal_context,
     saved_applicability,
 )
+from solution_architect_ai.application.internal.architecture.review.preview import preview
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview

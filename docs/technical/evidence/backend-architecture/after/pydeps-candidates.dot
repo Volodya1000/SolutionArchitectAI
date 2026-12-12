@@ -1,0 +1,34 @@
+
+digraph G {
+    concentrate = true;
+
+    rankdir = RL;
+    node [style=filled,fillcolor="#ffffff",fontcolor="#000000",fontname=Helvetica,fontsize=10];
+
+    solution_architect_ai_application_internal_architecture_applicability [fillcolor="#dd1818",fontcolor="#ffffff",label="applicability"];
+    solution_architect_ai_application_internal_architecture_data [fillcolor="#bf2121",fontcolor="#ffffff",label="data"];
+    solution_architect_ai_application_internal_architecture_design [fillcolor="#993333",fontcolor="#ffffff",label="design"];
+    solution_architect_ai_application_internal_architecture_evidence [fillcolor="#e61919",fontcolor="#ffffff",label="evidence"];
+    solution_architect_ai_application_internal_architecture_interactions [fillcolor="#ac2b2b",fontcolor="#ffffff",label="interactions"];
+    solution_architect_ai_application_internal_architecture_review [fillcolor="#883a3a",fontcolor="#ffffff",label="review"];
+    solution_architect_ai_application_internal_architecture_serialization [fillcolor="#e72222",fontcolor="#ffffff",label="serialization"];
+    solution_architect_ai_application_internal_architecture_data -> solution_architect_ai_application_internal_architecture_applicability [fillcolor="#bf2121",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_design -> solution_architect_ai_application_internal_architecture_applicability [fillcolor="#993333",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_interactions -> solution_architect_ai_application_internal_architecture_applicability [fillcolor="#ac2b2b",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_review -> solution_architect_ai_application_internal_architecture_applicability [fillcolor="#883a3a",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_design -> solution_architect_ai_application_internal_architecture_data [fillcolor="#993333",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_interactions -> solution_architect_ai_application_internal_architecture_data [fillcolor="#ac2b2b",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_review -> solution_architect_ai_application_internal_architecture_data [fillcolor="#883a3a",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_review -> solution_architect_ai_application_internal_architecture_design [fillcolor="#883a3a",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_data -> solution_architect_ai_application_internal_architecture_evidence [fillcolor="#bf2121",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_design -> solution_architect_ai_application_internal_architecture_evidence [fillcolor="#993333",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_interactions -> solution_architect_ai_application_internal_architecture_evidence [fillcolor="#ac2b2b",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_review -> solution_architect_ai_application_internal_architecture_evidence [fillcolor="#883a3a",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_design -> solution_architect_ai_application_internal_architecture_interactions [fillcolor="#993333",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_review -> solution_architect_ai_application_internal_architecture_interactions [fillcolor="#883a3a",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_applicability -> solution_architect_ai_application_internal_architecture_serialization [fillcolor="#dd1818",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_data -> solution_architect_ai_application_internal_architecture_serialization [fillcolor="#bf2121",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_design -> solution_architect_ai_application_internal_architecture_serialization [fillcolor="#993333",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_interactions -> solution_architect_ai_application_internal_architecture_serialization [fillcolor="#ac2b2b",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_review -> solution_architect_ai_application_internal_architecture_serialization [fillcolor="#883a3a",minlen="0",weight="4"];
+}

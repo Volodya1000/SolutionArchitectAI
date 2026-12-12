@@ -20,6 +20,7 @@ target_modules =
 allowed_modules =
     solution_architect_ai.application.services
     solution_architect_ai.application.models.inbound
+    solution_architect_ai.application.models.dto
     solution_architect_ai.application.protocols.inbound
     solution_architect_ai.application.errors
 
@@ -142,3 +143,43 @@ ancestors =
     solution_architect_ai.infrastructure
     solution_architect_ai.application.models.inbound
     solution_architect_ai.application.errors
+
+[importlinter:contract:presentation_domain_contract]
+name = Presentation uses only the documented Domain document exchange contract
+type = allowed_imports
+source_modules =
+    solution_architect_ai.presentation
+target_modules =
+    solution_architect_ai.domain
+allowed_modules =
+    solution_architect_ai.domain.documents
+
+[importlinter:contract:architecture_features_acyclic]
+name = Architecture capabilities and features are acyclic
+type = acyclic_siblings
+ancestors =
+    solution_architect_ai.application.internal.architecture
+
+[importlinter:contract:architecture_evidence_boundary]
+name = Candidate evidence and applicability are independent of feature workflows
+type = forbidden
+source_modules =
+    solution_architect_ai.application.internal.architecture.evidence
+    solution_architect_ai.application.internal.architecture.applicability
+forbidden_modules =
+    solution_architect_ai.application.internal.architecture.design
+    solution_architect_ai.application.internal.architecture.data
+    solution_architect_ai.application.internal.architecture.interactions
+    solution_architect_ai.application.internal.architecture.proposals
+    solution_architect_ai.application.internal.architecture.publication
+    solution_architect_ai.application.internal.architecture.review
+    solution_architect_ai.application.internal.architecture.decisions
+allow_indirect_imports = True
+
+[importlinter:contract:dto_independent_of_chat]
+name = Shared DTO configuration is independent of chat contracts
+type = forbidden
+source_modules =
+    solution_architect_ai.application.models.dto
+forbidden_modules =
+    solution_architect_ai.application.models.inbound.chat_dto

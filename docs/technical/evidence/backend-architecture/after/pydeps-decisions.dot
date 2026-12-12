@@ -1,0 +1,25 @@
+
+digraph G {
+    concentrate = true;
+
+    rankdir = RL;
+    node [style=filled,fillcolor="#ffffff",fontcolor="#000000",fontname=Helvetica,fontsize=10];
+
+    solution_architect_ai_application_internal_architecture_decisions [fillcolor="#b03a3a",fontcolor="#ffffff",label="decisions"];
+    solution_architect_ai_application_internal_architecture_proposals [fillcolor="#a13535",fontcolor="#ffffff",label="proposals"];
+    solution_architect_ai_application_internal_architecture_publication [fillcolor="#9d4343",fontcolor="#ffffff",label="publication"];
+    solution_architect_ai_application_internal_architecture_review [fillcolor="#cc3333",fontcolor="#ffffff",label="review"];
+    solution_architect_ai_application_internal_architecture_runtime [fillcolor="#c04040",fontcolor="#ffffff",label="runtime"];
+    solution_architect_ai_application_internal_architecture_sources [fillcolor="#d92626",fontcolor="#ffffff",label="sources"];
+    solution_architect_ai_application_internal_architecture_workspace [fillcolor="#c04040",fontcolor="#ffffff",label="workspace"];
+    solution_architect_ai_application_internal_architecture_publication -> solution_architect_ai_application_internal_architecture_decisions [fillcolor="#9d4343",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_decisions -> solution_architect_ai_application_internal_architecture_proposals [fillcolor="#b03a3a",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_decisions -> solution_architect_ai_application_internal_architecture_review [fillcolor="#b03a3a",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_proposals -> solution_architect_ai_application_internal_architecture_review [fillcolor="#a13535",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_proposals -> solution_architect_ai_application_internal_architecture_runtime [fillcolor="#a13535",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_publication -> solution_architect_ai_application_internal_architecture_runtime [fillcolor="#9d4343",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_proposals -> solution_architect_ai_application_internal_architecture_sources [fillcolor="#a13535",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_publication -> solution_architect_ai_application_internal_architecture_sources [fillcolor="#9d4343",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_runtime -> solution_architect_ai_application_internal_architecture_sources [fillcolor="#c04040",minlen="0",weight="4"];
+    solution_architect_ai_application_internal_architecture_proposals -> solution_architect_ai_application_internal_architecture_workspace [fillcolor="#a13535",minlen="0",weight="4"];
+}
