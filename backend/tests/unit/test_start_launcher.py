@@ -113,3 +113,58 @@ def test_restart_uses_installed_images_and_update_explicitly_builds(
     assert result.returncode == 0
     assert expected_flag in (tmp_path / "docker-up.txt").read_text().split()
     assert "Готово за" in result.stdout
+
+
+def test_generic_https_proxy_and_uv_do_not_force_cloud_transport(tmp_path: Path) -> None:
+    scripts: Path = launcher(tmp_path, docker_available=False)
+    uv: Path = scripts / "uv"
+    uv.write_text("#!/bin/sh\necho unexpected-cloud > uv-called.txt\nexit 77\n")
+    uv.chmod(0o700)
+    environment: dict[str, str] = {
+        **os.environ,
+        "PATH": str(scripts),
+        "SAA_CLOUD_LAUNCHER_READY": "",
+        "SAA_CLOUD_TRANSPORT": "",
+        "HTTP_PROXY": "",
+        "http_proxy": "",
+        "HTTPS_PROXY": "http://corporate.test:8080",
+    }
+    result: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603 B607 - isolated local executable fixtures.
+        ["/bin/bash", str(tmp_path / "start.sh")],
+        cwd=tmp_path,
+        env=environment,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert "Docker недоступен" in result.stderr
+    assert not (tmp_path / "uv-called.txt").exists()
+
+
+def test_explicit_cloud_transport_dispatches_the_same_launcher_action(tmp_path: Path) -> None:
+    scripts: Path = launcher(tmp_path)
+    uv: Path = scripts / "uv"
+    uv.write_text('#!/bin/sh\necho "$*" > uv-arguments.txt\nexit 17\n')
+    uv.chmod(0o700)
+    environment: dict[str, str] = {
+        **os.environ,
+        "PATH": str(scripts),
+        "SAA_CLOUD_LAUNCHER_READY": "",
+        "SAA_CLOUD_TRANSPORT": "1",
+    }
+    result: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603 B607 - isolated local executable fixtures.
+        ["/bin/bash", str(tmp_path / "start.sh"), "status"],
+        cwd=tmp_path,
+        env=environment,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 17
+    assert (
+        (tmp_path / "uv-arguments.txt")
+        .read_text()
+        .strip()
+        .endswith("--transport --launcher status")
+    )

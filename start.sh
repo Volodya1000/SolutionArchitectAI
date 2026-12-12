@@ -15,8 +15,8 @@ fail() { printf '%s\n' "$*" >&2; exit 1; }
 [[ "$project" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || fail 'Некорректное имя установки.'
 # Reuse the existing Cloud adapter when this managed environment supplies a proxy CA.
 if [[ "${SAA_CLOUD_LAUNCHER_READY:-}" != 1 ]] && {
-  [[ -n "${CODEX_PROXY_CERT:-${CLOUD_COMPOSE_CA_FILE:-}}" ]] ||
-  { [[ -n "${HTTPS_PROXY:-${https_proxy:-}}" ]] && command -v uv >/dev/null; };
+  [[ "${SAA_CLOUD_TRANSPORT:-}" == 1 ]] ||
+  { [[ -r /etc/codex/network-policy.json && -n "${HTTP_PROXY:-${http_proxy:-}}" && -n "${HTTPS_PROXY:-${https_proxy:-}}" ]] && command -v uv >/dev/null; };
 }; then
   command -v uv >/dev/null || fail 'Для Cloud-транспорта нужен предустановленный uv; обычный Debian-запуск использует только Docker.'
   exec uv run --locked --project backend python -m tools.cloud_compose --transport --launcher "$action"
@@ -105,7 +105,7 @@ case "$action" in
     fi
     printf 'Запуск. Первая сборка может занять несколько минут…\n'
     if ! compose up -d "$build_flag" --wait --wait-timeout 240; then
-      fail 'Запуск не завершён. Проверьте Docker, доступ к registry, свободное место и порты. Данные сохранены. Повторите ./start.sh; состояние: ./start.sh status. При ошибке миграции сохраните volumes и обратитесь к сопровождению; не выполняйте down -v.'
+      fail "Запуск не завершён. Проверьте Docker, доступ к registry, свободное место и порты. Данные сохранены. Повторите ./start.sh $action; состояние: ./start.sh status. При ошибке миграции сохраните volumes и обратитесь к сопровождению; не выполняйте down -v."
     fi
     address="http://127.0.0.1:$COMPOSE_FRONTEND_PORT"
     curl --noproxy '*' -fsS --max-time 10 "$address/api/health/ready" >/dev/null || fail 'API недоступен. Выполните ./start.sh status.'

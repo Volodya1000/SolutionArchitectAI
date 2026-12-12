@@ -452,3 +452,15 @@ def test_application_launcher_reuses_prepared_cloud_transport(
             },
         )
     ]
+
+
+def test_managed_proxy_certificate_is_selected(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original: dict[str, str] = proxy_environment(tmp_path, monkeypatch)
+    certificate: Path = tmp_path / "managed-ca.pem"
+    certificate.write_text("public-test-ca")
+    certificate.chmod(0o644)
+    original["CODEX_PROXY_CERT"] = str(certificate)
+    assert cloud_environment(original)["CLOUD_COMPOSE_CA_FILE"] == str(certificate)

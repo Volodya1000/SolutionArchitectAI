@@ -6,6 +6,9 @@
 .model-connection {
   position: relative;
 }
+.model-connection .model-connection-compact {
+  display: none;
+}
 .model-connection summary {
   cursor: pointer;
   display: flex;
@@ -37,6 +40,15 @@
 }
 
 @media (max-width: 680px) {
+  .topbar-actions {
+    flex-shrink: 0;
+  }
+  .model-connection .model-connection-label {
+    display: none;
+  }
+  .model-connection .model-connection-compact {
+    display: inline;
+  }
   .model-connection summary {
     max-width: 7rem;
     font-size: 10px;
@@ -46,4 +58,11 @@
     right: 1rem;
     top: 5rem;
   }
+}
+
+.model-connection summary > span {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
 }

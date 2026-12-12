@@ -78,6 +78,7 @@ def cloud_environment(original: Mapping[str, str]) -> dict[str, str]:
     result: dict[str, str] = dict(original)
     ca: Path = Path(
         original.get("CLOUD_COMPOSE_CA_FILE")
+        or original.get("CODEX_PROXY_CERT")
         or original.get("SSL_CERT_FILE")
         or "/etc/ssl/certs/ca-certificates.crt"
     ).resolve()

@@ -5,6 +5,7 @@ import { zModelCheckResult, zModelConnection } from '../../shared/api/generated/
 import { Button } from '../../shared/ui/button';
 
 const modes = { fake: 'Fake · тестовая', local: 'Локальная', external: 'Внешняя' };
+const compactModes = { fake: 'Fake', local: 'Локальная', external: 'Внешняя' };
 const errors: Record<string, string> = {
   llm_connection: 'Нет соединения. Проверьте адрес модели и доступ из Docker.',
   connection: 'Нет соединения. Проверьте адрес модели и доступ из Docker.',
@@ -44,8 +45,14 @@ export function ModelConnectionIndicator() {
     );
   return (
     <details className="model-connection">
-      <summary className="local-badge">
-        {connection.model} · {modes[connection.mode]}
+      <summary
+        className="local-badge"
+        aria-label={`Подключение модели: ${connection.model} · ${modes[connection.mode]}`}
+      >
+        <span className="model-connection-label">
+          {connection.model} · {modes[connection.mode]}
+        </span>
+        <span className="model-connection-compact">{compactModes[connection.mode]}</span>
       </summary>
       <section className="model-connection-panel" aria-label="Подключение модели">
         <strong>{connection.model}</strong>
