@@ -1,0 +1,51 @@
+{
+  "frozen_at": "2026-12-12T11:57:09.024032+00:00",
+  "application_sha": "821dc951c20df5f309dbd128cd62a9ee28ac6a9d",
+  "guide_sha": "e5aa0ee38c82cd57b33eae5c6c62fb8b35f10478",
+  "profile": {
+    "model": "gemini-3.1-flash-lite",
+    "context_window": 12288,
+    "output_limit": 6912,
+    "input_limit": null,
+    "shared_context": true,
+    "response_expansion": 2.0,
+    "temperature": 0.2,
+    "approximate_chars_per_token": 2.0,
+    "tokenizer_encoding": null,
+    "concurrency": 1,
+    "structured_mode": "native_json_schema",
+    "service_tokens": 256,
+    "retry": {
+      "network_retries": 1,
+      "validation_retries": 2,
+      "max_total_requests": 128,
+      "deadline_seconds": 1800.0,
+      "request_timeout_seconds": 600.0,
+      "backoff_initial": 0.25,
+      "backoff_max": 2.0,
+      "jitter": 0.1
+    }
+  },
+  "endpoint_host": "generativelanguage.googleapis.com",
+  "authorization": "User explicitly approved configured SAA_LLM profile, at most 30 total model requests including retries; stop at first blocker per path.",
+  "facts_path": "docs/technical/pilot/cases.md",
+  "facts_sha256": "91b3181a7779007e736e07853e51492c7466279a13b82f43d834dcfd228ef7d7",
+  "inputs": {
+    "A": {
+      "path": "docs/technical/evidence/example-live-audit/parts-i-ii.pdf",
+      "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6"
+    },
+    "B": {
+      "path": "docs/technical/pilot/inputs/rooms.md",
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821"
+    },
+    "C": {
+      "path": "docs/technical/pilot/inputs/equipment.docx",
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+    }
+  },
+  "expected": "Create a task, upload only the selected BRD, reach the first observable blocker or K1-K10; never seed architecture or repository.",
+  "negative_control": "Unavailable repository must not create a task or move refs.",
+  "operator": "Codex developer automation; not a first-time human architect; no independent human acceptance.",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+}

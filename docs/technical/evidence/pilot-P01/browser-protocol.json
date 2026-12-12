@@ -1,0 +1,198 @@
+{
+  "browser": "156.0.8078.79",
+  "baseURL": "http://127.0.0.1:18080",
+  "attempts": [
+    {
+      "input": "A",
+      "started": "2026-12-12T12:02:12.526Z",
+      "secondsToBlocker": 0.5254901859999999,
+      "actualText": "Доступные проекты\n\nЛокальный проект\nТекущий проект\n\nЗадачи проекта\n\nОбсуждение архитектуры",
+      "projects": [
+        {
+          "project_id": "10000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000004",
+          "title": "Локальный проект",
+          "can_create_tasks": false
+        }
+      ],
+      "tasksBefore": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "tasksAfter": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "uploaded": false,
+      "modelGenerationRequests": 0,
+      "retries": 0,
+      "result": "Cannot create an independent empty task; stop before upload. Existing migration task was not reused."
+    },
+    {
+      "input": "B",
+      "started": "2026-12-12T12:02:13.706Z",
+      "secondsToBlocker": 0.44291600800000014,
+      "actualText": "Доступные проекты\n\nЛокальный проект\nТекущий проект\n\nЗадачи проекта\n\nОбсуждение архитектуры",
+      "projects": [
+        {
+          "project_id": "10000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000004",
+          "title": "Локальный проект",
+          "can_create_tasks": false
+        }
+      ],
+      "tasksBefore": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "tasksAfter": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "uploaded": false,
+      "modelGenerationRequests": 0,
+      "retries": 0,
+      "result": "Cannot create an independent empty task; stop before upload. Existing migration task was not reused."
+    },
+    {
+      "input": "C",
+      "started": "2026-12-12T12:02:14.817Z",
+      "secondsToBlocker": 0.417146835,
+      "actualText": "Доступные проекты\n\nЛокальный проект\nТекущий проект\n\nЗадачи проекта\n\nОбсуждение архитектуры",
+      "projects": [
+        {
+          "project_id": "10000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000004",
+          "title": "Локальный проект",
+          "can_create_tasks": false
+        }
+      ],
+      "tasksBefore": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "tasksAfter": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "uploaded": false,
+      "modelGenerationRequests": 0,
+      "retries": 0,
+      "result": "Cannot create an independent empty task; stop before upload. Existing migration task was not reused."
+    }
+  ],
+  "layouts": [
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "appliedTheme": "light",
+      "overflow": false,
+      "file": "blocked-1440-light.png",
+      "pickerText": "Доступные проекты\n\nЛокальный проект\nТекущий проект\n\nЗадачи проекта\n\nОбсуждение архитектуры"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "appliedTheme": "dark",
+      "overflow": false,
+      "file": "blocked-1440-dark.png",
+      "pickerText": "Доступные проекты\n\nЛокальный проект\nТекущий проект\n\nЗадачи проекта\n\nОбсуждение архитектуры"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "appliedTheme": "light",
+      "overflow": false,
+      "file": "blocked-390-light.png",
+      "pickerText": "Доступные проекты\n\nЛокальный проект\nТекущий проект\n\nЗадачи проекта\n\nОбсуждение архитектуры"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "appliedTheme": "dark",
+      "overflow": false,
+      "file": "blocked-390-dark.png",
+      "pickerText": "Доступные проекты\n\nЛокальный проект\nТекущий проект\n\nЗадачи проекта\n\nОбсуждение архитектуры"
+    }
+  ],
+  "keyboard": {
+    "tabsToPicker": 14,
+    "enterOpened": true,
+    "escapeReturnedFocus": true
+  },
+  "systemTheme": {
+    "preference": "system",
+    "emulatedOS": "dark",
+    "applied": "dark"
+  }
+}
