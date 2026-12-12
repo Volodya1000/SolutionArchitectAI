@@ -5,7 +5,7 @@
 Принятое решение по документам: [ADR 0001 — сохранить парсеры и адаптивные бюджеты](adr/0001-document-context.md).
 Исследование закрыто; Docling и PR #72 в production не внедряются.
 
-Поставлены обзор и область задачи, работа от BRD к предложению, память, эскизы, данные и взаимодействия. Следующий функциональный PR — 13a: формальные проверки и ручное покрытие. [Единый roadmap и статусы 23 этапов](pull-request-roadmap.md) · [Актуальный UX-реестр](mockup-parity.md).
+Поставлены обзор и область задачи, работа от BRD к предложению, память, эскизы, данные и взаимодействия. Этап 13a разбит на [четыре задания для Codex](stage13a/README.md). Первое ведёт от обзора к причине нарушения R-02. [Единый roadmap и статусы 23 этапов](pull-request-roadmap.md) · [Актуальный UX-реестр](mockup-parity.md).
 
 Историческая оценка LLM-стека от 12 ноября 2026 года опиралась на [ChatOpenAI](https://docs.langchain.com/oss/python/integrations/chat/openai), [LangGraph](https://docs.langchain.com/oss/python/langgraph/graph-api) и [PostgreSQL checkpointer](https://github.com/langchain-ai/langgraph/tree/main/libs/checkpoint-postgres). Установленные версии определяют [backend lock](../../backend/uv.lock) и [frontend lock](../../frontend/pnpm-lock.yaml).
 

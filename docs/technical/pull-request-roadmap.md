@@ -1,10 +1,12 @@
 # Дорожная карта реализации MVP SolutionArchitectAI
 
-Актуальная сверка: 11 декабря 2026, `main` приложения на `5002b6e` после #73 и #40.
+Сводка #41 от 11 декабря 2026 на `5002b6e` после #73 и #40 дополнена 12 декабря.
+На `main` приложения после [#74](evidence/backend-invariants/README.md)
+и [#75](evidence/backend-architecture/README.md) (`65d47ed`) статус этапов сохранился.
 Автономный [UX-эталон #40](../../prototypes/desktop/README.md) сохраняется отдельно
 от production-фронтенда. Он задаёт проверяемые сценарии, но не утверждает все
-варианты компоновки и взаимодействия. Ближайшая функциональная поставка — **13a:
-формальные проверки и ручное покрытие** с ограниченными критериями ниже.
+варианты компоновки и взаимодействия. Ближайший этап **13a** — формальные
+проверки и ручное покрытие. [Задания для четырёх PR и общий протокол](stage13a/README.md).
 
 Единственный актуальный порядок работ находится здесь. [Краткий указатель](implementation-plan.md)
 не дублирует план. [D01–D18 и все 13 исходных UX-замечаний](mockup-parity.md)
@@ -76,7 +78,7 @@ BRD; #58 и #65 — данные и взаимодействия; #61 — чит
 | 10 | Реализован | [#55](https://github.com/Volodya1000/SolutionArchitectAI/pull/55), [#66](https://github.com/Volodya1000/SolutionArchitectAI/pull/66) · [Протокол](evidence/chat-sketches/README.md) | Оба эскиза, родитель/правка/сравнение и предложение; fake отдельно от реальной LLM. |
 | 11 | Реализован | [#58](https://github.com/Volodya1000/SolutionArchitectAI/pull/58) · [Протокол](evidence/data-flows-stage11/README.md) | A-02/A-03, ID/направление и принятие; галерея синтетическая, не AC-14/15. |
 | 12 | Реализован | [#65](https://github.com/Volodya1000/SolutionArchitectAI/pull/65) · [Протокол](evidence/interactions-stage12/README.md) | A-04/A-05, инициатор, интерфейс, порт, обратный поток; независимая семантика впереди. |
-| 13a | Частично | [#22](https://github.com/Volodya1000/SolutionArchitectAI/pull/22), [#24](https://github.com/Volodya1000/SolutionArchitectAI/pull/24), [#58](https://github.com/Volodya1000/SolutionArchitectAI/pull/58), [#65](https://github.com/Volodya1000/SolutionArchitectAI/pull/65) | Есть структура, CheckResult и версии; нет полного исполняемого каталога правил, журнала и ручного покрытия. Ближайший PR. |
+| 13a | Частично | [#22](https://github.com/Volodya1000/SolutionArchitectAI/pull/22), [#24](https://github.com/Volodya1000/SolutionArchitectAI/pull/24), [#58](https://github.com/Volodya1000/SolutionArchitectAI/pull/58), [#65](https://github.com/Volodya1000/SolutionArchitectAI/pull/65) | Есть структура, CheckResult и версии; нет полного исполняемого каталога правил, журнала и ручного покрытия. [Ближайший PR](stage13a/01-journal.md). |
 | 13b | Предстоит | — | Независимый ArchitectureReviewAgent и размеченная оценка AC-14/15 не поставлены. |
 | 14a | Частично | [#54](https://github.com/Volodya1000/SolutionArchitectAI/pull/54), [#56](https://github.com/Volodya1000/SolutionArchitectAI/pull/56) · [Протокол](evidence/decision-memory/README.md) | Есть версии источника, применимость и сигнал пересмотра; нет полного diff требований и выборочной инвалидации H1/H2. |
 | 14b | Частично | [#50](https://github.com/Volodya1000/SolutionArchitectAI/pull/50), [#51](https://github.com/Volodya1000/SolutionArchitectAI/pull/51), [#61](https://github.com/Volodya1000/SolutionArchitectAI/pull/61) · [Протокол](evidence/repository-readable-base/README.md) | Есть безопасное чтение/diff разрешённых SHA; нет полного разбора внешнего изменения с SEC-01 и исправлением. |
@@ -87,6 +89,18 @@ BRD; #58 и #65 — данные и взаимодействия; #61 — чит
 | 17 | Частично | [#35](https://github.com/Volodya1000/SolutionArchitectAI/pull/35), [#73](https://github.com/Volodya1000/SolutionArchitectAI/pull/73) | Серверные профили облачной/локальной модели есть; пользовательский каталог провайдеров и выбор модели в чате не поставлены. |
 
 ## Ближайший функциональный PR: 13a
+
+Первый PR открывает путь от обзора к причине нарушения R-02. Следующие
+три развивают этот же сценарий. В каждом PR добавляй к его строке ссылки
+на PR и протокол. Отмечай пункт только вместе с доказательствами приёмки.
+
+- [ ] 01 · [Журнал A-07 и срок готовности справочника](stage13a/01-journal.md).
+- [ ] 02 · [Исправление через ИИ, читаемый diff и повторная проверка](stage13a/02-correction.md).
+- [ ] 03 · [Ручное покрытие R-04 и протокол N-01](stage13a/03-human.md).
+- [ ] 04 · [Асинхронная проверка публикации, SEC-01 и направление](stage13a/04-publication.md).
+
+[Как запускать по одному заданию](stage13a/README.md) ·
+[Доказательства, ревью и шаблон PR](stage13a/acceptance.md).
 
 После поставок 11/12 модель уже содержит потоки, вызовы и источники. Следующий
 пробел — воспроизводимая проверка этих данных и ручных подтверждений перед будущим
@@ -99,7 +113,7 @@ BRD; #58 и #65 — данные и взаимодействия; #61 — чит
 смыслового агента, автоматического согласования/merge и нового большого рефакторинга.
 Сценарий основан на R-02/R-04/N-01/SEC-01 примера и AC-06/09/12/13/20.
 
-Критерии приёмки следующего PR:
+### Совокупные критерии приёмки этапа 13a
 
 1. Проверка закрепляет task, draft version+digest либо полный SHA, версии правил
    и валидатора, scope и input digest. Повтор с тем же operation ID возвращает тот же
