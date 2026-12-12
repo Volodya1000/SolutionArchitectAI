@@ -12,6 +12,7 @@ from solution_architect_ai.application.errors.proposal_errors import (
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
     deadline_termination,
+    proposal_actions,
     proposal_receipt,
     require_transition,
 )
@@ -107,9 +108,11 @@ class SqlAlchemyProposalStore:
             chat_id=row.chat_id,
             status=status,
             base_version=row[2],
-            actions=(ProposalAction.CANCEL,)
-            if status == ProposalStatus.RUNNING and self.actor.can_write
-            else (),
+            actions=tuple(
+                action
+                for action in proposal_actions(status, write=self.actor.can_write)
+                if action == ProposalAction.CANCEL
+            ),
         )
 
     async def replay(self, operation_id: UUID, digest: str) -> ProposalReceipt | None:

@@ -91,7 +91,8 @@ REJECTED приводит к `proposal_snapshot_corrupt`. Причина/акт�
 Локально: **380 новых случаев passed**; полный backend-unit — **2056 passed,
 1 платформенный skip**, 96.35 s. После разделения функций по лимиту cognitive
 complexity целевые **504 случая passed**; лимит 12 сохранён.
-Backend-static выполняется штатной `tools.quality` командой.
+Backend-static пройден штатной `tools.quality` командой: Ruff/format, strict Mypy,
+Pylint 10.00, Bandit, cognitive complexity и все 11 import contracts.
 Полный CI запускается обновлением существующей ветки. Окончательные результаты, coverage и точный проверенный SHA
 фиксируются в [описании PR #74 и checks](https://github.com/Volodya1000/SolutionArchitectAI/pull/74).
 Предыдущий успешный CI на `d500168` не считается проверкой этих исправлений.
