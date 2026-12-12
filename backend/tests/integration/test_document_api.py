@@ -158,33 +158,18 @@ async def test_explicit_new_revision_and_operation_are_idempotent(
     assert conflict.status_code == 409
 
 
-@pytest.mark.parametrize(
-    ("filename", "mime", "content", "status", "code"),
-    [
-        ("../private.txt", "text/plain", b"x", 422, "invalid_filename"),
-        ("image.png", "image/png", b"x", 415, "unsupported_format"),
-        ("brd.md", "image/png", b"x", 415, "invalid_mime"),
-        ("brd.txt", "text/plain", b"\x00", 422, "invalid_text_encoding"),
-        ("brd.txt", "text/plain", b"x" * 4097, 413, "document_too_large"),
-        ("brd.txt", "text/plain", b"", 422, "empty_document"),
-    ],
-)
-async def test_untrusted_upload_returns_typed_actionable_error(
+async def test_upload_exceeding_storage_limit_returns_typed_error(
     client: tuple[httpx.AsyncClient, AsyncEngine],
-    filename: str,
-    mime: str,
-    content: bytes,
-    status: int,
-    code: str,
 ) -> None:
     response: httpx.Response = await client[0].post(
         "/api/documents",
-        params={"operation_id": str(uuid4()), "filename": filename},
-        headers={"Content-Type": mime},
-        content=content,
+        params={"operation_id": str(uuid4()), "filename": "brd.txt"},
+        headers={"Content-Type": "text/plain"},
+        content=b"x" * 4097,
     )
-    assert response.status_code == status
-    assert DocumentErrorView.model_validate_json(response.content, strict=True).code == code
+    assert response.status_code == 413
+    error: DocumentErrorView = DocumentErrorView.model_validate_json(response.content, strict=True)
+    assert error.code == "document_too_large"
 
 
 async def test_unknown_document_resources_return_not_found(

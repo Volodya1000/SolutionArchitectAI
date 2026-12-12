@@ -396,15 +396,12 @@ async def test_pin_and_unpin_preserve_other_chat(
     ]
     assert [row.id for row in listed] == [first, second]
     await client.patch(f"/api/chats/{first}", json={"pinned": False})
+    missing_url: str = f"/api/chats/{uuid4()}"
+    assert (await client.get(missing_url)).status_code == 404
+    assert (await client.patch(missing_url, json={"pinned": True})).status_code == 404
     listed = [ChatView.model_validate(row) for row in (await client.get("/api/chats")).json()]
     assert [row.id for row in listed] == [second, first]
     assert all(not row.pinned for row in listed)
-
-
-async def test_missing_chat_cannot_be_read_or_pinned(client: httpx.AsyncClient) -> None:
-    url: str = f"/api/chats/{uuid4()}"
-    assert (await client.get(url)).status_code == 404
-    assert (await client.patch(url, json={"pinned": True})).status_code == 404
 
 
 async def test_pinned_list_and_updates_are_isolated_by_task(client: httpx.AsyncClient) -> None:
