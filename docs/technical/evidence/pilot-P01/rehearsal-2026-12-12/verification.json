@@ -50,7 +50,7 @@
     "exit_code": 0
   },
   "json": {
-    "files": 21,
+    "files": 23,
     "exit_code": 0
   },
   "executed-behavior": {
@@ -71,5 +71,10 @@
   "local-links": {
     "result": "Local Markdown destinations passed",
     "exit_code": 0
+  },
+  "saved-C-answer-capture": {
+    "command": "node .../continue.cjs C capture",
+    "exit_code": 0,
+    "assertions": "exact saved decision text visible; status answered, mandatory conflict false; HTTP still 60"
   }
 }

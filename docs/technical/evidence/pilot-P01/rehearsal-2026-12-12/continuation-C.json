@@ -53,6 +53,15 @@
         "39729bf2-9200-47e1-be94-e21e701e9a90",
         "b8b9ba73-ef17-4957-9b43-b56c7132131c"
       ]
+    },
+    {
+      "stage": "saved-decision-captured-after-restart",
+      "at": "2026-12-12T23:07:36.376Z",
+      "decisionId": "6b411646-ad94-4d10-8c4e-75de230aec16",
+      "questionId": "b8b9ba73-ef17-4957-9b43-b56c7132131c",
+      "text": "Применяем 24 часа с момента подтверждения. Это решение заменяет срок 48 часов.",
+      "questionStatus": "answered",
+      "mandatoryConflictResolved": false
     }
   ],
   "decisions": [
@@ -1956,5 +1965,12 @@
         "9298e8a9-6c4a-4e27-a3f7-be9054f2784f": "a4301acafa29d9e49306af4a7ab8c5ca4108942ecb04f065796ad36e47d25ece"
       }
     }
-  ]
+  ],
+  "savedDecisionCapture": {
+    "decisionId": "6b411646-ad94-4d10-8c4e-75de230aec16",
+    "questionId": "b8b9ba73-ef17-4957-9b43-b56c7132131c",
+    "text": "Применяем 24 часа с момента подтверждения. Это решение заменяет срок 48 часов.",
+    "questionStatus": "answered",
+    "mandatoryConflictResolved": false
+  }
 }

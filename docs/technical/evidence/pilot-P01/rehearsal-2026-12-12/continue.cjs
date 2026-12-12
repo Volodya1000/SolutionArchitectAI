@@ -11,7 +11,8 @@ const original = JSON.parse(
   fs.readFileSync(path.join(__dirname, `protocol-${label}.json`)),
 );
 const output = path.join(__dirname, `continuation-${label}.json`);
-const inspect = process.argv[3] === "inspect";
+const capture = process.argv[3] === "capture";
+const inspect = process.argv[3] === "inspect" || capture;
 assert(
   inspect || !fs.existsSync(output),
   "Preserve the existing continuation; do not overwrite an attempt",
@@ -104,6 +105,41 @@ function decision(question) {
       record.beforeRun = await read(page, "");
     }
     await page.goto(`${original.taskPath}/questions?run=${original.runId}`);
+    if (capture) {
+      const view = await read(page, "/clarifications");
+      const saved = view.decisions.find(
+        (item) =>
+          item.text ===
+          "Применяем 24 часа с момента подтверждения. Это решение заменяет срок 48 часов.",
+      );
+      assert(saved, "Saved C decision not found");
+      await page.goto(
+        `${original.taskPath}/questions?run=${original.runId}&questions=all&question=${saved.question_id}#decision-${saved.decision_id}`,
+      );
+      const answer = page.locator(`#decision-${saved.decision_id}`);
+      await expect(answer).toContainText(saved.text);
+      await answer.evaluate((element) =>
+        element.scrollIntoView({ block: "center" }),
+      );
+      await page.screenshot({
+        path: path.join(__dirname, `${label}-saved-answer-after-restart.png`),
+      });
+      const question = view.questions.find(
+        (item) => item.id === saved.question_id,
+      );
+      record.savedDecisionCapture = {
+        decisionId: saved.decision_id,
+        questionId: saved.question_id,
+        text: saved.text,
+        questionStatus: question.status,
+        mandatoryConflictResolved: question.mandatory_conflict_resolved,
+      };
+      save(
+        "saved-decision-captured-after-restart",
+        record.savedDecisionCapture,
+      );
+      return;
+    }
     for (const question of (inspect ? [] : record.before.questions).filter(
       (item) => item.status === "open",
     )) {
