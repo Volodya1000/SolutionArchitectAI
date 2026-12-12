@@ -28,6 +28,7 @@ from tools.fake_llm.server import (
     Handler,
     clarification_payload,
     document_fragments,
+    question_review_fields,
     request_payloads,
 )
 
@@ -86,9 +87,10 @@ class ReportingHandler(Handler):
         elif any(
             payload.get("role") == "clarification_review" for payload in request_payloads(body)
         ):
-            answer = SourceReviewVerdict(
+            verdict: SourceReviewVerdict = SourceReviewVerdict(
                 resolved=False, reason="Условие не определено источником"
-            ).model_dump_json()
+            )
+            answer = json.dumps({**verdict.model_dump(), **question_review_fields(body)})
         else:
             answer = reporting_extraction_answer(body)
         payload: dict[str, object] = {

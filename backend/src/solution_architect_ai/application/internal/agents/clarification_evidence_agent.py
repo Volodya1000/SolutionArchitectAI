@@ -47,7 +47,7 @@ class ClarificationEvidenceAgent:
         )
         return (
             QuestionReviewVerdict
-            if source_review_revision(version).version == "clarify-review-4"
+            if source_review_revision(version).version == "clarify-review-5"
             else SourceReviewVerdict
         )
 

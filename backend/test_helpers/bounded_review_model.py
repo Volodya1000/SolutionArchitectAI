@@ -2,6 +2,7 @@ import json
 
 from pydantic import BaseModel
 
+from backend.test_helpers.clarification_models import review_classification
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationPayload,
     ContextSource,
@@ -62,6 +63,7 @@ class CrossSectionModel:
                     {
                         "resolved": answer is not None,
                         "reason": "Проверены источники",
+                        **review_classification(_schema),
                         "evidence": [
                             {
                                 "fragment_id": answer.fragment_id,

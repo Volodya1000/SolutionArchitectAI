@@ -86,8 +86,16 @@ class RequirementsExtraction(DTO):
 
 
 class RequirementsInventory(RequirementsExtraction):
-    non_requirement_fragments: list[str] = Field(default_factory=list, max_length=500)
+    non_requirement_fragments: list[str] = Field(
+        default_factory=list,
+        max_length=500,
+        description=(
+            "Exact fragment_id values of headings or bibliographic metadata ONLY. "
+            "Descriptive statements about existing systems, interfaces, access, data, scope "
+            "exclusions or constraints MUST be requirements (e.g. system_boundary), never metadata."
+        ),
+    )
 
 
 def extraction_output_schema(prompt_version: str) -> type[RequirementsExtraction]:
-    return RequirementsInventory if prompt_version == "extract-7" else RequirementsExtraction
+    return RequirementsInventory if prompt_version == "extract-8" else RequirementsExtraction

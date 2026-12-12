@@ -90,7 +90,13 @@ class ReviewWindowModel:
                 request.messages[1].content
             )
             self.reviewed.append(tuple(item.text for item in context_review.fragments))
-            value = {"resolved": False, "reason": "No owner is defined", "evidence": []}
+            value = {
+                "resolved": False,
+                "reason": "No owner is defined",
+                "evidence": [],
+                "relevance": "business_decision",
+                "blocking_justified": True,
+            }
         return StructuredResponse(json.dumps(value), "stop")
 
 

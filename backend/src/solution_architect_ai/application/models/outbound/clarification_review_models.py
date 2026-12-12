@@ -22,23 +22,18 @@ class SourceReviewVerdict(DTO):
 
 
 class QuestionReviewVerdict(SourceReviewVerdict):
-    relevance: (
-        Literal[
-            "business_decision",
-            "external_contract",
-            "contradiction",
-            "implementation_detail",
-            "out_of_scope",
-            "false_premise",
-            "already_answered",
-        ]
-        | None
-    ) = Field(
-        default=None,
+    relevance: Literal[
+        "business_decision",
+        "external_contract",
+        "contradiction",
+        "implementation_detail",
+        "out_of_scope",
+        "false_premise",
+        "already_answered",
+    ] = Field(
         description="Classify the missing decision before deciding whether the question is needed.",
     )
-    blocking_justified: bool | None = Field(
-        default=None,
+    blocking_justified: bool = Field(
         description="True only if initial architectural design cannot proceed, not merely implementation.",
     )
 

@@ -284,6 +284,8 @@ async def test_evidence_retry_after_answer_review_preserves_answer_question_and_
             value: T = schema.model_validate(
                 {
                     "resolved": False,
+                    "relevance": "business_decision",
+                    "blocking_justified": True,
                     "reason": "Проверка источника",
                     "evidence": [{"fragment_id": "unknown", "quote": "Неподтверждённая цитата"}],
                 }

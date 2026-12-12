@@ -7,6 +7,9 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
     SourceRef,
 )
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    QuestionReviewVerdict,
+)
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredRequest,
     StructuredResponse,
@@ -28,6 +31,14 @@ class ClarificationModel:
     ) -> StructuredResponse[T]:
         self.requests.append(request)
         return StructuredResponse(self.payload, "stop")
+
+
+def review_classification(schema: type[BaseModel]) -> dict[str, str | bool]:
+    return (
+        {"relevance": "business_decision", "blocking_justified": True}
+        if issubclass(schema, QuestionReviewVerdict)
+        else {}
+    )
 
 
 def referenced_requirement(document: ParsedDocument, fragment: DocumentFragment) -> RequirementView:

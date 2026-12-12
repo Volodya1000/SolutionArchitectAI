@@ -89,7 +89,9 @@ def text_fragment(value: object) -> dict[str, str] | None:
     return None
 
 
-def controlled_conflict_evidence(fragments: list[dict[str, str]]) -> list[dict[str, str]]:
+def controlled_conflict_evidence(
+    fragments: list[dict[str, str]],
+) -> list[dict[str, str]]:
     if not any(MANDATORY_CONFLICT_MARKER in fragment["text"] for fragment in fragments):
         return []
     return [
@@ -133,7 +135,8 @@ def extracted_requirements(body: object) -> str:
                 }
             )
     return json.dumps(
-        {"requirements": requirements, "gaps": [], "contradictions": []}, ensure_ascii=False
+        {"requirements": requirements, "gaps": [], "contradictions": []},
+        ensure_ascii=False,
     )
 
 
@@ -164,12 +167,33 @@ def controlled_inventory(body: object) -> dict[str, object]:
 
 
 def native_inventory_requested(body: dict[str, object]) -> bool:
+    return native_schema_property(body, "non_requirement_fragments")
+
+
+def native_schema_property(body: dict[str, object], name: str) -> bool:
     schema: object = body.get("response_format")
     for key in ("json_schema", "schema", "properties"):
         if not isinstance(schema, dict):
             return False
         schema = schema.get(key)
-    return isinstance(schema, dict) and "non_requirement_fragments" in schema
+    return isinstance(schema, dict) and name in schema
+
+
+def question_review_fields(body: object) -> dict[str, object]:
+    if not isinstance(body, dict):
+        return {}
+    messages: object = body.get("messages")
+    requested: bool = native_schema_property(body, "blocking_justified") or (
+        isinstance(messages, list)
+        and any(
+            isinstance(message, dict)
+            and message.get("role") == "system"
+            and isinstance(message.get("content"), str)
+            and '"blocking_justified"' in str(message["content"])
+            for message in messages
+        )
+    )
+    return {"relevance": "business_decision", "blocking_justified": True} if requested else {}
 
 
 def request_payloads(body: object) -> list[dict[str, object]]:
@@ -256,7 +280,8 @@ def structured_answer(body: object) -> str:
         )
         mandatory: str | None = mandatory_review_answer(review_payload)
         if mandatory is not None:
-            return mandatory
+            verdict: dict[str, object] = json.loads(mandatory)
+            return json.dumps({**verdict, **question_review_fields(body)}, ensure_ascii=False)
         evidence: list[dict[str, str]] = [
             {"fragment_id": fragment["fragment_id"], "quote": fragment["text"]}
             for fragment in document_fragments(body)
@@ -267,6 +292,7 @@ def structured_answer(body: object) -> str:
                 "resolved": bool(evidence),
                 "reason": "Проверены выбранные источники",
                 "evidence": evidence,
+                **question_review_fields(body),
             },
             ensure_ascii=False,
         )

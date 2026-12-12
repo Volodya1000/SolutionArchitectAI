@@ -33,6 +33,7 @@ from solution_architect_ai.application.models.inbound.model_profile import (
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
     QuestionReviewVerdict,
+    SourceReviewVerdict,
 )
 from solution_architect_ai.application.models.outbound.clarification_step_models import (
     ClarificationStepResult,
@@ -130,3 +131,10 @@ def test_review_cannot_omit_or_unblock_a_question_without_grounds() -> None:
             relevance="implementation_detail",
             blocking_justified=False,
         )
+
+
+def test_current_review_requires_classification_while_legacy_wire_stays_valid() -> None:
+    legacy_payload: str = '{"resolved":false,"reason":"Missing business decision"}'
+    assert not SourceReviewVerdict.model_validate_json(legacy_payload).resolved
+    with pytest.raises(ValidationError, match="relevance"):
+        QuestionReviewVerdict.model_validate_json(legacy_payload)
