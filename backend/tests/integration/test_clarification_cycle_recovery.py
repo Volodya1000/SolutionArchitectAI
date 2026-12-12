@@ -286,30 +286,29 @@ async def test_evidence_retry_after_answer_review_preserves_answer_question_and_
         return await original(model, request, schema)
 
     monkeypatch.setattr(LangChainStructuredModel, "invoke", controlled)
-    document: str = "\n\n".join(
-        (
-            "[clarification:mandatory-conflict]",
-            "Обязательное хранение 30 дней.",
-            "Удаление через 7 дней.",
-        )
-    )
     version: DocumentVersionView = await upload(
         resources,
-        document,
+        "\n\n".join(
+            (
+                "[clarification:mandatory-conflict]",
+                "Обязательное хранение 30 дней.",
+                "Удаление через 7 дней.",
+            )
+        ),
     )
     run: ExtractionView = await resources.start([version.version_id])
     worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
     service: ClarificationService = await resources.container.get(ClarificationService)
     await worker.execute(run.id)
-    initial: ClarificationView = await service.get(run.id)
-    assert len(initial.questions) == 1
-    assert initial.questions[0].mandatory_conflict is not None
-    await service.answer(run.id, initial.questions[0].id, answer(initial.questions[0]))
+    before: ClarificationView = await service.get(run.id)
+    assert len(before.questions) == 1
+    assert before.questions[0].mandatory_conflict is not None
+    await service.answer(run.id, before.questions[0].id, answer(before.questions[0]))
     await worker.execute(run.id)
     failed: ExtractionView = await resources.view(run.id)
     assert failed.status == RunStatus.FAILED
     assert failed.error_code == "evidence_invalid"
-    before: ClarificationView = await service.get(run.id)
+    before = await service.get(run.id)
     assert before.decisions[0].text == "Сохранить условие архитектора"
     retry: ExtractionRetryService = await resources.container.get(ExtractionRetryService)
     admission: ExtractionRetryAvailability = await retry.availability(run.id)

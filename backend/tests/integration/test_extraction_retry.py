@@ -1,5 +1,6 @@
 import asyncio
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Final, Protocol
 from uuid import UUID, uuid4
 
@@ -23,7 +24,10 @@ from solution_architect_ai.application.models.inbound.evidence_recovery_models i
     EvidenceFailureView,
     SourceCorrection,
 )
-from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.extraction_models import (
+    ExtractionView,
+    RequirementView,
+)
 from solution_architect_ai.application.models.inbound.extraction_retry_models import (
     ExtractionRetry,
     ExtractionRetryAvailability,
@@ -347,3 +351,61 @@ async def test_repeated_invalid_evidence_exhausts_only_two_explicit_retries(
         )
     assert case.model.extraction_calls == 1
     assert case.model.question_calls == 4
+
+
+@pytest.mark.parametrize("source_change", ["missing", "changed"])
+async def test_worker_rechecks_original_after_source_correction_without_restarting_process(
+    resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch, source_change: str
+) -> None:
+    case: EvidenceRecoveryCase = await fail_adjacent_quote(resources, monkeypatch)
+    retry: ExtractionRetryService = await resources.container.get(ExtractionRetryService)
+    admission: ExtractionRetryAvailability = await retry.availability(case.failed.id)
+    failure: EvidenceFailureView | None = admission.failure
+    assert failure is not None
+    command: ExtractionRetry = ExtractionRetry(
+        operation_id=uuid4(),
+        expected_requests=case.failed.requests,
+        source_correction=SourceCorrection(
+            failure_id=failure.id,
+            fragment_id=failure.matching_sources[0].fragment_id,
+            reason="Проверен соседний фрагмент",
+        ),
+    )
+    receipt: ExtractionRetryReceipt = await retry.retry(case.failed.id, command)
+    source_id: UUID | None = failure.source.version_id
+    assert source_id is not None
+    version: DocumentVersionView = await resources.documents.get_version(source_id)
+    original: Path = resources.settings.storage.root / version.storage_key
+    if source_change == "missing":
+        await asyncio.to_thread(original.unlink)
+    else:
+        await asyncio.to_thread(original.write_bytes, b"changed immutable source")
+    worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
+    await worker.execute(case.failed.id)
+    result: ExtractionView = await resources.view(case.failed.id)
+    assert result.status == RunStatus.FAILED
+    assert result.error_code == (
+        "document_file_missing" if source_change == "missing" else "document_file_corrupt"
+    )
+    assert result.requests == case.failed.requests
+    expected_requirements: list[RequirementView] = [
+        RequirementView.model_validate(
+            {
+                **requirement.model_dump(),
+                "sources": [
+                    {
+                        **source.model_dump(),
+                        "status": "unverified",
+                        "reason": result.error_code,
+                    }
+                    for source in requirement.sources
+                ],
+            }
+        )
+        for requirement in case.failed.requirements
+    ]
+    assert result.requirements == expected_requirements
+    assert await saved_parts(resources, result.id) == case.parts
+    assert case.model.question_calls == 2
+    assert case.model.extraction_calls == 1
+    assert await retry.retry(result.id, command) == receipt

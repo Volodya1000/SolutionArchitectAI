@@ -1,6 +1,7 @@
 import { fixtureId } from './test-network-fixtures';
 import { http, HttpResponse } from 'msw';
 import { extractionSchema, extractionSummarySchema } from './extractions';
+import type { ExtractionRetryAvailability } from './extraction-retry';
 
 export function mockExtractions(
   values: unknown[],
@@ -15,7 +16,11 @@ export function mockExtractions(
         max_attempts: 2,
         expected_requests: 0,
         reason: 'error_not_retryable',
-      }),
+        phase: 'extraction',
+        saved_requirements: 0,
+        verified_requirements: 0,
+        failure: null,
+      } satisfies ExtractionRetryAvailability),
     ),
     http.get('/api/extractions/:id/clarifications', ({ params }) =>
       HttpResponse.json({

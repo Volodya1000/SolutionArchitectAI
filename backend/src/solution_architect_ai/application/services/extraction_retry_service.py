@@ -103,9 +103,13 @@ class ExtractionRetryService:
                     or snapshot.view.error_code != "evidence_invalid"
                 ):
                     raise ExtractionRetryConflict("source_correction_invalid")
-                corrected_step = await self._source_correction.prepare(
-                    run_id, snapshot.evidence_failure, command.source_correction, self._actor
-                )
+                try:
+                    corrected_step = await self._source_correction.prepare(
+                        run_id, snapshot.evidence_failure, command.source_correction, self._actor
+                    )
+                finally:
+                    # The worker must re-read immutable originals after the command.
+                    self._context.release_context(run_id)
             queued: ExtractionView = ExtractionView.model_validate(
                 {**snapshot.view.model_dump(), "status": RunStatus.QUEUED, "error_code": None}
             )
