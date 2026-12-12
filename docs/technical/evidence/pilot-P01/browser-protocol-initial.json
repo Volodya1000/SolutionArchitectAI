@@ -1,0 +1,156 @@
+{
+  "browser": "156.0.8078.79",
+  "baseURL": "http://127.0.0.1:18080",
+  "attempts": [
+    {
+      "input": "A",
+      "started": "2026-12-12T12:01:17.279Z",
+      "secondsToBlocker": 0.662891036,
+      "actualText": "Доступные проекты\n\nЛокальный проект\nТекущий проект\n\nЗадачи проекта\n\nОбсуждение архитектуры",
+      "projects": [
+        {
+          "project_id": "10000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000004",
+          "title": "Локальный проект",
+          "can_create_tasks": false
+        }
+      ],
+      "tasksBefore": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "tasksAfter": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "uploaded": false,
+      "modelGenerationRequests": 0,
+      "retries": 0,
+      "result": "Cannot create an independent empty task; stop before upload. Existing migration task was not reused."
+    },
+    {
+      "input": "B",
+      "started": "2026-12-12T12:01:18.683Z",
+      "secondsToBlocker": 0.47759885799999985,
+      "actualText": "Доступные проекты\n\nЛокальный проект\nТекущий проект\n\nЗадачи проекта\n\nОбсуждение архитектуры",
+      "projects": [
+        {
+          "project_id": "10000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000004",
+          "title": "Локальный проект",
+          "can_create_tasks": false
+        }
+      ],
+      "tasksBefore": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "tasksAfter": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "uploaded": false,
+      "modelGenerationRequests": 0,
+      "retries": 0,
+      "result": "Cannot create an independent empty task; stop before upload. Existing migration task was not reused."
+    },
+    {
+      "input": "C",
+      "started": "2026-12-12T12:01:19.997Z",
+      "secondsToBlocker": 0.44092577400000027,
+      "actualText": "Доступные проекты\n\nЛокальный проект\nТекущий проект\n\nЗадачи проекта\n\nОбсуждение архитектуры",
+      "projects": [
+        {
+          "project_id": "10000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000004",
+          "title": "Локальный проект",
+          "can_create_tasks": false
+        }
+      ],
+      "tasksBefore": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "tasksAfter": [
+        {
+          "binding": {
+            "task_id": "10000000-0000-4000-8000-000000000002",
+            "project_id": "10000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000004",
+            "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+            "branch_ref": null,
+            "base_main_sha": null,
+            "head_sha": null,
+            "git_state": "uninitialized"
+          },
+          "title": "Обсуждение архитектуры"
+        }
+      ],
+      "uploaded": false,
+      "modelGenerationRequests": 0,
+      "retries": 0,
+      "result": "Cannot create an independent empty task; stop before upload. Existing migration task was not reused."
+    }
+  ],
+  "layouts": [],
+  "keyboard": {
+    "tabsToPicker": 14,
+    "enterOpened": true,
+    "escapeReturnedFocus": true
+  }
+}

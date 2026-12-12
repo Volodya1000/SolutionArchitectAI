@@ -1,0 +1,20 @@
+{
+  "tasks": [
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "title": "Обсуждение архитектуры",
+      "git_state": "uninitialized",
+      "base_main_sha": null,
+      "head_sha": null
+    }
+  ],
+  "operations": 0,
+  "documents": 0,
+  "chat_runs": 0,
+  "repositories": [
+    {
+      "repository_id": "f341abc8-3442-4fcd-b3f8-399e66a8aa9d",
+      "provisioning_state": "uninitialized"
+    }
+  ]
+}

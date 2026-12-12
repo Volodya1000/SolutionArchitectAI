@@ -1,0 +1,69 @@
+[
+  {
+    "input": "A",
+    "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+    "fragments": 189,
+    "parser_version": "documents-v1",
+    "warnings": ["pdf_layout_and_tables_require_manual_review"],
+    "source_excerpts": [
+      {
+        "text": "подразделений                 05:45, содержащий подразделения всех",
+        "locator": {
+          "kind": "page",
+          "start": 3,
+          "end": 3,
+          "section": "",
+          "path": "page/3/line/25"
+        }
+      }
+    ]
+  },
+  {
+    "input": "B",
+    "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+    "fragments": 21,
+    "parser_version": "documents-v1",
+    "warnings": [],
+    "source_excerpts": [
+      {
+        "text": "не более чем за 2 секунды для 95% запросов. При недоступности справочника",
+        "locator": {
+          "kind": "lines",
+          "start": 28,
+          "end": 28,
+          "section": "Качество обслуживания",
+          "path": ""
+        }
+      }
+    ]
+  },
+  {
+    "input": "C",
+    "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+    "fragments": 21,
+    "parser_version": "documents-docx-v2",
+    "warnings": [],
+    "source_excerpts": [
+      {
+        "text": "Резерв действует 24 часа с момента подтверждения.",
+        "locator": {
+          "kind": "table_cell",
+          "start": 1,
+          "end": 1,
+          "section": "Операции | row 2: Резерв | column 3: Результат",
+          "path": "body/block/7/row/2/cell/3/block/1"
+        }
+      },
+      {
+        "text": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв. До окончания срока выдавать зарезервированный экземпляр другому сотруднику нельзя.",
+        "locator": {
+          "kind": "paragraph",
+          "start": 9,
+          "end": 9,
+          "section": "Регламент склада",
+          "path": "body/block/9"
+        }
+      }
+    ]
+  }
+]
