@@ -1,6 +1,7 @@
 import asyncio
 import os
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
+from contextlib import aclosing
 from typing import Final
 from uuid import UUID
 
@@ -9,6 +10,7 @@ import pytest
 from fastapi import FastAPI
 from pydantic import TypeAdapter
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.test_helpers.worker_http import (
@@ -17,10 +19,12 @@ from backend.test_helpers.worker_http import (
     start_chat,
     terminal_run,
 )
-from solution_architect_ai.application.models.inbound.chat_dto import RunView
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView, RunView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.outbound.chat_models import Chunk
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.runs import RunErrorCode, RunStatus
+from solution_architect_ai.infrastructure.llm.chat import LangChainLLM
 from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 from solution_architect_ai.persistence.discussions.models import DiscussionRow
@@ -99,6 +103,7 @@ async def test_one_claim_transaction_conflict_rolls_back_and_queue_keeps_working
     ) as client:
         first: RunView = await start_chat(client, await create_chat(client))
         assert (await terminal_run(client, first.id)).status == RunStatus.COMPLETED
+        assert injected
         second: RunView = await start_chat(client, await create_chat(client))
         assert (await terminal_run(client, second.id)).status == RunStatus.COMPLETED
         assert (await client.get("/api/health/ready")).status_code == 200
@@ -162,7 +167,26 @@ async def test_analysis_claim_conflict_keeps_analysis_and_chat_workers_alive(
     original: Callable[
         [SqlAlchemyExtractionStore, UUID, RunStatus, str | None], Awaitable[ExtractionView]
     ] = SqlAlchemyExtractionStore.set_status
-    injected: bool = False
+    # Keep the real chat in flight until PostgreSQL has rejected the analysis claim.
+    streaming: asyncio.Event = asyncio.Event()
+    conflicted: asyncio.Event = asyncio.Event()
+    original_chunks: Callable[[LangChainLLM, list[MessageView]], AsyncGenerator[Chunk]] = (
+        LangChainLLM.chunks
+    )
+
+    async def synchronized_chunks(
+        model: LangChainLLM, messages: list[MessageView]
+    ) -> AsyncGenerator[Chunk]:
+        async with aclosing(original_chunks(model, messages)) as chunks:
+            yield await anext(chunks)
+            streaming.set()
+            async with asyncio.timeout(15):
+                await conflicted.wait()
+            chunk: Chunk
+            async for chunk in chunks:
+                yield chunk
+
+    monkeypatch.setattr(LangChainLLM, "chunks", synchronized_chunks)
 
     async def conflicting_claim(
         store: SqlAlchemyExtractionStore,
@@ -170,17 +194,19 @@ async def test_analysis_claim_conflict_keeps_analysis_and_chat_workers_alive(
         target: RunStatus,
         error: str | None = None,
     ) -> ExtractionView:
-        nonlocal injected
         result: ExtractionView = await original(store, run_id, target, error)
-        if target == RunStatus.RUNNING and not injected:
-            injected = True
-            await store.session.execute(
-                text(
-                    "DO $$ BEGIN RAISE EXCEPTION 'controlled conflict' USING ERRCODE = '"
-                    + sqlstate
-                    + "'; END $$"
+        if target == RunStatus.RUNNING and not conflicted.is_set():
+            try:
+                await store.session.execute(
+                    text(
+                        "DO $$ BEGIN RAISE EXCEPTION 'controlled conflict' USING ERRCODE = '"
+                        + sqlstate
+                        + "'; END $$"
+                    )
                 )
-            )
+            except DBAPIError:
+                conflicted.set()
+                raise
         return result
 
     monkeypatch.setattr(SqlAlchemyExtractionStore, "set_status", conflicting_claim)
@@ -188,9 +214,11 @@ async def test_analysis_claim_conflict_keeps_analysis_and_chat_workers_alive(
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=queue_app), base_url="http://test"
     ) as client:
-        neighbor: RunView = await start_chat(client, await create_chat(client), "[slow] neighbor")
+        neighbor: RunView = await start_chat(client, await create_chat(client), "Neighbor")
+        async with asyncio.timeout(15):
+            await streaming.wait()
         first_analysis: ExtractionView = await independent_analysis(client)
-        assert injected
+        assert conflicted.is_set()
         assert first_analysis.status == RunStatus.COMPLETED
         assert (await terminal_run(client, neighbor.id)).status == RunStatus.COMPLETED
         next_analysis: ExtractionView = await independent_analysis(client)

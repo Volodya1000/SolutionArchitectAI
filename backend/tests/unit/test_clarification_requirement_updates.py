@@ -18,11 +18,9 @@ from solution_architect_ai.domain.architecture.analysis import ResolutionAudit
 from solution_architect_ai.domain.documents import ParsedDocument
 
 
-@pytest.mark.parametrize("reverse", [False, True])
-@pytest.mark.parametrize("decision_state", ["current", "stale", "rejected", "unlinked"])
-def test_answer_updates_only_the_current_questions_target_without_mutating_inputs(
-    reverse: bool, decision_state: str
-) -> None:
+def access_scenario() -> tuple[
+    RequirementView, RequirementView, ClarificationQuestion, DecisionResult
+]:
     source: ParsedDocument = document(uuid4(), "Retain reports. Access needs clarification.")
     first: RequirementView = referenced_requirement(source, source.fragments[0])
     first.original_text = first.normalized_text = "Retain reports."
@@ -54,6 +52,19 @@ def test_answer_updates_only_the_current_questions_target_without_mutating_input
         created_at=datetime(2026, 11, 29, tzinfo=UTC),
         requirement_ids=[first.id],
     )
+    return first, second, question, decision
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("decision_state", ["current", "stale", "rejected", "unlinked"])
+def test_answer_updates_only_the_current_questions_target_without_mutating_inputs(
+    reverse: bool, decision_state: str
+) -> None:
+    first: RequirementView
+    second: RequirementView
+    question: ClarificationQuestion
+    decision: DecisionResult
+    first, second, question, decision = access_scenario()
     if decision_state == "stale":
         decision = decision.model_copy(update={"question_revision": 1})
     elif decision_state == "rejected":
@@ -88,3 +99,28 @@ def test_answer_updates_only_the_current_questions_target_without_mutating_input
     assert actual[second.id] == second.model_copy(update={"normalized_text": expected})
     assert actual[second.id].sources == second.sources
     assert inputs == before
+
+
+def test_multiple_answers_preserve_decision_order_and_separate_each_answer() -> None:
+    target: RequirementView
+    access: ClarificationQuestion
+    answer: DecisionResult
+    _, target, access, answer = access_scenario()
+    export: ClarificationQuestion = access.model_copy(
+        update={"id": UUID(int=7), "gap_key": "export", "text": "Is export allowed?"}
+    )
+    restriction: DecisionResult = answer.model_copy(
+        update={
+            "operation_id": UUID(int=8),
+            "decision_id": UUID(int=9),
+            "question_id": export.id,
+            "text": "No export.",
+            "created_at": datetime(2026, 11, 30, tzinfo=UTC),
+        }
+    )
+    expected: RequirementView = target.model_copy(
+        update={"normalized_text": "Access needs clarification.\nAdministrators only.\nNo export."}
+    )
+    assert requirements_with_decisions([target], [export, access], [answer, restriction]) == [
+        expected
+    ]
