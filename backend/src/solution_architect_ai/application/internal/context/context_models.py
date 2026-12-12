@@ -73,6 +73,7 @@ class ContextPart:
     token_estimate: int
     structural_fragment_ids: frozenset[str] = field(default_factory=frozenset)
     primary_fragment_ids: frozenset[str] | None = None
+    extraction_contract_version: str = "requirements-1"
 
     def resolve_source_label(self, identifier: str) -> str:
         labels: dict[str, str] = {

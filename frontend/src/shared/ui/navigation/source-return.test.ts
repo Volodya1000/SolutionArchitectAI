@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { sessionStore } from '../../storage/session-storage';
-import { isRegisterReturn, readSourceReturn } from './source-return-state';
+import { isRegisterReturn, readSourceReturn, registerReturnAddress } from './source-return-state';
 
 it.each([
   ['https://example.com/requirements', false],
@@ -11,6 +11,20 @@ it.each([
   ['/tasks/current/requirements?run=previous&q=24', true],
 ])('checks the exact task register for return address %s', (address, allowed) => {
   expect(isRegisterReturn(address, '/tasks/current/requirements')).toBe(allowed);
+});
+
+it('pins the originating analysis and clicked row while preserving explicit filters', () => {
+  expect(
+    registerReturnAddress(
+      '/tasks/current/requirements',
+      '?q=reports&category=all&requirement=earlier',
+      'old-run',
+      'clicked',
+    ),
+  ).toBe('/tasks/current/requirements?q=reports&category=all&requirement=clicked&run=old-run');
+  expect(registerReturnAddress('/tasks/current/requirements', '', 'old-run', 'clicked')).toBe(
+    '/tasks/current/requirements?category=all&run=old-run&requirement=clicked',
+  );
 });
 
 it('ignores damaged position storage and never uses another task position', () => {

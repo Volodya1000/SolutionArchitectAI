@@ -112,6 +112,7 @@ def extracted_requirements(body: object) -> str:
                         "evidence": evidence,
                     }
                 ],
+                **controlled_inventory(body),
             },
             ensure_ascii=False,
         )
@@ -134,6 +135,41 @@ def extracted_requirements(body: object) -> str:
     return json.dumps(
         {"requirements": requirements, "gaps": [], "contradictions": []}, ensure_ascii=False
     )
+
+
+def controlled_inventory(body: object) -> dict[str, object]:
+    # The controlled conflict marker is test metadata. Older extraction schemas
+    # must continue receiving their exact legacy wire shape.
+    if not isinstance(body, dict):
+        return {}
+    messages: object = body.get("messages")
+    if not native_inventory_requested(body) and (
+        not isinstance(messages, list)
+        or not any(
+            isinstance(message, dict)
+            and message.get("role") == "system"
+            and isinstance(message.get("content"), str)
+            and '"non_requirement_fragments"' in str(message["content"])
+            for message in messages
+        )
+    ):
+        return {}
+    return {
+        "non_requirement_fragments": [
+            fragment["fragment_id"]
+            for fragment in document_fragments(body)
+            if MANDATORY_CONFLICT_MARKER in fragment["text"]
+        ]
+    }
+
+
+def native_inventory_requested(body: dict[str, object]) -> bool:
+    schema: object = body.get("response_format")
+    for key in ("json_schema", "schema", "properties"):
+        if not isinstance(schema, dict):
+            return False
+        schema = schema.get(key)
+    return isinstance(schema, dict) and "non_requirement_fragments" in schema
 
 
 def request_payloads(body: object) -> list[dict[str, object]]:

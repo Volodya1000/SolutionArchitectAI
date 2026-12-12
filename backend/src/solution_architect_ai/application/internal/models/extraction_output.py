@@ -83,3 +83,11 @@ class RequirementsExtraction(DTO):
                     field_path=f"{collection}.{index}.description",
                 )
         return self
+
+
+class RequirementsInventory(RequirementsExtraction):
+    non_requirement_fragments: list[str] = Field(default_factory=list, max_length=500)
+
+
+def extraction_output_schema(prompt_version: str) -> type[RequirementsExtraction]:
+    return RequirementsInventory if prompt_version == "extract-7" else RequirementsExtraction

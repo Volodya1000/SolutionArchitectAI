@@ -1,22 +1,33 @@
-import { useLocation, useSearchParams, Link } from 'react-router';
+import { useLocation, useSearchParams, useNavigate, Link } from 'react-router';
 import { useTaskScope } from '../../api/scope/task-context';
 import type { MouseEvent, ReactNode } from 'react';
-import { isRegisterReturn, readSourceReturn, saveSourceReturn } from './source-return-state';
+import {
+  isRegisterReturn,
+  readSourceReturn,
+  saveSourceReturn,
+  registerReturnAddress,
+} from './source-return-state';
 
 export function SourceLink({
   to,
   selection,
+  runId,
   children,
 }: {
   to: string;
   selection: { id: string; label: string };
+  runId: string;
   children: ReactNode;
 }) {
   const scope = useTaskScope();
   const location = useLocation();
-  const address = location.pathname + location.search;
+  const navigate = useNavigate();
+  const address = registerReturnAddress(location.pathname, location.search, runId, selection.id);
   const isRegister = location.pathname === scope.href('/requirements');
-  function remember(event: MouseEvent<HTMLAnchorElement>) {
+  const target = scope.href(isRegister ? `${to}&returnTo=${encodeURIComponent(address)}` : to);
+  async function open(event: MouseEvent<HTMLAnchorElement>) {
+    if (!plainActivation(event)) return;
+    event.preventDefault();
     const register = event.currentTarget.closest('[data-source-register]');
     const content = event.currentTarget.closest('.workspace-content');
     saveSourceReturn(address, {
@@ -25,16 +36,28 @@ export function SourceLink({
       left: register?.scrollLeft ?? 0,
       contentTop: content?.scrollTop ?? 0,
     });
+    await navigate(address, { replace: true, preventScrollReset: true });
+    await navigate(target);
   }
   return (
     <Link
       className="text-link"
-      to={scope.href(isRegister ? `${to}&returnTo=${encodeURIComponent(address)}` : to)}
-      onClick={isRegister ? remember : undefined}
+      to={target}
+      onClick={
+        isRegister
+          ? (event) => {
+              void open(event);
+            }
+          : undefined
+      }
     >
       {children}
     </Link>
   );
+}
+
+function plainActivation(event: MouseEvent<HTMLAnchorElement>): boolean {
+  return event.button === 0 && !(event.ctrlKey || event.metaKey || event.altKey || event.shiftKey);
 }
 
 export function SourceReturnLink() {

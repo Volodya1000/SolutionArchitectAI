@@ -1,4 +1,4 @@
-from typing import Self
+from typing import Literal, Self
 from uuid import UUID
 
 from pydantic import Field, model_validator
@@ -19,3 +19,44 @@ class SourceReviewVerdict(DTO):
         if self.resolved and not (self.evidence or self.answer_decision_ids):
             raise ValueError("A resolving condition requires source evidence or a recorded answer")
         return self
+
+
+class QuestionReviewVerdict(SourceReviewVerdict):
+    relevance: (
+        Literal[
+            "business_decision",
+            "external_contract",
+            "contradiction",
+            "implementation_detail",
+            "out_of_scope",
+            "false_premise",
+            "already_answered",
+        ]
+        | None
+    ) = Field(
+        default=None,
+        description="Classify the missing decision before deciding whether the question is needed.",
+    )
+    blocking_justified: bool | None = Field(
+        default=None,
+        description="True only if initial architectural design cannot proceed, not merely implementation.",
+    )
+
+    @model_validator(mode="after")
+    def require_review_grounds(self) -> Self:
+        if (
+            self.relevance
+            in {"implementation_detail", "out_of_scope", "false_premise", "already_answered"}
+            or self.blocking_justified is False
+        ) and not (self.evidence or self.answer_decision_ids):
+            raise ValueError("Omitting or unblocking a question requires verified grounds")
+        return self
+
+    @property
+    def unnecessary(self) -> bool:
+        return self.relevance in {
+            "implementation_detail",
+            "out_of_scope",
+            "false_premise",
+            "already_answered",
+        }

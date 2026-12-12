@@ -103,7 +103,10 @@ function useRegisterFilter(candidates: Requirement[]) {
   const requested = search.get('requirement');
   const selected = candidates.find((item) => item.id === requested);
   const parsed = categorySchema.safeParse(search.get('category'));
-  const category: Category | 'all' = selected?.category ?? (parsed.success ? parsed.data : 'all');
+  const category: Category | 'all' =
+    search.get('category') === 'all'
+      ? 'all'
+      : (selected?.category ?? (parsed.success ? parsed.data : 'all'));
   const query = search.get('q') ?? '';
   const input = useRef<HTMLInputElement>(null);
   const requirements = candidates.filter(

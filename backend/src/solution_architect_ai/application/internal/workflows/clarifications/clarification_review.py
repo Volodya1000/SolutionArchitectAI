@@ -53,6 +53,7 @@ from solution_architect_ai.application.models.inbound.evidence_recovery_models i
     EvidenceFailureStage,
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    QuestionReviewVerdict,
     SourceReviewVerdict,
 )
 from solution_architect_ai.application.models.outbound.clarification_step_models import (
@@ -147,7 +148,7 @@ class ClarificationReview:
             self.clarification_agent.structured_output_generator,
             budget.correction_retries,
             request_builder=partial(self.clarification_evidence_agent.request, question),
-            response_schema=SourceReviewVerdict,
+            response_schema=self.clarification_evidence_agent.schema(original),
         ).plan(original, include_requirements=False)
 
     async def collect_questions(
@@ -238,12 +239,20 @@ class ClarificationReview:
             key=lambda context: not self.contains_question_source(question, context),
         )
         context: ClarificationContext
+        blocking_verdicts: list[bool | None] = []
         for context in unique:
             verdict: SourceReviewVerdict = await self.review_evidence(
                 question, context, budget, progress
             )
-            if verdict.resolved:
+            if verdict.resolved or (
+                isinstance(verdict, QuestionReviewVerdict) and verdict.unnecessary
+            ):
                 return True
+            blocking_verdicts.append(
+                verdict.blocking_justified if isinstance(verdict, QuestionReviewVerdict) else None
+            )
+        if blocking_verdicts and all(value is False for value in blocking_verdicts):
+            question.blocking = False
         return False
 
     async def review_evidence(
@@ -259,7 +268,7 @@ class ClarificationReview:
         key: str = self.review_cache.key(
             context,
             self.clarification_evidence_agent.request(question, context),
-            SourceReviewVerdict,
+            self.clarification_evidence_agent.schema(context),
             question,
         )
         saved: ClarificationStepResult | None = await self.review_cache.load(key)

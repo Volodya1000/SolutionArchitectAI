@@ -1,6 +1,6 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-6"
+PROMPT_VERSION: Final[str] = "clarify-7"
 CONTRACT_VERSION: Final[str] = "clarification-1"
 SYSTEM_PROMPT: Final[str] = (
     "Return ClarificationSet JSON in source language. Independently review candidates against ALL "
@@ -23,4 +23,7 @@ SYSTEM_PROMPT: Final[str] = (
     "authentic evidence; never copy an unavailable/unverified candidate as a source. context_only "
     "fragments provide neighboring/cited evidence, not primary coverage. Partial-context questions "
     "are provisional and will be checked against remaining sources. No architecture or approval."
+    " For external integrations, distinguish a successful empty result from a failed/unconfirmed "
+    "request. If a missing failure/commit policy affects consistency or safe continuation, ask "
+    "about that behavior rather than inventing a successful response or asking for coding details."
 )

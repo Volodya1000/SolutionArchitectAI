@@ -29,6 +29,7 @@ export function Evidence({
               <SourceLink
                 to={`/documents?version=${encodeURIComponent(source.version_id)}&fragment=${encodeURIComponent(source.fragment_id)}&run=${encodeURIComponent(runId)}`}
                 selection={{ id: requirementId, label: requirementText }}
+                runId={runId}
               >
                 Источник · {sourceLabel(source)}
               </SourceLink>

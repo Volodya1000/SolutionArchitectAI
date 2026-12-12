@@ -150,7 +150,7 @@ it('filters candidate requirements and links evidence to an exact source version
   const evidence = screen.getByRole('link', { name: 'Источник · Строка 2' });
   expect(evidence).toHaveAttribute(
     'href',
-    `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment-1')}&run=${fixtureId('run-1')}`,
+    `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment-1')}&run=${fixtureId('run-1')}&returnTo=${encodeURIComponent(`/requirements?category=all&run=${fixtureId('run-1')}&requirement=${fixtureId('req-1')}`)}`,
   );
   expect(screen.queryByText('Ссылка технически проверена')).not.toBeInTheDocument();
   expect(screen.getByText('Источник не подтверждён')).toBeVisible();
@@ -424,7 +424,7 @@ it('searches full formulations with keyboard focus and keeps FR/NFR and empty re
   expect(screen.getByRole('button', { name: 'Обсудить' })).toBeVisible();
   expect(screen.getByRole('link', { name: /Источник ·/ })).toHaveAttribute(
     'href',
-    `/documents?version=${source.version_id}&fragment=${source.fragment_id}&run=${run.id}`,
+    `/documents?version=${source.version_id}&fragment=${source.fragment_id}&run=${run.id}&returnTo=${encodeURIComponent(`/requirements?q=&category=non_functional&run=${run.id}&requirement=${fixtureId('nfr')}`)}`,
   );
 });
 

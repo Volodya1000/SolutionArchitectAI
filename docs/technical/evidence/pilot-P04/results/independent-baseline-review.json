@@ -4497,7 +4497,7 @@
     {
       "id": "BL-B-04",
       "severity": "P2",
-      "kind": "false_gap_and_overblocking",
+      "kind": "false_gap_and_excessive_blocking",
       "case": "B",
       "summary": "R9 создаёт ложный пробел на уже запрещённое окончание после 18:00.",
       "requirement_ordinals": [
@@ -5265,7 +5265,7 @@
           "9d08b5e8-28e4-4091-b9d6-13101fbb9053": "18cdfd9a6bd0bf391984fa2f04efbd3e0aa0224d6be0eea18abb0031852e1bed"
         }
       },
-      "verdict": "low_value_overblocking_and_wrong_link",
+      "verdict": "low_value_excessive_blocking_and_wrong_link",
       "assessment": "Выбор способа отображения уже требуемого конфликта — деталь UI, а не недостающее бизнес-условие. blocking=true завышен; requirement_id указывает на отказ справочника."
     },
     {
@@ -5332,7 +5332,7 @@
           "5f543621-ff13-4b9c-a4c0-c715877089e9": "2c255225e64993136d4fc85f2b68fbf08caf8546f93a2168c41cdffe290a2818"
         }
       },
-      "verdict": "false_gap_overblocking",
+      "verdict": "false_gap_excessive_blocking",
       "assessment": "Конец не позднее 18:00 уже задан; 17:30–19:30 недопустимо. Возможная UX-политика отклонения/обрезки не является основанием заявлять неизвестное правило допустимости и блокировать архитектуру."
     },
     {
@@ -5382,7 +5382,7 @@
           "8921409e-b60d-407f-b689-1f58afc23fe1": "f6013712880dc997eed4c3d13ce23a0b4e1e8758c7d8af8dc89cda1c1a1202b1"
         }
       },
-      "verdict": "optional_policy_question_overblocking",
+      "verdict": "optional_policy_question_excessive_blocking",
       "assessment": "Время отмены прямо не задано, поэтому вопрос допустим как дополнительная политика. Конкретное решение, которое нельзя принять без ограничения отмены за час, не обосновано; blocking=true чрезмерен."
     },
     {
@@ -5482,7 +5482,7 @@
           "f385dc8e-a437-407d-b67b-526791df45e0": "e7a297a1dc9303a59cc70d048b78d1502de1a0edd1c6cf9e41b099ceba22fb52"
         }
       },
-      "verdict": "partly_answered_false_gap_overblocking",
+      "verdict": "partly_answered_false_gap_excessive_blocking",
       "assessment": "Источник уже содержит триггер выдачи «Сотрудник предъявил номер заявки» в условии той же строки таблицы. Технический интерфейс можно проектировать; отсутствие триггера в basis неверно, blocking=true не обоснован."
     },
     {

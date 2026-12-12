@@ -24,6 +24,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationQuestion,
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    QuestionReviewVerdict,
     SourceReviewVerdict,
 )
 from solution_architect_ai.application.models.outbound.structured_models import (
@@ -36,6 +37,19 @@ from solution_architect_ai.domain.messages import MessageRole
 class ClarificationEvidenceAgent:
     def __init__(self, structured_output_generator: StructuredOutputGenerator) -> None:
         self.structured_output_generator: StructuredOutputGenerator = structured_output_generator
+
+    @staticmethod
+    def schema(context: ClarificationContext) -> type[SourceReviewVerdict]:
+        version: str | None = (
+            context.pipeline_versions.clarification_review_prompt_version
+            if context.pipeline_versions
+            else None
+        )
+        return (
+            QuestionReviewVerdict
+            if source_review_revision(version).version == "clarify-review-4"
+            else SourceReviewVerdict
+        )
 
     def request(
         self, question: ClarificationQuestion, context: ClarificationContext
@@ -83,7 +97,7 @@ class ClarificationEvidenceAgent:
     ) -> SourceReviewVerdict:
         return await self.structured_output_generator.generate(
             self.request(question, context),
-            SourceReviewVerdict,
+            self.schema(context),
             budget,
             validator=partial(validate_source_review, context=context, question=question),
         )

@@ -26,6 +26,7 @@ from solution_architect_ai.application.internal.context.extraction.response_esti
 )
 from solution_architect_ai.application.internal.models.extraction_output import (
     RequirementsExtraction,
+    extraction_output_schema,
 )
 from solution_architect_ai.application.internal.prompts.revisions import (
     PromptRevision,
@@ -71,8 +72,11 @@ class ExtractionContextBuilder:
             context_policy.input_limit,
             context_policy.shared_context,
         )
+        self.response_schema: type[RequirementsExtraction] = extraction_output_schema(
+            self.prompt.version
+        )
         self.schema: str = json.dumps(
-            RequirementsExtraction.model_json_schema(), sort_keys=True, separators=(",", ":")
+            self.response_schema.model_json_schema(), sort_keys=True, separators=(",", ":")
         )
 
     def for_prompt_version(self, version: str) -> "ExtractionContextBuilder":
@@ -130,7 +134,7 @@ class ExtractionContextBuilder:
         )
         return render_messages(
             StructuredRequest(messages, self.profile),
-            RequirementsExtraction,
+            self.response_schema,
             reserve_corrections=self.context_policy.correction_retries,
             include_native_schema=True,
         )
@@ -335,4 +339,5 @@ class ExtractionContextBuilder:
             self.estimate(fragments, scope, primary_fragment_ids),
             structural_ids.intersection(str(fragment.fragment_id) for fragment in fragments),
             primary_fragment_ids,
+            "requirements-2" if self.prompt.version == "extract-7" else "requirements-1",
         )

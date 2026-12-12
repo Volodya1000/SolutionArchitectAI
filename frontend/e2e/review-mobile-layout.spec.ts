@@ -207,7 +207,7 @@ test('a narrow results workspace keeps warning and tabs fixed while the table sc
   }
   await expect(sourceLink).toHaveAttribute(
     'href',
-    `/documents?version=${source.version_id}&fragment=${source.fragment_id}&run=${run.id}`,
+    `/documents?version=${source.version_id}&fragment=${source.fragment_id}&run=${run.id}&returnTo=${encodeURIComponent(`/requirements?run=${run.id}&category=all&requirement=${run.requirements[0]!.id}`)}`,
   );
   await page.screenshot({ path: testInfo.outputPath('narrow-source-evidence.png') });
 });

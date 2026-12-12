@@ -9,6 +9,9 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
     ClarificationPayload,
     ContextSource,
 )
+from solution_architect_ai.application.internal.models.extraction_output import (
+    RequirementsExtraction,
+)
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.models.outbound.extraction_models import PartResult
@@ -53,7 +56,7 @@ async def fail_adjacent_quote(
     async def controlled[T: BaseModel](
         model: LangChainStructuredModel, request: StructuredRequest, schema: type[T]
     ) -> StructuredResponse[T]:
-        if schema.__name__ == "RequirementsExtraction":
+        if issubclass(schema, RequirementsExtraction):
             control.extraction_calls += 1
         if schema.__name__ != "ClarificationSet":
             return await original(model, request, schema)

@@ -54,13 +54,13 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
         extraction_context_contract_version="adaptive-context-1",
     )
     shared_contracts: set[str] = {
-        "extraction_contract_version",
         "clarification_contract_version",
         "structured_prompt_version",
         "extraction_context_contract_version",
     }
     return versions == current or (
         versions == legacy
+        and current.extraction_contract_version in {"requirements-1", "requirements-2"}
         and current.model_dump(include=shared_contracts)
         == legacy.model_dump(include=shared_contracts)
     )

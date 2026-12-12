@@ -17,6 +17,9 @@ from backend.test_helpers.clarification_graph import (
 from backend.test_helpers.evidence_recovery import EvidenceModelInvocation
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
+from solution_architect_ai.application.internal.models.extraction_output import (
+    RequirementsExtraction,
+)
 from solution_architect_ai.application.internal.workflows.clarifications.clarification_workflow import (
     ClarificationWorkflow,
 )
@@ -30,6 +33,9 @@ from solution_architect_ai.application.models.inbound.extraction_models import E
 from solution_architect_ai.application.models.inbound.extraction_retry_models import (
     ExtractionRetry,
     ExtractionRetryAvailability,
+)
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    SourceReviewVerdict,
 )
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredRequest,
@@ -272,9 +278,9 @@ async def test_evidence_retry_after_answer_review_preserves_answer_question_and_
         model: LangChainStructuredModel, request: StructuredRequest, schema: type[T]
     ) -> StructuredResponse[T]:
         nonlocal extraction_calls
-        if schema.__name__ == "RequirementsExtraction":
+        if issubclass(schema, RequirementsExtraction):
             extraction_calls += 1
-        if schema.__name__ == "SourceReviewVerdict" and not available:
+        if issubclass(schema, SourceReviewVerdict) and not available:
             value: T = schema.model_validate(
                 {
                     "resolved": False,
