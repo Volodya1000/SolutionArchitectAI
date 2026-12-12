@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pytest
@@ -14,8 +14,10 @@ from solution_architect_ai.application.internal.policies.extraction_results impo
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
 from solution_architect_ai.application.models.inbound.clarification_models import (
+    AssumptionDetails,
     ClarificationView,
     CompletedCycle,
+    DecisionResult,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
     CoverageView,
@@ -110,7 +112,9 @@ def test_completed_result_deduplicates_in_order_and_preserves_input(
 def test_analysis_selection_requires_the_unchanged_completed_cycle(changed: str) -> None:
     selected: ExtractionView = extraction()
     selected.status = RunStatus.COMPLETED
-    selected.coverage.complete = changed != "coverage"
+    if changed != "coverage":
+        selected.coverage.processed_fragments = selected.coverage.total_fragments
+        selected.coverage.complete = True
     view: ClarificationView = ClarificationView(
         run_id=selected.id,
         history_id=UUID(int=10),
@@ -137,6 +141,96 @@ def test_analysis_selection_requires_the_unchanged_completed_cycle(changed: str)
                 sources=[],
             )
         ]
+    assert_analysis_selection(selected, view, accepted=changed == "none")
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        "none",
+        "substitution",
+        "duplicate_record",
+        "duplicate_id",
+        "late_answer",
+        "late_resolution",
+        "duplicate_cycle",
+    ],
+)
+def test_analysis_selection_freezes_decisions_at_completion(changed: str) -> None:
+    selected: ExtractionView = extraction()
+    selected.status = RunStatus.COMPLETED
+    selected.coverage.processed_fragments = selected.coverage.total_fragments
+    selected.coverage.complete = True
+    completed_at: datetime = selected.created_at + timedelta(hours=1)
+    later: datetime = completed_at + timedelta(microseconds=1)
+    decision: DecisionResult = DecisionResult(
+        operation_id=UUID(int=3),
+        run_id=selected.id,
+        question_id=UUID(int=4),
+        question_revision=1,
+        decision_id=UUID(int=5),
+        kind="answer",
+        text="Keep reports",
+        basis="Retention policy",
+        author_id=UUID(int=6),
+        author="Owner",
+        created_at=later if changed == "late_answer" else completed_at,
+        requirement_ids=(),
+    )
+    resolution: DecisionResult = DecisionResult(
+        operation_id=UUID(int=7),
+        run_id=selected.id,
+        question_id=UUID(int=8),
+        question_revision=1,
+        decision_id=UUID(int=9),
+        kind="assumption",
+        text="Retention period is one year",
+        basis=decision.basis,
+        author_id=decision.author_id,
+        author=decision.author,
+        created_at=selected.created_at,
+        requirement_ids=(),
+        assumption=AssumptionDetails(
+            responsible="Owner",
+            verification_condition="Review",
+            consequences="Risk",
+            mitigation="Audit",
+        ),
+        risk_id=UUID(int=13),
+        resolved_by=decision.author_id,
+        resolved_author=decision.author,
+        resolution_reason="Reviewed",
+        resolution="confirmed",
+        resolved_at=later if changed == "late_resolution" else completed_at,
+    )
+    completed: CompletedCycle = CompletedCycle(
+        cycle=1,
+        completed_at=completed_at,
+        decision_ids=[
+            UUID(int=12) if changed == "substitution" else decision.decision_id,
+            resolution.decision_id,
+        ],
+    )
+    view: ClarificationView = ClarificationView(
+        run_id=selected.id,
+        history_id=UUID(int=10),
+        initialized=True,
+        cycle=1,
+        decisions=[decision, resolution],
+        completed_cycles=[completed],
+    )
+    if changed == "duplicate_cycle":
+        view.completed_cycles.append(completed)
+    if changed == "duplicate_record":
+        view.decisions.append(decision)
+    if changed == "duplicate_id":
+        view.completed_cycles[0].decision_ids.append(decision.decision_id)
+    assert_analysis_selection(selected, view, accepted=changed == "none")
+
+
+def assert_analysis_selection(
+    selected: ExtractionView, view: ClarificationView, *, accepted: bool
+) -> None:
     command: ImportAnalysis = ImportAnalysis(
         operation_id=UUID(int=11),
         expected_version=0,
@@ -145,7 +239,7 @@ def test_analysis_selection_requires_the_unchanged_completed_cycle(changed: str)
         expected_resume_version=0,
     )
 
-    if changed == "none":
+    if accepted:
         validate_analysis_selection(selected, view, command)
     else:
         with pytest.raises(ArchitectureFailure) as failure:
