@@ -4,6 +4,8 @@ import subprocess  # nosec B404
 from pathlib import Path
 from typing import Final
 
+import pytest
+
 ROOT: Final[Path] = Path(__file__).resolve().parents[3]
 
 
@@ -34,7 +36,11 @@ def launcher(tmp_path: Path, *, docker_available: bool = True) -> Path:
 def run_launcher(
     tmp_path: Path, scripts: Path, *arguments: str, input_text: str = ""
 ) -> subprocess.CompletedProcess[str]:
-    environment: dict[str, str] = {**os.environ, "PATH": str(scripts)}
+    environment: dict[str, str] = {
+        **os.environ,
+        "PATH": str(scripts),
+        "SAA_CLOUD_LAUNCHER_READY": "1",
+    }
     return subprocess.run(  # nosec B603 B607 - fixed Bash, isolated executable fixtures.
         ["/bin/bash", str(tmp_path / "start.sh"), *arguments],
         cwd=tmp_path,
@@ -84,3 +90,26 @@ def test_model_reconfiguration_keeps_database_credentials_and_key_private(tmp_pa
         "SAA_LLM__CONNECTION_MODE='external'\n"
     )
     assert config.stat().st_mode & 0o777 == 0o600
+
+
+@pytest.mark.parametrize(
+    ("action", "expected_flag"), [("start", "--no-build"), ("update", "--build")]
+)
+def test_restart_uses_installed_images_and_update_explicitly_builds(
+    tmp_path: Path,
+    action: str,
+    expected_flag: str,
+) -> None:
+    scripts: Path = launcher(tmp_path)
+    (tmp_path / ".env").write_text("SAA_LLM__MODEL='fake-chat'\n")
+    (scripts / "ss").write_text("#!/bin/sh\nexit 0\n")
+    (scripts / "curl").unlink()
+    (scripts / "curl").write_text("#!/bin/sh\necho '[{\"can_create_tasks\":true}]'\n")
+    (scripts / "curl").chmod(0o700)
+    (scripts / "docker").write_text(
+        '#!/bin/sh\ncase "$*" in *" up "*) echo "$*" > docker-up.txt;; esac\nexit 0\n'
+    )
+    result: subprocess.CompletedProcess[str] = run_launcher(tmp_path, scripts, action)
+    assert result.returncode == 0
+    assert expected_flag in (tmp_path / "docker-up.txt").read_text().split()
+    assert "Готово за" in result.stdout

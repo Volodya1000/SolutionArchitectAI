@@ -117,11 +117,17 @@ async def verify_chat_probe(chunks: AsyncIterator[Chunk]) -> None:
     finish: str | None = None
     chunk: Chunk
     async for chunk in chunks:
-        if (finish is not None and chunk.text) or len(text) > 1000:
-            raise GenerationFailure(RunErrorCode.LLM_INVALID_RESPONSE)
         text += chunk.text
-        if chunk.finish not in (None, "stop"):
+        if len(text) > 1000:
             raise GenerationFailure(RunErrorCode.LLM_INVALID_RESPONSE)
-        finish = chunk.finish or finish
+        finish = probe_finish_reason(chunk, finish)
     if text.strip() != "OK" or finish != "stop":
         raise GenerationFailure(RunErrorCode.LLM_INVALID_RESPONSE)
+
+
+def probe_finish_reason(chunk: Chunk, previous: str | None) -> str | None:
+    if previous is not None and chunk.text:
+        raise GenerationFailure(RunErrorCode.LLM_INVALID_RESPONSE)
+    if chunk.finish not in (None, "stop"):
+        raise GenerationFailure(RunErrorCode.LLM_INVALID_RESPONSE)
+    return chunk.finish or previous

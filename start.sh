@@ -13,6 +13,14 @@ trap 'exit 143' TERM
 action="${1:-start}"
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [[ "$project" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || fail 'Некорректное имя установки.'
+# Reuse the existing Cloud adapter when this managed environment supplies a proxy CA.
+if [[ "${SAA_CLOUD_LAUNCHER_READY:-}" != 1 ]] && {
+  [[ -n "${CODEX_PROXY_CERT:-${CLOUD_COMPOSE_CA_FILE:-}}" ]] ||
+  { [[ -n "${HTTPS_PROXY:-${https_proxy:-}}" ]] && command -v uv >/dev/null; };
+}; then
+  command -v uv >/dev/null || fail 'Для Cloud-транспорта нужен предустановленный uv; обычный Debian-запуск использует только Docker.'
+  exec uv run --locked --project backend python -m tools.cloud_compose --transport --launcher "$action"
+fi
 command -v docker >/dev/null || fail 'Docker не найден. Установите Docker Engine и Compose v2.'
 docker info >/dev/null 2>&1 || fail 'Docker недоступен. Запустите Docker и проверьте права доступа к его сокету.'
 docker compose version >/dev/null 2>&1 || fail 'Нужен Docker Compose v2.'
@@ -80,7 +88,7 @@ case "$action" in
     printf 'Остановлено. Все volumes сохранены. Повторный запуск: ./start.sh\n'
     ;;
   status) compose ps ;;
-  start)
+  start|update)
     command -v curl >/dev/null || fail 'Нужен curl (пакет Debian curl).'
     command -v ss >/dev/null || fail 'Нужен ss (пакет Debian iproute2).'
     started=$SECONDS
@@ -91,8 +99,12 @@ case "$action" in
         fail "Порт $port занят. Освободите его или задайте соответствующий COMPOSE_FRONTEND_PORT, COMPOSE_BACKEND_PORT, COMPOSE_POSTGRES_PORT или COMPOSE_FAKE_LLM_PORT в .env и повторите запуск. Данные не изменены."
       fi
     done
-    printf 'Сборка и запуск. Первый запуск может занять несколько минут…\n'
-    if ! compose up -d --build --wait --wait-timeout 240; then
+    build_flag=--build
+    if [[ "$action" == start ]] && docker image inspect "${QUALITY_IMAGE_PREFIX:-$project}-backend" "${QUALITY_IMAGE_PREFIX:-$project}-frontend" "${QUALITY_IMAGE_PREFIX:-$project}-fake-llm" >/dev/null 2>&1; then
+      build_flag=--no-build
+    fi
+    printf 'Запуск. Первая сборка может занять несколько минут…\n'
+    if ! compose up -d "$build_flag" --wait --wait-timeout 240; then
       fail 'Запуск не завершён. Проверьте Docker, доступ к registry, свободное место и порты. Данные сохранены. Повторите ./start.sh; состояние: ./start.sh status. При ошибке миграции сохраните volumes и обратитесь к сопровождению; не выполняйте down -v.'
     fi
     address="http://127.0.0.1:$COMPOSE_FRONTEND_PORT"
@@ -102,5 +114,5 @@ case "$action" in
     [[ "$projects" == *'"can_create_tasks":true'* ]] || fail 'Подготовка проекта не завершена. Откройте меню проекта в приложении: там указаны причина и восстановление. Не удаляйте volumes.'
     printf 'Готово за %s с: %s\nОткройте меню проекта → Новая задача → Документы → загрузите BRD.\nВ индикаторе модели проверьте режим и явно разрешите пробу в пределах своего бюджета.\nОстановка: ./start.sh stop. Данные в volumes %s_{postgres-data,git-data,file-data}.\n' "$((SECONDS-started))" "$address" "$project"
     ;;
-  *) fail 'Использование: ./start.sh [start|stop|status|configure]' ;;
+  *) fail 'Использование: ./start.sh [start|stop|status|configure|update]' ;;
 esac

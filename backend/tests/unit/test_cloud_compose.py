@@ -2,6 +2,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from subprocess import CompletedProcess  # nosec B404 - Result typing for the launcher double.
 
 import pytest
 
@@ -412,3 +413,42 @@ def test_existing_private_snapshot_directory_is_not_relaxed(tmp_path: Path) -> N
         prepare_config(tmp_path)
     assert snapshot.stat().st_mode & 0o777 == 0o700
     assert key.read_text() == "private-test-only"
+
+
+def test_application_launcher_reuses_prepared_cloud_transport(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    observed: list[tuple[list[str], dict[str, str]]] = []
+
+    def run(
+        arguments: list[str],
+        *,
+        cwd: Path,
+        env: dict[str, str],
+        check: bool,
+    ) -> CompletedProcess[bytes]:
+        assert cwd == tmp_path
+        assert not check
+        observed.append((arguments, env))
+        return CompletedProcess(arguments, 0)
+
+    monkeypatch.setattr("tools.cloud_compose.shutil.which", lambda _name: "/bin/bash")
+    monkeypatch.setattr("tools.cloud_compose.subprocess.run", run)
+    result: int = cloud_compose.launch_application(
+        tmp_path,
+        ["stop"],
+        {"CLOUD_COMPOSE_HTTPS_PROXY": "http://proxy.test:80"},
+        ["-f", "docker-compose.yml", "-f", "docker-compose.cloud.yml"],
+    )
+    assert result == 0
+    assert observed == [
+        (
+            ["/bin/bash", str(tmp_path / "start.sh"), "stop"],
+            {
+                "CLOUD_COMPOSE_HTTPS_PROXY": "http://proxy.test:80",
+                "COMPOSE_FILE": os.pathsep.join(["docker-compose.yml", "docker-compose.cloud.yml"]),
+                "SAA_CLOUD_LAUNCHER_READY": "1",
+            },
+        )
+    ]

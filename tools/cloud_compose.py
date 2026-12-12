@@ -192,12 +192,37 @@ def compose(root: Path, arguments: Sequence[str], environment: Mapping[str, str]
         raise ValueError("Docker CLI execution failed") from None
 
 
-def main(arguments: Sequence[str] | None = None) -> int:
+def launch_application(
+    root: Path, arguments: Sequence[str], environment: Mapping[str, str], files: Sequence[str]
+) -> int:
+    prepared: dict[str, str] = dict(environment)
+    prepared["COMPOSE_FILE"] = os.pathsep.join(files[1::2])
+    prepared["SAA_CLOUD_LAUNCHER_READY"] = "1"
+    bash: str | None = shutil.which("bash")
+    if bash is None:
+        raise ValueError("The application launcher requires Bash")
+    return subprocess.run(  # nosec B603 - fixed local launcher and argv, no shell.
+        [bash, str(root / "start.sh"), *arguments], cwd=root, env=prepared, check=False
+    ).returncode
+
+
+def launch_arguments(arguments: Sequence[str] | None) -> tuple[bool, bool, list[str]]:
     args: list[str] = list(sys.argv[1:] if arguments is None else arguments)
     transport: bool = args[:1] == ["--transport"]
     if transport:
         args.pop(0)
-    if not args:
+    launcher: bool = args[:1] == ["--launcher"]
+    if launcher:
+        args.pop(0)
+    return transport, launcher, args
+
+
+def main(arguments: Sequence[str] | None = None) -> int:
+    transport: bool
+    launcher: bool
+    args: list[str]
+    transport, launcher, args = launch_arguments(arguments)
+    if not args and not launcher:
         print(
             "Usage: python -m tools.cloud_compose [--transport] [Compose options] COMMAND [ARGS...]"
         )
@@ -210,6 +235,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
             environment = cloud_environment(environment)
             environment["CLOUD_COMPOSE_CONFIG_DIR"] = str(config_snapshot(root))
             files.extend(["-f", str(root / "docker-compose.cloud.yml")])
+        if launcher:
+            return launch_application(root, args, environment, files)
         return compose(root, [*files, *args], environment)
     except ValueError as error:
         # Only controlled messages reach here; external errors are translated above.

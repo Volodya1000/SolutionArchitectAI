@@ -17,6 +17,7 @@ from solution_architect_ai.application.models.inbound.task_models import (
 )
 from solution_architect_ai.application.models.outbound.git_models import FrozenCommit
 from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
+from solution_architect_ai.application.services.task_service import TaskService
 from solution_architect_ai.application.services.workspace_publication_service import (
     WorkspacePublicationService,
 )
@@ -173,5 +174,36 @@ async def test_interrupted_git_seed_and_sql_acknowledgment_can_be_retried(
         before: bytes = (await repository.commands.run(repository_id, ("show-ref",))).stdout
         assert (await service.list_projects())[0].can_create_tasks
         assert (await repository.commands.run(repository_id, ("show-ref",))).stdout == before
+    finally:
+        await app.state.dishka_container.close()
+
+
+async def test_parallel_first_creation_provisions_once_and_keeps_independent_branches(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
+    monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path / "files"))
+    app: FastAPI = create_app()
+    try:
+        service: WorkspacePublicationService = await app.state.dishka_container.get(
+            WorkspacePublicationService
+        )
+        tasks: TaskService = await app.state.dishka_container.get(TaskService)
+        project: ProjectSummary = (await tasks.list_projects())[0]
+        assert not project.can_create_tasks
+        bindings: list[TaskBinding] = await asyncio.gather(
+            *(
+                service.create_task(
+                    project.project_id, CreateTask(operation_id=uuid4(), title=f"Parallel {index}")
+                )
+                for index in range(4)
+            )
+        )
+        assert len({binding.task_id for binding in bindings}) == 4
+        assert len({binding.branch_ref for binding in bindings}) == 4
+        assert {binding.git_state for binding in bindings} == {"ready"}
+        assert len({binding.base_main_sha for binding in bindings}) == 1
+        assert (await service.list_projects())[0].can_create_tasks
     finally:
         await app.state.dishka_container.close()
