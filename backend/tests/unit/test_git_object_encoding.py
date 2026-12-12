@@ -26,7 +26,27 @@ def test_object_hash_matches_real_git(kind: str, tmp_path: Path) -> None:
 def test_tree_sorting_uses_git_directory_order() -> None:
     blob: GitObject = GitObject.from_bytes("blob", b"content")
     tree: GitObject = GitObject.from_bytes("tree", b"")
-    result: bytes = encode_tree((("100644", "a.txt", blob.oid), ("40000", "a", tree.oid)))
-    assert result == b"100644 a.txt\x00" + bytes.fromhex(blob.oid) + b"40000 a\x00" + bytes.fromhex(
-        tree.oid
+    result: bytes = encode_tree(
+        (
+            ("100644", "b.txt", blob.oid),
+            ("40000", "a", tree.oid),
+            ("100644", "a0", blob.oid),
+            ("100644", "b", blob.oid),
+            ("100644", "a.txt", blob.oid),
+        )
+    )
+
+    # Git sorts directory a as a/ between a.txt and a0. File b has no virtual slash.
+    blob_id: bytes = bytes.fromhex(blob.oid)
+    assert result == (
+        b"100644 a.txt\x00"
+        + blob_id
+        + b"40000 a\x00"
+        + bytes.fromhex(tree.oid)
+        + b"100644 a0\x00"
+        + blob_id
+        + b"100644 b\x00"
+        + blob_id
+        + b"100644 b.txt\x00"
+        + blob_id
     )
