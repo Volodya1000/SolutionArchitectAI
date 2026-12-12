@@ -497,7 +497,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def hold_answer(self, token: str, first_chunk: str) -> None:
         release: Event = Event()
-        HELD_ANSWERS[token] = release
+        if HELD_ANSWERS.setdefault(token, release) is not release:
+            raise ConnectionResetError("Duplicate answer token")
         try:
             self.chunk({"content": first_chunk}, None)
             if not release.wait(30):

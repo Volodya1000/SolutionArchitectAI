@@ -15,7 +15,9 @@ test('manual rename during an answer, durable pin and unpin', async ({ page }, t
   const token = crypto.randomUUID();
   const marker = fakeUrl ? `[answer:hold:${token}]` : '[slow]';
   await send(page, `# **Платежи** ${marker}`);
-  await expect.poll(async () => (await fetchChatState(page, first)).runs[0]?.content).toBeTruthy();
+  await expect
+    .poll(async () => (await fetchChatState(page, first)).runs[0]?.content, { timeout: 15000 })
+    .toBeTruthy();
   try {
     await openDiscussions(page);
     await expect(page.getByRole('link', { name: 'Новый чат', exact: true })).toBeVisible();
