@@ -250,6 +250,32 @@ async def test_reject_replays_exact_receipt_without_draft_or_git_change(
     )
 
 
+@pytest.mark.parametrize("bad_review", [False, True])
+async def test_rejected_command_leaves_candidate_and_journal_unchanged(
+    proposal_api: ProposalHttpCase, bad_review: bool
+) -> None:
+    ready: ProposalRecord = ready_record(proposal_record(proposal_api.chat_id))
+    await proposal_api.save(ready)
+    command: ProposalCommand = ProposalCommand(
+        operation_id=uuid4(),
+        expected_version=ready.view.base_version,
+        expected_review_digest="0" * 64 if bad_review else ready.view.review_digest,
+        reason="Review supporting evidence" if bad_review else None,
+    )
+    response: httpx.Response = await proposal_api.reject(ready, command)
+    expected: tuple[int, str, str] = (
+        (409, "proposal_review_conflict", "Откройте точную карточку предложения ещё раз")
+        if bad_review
+        else (422, "proposal_reason_required", "Укажите причину отклонения")
+    )
+    assert response.status_code == expected[0], response.text
+    assert response.json() == {"code": expected[1], "message": expected[2]}
+    store: SqlAlchemyProposalStore
+    async with proposal_stores(proposal_api.resources.sessions).open() as store:
+        assert await store.get(ready.view.proposal_id) == ready
+        assert await store.replay(command.operation_id, "0" * 64) is None
+
+
 async def test_concurrent_decisions_share_workspace_operation_namespace(
     proposal_api: ProposalHttpCase,
 ) -> None:

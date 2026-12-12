@@ -2,7 +2,7 @@ import json
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Final, Literal, TypedDict
+from typing import Final, Literal, TypedDict, cast
 from uuid import UUID
 
 import pytest
@@ -12,6 +12,7 @@ from backend.test_helpers.proposals import proposal_record, ready_record
 from solution_architect_ai.application.errors.chat_errors import StoredDataCorrupt
 from solution_architect_ai.application.errors.proposal_errors import ProposalFailure
 from solution_architect_ai.application.internal.architecture.proposals.proposal_lifecycle import (
+    RESTART_TERMINATION,
     proposal_actions,
     require_transition,
 )
@@ -23,13 +24,14 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAcceptanceReceipt,
     ProposalAction,
     ProposalDecisionAudit,
+    ProposalStaleBase,
     ProposalStatus,
     ProposalView,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.domain.proposals import ProposalTransition
 from solution_architect_ai.persistence.proposals.mapping import proposal_record as read_record
-from solution_architect_ai.persistence.proposals.mapping import write_view
+from solution_architect_ai.persistence.proposals.mapping import terminate_attempt, write_view
 from solution_architect_ai.persistence.proposals.models import ProposalRow
 
 
@@ -381,6 +383,17 @@ def test_finished_acceptance_cannot_be_rewritten(field: str) -> None:
         write_view(row, successor.to_view())
 
 
+def test_finished_acceptance_cannot_change_its_base_comparison() -> None:
+    initial: ProposalRecord = proposal_record(UUID(int=1))
+    accepted: ProposalState = state_for(ProposalStatus.ACCEPTED, initial)
+    successor: ProposalState = replace(
+        accepted, stale_base=ProposalStaleBase(version=9, digest="0" * 64)
+    )
+    row: ProposalRow = stored_row(replace(initial, state=accepted))
+    with pytest.raises(StoredDataCorrupt, match="transition"):
+        write_view(row, successor.to_view())
+
+
 @pytest.mark.parametrize("case", ARCHIVE["records"], ids=lambda case: case["status"])
 def test_archived_proposals_preserve_wire_bytes(case: ArchivedProposal) -> None:
     adapter: TypeAdapter[ProposalRecord] = TypeAdapter(ProposalRecord)
@@ -406,3 +419,77 @@ def test_historical_rejection_requires_reason_and_complete_audit(field: str) -> 
     row.view_json = json.dumps(payload, default=str)
     with pytest.raises(StoredDataCorrupt, match="snapshot"):
         read_record(row)
+
+
+@pytest.mark.parametrize("field", ["status", "actions", "availability"])
+def test_internal_construction_rejects_untyped_lifecycle_values(field: str) -> None:
+    state: ProposalState = proposal_record(UUID(int=1)).state
+    if field == "status":
+        with pytest.raises(ValueError, match="lifecycle vocabulary"):
+            replace(state, status=cast(ProposalStatus, "unknown"))
+    elif field == "actions":
+        with pytest.raises(ValueError, match="lifecycle vocabulary"):
+            replace(state, actions=cast(tuple[ProposalAction, ...], ("unknown",)))
+    else:
+        with pytest.raises(ValueError, match="boolean"):
+            replace(state, applicability_review_available=cast(bool, 7))
+
+
+@pytest.mark.parametrize("status", [ProposalStatus.ACCEPTED, ProposalStatus.SUPERSEDED])
+def test_generic_decision_cannot_accept_or_replace_a_proposal(status: ProposalStatus) -> None:
+    ready: ProposalRecord = ready_record(proposal_record(UUID(int=1)))
+    with pytest.raises(ValueError, match="decision transition"):
+        ready.view.with_decision(status, audit())
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"request_text": "Another request"},
+        {"expected_version": 8},
+        {"expected_digest": "0" * 64},
+        {"requirement_id": UUID(int=9)},
+        {"requirement_revision": 4},
+        {"view_id": UUID(int=9)},
+        {"design_scope": "data_flows"},
+        {"design_scope": "data_flows", "data_subject_id": UUID(int=9)},
+        {"design_scope": "interactions", "interaction_subject_id": UUID(int=9)},
+        {"source_sketch_id": UUID(int=9)},
+        {"parent_proposal_id": UUID(int=9), "feedback": "Revise ownership"},
+    ],
+)
+def test_hydration_rejects_a_different_frozen_command(changes: dict[str, object]) -> None:
+    record: ProposalRecord = proposal_record(UUID(int=1))
+    row: ProposalRow = stored_row(record)
+    row.command_json = record.command.model_copy(update=changes).model_dump_json()
+    with pytest.raises(StoredDataCorrupt, match="snapshot"):
+        read_record(row)
+
+
+@pytest.mark.parametrize("field", ["proposal_id", "task_id", "chat_id", "parent_proposal_id"])
+def test_writer_cannot_target_another_stored_identity(field: str) -> None:
+    record: ProposalRecord = proposal_record(UUID(int=1))
+    row: ProposalRow = stored_row(record)
+    before: str = row.view_json
+    view: ProposalView = record.view.model_copy(update={field: UUID(int=99)})
+    with pytest.raises(StoredDataCorrupt, match="snapshot"):
+        write_view(row, view)
+    assert row.view_json == before
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        ProposalStatus.CANCELLED,
+        ProposalStatus.FAILED,
+        ProposalStatus.INTERRUPTED,
+        ProposalStatus.READY,
+    ],
+)
+def test_late_restart_does_not_overwrite_a_finished_attempt(status: ProposalStatus) -> None:
+    record: ProposalRecord = proposal_record(UUID(int=1))
+    row: ProposalRow = stored_row(replace(record, state=state_for(status, record)))
+    before: str = row.view_json
+    terminate_attempt(row, RESTART_TERMINATION)
+    assert row.view_json == before
+    assert row.state == status

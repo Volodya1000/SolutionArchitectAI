@@ -89,9 +89,21 @@ REJECTED приводит к `proposal_snapshot_corrupt`. Причина/акт�
 а не через завершение генерации `finish()`; добавлен assert фактического FAILED.
 Бизнес-ожидания и исходные assertions сохранены, в том числе гонка accept/reject.
 
+Дополнительные отрицательные проверки охватывают все frozen command projections,
+запись под чужим proposal/task/chat/parent identity, поздний restart после завершения,
+подмену сравнения базы после принятия, неверные внутренние lifecycle values,
+утраченный draft и смену подтверждённого Git HEAD. Два реальных HTTP/PostgreSQL
+случая проверяют прежние ошибки отсутствующей причины/устаревшего review digest
+и точную неизменность кандидата и command journal после отказа.
+Проверены повреждённый applicability audit и parent snapshot, сохранение feedback
+при повторе FAILED/INTERRUPTED/CANCELLED без результата и запрет замены чужого
+chat/requirement/scope. Product-код ради coverage не менялся.
+
 ## Проверки поставки
 
-Локально: **381 новый случай passed**; полный backend-unit — **2057 passed,
+Добавлены **424 случая**: 422 unit и 2 integration. Последние затронутые unit-файлы:
+**437 passed**, 5.95 s с coverage; новые HTTP/PostgreSQL отказы — **2 passed**, 4.98 s.
+Предшествующий полный локальный backend-unit — **2057 passed,
 1 платформенный skip**, 89.28 s. После разделения функций по лимиту cognitive
 complexity целевые **504 случая passed**; лимит 12 сохранён.
 Backend-static пройден штатной `tools.quality` командой: Ruff/format, strict Mypy,
