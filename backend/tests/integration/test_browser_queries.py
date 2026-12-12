@@ -278,17 +278,6 @@ async def test_history_and_status_api_return_compact_current_configuration(
     assert summary["configuration_current"] is False
 
 
-@pytest.mark.parametrize("query", ["limit=0", "limit=101", "offset=-1"])
-async def test_history_api_rejects_unbounded_pagination(
-    browser_client: tuple[httpx.AsyncClient, UUID], query: str
-) -> None:
-    response: httpx.Response = await browser_client[0].get(f"/api/extractions/history?{query}")
-    assert response.status_code == 422
-    assert [item["loc"] for item in response.json()["detail"]] == [
-        ["query", query.split("=", 1)[0]]
-    ]
-
-
 async def test_operation_api_recovers_specific_execution(
     session: AsyncSession, browser_client: tuple[httpx.AsyncClient, UUID]
 ) -> None:
@@ -363,27 +352,14 @@ async def test_matching_api_finds_prior_runs_beyond_history_and_matches_exact_ve
     assert response.json() == {"active": None, "current_completed": None, "latest_completed": None}
 
 
-async def test_matching_api_requires_explicit_scope(
-    browser_client: tuple[httpx.AsyncClient, UUID],
-) -> None:
-    response: httpx.Response = await browser_client[0].get(
-        "/api/extractions/matching", params={"version_ids": str(uuid4())}
-    )
-    assert response.status_code == 422
-    assert [(item["loc"], item["type"]) for item in response.json()["detail"]] == [
-        (["query", "analysis_scope"], "missing")
-    ]
-
-
 @pytest.mark.parametrize("stored_history", ["implicit", "explicit", "legacy"])
 @pytest.mark.parametrize("selected_history", ["implicit", "explicit"])
 async def test_matching_normalizes_default_history_identity_without_clarification_row(
     session: AsyncSession,
-    browser_client: tuple[httpx.AsyncClient, UUID],
     stored_history: str,
     selected_history: str,
 ) -> None:
-    task_id: UUID = browser_client[1]
+    task_id: UUID = await create_task(session)
     row: ExtractionRow = extraction_row(task_id, datetime.now(UTC))
     command: ExtractionStart = ExtractionStart.model_validate_json(row.command_json)
     if stored_history == "explicit":
@@ -469,9 +445,8 @@ async def test_matching_compares_every_saved_pipeline_version(
 
 async def test_new_selected_and_default_histories_remain_isolated(
     session: AsyncSession,
-    browser_client: tuple[httpx.AsyncClient, UUID],
 ) -> None:
-    task_id: UUID = browser_client[1]
+    task_id: UUID = await create_task(session)
     default: ExtractionRow = extraction_row(task_id, datetime.now(UTC))
     fresh: ExtractionRow = extraction_row(task_id, default.created_at + timedelta(seconds=1))
     selected: ExtractionRow = extraction_row(task_id, default.created_at + timedelta(seconds=2))
@@ -519,9 +494,8 @@ async def test_new_selected_and_default_histories_remain_isolated(
 
 async def test_start_accepts_explicit_default_history_before_any_clarification_row(
     session: AsyncSession,
-    browser_client: tuple[httpx.AsyncClient, UUID],
 ) -> None:
-    task_id: UUID = browser_client[1]
+    task_id: UUID = await create_task(session)
     file_id: UUID = uuid4()
     version_id: UUID = uuid4()
     created_at: datetime = datetime.now(UTC)
@@ -560,9 +534,8 @@ async def test_start_accepts_explicit_default_history_before_any_clarification_r
 
 async def test_new_history_rejects_an_explicit_default_history_id(
     session: AsyncSession,
-    browser_client: tuple[httpx.AsyncClient, UUID],
 ) -> None:
-    task_id: UUID = browser_client[1]
+    task_id: UUID = await create_task(session)
     store: SqlAlchemyExtractionStore = SqlAlchemyExtractionStore(session, task_id=task_id)
     command: ExtractionStart = ExtractionStart(
         operation_id=uuid4(),

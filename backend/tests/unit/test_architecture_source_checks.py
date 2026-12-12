@@ -33,22 +33,26 @@ def complete_pin() -> SourcePin:
     )
 
 
-@pytest.mark.parametrize("changed", ["quote", "fragment", "locator"])
-def test_catalogue_pin_cannot_change_evidence_while_retaining_its_id(changed: str) -> None:
-    pin: SourcePin = complete_pin()
-    if changed == "quote":
-        pin = replace(pin, quote="Another valid quote")
-    elif changed == "fragment":
-        pin = replace(pin, fragment_id=UUID(int=4))
-    else:
-        pin = replace(pin, locator=SourceLocator(LocatorKind.LINES, 2, 2))
+@pytest.mark.parametrize(
+    "pin",
+    [
+        replace(complete_pin(), quote="Another valid quote"),
+        replace(complete_pin(), fragment_id=UUID(int=4)),
+        replace(complete_pin(), locator=SourceLocator(LocatorKind.LINES, 2, 2)),
+        replace(complete_pin(), document_id=UUID(int=5)),
+        replace(complete_pin(), version_id=UUID(int=6)),
+        replace(complete_pin(), sha256="d" * 64),
+    ],
+    ids=["quote", "fragment", "locator", "document", "version", "sha256"],
+)
+def test_catalogue_pin_cannot_change_evidence_while_retaining_its_id(pin: SourcePin) -> None:
     model: ArchitectureModel = ArchitectureModel(UUID(int=10), "Catalogue", sources=(pin,))
-    assert any(issue.code == "source_identity_mismatch" for issue in validate_model(model).issues)
+    assert [
+        (issue.code, issue.entity_id, issue.field) for issue in validate_model(model).issues
+    ] == [("source_identity_mismatch", pin.id, "sources.id")]
 
 
-@pytest.mark.parametrize("changed", ["digest", "scope", "subject", "source"])
-def test_current_passed_source_check_requires_the_digest_of_its_exact_pin(changed: str) -> None:
-    pin: SourcePin = complete_pin()
+def checked_catalogue(pin: SourcePin) -> ArchitectureModel:
     check: CheckResult = CheckResult(
         UUID(int=11),
         "Source",
@@ -61,30 +65,73 @@ def test_current_passed_source_check_requires_the_digest_of_its_exact_pin(change
         freshness=Freshness.CURRENT,
         validator_id="immutable_source_pin",
         validator_version="2",
-        input_digest="f" * 64,
-    )
-    if changed == "scope":
-        check = replace(check, input_digest=source_pin_input_digest(pin), evaluated_scope=())
-    elif changed == "subject":
-        check = replace(check, input_digest=source_pin_input_digest(pin), subject_refs=())
-    elif changed == "source":
-        check = replace(check, input_digest=source_pin_input_digest(pin), source_ids=())
-    model: ArchitectureModel = ArchitectureModel(
-        UUID(int=10), "Checked catalogue", sources=(pin,), checks=(check,)
-    )
-    assert any(
-        issue.code == "source_check_input_mismatch" for issue in validate_model(model).issues
-    )
-    fixed: CheckResult = replace(
-        check,
         input_digest=source_pin_input_digest(pin),
-        source_ids=(pin.id,),
-        subject_refs=(SubjectRef(SubjectKind.SOURCE, pin.id),),
-        evaluated_scope=(pin.id,),
     )
-    assert validate_model(replace(model, checks=(fixed,))).valid
+    return ArchitectureModel(UUID(int=10), "Checked catalogue", sources=(pin,), checks=(check,))
+
+
+@pytest.mark.parametrize("changed", ["digest", "scope", "subject", "source"])
+def test_current_passed_source_check_requires_the_digest_of_its_exact_pin(changed: str) -> None:
+    model: ArchitectureModel = checked_catalogue(complete_pin())
+    check: CheckResult = model.checks[0]
+    if changed == "scope":
+        check = replace(check, evaluated_scope=())
+    elif changed == "subject":
+        check = replace(check, subject_refs=())
+    elif changed == "source":
+        check = replace(check, source_ids=())
+    else:
+        check = replace(check, input_digest="f" * 64)
+    assert [
+        (issue.entity_id, issue.field)
+        for issue in validate_model(replace(model, checks=(check,))).issues
+        if issue.code == "source_check_input_mismatch"
+    ] == [(check.id, "input_digest")]
+
+
+def test_current_source_check_remains_valid_after_display_changes() -> None:
+    pin: SourcePin = complete_pin()
+    model: ArchitectureModel = checked_catalogue(pin)
+    assert validate_model(model).valid
     display: SourcePin = replace(
         pin, alias="Display alias", path="display/path", section="Display section"
     )
-    assert source_pin_input_digest(display) == fixed.input_digest
-    assert validate_model(replace(model, sources=(display,), checks=(fixed,))).valid
+    assert source_pin_input_digest(display) == model.checks[0].input_digest
+    assert validate_model(replace(model, sources=(display,))).valid
+
+
+@pytest.mark.parametrize(
+    "changed_pin",
+    [
+        replace(complete_pin(), parser_version="documents-v2"),
+        replace(complete_pin(), parse_digest="c" * 64),
+        replace(complete_pin(), media_type="text/markdown"),
+        replace(complete_pin(), original_name="other.txt"),
+        replace(complete_pin(), size_bytes=6),
+    ],
+    ids=["parser", "parse-digest", "media-type", "name", "size"],
+)
+def test_changed_source_metadata_invalidates_a_saved_check(changed_pin: SourcePin) -> None:
+    model: ArchitectureModel = checked_catalogue(complete_pin())
+    changed: ArchitectureModel = replace(model, sources=(changed_pin,))
+    assert [
+        (issue.code, issue.entity_id, issue.field) for issue in validate_model(changed).issues
+    ] == [("source_check_input_mismatch", model.checks[0].id, "input_digest")]
+
+
+@pytest.mark.parametrize(
+    "pin",
+    [
+        replace(complete_pin(), fragment_id=None),
+        replace(complete_pin(), locator=None),
+        replace(complete_pin(), quote=None),
+    ],
+    ids=["fragment", "locator", "quote"],
+)
+def test_matching_digest_cannot_certify_incomplete_evidence(pin: SourcePin) -> None:
+    model: ArchitectureModel = checked_catalogue(pin)
+    assert [
+        (issue.entity_id, issue.field)
+        for issue in validate_model(model).issues
+        if issue.code == "source_check_input_mismatch"
+    ] == [(model.checks[0].id, "input_digest")]

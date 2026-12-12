@@ -153,6 +153,26 @@ def test_rejection_requires_a_meaningful_reason_in_state_and_wire(reason: str | 
         )
 
 
+def test_running_proposal_cannot_already_contain_a_question() -> None:
+    running: ProposalView = proposal_record(UUID(int=1)).view
+    with pytest.raises(ValueError, match="running proposal"):
+        ProposalView.model_validate(running.model_dump() | {"question": "Which scope?"})
+
+
+def test_ready_candidate_cannot_also_ask_for_clarification() -> None:
+    ready: ProposalView = ready_record(proposal_record(UUID(int=1))).view
+    with pytest.raises(ValueError, match="clarification"):
+        ProposalView.model_validate(ready.model_dump() | {"question": "Which scope?"})
+
+
+@pytest.mark.parametrize("missing", ["question", "gap", "dependent_decision"])
+def test_needs_input_requires_a_complete_clarification(missing: str) -> None:
+    initial: ProposalRecord = proposal_record(UUID(int=1))
+    pending: ProposalState = state_for(ProposalStatus.NEEDS_INPUT, initial)
+    with pytest.raises(ValueError, match="NEEDS_INPUT"):
+        ProposalView.model_validate(pending.to_view().model_dump() | {missing: None})
+
+
 # Expectations are independent of the product transition table.
 NORMAL_TARGETS: Final[dict[ProposalStatus, set[ProposalStatus]]] = {
     ProposalStatus.RUNNING: {
