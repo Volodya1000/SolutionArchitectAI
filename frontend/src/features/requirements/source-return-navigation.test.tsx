@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterAll, afterEach, beforeAll, it, expect } from 'vitest';
+import { afterAll, afterEach, beforeAll, it, expect, vi } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { setupServer } from 'msw/node';
@@ -67,6 +67,44 @@ afterAll(() => server.close());
 afterEach(() => {
   server.resetHandlers();
   sessionStore.clear();
+  vi.restoreAllMocks();
+});
+it('restores saved register positions without a second centering of the selected row', async () => {
+  const center = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={['/requirements']}>
+        <Routes>
+          <Route
+            path="/requirements"
+            element={
+              <div className="workspace-content">
+                <Requirements />
+              </div>
+            }
+          />
+          <Route path="/documents" element={<SourceReturnLink />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  const row = await screen.findByRole('row', { name: /Исходный выбранный анализ/ });
+  const register = row.closest('[data-source-register]')!;
+  const content = register.closest('.workspace-content')!;
+  register.scrollTop = 250;
+  register.scrollLeft = 20;
+  content.scrollTop = 50;
+  await userEvent.click(within(row).getByRole('link', { name: 'Источник · Строка 1' }));
+  center.mockClear();
+  await userEvent.click(screen.getByRole('link', { name: 'Вернуться к требованию' }));
+  const returned = await screen.findByRole('row', { name: /Исходный выбранный анализ/ });
+  const restored = returned.closest('[data-source-register]')!;
+  expect(restored.scrollTop).toBe(250);
+  expect(restored.scrollLeft).toBe(20);
+  expect(restored.closest('.workspace-content')!.scrollTop).toBe(50);
+  expect(returned).toHaveFocus();
+  expect(center).not.toHaveBeenCalled();
 });
 it('returns to the originating analysis when history changes while the source is open', async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

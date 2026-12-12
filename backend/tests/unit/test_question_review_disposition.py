@@ -32,6 +32,7 @@ from solution_architect_ai.application.models.inbound.model_profile import (
     StructuredMode,
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    QuestionReviewSelection,
     QuestionReviewVerdict,
     SourceReviewVerdict,
 )
@@ -78,7 +79,7 @@ async def test_review_distinguishes_design_choice_from_nonblocking_business_deci
             {
                 "resolved": False,
                 "reason": "The required visible outcome is already defined",
-                "evidence": [{"fragment_id": "f0", "quote": source.fragments[0].text}],
+                "evidence_fragment_ids": ["f0"],
                 "relevance": relevance,
                 "blocking_justified": False,
             }
@@ -138,3 +139,5 @@ def test_current_review_requires_classification_while_legacy_wire_stays_valid() 
     assert not SourceReviewVerdict.model_validate_json(legacy_payload).resolved
     with pytest.raises(ValidationError, match="relevance"):
         QuestionReviewVerdict.model_validate_json(legacy_payload)
+    with pytest.raises(ValidationError, match="relevance"):
+        QuestionReviewSelection.model_validate_json(legacy_payload)

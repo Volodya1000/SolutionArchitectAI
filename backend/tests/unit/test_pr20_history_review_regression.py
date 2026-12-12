@@ -9,7 +9,11 @@ import pytest
 from pydantic import BaseModel, TypeAdapter
 
 from backend.test_helpers.bounded_review_model import CrossSectionModel
-from backend.test_helpers.clarification_models import referenced_requirement, review_classification
+from backend.test_helpers.clarification_models import (
+    referenced_requirement,
+    review_classification,
+    review_payload,
+)
 from backend.test_helpers.document_builders import document
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
 from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
@@ -86,15 +90,20 @@ class PagedHistoryModel(CrossSectionModel):
             self.schemas.append(schema)
             return StructuredResponse(
                 json.dumps(
-                    {
-                        "resolved": bool(answers),
-                        "reason": "Ответ зафиксирован архитектором"
-                        if answers
-                        else "Нет ответа в этой части истории",
-                        "evidence": [],
-                        "answer_decision_ids": [decision.decision_id.hex for decision in answers],
-                        **review_classification(schema),
-                    }
+                    review_payload(
+                        schema,
+                        {
+                            "resolved": bool(answers),
+                            "reason": "Ответ зафиксирован архитектором"
+                            if answers
+                            else "Нет ответа в этой части истории",
+                            "evidence": [],
+                            "answer_decision_ids": [
+                                decision.decision_id.hex for decision in answers
+                            ],
+                            **review_classification(schema),
+                        },
+                    )
                 ),
                 "stop",
             )

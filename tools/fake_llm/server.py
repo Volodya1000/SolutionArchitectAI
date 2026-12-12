@@ -179,21 +179,33 @@ def native_schema_property(body: dict[str, object], name: str) -> bool:
     return isinstance(schema, dict) and name in schema
 
 
-def question_review_fields(body: object) -> dict[str, object]:
+def schema_property_requested(body: object, name: str) -> bool:
     if not isinstance(body, dict):
-        return {}
+        return False
     messages: object = body.get("messages")
-    requested: bool = native_schema_property(body, "blocking_justified") or (
+    return native_schema_property(body, name) or (
         isinstance(messages, list)
         and any(
             isinstance(message, dict)
             and message.get("role") == "system"
             and isinstance(message.get("content"), str)
-            and '"blocking_justified"' in str(message["content"])
+            and f'"{name}"' in str(message["content"])
             for message in messages
         )
     )
-    return {"relevance": "business_decision", "blocking_justified": True} if requested else {}
+
+
+def question_review_answer(body: object, verdict: dict[str, object]) -> str:
+    if schema_property_requested(body, "blocking_justified"):
+        verdict.update({"relevance": "business_decision", "blocking_justified": True})
+    if schema_property_requested(body, "evidence_fragment_ids"):
+        evidence: object = verdict.pop("evidence", [])
+        verdict["evidence_fragment_ids"] = (
+            [item["fragment_id"] for item in evidence if isinstance(item, dict)]
+            if isinstance(evidence, list)
+            else []
+        )
+    return json.dumps(verdict, ensure_ascii=False)
 
 
 def request_payloads(body: object) -> list[dict[str, object]]:
@@ -281,20 +293,19 @@ def structured_answer(body: object) -> str:
         mandatory: str | None = mandatory_review_answer(review_payload)
         if mandatory is not None:
             verdict: dict[str, object] = json.loads(mandatory)
-            return json.dumps({**verdict, **question_review_fields(body)}, ensure_ascii=False)
+            return question_review_answer(body, verdict)
         evidence: list[dict[str, str]] = [
             {"fragment_id": fragment["fragment_id"], "quote": fragment["text"]}
             for fragment in document_fragments(body)
             if "Запрос даты вне окна отклоняется" in fragment["text"]
         ]
-        return json.dumps(
+        return question_review_answer(
+            body,
             {
                 "resolved": bool(evidence),
                 "reason": "Проверены выбранные источники",
                 "evidence": evidence,
-                **question_review_fields(body),
             },
-            ensure_ascii=False,
         )
     payload: dict[str, object] | None = clarification_payload(body)
     return (

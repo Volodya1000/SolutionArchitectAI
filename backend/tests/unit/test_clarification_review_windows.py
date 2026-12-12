@@ -93,7 +93,7 @@ class ReviewWindowModel:
             value = {
                 "resolved": False,
                 "reason": "No owner is defined",
-                "evidence": [],
+                "evidence_fragment_ids": [],
                 "relevance": "business_decision",
                 "blocking_justified": True,
             }

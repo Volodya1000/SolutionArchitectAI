@@ -45,6 +45,8 @@ export function RunResult({
   useEffect(() => {
     const blocker = tab === 'clarifications' && filter === 'blocking' ? firstBlocker : null;
     const id = targetId ?? (blocker ? `question-${blocker}` : null);
+    // RequirementTable owns row focus and restores both scroll containers.
+    if (tab === 'requirements' && id?.startsWith('requirement-')) return;
     const target = id ? document.getElementById(id) : null;
     if (target && target !== focusedTarget.current) {
       target.scrollIntoView?.({ block: 'center' });

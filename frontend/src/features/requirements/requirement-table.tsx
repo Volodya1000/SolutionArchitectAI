@@ -13,6 +13,7 @@ import {
   type Question,
 } from '../../shared/api/resources/clarifications';
 import { RequirementClarifications } from './requirement-clarifications';
+import { resultLocation } from './result-location';
 
 export function RequirementTable({
   requirements,
@@ -33,7 +34,10 @@ export function RequirementTable({
     () => readSourceReturn(location.pathname + location.search),
     [location.pathname, location.search],
   );
-  const selectedId = search.get('requirement') ?? saved?.id;
+  const { targetId } = resultLocation(search, location.hash);
+  const selectedId = targetId?.startsWith('requirement-')
+    ? targetId.slice('requirement-'.length)
+    : saved?.id;
   const register = useRef<HTMLDivElement>(null);
   const restored = useRef<string | null>(null);
   useLayoutEffect(() => {

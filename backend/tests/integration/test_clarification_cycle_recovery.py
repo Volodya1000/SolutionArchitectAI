@@ -35,6 +35,7 @@ from solution_architect_ai.application.models.inbound.extraction_retry_models im
     ExtractionRetryAvailability,
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    QuestionReviewSelection,
     SourceReviewVerdict,
 )
 from solution_architect_ai.application.models.outbound.structured_models import (
@@ -280,14 +281,22 @@ async def test_evidence_retry_after_answer_review_preserves_answer_question_and_
         nonlocal extraction_calls
         if issubclass(schema, RequirementsExtraction):
             extraction_calls += 1
-        if issubclass(schema, SourceReviewVerdict) and not available:
+        if issubclass(schema, (SourceReviewVerdict, QuestionReviewSelection)) and not available:
             value: T = schema.model_validate(
                 {
                     "resolved": False,
                     "relevance": "business_decision",
                     "blocking_justified": True,
                     "reason": "Проверка источника",
-                    "evidence": [{"fragment_id": "unknown", "quote": "Неподтверждённая цитата"}],
+                    **(
+                        {"evidence_fragment_ids": ["unknown"]}
+                        if issubclass(schema, QuestionReviewSelection)
+                        else {
+                            "evidence": [
+                                {"fragment_id": "unknown", "quote": "Неподтверждённая цитата"}
+                            ]
+                        }
+                    ),
                 }
             )
             return StructuredResponse(value.model_dump_json(), "stop", parsed=value)

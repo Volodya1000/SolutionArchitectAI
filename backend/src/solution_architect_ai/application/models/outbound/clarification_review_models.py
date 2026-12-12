@@ -5,7 +5,17 @@ from pydantic import Field, model_validator
 
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.chat_dto import Text
-from solution_architect_ai.application.models.outbound.evidence_models import Evidence
+from solution_architect_ai.application.models.outbound.evidence_models import Content, Evidence
+
+type QuestionRelevance = Literal[
+    "business_decision",
+    "external_contract",
+    "contradiction",
+    "implementation_detail",
+    "out_of_scope",
+    "false_premise",
+    "already_answered",
+]
 
 
 class SourceReviewVerdict(DTO):
@@ -22,15 +32,7 @@ class SourceReviewVerdict(DTO):
 
 
 class QuestionReviewVerdict(SourceReviewVerdict):
-    relevance: Literal[
-        "business_decision",
-        "external_contract",
-        "contradiction",
-        "implementation_detail",
-        "out_of_scope",
-        "false_premise",
-        "already_answered",
-    ] = Field(
+    relevance: QuestionRelevance = Field(
         description="Classify the missing decision before deciding whether the question is needed.",
     )
     blocking_justified: bool = Field(
@@ -55,3 +57,15 @@ class QuestionReviewVerdict(SourceReviewVerdict):
             "false_premise",
             "already_answered",
         }
+
+
+class QuestionReviewSelection(DTO):
+    resolved: bool
+    reason: Text
+    relevance: QuestionRelevance
+    blocking_justified: bool
+    evidence_fragment_ids: list[Content] = Field(
+        max_length=20,
+        description="Select exact supplied fragment_id values; the server binds their authentic text.",
+    )
+    answer_decision_ids: list[UUID] = Field(default_factory=list, max_length=20)

@@ -15,6 +15,7 @@ from solution_architect_ai.application.internal.models.clarification_review_inpu
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.prompts.revisions import source_review_revision
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
+    map_review_selection,
     validate_source_review,
 )
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
@@ -24,7 +25,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationQuestion,
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
-    QuestionReviewVerdict,
+    QuestionReviewSelection,
     SourceReviewVerdict,
 )
 from solution_architect_ai.application.models.outbound.structured_models import (
@@ -39,15 +40,17 @@ class ClarificationEvidenceAgent:
         self.structured_output_generator: StructuredOutputGenerator = structured_output_generator
 
     @staticmethod
-    def schema(context: ClarificationContext) -> type[SourceReviewVerdict]:
+    def schema(
+        context: ClarificationContext,
+    ) -> type[SourceReviewVerdict | QuestionReviewSelection]:
         version: str | None = (
             context.pipeline_versions.clarification_review_prompt_version
             if context.pipeline_versions
             else None
         )
         return (
-            QuestionReviewVerdict
-            if source_review_revision(version).version == "clarify-review-5"
+            QuestionReviewSelection
+            if source_review_revision(version).version == "clarify-review-6"
             else SourceReviewVerdict
         )
 
@@ -95,9 +98,21 @@ class ClarificationEvidenceAgent:
         context: ClarificationContext,
         budget: ExecutionBudget,
     ) -> SourceReviewVerdict:
+        if self.schema(context) is QuestionReviewSelection:
+
+            def validate(selection: QuestionReviewSelection) -> None:
+                validate_source_review(map_review_selection(selection, context), context, question)
+
+            selection: QuestionReviewSelection = await self.structured_output_generator.generate(
+                self.request(question, context),
+                QuestionReviewSelection,
+                budget,
+                validator=validate,
+            )
+            return map_review_selection(selection, context)
         return await self.structured_output_generator.generate(
             self.request(question, context),
-            self.schema(context),
+            SourceReviewVerdict,
             budget,
             validator=partial(validate_source_review, context=context, question=question),
         )

@@ -16,6 +16,7 @@ def main() -> None:
     parser.add_argument("file", type=Path)
     parser.add_argument("--origin", default="http://127.0.0.1:8010")
     parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--replace-record", type=Path, help="Upload a new version in the recorded task/file")
     arguments = parser.parse_args()
     state: Path = arguments.state
     state.mkdir(parents=True, exist_ok=True)
@@ -37,13 +38,27 @@ def main() -> None:
             response.raise_for_status()
             return response.json()
 
-        projects = get("/api/projects")
-        task = post(f"/api/projects/{projects[0]['project_id']}/tasks", {
-            "operation_id": str(uuid4()), "title": f"P04 {arguments.label}",
-        })
+        previous_record: dict[str, object] | None = (
+            json.loads(arguments.replace_record.read_text(encoding="utf-8"))
+            if arguments.replace_record else None
+        )
+        if previous_record:
+            task = previous_record["task"]
+        else:
+            projects = get("/api/projects")
+            task = post(f"/api/projects/{projects[0]['project_id']}/tasks", {
+                "operation_id": str(uuid4()), "title": f"P04 {arguments.label}",
+            })
         task_api = f"/api/tasks/{task['task_id']}"
+        historical = (
+            get(f"{task_api}/extractions/{previous_record['run_id']}") if previous_record else None
+        )
         data: bytes = filename.read_bytes()
-        upload = client.post(f"{task_api}/documents", params={
+        upload_path: str = (
+            f"{task_api}/documents/{previous_record['version']['file_id']}/versions"
+            if previous_record else f"{task_api}/documents"
+        )
+        upload = client.post(upload_path, params={
             "operation_id": str(uuid4()), "filename": filename.name,
         }, content=data, headers={"content-type": mime})
         upload.raise_for_status()
@@ -79,6 +94,15 @@ def main() -> None:
             "clarifications": get(f"{task_api}/extractions/{run['id']}/clarifications"),
             "trace": [json.loads(line) for line in trace_file.read_text(encoding="utf-8").splitlines()[trace_start:]],
         })
+        if previous_record:
+            after = get(f"{task_api}/extractions/{previous_record['run_id']}")
+            assert historical == after, "Historical analysis changed after a new document version"
+            assert all(
+                source["version_id"] == version["version_id"] and source["sha256"] == record["sha256"]
+                for item in run["requirements"] for source in item["sources"]
+            ), "New analysis mixed document versions"
+            record.update({"previous_run_id": previous_record["run_id"], "historical_unchanged": True,
+                           "versions": get(f"{task_api}/documents/{version['file_id']}/versions")})
         result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps({"label": arguments.label, "status": run["status"], "requirements": len(run["requirements"]), "seconds": record["seconds"]}), flush=True)
 
