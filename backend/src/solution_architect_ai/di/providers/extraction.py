@@ -25,6 +25,9 @@ from solution_architect_ai.application.internal.context.extraction.extraction_co
 )
 from solution_architect_ai.application.internal.policies.extraction_policy import ExtractionPolicy
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_source_correction import (
+    ClarificationSourceCorrection,
+)
 from solution_architect_ai.application.internal.workflows.clarifications.clarification_workflow import (
     ClarificationWorkflow,
 )
@@ -144,6 +147,9 @@ class ExtractionProvider(ClarificationProvider):
 
     extraction_retry_service: CompositeDependencySource = provide(
         ExtractionRetryService, scope=Scope.APP
+    )
+    clarification_source_correction: CompositeDependencySource = provide(
+        ClarificationSourceCorrection, scope=Scope.APP
     )
 
     extraction_budget_builder: CompositeDependencySource = provide(

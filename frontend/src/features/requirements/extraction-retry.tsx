@@ -5,6 +5,7 @@ import { errorText } from '../../shared/api/transport/resource-client';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
 import { useExtractionRetry } from './use-extraction-retry';
+import { EvidenceRecovery } from './evidence-recovery';
 
 type RetryState = ReturnType<typeof useExtractionRetry>;
 type RetryProps = { run: ExtractionSummary | undefined; runId: string };
@@ -24,6 +25,8 @@ const reasons: Record<RetryReason, string> = {
   execution_active:
     'Предыдущая обработка ещё завершает сохранение. Обновите условия повтора через несколько секунд.',
   permission_denied: 'У вас нет права продолжать анализ в этой задаче.',
+  source_correction_invalid:
+    'Привязка не подтверждена. Обновите сведения об ошибке и выберите точный фрагмент той же редакции.',
 };
 
 export function ExtractionRetry({ run, runId }: RetryProps) {
@@ -47,12 +50,12 @@ function RetryPanel({ run, runId }: RetryProps) {
             Исход команды повтора ещё не подтверждён. Проверка использует ту же команду для этого
             анализа и не создаёт новый повтор.
           </p>
-          <Button disabled={state.mutation.isPending} onClick={state.submit}>
+          <Button disabled={state.mutation.isPending} onClick={() => state.submit()}>
             Проверить / повторить исходную команду
           </Button>
         </>
       ) : (
-        status === 'failed' && <RetryAvailability state={state} />
+        status === 'failed' && <RetryAvailability state={state} runId={runId} />
       )}
       {state.mutation.isPending && <p role="status">Проверяем и сохраняем команду повтора…</p>}
       {state.mutation.isError && (
@@ -71,7 +74,7 @@ function RetryPanel({ run, runId }: RetryProps) {
   );
 }
 
-function RetryAvailability({ state }: { state: RetryState }) {
+function RetryAvailability({ state, runId }: { state: RetryState; runId: string }) {
   const { availability } = state;
   const value = availability.isError ? undefined : availability.data;
   return (
@@ -85,22 +88,7 @@ function RetryAvailability({ state }: { state: RetryState }) {
           )}
         </p>
       )}
-      {value && (
-        <>
-          <p>
-            Повторов использовано: {value.attempts_used} из {value.max_attempts}.
-          </p>
-          <p className="notice">{availabilityText(value)}</p>
-          {value.eligible && !state.mutation.isError && (
-            <Button
-              disabled={availability.isFetching || state.mutation.isPending}
-              onClick={state.submit}
-            >
-              Продолжить анализ · повтор {value.attempts_used + 1} из {value.max_attempts}
-            </Button>
-          )}
-        </>
-      )}
+      {value && <RetryDecision state={state} value={value} runId={runId} />}
       <Button
         variant="ghost"
         disabled={availability.isFetching || state.mutation.isPending}
@@ -112,7 +100,55 @@ function RetryAvailability({ state }: { state: RetryState }) {
   );
 }
 
+function RetryDecision({
+  state,
+  value,
+  runId,
+}: {
+  state: RetryState;
+  value: ExtractionRetryAvailability;
+  runId: string;
+}) {
+  const disabled =
+    !value.eligible ||
+    state.availability.isFetching ||
+    state.mutation.isPending ||
+    state.mutation.isError;
+  return (
+    <>
+      {value.phase === 'clarifications' && (
+        <p className="notice">
+          Извлечение и нормализация завершены. Анализ остановлен на уточнениях: проверка оснований и
+          формирование вопросов ещё не завершены. Кандидатов сохранено: {value.saved_requirements};
+          с проверенными дословными цитатами: {value.verified_requirements}. Их смысл ещё требует
+          проверки.
+        </p>
+      )}
+      <p>
+        Повторов использовано: {value.attempts_used} из {value.max_attempts}.
+      </p>
+      <p className="notice">{availabilityText(value)}</p>
+      {value.failure && (
+        <EvidenceRecovery
+          key={value.failure.id}
+          failure={value.failure}
+          runId={runId}
+          disabled={disabled}
+          correct={state.submit}
+        />
+      )}
+      {value.eligible && !state.mutation.isError && (
+        <Button disabled={disabled} onClick={() => state.submit()}>
+          Продолжить анализ · повтор {value.attempts_used + 1} из {value.max_attempts}
+        </Button>
+      )}
+    </>
+  );
+}
+
 function availabilityText(value: ExtractionRetryAvailability): string {
+  if (value.eligible && value.phase === 'clarifications')
+    return 'Можно повторить неудачный шаг уточнений. Сохранённые части и ответы будут использованы без повторного извлечения. Общие ограничения запросов и времени сохраняются.';
   if (value.eligible)
     return 'Можно продолжить этот анализ с сохранённого прогресса. Общие ограничения запросов и времени сохраняются.';
   return value.reason ? reasons[value.reason] : 'Сервер не разрешил продолжение анализа.';

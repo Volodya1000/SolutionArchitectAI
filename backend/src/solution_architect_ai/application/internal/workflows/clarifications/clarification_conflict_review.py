@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
+from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
 from solution_architect_ai.application.internal.agents.conflict_assessment_agent import (
     ConflictAssessmentAgent,
     validate_conflict_assessment,
@@ -28,6 +29,9 @@ from solution_architect_ai.application.internal.workflows.structured_output_gene
 )
 from solution_architect_ai.application.models.inbound.conflict_assessment_models import (
     ConflictAssessment,
+)
+from solution_architect_ai.application.models.inbound.evidence_recovery_models import (
+    EvidenceFailureStage,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
@@ -109,9 +113,15 @@ class ClarificationConflictReview:
         saved: ClarificationStepResult | None = await self.cache.load(key)
         if saved is None:
             before: int = budget.requests
-            verdict: ConflictAssessmentVerdict = await self.agent.assess(
-                requirement, context, budget
-            )
+            try:
+                verdict: ConflictAssessmentVerdict = await self.agent.assess(
+                    requirement, context, budget
+                )
+            except StructuredGenerationFailure as error:
+                await self.cache.save_review_failure(
+                    error, key, budget.requests, EvidenceFailureStage.CONFLICT_ASSESSMENT
+                )
+                raise
             saved = await self.cache.save(
                 key,
                 ConflictAssessmentWindowResult(

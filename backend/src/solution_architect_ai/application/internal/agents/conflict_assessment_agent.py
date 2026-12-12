@@ -45,7 +45,7 @@ def validate_conflict_assessment(
         source: SourceRef = verify_evidence(resolve_evidence(evidence, context), context.part)
         if source.status != EvidenceStatus.VERIFIED:
             raise EvidenceValidationFailure(
-                f"evidence.{index}", source.reason or "unverified evidence"
+                f"evidence.{index}", source.reason or "unverified evidence", source
             )
 
 

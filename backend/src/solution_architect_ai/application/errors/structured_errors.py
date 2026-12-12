@@ -1,6 +1,7 @@
 from enum import StrEnum
 
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure
+from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.domain.runs import RunErrorCode
 
 
@@ -32,10 +33,14 @@ class StructuredGenerationFailure(GenerationFailure):
         retryable: bool = False,
         retry_after: float = 0,
         diagnostic: str | None = None,
+        source: SourceRef | None = None,
+        payload_json: str | None = None,
     ) -> None:
         super().__init__(
             RunErrorCode.LLM_INVALID_RESPONSE, retryable=retryable, retry_after=retry_after
         )
         self.reason: StructuredErrorCode = reason
         self.diagnostic: str | None = diagnostic
+        self.source: SourceRef | None = source
+        self.payload_json: str | None = payload_json
         self.args = (reason,)

@@ -1,0 +1,32 @@
+{
+  "code_commit": "8b587dc4b47f2dc53d51d144eb59d2e4661d5212",
+  "merge_commit": "191f0cbd057d5d1124e73d87cba214e27e230ebe",
+  "reviewer": "separate Codex agent, read-only worktree",
+  "critical": 0,
+  "important": 0,
+  "scope": [
+    "data integrity",
+    "transactions",
+    "concurrency",
+    "idempotency",
+    "0027 compatibility",
+    "architectural boundaries",
+    "preserved PR #80 tests",
+    "populated migration test and subprocess provenance"
+  ],
+  "resolved_test_review_points": [
+    "legacy evidence_invalid without failure payload",
+    "answers submitted before upgrade",
+    "exact completed cycles and decision cardinality",
+    "time accounting for deliberate graph interrupts",
+    "one source-review call after manual correction",
+    "exact previous_snapshot_json",
+    "historical process stderr diagnostics"
+  ],
+  "independently_executed_unit_tests": 55,
+  "limits": [
+    "CI and PostgreSQL experiment results verified by primary agent",
+    "no real Gemini acceptance",
+    "P01/P04/MVP and residual SQL acknowledgement risk remain open"
+  ]
+}

@@ -4,6 +4,7 @@ import {
   zExtractionRetryAvailability,
   zExtractionRetryReceipt,
   zExtractionRetryReason,
+  zSourceCorrection,
 } from '../generated/zod.gen';
 import { ApiError } from '../errors/api-error';
 import { useTaskApiFactory, type TaskScope } from '../scope/task-context';
@@ -11,6 +12,7 @@ import { useTaskApiFactory, type TaskScope } from '../scope/task-context';
 export const extractionRetrySchema = zExtractionRetry;
 export type ExtractionRetryCommand = z.infer<typeof zExtractionRetry>;
 export type ExtractionRetryAvailability = z.infer<typeof zExtractionRetryAvailability>;
+export type SourceCorrection = z.infer<typeof zSourceCorrection>;
 
 function createApi(scope: TaskScope) {
   const path = (runId: string) => `/extractions/${encodeURIComponent(runId)}/retry`;

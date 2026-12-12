@@ -20,4 +20,5 @@ class ExtractionRetryRow(Base):
     digest: Mapped[str]
     previous_snapshot_json: Mapped[str]
     receipt_json: Mapped[str]
+    source_correction_json: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

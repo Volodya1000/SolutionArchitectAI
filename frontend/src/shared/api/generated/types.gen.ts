@@ -2605,6 +2605,39 @@ export type EntityRevision = {
 };
 
 /**
+ * EvidenceFailureReason
+ */
+export type EvidenceFailureReason =
+  'quote_not_in_context' | 'invalid_requirement_reference' | 'invalid_evidence';
+
+/**
+ * EvidenceFailureStage
+ */
+export type EvidenceFailureStage =
+  'clarification_questions' | 'conflict_assessment' | 'source_review';
+
+/**
+ * EvidenceFailureView
+ */
+export type EvidenceFailureView = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Matching Sources
+   */
+  matching_sources: Array<SourceRef>;
+  reason: EvidenceFailureReason;
+  /**
+   * Requests
+   */
+  requests: number;
+  source: SourceRef;
+  stage: EvidenceFailureStage;
+};
+
+/**
  * EvidenceStatus
  */
 export type EvidenceStatus = 'verified' | 'unverified';
@@ -2696,6 +2729,7 @@ export type ExtractionRetry = {
    * Operation Id
    */
   operation_id: string;
+  source_correction?: SourceCorrection | null;
 };
 
 /**
@@ -2714,11 +2748,24 @@ export type ExtractionRetryAvailability = {
    * Expected Requests
    */
   expected_requests: number;
+  failure: EvidenceFailureView | null;
   /**
    * Max Attempts
    */
   max_attempts: 2;
+  /**
+   * Phase
+   */
+  phase: 'extraction' | 'clarifications';
   reason: ExtractionRetryReason | null;
+  /**
+   * Saved Requirements
+   */
+  saved_requirements: number;
+  /**
+   * Verified Requirements
+   */
+  verified_requirements: number;
 };
 
 /**
@@ -2734,7 +2781,8 @@ export type ExtractionRetryReason =
   | 'source_changed'
   | 'context_changed'
   | 'execution_active'
-  | 'permission_denied';
+  | 'permission_denied'
+  | 'source_correction_invalid';
 
 /**
  * ExtractionRetryReceipt
@@ -5873,6 +5921,24 @@ export type Source = {
    * Version Id
    */
   version_id: string;
+};
+
+/**
+ * SourceCorrection
+ */
+export type SourceCorrection = {
+  /**
+   * Failure Id
+   */
+  failure_id: string;
+  /**
+   * Fragment Id
+   */
+  fragment_id: string;
+  /**
+   * Reason
+   */
+  reason: string;
 };
 
 /**

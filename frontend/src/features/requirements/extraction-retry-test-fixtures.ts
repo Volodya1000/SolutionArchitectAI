@@ -39,4 +39,8 @@ export const retryAvailable: ExtractionRetryAvailability = {
   max_attempts: 2,
   expected_requests: 12,
   reason: null,
+  failure: null,
+  phase: 'extraction',
+  saved_requirements: 0,
+  verified_requirements: 0,
 };

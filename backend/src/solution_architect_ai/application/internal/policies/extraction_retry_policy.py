@@ -20,9 +20,17 @@ _TRANSIENT_ERRORS: Final[frozenset[str]] = frozenset(
 
 def retry_block_reason(snapshot: ExtractionRetrySnapshot) -> ExtractionRetryReason | None:
     view: ExtractionView = snapshot.view
+    evidence_retry: bool = (
+        view.error_code == StructuredErrorCode.EVIDENCE_INVALID
+        and view.candidates_saved
+        and view.progress.completed_parts == view.progress.total_parts > 0
+    )
     checks: tuple[tuple[bool, ExtractionRetryReason], ...] = (
         (view.status != RunStatus.FAILED, ExtractionRetryReason.STATUS_NOT_RETRYABLE),
-        (view.error_code not in _TRANSIENT_ERRORS, ExtractionRetryReason.ERROR_NOT_RETRYABLE),
+        (
+            view.error_code not in _TRANSIENT_ERRORS and not evidence_retry,
+            ExtractionRetryReason.ERROR_NOT_RETRYABLE,
+        ),
         (snapshot.attempts_used >= 2, ExtractionRetryReason.ATTEMPT_LIMIT),
         (snapshot.execution_active, ExtractionRetryReason.EXECUTION_ACTIVE),
         (

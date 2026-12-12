@@ -40,6 +40,7 @@ def validate_candidate(
             raise EvidenceValidationFailure(
                 f"questions.{index}.evidence.{evidence_index}",
                 source.reason or "unverified evidence",
+                source,
             )
 
 

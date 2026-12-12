@@ -485,6 +485,24 @@ export const zEntityRevision = z.object({
 });
 
 /**
+ * EvidenceFailureReason
+ */
+export const zEvidenceFailureReason = z.enum([
+  'quote_not_in_context',
+  'invalid_requirement_reference',
+  'invalid_evidence',
+]);
+
+/**
+ * EvidenceFailureStage
+ */
+export const zEvidenceFailureStage = z.enum([
+  'clarification_questions',
+  'conflict_assessment',
+  'source_review',
+]);
+
+/**
  * EvidenceStatus
  */
 export const zEvidenceStatus = z.enum(['verified', 'unverified']);
@@ -512,14 +530,6 @@ export const zExtractionProgress = z.object({
 });
 
 /**
- * ExtractionRetry
- */
-export const zExtractionRetry = z.object({
-  expected_requests: z.int().gte(0),
-  operation_id: z.uuid(),
-});
-
-/**
  * ExtractionRetryReason
  */
 export const zExtractionRetryReason = z.enum([
@@ -533,18 +543,8 @@ export const zExtractionRetryReason = z.enum([
   'context_changed',
   'execution_active',
   'permission_denied',
+  'source_correction_invalid',
 ]);
-
-/**
- * ExtractionRetryAvailability
- */
-export const zExtractionRetryAvailability = z.object({
-  attempts_used: z.int().gte(0).lte(2),
-  eligible: z.boolean(),
-  expected_requests: z.int().gte(0),
-  max_attempts: z.literal(2).default(2),
-  reason: zExtractionRetryReason.nullable(),
-});
 
 /**
  * ExtractionRetryReceipt
@@ -1923,6 +1923,24 @@ export const zSource = z.object({
 });
 
 /**
+ * SourceCorrection
+ */
+export const zSourceCorrection = z.object({
+  failure_id: z.uuid(),
+  fragment_id: z.string().min(1).max(128),
+  reason: z.string().min(1).max(1000),
+});
+
+/**
+ * ExtractionRetry
+ */
+export const zExtractionRetry = z.object({
+  expected_requests: z.int().gte(0),
+  operation_id: z.uuid(),
+  source_correction: zSourceCorrection.nullish(),
+});
+
+/**
  * SourceLocator
  */
 export const zSourceLocator = z.object({
@@ -2044,6 +2062,33 @@ export const zSourceRef = z.object({
   sha256: z.string().nullable(),
   status: zEvidenceStatus,
   version_id: z.uuid().nullable(),
+});
+
+/**
+ * EvidenceFailureView
+ */
+export const zEvidenceFailureView = z.object({
+  id: z.uuid(),
+  matching_sources: z.array(zSourceRef),
+  reason: zEvidenceFailureReason.default('quote_not_in_context'),
+  requests: z.int().gte(0),
+  source: zSourceRef,
+  stage: zEvidenceFailureStage.default('clarification_questions'),
+});
+
+/**
+ * ExtractionRetryAvailability
+ */
+export const zExtractionRetryAvailability = z.object({
+  attempts_used: z.int().gte(0).lte(2),
+  eligible: z.boolean(),
+  expected_requests: z.int().gte(0),
+  failure: zEvidenceFailureView.nullable(),
+  max_attempts: z.literal(2).default(2),
+  phase: z.enum(['extraction', 'clarifications']).default('extraction'),
+  reason: zExtractionRetryReason.nullable(),
+  saved_requirements: z.int().default(0),
+  verified_requirements: z.int().default(0),
 });
 
 /**

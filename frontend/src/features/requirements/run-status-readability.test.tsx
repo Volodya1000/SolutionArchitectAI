@@ -91,6 +91,8 @@ it('distinguishes all processed fragments from a failed analysis without claimin
   expect(screen.getByText(/Все 189 фрагментов источников обработаны/u)).toBeVisible();
   expect(screen.queryByText(/Неполное покрытие: 189 из 189/)).not.toBeInTheDocument();
   expect(screen.getByText('Противоречия между частями документа не проверены.')).toBeVisible();
-  expect(screen.getByRole('alert')).toHaveTextContent('Не удалось подтвердить цитаты');
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'Не удалось подтвердить основания результата',
+  );
   expect(screen.getByRole('status')).toHaveTextContent('Извлечение завершилось ошибкой');
 });

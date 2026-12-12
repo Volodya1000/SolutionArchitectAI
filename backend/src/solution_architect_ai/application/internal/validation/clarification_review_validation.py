@@ -16,9 +16,11 @@ from solution_architect_ai.application.internal.validation.validation_errors imp
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
+from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
     SourceReviewVerdict,
 )
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.domain.requirements import EvidenceStatus
 
 
@@ -31,12 +33,13 @@ def validate_source_review(
     if not set(verdict.answer_decision_ids) <= available:
         raise EvidenceValidationFailure("answer_decision_ids", "unavailable or rejected answer")
     validate_mandatory_correction(verdict, context, question)
-    if any(
-        verify_evidence(resolve_evidence(item, context), context.part).status
-        != EvidenceStatus.VERIFIED
-        for item in verdict.evidence
-    ):
-        raise EvidenceValidationFailure("evidence", "quote not present in selected source window")
+    item: Evidence
+    for item in verdict.evidence:
+        source: SourceRef = verify_evidence(resolve_evidence(item, context), context.part)
+        if source.status != EvidenceStatus.VERIFIED:
+            raise EvidenceValidationFailure(
+                "evidence", "quote not present in selected source window", source
+            )
     verdict.answer_decision_ids = list(dict.fromkeys(verdict.answer_decision_ids))
 
 

@@ -30,6 +30,8 @@ def validate_value[T: BaseModel](value: T, validator: Callable[[T], None] | None
             StructuredErrorCode.EVIDENCE_INVALID,
             retryable=True,
             diagnostic=f"{error.field_path}: {error.reason}"[:200],
+            source=error.source,
+            payload_json=value.model_dump_json(),
         ) from None
     except ValueError:
         raise StructuredGenerationFailure(

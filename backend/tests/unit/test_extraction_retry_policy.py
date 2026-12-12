@@ -135,3 +135,19 @@ def test_retry_rejects_third_command_live_execution_and_missing_plan() -> None:
         retry_block_reason(replace(snapshot, context_digest=None))
         == ExtractionRetryReason.CONTEXT_CHANGED
     )
+
+
+def test_evidence_failure_can_retry_saved_candidates_without_reopening_extraction() -> None:
+    snapshot: ExtractionRetrySnapshot = retry_snapshot(
+        error_code="evidence_invalid",
+        candidates_saved=True,
+        progress=ExtractionProgress(completed_parts=2, total_parts=2),
+    )
+    assert retry_block_reason(snapshot) is None
+
+
+def test_evidence_failure_before_saving_candidates_requires_a_new_analysis() -> None:
+    assert (
+        retry_block_reason(retry_snapshot(error_code="evidence_invalid"))
+        == ExtractionRetryReason.ERROR_NOT_RETRYABLE
+    )
