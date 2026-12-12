@@ -5,7 +5,7 @@
 Принятое решение по документам: [ADR 0001 — сохранить парсеры и адаптивные бюджеты](adr/0001-document-context.md).
 Исследование закрыто; Docling и PR #72 в production не внедряются.
 
-Поставлены обзор и область задачи, работа от BRD к предложению, память, эскизы, данные и взаимодействия. Следующий функциональный PR — 13a: формальные проверки и ручное покрытие. [Единый roadmap и статусы 23 этапов](pull-request-roadmap.md) · [Актуальный UX-реестр](mockup-parity.md).
+Поставлены обзор и область задачи, работа от BRD к предложению, память, эскизы, данные и взаимодействия. Ближайшая цель — [самостоятельное испытание P01–P10](pilot/README.md). [Условия передачи](pilot/release.md) · [Единый roadmap и статусы 23 этапов](pull-request-roadmap.md) · [Актуальный UX-реестр](mockup-parity.md).
 
 Историческая оценка LLM-стека от 12 ноября 2026 года опиралась на [ChatOpenAI](https://docs.langchain.com/oss/python/integrations/chat/openai), [LangGraph](https://docs.langchain.com/oss/python/langgraph/graph-api) и [PostgreSQL checkpointer](https://github.com/langchain-ai/langgraph/tree/main/libs/checkpoint-postgres). Установленные версии определяют [backend lock](../../backend/uv.lock) и [frontend lock](../../frontend/pnpm-lock.yaml).
 
@@ -44,7 +44,7 @@ flowchart TD
 | Конфигурация | Pydantic Settings, несекретный YAML приложения, environment overrides и secret files | [Настройки](configuration.md) |
 | Поставка | `docker-compose.yml` для frontend/backend/PostgreSQL/PlantUML Server и durable Git/files; `docker-compose.vllm.yml` для локального vLLM; production — OpenShift с одним пишущим backend | [Развёртывание](deployment.md) |
 | Качество | Ruff, Mypy, Pylint, Bandit, import-linter, WPS231, pytest; ESLint, Prettier, TypeScript strict, Vitest, Playwright | [Проверки](quality-and-testing.md) |
-| Следующий результат | Формальные проверки и отдельные ручные подтверждения по точному снимку | [Критерии 13a](pull-request-roadmap.md#ближайший-функциональный-pr-13a) |
+| Следующий результат | Самостоятельный путь от установки до скачанного чернового комплекта | [Очередь P01–P10](pull-request-roadmap.md#очередь-самостоятельного-испытания) |
 
 ## Что взято из Archi
 
