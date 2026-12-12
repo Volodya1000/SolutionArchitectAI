@@ -1,0 +1,138 @@
+{
+  "stage": "before-restart",
+  "startedAt": "2026-12-12T22:49:14.140Z",
+  "tasks": [
+    {
+      "label": "A1",
+      "task": "/tasks/720a7487-ae09-4efb-9c7e-7c4accec837b",
+      "scopeChecks": [
+        {
+          "foreign": "B",
+          "resource": "extractions/5dda6446-b203-482e-afed-8531b6989d97",
+          "status": 404
+        },
+        {
+          "foreign": "B",
+          "resource": "document-versions/59207f67-66ab-4471-9595-12e22561389b/parsed",
+          "status": 404
+        },
+        {
+          "foreign": "C",
+          "resource": "extractions/e6b86c5a-16de-459a-8f0e-d9a3055ee2dc",
+          "status": 404
+        },
+        {
+          "foreign": "C",
+          "resource": "document-versions/d4df3b50-87fd-4ee9-b654-bcdef08382d1/parsed",
+          "status": 404
+        },
+        {
+          "foreign": "A2",
+          "resource": "extractions/a2654809-d925-4125-ac6e-9ebd44b1d5b9",
+          "status": 404
+        },
+        {
+          "foreign": "A2",
+          "resource": "document-versions/0033b199-bc74-4bca-a0fc-3489b333bd7f/parsed",
+          "status": 404
+        }
+      ],
+      "originalSha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "requirements": [
+        "feabb985-9273-41b3-91c3-adf2fc08538d",
+        "075cbc58-dc3c-40a3-8042-cc2a4d3990b9",
+        "8d193ae4-3e33-4002-93b2-835c1b4940d8",
+        "db770589-b515-456b-8945-18d8428b300d",
+        "641534c6-6131-4f29-b168-255c456f2488",
+        "57944936-1ae7-4d3a-96fe-7088aa327e06",
+        "196c5146-a125-4e65-81f2-6515abed5259",
+        "ce19d02e-8de6-492d-9303-a9a9c0e1a824",
+        "e3f49d45-a180-49c6-84ae-21bddf2be7da",
+        "1347e228-747f-4d25-87a0-d1457239d9a1",
+        "30a35ad2-3430-4449-8c58-3f3518c6b28d",
+        "a35855b5-0666-4508-a5d4-8bd28dd96890",
+        "07b39db5-d727-43b9-8448-e6e2f9512bea",
+        "5d62e873-8b55-4a96-946a-cd06d5cb4d70",
+        "c02e146a-0166-433f-838a-a3ed28f600c7",
+        "aab14de5-706f-41a8-99e4-65bbd25f12ac",
+        "f6f2827e-cc73-40cd-a957-31212a949111",
+        "b2edf5c3-eaef-42c1-86a5-5f9ff3918cf4",
+        "37db18b9-570c-4441-8291-881622540352",
+        "533e29ae-59a9-4d42-ad2a-d599f58ddd1c",
+        "3fc8cce4-db8c-4f19-9896-c591c4e7f8de",
+        "175445d0-9b5f-4a99-ad47-f11f52e0c934",
+        "69d2248b-98dc-4d3d-b5fd-54a40838de83",
+        "eee7695a-0bbe-4f70-b53d-7324e80628bf",
+        "c38cbce5-1e6e-41f8-adb9-62662ed84187",
+        "54299bdb-ac1c-4f5e-9001-ac2f1ed39a4f",
+        "c8a16bf7-da65-4d92-beac-bbd4e835326c",
+        "d3d8ec55-8d84-4597-8cfc-9be110d78997",
+        "ae68a9b7-93de-4d7c-9c0b-3236f795d8eb",
+        "5c235d95-0795-4c79-bf39-f043f57e40f6",
+        "e1959780-8ef2-42b8-b632-cdbf956fb4da",
+        "e04384ac-c2ad-46ca-b1fa-4cf23323a8bd",
+        "d9b243fe-fce2-40a2-b8c4-224bd9a2ffdc",
+        "4aba7060-e59c-499d-8224-e418ba8a5be3",
+        "5f040fbc-8708-481c-84fb-fe67971a7902",
+        "0115ce41-074d-4aec-9204-9930b3674850",
+        "ce4f9f08-be78-412e-85eb-6f58a8ac79da",
+        "5491d456-09d1-4718-857b-a182808359ae",
+        "b3b89204-13a2-4434-b654-7749e64782e9",
+        "4a399e48-cb3d-4bf3-a3eb-d1d33cd2c8b5",
+        "a9ce428b-1f11-4295-bd85-6c673618fb90",
+        "c9a0560a-d21d-43e5-a073-bee620d058df",
+        "b1b19ef1-a599-4c02-9775-30340cec7cce",
+        "378d1bb8-a48b-4a91-af47-a4ed4fd1003a",
+        "15c1a6e6-563b-4da7-ad22-d7d3292f1c78",
+        "3169e4d3-ac50-4a4a-865a-3300293c6d60",
+        "5b81b04d-0e96-42bf-a724-63c38fc70dd9",
+        "8f5c357c-6120-4474-9b74-dba0bb58ff3d",
+        "8a8574d4-0554-4606-85a7-1841e9e900dd",
+        "3457f893-b712-42fd-b2c0-61eebb983e03",
+        "0a178c1b-4134-4e41-8c48-7dbb8234de62",
+        "b3c6e1d6-83bf-4cf6-af09-646b8a13bad5",
+        "33271573-2bea-4ae2-a512-90fcfe4bf98d",
+        "63a75e0a-a98c-4f69-9dcb-049a165a5c37",
+        "79ffa507-c05c-489a-9453-a49112a9c249",
+        "a5346cf3-1fe4-4307-a41a-790bfda8be58",
+        "c71958eb-abe9-4158-adb9-2862973d4cd8",
+        "b25ab5ea-a07e-4b73-b4c0-68a9dfd62fed",
+        "895a735a-856e-4e10-a009-516099e5224f",
+        "e84aee47-50bc-48c3-8fa1-a6a5cbebb9a4",
+        "45f03d3e-e8eb-4c97-9ab9-ab1e1b49a28a"
+      ],
+      "questions": [],
+      "decisions": [],
+      "requests": 13,
+      "status": "failed",
+      "keyboard": {
+        "tabsToSource": 30,
+        "target": "/tasks/720a7487-ae09-4efb-9c7e-7c4accec837b/documents?version=2775ad80-bccb-4bab-8e3e-cf51ae164792&fragment=1758896b-3972-5e59-b51d-484d1e2a5009&run=042d7d17-d96f-41dc-b0b6-848f1a50b4e9",
+        "action": "Enter"
+      },
+      "citation": {
+        "source": {
+          "file_id": "13c6e607-e438-497e-a81e-f5f90ae6dc97",
+          "version_id": "2775ad80-bccb-4bab-8e3e-cf51ae164792",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "1758896b-3972-5e59-b51d-484d1e2a5009",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/15"
+          },
+          "quote": "Аналитик просматривает продажи по подразделениям за выбранный день, скачивает",
+          "status": "verified",
+          "reason": null
+        },
+        "exactInOriginalParsedFragment": true
+      }
+    }
+  ],
+  "automated": true,
+  "humanAcceptance": false,
+  "browser": "156.0.8078.79",
+  "error": "expect(locator).toBeVisible() failed\n\nLocator: locator('#requirement-feabb985-9273-41b3-91c3-adf2fc08538d')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" locator('#requirement-feabb985-9273-41b3-91c3-adf2fc08538d') with timeout 5000ms\n  - waiting for locator('#requirement-feabb985-9273-41b3-91c3-adf2fc08538d')\n"
+}
