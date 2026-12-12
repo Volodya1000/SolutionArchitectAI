@@ -49,6 +49,7 @@ from solution_architect_ai.application.protocols.outbound.proposal_protocols imp
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
+from solution_architect_ai.domain.proposals import require_rejection_reason
 
 
 class ProposalService:
@@ -130,8 +131,11 @@ class ProposalService:
                     ProposalErrorCode.REVIEW_CONFLICT,
                     "Откройте точную карточку предложения ещё раз",
                 )
-            if action == ProposalAction.REJECT and not command.reason:
-                raise ProposalReasonRequired()
+            if action == ProposalAction.REJECT:
+                try:
+                    require_rejection_reason(ProposalStatus.REJECTED, command.reason)
+                except ValueError:
+                    raise ProposalReasonRequired() from None
             status: ProposalStatus = require_transition(record.view.status, action)
             audit: ProposalDecisionAudit = ProposalDecisionAudit(
                 reason=command.reason,

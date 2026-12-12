@@ -549,7 +549,7 @@ def test_proposal_copy_rejects_conflicting_content_and_partial_audit(
 def test_terminal_proposal_cannot_change_its_lifecycle_through_copy() -> None:
     record: ProposalRecord = ready_record(proposal_record(UUID(int=1)))
     audit: ProposalDecisionAudit = ProposalDecisionAudit(
-        reason=None,
+        reason="Reviewed rejection",
         decision_actor_id=UUID(int=2),
         decision_actor_name="Reviewer",
         decided_at=datetime(2026, 12, 2, tzinfo=UTC),

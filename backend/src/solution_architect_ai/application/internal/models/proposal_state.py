@@ -17,6 +17,13 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalView,
 )
 from solution_architect_ai.domain.immutability import require_immutable
+from solution_architect_ai.domain.proposals import (
+    ProposalTransition,
+    transition_targets,
+    validate_decision_content,
+    validate_generation_content,
+    validate_proposal_transition,
+)
 
 
 class ProposalExplanation(ImmutableDTO):
@@ -63,9 +70,35 @@ class ProposalState:
     applicability_review_available: bool = False
 
     def __post_init__(self) -> None:
-        # Construction and dataclasses.replace share the same wire/state contract.
         require_immutable(self)
-        self.to_view()
+        if not isinstance(self.status, ProposalStatus) or any(
+            not isinstance(action, ProposalAction) for action in self.actions
+        ):
+            raise ValueError("Proposal status and actions must use the lifecycle vocabulary")
+        if not isinstance(self.applicability_review_available, bool):
+            raise ValueError("Applicability availability must be a boolean")
+        explanation: ProposalExplanation = self.generation.explanation
+        changes: ProposalChanges = self.generation.changes
+        receipt: ProposalAcceptanceReceipt | None = self.decision.receipt if self.decision else None
+        validate_decision_content(
+            self.status,
+            self.decision.audit.reason if self.decision else None,
+            self.decision is not None,
+            (receipt.version, receipt.digest) if receipt else None,
+            changes.candidate_digest,
+            self.basis.base_version,
+        )
+        validate_generation_content(
+            self.status,
+            (
+                changes.candidate_digest,
+                changes.review_digest,
+                explanation.rationale,
+                explanation.alternative,
+            ),
+            (explanation.question, explanation.gap, explanation.dependent_decision),
+            has_diff=bool(changes.diff),
+        )
 
     @classmethod
     def from_view(cls, view: ProposalView) -> "ProposalState":
@@ -131,7 +164,9 @@ class ProposalState:
     def accept(
         self, receipt: ProposalAcceptanceReceipt, audit: ProposalDecisionAudit
     ) -> "ProposalState":
-        if self.status != ProposalStatus.READY:
+        if ProposalStatus.ACCEPTED not in transition_targets(
+            self.status, ProposalTransition.ACCEPT
+        ):
             raise ValueError("Only READY can be accepted")
         return replace(
             self, status=ProposalStatus.ACCEPTED, decision=ProposalDecision(audit, receipt)
@@ -143,39 +178,45 @@ class ProposalState:
             self.identity, self.basis, self.generation.coverage, self.generation.model_profile
         )
 
-    def validate_successor(self, successor: "ProposalState") -> None:
+    def validate_successor(
+        self, successor: "ProposalState", *, transition: ProposalTransition | None = None
+    ) -> None:
         if self.identity != successor.identity or self.basis != successor.basis:
             raise ValueError("Proposal identity and basis are immutable")
-        if self.status in {
-            ProposalStatus.ACCEPTED,
-            ProposalStatus.REJECTED,
-            ProposalStatus.ALREADY_ACCOUNTED,
-            ProposalStatus.SUPERSEDED,
-        } and (self.status, self.generation, self.decision) != (
-            successor.status,
-            successor.generation,
-            successor.decision,
-        ):
-            raise ValueError("A decided proposal and its receipt are immutable")
-        if self.status != ProposalStatus.RUNNING and successor.status == ProposalStatus.RUNNING:
-            raise ValueError("A generated proposal cannot return to running")
-        if (
-            successor.status in {ProposalStatus.ACCEPTED, ProposalStatus.REJECTED}
-            and self.status != successor.status
-            and self.status != ProposalStatus.READY
-        ):
-            raise ValueError("Only READY can complete with a human decision")
+        validate_proposal_transition(self.status, successor.status, transition)
+        regenerates: bool = (
+            successor.status in transition_targets(self.status, ProposalTransition.GENERATION)
+            or transition == ProposalTransition.APPLICABILITY
+        )
+        if not regenerates:
+            expected: ProposalGeneration = self.generation
+            # Expiry and failed generation add diagnostics without changing a candidate.
+            if successor.status in transition_targets(self.status, ProposalTransition.STALE) or (
+                successor.status in transition_targets(self.status, ProposalTransition.TERMINATE)
+            ):
+                expected = expected.model_copy(
+                    update={"diagnostics": successor.generation.diagnostics}
+                )
+            if expected != successor.generation:
+                raise ValueError("The previously reviewed generation is immutable")
+        decides: bool = self.status != successor.status and any(
+            successor.status in transition_targets(self.status, operation)
+            for operation in (
+                ProposalTransition.ACCEPT,
+                ProposalTransition.REJECT,
+                ProposalTransition.CANCEL,
+            )
+        )
+        if not decides and self.decision != successor.decision:
+            raise ValueError("A proposal decision and its receipt are immutable")
+        if successor.stale_base != self.stale_base and successor.status != ProposalStatus.STALE:
+            raise ValueError("Only staleness can change the observed base")
 
     def finish_generation(self, result: ProposalView) -> "ProposalState":
-        if self.status != ProposalStatus.RUNNING or result.status not in {
-            ProposalStatus.READY,
-            ProposalStatus.NEEDS_INPUT,
-            ProposalStatus.INVALID,
-            ProposalStatus.ALREADY_ACCOUNTED,
-            ProposalStatus.STALE,
-        }:
+        if result.status not in transition_targets(self.status, ProposalTransition.GENERATION):
             raise ValueError("Only a running generation can produce a result")
         state: ProposalState = ProposalState.from_view(result)
         if self.identity != state.identity or self.basis != state.basis:
             raise ValueError("Generation cannot change proposal identity or basis")
+        self.validate_successor(state, transition=ProposalTransition.GENERATION)
         return state

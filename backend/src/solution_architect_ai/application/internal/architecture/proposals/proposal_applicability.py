@@ -70,7 +70,6 @@ from solution_architect_ai.application.models.inbound.applicability_models impor
     ConfirmApplicability,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
-    ProposalStatus,
     ProposalView,
 )
 from solution_architect_ai.application.models.inbound.task_models import TaskArchitectureStatus
@@ -90,17 +89,18 @@ from solution_architect_ai.domain.architecture.common import EntityRevision, Sub
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import ArchitectureRule, Requirement
+from solution_architect_ai.domain.proposals import ProposalTransition, transition_targets
 
 
 def _require_pending(record: ProposalRecord) -> None:
-    if record.view.status not in {ProposalStatus.NEEDS_INPUT, ProposalStatus.READY}:
+    if not transition_targets(record.view.status, ProposalTransition.APPLICABILITY):
         raise ArchitectureFailure(
             "proposal_state_conflict", "Проверка применимости доступна до принятия предложения"
         )
 
 
 def review_available(record: ProposalRecord, model: ArchitectureModel) -> bool:
-    if record.view.status not in {ProposalStatus.NEEDS_INPUT, ProposalStatus.READY}:
+    if not transition_targets(record.view.status, ProposalTransition.APPLICABILITY):
         return False
     try:
         context: DesignContext = proposal_context(record, model)

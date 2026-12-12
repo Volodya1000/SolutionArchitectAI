@@ -8,6 +8,7 @@ from solution_architect_ai.application.models.outbound.proposal_models import (
     ProposalRecord,
     ProposalTermination,
 )
+from solution_architect_ai.domain.proposals import ProposalTransition
 from solution_architect_ai.persistence.proposals.models import ProposalRow
 from solution_architect_ai.persistence.stored_data import read_stored_json
 
@@ -65,7 +66,9 @@ def proposal_record(row: ProposalRow) -> ProposalRecord:
     )
 
 
-def write_view(row: ProposalRow, view: ProposalView) -> None:
+def write_view(
+    row: ProposalRow, view: ProposalView, *, transition: ProposalTransition | None = None
+) -> None:
     if (row.id, row.task_id, row.chat_id, row.parent_id) != (
         view.proposal_id,
         view.task_id,
@@ -74,7 +77,9 @@ def write_view(row: ProposalRow, view: ProposalView) -> None:
     ):
         raise StoredDataCorrupt("proposal_snapshot_corrupt")
     try:
-        proposal_record(row).state.validate_successor(ProposalState.from_view(view))
+        proposal_record(row).state.validate_successor(
+            ProposalState.from_view(view), transition=transition
+        )
     except ValueError:
         raise StoredDataCorrupt("proposal_transition_corrupt") from None
     row.view_json = view.model_dump_json()

@@ -1,6 +1,5 @@
 from collections.abc import Mapping
 from datetime import datetime
-from enum import StrEnum
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
@@ -8,34 +7,25 @@ from pydantic import Field, StringConstraints, field_validator, model_validator
 
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 from solution_architect_ai.application.models.inbound.task_models import GitSha
+from solution_architect_ai.domain import proposals
 from solution_architect_ai.domain.architecture.analysis import AnalysisSourceVersion
+from solution_architect_ai.domain.proposals import (
+    ProposalTransition,
+    can_change_status,
+    transition_targets,
+    validate_decision_content,
+    validate_generation_content,
+    validate_proposal_transition,
+)
+
+# Preserve the public import paths while the policy owns the lifecycle vocabulary.
+ProposalAction = proposals.ProposalAction
+ProposalStatus = proposals.ProposalStatus
 
 type ProposalText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)
 ]
 type ProposalDigest = Annotated[str, StringConstraints(pattern="^[0-9a-f]{64}$")]
-
-
-class ProposalStatus(StrEnum):
-    RUNNING = "running"
-    READY = "ready"
-    NEEDS_INPUT = "needs_input"
-    INVALID = "invalid"
-    FAILED = "failed"
-    CANCELLED = "cancelled"
-    INTERRUPTED = "interrupted"
-    REJECTED = "rejected"
-    SUPERSEDED = "superseded"
-    STALE = "stale"
-    ALREADY_ACCOUNTED = "already_accounted"
-    ACCEPTED = "accepted"
-
-
-class ProposalAction(StrEnum):
-    CANCEL = "cancel"
-    REJECT = "reject"
-    REVISE = "revise"
-    ACCEPT = "accept"
 
 
 class StartProposal(ImmutableDTO):
@@ -307,47 +297,28 @@ class ProposalView(ImmutableDTO):
 
     @model_validator(mode="after")
     def validate_content(self) -> Self:
-        candidate_fields: tuple[str | None, ...] = (
-            self.rationale,
-            self.alternative,
+        audit: ProposalDecisionAudit | None = self.decision_audit
+        receipt: ProposalAcceptanceReceipt | None = self.acceptance_receipt
+        validate_decision_content(
+            self.status,
+            self.reason,
+            audit is not None,
+            (receipt.version, receipt.digest) if receipt is not None else None,
             self.candidate_digest,
+            self.base_version,
         )
-        if self.question is not None and any(value is not None for value in candidate_fields):
-            raise ValueError("A clarification cannot also present a candidate")
-        self._validate_decision()
-        self._validate_generation()
+        validate_generation_content(
+            self.status,
+            (self.candidate_digest, self.review_digest, self.rationale, self.alternative),
+            (self.question, self.gap, self.dependent_decision),
+            has_diff=bool(self.diff),
+        )
         return self
-
-    def _validate_generation(self) -> None:
-        candidate_fields: tuple[str | None, ...] = (
-            self.candidate_digest,
-            self.review_digest,
-            self.rationale,
-            self.alternative,
-        )
-        missing_result: bool = any(value is None for value in candidate_fields)
-        has_result: bool = any(value is not None for value in (*candidate_fields, self.question))
-        missing_question: bool = any(
-            value is None for value in (self.question, self.gap, self.dependent_decision)
-        )
-        if self.status in {ProposalStatus.READY, ProposalStatus.ACCEPTED} and (
-            missing_result or not self.diff
-        ):
-            raise ValueError("READY requires a candidate, review digest and changes")
-        if self.status == ProposalStatus.RUNNING and has_result:
-            raise ValueError("A running proposal cannot contain a generation result")
-        if self.status == ProposalStatus.NEEDS_INPUT and missing_question:
-            raise ValueError("NEEDS_INPUT requires a question, gap and dependent decision")
 
     def model_copy(self, *, update: Mapping[str, object] | None = None, deep: bool = False) -> Self:
         result: Self = super().model_copy(update=update, deep=deep)
-        if result.status != self.status and self.status in {
-            ProposalStatus.ACCEPTED,
-            ProposalStatus.REJECTED,
-            ProposalStatus.ALREADY_ACCOUNTED,
-            ProposalStatus.SUPERSEDED,
-        }:
-            raise ValueError("A decided proposal cannot change state")
+        if result.status != self.status and not can_change_status(self.status):
+            validate_proposal_transition(self.status, result.status)
         return result
 
     @property
@@ -382,26 +353,10 @@ class ProposalView(ImmutableDTO):
             raise ValueError("The accepted draft requires both version and digest")
         return ProposalAcceptanceReceipt(version=self.accepted_version, digest=self.accepted_digest)
 
-    def _validate_decision(self) -> None:
-        audit: ProposalDecisionAudit | None = self.decision_audit
-        receipt: ProposalAcceptanceReceipt | None = self.acceptance_receipt
-        if self.status in {ProposalStatus.ACCEPTED, ProposalStatus.REJECTED} and audit is None:
-            raise ValueError("A human decision requires an audit")
-        if self.status == ProposalStatus.ACCEPTED:
-            self._validate_acceptance(receipt)
-        elif receipt is not None:
-            raise ValueError("Only ACCEPTED can contain an acceptance receipt")
-
-    def _validate_acceptance(self, receipt: ProposalAcceptanceReceipt | None) -> None:
-        if receipt is None:
-            raise ValueError("ACCEPTED requires an acceptance receipt")
-        if receipt.digest != self.candidate_digest:
-            raise ValueError("Acceptance must identify the reviewed candidate")
-        if receipt.version != self.base_version + 1:
-            raise ValueError("Acceptance receipt must extend the reviewed base")
-
     def accept(self, receipt: ProposalAcceptanceReceipt, audit: ProposalDecisionAudit) -> Self:
-        if self.status != ProposalStatus.READY:
+        if ProposalStatus.ACCEPTED not in transition_targets(
+            self.status, ProposalTransition.ACCEPT
+        ):
             raise ValueError("Only READY can be accepted")
         return self.model_copy(
             update={
@@ -413,7 +368,7 @@ class ProposalView(ImmutableDTO):
         )
 
     def mark_stale(self, base: ProposalStaleBase | None, diagnostics: tuple[str, ...]) -> Self:
-        if self.status != ProposalStatus.READY:
+        if ProposalStatus.STALE not in transition_targets(self.status, ProposalTransition.STALE):
             raise ValueError("Only READY can become stale")
         return self.model_copy(
             update={"status": ProposalStatus.STALE, "stale_base": base, "diagnostics": diagnostics}
@@ -422,25 +377,9 @@ class ProposalView(ImmutableDTO):
     def with_status(
         self, status: ProposalStatus, *, diagnostics: tuple[str, ...] | None = None
     ) -> Self:
-        allowed: dict[ProposalStatus, frozenset[ProposalStatus]] = {
-            ProposalStatus.RUNNING: frozenset(
-                {
-                    ProposalStatus.CANCELLED,
-                    ProposalStatus.FAILED,
-                    ProposalStatus.INTERRUPTED,
-                    ProposalStatus.SUPERSEDED,
-                }
-            ),
-            ProposalStatus.READY: frozenset({ProposalStatus.STALE, ProposalStatus.SUPERSEDED}),
-            ProposalStatus.NEEDS_INPUT: frozenset({ProposalStatus.SUPERSEDED}),
-            ProposalStatus.INVALID: frozenset({ProposalStatus.SUPERSEDED}),
-            ProposalStatus.STALE: frozenset({ProposalStatus.SUPERSEDED}),
-            ProposalStatus.FAILED: frozenset({ProposalStatus.SUPERSEDED}),
-            ProposalStatus.INTERRUPTED: frozenset({ProposalStatus.SUPERSEDED}),
-            ProposalStatus.CANCELLED: frozenset({ProposalStatus.SUPERSEDED}),
-        }
-        if status != self.status and status not in allowed.get(self.status, frozenset()):
-            raise ValueError("Invalid proposal status transition")
+        if status != self.status and status in {ProposalStatus.ACCEPTED, ProposalStatus.REJECTED}:
+            raise ValueError("Use a proposal decision transition")
+        validate_proposal_transition(self.status, status)
         return self.__class__.model_validate(
             {
                 **self.model_dump(),
@@ -455,16 +394,23 @@ class ProposalView(ImmutableDTO):
                 **self.model_dump(),
                 "actions": actions,
                 "applicability_review_available": self.applicability_review_available
-                and self.status in {ProposalStatus.READY, ProposalStatus.NEEDS_INPUT},
+                and bool(transition_targets(self.status, ProposalTransition.APPLICABILITY)),
             }
         )
 
     def with_decision(self, status: ProposalStatus, audit: ProposalDecisionAudit) -> Self:
-        if not (
-            (status == ProposalStatus.REJECTED and self.status == ProposalStatus.READY)
-            or (status == ProposalStatus.CANCELLED and self.status == ProposalStatus.RUNNING)
-        ):
+        if status not in {ProposalStatus.REJECTED, ProposalStatus.CANCELLED}:
             raise ValueError("Invalid proposal decision transition")
+        try:
+            validate_proposal_transition(
+                self.status,
+                status,
+                ProposalTransition.REJECT
+                if status == ProposalStatus.REJECTED
+                else ProposalTransition.CANCEL,
+            )
+        except ValueError:
+            raise ValueError("Invalid proposal decision transition") from None
         return self.__class__.model_validate(
             {**self.model_dump(), **audit.model_dump(), "status": status}
         )
