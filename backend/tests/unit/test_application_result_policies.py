@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
@@ -255,5 +256,5 @@ def test_neutral_dto_preserves_pydantic_transport_configuration() -> None:
     with pytest.raises(ValidationError, match="extra_forbidden"):
         TransportValue.model_validate({"value": "explicit", "unknown": 1})
     assert TransportValue.model_json_schema(mode="serialization")["required"] == ["value"]
-    assert TransportValue.model_config["from_attributes"]
+    assert TransportValue.model_validate(SimpleNamespace(value="stored")).value == "stored"
     assert TransportValue().model_dump_json() == '{"value":"default"}'

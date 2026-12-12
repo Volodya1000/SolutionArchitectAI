@@ -104,12 +104,19 @@ it('restores persisted sketch cards from the chat index after a new page load', 
   expect(
     await screen.findByRole('figure', { name: `Эскиз: ${sketch.graph.title} · вариант 1` }),
   ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Изменить эскиз' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Учесть эскиз в предложении' })).toBeVisible();
   first.unmount();
+  snapshot = { ...snapshot, chat: { ...snapshot.chat, state: 'closed', state_revision: 1 } };
   show();
   expect(
     await screen.findByRole('figure', { name: `Эскиз: ${sketch.graph.title} · вариант 1` }),
   ).toBeVisible();
   expect(screen.getByText('Эскиз для обсуждения', { exact: true })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Изменить эскиз' })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Учесть эскиз в предложении' }),
+  ).not.toBeInTheDocument();
   expect(detailReads).toBe(0);
 });
 
