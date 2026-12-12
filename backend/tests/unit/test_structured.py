@@ -68,6 +68,8 @@ class ScriptedModel:
         try:
             await asyncio.wait_for(self.started.wait(), timeout=1)
         except TimeoutError:
+            if task.done():
+                task.result()
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
             raise
