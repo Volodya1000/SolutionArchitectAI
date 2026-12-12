@@ -13,6 +13,7 @@ from solution_architect_ai.application.errors.chat_errors import Conflict, Missi
 from solution_architect_ai.application.errors.document_errors import DocumentErrorCode
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.internal.policies.extraction_results import (
+    completed_extraction,
     merge_extraction_results,
 )
 from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
@@ -38,7 +39,7 @@ from solution_architect_ai.application.models.outbound.extraction_models import 
     StoredExtractionMatches,
 )
 from solution_architect_ai.application.models.outbound.structured_models import BudgetUsage
-from solution_architect_ai.domain.requirements import CoverageWarning, EvidenceStatus
+from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.domain.runs import (
     ACTIVE_STATUSES,
     RunStatus,
@@ -464,7 +465,7 @@ class SqlAlchemyExtractionStore:
             raise Conflict("extraction_not_running")
         if not view.progress.total_parts or len(result) != view.progress.total_parts:
             raise Conflict("incomplete_parts")
-        requirements: list[RequirementView] = merge_extraction_results(result)
+        view = completed_extraction(view, result, elapsed, finalize=finalize)
         self.session.add_all(
             RequirementRow(
                 id=item.id,
@@ -477,16 +478,8 @@ class SqlAlchemyExtractionStore:
                 ),
                 review_status=item.status,
             )
-            for item in requirements
+            for item in view.requirements
         )
-        view.requirements = requirements
-        view.candidates_saved = True
-        view.status = RunStatus.COMPLETED if finalize else RunStatus.RUNNING
-        view.coverage.processed_fragments = view.coverage.total_fragments
-        view.coverage.complete = all(
-            item == CoverageWarning.CROSS_PART_REVIEW.value for item in view.coverage.warnings
-        )
-        view.elapsed_seconds = elapsed
         row.status = view.status.value
         row.snapshot_json = view.model_dump_json()
         return view

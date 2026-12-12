@@ -10,10 +10,8 @@ from solution_architect_ai.application.errors.clarification_errors import (
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.internal.context.clarifications.answer_validation import (
     check_answer_revision,
+    check_resume,
     check_sources,
-)
-from solution_architect_ai.application.internal.context.clarifications.mandatory_conflict_questions import (
-    uncovered_conflicts,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
@@ -250,21 +248,7 @@ class ClarificationCommands:
             )
         state: ClarificationRunRow = await self.clarification_queries.run(run_id, lock=True)
         view: ClarificationView = await self.clarification_queries.get(run_id)
-        if any(question.blocks_completion for question in view.questions) or uncovered_conflicts(
-            view.conflict_assessments, view.questions
-        ):
-            raise Conflict("blocking_questions_open")
-        if command.question_revisions != {
-            question.id: question.revision for question in view.questions
-        }:
-            raise Conflict("stale_question_revision")
-        expected: set[tuple[UUID | None, str | None]] = {
-            (source.version_id, source.sha256)
-            for question in view.questions
-            for source in question.sources
-        }
-        if expected != {(source.version_id, source.sha256) for source in command.source_versions}:
-            raise Conflict("source_versions_changed")
+        check_resume(view, command)
         extraction: ExtractionRow = await self.clarification_queries.extraction(run_id)
         if extraction.status in {RunStatus.FAILED, RunStatus.CANCELLED, RunStatus.CANCELLING}:
             raise Conflict("extraction_not_resumable")
