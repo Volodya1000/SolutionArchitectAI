@@ -184,6 +184,14 @@ class ProposalState:
         if self.identity != successor.identity or self.basis != successor.basis:
             raise ValueError("Proposal identity and basis are immutable")
         validate_proposal_transition(self.status, successor.status, transition)
+        self._validate_generation_successor(successor, transition)
+        self._validate_decision_successor(successor)
+        if successor.stale_base != self.stale_base and successor.status != ProposalStatus.STALE:
+            raise ValueError("Only staleness can change the observed base")
+
+    def _validate_generation_successor(
+        self, successor: "ProposalState", transition: ProposalTransition | None
+    ) -> None:
         regenerates: bool = (
             successor.status in transition_targets(self.status, ProposalTransition.GENERATION)
             or transition == ProposalTransition.APPLICABILITY
@@ -199,6 +207,8 @@ class ProposalState:
                 )
             if expected != successor.generation:
                 raise ValueError("The previously reviewed generation is immutable")
+
+    def _validate_decision_successor(self, successor: "ProposalState") -> None:
         decides: bool = self.status != successor.status and any(
             successor.status in transition_targets(self.status, operation)
             for operation in (
@@ -209,8 +219,6 @@ class ProposalState:
         )
         if not decides and self.decision != successor.decision:
             raise ValueError("A proposal decision and its receipt are immutable")
-        if successor.stale_base != self.stale_base and successor.status != ProposalStatus.STALE:
-            raise ValueError("Only staleness can change the observed base")
 
     def finish_generation(self, result: ProposalView) -> "ProposalState":
         if result.status not in transition_targets(self.status, ProposalTransition.GENERATION):

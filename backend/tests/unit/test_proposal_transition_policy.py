@@ -176,13 +176,7 @@ NORMAL_TARGETS: Final[dict[ProposalStatus, set[ProposalStatus]]] = {
     ProposalStatus.INTERRUPTED: {ProposalStatus.SUPERSEDED},
     ProposalStatus.CANCELLED: {ProposalStatus.SUPERSEDED},
 }
-REVIEW_TARGETS: Final[set[ProposalStatus]] = {
-    ProposalStatus.READY,
-    ProposalStatus.NEEDS_INPUT,
-    ProposalStatus.INVALID,
-    ProposalStatus.ALREADY_ACCOUNTED,
-    ProposalStatus.STALE,
-}
+REVIEW_TARGETS: Final[set[ProposalStatus]] = {ProposalStatus.READY, ProposalStatus.NEEDS_INPUT}
 
 
 def state_for(status: ProposalStatus, initial: ProposalRecord) -> ProposalState:

@@ -26,7 +26,7 @@ Frontend, REST/OpenAPI/SSE, storage JSON, схема БД и зависимос�
 | Сценарий | Исходное состояние | Допустимые результаты |
 | --- | --- | --- |
 | Генерация | RUNNING | READY, NEEDS_INPUT, INVALID, ALREADY_ACCOUNTED, STALE |
-| Проверка применимости | READY, NEEDS_INPUT | READY, NEEDS_INPUT, INVALID, ALREADY_ACCOUNTED, STALE |
+| Проверка применимости | READY, NEEDS_INPUT | READY, NEEDS_INPUT |
 | Принятие / отклонение | READY | ACCEPTED / REJECTED |
 | Отмена | RUNNING | CANCELLED с audit человеческой отмены |
 | Сбой / восстановление после перезапуска | RUNNING | FAILED / INTERRUPTED |
@@ -44,6 +44,9 @@ ACCEPTED, REJECTED, ALREADY_ACCOUNTED и SUPERSEDED не имеют исходя
 READY → NEEDS_INPUT и NEEDS_INPUT → READY сохранены в этом сценарии.
 Принятие после review связано уже с новым проверенным digest; старый receipt не подходит.
 Identity/basis и прежнее человеческое решение неизменяемы также при review.
+Сохранённая проверка применимости следует существующему SQL guard: её результатом
+может быть READY или NEEDS_INPUT. Иные preview outcomes относятся к генерации
+и вычисляемой диагностике чтения; SQL guard не изменяется и не ослабляется.
 
 ## Воспроизведения и тесты
 
@@ -85,8 +88,10 @@ REJECTED приводит к `proposal_snapshot_corrupt`. Причина/акт�
 
 ## Проверки поставки
 
-Локально: **380 новых случаев passed**; полный backend-unit и backend-static
-запускаются штатными `tools.quality` командами. Полный CI запускается обновлением
-существующей ветки. Окончательные результаты, coverage и точный проверенный SHA
+Локально: **380 новых случаев passed**; полный backend-unit — **2056 passed,
+1 платформенный skip**, 96.35 s. После разделения функций по лимиту cognitive
+complexity целевые **504 случая passed**; лимит 12 сохранён.
+Backend-static выполняется штатной `tools.quality` командой.
+Полный CI запускается обновлением существующей ветки. Окончательные результаты, coverage и точный проверенный SHA
 фиксируются в [описании PR #74 и checks](https://github.com/Volodya1000/SolutionArchitectAI/pull/74).
 Предыдущий успешный CI на `d500168` не считается проверкой этих исправлений.
