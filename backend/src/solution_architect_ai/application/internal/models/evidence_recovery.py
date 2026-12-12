@@ -5,7 +5,10 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
-from solution_architect_ai.application.internal.context.context_models import ContextFragment
+from solution_architect_ai.application.internal.context.context_models import (
+    ContextFragment,
+    ContextPart,
+)
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
     ClarificationSet,
 )
@@ -77,21 +80,12 @@ def evidence_failure_record(
     evidence_index: int = int(location[2])
     evidence: Evidence = error.payload.questions[question_index].evidence[evidence_index]
     source: SourceRef = verify_evidence(resolve_evidence(evidence, context), context.part)
-    matches: dict[str, SourceRef] = {}
-    fragment: ContextFragment
-    for fragment in context.part.fragments:
-        if (
-            (source.file_id, source.version_id, source.sha256)
-            == (fragment.file_id, fragment.version_id, fragment.sha256)
-            and evidence.quote.strip()
-            and evidence.quote in fragment.text
-        ):
-            matches[str(fragment.fragment_id)] = verify_evidence(
-                Evidence(fragment_id=str(fragment.fragment_id), quote=evidence.quote), context.part
-            )
     return EvidenceFailureRecord(
         view=EvidenceFailureView(
-            id=uuid4(), source=source, matching_sources=list(matches.values()), requests=requests
+            id=uuid4(),
+            source=source,
+            matching_sources=matching_evidence_sources(source, context.part),
+            requests=requests,
         ),
         step_key=step_key,
         payload_json=error.payload.model_dump_json(),
@@ -99,3 +93,20 @@ def evidence_failure_record(
         evidence_index=evidence_index,
         diagnostic=error.diagnostic or "evidence_invalid",
     )
+
+
+def matching_evidence_sources(source: SourceRef, context: ContextPart) -> list[SourceRef]:
+    if not source.quote.strip():
+        return []
+    matches: dict[str, SourceRef] = {}
+    fragment: ContextFragment
+    for fragment in context.fragments:
+        if (source.file_id, source.version_id, source.sha256) == (
+            fragment.file_id,
+            fragment.version_id,
+            fragment.sha256,
+        ) and source.quote in fragment.text:
+            matches[str(fragment.fragment_id)] = verify_evidence(
+                Evidence(fragment_id=str(fragment.fragment_id), quote=source.quote), context
+            )
+    return list(matches.values())

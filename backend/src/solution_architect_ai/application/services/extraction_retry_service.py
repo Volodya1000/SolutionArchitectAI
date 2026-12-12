@@ -96,24 +96,29 @@ class ExtractionRetryService:
             reason: ExtractionRetryReason | None = await self._reason(snapshot)
             if reason is not None:
                 raise ExtractionRetryConflict(reason.value)
-            corrected_step: CorrectedQuestionStep | None = None
-            if command.source_correction is not None:
-                if (
-                    snapshot.evidence_failure is None
-                    or snapshot.view.error_code != "evidence_invalid"
-                ):
-                    raise ExtractionRetryConflict("source_correction_invalid")
-                try:
-                    corrected_step = await self._source_correction.prepare(
-                        run_id, snapshot.evidence_failure, command.source_correction, self._actor
-                    )
-                finally:
-                    # The worker must re-read immutable originals after the command.
-                    self._context.release_context(run_id)
+            corrected_step: CorrectedQuestionStep | None = await self._prepare_source_correction(
+                snapshot, command
+            )
             queued: ExtractionView = ExtractionView.model_validate(
                 {**snapshot.view.model_dump(), "status": RunStatus.QUEUED, "error_code": None}
             )
             return await store.enqueue(run_id, command, snapshot, queued, corrected_step)
+
+    async def _prepare_source_correction(
+        self, snapshot: ExtractionRetrySnapshot, command: ExtractionRetry
+    ) -> CorrectedQuestionStep | None:
+        if command.source_correction is None:
+            return None
+        if snapshot.evidence_failure is None or snapshot.view.error_code != "evidence_invalid":
+            raise ExtractionRetryConflict("source_correction_invalid")
+        run_id: UUID = snapshot.view.id
+        try:
+            return await self._source_correction.prepare(
+                run_id, snapshot.evidence_failure, command.source_correction, self._actor
+            )
+        finally:
+            # The worker must re-read immutable originals after the command.
+            self._context.release_context(run_id)
 
     async def _reason(self, snapshot: ExtractionRetrySnapshot) -> ExtractionRetryReason | None:
         reason: ExtractionRetryReason | None = retry_block_reason(snapshot)
