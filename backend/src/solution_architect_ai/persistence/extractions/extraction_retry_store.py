@@ -13,13 +13,19 @@ from solution_architect_ai.application.models.inbound.extraction_retry_models im
     ExtractionRetry,
     ExtractionRetryReceipt,
 )
+from solution_architect_ai.application.models.outbound.evidence_recovery_models import (
+    CorrectedQuestionStep,
+    EvidenceFailureRecord,
+)
 from solution_architect_ai.application.models.outbound.extraction_retry_models import (
     ExtractionRetrySnapshot,
 )
 from solution_architect_ai.persistence.clarifications.clarification_execution import active_elapsed
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,
+    ClarificationStepRow,
 )
+from solution_architect_ai.persistence.extractions.evidence_failure_models import EvidenceFailureRow
 from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.extractions.extraction_retry_models import ExtractionRetryRow
 from solution_architect_ai.persistence.extractions.extraction_store import extraction_view
@@ -29,7 +35,7 @@ from solution_architect_ai.persistence.stored_data import read_stored_json
 
 
 def retry_digest(run_id: UUID, command: ExtractionRetry) -> str:
-    return sha256(f"{run_id}:{command.model_dump_json()}".encode()).hexdigest()
+    return sha256(f"{run_id}:{command.model_dump_json(exclude_none=True)}".encode()).hexdigest()
 
 
 class SqlAlchemyExtractionRetryStore:
@@ -82,7 +88,22 @@ class SqlAlchemyExtractionRetryStore:
                 .where(ExtractionRetryRow.run_id == run_id)
             )
         ) or 0
-        return ExtractionRetrySnapshot(view, attempts, active, row.context_digest)
+        failure: EvidenceFailureRow | None = await self.session.scalar(
+            select(EvidenceFailureRow).where(
+                EvidenceFailureRow.run_id == run_id,
+                EvidenceFailureRow.requests == view.requests,
+            )
+        )
+        record: EvidenceFailureRecord | None = (
+            read_stored_json(
+                EvidenceFailureRecord,
+                failure.snapshot_json,
+                failure=StoredExtractionCorrupt("stored_evidence_failure_corrupt"),
+            )
+            if failure is not None
+            else None
+        )
+        return ExtractionRetrySnapshot(view, attempts, active, row.context_digest, record)
 
     async def replay(self, run_id: UUID, command: ExtractionRetry) -> ExtractionRetryReceipt | None:
         row: ExtractionRetryRow | None = await self.session.get(
@@ -113,6 +134,7 @@ class SqlAlchemyExtractionRetryStore:
         command: ExtractionRetry,
         previous: ExtractionRetrySnapshot,
         queued: ExtractionView,
+        corrected_step: CorrectedQuestionStep | None = None,
     ) -> ExtractionRetryReceipt:
         if queued.id != run_id or previous.view.id != run_id:
             raise StoredExtractionCorrupt("stored_extraction_corrupt")
@@ -138,8 +160,19 @@ class SqlAlchemyExtractionRetryStore:
                 digest=retry_digest(run_id, command),
                 previous_snapshot_json=row.snapshot_json,
                 receipt_json=receipt.model_dump_json(),
+                source_correction_json=corrected_step.audit.model_dump_json()
+                if corrected_step is not None
+                else None,
             )
         )
+        if corrected_step is not None:
+            self.session.add(
+                ClarificationStepRow(
+                    run_id=run_id,
+                    step_key=corrected_step.step_key,
+                    result_json=corrected_step.result.model_dump_json(),
+                )
+            )
         budget: ClarificationRunRow | None = await self.session.get(ClarificationRunRow, run_id)
         if budget is not None:
             # Account for the bounded heartbeat tail of an interrupted segment before

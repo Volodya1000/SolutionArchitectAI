@@ -4710,6 +4710,52 @@
         "title": "EntityRevision",
         "type": "object"
       },
+      "EvidenceFailureReason": {
+        "enum": ["quote_not_in_context", "invalid_requirement_reference", "invalid_evidence"],
+        "title": "EvidenceFailureReason",
+        "type": "string"
+      },
+      "EvidenceFailureStage": {
+        "enum": ["clarification_questions", "conflict_assessment", "source_review"],
+        "title": "EvidenceFailureStage",
+        "type": "string"
+      },
+      "EvidenceFailureView": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "matching_sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            },
+            "title": "Matching Sources",
+            "type": "array"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/EvidenceFailureReason",
+            "default": "quote_not_in_context"
+          },
+          "requests": {
+            "minimum": 0.0,
+            "title": "Requests",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceRef"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/EvidenceFailureStage",
+            "default": "clarification_questions"
+          }
+        },
+        "required": ["id", "stage", "reason", "source", "matching_sources", "requests"],
+        "title": "EvidenceFailureView",
+        "type": "object"
+      },
       "EvidenceStatus": {
         "enum": ["verified", "unverified"],
         "title": "EvidenceStatus",
@@ -4907,6 +4953,16 @@
             "format": "uuid",
             "title": "Operation Id",
             "type": "string"
+          },
+          "source_correction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceCorrection"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": ["operation_id", "expected_requests"],
@@ -4931,11 +4987,27 @@
             "title": "Expected Requests",
             "type": "integer"
           },
+          "failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceFailureView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "max_attempts": {
             "const": 2,
             "default": 2,
             "title": "Max Attempts",
             "type": "integer"
+          },
+          "phase": {
+            "default": "extraction",
+            "enum": ["extraction", "clarifications"],
+            "title": "Phase",
+            "type": "string"
           },
           "reason": {
             "anyOf": [
@@ -4946,9 +5018,29 @@
                 "type": "null"
               }
             ]
+          },
+          "saved_requirements": {
+            "default": 0,
+            "title": "Saved Requirements",
+            "type": "integer"
+          },
+          "verified_requirements": {
+            "default": 0,
+            "title": "Verified Requirements",
+            "type": "integer"
           }
         },
-        "required": ["eligible", "attempts_used", "max_attempts", "expected_requests", "reason"],
+        "required": [
+          "eligible",
+          "attempts_used",
+          "max_attempts",
+          "expected_requests",
+          "reason",
+          "phase",
+          "saved_requirements",
+          "verified_requirements",
+          "failure"
+        ],
         "title": "ExtractionRetryAvailability",
         "type": "object"
       },
@@ -4963,7 +5055,8 @@
           "source_changed",
           "context_changed",
           "execution_active",
-          "permission_denied"
+          "permission_denied",
+          "source_correction_invalid"
         ],
         "title": "ExtractionRetryReason",
         "type": "string"
@@ -10264,6 +10357,31 @@
         },
         "required": ["id", "document_id", "version_id", "sha256", "path", "section"],
         "title": "Source",
+        "type": "object"
+      },
+      "SourceCorrection": {
+        "additionalProperties": false,
+        "properties": {
+          "failure_id": {
+            "format": "uuid",
+            "title": "Failure Id",
+            "type": "string"
+          },
+          "fragment_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Fragment Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["failure_id", "fragment_id", "reason"],
+        "title": "SourceCorrection",
         "type": "object"
       },
       "SourceLocator": {

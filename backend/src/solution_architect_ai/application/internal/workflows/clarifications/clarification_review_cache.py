@@ -1,11 +1,15 @@
 import json
 from dataclasses import asdict, replace
 from hashlib import sha256
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel
 
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
+from solution_architect_ai.application.errors.structured_errors import (
+    StructuredErrorCode,
+    StructuredGenerationFailure,
+)
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
@@ -13,14 +17,27 @@ from solution_architect_ai.application.internal.context.context_models import (
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
+from solution_architect_ai.application.internal.models.evidence_recovery import (
+    ClarificationEvidenceFailure,
+    evidence_failure_record,
+    unavailable_evidence_source,
+)
 from solution_architect_ai.application.internal.prompts.structured_prompt import render_messages
 from solution_architect_ai.application.internal.validation.evidence import reverify_source
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
+from solution_architect_ai.application.models.inbound.evidence_recovery_models import (
+    EvidenceFailureReason,
+    EvidenceFailureStage,
+    EvidenceFailureView,
+)
 from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.outbound.clarification_step_models import (
     ClarificationStepResult,
+)
+from solution_architect_ai.application.models.outbound.evidence_recovery_models import (
+    EvidenceFailureRecord,
 )
 from solution_architect_ai.application.models.outbound.structured_models import StructuredRequest
 from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
@@ -145,6 +162,51 @@ class ClarificationReviewCache:
         store: ClarificationStore
         async with self.store_context.open() as store:
             return await store.get_review_step(self.run_id, key)
+
+    async def save_failure(
+        self,
+        error: ClarificationEvidenceFailure,
+        context: ClarificationContext,
+        key: str,
+        requests: int,
+    ) -> None:
+        record: EvidenceFailureRecord | None = evidence_failure_record(
+            error, context, key, requests
+        )
+        if record is not None:
+            store: ClarificationStore
+            async with self.store_context.open() as store:
+                await store.save_evidence_failure(self.run_id, record)
+
+    async def save_review_failure(
+        self,
+        error: StructuredGenerationFailure,
+        key: str,
+        requests: int,
+        stage: EvidenceFailureStage,
+    ) -> None:
+        if error.reason != StructuredErrorCode.EVIDENCE_INVALID:
+            return
+        record: EvidenceFailureRecord = EvidenceFailureRecord(
+            view=EvidenceFailureView(
+                id=uuid4(),
+                source=error.source or unavailable_evidence_source(error.diagnostic),
+                reason=EvidenceFailureReason.QUOTE_NOT_IN_CONTEXT
+                if error.source is not None
+                else EvidenceFailureReason.INVALID_EVIDENCE,
+                matching_sources=[],
+                requests=requests,
+                stage=stage,
+            ),
+            step_key=key,
+            payload_json=error.payload_json or "",
+            question_index=-1,
+            evidence_index=-1,
+            diagnostic=error.diagnostic or "evidence_invalid",
+        )
+        store: ClarificationStore
+        async with self.store_context.open() as store:
+            await store.save_evidence_failure(self.run_id, record)
 
     async def save(self, key: str, result: ClarificationStepResult) -> ClarificationStepResult:
         store: ClarificationStore

@@ -24,6 +24,9 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
 from solution_architect_ai.application.internal.models.clarification_review_models import (
     ClarificationReviewResult,
 )
+from solution_architect_ai.application.internal.models.evidence_recovery import (
+    ClarificationEvidenceFailure,
+)
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
     validate_source_review,
@@ -44,6 +47,9 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
 )
 from solution_architect_ai.application.models.inbound.conflict_assessment_models import (
     ConflictAssessment,
+)
+from solution_architect_ai.application.models.inbound.evidence_recovery_models import (
+    EvidenceFailureStage,
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
     SourceReviewVerdict,
@@ -149,9 +155,13 @@ class ClarificationReview:
         saved: ClarificationStepResult | None = await self.review_cache.load(key)
         if saved is None:
             before: int = budget.requests
-            questions: list[ClarificationQuestion] = await self.clarification_agent.clarify(
-                context, budget
-            )
+            try:
+                questions: list[ClarificationQuestion] = await self.clarification_agent.clarify(
+                    context, budget
+                )
+            except ClarificationEvidenceFailure as error:
+                await self.review_cache.save_failure(error, context, key, budget.requests)
+                raise
             saved = await self.review_cache.save(
                 key,
                 QuestionWindowResult(
@@ -228,9 +238,15 @@ class ClarificationReview:
         saved: ClarificationStepResult | None = await self.review_cache.load(key)
         if saved is None:
             before: int = budget.requests
-            verdict: SourceReviewVerdict = await self.clarification_evidence_agent.review(
-                question, context, budget
-            )
+            try:
+                verdict: SourceReviewVerdict = await self.clarification_evidence_agent.review(
+                    question, context, budget
+                )
+            except StructuredGenerationFailure as error:
+                await self.review_cache.save_review_failure(
+                    error, key, budget.requests, EvidenceFailureStage.SOURCE_REVIEW
+                )
+                raise
             saved = await self.review_cache.save(
                 key,
                 SourceReviewWindowResult(

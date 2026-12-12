@@ -55,11 +55,129 @@ function show(run: ExtractionSummary = failedExtraction) {
   return render(
     <QueryClientProvider client={client}>
       <TaskContext.Provider value={createTaskScope(retryTaskId)}>
-        <ExtractionRetry run={run} runId={run.id} />
+        <MemoryRouter>
+          <ExtractionRetry run={run} runId={run.id} />
+        </MemoryRouter>
       </TaskContext.Provider>
     </QueryClientProvider>,
   );
 }
+
+it('preserves a source correction and its reason after a lost response and remount', async () => {
+  const source = {
+    file_id: fixtureId('correction-file'),
+    version_id: fixtureId('correction-version'),
+    sha256: 'a'.repeat(64),
+    fragment_id: fixtureId('wrong-fragment'),
+    locator: { kind: 'lines', start: 7, end: 7, section: 'Восстановление', path: '' },
+    quote: 'Возобновить только после проверки.',
+    status: 'unverified',
+    reason: 'quote_not_in_context',
+  };
+  const target = {
+    ...source,
+    fragment_id: fixtureId('right-fragment'),
+    status: 'verified',
+    reason: null,
+    locator: { ...source.locator, start: 8, end: 8 },
+  };
+  const failureId = fixtureId('evidence-failure');
+  const commands: ExtractionRetryCommand[] = [];
+  server.use(
+    http.get(`${root}/retry`, () =>
+      HttpResponse.json({
+        ...retryAvailable,
+        phase: 'clarifications',
+        saved_requirements: 53,
+        verified_requirements: 52,
+        failure: {
+          id: failureId,
+          stage: 'clarification_questions',
+          source,
+          matching_sources: [target],
+          requests: 12,
+        },
+      }),
+    ),
+    http.post(`${root}/retry`, async ({ request }) => {
+      const command = extractionRetrySchema.parse(await request.json());
+      commands.push(command);
+      return commands.length === 1
+        ? HttpResponse.error()
+        : HttpResponse.json(receipt(command), { status: 202 });
+    }),
+  );
+  const user = userEvent.setup();
+  const first = show({ ...failedExtraction, error_code: 'evidence_invalid' });
+  expect(await screen.findByText(/Кандидатов сохранено: 53/)).toBeVisible();
+  expect(screen.getByRole('link', { name: /Открыть проблемный фрагмент/ })).toHaveAttribute(
+    'href',
+    `/tasks/${retryTaskId}/documents?version=${source.version_id}&fragment=${source.fragment_id}&run=${failedExtraction.id}`,
+  );
+  const save = screen.getByRole('button', { name: 'Сохранить привязку и продолжить' });
+  expect(save).toBeDisabled();
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: 'Правильный фрагмент' }),
+    target.fragment_id,
+  );
+  await user.type(
+    screen.getByRole('textbox', { name: 'Причина исправления' }),
+    'Сверен соседний абзац',
+  );
+  await user.click(save);
+  expect(await screen.findByRole('button', { name: verify })).toBeEnabled();
+  first.unmount();
+  show({ ...failedExtraction, status: 'completed' });
+  await user.click(screen.getByRole('button', { name: verify }));
+  expect(await screen.findByText(/Команда повтора №1 принята/)).toBeVisible();
+  expect(commands).toHaveLength(2);
+  expect(commands[1]).toEqual(commands[0]);
+  expect(commands[0]?.source_correction).toEqual({
+    failure_id: failureId,
+    fragment_id: target.fragment_id,
+    reason: 'Сверен соседний абзац',
+  });
+});
+
+it('explains an invalid requirement reference and offers the failed-step retry without a fabricated source', async () => {
+  server.use(
+    http.get(`${root}/retry`, () =>
+      HttpResponse.json({
+        ...retryAvailable,
+        phase: 'clarifications',
+        failure: {
+          id: fixtureId('unknown-requirement-failure'),
+          stage: 'clarification_questions',
+          reason: 'invalid_requirement_reference',
+          requests: 12,
+          matching_sources: [],
+          source: {
+            file_id: null,
+            version_id: null,
+            sha256: null,
+            fragment_id: '',
+            locator: null,
+            quote: '',
+            status: 'unverified',
+            reason: 'questions.0.requirement_ids: unknown dependent requirement',
+          },
+        },
+      }),
+    ),
+  );
+  show({ ...failedExtraction, error_code: 'evidence_invalid' });
+  expect(
+    await screen.findByText(/Уточнение ссылается на требование вне выбранного контекста/),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: action })).toBeEnabled();
+  expect(
+    screen.queryByRole('link', { name: /Открыть проблемный фрагмент/ }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Сохранить привязку и продолжить' }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText(/questions\.0\.requirement_ids/)).not.toBeInTheDocument();
+});
 
 it('can verify a saved command when history and current status cannot be read', async () => {
   const command: ExtractionRetryCommand = {

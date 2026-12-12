@@ -4,6 +4,7 @@ import {
   useExtractionRetryApi,
   retryDefinitelyRejected,
   type ExtractionRetryCommand,
+  type SourceCorrection,
 } from '../../shared/api/resources/extraction-retry';
 import type { ExtractionSummary } from '../../shared/api/resources/extractions';
 import { useTaskScope } from '../../shared/api/scope/task-context';
@@ -39,7 +40,7 @@ export function useExtractionRetry(runId: string, status: ExtractionSummary['sta
     retry: false,
     staleTime: 0,
   });
-  const submit = () => {
+  const submit = (sourceCorrection?: SourceCorrection) => {
     const value = availability.data;
     if (mutation.isPending) return;
     if (pending) {
@@ -51,6 +52,7 @@ export function useExtractionRetry(runId: string, status: ExtractionSummary['sta
     mutation.mutate({
       operation_id: crypto.randomUUID(),
       expected_requests: value.expected_requests,
+      ...(sourceCorrection ? { source_correction: sourceCorrection } : {}),
     });
   };
   const refresh = () => {
