@@ -103,7 +103,15 @@ def test_coverage_preserves_empty_partial_and_semantically_unreviewed_results(
     assert FragmentCoverage(total, processed, complete).complete is complete
 
 
-@pytest.mark.parametrize(("start", "end"), [(0, 1), (2, 1), (-1, 0)])
+@pytest.mark.parametrize(("total", "processed"), [(2, -1), (2, 3), (True, 1), (2, True)])
+def test_incomplete_coverage_still_requires_valid_fragment_counts(
+    total: int, processed: int
+) -> None:
+    with pytest.raises(ValueError, match="processed_fragments"):
+        FragmentCoverage(total, processed, False)
+
+
+@pytest.mark.parametrize(("start", "end"), [(0, 1), (2, 1), (-1, 0), (True, 2), (1, True)])
 def test_source_range_rejects_impossible_boundaries(start: int, end: int) -> None:
     with pytest.raises(ValueError, match="1 <= start <= end"):
         SourceRange(start, end)
@@ -118,21 +126,21 @@ def test_source_range_and_coverage_revalidate_replacement() -> None:
 
 
 @pytest.mark.parametrize(
-    ("window", "output", "service", "shared", "valid"),
+    ("window", "output", "service", "shared", "expected_input"),
     [
-        (512, 255, 256, True, False),
-        (512, 256, 256, False, False),
-        (512, 257, 256, True, False),
-        (513, 257, 256, True, False),
-        (514, 257, 256, True, True),
-        (512, 1024, 256, False, True),
-        (512, 1, 0, True, True),
+        (512, 255, 256, True, None),
+        (512, 256, 256, False, None),
+        (512, 257, 256, True, None),
+        (513, 257, 256, True, None),
+        (514, 257, 256, True, 1),
+        (512, 1024, 256, False, 256),
+        (512, 1, 0, True, 511),
     ],
 )
 def test_config_and_context_share_budget_boundaries(
-    window: int, output: int, service: int, shared: bool, valid: bool
+    window: int, output: int, service: int, shared: bool, expected_input: int | None
 ) -> None:
-    if valid:
+    if expected_input is not None:
         settings: LLMSettings = LLMSettings(
             context_window=window,
             output_limit=output,
@@ -140,7 +148,7 @@ def test_config_and_context_share_budget_boundaries(
             shared_context=shared,
         )
         policy: ContextPolicy = ContextPolicy(window, output, service, shared_context=shared)
-        assert policy.input_budget > 0
+        assert policy.input_budget == expected_input
         assert settings.output_limit == policy.output_limit
     else:
         with pytest.raises(ValueError, match="budget"):

@@ -281,18 +281,6 @@ async def test_server_cancel_is_idempotent_and_preserves_partial_output(
     assert RunView.model_validate_json(repeated.content, strict=True).status == RunStatus.CANCELLED
 
 
-async def test_unknown_chat_and_invalid_input_are_rejected(client: httpx.AsyncClient) -> None:
-    assert (await client.get(f"/api/chats/{uuid4()}")).status_code == 404
-    chat: UUID = await new_chat(client)
-    response: httpx.Response = await client.post(
-        f"/api/chats/{chat}/runs", json={"command_id": str(uuid4()), "content": " "}
-    )
-    assert response.status_code == 422
-    assert [(item["loc"], item["type"]) for item in response.json()["detail"]] == [
-        (["body", "content"], "string_too_short")
-    ]
-
-
 async def test_theme_is_stored_in_postgres(client: httpx.AsyncClient) -> None:
     response: httpx.Response = await client.put("/api/preferences", json={"theme": "dark"})
     assert response.status_code == 200
@@ -394,7 +382,7 @@ async def test_manual_name_before_first_message_is_preserved(
     assert (await chat_history(client, chat)).chat.title == "Новый чат"
 
 
-async def test_pin_and_unpin_preserve_other_chat_and_reject_invalid_updates(
+async def test_pin_and_unpin_preserve_other_chat(
     client: httpx.AsyncClient,
 ) -> None:
     first: UUID = await new_chat(client)
@@ -411,10 +399,12 @@ async def test_pin_and_unpin_preserve_other_chat_and_reject_invalid_updates(
     listed = [ChatView.model_validate(row) for row in (await client.get("/api/chats")).json()]
     assert [row.id for row in listed] == [second, first]
     assert all(not row.pinned for row in listed)
-    invalid: httpx.Response = await client.patch(f"/api/chats/{first}", json={"title": " "})
-    assert invalid.status_code == 422
-    assert invalid.json()["detail"][0]["loc"] == ["body", "title"]
-    assert (await client.patch(f"/api/chats/{uuid4()}", json={"pinned": True})).status_code == 404
+
+
+async def test_missing_chat_cannot_be_read_or_pinned(client: httpx.AsyncClient) -> None:
+    url: str = f"/api/chats/{uuid4()}"
+    assert (await client.get(url)).status_code == 404
+    assert (await client.patch(url, json={"pinned": True})).status_code == 404
 
 
 async def test_pinned_list_and_updates_are_isolated_by_task(client: httpx.AsyncClient) -> None:

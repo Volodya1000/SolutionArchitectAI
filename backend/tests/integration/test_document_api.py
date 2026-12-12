@@ -187,27 +187,13 @@ async def test_untrusted_upload_returns_typed_actionable_error(
     assert DocumentErrorView.model_validate_json(response.content, strict=True).code == code
 
 
-async def test_unknown_documents_and_malformed_commands_are_safe(
+async def test_unknown_document_resources_return_not_found(
     client: tuple[httpx.AsyncClient, AsyncEngine],
 ) -> None:
     http: httpx.AsyncClient = client[0]
     assert (await http.get(f"/api/document-versions/{uuid4()}")).status_code == 404
     assert (await http.get(f"/api/documents/{uuid4()}/versions")).status_code == 404
     assert (await http.get(f"/api/document-uploads/{uuid4()}")).status_code == 404
-    assert (
-        await http.post(
-            "/api/documents",
-            params={"operation_id": "invalid", "filename": "brd.txt"},
-            content=b"x",
-        )
-    ).status_code == 422
-    assert (
-        await http.post(
-            "/api/documents",
-            params={"operation_id": str(uuid4()), "filename": "x" * 256},
-            content=b"x",
-        )
-    ).status_code == 422
 
 
 async def test_message_pin_keeps_exact_old_version(

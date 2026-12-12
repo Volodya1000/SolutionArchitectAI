@@ -20,7 +20,7 @@ export async function exportModelTable(
       'Не удалось скачать таблицу выбранной редакции.',
     );
   }
-  if (!response.headers.get('Content-Type')?.startsWith('text/html'))
-    throw new Error('Сервер вернул неизвестный формат таблицы.');
+  const mediaType = response.headers.get('Content-Type')?.split(';', 1)[0]?.trim().toLowerCase();
+  if (mediaType !== 'text/html') throw new Error('Сервер вернул неизвестный формат таблицы.');
   return response.blob();
 }

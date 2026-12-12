@@ -16,7 +16,9 @@ it.each(['data', 'interactions'] as const)(
       http.post(`/api/tasks/task/model-${artifact}/export`, async ({ request }) => {
         expect(await request.json()).toEqual(source);
         return new HttpResponse('<html lang="ru"><body>Сохранённая редакция 4</body></html>', {
-          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+          headers: {
+            'Content-Type': artifact === 'data' ? 'text/html; charset=utf-8' : 'Text/HTML',
+          },
         });
       }),
     );
@@ -46,4 +48,31 @@ it('rejects a non-HTML response instead of naming it an architecture table', asy
   await expect(exportModelTable('task', source, 'interactions')).rejects.toThrow(
     'неизвестный формат',
   );
+});
+
+it('rejects a lookalike media type even when the export request succeeds', async () => {
+  server.use(
+    http.post(
+      '/api/tasks/task/model-data/export',
+      () => new HttpResponse('not a table', { headers: { 'Content-Type': 'text/html-template' } }),
+    ),
+  );
+  await expect(exportModelTable('task', source, 'data')).rejects.toThrow('неизвестный формат');
+});
+
+it('rejects an export with no declared media type as an unknown format', async () => {
+  server.use(http.post('/api/tasks/task/model-data/export', () => new HttpResponse(null)));
+  await expect(exportModelTable('task', source, 'data')).rejects.toThrow('неизвестный формат');
+});
+
+it('preserves the HTTP status when a gateway returns a non-JSON error', async () => {
+  server.use(
+    http.post(
+      '/api/tasks/task/model-data/export',
+      () => new HttpResponse('offline', { status: 502 }),
+    ),
+  );
+  const download = exportModelTable('task', source, 'data');
+  await expect(download).rejects.toMatchObject({ status: 502, code: null });
+  await expect(download).rejects.toThrow(/\S/);
 });
