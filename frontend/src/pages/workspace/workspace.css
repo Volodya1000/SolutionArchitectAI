@@ -37,6 +37,13 @@
 }
 
 @media (max-width: 680px) {
-  .model-connection summary { max-width: 7rem; font-size: 10px; }
-  .model-connection-panel { position: fixed; right: 1rem; top: 5rem; }
+  .model-connection summary {
+    max-width: 7rem;
+    font-size: 10px;
+  }
+  .model-connection-panel {
+    position: fixed;
+    right: 1rem;
+    top: 5rem;
+  }
 }

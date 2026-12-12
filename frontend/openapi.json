@@ -2009,6 +2009,10 @@
             "title": "Authorized Requests",
             "type": "integer"
           },
+          "config_digest": {
+            "title": "Config Digest",
+            "type": "string"
+          },
           "endpoint": {
             "title": "Endpoint",
             "type": "string"
@@ -2018,7 +2022,7 @@
             "type": "string"
           }
         },
-        "required": ["model", "endpoint", "authorized_requests"],
+        "required": ["config_digest", "model", "endpoint", "authorized_requests"],
         "title": "CheckModel",
         "type": "object"
       },
@@ -5988,6 +5992,10 @@
       "ModelConnection": {
         "additionalProperties": false,
         "properties": {
+          "config_digest": {
+            "title": "Config Digest",
+            "type": "string"
+          },
           "endpoint": {
             "title": "Endpoint",
             "type": "string"
@@ -6009,7 +6017,14 @@
             "$ref": "#/components/schemas/StructuredMode"
           }
         },
-        "required": ["model", "endpoint", "mode", "structured_mode", "output_limit"],
+        "required": [
+          "config_digest",
+          "model",
+          "endpoint",
+          "mode",
+          "structured_mode",
+          "output_limit"
+        ],
         "title": "ModelConnection",
         "type": "object"
       },

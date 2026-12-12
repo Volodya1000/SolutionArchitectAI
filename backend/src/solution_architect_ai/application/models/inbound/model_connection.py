@@ -5,6 +5,7 @@ from solution_architect_ai.application.models.inbound.model_profile import Struc
 
 
 class ModelConnection(DTO):
+    config_digest: str
     model: str
     endpoint: str
     mode: Literal["local", "external", "fake"]
@@ -13,6 +14,7 @@ class ModelConnection(DTO):
 
 
 class CheckModel(DTO):
+    config_digest: str
     model: str
     endpoint: str
     authorized_requests: Literal[2]

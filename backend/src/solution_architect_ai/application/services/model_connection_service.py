@@ -54,7 +54,11 @@ class ModelConnectionService:
         self.runtime: GenerationRuntime = runtime
 
     async def check(self, command: CheckModel) -> ModelCheckResult:
-        if (command.model, command.endpoint) != (self.connection.model, self.connection.endpoint):
+        if (command.model, command.endpoint, command.config_digest) != (
+            self.connection.model,
+            self.connection.endpoint,
+            self.connection.config_digest,
+        ):
             raise Conflict("model_configuration_changed")
         # No metadata, document context, journal writes, SDK retries or correction retries.
         try:
@@ -85,18 +89,7 @@ class ModelConnectionService:
                     ),
                 ]
             ) as chunks:
-                text: str = ""
-                finish: str | None = None
-                chunk: Chunk
-                async for chunk in chunks:
-                    if (finish is not None and chunk.text) or len(text) > 1000:
-                        raise GenerationFailure(RunErrorCode.LLM_INVALID_RESPONSE)
-                    text += chunk.text
-                    if chunk.finish not in (None, "stop"):
-                        raise GenerationFailure(RunErrorCode.LLM_INVALID_RESPONSE)
-                    finish = chunk.finish or finish
-                if text.strip() != "OK" or finish != "stop":
-                    raise GenerationFailure(RunErrorCode.LLM_INVALID_RESPONSE)
+                await verify_chat_probe(chunks)
 
     async def _structured(self) -> None:
         async with self.runtime.capacity.hold():
@@ -117,3 +110,18 @@ def diagnostic_error(error: GenerationFailure | TimeoutError) -> str:
     if isinstance(error, StructuredGenerationFailure):
         return error.reason.value
     return error.code.value
+
+
+async def verify_chat_probe(chunks: AsyncIterator[Chunk]) -> None:
+    text: str = ""
+    finish: str | None = None
+    chunk: Chunk
+    async for chunk in chunks:
+        if (finish is not None and chunk.text) or len(text) > 1000:
+            raise GenerationFailure(RunErrorCode.LLM_INVALID_RESPONSE)
+        text += chunk.text
+        if chunk.finish not in (None, "stop"):
+            raise GenerationFailure(RunErrorCode.LLM_INVALID_RESPONSE)
+        finish = chunk.finish or finish
+    if text.strip() != "OK" or finish != "stop":
+        raise GenerationFailure(RunErrorCode.LLM_INVALID_RESPONSE)

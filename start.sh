@@ -5,7 +5,11 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 set +x
 umask 077
 project="${SAA_COMPOSE_PROJECT:-solution-architect-ai}"
-config="${SAA_ENV_FILE:-.env}"
+config='.env'
+config_temporary=''
+trap '[[ -z "$config_temporary" ]] || rm -f -- "$config_temporary"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 action="${1:-start}"
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [[ "$project" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || fail 'Некорректное имя установки.'
@@ -14,12 +18,13 @@ docker info >/dev/null 2>&1 || fail 'Docker недоступен. Запусти
 docker compose version >/dev/null 2>&1 || fail 'Нужен Docker Compose v2.'
 compose() { docker compose --project-name "$project" --env-file "$config" "$@"; }
 configure() {
-  local mode endpoint model key
+  local mode endpoint model key connection_mode
   printf 'Режим: 1 — внешняя модель, 2 — локальная, 3 — fake (только демонстрация)\n'
   read -r -p 'Выберите 1, 2 или 3: ' mode
   if [[ "$mode" == 3 ]]; then
-    endpoint='http://fake-llm:8000/v1'; model='fake-chat'; key='local-no-external-key'
+    endpoint='http://fake-llm:8000/v1'; model='fake-chat'; key='local-no-external-key'; connection_mode='fake'
   else
+    if [[ "$mode" == 1 ]]; then connection_mode=external; else connection_mode=local; fi
     [[ "$mode" == 1 || "$mode" == 2 ]] || fail 'Выберите режим 1, 2 или 3.'
     read -r -p 'OpenAI-compatible URL с /v1 (без ключа): ' endpoint
     [[ "$endpoint" =~ ^https?://[a-zA-Z0-9.:_-]+(/[a-zA-Z0-9._/-]*)?$ ]] || fail 'Нужен HTTP(S) URL без ключа, query, пробелов и userinfo.'
@@ -35,12 +40,14 @@ configure() {
   [[ ! -L "$config" ]] || fail 'Файл настроек не должен быть символьной ссылкой.'
   local temporary
   temporary="$(mktemp "${config}.XXXXXX")"
+  config_temporary="$temporary"
   if [[ -f "$config" ]]; then
-    sed '/^SAA_LLM__\(BASE_URL\|MODEL\|API_KEY\)=/d' "$config" > "$temporary"
+    sed '/^SAA_LLM__\(BASE_URL\|MODEL\|API_KEY\|CONNECTION_MODE\)=/d' "$config" > "$temporary"
   fi
-  printf "SAA_LLM__BASE_URL='%s'\nSAA_LLM__MODEL='%s'\nSAA_LLM__API_KEY='%s'\n" "$endpoint" "$model" "$key" >> "$temporary"
+  printf "SAA_LLM__BASE_URL='%s'\nSAA_LLM__MODEL='%s'\nSAA_LLM__API_KEY='%s'\nSAA_LLM__CONNECTION_MODE='%s'\n" "$endpoint" "$model" "$key" "$connection_mode" >> "$temporary"
   chmod 600 "$temporary"
   mv -- "$temporary" "$config"
+  config_temporary=""
   printf 'Настройки сохранены приватно. Запустите ./start.sh. Запросы к модели ещё не выполнялись.\n'
 }
 if [[ "$action" == configure ]]; then configure; exit; fi

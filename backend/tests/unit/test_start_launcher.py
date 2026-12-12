@@ -81,5 +81,6 @@ def test_model_reconfiguration_keeps_database_credentials_and_key_private(tmp_pa
         "SAA_DATABASE__CREDENTIALS__PASSWORD='keep-database'\n"
         "SAA_LLM__BASE_URL='https://example.invalid/v1'\n"
         "SAA_LLM__MODEL='model-name'\nSAA_LLM__API_KEY='private-test-key'\n"
+        "SAA_LLM__CONNECTION_MODE='external'\n"
     )
     assert config.stat().st_mode & 0o777 == 0o600

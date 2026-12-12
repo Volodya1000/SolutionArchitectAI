@@ -60,7 +60,14 @@ async function prepare(page: Page): Promise<void> {
   const responses: Readonly<Record<string, unknown>> = {
     '/api/projects': [project],
     [`/api/projects/${project.project_id}/tasks`]: [task],
-    '/api/model': { model: 'layout-readonly', available: true },
+    '/api/model/connection': {
+      model: 'layout-readonly',
+      endpoint: 'http://fake-llm:8000/v1',
+      mode: 'fake',
+      structured_mode: 'native_json_schema',
+      output_limit: 6912,
+      config_digest: 'fixture',
+    },
     '/api/preferences': { theme: 'light' },
     [`/api/tasks/${defaultTaskId}/architecture/history`]: history,
     [`/api/tasks/${defaultTaskId}/architecture/revisions/${head}/files`]: {

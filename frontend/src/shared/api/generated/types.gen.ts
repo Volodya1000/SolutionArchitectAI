@@ -1084,6 +1084,10 @@ export type CheckModel = {
    */
   authorized_requests: 2;
   /**
+   * Config Digest
+   */
+  config_digest: string;
+  /**
    * Endpoint
    */
   endpoint: string;
@@ -3324,6 +3328,10 @@ export type ModelCheckResult = {
  * ModelConnection
  */
 export type ModelConnection = {
+  /**
+   * Config Digest
+   */
+  config_digest: string;
   /**
    * Endpoint
    */

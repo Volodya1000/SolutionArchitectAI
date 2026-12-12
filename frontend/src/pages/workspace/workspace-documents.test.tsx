@@ -53,6 +53,7 @@ const server = setupServer(
     HttpResponse.json({
       model: 'fake-chat',
       endpoint: 'http://fake-llm:8000',
+      config_digest: 'test-profile',
       mode: 'fake',
       structured_mode: 'native_json_schema',
       output_limit: 6912,

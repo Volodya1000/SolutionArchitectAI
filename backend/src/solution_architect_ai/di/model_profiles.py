@@ -1,3 +1,5 @@
+import json
+from hashlib import sha256
 from ipaddress import ip_address
 from typing import Literal
 from urllib.parse import SplitResult, urlsplit
@@ -36,9 +38,15 @@ def connection_info(settings: LLMSettings) -> ModelConnection:
                 mode = "local"
         except ValueError:
             pass
+    mode = settings.connection_mode or mode
+    profile_json: str = json.dumps(
+        {**settings.model_dump(mode="json", exclude={"api_key"}), "connection_mode": mode},
+        sort_keys=True,
+    )
     return ModelConnection(
+        config_digest=sha256(profile_json.encode()).hexdigest(),
         model=settings.model,
-        endpoint=f"{endpoint.scheme}://{endpoint.netloc}",
+        endpoint=settings.base_url,
         mode=mode,
         structured_mode=StructuredMode(settings.structured_mode),
         output_limit=settings.output_limit,

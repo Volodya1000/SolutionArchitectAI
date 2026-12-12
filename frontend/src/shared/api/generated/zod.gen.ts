@@ -235,6 +235,7 @@ export const zChatUpdate = z.object({
  */
 export const zCheckModel = z.object({
   authorized_requests: z.literal(2),
+  config_digest: z.string(),
   endpoint: z.string(),
   model: z.string(),
 });
@@ -2167,6 +2168,7 @@ export const zStructuredMode = z.enum(['native_json_schema', 'json_text']);
  * ModelConnection
  */
 export const zModelConnection = z.object({
+  config_digest: z.string(),
   endpoint: z.string(),
   mode: z.enum(['local', 'external', 'fake']),
   model: z.string(),

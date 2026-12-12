@@ -14,6 +14,7 @@ services:
       SAA_LLM__BASE_URL: ${SAA_LLM__BASE_URL:-http://fake-llm:8000/v1}
       SAA_LLM__MODEL: ${SAA_LLM__MODEL:-fake-chat}
       SAA_LLM__API_KEY: ${SAA_LLM__API_KEY:-local-no-external-key}
+      SAA_LLM__CONNECTION_MODE:
       SAA_LLM__TRUST_ENV:
       SAA_LLM__CONTEXT_WINDOW:
       SAA_LLM__OUTPUT_LIMIT:

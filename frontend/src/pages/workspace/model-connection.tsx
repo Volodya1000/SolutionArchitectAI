@@ -1,3 +1,4 @@
+import type { z } from 'zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { request } from '../../shared/api/transport/client';
 import { zModelCheckResult, zModelConnection } from '../../shared/api/generated/zod.gen';
@@ -29,6 +30,7 @@ export function ModelConnectionIndicator() {
       request('/model/check', zModelCheckResult, {
         method: 'POST',
         body: JSON.stringify({
+          config_digest: connection?.config_digest,
           model: connection?.model,
           endpoint: connection?.endpoint,
           authorized_requests: 2,
@@ -57,25 +59,48 @@ export function ModelConnectionIndicator() {
           каждого запроса: {connection.output_limit} токенов. Для внешней модели это расходует ваш
           бюджет.
         </p>
+        <p>До успешной пробы подключение не подтверждено.</p>
         <p>Настройка: ./start.sh configure, затем ./start.sh. Ключ вводится скрыто.</p>
+        <Button
+          variant="ghost"
+          disabled={check.isPending}
+          onClick={() => {
+            check.reset();
+            void status.refetch();
+          }}
+        >
+          Обновить профиль
+        </Button>
         <Button disabled={check.isPending} onClick={() => check.mutate()}>
           {check.isPending ? 'Проверяем…' : 'Разрешить до 2 запросов и проверить'}
         </Button>
-        {check.data && (
-          <p role="status">
-            Чат: {check.data.chat_ok ? 'успешно' : 'не пройден'}. JSON:{' '}
-            {check.data.structured_ok ? 'успешно' : 'не пройден'}. Запросов: {check.data.requests}.
-            {check.data.error &&
-              ` ${errors[check.data.error] ?? 'Получен несовместимый ответ. Проверьте модель и структурированный режим.'}`}
-          </p>
-        )}
-        {check.isError && (
-          <p role="alert">
-            Проверка не завершена. Обновите профиль и проверьте доступность приложения.
-            Автоматического повтора нет.
-          </p>
-        )}
+        <ModelCheckStatus data={check.data} failed={check.isError} />
       </section>
     </details>
+  );
+}
+
+function ModelCheckStatus({
+  data,
+  failed,
+}: {
+  data: z.infer<typeof zModelCheckResult> | undefined;
+  failed: boolean;
+}) {
+  if (failed)
+    return (
+      <p role="alert">
+        Проверка не завершена. Обновите профиль и проверьте доступность приложения. Автоматического
+        повтора нет.
+      </p>
+    );
+  if (!data) return null;
+  return (
+    <p role="status">
+      Чат: {data.chat_ok ? 'успешно' : 'не пройден'}. JSON:{' '}
+      {data.structured_ok ? 'успешно' : 'не пройден'}. Запросов: {data.requests}.
+      {data.error &&
+        ` ${errors[data.error] ?? 'Получен несовместимый ответ. Проверьте модель и структурированный режим.'}`}
+    </p>
   );
 }

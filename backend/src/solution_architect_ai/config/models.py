@@ -58,6 +58,7 @@ class RetryConfig(Section):
 
 
 class LLMSettings(Section):
+    connection_mode: Literal["local", "external", "fake"] | None = Field(default=None, exclude=True)
     base_url: str = "http://fake-llm:8000/v1"
     model: str = "fake-chat"
     api_key: SecretStr | None = Field(default=None, repr=False)
@@ -82,6 +83,10 @@ class LLMSettings(Section):
             raise ValueError("LLM endpoint must be an HTTP URL")
         if url.username or url.password or url.query or url.fragment:
             raise ValueError("LLM URL cannot contain credentials, query or fragment")
+        if (self.connection_mode == "fake" and url.hostname != "fake-llm") or (
+            self.connection_mode in {"local", "external"} and url.hostname == "fake-llm"
+        ):
+            raise ValueError("LLM connection mode does not match the fake endpoint")
         TokenBudget(
             self.context_window,
             self.output_limit,

@@ -65,7 +65,14 @@ async function prepare(page: Page) {
     '/api/projects': [project],
     [`/api/projects/${taskId}/tasks`]: [task],
     [`/api/tasks/${taskId}`]: task,
-    '/api/model': { model: 'layout-readonly', available: true },
+    '/api/model/connection': {
+      model: 'layout-readonly',
+      endpoint: 'http://fake-llm:8000/v1',
+      mode: 'fake',
+      structured_mode: 'native_json_schema',
+      output_limit: 6912,
+      config_digest: 'fixture',
+    },
     '/api/preferences': { theme: 'light' },
     [`/api/tasks/${taskId}/architecture/history`]: history,
   };
