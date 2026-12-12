@@ -1,0 +1,83 @@
+[
+  {
+    "name": "cache-before-backend-initial",
+    "seconds": 105.838,
+    "bytes": 676641375,
+    "imageId": "sha256:38c57d7ad5806efd76d54aa39f35656e42cacb1abba2a8434bbec574866c0dff",
+    "log": "cache-before-backend-initial.log",
+    "export": "buildx --load",
+    "builder": "saa-p02-baseline-20261212"
+  },
+  {
+    "name": "cache-before-backend-repeat",
+    "seconds": 74.919,
+    "bytes": 676641375,
+    "imageId": "sha256:38c57d7ad5806efd76d54aa39f35656e42cacb1abba2a8434bbec574866c0dff",
+    "log": "cache-before-backend-repeat.log",
+    "export": "buildx --load",
+    "builder": "saa-p02-baseline-20261212"
+  },
+  {
+    "name": "cache-before-backend-python",
+    "seconds": 84.187,
+    "bytes": 676655591,
+    "imageId": "sha256:4ccd445e75ebaabba169fdc4670a5a7277efc94693f5b4456f8dc50c25d47394",
+    "log": "cache-before-backend-python.log",
+    "export": "buildx --load",
+    "builder": "saa-p02-baseline-20261212"
+  },
+  {
+    "name": "cache-after-backend-initial",
+    "seconds": 47.158,
+    "bytes": 672920764,
+    "imageId": "sha256:3f25072bde9c926f2e5560cab937b4ff0f5ff2258f14e4d73220c002d9123051",
+    "log": "cache-after-backend-initial.log",
+    "export": "buildx --load",
+    "builder": "saa-p02-baseline-20261212"
+  },
+  {
+    "name": "cache-after-backend-repeat",
+    "seconds": 19.324,
+    "bytes": 672920764,
+    "imageId": "sha256:3f25072bde9c926f2e5560cab937b4ff0f5ff2258f14e4d73220c002d9123051",
+    "log": "cache-after-backend-repeat.log",
+    "export": "buildx --load",
+    "builder": "saa-p02-baseline-20261212"
+  },
+  {
+    "name": "cache-after-backend-python",
+    "seconds": 22.576,
+    "bytes": 672924879,
+    "imageId": "sha256:89797bb4106cc66928602ae9a857dcde39bba14f772beafba689870da2fe5598",
+    "log": "cache-after-backend-python.log",
+    "export": "buildx --load",
+    "builder": "saa-p02-baseline-20261212"
+  },
+  {
+    "name": "cache-frontend-initial",
+    "seconds": 86.333,
+    "bytes": 104357043,
+    "imageId": "sha256:e874555a59c1cfca011cf8647bedac9d62ca35ab8a687b653378047fa60245b6",
+    "log": "cache-frontend-initial.log",
+    "export": "buildx --load",
+    "builder": "saa-p02-baseline-20261212"
+  },
+  {
+    "name": "cache-frontend-repeat",
+    "seconds": 3.877,
+    "bytes": 104357043,
+    "imageId": "sha256:e874555a59c1cfca011cf8647bedac9d62ca35ab8a687b653378047fa60245b6",
+    "log": "cache-frontend-repeat.log",
+    "export": "buildx --load",
+    "builder": "saa-p02-baseline-20261212"
+  },
+  {
+    "name": "cache-frontend-source",
+    "seconds": 36.415,
+    "bytes": 104357043,
+    "imageId": "sha256:e874555a59c1cfca011cf8647bedac9d62ca35ab8a687b653378047fa60245b6",
+    "log": "cache-frontend-source.log",
+    "export": "buildx --load",
+    "builder": "saa-p02-baseline-20261212"
+  }
+]

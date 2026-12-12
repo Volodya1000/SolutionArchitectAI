@@ -84,6 +84,42 @@ async def test_failed_first_preparation_remains_diagnosable_without_writes_from_
         assert ready.json()[0]["setup_error"] is None
 
 
+async def test_partial_uninitialized_repository_is_diagnosed_and_never_overwritten(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
+    monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path / "files"))
+    app: FastAPI = create_app()
+    service: WorkspacePublicationService = await app.state.dishka_container.get(
+        WorkspacePublicationService
+    )
+    project: ProjectSummary = (await service.list_projects())[0]
+    sessions: async_sessionmaker[AsyncSession] = await app.state.dishka_container.get(
+        async_sessionmaker[AsyncSession]
+    )
+    session: AsyncSession
+    async with sessions() as session:
+        row: WorkspaceRepositoryRow | None = await session.get(
+            WorkspaceRepositoryRow, project.workspace_id
+        )
+        assert row is not None
+        repository_path: Path = tmp_path / "git" / f"{row.repository_id}.git"
+    await asyncio.to_thread(repository_path.mkdir, parents=True)
+    sentinel: Path = repository_path / "retained-data"
+    await asyncio.to_thread(sentinel.write_bytes, b"Interrupted legacy preparation")
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            response: httpx.Response = await client.get("/api/projects")
+            repeated: httpx.Response = await client.get("/api/projects")
+        assert response.status_code == 200
+        assert response.json()[0]["can_create_tasks"] is False
+        assert response.json()[0]["setup_error"] == "git_repository_invalid"
+        assert repeated.json() == response.json()
+        assert await asyncio.to_thread(sentinel.read_bytes) == b"Interrupted legacy preparation"
+
+
 async def test_ready_project_get_does_not_write_sql_or_git_or_acquire_publication_lock(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

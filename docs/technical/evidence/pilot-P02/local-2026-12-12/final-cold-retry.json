@@ -1,0 +1,7 @@
+{
+  "stand": "final",
+  "action": "start",
+  "seconds": 28.343,
+  "exitCode": 0,
+  "log": "final-cold-retry.log"
+}

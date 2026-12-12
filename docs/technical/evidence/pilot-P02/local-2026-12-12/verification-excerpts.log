@@ -1,0 +1,47 @@
+review-targeted-green.log
+80 passed in 30.39s
+
+review-ui-green.log
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+
+projects-reviewed-final.log
+============================= 10 passed in 57.30s ==============================
+Quality backend-integration: passed.
+
+git-final.log
+36 passed in 7.91s
+
+partial-repository-red.log
+    | AssertionError: assert None == 'git_repository_invalid'
+FAILED backend/tests/integration/test_clean_installation.py::test_partial_uninitialized_repository_is_diagnosed_and_never_overwritten
+============================== 1 failed in 5.12s ===============================
+
+partial-repository-green.log
+============================== 1 passed in 4.22s ===============================
+Quality backend-integration: passed.
+
+backend-static-reviewed.log
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+[tester]	WARNING	nosec encountered (B104), but no failed test on file backend/src/solution_architect_ai/di/container.py:9
+[tester]	WARNING	nosec encountered (B603), but no failed test on file backend/test_helpers/publication_faults.py:57
+[tester]	WARNING	nosec encountered (B603), but no failed test on file backend/tests/quality/test_legacy_hooks.py:15
+[tester]	WARNING	nosec encountered (B607), but no failed test on file backend/tests/unit/test_git_object_encoding.py:11
+[tester]	WARNING	nosec encountered (B603), but no failed test on file backend/tests/unit/test_git_object_encoding.py:11
+[tester]	WARNING	nosec encountered (B607), but no failed test on file backend/tests/unit/test_start_launcher.py:52
+[tester]	WARNING	nosec encountered (B607), but no failed test on file backend/tests/unit/test_start_launcher.py:197
+[tester]	WARNING	nosec encountered (B607), but no failed test on file backend/tests/unit/test_start_launcher.py:221
+[tester]	WARNING	nosec encountered (B607), but no failed test on file tools/architecture_report.py:231
+[tester]	WARNING	nosec encountered (B603), but no failed test on file tools/architecture_report.py:231
+[tester]	WARNING	nosec encountered (B607), but no failed test on file tools/design_evaluation/reliability_series.py:79
+[tester]	WARNING	nosec encountered (B603), but no failed test on file tools/design_evaluation/reliability_series.py:79
+Quality backend-static: passed.
+
+frontend-static.log
+Quality frontend-static: passed.
+
+fake-e2e-final.log
+  1 passed (9.6s)
+
+final-test-types.log
+Success: no issues found in 1 source file

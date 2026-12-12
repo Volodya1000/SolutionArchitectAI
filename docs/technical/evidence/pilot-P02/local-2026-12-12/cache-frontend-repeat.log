@@ -1,0 +1,70 @@
+#0 building with "saa-p02-baseline-20261212" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.27kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 217B done
+#4 DONE 0.0s
+
+#5 [build 1/7] FROM docker.io/library/node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+#5 resolve docker.io/library/node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 0.0s done
+#5 DONE 0.0s
+
+#6 [stage-1 1/5] FROM docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#6 resolve docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae 0.0s done
+#6 DONE 0.1s
+
+#7 [internal] load build context
+#7 transferring context: 31.82kB 0.0s done
+#7 DONE 0.0s
+
+#8 [build 6/7] COPY frontend ./
+#8 CACHED
+
+#9 [stage-1 4/5] COPY --from=build /app/dist /usr/share/nginx/html
+#9 CACHED
+
+#10 [build 2/7] WORKDIR /app
+#10 CACHED
+
+#11 [stage-1 2/5] COPY --chmod=644 frontend/nginx.conf /etc/nginx/templates/nginx.conf.template
+#11 CACHED
+
+#12 [build 3/7] RUN --mount=type=secret,id=proxy_ca     if [ -s /run/secrets/proxy_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca; fi;     npm install --global pnpm@12.21.0
+#12 CACHED
+
+#13 [build 4/7] COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+#13 CACHED
+
+#14 [build 7/7] RUN pnpm typecheck && pnpm build
+#14 CACHED
+
+#15 [stage-1 3/5] COPY --chmod=755 frontend/container-defaults.envsh /docker-entrypoint.d/15-app-defaults.envsh
+#15 CACHED
+
+#16 [build 5/7] RUN --mount=type=secret,id=proxy_ca     if [ -s /run/secrets/proxy_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca; fi;     pnpm install --frozen-lockfile
+#16 CACHED
+
+#17 [stage-1 5/5] RUN chmod 755 /etc/nginx/templates && chmod -R a+rX /usr/share/nginx/html     && mkdir -p /tmp/nginx && chown 101:101 /tmp/nginx
+#17 CACHED
+
+#18 exporting to oci image format
+#18 exporting layers done
+#18 exporting manifest sha256:e874555a59c1cfca011cf8647bedac9d62ca35ab8a687b653378047fa60245b6 done
+#18 exporting config sha256:bf3649070fa9032ae1d3e4b7ccea01ac4f484d6d1a901ae6ead325f073c146e6 done
+#18 sending tarball
+#18 sending tarball 2.8s done
+#18 DONE 2.8s
+
+#19 importing to docker
+#19 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/saa-p02-baseline-20261212/saa-p02-baseline-202612120/66znnsmq3e6gat7xq8ln6li42

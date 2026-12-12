@@ -1,0 +1,108 @@
+#0 building with "saa-p02-baseline-20261212" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.27kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 217B done
+#4 DONE 0.0s
+
+#5 [build 1/7] FROM docker.io/library/node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+#5 resolve docker.io/library/node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 0.0s done
+#5 DONE 0.0s
+
+#6 [stage-1 1/5] FROM docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#6 resolve docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae 0.0s done
+#6 DONE 0.1s
+
+#7 [internal] load build context
+#7 transferring context: 32.19kB 0.1s done
+#7 DONE 0.1s
+
+#8 [build 2/7] WORKDIR /app
+#8 CACHED
+
+#9 [build 3/7] RUN --mount=type=secret,id=proxy_ca     if [ -s /run/secrets/proxy_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca; fi;     npm install --global pnpm@12.21.0
+#9 CACHED
+
+#10 [build 4/7] COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+#10 CACHED
+
+#11 [build 5/7] RUN --mount=type=secret,id=proxy_ca     if [ -s /run/secrets/proxy_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca; fi;     pnpm install --frozen-lockfile
+#11 CACHED
+
+#12 [build 6/7] COPY frontend ./
+#12 DONE 0.2s
+
+#13 [build 7/7] RUN pnpm typecheck && pnpm build
+#13 0.293 $ tsc --noEmit
+#13 26.69 $ vite build
+#13 27.56 vite v8.3.8 building client environment for production...
+#13 27.59 transforming...
+#13 28.52 ✓ 3622 modules transformed.
+#13 28.95 rendering chunks...
+#13 29.47 computing gzip size...
+#13 29.51 dist/index.html                                       0.94 kB │ gzip:   0.54 kB
+#13 29.51 dist/assets/index-DUDixRrz.css                       83.24 kB │ gzip:  16.57 kB
+#13 29.51 dist/assets/extraction-queries-CmtyhEQY.js            0.25 kB │ gzip:   0.19 kB
+#13 29.51 dist/assets/workspace-documents-DqbJ0Ytj.js           0.26 kB │ gzip:   0.20 kB
+#13 29.51 dist/assets/query-error-3y8Mq5iV.js                   0.27 kB │ gzip:   0.24 kB
+#13 29.51 dist/assets/rotate-ccw-clock-CddM_0z5.js              0.29 kB │ gzip:   0.24 kB
+#13 29.51 dist/assets/network-BkcQS2js.js                       0.41 kB │ gzip:   0.26 kB
+#13 29.51 dist/assets/file-text-BusSFM2g.js                     0.41 kB │ gzip:   0.27 kB
+#13 29.51 dist/assets/publication-TF1wTvqD.js                   1.90 kB │ gzip:   0.98 kB
+#13 29.51 dist/assets/readable-content-CcWTX1lF.js              2.38 kB │ gzip:   0.98 kB
+#13 29.51 dist/assets/use-extraction-history-D9QrwOfC.js        4.36 kB │ gzip:   2.02 kB
+#13 29.51 dist/assets/use-document-version-label-DNetfZW4.js    5.97 kB │ gzip:   2.83 kB
+#13 29.51 dist/assets/workspace-chat-02b68Z3m.js                7.84 kB │ gzip:   3.12 kB
+#13 29.51 dist/assets/decision-memory-QS7R0mS0.js              20.66 kB │ gzip:   6.45 kB
+#13 29.51 dist/assets/overview-DLWfvoBI.js                     22.20 kB │ gzip:   7.82 kB
+#13 29.51 dist/assets/clarifications-GryW5uL1.js               29.11 kB │ gzip:   8.10 kB
+#13 29.51 dist/assets/requirements-CkhRK9oQ.js                 33.90 kB │ gzip:  10.00 kB
+#13 29.51 dist/assets/documents-C0jx7SBV.js                    34.87 kB │ gzip:  10.41 kB
+#13 29.51 dist/assets/repository-0Ii7LpB3.js                   37.43 kB │ gzip:  10.43 kB
+#13 29.51 dist/assets/model-Ck08NJX1.js                        54.66 kB │ gzip:  12.72 kB
+#13 29.51 dist/assets/proposals-DY33_2aZ.js                    89.94 kB │ gzip:  23.27 kB
+#13 29.51 dist/assets/task-link-DNCdAdqZ.js                   258.12 kB │ gzip:  77.01 kB
+#13 29.51 dist/assets/index-DAwvWOP1.js                       272.13 kB │ gzip:  84.93 kB
+#13 29.51 dist/assets/chat-Cs8oiITY.js                        591.10 kB │ gzip: 176.05 kB
+#13 29.51
+#13 29.51 [plugin builtin:vite-reporter]
+#13 29.51 (!) Some chunks are larger than 500 kB after minification. Consider:
+#13 29.51 - Using dynamic import() to code-split the application
+#13 29.51 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+#13 29.51 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+#13 29.56 ✓ built in 1.99s
+#13 DONE 29.8s
+
+#14 [stage-1 2/5] COPY --chmod=644 frontend/nginx.conf /etc/nginx/templates/nginx.conf.template
+#14 CACHED
+
+#15 [stage-1 3/5] COPY --chmod=755 frontend/container-defaults.envsh /docker-entrypoint.d/15-app-defaults.envsh
+#15 CACHED
+
+#16 [stage-1 4/5] COPY --from=build /app/dist /usr/share/nginx/html
+#16 CACHED
+
+#17 [stage-1 5/5] RUN chmod 755 /etc/nginx/templates && chmod -R a+rX /usr/share/nginx/html     && mkdir -p /tmp/nginx && chown 101:101 /tmp/nginx
+#17 CACHED
+
+#18 exporting to oci image format
+#18 exporting layers done
+#18 exporting manifest sha256:e874555a59c1cfca011cf8647bedac9d62ca35ab8a687b653378047fa60245b6 done
+#18 exporting config sha256:bf3649070fa9032ae1d3e4b7ccea01ac4f484d6d1a901ae6ead325f073c146e6 done
+#18 sending tarball
+#18 sending tarball 4.0s done
+#18 DONE 4.0s
+
+#19 importing to docker
+#19 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/saa-p02-baseline-20261212/saa-p02-baseline-202612120/v1xw0ycl895bzs5cxekrehhy4
