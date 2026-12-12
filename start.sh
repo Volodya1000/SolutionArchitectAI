@@ -52,7 +52,7 @@ validate_profile() {
   esac
 }
 configure() {
-  local mode endpoint model key connection_mode
+  local mode endpoint model key connection_mode structured_mode=''
   printf 'Режим: 1 — внешняя модель, 2 — локальная, 3 — fake (только демонстрация)\n'
   read -r -p 'Выберите 1, 2 или 3: ' mode
   if [[ "$mode" == 3 ]]; then
@@ -71,14 +71,24 @@ configure() {
     [[ -n "$key" || "$mode" == 2 ]] || fail 'Для внешней модели нужен API-ключ.'
     key="${key:-local-no-external-key}"
   fi
+  if [[ "${endpoint%/}" == 'https://generativelanguage.googleapis.com/v1beta/openai' ]]; then
+    structured_mode=json_text
+  fi
   [[ ! -L "$config" ]] || fail 'Файл настроек не должен быть символьной ссылкой.'
   local temporary
   temporary="$(mktemp "${config}.XXXXXX")"
   config_temporary="$temporary"
   if [[ -f "$config" ]]; then
-    sed '/^SAA_LLM__\(BASE_URL\|MODEL\|API_KEY\|CONNECTION_MODE\)=/d' "$config" > "$temporary"
+    if [[ -n "$structured_mode" ]]; then
+      sed '/^SAA_LLM__\(BASE_URL\|MODEL\|API_KEY\|CONNECTION_MODE\|STRUCTURED_MODE\)=/d' "$config" > "$temporary"
+    else
+      sed '/^SAA_LLM__\(BASE_URL\|MODEL\|API_KEY\|CONNECTION_MODE\)=/d' "$config" > "$temporary"
+    fi
   fi
   printf "SAA_LLM__BASE_URL='%s'\nSAA_LLM__MODEL='%s'\nSAA_LLM__API_KEY='%s'\nSAA_LLM__CONNECTION_MODE='%s'\n" "$endpoint" "$model" "$key" "$connection_mode" >> "$temporary"
+  if [[ -n "$structured_mode" ]]; then
+    printf 'SAA_LLM__STRUCTURED_MODE=%s\n' "$structured_mode" >> "$temporary"
+  fi
   chmod 600 "$temporary"
   mv -- "$temporary" "$config"
   config_temporary=""

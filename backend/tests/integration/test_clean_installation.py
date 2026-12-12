@@ -1,7 +1,7 @@
 import asyncio
 from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Final
+from typing import BinaryIO, Final
 from uuid import UUID, uuid4
 
 import httpx
@@ -24,6 +24,7 @@ from solution_architect_ai.application.services.workspace_publication_service im
 )
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.infrastructure.git.repository import LocalArchitectureRepository
+from solution_architect_ai.infrastructure.git.repository_lock import LocalRepositoryLock
 from solution_architect_ai.persistence.architecture.operation_store import (
     SqlAlchemyPublicationStore,
 )
@@ -48,6 +49,39 @@ async def test_get_projects_before_startup_does_not_prepare_sql_or_git(
         assert not await asyncio.to_thread(lambda: list((tmp_path / "git").glob("*.git")))
     finally:
         await app.state.dishka_container.close()
+
+
+async def test_failed_first_preparation_remains_diagnosable_without_writes_from_get(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
+    monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path / "files"))
+
+    def unwritable_storage(_lock: LocalRepositoryLock, _repository_id: UUID) -> BinaryIO:
+        raise PermissionError("simulated read-only git-data")
+
+    app: FastAPI = create_app()
+    with monkeypatch.context() as patch:
+        patch.setattr(LocalRepositoryLock, "take", unwritable_storage)
+        async with app.router.lifespan_context(app):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response: httpx.Response = await client.get("/api/projects")
+                repeated: httpx.Response = await client.get("/api/projects")
+            assert response.status_code == 200
+            assert response.json()[0]["can_create_tasks"] is False
+            assert response.json()[0]["setup_error"] == "storage_unavailable"
+            assert repeated.json() == response.json()
+            assert not await asyncio.to_thread(lambda: list((tmp_path / "git").glob("*.git")))
+    recovered: FastAPI = create_app()
+    async with recovered.router.lifespan_context(recovered):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=recovered), base_url="http://test"
+        ) as client:
+            ready: httpx.Response = await client.get("/api/projects")
+        assert ready.json()[0]["can_create_tasks"] is True
+        assert ready.json()[0]["setup_error"] is None
 
 
 async def test_ready_project_get_does_not_write_sql_or_git_or_acquire_publication_lock(
@@ -276,6 +310,58 @@ async def test_missing_main_commit_is_reported_without_replacing_history(
         assert (await repository.commands.run(first.repository_id, ("show-ref",))).stdout == refs
 
 
+async def test_startup_repairs_sql_readiness_when_existing_task_refs_prove_history(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
+    monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path / "files"))
+    app: FastAPI = create_app()
+    async with app.router.lifespan_context(app):
+        service: WorkspacePublicationService = await app.state.dishka_container.get(
+            WorkspacePublicationService
+        )
+        repository: LocalArchitectureRepository = await app.state.dishka_container.get(
+            LocalArchitectureRepository
+        )
+        project: ProjectSummary = (await service.list_projects())[0]
+        first: TaskBinding = await service.create_task(
+            project.project_id, CreateTask(operation_id=uuid4(), title="Existing history")
+        )
+        refs: bytes = (await repository.commands.run(first.repository_id, ("show-ref",))).stdout
+        sessions: async_sessionmaker[AsyncSession] = await app.state.dishka_container.get(
+            async_sessionmaker[AsyncSession]
+        )
+        session: AsyncSession
+        async with sessions.begin() as session:
+            row: WorkspaceRepositoryRow | None = await session.get(
+                WorkspaceRepositoryRow, first.workspace_id
+            )
+            assert row is not None
+            row.provisioning_state = "uninitialized"
+        assert not (await service.list_projects())[0].can_create_tasks
+        restarted: FastAPI = create_app()
+        async with restarted.router.lifespan_context(restarted):
+            recovered: WorkspacePublicationService = await restarted.state.dishka_container.get(
+                WorkspacePublicationService
+            )
+            assert (await recovered.list_projects())[0].can_create_tasks
+        async with sessions() as session:
+            row = await session.get(WorkspaceRepositoryRow, first.workspace_id)
+            assert row is not None
+            assert row.provisioning_state == "ready"
+        assert (await repository.commands.run(first.repository_id, ("show-ref",))).stdout == refs
+
+
+async def interrupt_seed(
+    _repository: LocalArchitectureRepository, _scope: RepositoryScope, _seed: FrozenCommit
+) -> None:
+    raise OSError("simulated interrupted seed")
+
+
+async def interrupt_ack(_store: SqlAlchemyPublicationStore, _workspace_id: UUID) -> None:
+    raise OSError("simulated interruption before SQL commit")
+
+
 async def test_interrupted_git_seed_and_sql_acknowledgment_can_be_retried(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -294,11 +380,6 @@ async def test_interrupted_git_seed_and_sql_acknowledgment_can_be_retried(
     ] = LocalArchitectureRepository.write_objects
     project: ProjectSummary = (await service.list_projects())[0]
 
-    async def interrupt_seed(
-        _repository: LocalArchitectureRepository, _scope: RepositoryScope, _seed: FrozenCommit
-    ) -> None:
-        raise OSError("simulated interrupted seed")
-
     try:
         with monkeypatch.context() as patch:
             patch.setattr(LocalArchitectureRepository, "write_objects", interrupt_seed)
@@ -308,12 +389,6 @@ async def test_interrupted_git_seed_and_sql_acknowledgment_can_be_retried(
             assert not await asyncio.to_thread(lambda: list((tmp_path / "git").glob("*.git")))
         assert LocalArchitectureRepository.write_objects == original_write
         with monkeypatch.context() as patch:
-
-            async def interrupt_ack(
-                _store: SqlAlchemyPublicationStore, _workspace_id: UUID
-            ) -> None:
-                raise OSError("simulated interruption before SQL commit")
-
             patch.setattr(SqlAlchemyPublicationStore, "mark_repository_ready", interrupt_ack)
             with pytest.raises(OSError, match="simulated interruption before SQL commit"):
                 await service.provision_project(project.project_id)

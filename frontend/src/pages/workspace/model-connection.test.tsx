@@ -53,3 +53,28 @@ it('shows the destination and checks the displayed profile on demand without bud
   expect(await screen.findByRole('status')).toHaveTextContent('Чат: успешно. JSON: успешно.');
   expect(checks).toBe(2);
 });
+
+it('explains a provider outage after a successful chat probe', async () => {
+  server.use(
+    http.get('/api/model/connection', () =>
+      HttpResponse.json({
+        config_digest: 'external-profile',
+        model: 'gemini-model',
+        endpoint: 'https://provider.invalid/v1',
+        mode: 'external',
+        structured_mode: 'native_json_schema',
+      }),
+    ),
+    http.post('/api/model/check', () =>
+      HttpResponse.json({ chat_ok: true, structured_ok: false, error: 'unavailable' }),
+    ),
+  );
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ModelConnectionIndicator />
+    </QueryClientProvider>,
+  );
+  await userEvent.click(await screen.findByText('gemini-model · Внешняя'));
+  await userEvent.click(screen.getByRole('button', { name: 'Проверить подключение' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('Провайдер недоступен');
+});

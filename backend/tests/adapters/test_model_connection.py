@@ -42,6 +42,7 @@ class ProbeTransport(Provider):
         (404, 200, "llm_rejected", 1),
         (200, 400, "unsupported", 2),
         (503, 200, "llm_unavailable", 1),
+        (200, 503, "unavailable", 2),
         (0, 200, "llm_connection", 1),
     ],
 )

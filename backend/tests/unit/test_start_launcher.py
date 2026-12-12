@@ -100,6 +100,28 @@ def test_model_reconfiguration_keeps_database_credentials_and_key_private(tmp_pa
     assert config.stat().st_mode & 0o777 == 0o600
 
 
+def test_gemini_configuration_selects_validated_json_text_and_preserves_other_settings(
+    tmp_path: Path,
+) -> None:
+    scripts: Path = launcher(tmp_path)
+    config: Path = tmp_path / ".env"
+    config.write_text("SAA_LLM__STRUCTURED_MODE=native_json_schema\nSAA_LLM__OUTPUT_LIMIT=6912\n")
+    result: subprocess.CompletedProcess[str] = run_launcher(
+        tmp_path,
+        scripts,
+        "configure",
+        input_text=(
+            "1\nhttps://generativelanguage.googleapis.com/v1beta/openai/\n"
+            "gemini-3.1-flash-lite\nprivate-test-key\n"
+        ),
+    )
+    assert result.returncode == 0
+    assert "SAA_LLM__STRUCTURED_MODE=json_text\n" in config.read_text()
+    assert "native_json_schema" not in config.read_text()
+    assert "SAA_LLM__OUTPUT_LIMIT=6912\n" in config.read_text()
+    assert "private-test-key" not in result.stdout + result.stderr
+
+
 @pytest.mark.parametrize(
     ("action", "expected_flag"), [("start", "--no-build"), ("update", "--build")]
 )

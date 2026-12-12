@@ -139,6 +139,8 @@ def test_automated_test_mode_can_use_the_default_fake_profile(tmp_path: Path) ->
         ("https://provider.invalid/v1", "fake-chat", "private-test-key"),
         ("https://provider.invalid/v1", "real-model", ""),
         ("https://provider.invalid/v1", "real-model", "local-no-external-key"),
+        ("https://provider.invalid/v1", "", "private-test-key"),
+        ("https://provider.invalid/v1", " ", "private-test-key"),
     ],
 )
 def test_external_profile_requires_real_endpoint_model_and_key(

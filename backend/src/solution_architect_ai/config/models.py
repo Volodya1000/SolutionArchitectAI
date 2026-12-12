@@ -60,7 +60,7 @@ class RetryConfig(Section):
 class LLMSettings(Section):
     connection_mode: Literal["local", "external", "fake"] | None = Field(default=None, exclude=True)
     base_url: str = "http://fake-llm:8000/v1"
-    model: str = "fake-chat"
+    model: str = Field(default="fake-chat", min_length=1, pattern=r"^\S+$")
     api_key: SecretStr | None = Field(default=None, repr=False)
     trust_env: bool = Field(default=False, exclude=True)
     context_window: int = Field(default=4096, ge=512)

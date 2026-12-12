@@ -62,6 +62,7 @@ class WorkspacePublicationService:
         self._publication_for_task: Callable[[UUID], Awaitable[ArchitecturePublicationService]] = (
             publication_for_task
         )
+        self._preparation_errors: dict[UUID, str] = {}
 
     async def create_task(self, project_id: UUID, command: CreateTask) -> TaskBinding:
         await self.provision_project(project_id)
@@ -74,32 +75,29 @@ class WorkspacePublicationService:
     async def provision_project(self, project_id: UUID) -> str:
         project: ProjectScope = await self._project_scope(project_id)
         scope: RepositoryScope = RepositoryScope(project.workspace_id, project.repository_id)
-        return await provision_repository(self._context, self._runtime, scope)
+        head: str = await provision_repository(self._context, self._runtime, scope)
+        self._preparation_errors.pop(project_id, None)
+        return head
 
     async def list_projects(self) -> list[ProjectSummary]:
         store: TaskStore
         async with self._task_store.open() as store:
             projects: list[ProjectSummary] = await store.list_projects(self._workspace_id)
-        results: list[ProjectSummary] = []
-        project: ProjectSummary
-        for project in projects:
-            if not project.can_create_tasks:
-                results.append(project)
-                continue
-            try:
-                scope: ProjectScope = await self._project_scope(project.project_id)
-                await self._repository.read_head(
-                    RepositoryScope(scope.workspace_id, scope.repository_id), "refs/heads/main"
-                )
-            except ArchitectureFailure as error:
-                results.append(replace(project, can_create_tasks=False, setup_error=error.code))
-            except (OSError, TimeoutError):
-                results.append(
-                    replace(project, can_create_tasks=False, setup_error="storage_unavailable")
-                )
-            else:
-                results.append(project)
-        return results
+        return [await self._get_project_status(project) for project in projects]
+
+    async def _get_project_status(self, project: ProjectSummary) -> ProjectSummary:
+        if not project.can_create_tasks:
+            return replace(project, setup_error=self._preparation_errors.get(project.project_id))
+        try:
+            scope: ProjectScope = await self._project_scope(project.project_id)
+            await self._repository.read_head(
+                RepositoryScope(scope.workspace_id, scope.repository_id), "refs/heads/main"
+            )
+        except ArchitectureFailure as error:
+            return replace(project, can_create_tasks=False, setup_error=error.code)
+        except (OSError, TimeoutError):
+            return replace(project, can_create_tasks=False, setup_error="storage_unavailable")
+        return project
 
     async def prepare_projects(self) -> None:
         if not self._actor.can_write:
@@ -111,9 +109,10 @@ class WorkspacePublicationService:
         for project in projects:
             try:
                 await self.provision_project(project.project_id)
-            except (ArchitectureFailure, OSError, TimeoutError):
-                # Keep the UI available to diagnose/restore an existing volume.
-                continue
+            except ArchitectureFailure as error:
+                self._preparation_errors[project.project_id] = error.code
+            except (OSError, TimeoutError):
+                self._preparation_errors[project.project_id] = "storage_unavailable"
 
     async def _prepare_task(self, project_id: UUID, command: CreateTask) -> TaskBinding:
         scope: ProjectScope = await self._project_scope(project_id)

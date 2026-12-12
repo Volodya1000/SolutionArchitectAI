@@ -16,6 +16,7 @@ const errors: Record<string, string> = {
   llm_timeout: 'Истекло время ожидания ответа модели.',
   rate_limited: 'Провайдер ограничил число запросов. Проверьте квоту.',
   llm_unavailable: 'Провайдер недоступен или ограничил число запросов.',
+  unavailable: 'Провайдер недоступен. Повторите проверку позднее.',
 };
 
 export function ModelConnectionIndicator() {

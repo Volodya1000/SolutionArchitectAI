@@ -338,13 +338,7 @@ class LocalArchitectureRepository:
             )
         ancestry_code: int = 1
         if present:
-            ancestry: CompletedProcess[bytes] = await self.commands.run(
-                scope.repository_id,
-                ("merge-base", "--is-ancestor", frozen.planned_sha, head),
-                check=False,
-            )
-            # Git 2.43 also returns 1 for broken ancestry, with an error on stderr.
-            ancestry_code = ancestry.returncode if not ancestry.stderr else -1
+            ancestry_code = await self._get_ancestry_code(scope, frozen.planned_sha, head)
         if ancestry_code not in (0, 1):
             return PublicationEvidence(
                 present,
@@ -372,6 +366,15 @@ class LocalArchitectureRepository:
             reconciliation,
             "Git publication evidence is inconsistent" if reconciliation else None,
         )
+
+    async def _get_ancestry_code(self, scope: RepositoryScope, base_sha: str, head_sha: str) -> int:
+        ancestry: CompletedProcess[bytes] = await self.commands.run(
+            scope.repository_id,
+            ("merge-base", "--is-ancestor", base_sha, head_sha),
+            check=False,
+        )
+        # Git 2.43 also returns 1 for broken ancestry, with an error on stderr.
+        return ancestry.returncode if not ancestry.stderr else -1
 
     async def inspect_commit(
         self, scope: RepositoryScope, frozen: FrozenCommit

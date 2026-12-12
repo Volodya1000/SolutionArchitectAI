@@ -230,9 +230,9 @@ function TaskOptions({
         <p role="alert" className="notice">
           Хранилище проекта недоступно ({project.setup_error}). Остановите приложение и проверьте
           подключение git-data. При потере восстановите согласованную резервную копию git-data, БД и
-          file-data. Не удаляйте volumes.{' '}
+          file-data. После исправления перезапустите приложение. Не удаляйте volumes.{' '}
           <Button variant="ghost" onClick={() => void selection.projects.refetch()}>
-            Повторить подготовку
+            Проверить состояние
           </Button>
         </p>
       )}
