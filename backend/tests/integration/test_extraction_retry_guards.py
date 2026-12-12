@@ -26,6 +26,9 @@ from solution_architect_ai.application.errors.document_errors import (
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.errors.extraction_retry_errors import ExtractionRetryConflict
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_source_correction import (
+    ClarificationSourceCorrection,
+)
 from solution_architect_ai.application.internal.workflows.extraction.extraction_context_assembler import (
     ExtractionContextAssembler,
 )
@@ -299,7 +302,10 @@ async def test_readonly_and_foreign_task_cannot_authorize_retry(
     )
     actor: ActorContext = await resources.container.get(ActorContext)
     readonly: ExtractionRetryService = ExtractionRetryService(
-        stores, assembler, replace(actor, can_write=False)
+        stores,
+        assembler,
+        replace(actor, can_write=False),
+        await resources.container.get(ClarificationSourceCorrection),
     )
     assert (await readonly.availability(run.id)).reason == "permission_denied"
     command: ExtractionRetry = ExtractionRetry(operation_id=uuid4(), expected_requests=0)
@@ -312,6 +318,7 @@ async def test_readonly_and_foreign_task_cannot_authorize_retry(
         SqlAlchemyStoreContext(sessions, partial(SqlAlchemyExtractionRetryStore, task_id=uuid4())),
         assembler,
         actor,
+        await resources.container.get(ClarificationSourceCorrection),
     )
     with pytest.raises(Missing):
         await foreign.retry(run.id, command)

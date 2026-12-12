@@ -105,6 +105,19 @@
   max-width: 100%;
   margin: 0.3rem 0.5rem 0.3rem 0;
 }
+.evidence-recovery fieldset {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin-block: 1rem;
+}
+.evidence-recovery select,
+.evidence-recovery textarea {
+  min-width: 0;
+  width: 100%;
+}
 
 .evidence-list {
   list-style: none;

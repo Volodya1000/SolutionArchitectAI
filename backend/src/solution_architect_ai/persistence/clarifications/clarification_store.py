@@ -24,6 +24,9 @@ from solution_architect_ai.application.models.outbound.clarification_step_models
     ClarificationStepResult,
     clarification_step_adapter,
 )
+from solution_architect_ai.application.models.outbound.evidence_recovery_models import (
+    EvidenceFailureRecord,
+)
 from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.persistence.clarifications.clarification_commands import (
     ClarificationCommands,
@@ -39,11 +42,28 @@ from solution_architect_ai.persistence.clarifications.clarification_models impor
 from solution_architect_ai.persistence.clarifications.clarification_queries import (
     ClarificationQueries,
 )
+from solution_architect_ai.persistence.extractions.evidence_failure_models import EvidenceFailureRow
 from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.stored_data import read_stored_json, read_stored_json_value
 
 
 class SqlAlchemyClarificationStore(ClarificationQueries):
+    async def save_evidence_failure(self, run_id: UUID, record: EvidenceFailureRecord) -> None:
+        await self.extraction(run_id)
+        statement: Insert = (
+            insert(EvidenceFailureRow)
+            .values(
+                id=record.view.id,
+                run_id=run_id,
+                requests=record.view.requests,
+                snapshot_json=record.model_dump_json(),
+            )
+            .on_conflict_do_nothing(
+                index_elements=[EvidenceFailureRow.run_id, EvidenceFailureRow.requests]
+            )
+        )
+        await self.session.execute(statement)
+
     async def review_mandatory_answer(
         self, run_id: UUID, decision: DecisionResult, verdict: SourceReviewVerdict
     ) -> None:

@@ -20,6 +20,9 @@ from solution_architect_ai.application.models.outbound.clarification_review_mode
 from solution_architect_ai.application.models.outbound.clarification_step_models import (
     ClarificationStepResult,
 )
+from solution_architect_ai.application.models.outbound.evidence_recovery_models import (
+    EvidenceFailureRecord,
+)
 
 
 class ClarificationReadStore(Protocol):
@@ -56,6 +59,8 @@ class ClarificationExecutionStore(Protocol):
 
 
 class ClarificationReviewStore(Protocol):
+    async def save_evidence_failure(self, run_id: UUID, record: EvidenceFailureRecord) -> None: ...
+
     async def save_conflict_assessments(
         self, run_id: UUID, assessments: list[ConflictAssessment]
     ) -> None: ...

@@ -1,3 +1,4 @@
+import asyncio
 from dataclasses import dataclass, field
 from typing import Final, Protocol
 from uuid import UUID, uuid4
@@ -7,14 +8,30 @@ import pytest
 from dishka import AsyncContainer, make_async_container
 from fastapi import FastAPI
 from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from backend.test_helpers.evidence_recovery import EvidenceRecoveryCase, fail_adjacent_quote
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
+from solution_architect_ai.application.errors.extraction_retry_errors import ExtractionRetryConflict
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.evidence_recovery_models import (
+    EvidenceFailureView,
+    SourceCorrection,
+)
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.extraction_retry_models import (
+    ExtractionRetry,
+    ExtractionRetryAvailability,
+    ExtractionRetryReceipt,
+)
+from solution_architect_ai.application.models.outbound.evidence_recovery_models import (
+    EvidenceCorrectionAudit,
+)
 from solution_architect_ai.application.models.outbound.extraction_models import PartResult
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredRequest,
@@ -40,6 +57,8 @@ from solution_architect_ai.di.providers.extraction import ExtractionProvider
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
 from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
+from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
+from solution_architect_ai.persistence.extractions.extraction_retry_models import ExtractionRetryRow
 from solution_architect_ai.presentation.dependencies.conversations import extraction_retry_service
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
@@ -82,6 +101,46 @@ async def saved_parts(resources: ExtractionResources, run_id: UUID) -> list[Part
     store: ExtractionStore
     async with resources.stores.open() as store:
         return await store.parts(run_id)
+
+
+async def stored_extraction_snapshot(resources: ExtractionResources, run_id: UUID) -> str:
+    sessions: async_sessionmaker[AsyncSession] = await resources.container.get(
+        async_sessionmaker[AsyncSession]
+    )
+    async with sessions() as session:
+        snapshot: str | None = await session.scalar(
+            select(ExtractionRow.snapshot_json).where(ExtractionRow.id == run_id)
+        )
+    assert snapshot is not None
+    return snapshot
+
+
+async def assert_source_correction_audit(
+    resources: ExtractionResources,
+    command: ExtractionRetry,
+    failure: EvidenceFailureView,
+    previous_snapshot: str,
+) -> None:
+    sessions: async_sessionmaker[AsyncSession] = await resources.container.get(
+        async_sessionmaker[AsyncSession]
+    )
+    async with sessions() as session:
+        journal: ExtractionRetryRow | None = await session.scalar(
+            select(ExtractionRetryRow).where(
+                ExtractionRetryRow.operation_id == command.operation_id
+            )
+        )
+        assert journal is not None
+        assert journal.source_correction_json is not None
+        audit: EvidenceCorrectionAudit = EvidenceCorrectionAudit.model_validate_json(
+            journal.source_correction_json
+        )
+        assert audit.failure_id == failure.id
+        assert audit.actor_name == "Локальный архитектор"
+        assert audit.reason == "Проверена дословная цитата в соседнем абзаце"
+        assert audit.previous_source == failure.source
+        assert audit.corrected_source == failure.matching_sources[0]
+        assert journal.previous_snapshot_json == previous_snapshot
 
 
 async def verify_completion(
@@ -186,3 +245,105 @@ async def test_public_retry_continues_saved_checkpoint_without_regenerating_its_
             assert (await resources.view(case.failed.id)).model_dump() == completed.model_dump()
     finally:
         await app.state.dishka_container.close()
+
+
+async def test_evidence_retry_preserves_saved_candidates_and_only_repeats_failed_questions(
+    resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case: EvidenceRecoveryCase = await fail_adjacent_quote(resources, monkeypatch)
+    retry: ExtractionRetryService = await resources.container.get(ExtractionRetryService)
+    assert (await retry.availability(case.failed.id)).eligible
+    case.model.available = True
+    command: ExtractionRetry = ExtractionRetry(
+        operation_id=uuid4(), expected_requests=case.failed.requests
+    )
+    receipt: ExtractionRetryReceipt = await retry.retry(case.failed.id, command)
+    restored: AsyncContainer = await restore_resources(resources)
+    worker: ExtractionWorker = await restored.get(ExtractionWorker)
+    await worker.execute(case.failed.id)
+    result: ExtractionView = await resources.view(case.failed.id)
+    assert result.status in {RunStatus.WAITING_INPUT, RunStatus.COMPLETED}, result.error_code
+    assert result.requirements == case.failed.requirements
+    assert await saved_parts(resources, result.id) == case.parts
+    assert case.model.extraction_calls == 1
+    assert case.model.question_calls == 3
+    assert result.corrections == case.failed.corrections == 1
+    retry = await restored.get(ExtractionRetryService)
+    assert await retry.retry(result.id, command) == receipt
+    assert await resources.view(result.id) == result
+
+
+async def test_adjacent_source_correction_survives_restart_and_preserves_failed_attempt(
+    resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case: EvidenceRecoveryCase = await fail_adjacent_quote(resources, monkeypatch)
+    restored: AsyncContainer = await restore_resources(resources)
+    retry: ExtractionRetryService = await restored.get(ExtractionRetryService)
+    availability: ExtractionRetryAvailability = await retry.availability(case.failed.id)
+    failure: EvidenceFailureView | None = availability.failure
+    assert failure is not None
+    assert failure.source.status == "unverified"
+    assert failure.source.reason == "quote_not_in_context"
+    assert len(failure.matching_sources) == 1
+    assert availability.saved_requirements == len(case.failed.requirements) > 0
+    assert availability.phase == "clarifications"
+    before_snapshot: str = await stored_extraction_snapshot(resources, case.failed.id)
+    command: ExtractionRetry = ExtractionRetry(
+        operation_id=uuid4(),
+        expected_requests=case.failed.requests,
+        source_correction=SourceCorrection(
+            failure_id=failure.id,
+            fragment_id=failure.matching_sources[0].fragment_id,
+            reason="Проверена дословная цитата в соседнем абзаце",
+        ),
+    )
+    first_receipt: ExtractionRetryReceipt
+    second_receipt: ExtractionRetryReceipt
+    first_receipt, second_receipt = await asyncio.gather(
+        retry.retry(case.failed.id, command), retry.retry(case.failed.id, command)
+    )
+    assert second_receipt == first_receipt
+    restored = await restore_resources(resources)
+    worker: ExtractionWorker = await restored.get(ExtractionWorker)
+    await worker.execute(case.failed.id)
+    result: ExtractionView = await resources.view(case.failed.id)
+    assert result.status in {RunStatus.COMPLETED, RunStatus.WAITING_INPUT}, result.error_code
+    assert result.requirements == case.failed.requirements
+    assert all(requirement.status == "needs_review" for requirement in result.requirements)
+    assert await saved_parts(resources, result.id) == case.parts
+    assert case.model.extraction_calls == 1
+    assert case.model.question_calls == 2
+    assert result.corrections == case.failed.corrections == 1
+    await assert_source_correction_audit(resources, command, failure, before_snapshot)
+
+
+async def test_repeated_invalid_evidence_exhausts_only_two_explicit_retries(
+    resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case: EvidenceRecoveryCase = await fail_adjacent_quote(resources, monkeypatch)
+    retry: ExtractionRetryService = await resources.container.get(ExtractionRetryService)
+    worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
+    retry_number: int
+    for retry_number in (1, 2):
+        before: ExtractionView = await resources.view(case.failed.id)
+        receipt: ExtractionRetryReceipt = await retry.retry(
+            before.id, ExtractionRetry(operation_id=uuid4(), expected_requests=before.requests)
+        )
+        assert receipt.retry_number == retry_number
+        await worker.execute(before.id)
+        after: ExtractionView = await resources.view(before.id)
+        assert after.status == RunStatus.FAILED
+        assert after.error_code == "evidence_invalid"
+        assert after.requests == before.requests + 1
+        assert after.corrections == before.corrections == 1
+        assert after.requirements == before.requirements
+    availability: ExtractionRetryAvailability = await retry.availability(case.failed.id)
+    assert availability.reason == "attempt_limit"
+    assert availability.attempts_used == 2
+    with pytest.raises(ExtractionRetryConflict, match="attempt_limit"):
+        await retry.retry(
+            case.failed.id,
+            ExtractionRetry(operation_id=uuid4(), expected_requests=availability.expected_requests),
+        )
+    assert case.model.extraction_calls == 1
+    assert case.model.question_calls == 4

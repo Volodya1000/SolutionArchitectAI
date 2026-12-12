@@ -1,6 +1,9 @@
-from functools import partial
 from uuid import UUID
 
+from solution_architect_ai.application.errors.structured_errors import (
+    StructuredErrorCode,
+    StructuredGenerationFailure,
+)
 from solution_architect_ai.application.internal.context.clarifications.clarification_history_matcher import (
     ClarificationHistoryMatcher,
 )
@@ -12,6 +15,9 @@ from solution_architect_ai.application.internal.models.clarification_agent_model
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
+)
+from solution_architect_ai.application.internal.models.evidence_recovery import (
+    ClarificationEvidenceFailure,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.validation.clarification_validation import (
@@ -33,28 +39,45 @@ class ClarificationAgent:
     async def clarify(
         self, context: ClarificationContext, budget: ExecutionBudget
     ) -> list[ClarificationQuestion]:
-        payload: ClarificationSet = await self.structured_output_generator.generate(
-            StructuredRequest(context.part.messages, context.profile),
-            ClarificationSet,
-            budget,
-            validator=partial(validate_clarifications, context=context),
-        )
-        questions: list[ClarificationQuestion] = []
-        existing: dict[str, ClarificationQuestion] = {
-            question.gap_key: question for question in context.history
-        }
-        matcher: ClarificationHistoryMatcher = ClarificationHistoryMatcher(
-            context.all_fragments or context.part.fragments, context.requirements
-        )
-        questions = [
-            build_question(candidate, context, existing, matcher) for candidate in payload.questions
-        ]
-        emitted: set[UUID] = {question.id for question in questions}
-        previous_question: ClarificationQuestion
-        for previous_question in context.history:
-            if previous_question.id in emitted or previous_question.status == "open":
-                continue
-            carried: ClarificationQuestion | None = matcher.rebind(previous_question)
-            if carried is not None:
-                questions.append(carried)
-        return questions
+        last_payload: ClarificationSet | None = None
+
+        def validate(payload: ClarificationSet) -> None:
+            nonlocal last_payload
+            last_payload = payload
+            validate_clarifications(payload, context)
+
+        try:
+            payload: ClarificationSet = await self.structured_output_generator.generate(
+                StructuredRequest(context.part.messages, context.profile),
+                ClarificationSet,
+                budget,
+                validator=validate,
+            )
+        except StructuredGenerationFailure as error:
+            if error.reason == StructuredErrorCode.EVIDENCE_INVALID and last_payload is not None:
+                raise ClarificationEvidenceFailure(last_payload, error.diagnostic) from None
+            raise
+        return map_clarification_questions(payload, context)
+
+
+def map_clarification_questions(
+    payload: ClarificationSet, context: ClarificationContext
+) -> list[ClarificationQuestion]:
+    existing: dict[str, ClarificationQuestion] = {
+        question.gap_key: question for question in context.history
+    }
+    matcher: ClarificationHistoryMatcher = ClarificationHistoryMatcher(
+        context.all_fragments or context.part.fragments, context.requirements
+    )
+    questions = [
+        build_question(candidate, context, existing, matcher) for candidate in payload.questions
+    ]
+    emitted: set[UUID] = {question.id for question in questions}
+    previous_question: ClarificationQuestion
+    for previous_question in context.history:
+        if previous_question.id in emitted or previous_question.status == "open":
+            continue
+        carried: ClarificationQuestion | None = matcher.rebind(previous_question)
+        if carried is not None:
+            questions.append(carried)
+    return questions

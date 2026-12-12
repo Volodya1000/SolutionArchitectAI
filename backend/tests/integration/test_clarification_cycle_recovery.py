@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from pydantic import BaseModel
 
 from backend.test_helpers.clarification_graph import (
     DOCUMENT,
@@ -13,6 +14,7 @@ from backend.test_helpers.clarification_graph import (
     install_questions,
     start_fresh,
 )
+from backend.test_helpers.evidence_recovery import EvidenceModelInvocation
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
 from solution_architect_ai.application.internal.workflows.clarifications.clarification_workflow import (
@@ -25,6 +27,14 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
 )
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.extraction_retry_models import (
+    ExtractionRetry,
+    ExtractionRetryAvailability,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredRequest,
+    StructuredResponse,
+)
 from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
     ClarificationStore,
 )
@@ -32,8 +42,12 @@ from solution_architect_ai.application.protocols.outbound.extraction_protocols i
     ExtractionStore,
 )
 from solution_architect_ai.application.services.clarification_service import ClarificationService
+from solution_architect_ai.application.services.extraction_retry_service import (
+    ExtractionRetryService,
+)
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.extraction_graph import LangGraphExtraction
+from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
 from solution_architect_ai.infrastructure.workers.extraction_worker import ExtractionWorker
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
@@ -245,3 +259,80 @@ async def test_scheduler_resumes_closed_blockers_without_local_resume_marker(
     assert (await cycle_case.resources.view(cycle_case.run_id)).requests == cycle_case.requests
     async with cycle_case.resources.stores.open() as extraction_store:
         assert cycle_case.run_id not in {item.id for item in await extraction_store.pending()}
+
+
+async def test_evidence_retry_after_answer_review_preserves_answer_question_and_sources(
+    resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original: EvidenceModelInvocation = LangChainStructuredModel.invoke
+    available: bool = False
+    extraction_calls: int = 0
+
+    async def controlled[T: BaseModel](
+        model: LangChainStructuredModel, request: StructuredRequest, schema: type[T]
+    ) -> StructuredResponse[T]:
+        nonlocal extraction_calls
+        if schema.__name__ == "RequirementsExtraction":
+            extraction_calls += 1
+        if schema.__name__ == "SourceReviewVerdict" and not available:
+            value: T = schema.model_validate(
+                {
+                    "resolved": False,
+                    "reason": "Проверка источника",
+                    "evidence": [{"fragment_id": "unknown", "quote": "Неподтверждённая цитата"}],
+                }
+            )
+            return StructuredResponse(value.model_dump_json(), "stop", parsed=value)
+        return await original(model, request, schema)
+
+    monkeypatch.setattr(LangChainStructuredModel, "invoke", controlled)
+    document: str = "\n\n".join(
+        (
+            "[clarification:mandatory-conflict]",
+            "Обязательное хранение 30 дней.",
+            "Удаление через 7 дней.",
+        )
+    )
+    version: DocumentVersionView = await upload(
+        resources,
+        document,
+    )
+    run: ExtractionView = await resources.start([version.version_id])
+    worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
+    service: ClarificationService = await resources.container.get(ClarificationService)
+    await worker.execute(run.id)
+    initial: ClarificationView = await service.get(run.id)
+    assert len(initial.questions) == 1
+    assert initial.questions[0].mandatory_conflict is not None
+    await service.answer(run.id, initial.questions[0].id, answer(initial.questions[0]))
+    await worker.execute(run.id)
+    failed: ExtractionView = await resources.view(run.id)
+    assert failed.status == RunStatus.FAILED
+    assert failed.error_code == "evidence_invalid"
+    before: ClarificationView = await service.get(run.id)
+    assert before.decisions[0].text == "Сохранить условие архитектора"
+    retry: ExtractionRetryService = await resources.container.get(ExtractionRetryService)
+    admission: ExtractionRetryAvailability = await retry.availability(run.id)
+    assert admission.failure is not None
+    assert admission.failure.stage == "source_review"
+    assert admission.failure.source.fragment_id == "unknown"
+    assert admission.failure.source.quote == "Неподтверждённая цитата"
+    assert admission.failure.matching_sources == []
+    await retry.retry(
+        run.id, ExtractionRetry(operation_id=uuid4(), expected_requests=failed.requests)
+    )
+    available = True
+    await worker.execute(run.id)
+    after: ClarificationView = await service.get(run.id)
+    assert before.cycle == 0
+    assert after.cycle == 1
+    assert after.decisions == before.decisions
+    assert [question.id for question in after.questions] == [
+        question.id for question in before.questions
+    ]
+    assert after.questions[0].sources == before.questions[0].sources
+    assert after.questions[0].revision == before.questions[0].revision + 1
+    assert after.questions[0].blocks_completion
+    assert (await resources.view(run.id)).status == RunStatus.WAITING_INPUT
+    assert (await resources.view(run.id)).requirements == failed.requirements
+    assert extraction_calls == 1

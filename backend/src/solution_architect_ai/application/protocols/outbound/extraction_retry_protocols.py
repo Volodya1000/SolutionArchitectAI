@@ -6,6 +6,9 @@ from solution_architect_ai.application.models.inbound.extraction_retry_models im
     ExtractionRetry,
     ExtractionRetryReceipt,
 )
+from solution_architect_ai.application.models.outbound.evidence_recovery_models import (
+    CorrectedQuestionStep,
+)
 from solution_architect_ai.application.models.outbound.extraction_retry_models import (
     ExtractionRetrySnapshot,
 )
@@ -24,4 +27,5 @@ class ExtractionRetryStore(Protocol):
         command: ExtractionRetry,
         previous: ExtractionRetrySnapshot,
         queued: ExtractionView,
+        corrected_step: CorrectedQuestionStep | None = None,
     ) -> ExtractionRetryReceipt: ...
