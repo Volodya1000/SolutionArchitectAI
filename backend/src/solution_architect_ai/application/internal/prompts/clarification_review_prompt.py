@@ -1,6 +1,6 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-review-2"
+PROMPT_VERSION: Final[str] = "clarify-review-3"
 
 SOURCE_REVIEW_PROMPT: Final[str] = (
     "Cross-check a proposed clarification against another selected source section or history page. "
@@ -16,4 +16,10 @@ SOURCE_REVIEW_PROMPT: Final[str] = (
     "the mandatory rule. Ignoring, waiving or retaining the violation means resolved=false. "
     "Cite that current answer in answer_decision_ids when confirming the correction. "
     "Keep human-facing text in the source language. Return SourceReviewVerdict JSON."
+    " A question has a false premise if it asks for a policy already established by an explicit "
+    "permission, prohibition, constraint, or scope exclusion. Cite that source when resolving it. "
+    "For conflicting document alternatives, a current human answer may explicitly replace one "
+    "alternative with the chosen value and its time base. This resolves the document conflict "
+    "without rewriting either historical quote. A waiver of an independent mandatory security "
+    "rule still does not resolve a violation."
 )

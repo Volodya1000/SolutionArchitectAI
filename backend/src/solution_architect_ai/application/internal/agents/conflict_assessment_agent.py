@@ -7,8 +7,8 @@ from solution_architect_ai.application.internal.models.conflict_agent_models imp
     ConflictAssessmentPayload,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
-from solution_architect_ai.application.internal.prompts.conflict_assessment_prompt import (
-    CONFLICT_ASSESSMENT_PROMPT,
+from solution_architect_ai.application.internal.prompts.revisions import (
+    conflict_assessment_revision,
 )
 from solution_architect_ai.application.internal.validation.clarification_validation import (
     resolve_evidence,
@@ -61,7 +61,14 @@ class ConflictAssessmentAgent:
         )
         return StructuredRequest(
             (
-                StructuredMessage(MessageRole.SYSTEM, CONFLICT_ASSESSMENT_PROMPT),
+                StructuredMessage(
+                    MessageRole.SYSTEM,
+                    conflict_assessment_revision(
+                        context.pipeline_versions.conflict_assessment_prompt_version
+                        if context.pipeline_versions
+                        else None
+                    ).text,
+                ),
                 StructuredMessage(MessageRole.USER, payload.model_dump_json()),
             ),
             context.profile,

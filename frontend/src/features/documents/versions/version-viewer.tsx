@@ -20,6 +20,7 @@ import { useDocumentVersionLabel } from '../../../shared/ui/labels/use-document-
 import { DiscussButton } from '../../clarifications';
 import { BrdAddendums } from '../addendums/brd-addendums';
 import { SourceTables } from './source-tables';
+import { SourceReturnLink } from '../../../shared/ui/navigation/source-return';
 
 export function VersionViewer({
   versionId,
@@ -37,6 +38,7 @@ export function VersionViewer({
   });
   return (
     <section className="surface-card source-viewer" aria-label={label}>
+      <SourceReturnLink />
       <div className="section-heading">
         <h2>{label}</h2>
         <a

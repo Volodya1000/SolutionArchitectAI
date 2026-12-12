@@ -48,8 +48,12 @@ test('the real register exposes search and scoped actions on the first desktop a
       );
       await source.click();
       await expect(page.getByRole('region', { name: `${name} · v1`, exact: true })).toBeVisible();
-      await page.goBack();
+      await expect(page.getByText(/^Проверяем требование:/)).toContainText('20 пользователей');
+      await page.reload();
+      await page.getByRole('link', { name: 'Вернуться к требованию', exact: true }).focus();
+      await page.keyboard.press('Enter');
       await expect(search).toHaveValue('20 пользователей');
+      await expect(page.getByRole('row', { selected: true })).toBeFocused();
       await expect(page.getByRole('button', { name: 'Обсудить', exact: true })).toBeVisible();
     }
   }

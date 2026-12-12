@@ -162,3 +162,55 @@ async def test_full_reporting_source_and_registry_fit_loaded_model_context_witho
     assert len(context.part.fragments) == len(document.fragments) - len(
         separator_fragment_ids(document)
     )
+
+
+async def test_background_window_cannot_request_a_question_without_a_dependent_requirement() -> (
+    None
+):
+    """A background-only A window previously forced Gemini to invent a requirement ID."""
+    fragment: DocumentFragment = DocumentFragment(
+        uuid4(),
+        "Выбор протокола следует обязательным правилам.",
+        SourceLocator(LocatorKind.LINES, 1, 1),
+    )
+    document: ParsedDocument = ParsedDocument(
+        uuid4(), uuid4(), "a" * 64, "test", fragment.text, (fragment,)
+    )
+    model: ClarificationModel = ClarificationModel(
+        json.dumps(
+            {
+                "questions": [
+                    {
+                        "gap_key": "integration-policy",
+                        "text": "Какие правила определяют протокол?",
+                        "basis": "Нет правил в окне",
+                        "dependent_decision": "Выбор протокола",
+                        "blocking": True,
+                        "requirement_ids": ["integration_strategy"],
+                        "evidence": [{"fragment_id": "f0", "quote": fragment.text}],
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        )
+    )
+    generator: StructuredOutputGenerator = StructuredOutputGenerator(
+        model,
+        GenerationPolicy(1, 10, 0, 1, 0, 12000),
+        LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
+    )
+    context: ClarificationContext = ClarificationContextBuilder().build(
+        (document,), [], [], [], ModelProfile("test", StructuredMode.JSON_TEXT, 16000, 2048)
+    )
+    budget: ExecutionBudget = ExecutionBudget(3, monotonic() + 10, 5, correction_retries=0)
+
+    questions: list[ClarificationQuestion] = await ClarificationAgent(generator).clarify(
+        context, budget
+    )
+
+    assert questions == []
+    assert budget.requests == 0
+    assert not model.requests

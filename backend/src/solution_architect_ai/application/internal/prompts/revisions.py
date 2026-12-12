@@ -1,0 +1,63 @@
+from dataclasses import dataclass
+
+from solution_architect_ai.application.internal.prompts import (
+    clarification_prompt,
+    clarification_review_prompt,
+    conflict_assessment_prompt,
+    extraction_prompt,
+    legacy_revisions,
+)
+
+
+@dataclass(frozen=True)
+class PromptRevision:
+    version: str
+    text: str
+
+
+def select_revision(
+    version: str | None, current: PromptRevision, legacy: PromptRevision
+) -> PromptRevision:
+    if version is None or version == current.version:
+        return current
+    if version == legacy.version:
+        return legacy
+    raise ValueError("unsupported_prompt_revision")
+
+
+def extraction_revision(version: str | None = None) -> PromptRevision:
+    return select_revision(
+        version,
+        PromptRevision(extraction_prompt.PROMPT_VERSION, extraction_prompt.SYSTEM_PROMPT),
+        PromptRevision("extract-5", legacy_revisions.EXTRACTION_5),
+    )
+
+
+def clarification_revision(version: str | None = None) -> PromptRevision:
+    return select_revision(
+        version,
+        PromptRevision(clarification_prompt.PROMPT_VERSION, clarification_prompt.SYSTEM_PROMPT),
+        PromptRevision("clarify-5", legacy_revisions.CLARIFICATION_5),
+    )
+
+
+def source_review_revision(version: str | None = None) -> PromptRevision:
+    return select_revision(
+        version,
+        PromptRevision(
+            clarification_review_prompt.PROMPT_VERSION,
+            clarification_review_prompt.SOURCE_REVIEW_PROMPT,
+        ),
+        PromptRevision("clarify-review-2", legacy_revisions.SOURCE_REVIEW_2),
+    )
+
+
+def conflict_assessment_revision(version: str | None = None) -> PromptRevision:
+    return select_revision(
+        version,
+        PromptRevision(
+            conflict_assessment_prompt.CONFLICT_ASSESSMENT_PROMPT_VERSION,
+            conflict_assessment_prompt.CONFLICT_ASSESSMENT_PROMPT,
+        ),
+        PromptRevision("conflict-assessment-1", legacy_revisions.CONFLICT_ASSESSMENT_1),
+    )

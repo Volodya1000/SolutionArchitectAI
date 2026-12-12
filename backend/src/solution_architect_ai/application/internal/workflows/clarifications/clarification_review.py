@@ -1,4 +1,5 @@
 from collections.abc import Awaitable, Callable
+from functools import partial
 
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
@@ -117,11 +118,37 @@ class ClarificationReview:
             if (
                 question.status != "open"
                 or question.mandatory_conflict is not None
-                or not await self.has_resolving_evidence(question, windows, budget, progress)
+                or not await self.has_resolving_evidence(
+                    question,
+                    windows
+                    if (
+                        original.pipeline_versions is not None
+                        and original.pipeline_versions.clarification_review_prompt_version
+                        == "clarify-review-2"
+                    )
+                    else await self.source_review_windows(original, question, budget),
+                    budget,
+                    progress,
+                )
             ):
                 retained.append(question)
         await progress.publish(budget, complete=True)
         return ClarificationReviewResult(retained, progress.coverage, assessments)
+
+    async def source_review_windows(
+        self,
+        original: ClarificationContext,
+        question: ClarificationQuestion,
+        budget: ExecutionBudget,
+    ) -> list[ClarificationContext]:
+        # Review requests contain sources and history, not the candidate registry.
+        # Measure that exact request instead of inheriting its much smaller windows.
+        return await ClarificationContextPlanner(
+            self.clarification_agent.structured_output_generator,
+            budget.correction_retries,
+            request_builder=partial(self.clarification_evidence_agent.request, question),
+            response_schema=SourceReviewVerdict,
+        ).plan(original, include_requirements=False)
 
     async def collect_questions(
         self,

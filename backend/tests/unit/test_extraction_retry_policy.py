@@ -17,6 +17,9 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionView,
     StoredModelProfile,
 )
+from solution_architect_ai.application.models.inbound.extraction_pipeline_models import (
+    ExtractionPipelineVersions,
+)
 from solution_architect_ai.application.models.inbound.extraction_retry_models import (
     ExtractionRetryReason,
 )
@@ -27,6 +30,30 @@ from solution_architect_ai.config.models import LLMSettings, RetryConfig
 from solution_architect_ai.domain.runs import RunStatus
 
 pytestmark: Final[list[pytest.MarkDecorator]] = []
+
+
+@pytest.mark.parametrize(
+    "changed_field", [None, "extraction_prompt_version", "structured_prompt_version"]
+)
+def test_only_exact_supported_p03_pipeline_can_resume(changed_field: str | None) -> None:
+    versions: ExtractionPipelineVersions = ExtractionPipelineVersions(
+        extraction_prompt_version="extract-5",
+        extraction_contract_version="requirements-1",
+        clarification_prompt_version="clarify-5",
+        clarification_contract_version="clarification-1",
+        clarification_review_prompt_version="clarify-review-2",
+        conflict_assessment_prompt_version="conflict-assessment-1",
+        structured_prompt_version="structured-4",
+        extraction_context_contract_version="adaptive-context-1",
+    )
+    if changed_field is not None:
+        versions = ExtractionPipelineVersions.model_validate(
+            {**versions.model_dump(), changed_field: "unsupported"}
+        )
+    result: ExtractionRetryReason | None = retry_block_reason(
+        retry_snapshot(pipeline_versions=versions)
+    )
+    assert result == (ExtractionRetryReason.CONFIGURATION_CHANGED if changed_field else None)
 
 
 def retry_snapshot(**changes: object) -> ExtractionRetrySnapshot:

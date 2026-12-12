@@ -1,4 +1,4 @@
-import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
+import { SourceLink } from '../../shared/ui/navigation/source-return';
 import { sourceLabel } from '../../shared/ui/content/display-text';
 import type { SourceRef } from '../../shared/api/resources/extractions';
 
@@ -6,10 +6,14 @@ export function Evidence({
   sources,
   originalText,
   runId,
+  requirementId,
+  requirementText,
 }: {
   sources: SourceRef[];
   originalText: string;
   runId: string;
+  requirementId: string;
+  requirementText: string;
 }) {
   const hasQuote = sources.some((source) => source.quote.trim().length > 0);
   return (
@@ -22,12 +26,12 @@ export function Evidence({
               <p className="evidence-warning">Цитата не подтверждена исходным текстом.</p>
             )}
             {source.version_id && source.locator ? (
-              <Link
-                className="text-link"
+              <SourceLink
                 to={`/documents?version=${encodeURIComponent(source.version_id)}&fragment=${encodeURIComponent(source.fragment_id)}&run=${encodeURIComponent(runId)}`}
+                selection={{ id: requirementId, label: requirementText }}
               >
                 Источник · {sourceLabel(source)}
-              </Link>
+              </SourceLink>
             ) : (
               <p className="notice">Подтверждающий фрагмент недоступен.</p>
             )}

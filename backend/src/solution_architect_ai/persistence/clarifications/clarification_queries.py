@@ -216,7 +216,11 @@ class ClarificationQueries:
                         )
                     )
         view.requirements = requirements_with_decisions(
-            view.requirements, view.questions, view.decisions
+            view.requirements,
+            view.questions,
+            view.decisions,
+            label_provenance=view.metadata is not None
+            and view.metadata.prompt_version != "clarify-5",
         )
         return view
 

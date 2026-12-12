@@ -39,3 +39,28 @@ def current_extraction_pipeline_versions() -> ExtractionPipelineVersions:
         structured_prompt_version=STRUCTURED_PROMPT_VERSION,
         extraction_context_contract_version=EXTRACTION_CONTEXT_CONTRACT_VERSION,
     )
+
+
+def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> bool:
+    current: ExtractionPipelineVersions = current_extraction_pipeline_versions()
+    legacy: ExtractionPipelineVersions = ExtractionPipelineVersions(
+        extraction_prompt_version="extract-5",
+        extraction_contract_version="requirements-1",
+        clarification_prompt_version="clarify-5",
+        clarification_contract_version="clarification-1",
+        clarification_review_prompt_version="clarify-review-2",
+        conflict_assessment_prompt_version="conflict-assessment-1",
+        structured_prompt_version="structured-4",
+        extraction_context_contract_version="adaptive-context-1",
+    )
+    shared_contracts: set[str] = {
+        "extraction_contract_version",
+        "clarification_contract_version",
+        "structured_prompt_version",
+        "extraction_context_contract_version",
+    }
+    return versions == current or (
+        versions == legacy
+        and current.model_dump(include=shared_contracts)
+        == legacy.model_dump(include=shared_contracts)
+    )

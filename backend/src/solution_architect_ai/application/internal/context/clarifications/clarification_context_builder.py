@@ -20,7 +20,7 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
     RequirementContext,
     RequirementEvidenceContext,
 )
-from solution_architect_ai.application.internal.prompts.clarification_prompt import SYSTEM_PROMPT
+from solution_architect_ai.application.internal.prompts.revisions import clarification_revision
 from solution_architect_ai.application.internal.validation.markdown_structure import (
     separator_fragment_ids,
     table_header,
@@ -32,6 +32,9 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
 from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
     SourceRef,
+)
+from solution_architect_ai.application.models.inbound.extraction_pipeline_models import (
+    ExtractionPipelineVersions,
 )
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
@@ -99,6 +102,8 @@ class ClarificationContextBuilder:
         history: list[ClarificationQuestion],
         decisions: list[DecisionResult],
         profile: ModelProfile,
+        *,
+        pipeline_versions: ExtractionPipelineVersions | None = None,
     ) -> ClarificationContext:
         fragments = canonical_fragments(fragments)
         source_aliases: dict[str, str] = {
@@ -176,7 +181,12 @@ class ClarificationContextBuilder:
             ),
         )
         messages: tuple[StructuredMessage, ...] = (
-            StructuredMessage(MessageRole.SYSTEM, SYSTEM_PROMPT),
+            StructuredMessage(
+                MessageRole.SYSTEM,
+                clarification_revision(
+                    pipeline_versions.clarification_prompt_version if pipeline_versions else None
+                ).text,
+            ),
             StructuredMessage(MessageRole.USER, payload.model_dump_json()),
         )
         return ClarificationContext(
@@ -189,4 +199,5 @@ class ClarificationContextBuilder:
             tuple(requirements),
             payload,
             decisions=tuple(decisions),
+            pipeline_versions=pipeline_versions,
         )

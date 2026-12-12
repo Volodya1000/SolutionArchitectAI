@@ -13,9 +13,7 @@ from solution_architect_ai.application.internal.models.clarification_review_inpu
     SourceReviewSubject,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
-from solution_architect_ai.application.internal.prompts.clarification_review_prompt import (
-    SOURCE_REVIEW_PROMPT,
-)
+from solution_architect_ai.application.internal.prompts.revisions import source_review_revision
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
     validate_source_review,
 )
@@ -64,7 +62,14 @@ class ClarificationEvidenceAgent:
         )
         return StructuredRequest(
             (
-                StructuredMessage(MessageRole.SYSTEM, SOURCE_REVIEW_PROMPT),
+                StructuredMessage(
+                    MessageRole.SYSTEM,
+                    source_review_revision(
+                        context.pipeline_versions.clarification_review_prompt_version
+                        if context.pipeline_versions
+                        else None
+                    ).text,
+                ),
                 StructuredMessage(MessageRole.USER, payload.model_dump_json()),
             ),
             context.profile,

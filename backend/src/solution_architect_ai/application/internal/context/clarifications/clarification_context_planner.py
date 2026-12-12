@@ -1,5 +1,8 @@
+from collections.abc import Callable
 from dataclasses import replace
 from uuid import UUID
+
+from pydantic import BaseModel
 
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
@@ -41,10 +44,19 @@ from solution_architect_ai.domain.messages import MessageRole
 
 class ClarificationContextPlanner:
     def __init__(
-        self, structured_output_generator: StructuredOutputGenerator, correction_retries: int
+        self,
+        structured_output_generator: StructuredOutputGenerator,
+        correction_retries: int,
+        *,
+        request_builder: Callable[[ClarificationContext], StructuredRequest] | None = None,
+        response_schema: type[BaseModel] = ClarificationSet,
     ) -> None:
         self.structured_output_generator: StructuredOutputGenerator = structured_output_generator
         self.correction_retries: int = correction_retries
+        self.request_builder: Callable[[ClarificationContext], StructuredRequest] | None = (
+            request_builder
+        )
+        self.response_schema: type[BaseModel] = response_schema
         self.clarification_context_builder: ClarificationContextBuilder = (
             ClarificationContextBuilder()
         )
@@ -53,10 +65,15 @@ class ClarificationContextPlanner:
         corrections: tuple[StructuredMessage, ...] = (
             StructuredMessage(MessageRole.USER, CORRECTION_RESERVATION),
         ) * self.correction_retries
+        request: StructuredRequest = (
+            self.request_builder(context)
+            if self.request_builder is not None
+            else StructuredRequest(context.part.messages, context.profile)
+        )
         try:
             await self.structured_output_generator.check_context(
-                StructuredRequest((*context.part.messages, *corrections), context.profile),
-                ClarificationSet,
+                replace(request, messages=(*request.messages, *corrections)),
+                self.response_schema,
             )
             return True
         except StructuredGenerationFailure as error:
@@ -93,6 +110,7 @@ class ClarificationContextPlanner:
             history,
             [decision for decision in original.decisions if decision.question_id in history_ids],
             original.profile,
+            pipeline_versions=original.pipeline_versions,
         )
         history_ids = {question.id for question in context.payload.history}
         for source in context.payload.fragments:
@@ -326,9 +344,13 @@ class ClarificationContextPlanner:
             *await self.history_windows(original, window, history[middle:]),
         ]
 
-    async def plan(self, original: ClarificationContext) -> list[ClarificationContext]:
+    async def plan(
+        self, original: ClarificationContext, *, include_requirements: bool = True
+    ) -> list[ClarificationContext]:
         windows: list[ClarificationContext] = await self.source_windows(
-            original, original.part.fragments, list(original.requirements)
+            original,
+            original.part.fragments,
+            list(original.requirements) if include_requirements else [],
         )
         result: list[ClarificationContext] = []
         window: ClarificationContext
@@ -336,7 +358,8 @@ class ClarificationContextPlanner:
             history: list[ClarificationQuestion] = [
                 question
                 for question in original.history
-                if window.requirement_ids
+                if not include_requirements
+                or window.requirement_ids
                 or any(
                     source.quote in fragment.text
                     for source in question.sources

@@ -4,8 +4,9 @@ import { requirementLabel } from '../../shared/ui/labels/resource-labels';
 import { categories, type Requirement } from '../../shared/api/resources/extractions';
 import { Evidence } from './evidence';
 import { DiscussButton } from '../clarifications';
-import { useSearchParams } from 'react-router';
-import { useEffect } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { readSourceReturn } from '../../shared/ui/navigation/source-return-state';
 import {
   questionBlocksCompletion,
   type Decision,
@@ -27,16 +28,38 @@ export function RequirementTable({
   decisions?: Decision[];
 }) {
   const [search] = useSearchParams();
-  const selectedId = search.get('requirement');
-  useEffect(() => {
+  const location = useLocation();
+  const saved = useMemo(
+    () => readSourceReturn(location.pathname + location.search),
+    [location.pathname, location.search],
+  );
+  const selectedId = search.get('requirement') ?? saved?.id;
+  const register = useRef<HTMLDivElement>(null);
+  const restored = useRef<string | null>(null);
+  useLayoutEffect(() => {
     const row = selectedId ? document.getElementById(`requirement-${selectedId}`) : null;
-    row?.scrollIntoView?.({ block: 'center' });
-    row?.focus();
-  }, [selectedId, requirements]);
+    if (!row || restored.current === location.key) return;
+    if (saved && saved.id === selectedId && register.current) {
+      register.current.scrollTop = saved.top;
+      register.current.scrollLeft = saved.left;
+      const content = register.current.closest('.workspace-content');
+      if (content) content.scrollTop = saved.contentTop;
+      row.focus({ preventScroll: true });
+    } else {
+      row.scrollIntoView?.({ block: 'center' });
+      row.focus();
+    }
+    restored.current = location.key;
+  }, [selectedId, requirements, saved, location.key]);
   if (requirements.length === 0)
     return <p className="notice">В выбранной категории пока нет кандидатов требований.</p>;
   return (
-    <div className="table-scroll register-scroll" aria-label="Таблица требований">
+    <div
+      ref={register}
+      data-source-register
+      className="table-scroll register-scroll"
+      aria-label="Таблица требований"
+    >
       <table className="workspace-table requirements-table">
         <caption className="sr-only">Кандидаты требований</caption>
         <thead>
@@ -52,7 +75,7 @@ export function RequirementTable({
             <tr
               key={requirement.id}
               id={`requirement-${requirement.id}`}
-              aria-selected={search.get('requirement') === requirement.id}
+              aria-selected={selectedId === requirement.id}
               tabIndex={-1}
             >
               <td>
@@ -93,6 +116,8 @@ export function RequirementTable({
                   sources={requirement.sources}
                   originalText={requirement.original_text}
                   runId={runId}
+                  requirementId={requirement.id}
+                  requirementText={requirement.normalized_text}
                 />
                 <DiscussButton
                   subject={{ kind: 'requirement', run_id: runId, requirement_id: requirement.id }}

@@ -19,12 +19,16 @@ from solution_architect_ai.application.internal.architecture.sources.source_pin_
     SourcePinService,
     evidence_matches,
 )
-from solution_architect_ai.application.internal.context.context_identity import context_digest
+from solution_architect_ai.application.internal.context.context_identity import (
+    ContextRendering,
+    context_digest,
+)
 from solution_architect_ai.application.internal.context.context_models import ContextPolicy
 from solution_architect_ai.application.internal.documents.document_identity import (
     PARSED_DOCUMENT,
     parse_digest,
 )
+from solution_architect_ai.application.internal.prompts.revisions import extraction_revision
 from solution_architect_ai.application.models.inbound.document_dto import (
     DocumentVersionView,
     StoredParse,
@@ -201,8 +205,9 @@ def test_new_docx_identity_enriches_sections_without_changing_text_or_positions(
     )
     assert parse_digest(new) != parse_digest(old)
     policy: ContextPolicy = ContextPolicy(12288, 6912, 256)
-    assert context_digest((new,), (), "task", "schema", policy, ()) != context_digest(
-        (old,), (), "task", "schema", policy, ()
+    rendering: ContextRendering = ContextRendering(extraction_revision(), ())
+    assert context_digest((new,), (), "task", "schema", policy, rendering) != context_digest(
+        (old,), (), "task", "schema", policy, rendering
     )
 
 

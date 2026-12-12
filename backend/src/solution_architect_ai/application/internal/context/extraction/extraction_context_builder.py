@@ -6,6 +6,7 @@ from uuid import UUID
 
 from solution_architect_ai.application.internal.context.context_errors import ContextTooLarge
 from solution_architect_ai.application.internal.context.context_identity import (
+    ContextRendering,
     context_digest,
     part_digest,
 )
@@ -26,7 +27,10 @@ from solution_architect_ai.application.internal.context.extraction.response_esti
 from solution_architect_ai.application.internal.models.extraction_output import (
     RequirementsExtraction,
 )
-from solution_architect_ai.application.internal.prompts.extraction_prompt import SYSTEM_PROMPT
+from solution_architect_ai.application.internal.prompts.revisions import (
+    PromptRevision,
+    extraction_revision,
+)
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
     render_messages,
     token_messages,
@@ -48,9 +52,16 @@ from solution_architect_ai.domain.requirements import CoverageWarning
 
 
 class ExtractionContextBuilder:
-    def __init__(self, token_counter: TokenCounter, context_policy: ContextPolicy) -> None:
+    def __init__(
+        self,
+        token_counter: TokenCounter,
+        context_policy: ContextPolicy,
+        *,
+        prompt: PromptRevision | None = None,
+    ) -> None:
         self.token_counter: TokenCounter = token_counter
         self.context_policy: ContextPolicy = context_policy
+        self.prompt: PromptRevision = prompt or extraction_revision()
         self.profile: ModelProfile = ModelProfile(
             "context",
             context_policy.mode,
@@ -62,6 +73,13 @@ class ExtractionContextBuilder:
         )
         self.schema: str = json.dumps(
             RequirementsExtraction.model_json_schema(), sort_keys=True, separators=(",", ":")
+        )
+
+    def for_prompt_version(self, version: str) -> "ExtractionContextBuilder":
+        if version == self.prompt.version:
+            return self
+        return ExtractionContextBuilder(
+            self.token_counter, self.context_policy, prompt=extraction_revision(version)
         )
 
     def messages(
@@ -87,7 +105,7 @@ class ExtractionContextBuilder:
             ],
         )
         return (
-            StructuredMessage(MessageRole.SYSTEM, SYSTEM_PROMPT),
+            StructuredMessage(MessageRole.SYSTEM, self.prompt.text),
             StructuredMessage(MessageRole.USER, json.dumps(asdict(payload), ensure_ascii=False)),
         )
 
@@ -205,7 +223,12 @@ class ExtractionContextBuilder:
             for group in groups
         )
         identity: str = context_digest(
-            documents, parts, scope, self.schema, self.context_policy, self.rendered((), scope)
+            documents,
+            parts,
+            scope,
+            self.schema,
+            self.context_policy,
+            ContextRendering(self.prompt, self.rendered((), scope)),
         )
         warnings: tuple[str, ...] = tuple(warning for doc in documents for warning in doc.warnings)
         if len(parts) > 1:

@@ -21,12 +21,10 @@ from solution_architect_ai.application.internal.models.clarification_review_mode
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.extraction_policy import ExtractionPolicy
-from solution_architect_ai.application.internal.prompts.clarification_prompt import PROMPT_VERSION
-from solution_architect_ai.application.internal.prompts.clarification_review_prompt import (
-    PROMPT_VERSION as REVIEW_PROMPT_VERSION,
-)
-from solution_architect_ai.application.internal.prompts.conflict_assessment_prompt import (
-    CONFLICT_ASSESSMENT_PROMPT_VERSION,
+from solution_architect_ai.application.internal.prompts.revisions import (
+    clarification_revision,
+    conflict_assessment_revision,
+    source_review_revision,
 )
 from solution_architect_ai.application.internal.workflows.clarifications.clarification_review import (
     ClarificationReview,
@@ -47,7 +45,10 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationView,
     DecisionResult,
 )
-from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.extraction_models import (
+    ExtractionView,
+    StoredExtractionSummary,
+)
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
     SourceReviewVerdict,
 )
@@ -140,12 +141,24 @@ class ClarificationWorkflow:
             run_id, extraction, usage
         )
         metadata: ClarificationMetadata = ClarificationMetadata(
-            prompt_version=PROMPT_VERSION,
-            review_prompt_version=REVIEW_PROMPT_VERSION,
+            prompt_version=clarification_revision(
+                context.pipeline_versions.clarification_prompt_version
+                if context.pipeline_versions
+                else None
+            ).version,
+            review_prompt_version=source_review_revision(
+                context.pipeline_versions.clarification_review_prompt_version
+                if context.pipeline_versions
+                else None
+            ).version,
             context_digest=sha256(context.part.messages[-1].content.encode()).hexdigest(),
             model_profile=context.profile,
             review_start_requests=usage.requests,
-            conflict_assessment_prompt_version=CONFLICT_ASSESSMENT_PROMPT_VERSION,
+            conflict_assessment_prompt_version=conflict_assessment_revision(
+                context.pipeline_versions.conflict_assessment_prompt_version
+                if context.pipeline_versions
+                else None
+            ).version,
         )
 
         if (
@@ -188,6 +201,9 @@ class ClarificationWorkflow:
         async with self.clarification_store_context.open() as store:
             history: list[ClarificationQuestion] = await store.history(run_id)
             decisions: list[DecisionResult] = await store.history_decisions(run_id)
+        extraction_store: ExtractionStore
+        async with self.extraction_store_context.open() as extraction_store:
+            summary: StoredExtractionSummary = await extraction_store.get_status(run_id)
         pack: ContextPack = await self.extraction_context_assembler.context(run_id)
         fragments: tuple[ContextFragment, ...] = tuple(
             fragment for part in pack.parts for fragment in part.fragments
@@ -198,6 +214,7 @@ class ClarificationWorkflow:
             history,
             decisions,
             self.extraction_policy.profile,
+            pipeline_versions=summary.pipeline_versions,
         )
 
     async def waiting(self, run_id: UUID) -> None:

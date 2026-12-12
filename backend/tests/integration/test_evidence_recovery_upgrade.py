@@ -24,6 +24,9 @@ from backend.test_helpers.evidence_recovery import EvidenceRecoveryCase, fail_ad
 from backend.test_helpers.extraction_resources import ExtractionResources
 from backend.test_helpers.p03_upgrade import BASELINE, HistoricalCase
 from solution_architect_ai.application.errors.extraction_retry_errors import ExtractionRetryConflict
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    current_extraction_pipeline_versions,
+)
 from solution_architect_ai.application.models.inbound.evidence_recovery_models import (
     EvidenceFailureView,
     SourceCorrection,
@@ -331,6 +334,12 @@ async def upgrade_database(
     historical: dict[str, HistoricalCase] = TypeAdapter(dict[str, HistoricalCase]).validate_json(
         (directory / "history.json").read_bytes()
     )
+    # These are projections of the running application, not persisted historical
+    # fields. The pinned pipeline, raw SQL snapshots and checkpoints stay exact.
+    for case in historical.values():
+        assert case.before.extraction.pipeline_versions != current_extraction_pipeline_versions()
+        case.before.extraction.configuration_current = False
+        case.before.extraction.current_pipeline_versions = current_extraction_pipeline_versions()
     before: dict[str, list[str]] = await durable_rows(engine)
     assert before["checkpoints"]
     assert before["checkpoint_blobs"]

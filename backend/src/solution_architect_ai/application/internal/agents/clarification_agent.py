@@ -39,6 +39,10 @@ class ClarificationAgent:
     async def clarify(
         self, context: ClarificationContext, budget: ExecutionBudget
     ) -> list[ClarificationQuestion]:
+        # Every question must depend on a requirement in this window. Background
+        # still participates in source review, but cannot supply an invented ID.
+        if not context.requirement_ids:
+            return map_clarification_questions(ClarificationSet(questions=[]), context)
         last_payload: ClarificationSet | None = None
 
         def validate(payload: ClarificationSet) -> None:

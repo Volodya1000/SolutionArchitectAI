@@ -6,9 +6,8 @@ from solution_architect_ai.application.internal.agents.conflict_assessment_agent
     ConflictAssessmentAgent,
     validate_conflict_assessment,
 )
-from solution_architect_ai.application.internal.context.clarifications.clarification_question_merge import (
-    merge_reasons,
-    merge_sources,
+from solution_architect_ai.application.internal.context.clarifications.conflict_assessment_merge import (
+    summarize_conflict_assessment,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
@@ -82,17 +81,7 @@ class ClarificationConflictReview:
                 verify_evidence(resolve_evidence(item, context), context.part)
                 for item in verdict.evidence
             )
-        statuses: set[str] = {verdict.status for verdict in verdicts}
-        return ConflictAssessment(
-            requirement_id=requirement.id,
-            status="confirmed"
-            if "confirmed" in statuses and "refuted" not in statuses
-            else "refuted"
-            if "refuted" in statuses and "confirmed" not in statuses
-            else "candidate",
-            reason=merge_reasons([verdict.reason for verdict in verdicts]),
-            sources=merge_sources(sources) or requirement.sources,
-        )
+        return summarize_conflict_assessment(requirement, verdicts, sources)
 
     async def window(
         self,

@@ -1,0 +1,111 @@
+"""Isolated live P04 stand. Inherit credentials; never print or persist them."""
+
+import argparse
+import asyncio
+import json
+import os
+import subprocess
+from datetime import UTC, datetime
+from pathlib import Path
+from time import perf_counter
+from typing import Protocol
+from unittest.mock import patch
+
+import psycopg
+import uvicorn
+from psycopg import sql
+from pydantic import BaseModel
+
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredRequest,
+    StructuredResponse,
+)
+from solution_architect_ai.di.main import bootstrap, create_app
+from solution_architect_ai.di.migrate import migrate
+from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
+
+
+class Invocation(Protocol):
+    async def __call__[T: BaseModel](
+        self, model: LangChainStructuredModel, request: StructuredRequest, schema: type[T], /
+    ) -> StructuredResponse[T]: ...
+
+
+def main() -> None:
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--database", required=True)
+    parser.add_argument("--database-port", type=int, default=55404)
+    parser.add_argument("--port", type=int, default=8010)
+    arguments: argparse.Namespace = parser.parse_args()
+    state: Path = arguments.state.resolve()
+    state.mkdir(parents=True, exist_ok=True)
+    (state / "files").mkdir(exist_ok=True)
+    password: str = os.environ.get("P04_DATABASE_PASSWORD", "p04-isolated-only")
+    with psycopg.connect(
+        host="127.0.0.1", port=arguments.database_port,
+        user="solution_architect", password=password, dbname="postgres", autocommit=True,
+    ) as connection:
+        if connection.execute(
+            "SELECT 1 FROM pg_database WHERE datname = %s", (arguments.database,)
+        ).fetchone() is None:
+            connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(arguments.database)))
+    os.environ.update({
+        "SAA_MODE": "production",
+        "SAA_CONFIG_ROOT": str(Path.cwd()),
+        "SAA_DATABASE__HOST": "127.0.0.1",
+        "SAA_DATABASE__PORT": str(arguments.database_port),
+        "SAA_DATABASE__DATABASE": arguments.database,
+        "SAA_DATABASE__CREDENTIALS__PASSWORD": password,
+        "SAA_GIT__ROOT": str(state / "git"),
+        "SAA_STORAGE__ROOT": str(state / "files"),
+        "SAA_LLM__STRUCTURED_MODE": "json_text",
+        "SAA_LLM__CONNECTION_MODE": "external",
+        "SAA_LLM__TRUST_ENV": "true",
+        "SAA_LLM__RETRY__BACKOFF_INITIAL": "60",
+        "SAA_LLM__RETRY__BACKOFF_MAX": "60",
+    })
+    settings = bootstrap()
+    assert settings.llm.model == "gemini-3.1-flash-lite"
+    assert settings.llm.context_window == 12288
+    assert settings.llm.output_limit == 6912
+    (state / "version.json").write_text(json.dumps({
+        "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "model": settings.llm.model,
+        "context_window": settings.llm.context_window,
+        "output_limit": settings.llm.output_limit,
+        "structured_mode": settings.llm.structured_mode,
+        "retry": settings.llm.retry.model_dump(),
+    }, indent=2), encoding="utf-8")
+    original: Invocation = LangChainStructuredModel.invoke
+
+    async def traced[T: BaseModel](
+        model: LangChainStructuredModel, request: StructuredRequest, schema: type[T],
+    ) -> StructuredResponse[T]:
+        started: float = perf_counter()
+        event: dict[str, object] = {
+            "at": datetime.now(UTC).isoformat(), "schema": schema.__name__,
+            "transport": "gemini", "messages": [message.content for message in request.messages],
+        }
+        try:
+            response: StructuredResponse[T] = await original(model, request, schema)
+            event.update({
+                "input_tokens": response.input_tokens, "output_tokens": response.output_tokens,
+                "finish_reason": response.finish_reason, "response": response.text,
+            })
+            return response
+        except Exception as error:
+            event.update({"error_type": type(error).__name__, "reason": str(getattr(error, "reason", "adapter_error"))})
+            raise
+        finally:
+            event["seconds"] = perf_counter() - started
+            with (state / "trace.jsonl").open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(event, ensure_ascii=False) + "\n")
+
+    with patch.object(LangChainStructuredModel, "invoke", traced):
+        asyncio.run(migrate())
+        uvicorn.run(create_app(), host="127.0.0.1", port=arguments.port)
+
+
+if __name__ == "__main__":
+    main()

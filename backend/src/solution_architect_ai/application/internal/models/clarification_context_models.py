@@ -15,6 +15,9 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     QuestionStatus,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.extraction_pipeline_models import (
+    ExtractionPipelineVersions,
+)
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 
@@ -118,3 +121,4 @@ class ClarificationContext:
     payload: ClarificationPayload
     all_fragments: tuple[ContextFragment, ...] = ()
     decisions: tuple[DecisionResult, ...] = ()
+    pipeline_versions: ExtractionPipelineVersions | None = None

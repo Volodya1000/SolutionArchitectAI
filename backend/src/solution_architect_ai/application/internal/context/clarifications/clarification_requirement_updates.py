@@ -11,6 +11,8 @@ def requirements_with_decisions(
     requirements: list[RequirementView],
     questions: list[ClarificationQuestion],
     decisions: list[DecisionResult],
+    *,
+    label_provenance: bool = True,
 ) -> list[RequirementView]:
     revisions: dict[UUID, int] = {question.id: question.revision for question in questions}
     targets: dict[UUID, list[UUID]] = {
@@ -20,7 +22,7 @@ def requirements_with_decisions(
     requirement: RequirementView
     for requirement in requirements:
         additions: list[str] = [
-            decision.text
+            decision_statement(decision) if label_provenance else decision.text
             for decision in decisions
             if requirement.id in targets.get(decision.question_id, [])
             and decision.resolution != "rejected"
@@ -36,3 +38,14 @@ def requirements_with_decisions(
             else requirement
         )
     return updated
+
+
+def decision_statement(decision: DecisionResult) -> str:
+    if decision.kind == "answer":
+        return "Ответ архитектора: " + decision.text
+    label: str = (
+        "Допущение подтверждено"
+        if decision.resolution == "confirmed"
+        else "Допущение (не подтверждено)"
+    )
+    return label + ": " + decision.text

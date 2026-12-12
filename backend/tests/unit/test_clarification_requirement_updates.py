@@ -95,7 +95,7 @@ def test_answer_updates_only_the_current_questions_target_without_mutating_input
     assert actual[first.id] == first
     expected: str = "Access needs clarification."
     if decision_state == "current":
-        expected += "\nAdministrators only."
+        expected += "\n" + "Ответ архитектора: " + "Administrators only."
     assert actual[second.id] == second.model_copy(update={"normalized_text": expected})
     assert actual[second.id].sources == second.sources
     assert inputs == before
@@ -119,8 +119,46 @@ def test_multiple_answers_preserve_decision_order_and_separate_each_answer() -> 
         }
     )
     expected: RequirementView = target.model_copy(
-        update={"normalized_text": "Access needs clarification.\nAdministrators only.\nNo export."}
+        update={
+            "normalized_text": "\n".join(
+                (
+                    "Access needs clarification.",
+                    "Ответ архитектора: " + "Administrators only.",
+                    "Ответ архитектора: " + "No export.",
+                )
+            )
+        }
     )
     assert requirements_with_decisions([target], [export, access], [answer, restriction]) == [
         expected
     ]
+
+
+def test_pending_assumption_is_not_presented_as_a_documentary_fact_in_current_registry() -> None:
+    target: RequirementView
+    question: ClarificationQuestion
+    answer: DecisionResult
+    _, target, question, answer = access_scenario()
+    assumption: DecisionResult = answer.model_copy(
+        update={
+            "kind": "assumption",
+            "text": "Only administrators may access reports.",
+            "assumption": AssumptionDetails(
+                responsible="Owner",
+                verification_condition="Review authorization policy",
+                consequences="Incorrect access",
+                mitigation="Restrict access until review",
+            ),
+            "risk_id": UUID(int=11),
+        }
+    )
+
+    current: RequirementView = requirements_with_decisions([target], [question], [assumption])[0]
+
+    assert current.normalized_text == (
+        "Access needs clarification.\n"
+        + "Допущение (не подтверждено): "
+        + "Only administrators may access reports."
+    )
+    assert current.original_text == "Access needs clarification."
+    assert current.sources == target.sources
