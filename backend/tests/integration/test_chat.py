@@ -1,6 +1,7 @@
 import asyncio
 import os
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from typing import Final
 from uuid import UUID, uuid4
 
@@ -8,7 +9,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from pydantic import TypeAdapter
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatSnapshot,
@@ -20,11 +21,10 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
 )
 from solution_architect_ai.application.models.inbound.discussion_models import DiscussionView
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
-from solution_architect_ai.di.database import database_url
-from solution_architect_ai.di.main import bootstrap, create_app
+from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.runs import RunStatus
-from solution_architect_ai.persistence.models import TaskRow
+from solution_architect_ai.persistence.models import ChatRow, TaskRow
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 
@@ -422,40 +422,50 @@ async def test_pin_and_unpin_preserve_other_chat(
     assert all(not row.pinned for row in listed)
 
 
-async def test_pinned_list_and_updates_are_isolated_by_task(client: httpx.AsyncClient) -> None:
+async def test_pinned_list_and_updates_are_isolated_by_task(
+    client: httpx.AsyncClient, analysis_sessions: async_sessionmaker[AsyncSession]
+) -> None:
     local: UUID = await new_chat(client)
     task_id: UUID = uuid4()
-    engine: AsyncEngine = create_async_engine(database_url(bootstrap()))
-    try:
-        session: AsyncSession
-        async with AsyncSession(engine) as session, session.begin():
-            original: TaskRow | None = await session.get(TaskRow, DEFAULT_TASK_ID)
-            assert original is not None
+    session: AsyncSession
+    async with analysis_sessions.begin() as session:
+        original: TaskRow | None = await session.get(TaskRow, DEFAULT_TASK_ID)
+        assert original is not None
+        session.add(
+            TaskRow(
+                id=task_id,
+                project_id=original.project_id,
+                repository_id=original.repository_id,
+                title="Other task",
+            )
+        )
+        await session.flush()
+        store: SqlAlchemyStore = SqlAlchemyStore(session, task_id=task_id)
+        foreign: ChatView = await store.create_chat("Foreign chat")
+        await store.update_chat(foreign.id, ChatUpdate(pinned=True))
+        # Neither insertion order nor UUID order alone gives newest first.
+        identifier: int
+        day: int
+        for identifier, day in ((1, 1), (3, 2), (2, 2)):
             session.add(
-                TaskRow(
-                    id=task_id,
-                    project_id=original.project_id,
-                    repository_id=original.repository_id,
-                    title="Other task",
+                ChatRow(
+                    id=UUID(int=identifier),
+                    task_id=DEFAULT_TASK_ID,
+                    title=f"Archived {identifier}",
+                    created_at=datetime(2025, 1, day, tzinfo=UTC),
                 )
             )
-            await session.flush()
-            store: SqlAlchemyStore = SqlAlchemyStore(session, task_id=task_id)
-            foreign: ChatView = await store.create_chat("Foreign chat")
-            await store.update_chat(foreign.id, ChatUpdate(pinned=True))
-        listed: list[ChatView] = [
-            ChatView.model_validate(row) for row in (await client.get("/api/chats")).json()
+    listed: list[ChatView] = [
+        ChatView.model_validate(row) for row in (await client.get("/api/chats")).json()
+    ]
+    assert [row.id for row in listed] == [local, UUID(int=2), UUID(int=3), UUID(int=1)]
+    assert (
+        await client.patch(f"/api/chats/{foreign.id}", json={"pinned": False})
+    ).status_code == 404
+    async with analysis_sessions() as session:
+        foreign_list: list[ChatView] = await SqlAlchemyStore(
+            session, task_id=task_id
+        ).queries.list_chats()
+        assert [(row.id, row.title, row.pinned) for row in foreign_list] == [
+            (foreign.id, "Foreign chat", True)
         ]
-        assert [row.id for row in listed] == [local]
-        assert (
-            await client.patch(f"/api/chats/{foreign.id}", json={"pinned": False})
-        ).status_code == 404
-        async with AsyncSession(engine) as session:
-            foreign_list: list[ChatView] = await SqlAlchemyStore(
-                session, task_id=task_id
-            ).queries.list_chats()
-            assert [(row.id, row.title, row.pinned) for row in foreign_list] == [
-                (foreign.id, "Foreign chat", True)
-            ]
-    finally:
-        await engine.dispose()
