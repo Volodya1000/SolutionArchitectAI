@@ -28,6 +28,7 @@
 из открытого PR.
 
 - [x] [P01. Измерить путь от пустой задачи на реальной модели](pilot/01-rehearsal.md).
+  [PR #83](https://github.com/Volodya1000/SolutionArchitectAI/pull/83) ·
   [PR #77](https://github.com/Volodya1000/SolutionArchitectAI/pull/77) ·
   [Начальный замер](evidence/pilot-P01/README.md): A/B/C остановлены до загрузки —
   на чистой установке нельзя создать отдельную задачу. После
