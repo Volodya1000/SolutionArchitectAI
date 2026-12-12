@@ -4,12 +4,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_NO_CACHE=1 PYTHONUNBUFFERED=1
 WORKDIR /app/backend
 COPY backend/pyproject.toml backend/uv.lock backend/.python-version backend/alembic.ini ./
+RUN --mount=type=secret,id=proxy_ca \
+    if [ -s /run/secrets/proxy_ca ]; then export SSL_CERT_FILE=/run/secrets/proxy_ca; fi; \
+    uv sync --locked --no-dev --no-install-project \
+    && mkdir -p /data/git /data/files && chmod -R g=u /data /app
 COPY backend/src ./src
 COPY tools/__init__.py tools/diagram_demo.py tools/diagram_demo_model.py tools/design_demo.py tools/design_demo_model.py tools/llm_smoke.py /app/tools/
 COPY tools/design_demo_data /app/tools/design_demo_data
 RUN --mount=type=secret,id=proxy_ca \
     if [ -s /run/secrets/proxy_ca ]; then export SSL_CERT_FILE=/run/secrets/proxy_ca; fi; \
-    uv sync --locked --no-dev && mkdir -p /data/git /data/files && chmod -R g=u /data /app
+    uv sync --locked --no-dev
 ENV PATH="/app/backend/.venv/bin:$PATH" SAA_CONFIG_ROOT=/app
 USER 10001:0
 CMD ["python", "-m", "solution_architect_ai.di.container"]

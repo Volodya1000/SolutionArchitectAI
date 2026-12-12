@@ -20,14 +20,11 @@ async def provision_repository(
         store: ArchitecturePublicationStore
         async with context.open() as store:
             ready: bool = await store.publication.repository_is_ready(scope.workspace_id)
-        head: str = (
-            await runtime.repository.read_head(scope, "refs/heads/main")
-            if ready
-            else await runtime.repository.provision(
-                scope, seed or ArchitectureModel(scope.workspace_id, "Workspace architecture")
-            )
+        if ready:
+            return await runtime.repository.read_head(scope, "refs/heads/main")
+        head: str = await runtime.repository.provision(
+            scope, seed or ArchitectureModel(scope.workspace_id, "Workspace architecture")
         )
-        await runtime.repository.read_revision(scope, head)
         async with context.open() as store:
             await store.publication.mark_repository_ready(scope.workspace_id)
         return head

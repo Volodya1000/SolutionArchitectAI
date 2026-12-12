@@ -73,7 +73,7 @@ def create_app(*, publication_observer: PublicationObserver | None = None) -> Fa
             workspace: WorkspacePublicationService = await container.get(
                 WorkspacePublicationService
             )
-            await workspace.list_projects()
+            await workspace.prepare_projects()
             async with workers(container, required_tasks):
                 yield
         finally:

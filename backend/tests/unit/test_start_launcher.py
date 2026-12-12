@@ -7,6 +7,12 @@ from typing import Final
 import pytest
 
 ROOT: Final[Path] = Path(__file__).resolve().parents[3]
+FAKE_PROFILE: Final[str] = (
+    "SAA_LLM__BASE_URL=http://fake-llm:8000/v1\n"
+    "SAA_LLM__MODEL=fake-chat\n"
+    "SAA_LLM__API_KEY=local-no-external-key\n"
+    "SAA_LLM__CONNECTION_MODE=fake\n"
+)
 
 
 def launcher(tmp_path: Path, *, docker_available: bool = True) -> Path:
@@ -19,7 +25,9 @@ def launcher(tmp_path: Path, *, docker_available: bool = True) -> Path:
         + (
             "exit 1\n"
             if not docker_available
-            else 'case "$*" in *"info"*|*"version"*) exit 0;; esac\nexit 0\n'
+            else 'case "$*" in '
+            '*"config --environment"*) sed "s/\x27//g" .env;; '
+            '*" up "*) echo started > docker-up.txt;; esac\nexit 0\n'
         ),
     )
     docker.chmod(0o700)
@@ -62,7 +70,7 @@ def test_docker_unavailable_gives_actionable_error(tmp_path: Path) -> None:
 
 def test_port_conflict_stops_before_compose_up(tmp_path: Path) -> None:
     scripts: Path = launcher(tmp_path)
-    (tmp_path / ".env").write_text("SAA_LLM__MODEL='fake-chat'\n")
+    (tmp_path / ".env").write_text(FAKE_PROFILE)
     result: subprocess.CompletedProcess[str] = run_launcher(tmp_path, scripts)
     assert result.returncode == 1
     assert "Порт 3000 занят" in result.stderr
@@ -101,18 +109,53 @@ def test_restart_uses_installed_images_and_update_explicitly_builds(
     expected_flag: str,
 ) -> None:
     scripts: Path = launcher(tmp_path)
-    (tmp_path / ".env").write_text("SAA_LLM__MODEL='fake-chat'\n")
+    (tmp_path / ".env").write_text(FAKE_PROFILE)
     (scripts / "ss").write_text("#!/bin/sh\nexit 0\n")
     (scripts / "curl").unlink()
     (scripts / "curl").write_text("#!/bin/sh\necho '[{\"can_create_tasks\":true}]'\n")
     (scripts / "curl").chmod(0o700)
     (scripts / "docker").write_text(
-        '#!/bin/sh\ncase "$*" in *" up "*) echo "$*" > docker-up.txt;; esac\nexit 0\n'
+        '#!/bin/sh\ncase "$*" in '
+        '*"config --environment"*) sed "s/\x27//g" .env;; '
+        '*" up "*) echo "$*" > docker-up.txt;; esac\nexit 0\n'
     )
     result: subprocess.CompletedProcess[str] = run_launcher(tmp_path, scripts, action)
     assert result.returncode == 0
     assert expected_flag in (tmp_path / "docker-up.txt").read_text().split()
     assert "Готово за" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "profile",
+    [
+        "",
+        "SAA_LLM__MODEL=gemini-3.1-flash-lite\n",
+        FAKE_PROFILE.replace("SAA_LLM__CONNECTION_MODE=fake\n", ""),
+        FAKE_PROFILE.replace("CONNECTION_MODE=fake", "CONNECTION_MODE=external"),
+        FAKE_PROFILE.replace("http://fake-llm:8000/v1", "https://provider.invalid/v1"),
+        (
+            "SAA_LLM__BASE_URL=https://provider.invalid/v1\n"
+            "SAA_LLM__MODEL=real-model\nSAA_LLM__CONNECTION_MODE=external\n"
+        ),
+        (
+            "SAA_LLM__BASE_URL=https://provider.invalid/v1?key=private-test-key\n"
+            "SAA_LLM__MODEL=real-model\nSAA_LLM__CONNECTION_MODE=external\n"
+            "SAA_LLM__API_KEY=private-test-key\n"
+        ),
+    ],
+)
+def test_incomplete_or_inconsistent_profile_stops_before_start(
+    tmp_path: Path, profile: str
+) -> None:
+    scripts: Path = launcher(tmp_path)
+    (tmp_path / ".env").write_text(profile)
+    (scripts / "ss").write_text("#!/bin/sh\nexit 0\n")
+    result: subprocess.CompletedProcess[str] = run_launcher(tmp_path, scripts)
+    assert result.returncode == 1
+    assert "start.sh configure" in result.stderr
+    assert "private-test-key" not in result.stdout + result.stderr
+    assert not (tmp_path / "docker-up.txt").exists()
+    assert (tmp_path / ".env").read_text() == profile
 
 
 def test_generic_https_proxy_and_uv_do_not_force_cloud_transport(tmp_path: Path) -> None:

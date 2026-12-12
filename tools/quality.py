@@ -55,6 +55,7 @@ def clean_environment() -> dict[str, str]:
         key: value for key, value in os.environ.items() if not key.startswith(("SAA_", "COMPOSE_"))
     }
     env["PYTHONUTF8"] = "1"
+    env["SAA_MODE"] = "test"
     env["COVERAGE_FILE"] = str(ROOT / ".build" / "backend.coverage")
     return env
 

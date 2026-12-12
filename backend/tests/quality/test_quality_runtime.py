@@ -21,6 +21,7 @@ def test_quality_environment_cannot_inherit_the_developers_model_or_published_po
     result: dict[str, str] = runtime_environment(original)
     assert result["SAA_LLM__BASE_URL"] == "http://fake-llm:8000/v1"
     assert result["SAA_LLM__MODEL"] == "fake-chat"
+    assert result["SAA_LLM__CONNECTION_MODE"] == "fake"
     assert result["COMPOSE_FRONTEND_PORT"] == "0"
     assert result["COMPOSE_POSTGRES_PORT"] == "0"
     assert "COMPOSE_PROJECT_NAME" not in result

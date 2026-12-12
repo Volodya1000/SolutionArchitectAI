@@ -83,7 +83,7 @@ def load_settings(root: Path, mode: Mode) -> Settings:
     validate_environment(Settings)
     dotenv: str | None = {"development": ".env", "test": ".env.test"}.get(mode)
     try:
-        return Settings(
+        settings: Settings = Settings(
             config_root=root.resolve(), mode=mode, _env_file=root / dotenv if dotenv else None
         )
     except ValidationError as error:
@@ -91,3 +91,6 @@ def load_settings(root: Path, mode: Mode) -> Settings:
             ".".join(str(part) for part in item["loc"]) for item in error.errors()
         ]
         raise ValueError("Invalid configuration fields: " + ", ".join(locations)) from None
+    if mode != "test" and settings.llm.connection_mode is None:
+        raise ValueError("Select SAA_LLM__CONNECTION_MODE explicitly: external, local or fake")
+    return settings

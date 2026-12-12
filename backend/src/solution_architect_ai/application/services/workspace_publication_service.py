@@ -83,11 +83,14 @@ class WorkspacePublicationService:
         results: list[ProjectSummary] = []
         project: ProjectSummary
         for project in projects:
-            if not self._actor.can_write:
+            if not project.can_create_tasks:
                 results.append(project)
                 continue
             try:
-                await self.provision_project(project.project_id)
+                scope: ProjectScope = await self._project_scope(project.project_id)
+                await self._repository.read_head(
+                    RepositoryScope(scope.workspace_id, scope.repository_id), "refs/heads/main"
+                )
             except ArchitectureFailure as error:
                 results.append(replace(project, can_create_tasks=False, setup_error=error.code))
             except (OSError, TimeoutError):
@@ -95,8 +98,22 @@ class WorkspacePublicationService:
                     replace(project, can_create_tasks=False, setup_error="storage_unavailable")
                 )
             else:
-                results.append(replace(project, can_create_tasks=True))
+                results.append(project)
         return results
+
+    async def prepare_projects(self) -> None:
+        if not self._actor.can_write:
+            return
+        store: TaskStore
+        async with self._task_store.open() as store:
+            projects: list[ProjectSummary] = await store.list_projects(self._workspace_id)
+        project: ProjectSummary
+        for project in projects:
+            try:
+                await self.provision_project(project.project_id)
+            except (ArchitectureFailure, OSError, TimeoutError):
+                # Keep the UI available to diagnose/restore an existing volume.
+                continue
 
     async def _prepare_task(self, project_id: UUID, command: CreateTask) -> TaskBinding:
         scope: ProjectScope = await self._project_scope(project_id)

@@ -25,6 +25,32 @@ command -v docker >/dev/null || fail 'Docker не найден. Установи
 docker info >/dev/null 2>&1 || fail 'Docker недоступен. Запустите Docker и проверьте права доступа к его сокету.'
 docker compose version >/dev/null 2>&1 || fail 'Нужен Docker Compose v2.'
 compose() { docker compose --project-name "$project" --env-file "$config" "$@"; }
+validate_profile() {
+  local resolved variable value endpoint='' model='' key='' mode=''
+  # Compose resolves quoting and interpolation. Never source dotenv or print its values.
+  resolved="$(compose config --environment 2>/dev/null)" || fail 'Не удалось прочитать профиль модели. Проверьте .env или выполните bash start.sh configure.'
+  while IFS='=' read -r variable value; do
+    case "$variable" in
+      SAA_LLM__BASE_URL) endpoint="$value" ;;
+      SAA_LLM__MODEL) model="$value" ;;
+      SAA_LLM__API_KEY) key="$value" ;;
+      SAA_LLM__CONNECTION_MODE) mode="$value" ;;
+    esac
+  done <<< "$resolved"
+  [[ "$endpoint" =~ ^https?://[a-zA-Z0-9.:_-]+(/[a-zA-Z0-9._/-]*)?$ && "$model" =~ ^[a-zA-Z0-9._:/-]+$ ]] || fail 'Неполный или некорректный профиль: нужны SAA_LLM__BASE_URL и SAA_LLM__MODEL без секретов в URL. Выполните bash start.sh configure.'
+  case "$mode" in
+    fake)
+      [[ "$endpoint" == 'http://fake-llm:8000/v1' && "$model" == fake-chat ]] || fail 'Режим fake должен использовать тестовую модель fake-chat на fake-llm. Выполните bash start.sh configure.'
+      ;;
+    local|external)
+      [[ "$endpoint" != *fake-llm* && "$model" != fake-chat ]] || fail 'Fake разрешён только при явном SAA_LLM__CONNECTION_MODE=fake. Выполните bash start.sh configure.'
+      if [[ "$mode" == external ]]; then
+        [[ -n "${key//[[:space:]]/}" && "$key" != local-no-external-key ]] || fail 'Для внешней модели нужен SAA_LLM__API_KEY. Выполните bash start.sh configure и введите ключ скрыто.'
+      fi
+      ;;
+    *) fail 'Выберите SAA_LLM__CONNECTION_MODE: external, local или fake (только тест). Выполните bash start.sh configure.' ;;
+  esac
+}
 configure() {
   local mode endpoint model key connection_mode
   printf 'Режим: 1 — внешняя модель, 2 — локальная, 3 — fake (только демонстрация)\n'
@@ -89,6 +115,7 @@ case "$action" in
     ;;
   status) compose ps ;;
   start|update)
+    validate_profile
     command -v curl >/dev/null || fail 'Нужен curl (пакет Debian curl).'
     command -v ss >/dev/null || fail 'Нужен ss (пакет Debian iproute2).'
     started=$SECONDS

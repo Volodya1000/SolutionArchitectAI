@@ -83,10 +83,7 @@ class LLMSettings(Section):
             raise ValueError("LLM endpoint must be an HTTP URL")
         if url.username or url.password or url.query or url.fragment:
             raise ValueError("LLM URL cannot contain credentials, query or fragment")
-        if (self.connection_mode == "fake" and url.hostname != "fake-llm") or (
-            self.connection_mode in {"local", "external"} and url.hostname == "fake-llm"
-        ):
-            raise ValueError("LLM connection mode does not match the fake endpoint")
+        self._validate_selected_profile(url)
         TokenBudget(
             self.context_window,
             self.output_limit,
@@ -95,6 +92,23 @@ class LLMSettings(Section):
             self.shared_context,
         )
         return self
+
+    def _validate_selected_profile(self, url: SplitResult) -> None:
+        if self.connection_mode == "fake" and (
+            url.hostname not in {"fake-llm", "localhost", "127.0.0.1", "::1"}
+            or self.model != "fake-chat"
+        ):
+            raise ValueError("LLM connection mode does not match the fake endpoint")
+        if (
+            self.connection_mode in {"local", "external"}
+            and (url.hostname == "fake-llm" or self.model == "fake-chat")
+        ):
+            raise ValueError("LLM connection mode does not match the fake endpoint")
+        if self.connection_mode == "external" and (
+            self.api_key is None
+            or self.api_key.get_secret_value().strip() in {"", "local-no-external-key"}
+        ):
+            raise ValueError("External LLM requires an API key")
 
 
 class StorageSettings(Section):

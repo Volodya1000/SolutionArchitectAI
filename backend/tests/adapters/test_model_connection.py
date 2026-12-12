@@ -90,6 +90,7 @@ async def test_connection_check_needs_no_budget_approval_and_sanitizes_errors(
                     config_root=tmp_path,
                     mode="test",
                     llm=LLMSettings(
+                        connection_mode="external",
                         model="probe-model",
                         base_url="https://probe.invalid/v1",
                         api_key=SecretStr("private-test-key"),
@@ -144,7 +145,9 @@ async def test_connection_check_needs_no_budget_approval_and_sanitizes_errors(
                     "error": expected_error,
                 }
                 assert "private-test-key" not in result.text + info.text
+                assert (await client.get("/api/model/connection")).json() == info.json()
                 assert len(requests) == expected_requests
+                assert all(item.url.host == "probe.invalid" for item in requests)
                 assert [item.url.path for item in requests] == [
                     "/v1/chat/completions"
                 ] * expected_requests

@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 import httpx
 import pytest
 from fastapi import FastAPI
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
@@ -15,7 +16,7 @@ from solution_architect_ai.application.models.inbound.task_models import (
     ProjectSummary,
     TaskBinding,
 )
-from solution_architect_ai.application.models.outbound.git_models import FrozenCommit
+from solution_architect_ai.application.models.outbound.git_models import FrozenCommit, Revision
 from solution_architect_ai.application.models.outbound.task_models import RepositoryScope
 from solution_architect_ai.application.services.task_service import TaskService
 from solution_architect_ai.application.services.workspace_publication_service import (
@@ -29,6 +30,107 @@ from solution_architect_ai.persistence.architecture.operation_store import (
 from solution_architect_ai.persistence.models import WorkspaceRepositoryRow
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
+
+
+async def test_get_projects_before_startup_does_not_prepare_sql_or_git(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
+    app: FastAPI = create_app()
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            response: httpx.Response = await client.get("/api/projects")
+        assert response.status_code == 200
+        assert len(response.json()) == 1
+        assert response.json()[0]["can_create_tasks"] is False
+        assert not await asyncio.to_thread(lambda: list((tmp_path / "git").glob("*.git")))
+    finally:
+        await app.state.dishka_container.close()
+
+
+async def test_ready_project_get_does_not_write_sql_or_git_or_acquire_publication_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
+    monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path / "files"))
+    app: FastAPI = create_app()
+    async with app.router.lifespan_context(app):
+        repository: LocalArchitectureRepository = await app.state.dishka_container.get(
+            LocalArchitectureRepository
+        )
+        sessions: async_sessionmaker[AsyncSession] = await app.state.dishka_container.get(
+            async_sessionmaker[AsyncSession]
+        )
+        session: AsyncSession
+        before: tuple[object, ...]
+        async with sessions() as session:
+            before = tuple(
+                (
+                    await session.execute(
+                        text(
+                            "SELECT repository_id, provisioning_state, xmin::text "
+                            "FROM workspace_repositories"
+                        )
+                    )
+                ).one()
+            )
+        git_before: dict[str, bytes] = {
+            path.relative_to(tmp_path).as_posix(): path.read_bytes()
+            for path in (tmp_path / "git").rglob("*")
+            if path.is_file()
+        }
+        async with (
+            repository.lock.acquire(UUID(str(before[0]))),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://test"
+            ) as client,
+        ):
+            response: httpx.Response = await asyncio.wait_for(client.get("/api/projects"), 2)
+        assert response.status_code == 200
+        assert response.json()[0]["can_create_tasks"] is True
+        async with sessions() as session:
+            assert (
+                tuple(
+                    (
+                        await session.execute(
+                            text(
+                                "SELECT repository_id, provisioning_state, xmin::text "
+                                "FROM workspace_repositories"
+                            )
+                        )
+                    ).one()
+                )
+                == before
+            )
+        assert {
+            path.relative_to(tmp_path).as_posix(): path.read_bytes()
+            for path in (tmp_path / "git").rglob("*")
+            if path.is_file()
+        } == git_before
+
+
+async def test_project_get_does_not_load_the_architecture_model(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
+    monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path / "files"))
+    app: FastAPI = create_app()
+    async with app.router.lifespan_context(app):
+
+        async def unexpected_read(
+            _repository: LocalArchitectureRepository, _scope: RepositoryScope, _sha: str
+        ) -> Revision:
+            raise AssertionError("Project readiness must not deserialize the architecture model")
+
+        monkeypatch.setattr(LocalArchitectureRepository, "read_revision", unexpected_read)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            response: httpx.Response = await client.get("/api/projects")
+        assert response.status_code == 200
+        assert response.json()[0]["can_create_tasks"] is True
 
 
 async def test_startup_prepares_first_project_and_parallel_retries_preserve_history(
@@ -128,6 +230,52 @@ async def test_lost_previously_ready_repository_is_not_recreated(
             assert row.provisioning_state == "ready"
 
 
+async def test_missing_main_commit_is_reported_without_replacing_history(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
+    monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path / "files"))
+    app: FastAPI = create_app()
+    async with app.router.lifespan_context(app):
+        service: WorkspacePublicationService = await app.state.dishka_container.get(
+            WorkspacePublicationService
+        )
+        repository: LocalArchitectureRepository = await app.state.dishka_container.get(
+            LocalArchitectureRepository
+        )
+        project: ProjectSummary = (await service.list_projects())[0]
+        first: TaskBinding = await service.create_task(
+            project.project_id, CreateTask(operation_id=uuid4(), title="Keep commit history")
+        )
+        assert first.base_main_sha is not None
+        object_path: Path = (
+            repository.commands.repository_path(first.repository_id)
+            / "objects"
+            / first.base_main_sha[:2]
+            / first.base_main_sha[2:]
+        )
+        backup: Path = tmp_path / "original-commit"
+        refs: bytes = (await repository.commands.run(first.repository_id, ("show-ref",))).stdout
+        await asyncio.to_thread(object_path.rename, backup)
+        try:
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response: httpx.Response = await client.get("/api/projects")
+            assert response.status_code == 200
+            assert response.json()[0]["can_create_tasks"] is False
+            assert response.json()[0]["setup_error"] == "git_unavailable"
+            with pytest.raises(ArchitectureFailure, match="Task ref is unavailable"):
+                await service.create_task(
+                    project.project_id, CreateTask(operation_id=uuid4(), title="Must not be added")
+                )
+            assert not await asyncio.to_thread(object_path.exists)
+        finally:
+            await asyncio.to_thread(backup.rename, object_path)
+        assert (await service.list_projects())[0].can_create_tasks
+        assert (await repository.commands.run(first.repository_id, ("show-ref",))).stdout == refs
+
+
 async def test_interrupted_git_seed_and_sql_acknowledgment_can_be_retried(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -144,6 +292,7 @@ async def test_interrupted_git_seed_and_sql_acknowledgment_can_be_retried(
     original_write: Callable[
         [LocalArchitectureRepository, RepositoryScope, FrozenCommit], Awaitable[None]
     ] = LocalArchitectureRepository.write_objects
+    project: ProjectSummary = (await service.list_projects())[0]
 
     async def interrupt_seed(
         _repository: LocalArchitectureRepository, _scope: RepositoryScope, _seed: FrozenCommit
@@ -153,8 +302,9 @@ async def test_interrupted_git_seed_and_sql_acknowledgment_can_be_retried(
     try:
         with monkeypatch.context() as patch:
             patch.setattr(LocalArchitectureRepository, "write_objects", interrupt_seed)
-            failed: ProjectSummary = (await service.list_projects())[0]
-            assert failed.setup_error == "storage_unavailable"
+            with pytest.raises(OSError, match="simulated interrupted seed"):
+                await service.provision_project(project.project_id)
+            assert not (await service.list_projects())[0].can_create_tasks
             assert not await asyncio.to_thread(lambda: list((tmp_path / "git").glob("*.git")))
         assert LocalArchitectureRepository.write_objects == original_write
         with monkeypatch.context() as patch:
@@ -165,13 +315,16 @@ async def test_interrupted_git_seed_and_sql_acknowledgment_can_be_retried(
                 raise OSError("simulated interruption before SQL commit")
 
             patch.setattr(SqlAlchemyPublicationStore, "mark_repository_ready", interrupt_ack)
-            assert (await service.list_projects())[0].setup_error == "storage_unavailable"
+            with pytest.raises(OSError, match="simulated interruption before SQL commit"):
+                await service.provision_project(project.project_id)
+            assert not (await service.list_projects())[0].can_create_tasks
         directories: list[Path] = await asyncio.to_thread(
             lambda: list((tmp_path / "git").glob("*.git"))
         )
         assert len(directories) == 1
         repository_id: UUID = UUID(directories[0].stem)
         before: bytes = (await repository.commands.run(repository_id, ("show-ref",))).stdout
+        await service.provision_project(project.project_id)
         assert (await service.list_projects())[0].can_create_tasks
         assert (await repository.commands.run(repository_id, ("show-ref",))).stdout == before
     finally:

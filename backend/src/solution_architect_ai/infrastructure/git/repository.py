@@ -117,7 +117,9 @@ class LocalArchitectureRepository:
 
     async def read_head(self, scope: RepositoryScope, branch_ref: str) -> str:
         await self.ensure_repository(scope)
-        value: str | None = await self.commands.ref(scope.repository_id, require_branch(branch_ref))
+        value: str | None = await self.commands.ref(
+            scope.repository_id, require_branch(branch_ref) + "^{commit}"
+        )
         if value is None:
             raise ArchitectureFailure("git_unavailable", "Task ref is unavailable")
         return value
@@ -341,7 +343,8 @@ class LocalArchitectureRepository:
                 ("merge-base", "--is-ancestor", frozen.planned_sha, head),
                 check=False,
             )
-            ancestry_code = ancestry.returncode
+            # Git 2.43 also returns 1 for broken ancestry, with an error on stderr.
+            ancestry_code = ancestry.returncode if not ancestry.stderr else -1
         if ancestry_code not in (0, 1):
             return PublicationEvidence(
                 present,
