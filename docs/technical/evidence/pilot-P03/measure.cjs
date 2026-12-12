@@ -10,6 +10,7 @@ const mode = process.argv[2];
 const input = process.argv[3];
 const resume = process.argv[4] === "resume";
 const inspect = process.argv[4] === "inspect";
+const inspectSource = process.argv[4] === "source";
 assert(["real", "controlled", "baseline"].includes(mode));
 assert(["A", "C"].includes(input));
 const state = path.join(root, ".build/p03", mode);
@@ -50,7 +51,7 @@ function trace() {
     : [];
 }
 const record =
-  resume || inspect
+  resume || inspect || inspectSource
     ? JSON.parse(fs.readFileSync(stateFile, "utf8"))
     : {
         mode,
@@ -71,7 +72,9 @@ async function read(page, url) {
   return response.json();
 }
 async function captures(page, prefix) {
-  await expect(page.getByRole("table", { name: "Кандидаты требований" })).toBeVisible();
+  await expect(
+    page.getByRole("table", { name: "Кандидаты требований" }),
+  ).toBeVisible();
   for (const [width, height] of [
     [1440, 900],
     [390, 844],
@@ -153,7 +156,58 @@ async function terminal(page, started) {
         { timeout: 30000 },
       )
       .toBe(200);
-    if (inspect) {
+    if (inspectSource) {
+      const failure = record.retry.failure;
+      assert(failure?.source.version_id);
+      const parsed = await read(
+        page,
+        `${record.taskApi}/document-versions/${failure.source.version_id}/parsed`,
+      );
+      assert.equal(parsed.sha256, record.source.sha256);
+      const selected = parsed.fragments.find(
+        (fragment) => fragment.fragment_id === failure.source.fragment_id,
+      );
+      const correct = parsed.fragments.find(
+        (fragment) =>
+          fragment.fragment_id === failure.matching_sources[0].fragment_id,
+      );
+      assert(
+        selected && correct && correct.text.includes(failure.source.quote),
+      );
+      await page.goto(
+        `${record.taskPath}/documents?version=${failure.source.version_id}&fragment=${selected.fragment_id}&run=${record.runId}`,
+      );
+      const fragment = page.locator(`#source-fragment-${selected.fragment_id}`);
+      await expect(fragment).toBeVisible();
+      await page.getByText("Документ целиком", { exact: true }).click();
+      const correctedFragment = page.locator(
+        `#source-fragment-${correct.fragment_id}`,
+      );
+      await expect(correctedFragment).toBeVisible();
+      await correctedFragment.getByRole("link").first().click();
+      await expect(correctedFragment).toHaveClass(/selected-fragment/);
+      await expect(correctedFragment).toContainText(failure.source.quote);
+      await page
+        .getByRole("combobox", { name: "Тема", exact: true })
+        .selectOption("light");
+      if (
+        (await page
+          .locator("details.document-context")
+          .getAttribute("open")) === null
+      )
+        await page.getByText("Документ целиком", { exact: true }).click();
+      await expect(
+        page.locator(`#source-fragment-${selected.fragment_id}`),
+      ).toBeVisible();
+      await correctedFragment.scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: path.join(evidence, `${mode}-A-original.png`),
+      });
+      save("source-readback", {
+        version: parsed.version_id,
+        sha256: parsed.sha256,
+      });
+    } else if (inspect) {
       await page.goto(`${record.taskPath}/requirements?run=${record.runId}`);
       const current = await read(
         page,
@@ -325,6 +379,9 @@ async function terminal(page, started) {
           page.getByRole("region", {
             name: `${path.basename(profile[0])} · v1`,
           }),
+        ).toBeVisible();
+        await expect(
+          page.locator(`#source-fragment-${failure.source.fragment_id}`),
         ).toBeVisible();
         await page.screenshot({
           path: path.join(evidence, `${mode}-A-original.png`),
