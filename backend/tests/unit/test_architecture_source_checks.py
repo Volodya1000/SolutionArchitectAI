@@ -34,22 +34,18 @@ def complete_pin() -> SourcePin:
 
 
 @pytest.mark.parametrize(
-    "changed", ["quote", "fragment", "locator", "document", "version", "sha256"]
+    "pin",
+    [
+        replace(complete_pin(), quote="Another valid quote"),
+        replace(complete_pin(), fragment_id=UUID(int=4)),
+        replace(complete_pin(), locator=SourceLocator(LocatorKind.LINES, 2, 2)),
+        replace(complete_pin(), document_id=UUID(int=5)),
+        replace(complete_pin(), version_id=UUID(int=6)),
+        replace(complete_pin(), sha256="d" * 64),
+    ],
+    ids=["quote", "fragment", "locator", "document", "version", "sha256"],
 )
-def test_catalogue_pin_cannot_change_evidence_while_retaining_its_id(changed: str) -> None:
-    pin: SourcePin = complete_pin()
-    if changed == "document":
-        pin = replace(pin, document_id=UUID(int=5))
-    elif changed == "version":
-        pin = replace(pin, version_id=UUID(int=6))
-    elif changed == "sha256":
-        pin = replace(pin, sha256="d" * 64)
-    elif changed == "quote":
-        pin = replace(pin, quote="Another valid quote")
-    elif changed == "fragment":
-        pin = replace(pin, fragment_id=UUID(int=4))
-    else:
-        pin = replace(pin, locator=SourceLocator(LocatorKind.LINES, 2, 2))
+def test_catalogue_pin_cannot_change_evidence_while_retaining_its_id(pin: SourcePin) -> None:
     model: ArchitectureModel = ArchitectureModel(UUID(int=10), "Catalogue", sources=(pin,))
     assert [
         (issue.code, issue.entity_id, issue.field) for issue in validate_model(model).issues
