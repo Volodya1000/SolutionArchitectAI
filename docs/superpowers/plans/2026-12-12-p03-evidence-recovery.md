@@ -1,6 +1,6 @@
 # P03 Evidence Recovery Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Продолжить анализ после неверной цитаты без потери сохранённой работы.
 
@@ -35,9 +35,9 @@ new inbound/outbound recovery models and SQL migration.
 **Interfaces:** Preserve a failure record with public source details and private
 validated payload JSON, step key, question/evidence indices and request count.
 
-- [ ] Add controlled adjacent-fragment failure and capture RED against base.
-- [ ] Save final invalid question payload and exact SourceRef without caching success.
-- [ ] Verify fresh-session reads and immutable records on PostgreSQL.
+- [x] Add controlled adjacent-fragment failure and capture RED against base.
+- [x] Save final invalid question payload and exact SourceRef without caching success.
+- [x] Verify fresh-session reads and immutable records on PostgreSQL.
 
 ### Task 2: Safe bounded recovery
 
@@ -46,10 +46,10 @@ validated payload JSON, step key, question/evidence indices and request count.
 **Interfaces:** `ExtractionRetry.source_correction` optionally specifies failure ID,
 target fragment ID and reason. Availability exposes latest failure/source choices.
 
-- [ ] Add RED for corrected binding, uncorrectable quote and source/version/task rejection.
-- [ ] Rebuild the exact step context, validate the entire corrected payload and map questions.
-- [ ] Atomically save corrected cache step, audit and existing queued receipt.
-- [ ] Exercise retry-only success/rejection/limits, concurrency/replay, source loss/change,
+- [x] Add RED for corrected binding, uncorrectable quote and source/version/task rejection.
+- [x] Rebuild the exact step context, validate the entire corrected payload and map questions.
+- [x] Atomically save corrected cache step, audit and existing queued receipt.
+- [x] Exercise retry-only success/rejection/limits, concurrency/replay, source loss/change,
   restart and exact retained IDs/results/answers with real PostgreSQL/LangGraph.
 
 ### Task 3: Reviewable user interface
@@ -59,17 +59,17 @@ target fragment ID and reason. Availability exposes latest failure/source choice
 **Interfaces:** Server admission and exact source choices control actions; existing
 pending-command persistence preserves optional correction body.
 
-- [ ] Generate API contracts; add failing visible-behavior component checks.
-- [ ] Show stage/progress/candidate counts, source navigation, correction reason and retry.
-- [ ] Run focused Vitest, static/build and Playwright checks; inspect four viewport/theme frames.
+- [x] Generate API contracts; add failing visible-behavior component checks.
+- [x] Show stage/progress/candidate counts, source navigation, correction reason and retry.
+- [x] Run focused Vitest, static/build and Playwright checks; inspect four viewport/theme frames.
 
 ### Task 4: Real-model evidence and delivery
 
 **Files:** pilot-P03 evidence, roadmap, recovery documentation, UX register, CHANGELOG.
 
-- [ ] Run isolated A/C measurements with the unchanged private Gemini profile.
-- [ ] Separately run controlled recovery through the real app and record before/after/restart.
-- [ ] Record actual calls/parts/elapsed/results and compare with a measured full-repeat lower bound.
-- [ ] Run relevant static/contracts checks, commit/push, create one draft PR and attach it.
-- [ ] Obtain independent read-only review in its own worktree; fix confirmed findings.
-- [ ] Follow mandatory GitHub Actions to final HEAD and report actual status/risks. Do not merge.
+- [x] Run isolated A/C measurements with the unchanged private Gemini profile.
+- [x] Separately run controlled recovery through the real app and record before/after/restart.
+- [x] Record actual calls/parts/elapsed/results and compare with a conditional full-repeat lower bound from measured stages.
+- [x] Run relevant static/contracts checks, commit/push, create one draft PR and attach it.
+- [x] Obtain independent read-only review in its own worktree; fix confirmed findings.
+Final HEAD, mandatory CI results and remaining risks are recorded in PR #79 after the last commit. No merge is authorized.

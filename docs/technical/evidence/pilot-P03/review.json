@@ -1,0 +1,37 @@
+{
+  "independent_human_acceptance": false,
+  "reviews": [
+    {
+      "scope": "Initial design and builder conformance",
+      "separate_worktree": true,
+      "important_findings": 0
+    },
+    {
+      "scope": "Independent read-only code review",
+      "reviewed_head": "11a3b8f67866af3c35326d37b3865909ae3542f2",
+      "separate_worktree": true,
+      "critical_findings": 0,
+      "important_findings": 1,
+      "verdict": "with fixes"
+    }
+  ],
+  "confirmed_finding": {
+    "problem": "Manual correction preparation retained an in-memory source context until same-process worker execution.",
+    "effect": "Deleting or changing the original after accepting correction could reach waiting_input with stale source data.",
+    "fix_commit": "0d300383bb4a73232bb10707963946aca46a9f18",
+    "fix": "Release context in finally; worker reconstructs and validates originals before model invocation.",
+    "regression": "test_worker_rechecks_original_after_source_correction_without_restarting_process[missing|changed]",
+    "red": "Both cases failed: waiting_input instead of failed.",
+    "green": "Both pass: document_file_missing/document_file_corrupt, no additional model calls, exact saved parts, retained records with explicit unverified source reason, durable receipt replay."
+  },
+  "validation": {
+    "post_fix_retry_and_answer_cycle": "13 passed",
+    "post_complexity_refactor_unit": "9 passed",
+    "post_complexity_refactor_retry": "6 passed"
+  },
+  "remaining": [
+    "Real Gemini can repeat invalid references; semantic completeness is P04.",
+    "P02 first SQL acknowledgement failure remains unexplained.",
+    "New architect-led acceptance has not been conducted."
+  ]
+}

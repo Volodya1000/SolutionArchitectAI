@@ -1,0 +1,345 @@
+{
+  "measured_at_utc": "2026-12-12",
+  "automated": true,
+  "human_acceptance": false,
+  "base_sha": "b4e1e347ce7d28d53b066c823241d9c069805ba7",
+  "controlled_recovery_application_sha": "11a3b8f67866af3c35326d37b3865909ae3542f2",
+  "final_restart_readback_application_sha": "0d300383bb4a73232bb10707963946aca46a9f18",
+  "real_initial_provenance": "P03 working tree before the feature commit; initial A predates non-source-reference diagnostics. These times are observations, not a final-SHA benchmark.",
+  "profile": {
+    "model": "gemini-3.1-flash-lite",
+    "structured_mode": "json_text",
+    "context_window": 12288,
+    "output_limit": 6912,
+    "backoff": "unchanged private P02 settings"
+  },
+  "runtime": {
+    "os": "Windows Server 2022 / WSL2",
+    "python": "3.13.9",
+    "postgresql": "17.12",
+    "pnpm": "12.21.0",
+    "frontend_node": "26.13.1",
+    "api_stubs": false
+  },
+  "cases": [
+    {
+      "mode": "baseline",
+      "input": "A",
+      "started_at": "2026-12-12T19:22:12.443Z",
+      "source": {
+        "path": "docs/technical/evidence/example-live-audit/parts-i-ii.pdf",
+        "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6"
+      },
+      "task_path": "/tasks/5b53f8b2-e9b4-448e-87d4-83001ebd177e",
+      "run_id": "1591daec-ba67-49d6-b79a-640e26d26dca",
+      "browser": "159.0.4402.55",
+      "profile_digest": "6e8eb46fe688e99b05c4953fc1b8715d300ce4e635e93e2579b2ff43c2dd8813",
+      "parsed_fragments": 189,
+      "first_verified_candidate_api_seconds": 5.1,
+      "first_verified_candidate_ui_upper_bound_seconds": 127.852,
+      "initial_wall_seconds": 126.857,
+      "recovery_wall_seconds": null,
+      "initial": {
+        "status": "failed",
+        "error": "evidence_invalid",
+        "parts": {
+          "completed_parts": 8,
+          "total_parts": 8
+        },
+        "candidates": 189,
+        "requests": 11,
+        "corrections": 2,
+        "active_seconds": 125.78329899999997
+      },
+      "final": {
+        "status": "failed",
+        "error": "evidence_invalid",
+        "parts": {
+          "completed_parts": 8,
+          "total_parts": 8
+        },
+        "candidates": 189,
+        "requests": 11,
+        "corrections": 2,
+        "active_seconds": 125.78329899999997,
+        "verified_citation_candidates": 189
+      },
+      "all_requirement_ids_and_records_preserved": true,
+      "requirement_collection_before_sha256": "7c77429642daf1f2fcc1d9064c80accf392fb757d8ca7e24469a7c0776956a67",
+      "requirement_collection_after_sha256": "7c77429642daf1f2fcc1d9064c80accf392fb757d8ca7e24469a7c0776956a67",
+      "all_invocations": {
+        "RequirementsExtraction/fake_http/ok": 8,
+        "ClarificationSet/controlled/ok": 3
+      },
+      "recovery_invocations": {},
+      "reported_success_response_tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "first_exact_citation": {
+        "source": {
+          "file_id": "22be01b7-53f5-43b6-968a-e8f7768c78ca",
+          "version_id": "5fc0c0e1-5f44-4c01-871d-92f7cfac850d",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "f0b20472-1987-5a31-9241-f8a4fddcfd3f",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/30"
+          },
+          "quote": "Сводный отчёт                    Дата, наименование подразделения, количество продаж и общая сумма",
+          "status": "verified",
+          "reason": null
+        },
+        "exactInNamedFragment": true
+      }
+    },
+    {
+      "mode": "controlled",
+      "input": "A",
+      "started_at": "2026-12-12T19:27:12.379Z",
+      "source": {
+        "path": "docs/technical/evidence/example-live-audit/parts-i-ii.pdf",
+        "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6"
+      },
+      "task_path": "/tasks/4105c265-a477-437a-aeac-5300f7718f3d",
+      "run_id": "0ac3d6d0-36d2-4cc2-ab1b-7875562c50d3",
+      "browser": "159.0.4402.55",
+      "profile_digest": "6e8eb46fe688e99b05c4953fc1b8715d300ce4e635e93e2579b2ff43c2dd8813",
+      "parsed_fragments": 189,
+      "first_verified_candidate_api_seconds": 5.019,
+      "first_verified_candidate_ui_upper_bound_seconds": 127.608,
+      "initial_wall_seconds": 126.558,
+      "recovery_wall_seconds": 20.233,
+      "initial": {
+        "status": "failed",
+        "error": "evidence_invalid",
+        "parts": {
+          "completed_parts": 8,
+          "total_parts": 8
+        },
+        "candidates": 189,
+        "requests": 11,
+        "corrections": 2,
+        "active_seconds": 125.93614199999996
+      },
+      "final": {
+        "status": "waiting_input",
+        "error": null,
+        "parts": {
+          "completed_parts": 8,
+          "total_parts": 8
+        },
+        "candidates": 189,
+        "requests": 109,
+        "corrections": 2,
+        "active_seconds": 142.48844199999994,
+        "verified_citation_candidates": 189
+      },
+      "all_requirement_ids_and_records_preserved": true,
+      "requirement_collection_before_sha256": "31857fa8671281fb0fcd48f8d79b011986d08a3857d2d56d662bc4e6cdc82520",
+      "requirement_collection_after_sha256": "31857fa8671281fb0fcd48f8d79b011986d08a3857d2d56d662bc4e6cdc82520",
+      "all_invocations": {
+        "RequirementsExtraction/fake_http/ok": 8,
+        "ClarificationSet/controlled/ok": 3,
+        "ClarificationSet/fake_http/ok": 32,
+        "SourceReviewVerdict/fake_http/ok": 66
+      },
+      "recovery_invocations": {
+        "ClarificationSet/fake_http/ok": 32,
+        "SourceReviewVerdict/fake_http/ok": 66
+      },
+      "reported_success_response_tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "first_exact_citation": {
+        "source": {
+          "file_id": "605d879f-5802-41e1-8ea1-a1a43e94eb3f",
+          "version_id": "e1273a0c-57f6-4a08-90f2-f0eede68ccc6",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "62fb4fc5-0a35-5c57-85ea-0a79f6541074",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/52"
+          },
+          "quote": "Технологический               Обязательный выход из контура для                   HTTPS                            443",
+          "status": "verified",
+          "reason": null
+        },
+        "exactInNamedFragment": true
+      },
+      "final_admission": {
+        "eligible": false,
+        "attempts_used": 1,
+        "reason": "status_not_retryable"
+      }
+    },
+    {
+      "mode": "real",
+      "input": "A",
+      "started_at": "2026-12-12T18:54:11.440Z",
+      "source": {
+        "path": "docs/technical/evidence/example-live-audit/parts-i-ii.pdf",
+        "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6"
+      },
+      "task_path": "/tasks/7e34f939-affe-410d-a1e0-9d6848d8aa26",
+      "run_id": "bf86f5a4-2014-4d13-8c79-daacc689cab1",
+      "browser": "159.0.4402.55",
+      "profile_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+      "parsed_fragments": 189,
+      "first_verified_candidate_api_seconds": 34.08,
+      "first_verified_candidate_ui_upper_bound_seconds": 248.259,
+      "initial_wall_seconds": 247.309,
+      "recovery_wall_seconds": null,
+      "initial": {
+        "status": "failed",
+        "error": "evidence_invalid",
+        "parts": {
+          "completed_parts": 8,
+          "total_parts": 8
+        },
+        "candidates": 53,
+        "requests": 25,
+        "corrections": 2,
+        "active_seconds": 246.34790800000005
+      },
+      "final": {
+        "status": "failed",
+        "error": "evidence_invalid",
+        "parts": {
+          "completed_parts": 8,
+          "total_parts": 8
+        },
+        "candidates": 53,
+        "requests": 26,
+        "corrections": 2,
+        "active_seconds": 251.13846400000006,
+        "verified_citation_candidates": 52
+      },
+      "all_requirement_ids_and_records_preserved": true,
+      "requirement_collection_before_sha256": "db8bd7c15bdb5da0cb00686e1568640495e4d1f76d234e7c4aadb5c66a6e58ca",
+      "requirement_collection_after_sha256": "db8bd7c15bdb5da0cb00686e1568640495e4d1f76d234e7c4aadb5c66a6e58ca",
+      "all_invocations": {
+        "RequirementsExtraction/gemini/ok": 8,
+        "ClarificationSet/gemini/ok": 17,
+        "ClarificationSet/gemini/StructuredGenerationFailure": 1
+      },
+      "recovery_invocations": {
+        "ClarificationSet/gemini/ok": 1
+      },
+      "reported_success_response_tokens": {
+        "input": 44421,
+        "output": 15640
+      },
+      "first_exact_citation": {
+        "source": {
+          "file_id": "98e20de1-fc9e-46b5-8c29-b20c7ee0d172",
+          "version_id": "31dc877a-3992-49a5-891d-b4316478d7ce",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "fe045552-5bd7-5bb7-bb62-066e96a39bd2",
+          "locator": {
+            "kind": "page",
+            "start": 2,
+            "end": 2,
+            "section": "",
+            "path": "page/2/line/30"
+          },
+          "quote": "Сводный отчёт                    Дата, наименование подразделения, количество продаж и общая сумма",
+          "status": "verified",
+          "reason": null
+        },
+        "exactInNamedFragment": true
+      },
+      "final_admission": {
+        "eligible": true,
+        "attempts_used": 1,
+        "reason": null,
+        "failure_reason": "invalid_requirement_reference",
+        "diagnostic": "questions.0.requirement_ids: unknown dependent requirement"
+      }
+    },
+    {
+      "mode": "real",
+      "input": "C",
+      "started_at": "2026-12-12T18:58:26.614Z",
+      "source": {
+        "path": "docs/technical/pilot/inputs/equipment.docx",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+      },
+      "task_path": "/tasks/28505332-0097-4878-81c8-d5e65c7e9fa2",
+      "run_id": "35d53c8e-2cb6-4e86-9bd3-3e75b8e3a38f",
+      "browser": "159.0.4402.55",
+      "profile_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+      "parsed_fragments": 21,
+      "first_verified_candidate_api_seconds": 5.471,
+      "first_verified_candidate_ui_upper_bound_seconds": 94.427,
+      "initial_wall_seconds": 94.38,
+      "recovery_wall_seconds": null,
+      "initial": {
+        "status": "waiting_input",
+        "error": null,
+        "parts": {
+          "completed_parts": 1,
+          "total_parts": 1
+        },
+        "candidates": 13,
+        "requests": 23,
+        "corrections": 0,
+        "active_seconds": 93.22543500000002
+      },
+      "final": {
+        "status": "waiting_input",
+        "error": null,
+        "parts": {
+          "completed_parts": 1,
+          "total_parts": 1
+        },
+        "candidates": 13,
+        "requests": 23,
+        "corrections": 0,
+        "active_seconds": 93.22543500000002,
+        "verified_citation_candidates": 13
+      },
+      "all_requirement_ids_and_records_preserved": true,
+      "requirement_collection_before_sha256": "21dec1ba5cf2a6ea40ef145749581cc888bb1552fb68fbf3e5930a42ab177b69",
+      "requirement_collection_after_sha256": "21dec1ba5cf2a6ea40ef145749581cc888bb1552fb68fbf3e5930a42ab177b69",
+      "all_invocations": {
+        "RequirementsExtraction/gemini/ok": 1,
+        "ClarificationSet/gemini/ok": 3,
+        "ConflictAssessmentVerdict/gemini/ok": 3,
+        "SourceReviewVerdict/gemini/ok": 15,
+        "SourceReviewVerdict/gemini/StructuredGenerationFailure": 1
+      },
+      "recovery_invocations": {},
+      "reported_success_response_tokens": {
+        "input": 23644,
+        "output": 4283
+      },
+      "first_exact_citation": {
+        "source": {
+          "file_id": "475186e9-b164-42de-b3fa-14f5ae99f107",
+          "version_id": "dedba84a-8dbc-4a97-abce-ae215a7b5d32",
+          "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+          "fragment_id": "7264c6b0-a1af-5f26-816b-34e6668d7a7a",
+          "locator": {
+            "kind": "paragraph",
+            "start": 4,
+            "end": 4,
+            "section": "Задача",
+            "path": "body/block/4"
+          },
+          "quote": "Сотрудник подаёт заявку на один ноутбук.",
+          "status": "verified",
+          "reason": null
+        },
+        "exactInNamedFragment": true
+      }
+    }
+  ]
+}
