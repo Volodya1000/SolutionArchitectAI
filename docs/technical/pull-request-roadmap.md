@@ -67,7 +67,7 @@
   Восстановление P03 проверено. Слияние отдельно.
 
 - [x] [P05. Получить первый проект без ручной подготовки JSON](pilot/05-first-design.md). [Проверка A/B/C](evidence/pilot-P05/README.md) в [PR #86](https://github.com/Volodya1000/SolutionArchitectAI/pull/86).
-- [ ] [P06. Сверить обе схемы и изменить решение в диалоге](pilot/06-dialogue.md).
+- [x] [P06. Сверить обе схемы и изменить решение в диалоге](pilot/06-dialogue.md). [Проверка A/C и регрессия B](evidence/pilot-P06/README.md) в [PR #87](https://github.com/Volodya1000/SolutionArchitectAI/pull/87). В A/C вариант доработан через UI. Независимая приёмка архитектором открыта.
 - [ ] [P07. Упростить пять основных экранов по прототипу #40](pilot/07-ux.md).
 - [ ] [P08. Объяснить нарушение, повторить проверку и показать риски](pilot/08-checks.md).
 - [ ] [P09. Скачать черновой комплект A-01–A-07](pilot/09-export.md).

@@ -1,0 +1,240 @@
+{
+  "profile": {
+    "name": "gemini-3.1-flash-lite",
+    "mode": "json_text",
+    "context_window": 1048576,
+    "output_limit": 16384,
+    "service_tokens": 512,
+    "input_limit": 32768,
+    "shared_context": false
+  },
+  "structured_prompt": "structured-4",
+  "totals": {
+    "calls": 16,
+    "input_tokens": 139862,
+    "output_tokens": 12215,
+    "seconds": 40.515
+  },
+  "attempts": [
+    {
+      "id": "ask",
+      "case": "A5",
+      "sha": "94b7b4e6b08ac913657a1d48a02da733dd6e6bbe",
+      "prompt": "architecture-dialogue/1",
+      "schema": "architecture-dialogue/v1",
+      "first_call": 1,
+      "status": "failed",
+      "review": "invalid",
+      "calls": 2,
+      "input_tokens": 19488,
+      "output_tokens": 683,
+      "seconds": 5.893
+    },
+    {
+      "id": "why",
+      "case": "A5",
+      "sha": "a8e864a0503c2595f2c8a7b07ca252ba64d3fb63",
+      "prompt": "architecture-dialogue/2",
+      "schema": "architecture-dialogue/v2",
+      "first_call": 3,
+      "status": "already_accounted",
+      "review": "review_failed",
+      "calls": 1,
+      "input_tokens": 9722,
+      "output_tokens": 238,
+      "seconds": 1.234
+    },
+    {
+      "id": "answer",
+      "case": "A5",
+      "sha": "ef8cc5547af1fe0e112995760babcde2c70a03e5",
+      "prompt": "architecture-dialogue/3",
+      "schema": "architecture-dialogue/v3",
+      "first_call": 4,
+      "status": "failed",
+      "review": "invalid",
+      "calls": 2,
+      "input_tokens": 19992,
+      "output_tokens": 376,
+      "seconds": 2.264
+    },
+    {
+      "id": "explain",
+      "case": "A5",
+      "sha": "a0dd16ec66ea7bf947ac994c0c6da12ccef38d2b",
+      "prompt": "architecture-dialogue/3",
+      "schema": "architecture-dialogue/v3",
+      "first_call": 6,
+      "status": "already_accounted",
+      "review": "explanation_with_caveat",
+      "calls": 2,
+      "input_tokens": 19990,
+      "output_tokens": 383,
+      "seconds": 2.118
+    },
+    {
+      "id": "one",
+      "case": "A5",
+      "sha": "a0dd16ec66ea7bf947ac994c0c6da12ccef38d2b",
+      "prompt": "architecture-dialogue/3",
+      "schema": "architecture-dialogue/v3",
+      "first_call": 8,
+      "status": "ready",
+      "review": "rejected",
+      "calls": 1,
+      "input_tokens": 9891,
+      "output_tokens": 796,
+      "seconds": 2.211
+    },
+    {
+      "id": "warehouse",
+      "case": "C4",
+      "sha": "a0dd16ec66ea7bf947ac994c0c6da12ccef38d2b",
+      "prompt": "architecture-dialogue/3",
+      "schema": "architecture-dialogue/v3",
+      "first_call": 9,
+      "status": "failed",
+      "review": "invalid",
+      "calls": 2,
+      "input_tokens": 12558,
+      "output_tokens": 2222,
+      "seconds": 5.652
+    },
+    {
+      "id": "stock",
+      "case": "C4",
+      "sha": "bc412180a339655d85d4bdc478e086420e2afb5b",
+      "prompt": "architecture-dialogue/4",
+      "schema": "architecture-dialogue/v3",
+      "first_call": 11,
+      "status": "ready",
+      "review": "rejected",
+      "calls": 2,
+      "input_tokens": 13443,
+      "output_tokens": 2744,
+      "seconds": 8.269
+    },
+    {
+      "id": "two",
+      "case": "A5",
+      "sha": "bc412180a339655d85d4bdc478e086420e2afb5b",
+      "prompt": "architecture-dialogue/4",
+      "schema": "architecture-dialogue/v3",
+      "first_call": 13,
+      "status": "ready",
+      "review": "rejected",
+      "calls": 1,
+      "input_tokens": 10398,
+      "output_tokens": 1217,
+      "seconds": 3.191
+    },
+    {
+      "id": "redo",
+      "case": "C4",
+      "sha": "adde614a3199d88912b038d5aec73e7deeef0897",
+      "prompt": "architecture-dialogue/5",
+      "schema": "architecture-dialogue/v3",
+      "first_call": 14,
+      "status": "ready",
+      "review": "manual_child",
+      "calls": 2,
+      "input_tokens": 13859,
+      "output_tokens": 2143,
+      "seconds": 5.588
+    },
+    {
+      "id": "path",
+      "case": "A5",
+      "sha": "adde614a3199d88912b038d5aec73e7deeef0897",
+      "prompt": "architecture-dialogue/5",
+      "schema": "architecture-dialogue/v3",
+      "first_call": 16,
+      "status": "ready",
+      "review": "manual_child",
+      "calls": 1,
+      "input_tokens": 10521,
+      "output_tokens": 1413,
+      "seconds": 4.093
+    }
+  ],
+  "accepted": {
+    "A5": {
+      "child": "aEdit",
+      "parent": "path",
+      "receipt": "aAccept-decision",
+      "git": "986dfe1689eedfa0875b5d5150d753a115d864c8",
+      "projections": [
+        {
+          "kind": "draft",
+          "version": 2,
+          "digest": "481f266c636604aea277df087ccdfd83f4879f4d2d6e9412272d278e39808b33",
+          "common": 6,
+          "flows": 7,
+          "calls": 4
+        },
+        {
+          "kind": "draft",
+          "version": 3,
+          "digest": "76348ec5cd2038ae73624ef0cfab0e5cd8a7a32a487db4c8f2eda92158a03ddd",
+          "common": 7,
+          "flows": 9,
+          "calls": 5
+        }
+      ],
+      "delta": {
+        "objects": {
+          "unchanged": 14,
+          "added": 1,
+          "edited": 1
+        },
+        "relationships": {
+          "unchanged": 8,
+          "added": 3,
+          "edited": 3
+        }
+      }
+    },
+    "C4": {
+      "child": "cEdit",
+      "parent": "redo",
+      "receipt": "cAccept-decision",
+      "git": "986dfe1689eedfa0875b5d5150d753a115d864c8",
+      "projections": [
+        {
+          "kind": "draft",
+          "version": 2,
+          "digest": "3dd9b694b3ad43cab593199b739246533817cdd2e05d85f53b1b1cd502d543a9",
+          "common": 4,
+          "flows": 3,
+          "calls": 3
+        },
+        {
+          "kind": "draft",
+          "version": 3,
+          "digest": "65537a1408eb02ee2a69d016dfdf296b060f5b7c41a49bcd76ab7fae2b113fc6",
+          "common": 4,
+          "flows": 6,
+          "calls": 5
+        }
+      ],
+      "delta": {
+        "objects": {
+          "unchanged": 7,
+          "added": 3,
+          "edited": 1
+        },
+        "relationships": {
+          "unchanged": 5,
+          "added": 5,
+          "edited": 1
+        }
+      }
+    }
+  },
+  "reviewed_build": "278777498e44a66c466640aedfbbdbf2b5b6401e",
+  "sha256": {
+    "gemini.json.gz": "a11dca819b4c623fae44cfefd3a1bc1f00d2485b0d1ca16a62ec353db473a727",
+    "workflow.json.gz": "2aee7880ad1e7b750285fb1adaacb4a714c058124322b21952d5350de3b6eb7d",
+    "snapshots.json.gz": "4df46dbc0371f39ffb959f4e8d39d4391c06e690130bc0a83be6adca86b88f6d"
+  }
+}
