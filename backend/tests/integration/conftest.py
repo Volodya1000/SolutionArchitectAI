@@ -167,7 +167,9 @@ async def http_case_fixture(
                 basis="Поведение при отказе не определено",
                 dependent_decision="Обработка отказа сохранения",
                 blocking=True,
-                requirement_ids=[min(context.requirements, key=lambda item: item.original_text).id],
+                requirement_ids=[
+                    item.id for item in context.requirements if source in item.sources
+                ],
                 sources=[source],
             )
         ]

@@ -1,0 +1,69 @@
+{
+  "calls": 31,
+  "documents": {
+    "primary-A": {
+      "run": "a121a413a02e91748d51787bbce5833b7765ce9b63b62be74c560d87713120cd",
+      "clarifications": "d519b0714787219b2af7370b6bcf55b6119fdbae3cb274a6875bea3221c593c5",
+      "overview": "566dbbc6ae4551d0621a44984dbec1af8801f1a85a15fd84faa52c6dce58da3e",
+      "parsed": "f018e2f1286c8cf8413dc5639f36cff72922af2f6c2285e090569fb79d7b5688",
+      "versions": "1df678b475b4d494faea411679ede31cf3d6575750cf8cc5b672723cc35cf002",
+      "content": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6"
+    },
+    "primary-B": {
+      "run": "b658e90b16aec203810b8d81b79879fe81e514a5dad52dab43d56eb6b6611e19",
+      "clarifications": "6f5a254833483885109e50391e7a9401c12f238c7eb6b76b99ed3a8bf2d8f1d3",
+      "overview": "580e9634e7f465a33e04d043f015bc5824e390ed3c41a27b7eed35b5aee9cf98",
+      "parsed": "de307e33cb5e4ed43ac03cbe1572601b1bcb9873105e230cfa352ed1d8a7f12c",
+      "versions": "0c72bec38c8eb9efffd7fdc51b5bd4b2b55c84590bbae02e4fc013339489d71d",
+      "content": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821"
+    },
+    "primary-C": {
+      "run": "56e9af045c4928e07819b3f68bd8214e1761f3d7c84135a3f1605d1c6d3bdfec",
+      "clarifications": "fb111bd2c586c0ef66f060bcd4d1e672f34333b45a2f170c41860493b4d644fa",
+      "overview": "4f251979d9f467336ac61f0c30b8c463a570f115a093e1e293e8dc0a9538efb2",
+      "parsed": "caf808285eebf2a30fde39a156adf40e05fec2b2822e053ae39f1b70b6d0ab73",
+      "versions": "e84e4c004c3e8689bda7ed31618fc2f7982a0aeeca120f7167a77080b77a04c2",
+      "content": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+    },
+    "repeat-A": {
+      "run": "83ec153c7e578debb8afbed67f7af0f544062a2241d58a7bc5e91a5a973ff718",
+      "clarifications": "37465865e2635c940229fd2462fb7a648b5d2656eca064244512db76910c8273",
+      "overview": "b133221e451d0793f49036cc2cb7caaa9af4e5d3ea779cc5b5c3c822429581ec",
+      "parsed": "4fa6946b305fca46a15fc5bfa4a4a915e8dee1e3bed2bc098b1467e3f5934c99",
+      "versions": "e946adaf2e92423f0ce87588d50d247ae96714c8da6fb6adb8d139b6292a1448",
+      "content": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6"
+    },
+    "repeat-B": {
+      "run": "410907a039c04e724633d21f1a6946d96da4430ce3e76de89e64c88cde2eafc1",
+      "clarifications": "04adb0665022b096d3dea85d10de539468fa7ba1ebb6c4a45b5b4c9ce52a8cad",
+      "overview": "2fff9805ae8bf3ad562fe870458c9f3308ed27e778bec4d14d394773ff7d8e5f",
+      "parsed": "95489108e6188053b2f90f69204ed0ddb1b2ea74d2a02979de81904a86f0f398",
+      "versions": "91a49655ee997af47ee95d41be638d339229d7ee7474f6918eab383b2055e63b",
+      "content": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821"
+    },
+    "repeat-C": {
+      "run": "1eb136d7cbc3ccaa78c04b074d3df0e81cfadb0bc5d07bc3074c3fe64fc40692",
+      "clarifications": "399f8f87b43314b8e692c4720aa3602b4157342fc09c5535351f493e33c664b1",
+      "overview": "697c12d3478e2675a5e7c6486266d8b9b86339691450e708fe378f9c141c4ea8",
+      "parsed": "32f703a537e7f5fa5810bb56678ad8f150f966465055264f9ed7069934a36293",
+      "versions": "e563657772e08a5fccf0a196f7a33b233dae92560595e6c78ce40772cee0169a",
+      "content": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+    },
+    "B3": {
+      "run": "c93628df67208762c71366368fffc1a8a0a77ace40605bc37db9827a0cac1ad6",
+      "clarifications": "d1f0c068d42296dde5753f4f1d8a9522649da2ca070c5334f5e676f19bf5c160",
+      "overview": "87f361598904a750341e6e58989e4565cb5fdc16191c0e56ee7714047ecbe748",
+      "parsed": "5a912fb96014ef7a5dcfc9b0ac746f79f6044f226354e4b8e4d2e80c13db1f00",
+      "versions": "0c72bec38c8eb9efffd7fdc51b5bd4b2b55c84590bbae02e4fc013339489d71d",
+      "content": "9d5cb9f7c3427e82a4d82bc8a2353d53cf361c982a35e552de7a0c4d74449470"
+    },
+    "same-C": {
+      "run": "3683e05da234ca350789eee4d85162d6475859b39e04d538006bf5606a16f599",
+      "clarifications": "792546ef6de31c49e0bebeeb3f7e5528d813cdbc2e22bfceae7b71b50fffaf6d",
+      "overview": "059d35cff5115d602ef3370a5c86c6bd306726cd85119994125c5359433b0cf1",
+      "parsed": "caf808285eebf2a30fde39a156adf40e05fec2b2822e053ae39f1b70b6d0ab73",
+      "versions": "e84e4c004c3e8689bda7ed31618fc2f7982a0aeeca120f7167a77080b77a04c2",
+      "content": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+    }
+  }
+}

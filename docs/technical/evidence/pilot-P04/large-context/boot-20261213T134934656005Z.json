@@ -1,0 +1,24 @@
+{
+  "sha": "c077bf2b23e47eb6f6ba7f09818335f90738f612",
+  "minimum_start_interval_seconds": 6,
+  "dirty_tracked": false,
+  "model": "gemini-3.1-flash-lite",
+  "context_window": 1048576,
+  "output_limit": 16384,
+  "input_limit": 32768,
+  "shared_context": false,
+  "service_tokens": 512,
+  "approximate_chars_per_token": 2.0,
+  "response_expansion": 2.0,
+  "structured_mode": "json_text",
+  "retry": {
+    "network_retries": 1,
+    "validation_retries": 2,
+    "max_total_requests": 128,
+    "deadline_seconds": 1800.0,
+    "request_timeout_seconds": 600.0,
+    "backoff_initial": 60.0,
+    "backoff_max": 60.0,
+    "jitter": 0.1
+  }
+}

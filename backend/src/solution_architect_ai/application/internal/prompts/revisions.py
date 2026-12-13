@@ -27,18 +27,16 @@ def select_revision(
 
 
 def extraction_revision(version: str | None = None) -> PromptRevision:
-    if version == "extract-17":
-        return PromptRevision(version, p04_revisions.EXTRACTION_17)
-    if version == "extract-16":
-        return PromptRevision(version, p04_revisions.EXTRACTION_16)
-    if version == "extract-15":
-        return PromptRevision(version, p04_revisions.EXTRACTION_15)
-    if version == "extract-14":
-        return PromptRevision(version, p04_revisions.EXTRACTION_14)
-    if version == "extract-13":
-        return PromptRevision(version, p04_revisions.EXTRACTION_13)
-    if version == "extract-12":
-        return PromptRevision(version, p04_revisions.EXTRACTION_12)
+    historical: dict[str, str] = {
+        "extract-17": p04_revisions.EXTRACTION_17,
+        "extract-16": p04_revisions.EXTRACTION_16,
+        "extract-15": p04_revisions.EXTRACTION_15,
+        "extract-14": p04_revisions.EXTRACTION_14,
+        "extract-13": p04_revisions.EXTRACTION_13,
+        "extract-12": p04_revisions.EXTRACTION_12,
+    }
+    if version is not None and version in historical:
+        return PromptRevision(version, historical[version])
     return select_revision(
         version,
         PromptRevision(extraction_prompt.PROMPT_VERSION, extraction_prompt.SYSTEM_PROMPT),

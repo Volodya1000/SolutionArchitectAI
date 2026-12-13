@@ -1,0 +1,39 @@
+{
+  "label": "A",
+  "run_id": "97292b19-0dc4-4aa2-bb10-7de4fa400ea0",
+  "requirement": "dfb20f34-9e59-4a9f-be34-c4f0424c813d",
+  "source": {
+    "file_id": "f8dd84f7-8e7e-4106-bb5b-38a3954cf81d",
+    "version_id": "c72777ef-e393-4431-bed9-e20238222fa4",
+    "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+    "fragment_id": "844411a6-2dfd-5f16-99fc-72ad8bc6455a",
+    "locator": {
+      "kind": "page",
+      "start": 1,
+      "end": 1,
+      "section": "",
+      "path": "page/1/line/56"
+    },
+    "quote": "R-07                                      Аналитик передаёт сводку в CSV назначенной внешней системе.",
+    "status": "verified",
+    "reason": null
+  },
+  "before": {
+    "top": 1966,
+    "left": 0,
+    "maximum": 1966,
+    "contentTop": 365,
+    "contentMaximum": 369
+  },
+  "after": {
+    "top": 1966,
+    "left": 0,
+    "contentTop": 365,
+    "contentMaximum": 369
+  },
+  "filter": "functional",
+  "query": "е",
+  "reload": true,
+  "keyboardReturn": true,
+  "browser": "156.0.8078.79"
+}
