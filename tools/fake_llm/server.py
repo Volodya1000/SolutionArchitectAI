@@ -159,7 +159,11 @@ def controlled_inventory(body: object) -> dict[str, object]:
         return {}
     return {
         "non_requirement_fragments": [
-            fragment["fragment_id"]
+            {
+                "fragment_id": fragment["fragment_id"],
+                "kind": "bibliographic",
+                "reason": "Deterministic adapter control metadata",
+            }
             for fragment in document_fragments(body)
             if MANDATORY_CONFLICT_MARKER in fragment["text"]
         ]

@@ -339,5 +339,5 @@ class ExtractionContextBuilder:
             self.estimate(fragments, scope, primary_fragment_ids),
             structural_ids.intersection(str(fragment.fragment_id) for fragment in fragments),
             primary_fragment_ids,
-            "requirements-2" if self.prompt.version == "extract-8" else "requirements-1",
+            "requirements-3" if self.prompt.version == "extract-9" else "requirements-1",
         )

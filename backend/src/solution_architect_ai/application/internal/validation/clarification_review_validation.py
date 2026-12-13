@@ -3,6 +3,9 @@ from uuid import UUID
 from solution_architect_ai.application.internal.context.clarifications.clarification_decision_selector import (
     applicable_review_decisions,
 )
+from solution_architect_ai.application.internal.context.clarifications.review_source_bindings import (
+    review_source_bindings,
+)
 from solution_architect_ai.application.internal.context.context_models import ContextFragment
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
@@ -30,17 +33,26 @@ from solution_architect_ai.domain.requirements import EvidenceStatus
 def map_review_selection(
     selection: QuestionReviewSelection, context: ClarificationContext
 ) -> QuestionReviewVerdict:
-    fragments: dict[str, ContextFragment] = {
-        str(fragment.fragment_id): fragment for fragment in context.part.fragments
-    }
+    fragments: dict[str, ContextFragment] = review_source_bindings(context)
     evidence: list[Evidence] = []
     identifier: str
     for identifier in dict.fromkeys(selection.evidence_fragment_ids):
-        actual: str = context.source_aliases.get(identifier, identifier)
-        fragment: ContextFragment | None = fragments.get(actual)
+        fragment: ContextFragment | None = fragments.get(identifier)
         if fragment is None:
-            raise EvidenceValidationFailure("evidence_fragment_ids", "unavailable review fragment")
-        evidence.append(Evidence(fragment_id=identifier, quote=fragment.text))
+            source: SourceRef = SourceRef(
+                file_id=None,
+                version_id=None,
+                sha256=None,
+                fragment_id=identifier,
+                locator=None,
+                quote="",
+                status=EvidenceStatus.UNVERIFIED,
+                reason="fragment_not_in_context",
+            )
+            raise EvidenceValidationFailure(
+                "evidence_fragment_ids", "unavailable review fragment", source
+            )
+        evidence.append(Evidence(fragment_id=str(fragment.fragment_id), quote=fragment.text))
     return QuestionReviewVerdict(
         resolved=selection.resolved,
         reason=selection.reason,

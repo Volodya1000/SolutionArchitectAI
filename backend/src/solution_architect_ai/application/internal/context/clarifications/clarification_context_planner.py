@@ -10,6 +10,7 @@ from solution_architect_ai.application.errors.structured_errors import (
 )
 from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
+    clarification_payload_json,
 )
 from solution_architect_ai.application.internal.context.clarifications.clarification_sources import (
     neighboring_fragments,
@@ -137,7 +138,10 @@ class ClarificationContextPlanner:
                 primary_fragment_ids=primary_ids,
                 messages=(
                     context.part.messages[0],
-                    StructuredMessage(MessageRole.USER, context.payload.model_dump_json()),
+                    StructuredMessage(
+                        MessageRole.USER,
+                        clarification_payload_json(context.payload, context.pipeline_versions),
+                    ),
                 ),
             ),
             history=original.history,

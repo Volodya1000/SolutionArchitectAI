@@ -4,6 +4,7 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
     merge_sources,
 )
 from solution_architect_ai.application.internal.context.source_fingerprints import (
+    requirement_basis_fingerprint,
     requirement_fingerprint,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
@@ -12,7 +13,43 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
 from solution_architect_ai.application.models.inbound.conflict_assessment_models import (
     ConflictAssessment,
 )
-from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.extraction_models import (
+    RequirementView,
+    SourceRef,
+)
+from solution_architect_ai.domain.requirements import EvidenceStatus
+
+
+def same_source_clause(left: SourceRef, right: SourceRef) -> bool:
+    return (
+        left.status == right.status == EvidenceStatus.VERIFIED
+        and left.version_id is not None
+        and (left.file_id, left.version_id, left.sha256, left.fragment_id)
+        == (right.file_id, right.version_id, right.sha256, right.fragment_id)
+        and bool(left.quote and right.quote)
+        and (left.quote in right.quote or right.quote in left.quote)
+    )
+
+
+def linked_source_rules(
+    question: ClarificationQuestion, requirements: list[RequirementView]
+) -> list[UUID]:
+    return list(
+        dict.fromkeys(
+            [
+                *question.requirement_ids,
+                *(
+                    requirement.id
+                    for requirement in requirements
+                    if any(
+                        same_source_clause(source, basis)
+                        for source in requirement.sources
+                        for basis in question.sources
+                    )
+                ),
+            ]
+        )
+    )
 
 
 def uncovered_conflicts(
@@ -54,6 +91,9 @@ def bind_confirmed_conflicts(
     requirements: list[RequirementView],
     questions: list[ClarificationQuestion],
     assessments: list[ConflictAssessment],
+    *,
+    link_source_rules: bool = True,
+    source_fingerprints: dict[str, str] | None = None,
 ) -> list[ClarificationQuestion]:
 
     result: list[ClarificationQuestion] = [item.model_copy(deep=True) for item in questions]
@@ -75,7 +115,8 @@ def bind_confirmed_conflicts(
         )
 
         if question is None:
-            result.append(mandatory_conflict_question(requirement, assessment))
+            question = mandatory_conflict_question(requirement, assessment)
+            result.append(question)
 
         else:
             question.mandatory_conflict = assessment.reason
@@ -83,5 +124,24 @@ def bind_confirmed_conflicts(
             question.blocking = True
 
             question.sources = merge_sources([*question.sources, *assessment.sources])
+
+        if link_source_rules:
+            question.requirement_ids = linked_source_rules(question, requirements)
+            question.requirement_fingerprints = {
+                item.id: requirement_fingerprint(item)
+                for item in requirements
+                if item.id in question.requirement_ids
+            }
+            question.requirement_basis_fingerprints = {
+                item.id: requirement_basis_fingerprint(item)
+                for item in requirements
+                if item.id in question.requirement_ids
+            }
+            if source_fingerprints is not None:
+                question.source_fingerprints = {
+                    source.fragment_id: source_fingerprints[source.fragment_id]
+                    for source in question.sources
+                    if source.fragment_id in source_fingerprints
+                }
 
     return result

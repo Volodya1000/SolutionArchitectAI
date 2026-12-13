@@ -43,6 +43,22 @@ from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import EvidenceStatus
 
 
+def clarification_payload_json(
+    payload: ClarificationPayload, versions: ExtractionPipelineVersions | None
+) -> str:
+    if versions is not None and versions.clarification_prompt_version == "clarify-5":
+        return payload.model_dump_json()
+    # Authentic text is already in fragments; candidate claims and verification
+    # flags remain explicit. Avoid sending the same text three times per rule.
+    return payload.model_dump_json(
+        exclude={
+            "requirements": {
+                "__all__": {"original_text": True, "evidence": {"__all__": {"candidate_quote"}}}
+            }
+        }
+    )
+
+
 def requirement_evidence(
     source: SourceRef, source_keys: dict[str, str], fragments: tuple[ContextFragment, ...]
 ) -> RequirementEvidenceContext:
@@ -187,7 +203,9 @@ class ClarificationContextBuilder:
                     pipeline_versions.clarification_prompt_version if pipeline_versions else None
                 ).text,
             ),
-            StructuredMessage(MessageRole.USER, payload.model_dump_json()),
+            StructuredMessage(
+                MessageRole.USER, clarification_payload_json(payload, pipeline_versions)
+            ),
         )
         return ClarificationContext(
             ContextPart("clarification", fragments, messages, 0),

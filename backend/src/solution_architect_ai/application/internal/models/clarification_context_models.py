@@ -31,7 +31,7 @@ class ContextSource(DTO):
 
 class RequirementEvidenceContext(DTO):
     fragment_id: str
-    candidate_quote: str
+    candidate_quote: str = ""
     status: EvidenceStatus
     reason: str | None
     source_available: bool = True
@@ -40,7 +40,7 @@ class RequirementEvidenceContext(DTO):
 class RequirementContext(DTO):
     id: str
     category: RequirementCategory
-    original_text: str
+    original_text: str = ""
     normalized_text: str
     fragment_ids: list[str]
     evidence: list[RequirementEvidenceContext]

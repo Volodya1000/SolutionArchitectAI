@@ -65,6 +65,15 @@ def main() -> None:
         output["after_answer"] = current
         save()
         if arguments.resume:
+            started: float = time.perf_counter()
+            while any(item["status"] == "answered" and item.get("mandatory_conflict")
+                      and not item.get("mandatory_conflict_resolved") for item in current["questions"]):
+                if time.perf_counter() - started > 1830:
+                    raise RuntimeError("Mandatory answer review did not complete; inspect the saved continuation")
+                time.sleep(1)
+                current = get(f"{base}/clarifications")
+                output["answer_review"] = current
+                save()
             command: dict[str, object] = {
                 "operation_id": str(uuid4()), "source_versions": versions,
                 "question_revisions": {item["id"]: item["revision"] for item in current["questions"]},
@@ -74,7 +83,7 @@ def main() -> None:
                            "resume_response": resumed.json()})
             save()
             resumed.raise_for_status()
-            started: float = time.perf_counter()
+            started = time.perf_counter()
             while True:
                 run: dict[str, object] = get(base)
                 if run["status"] not in {"queued", "running", "cancelling"}:

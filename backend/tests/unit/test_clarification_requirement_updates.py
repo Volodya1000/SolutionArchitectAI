@@ -162,3 +162,23 @@ def test_pending_assumption_is_not_presented_as_a_documentary_fact_in_current_re
     )
     assert current.original_text == "Access needs clarification."
     assert current.sources == target.sources
+
+
+def test_resolved_conflict_labels_source_statement_as_historical_and_keeps_both_origins() -> None:
+    target: RequirementView
+    question: ClarificationQuestion
+    answer: DecisionResult
+    _, target, question, answer = access_scenario()
+    question.mandatory_conflict = "Two incompatible access policies"
+    question.mandatory_conflict_resolved = True
+    current: RequirementView = requirements_with_decisions([target], [question], [answer])[0]
+    assert current.normalized_text == (
+        "Исходное требование (до решения архитектора):\nAccess needs clarification.\n"
+        "Ответ архитектора: Administrators only."
+    )
+    assert current.original_text == target.original_text
+    assert current.sources == target.sources
+    legacy: RequirementView = requirements_with_decisions(
+        [target], [question], [answer], label_provenance=False
+    )[0]
+    assert legacy.normalized_text == "Access needs clarification.\nAdministrators only."

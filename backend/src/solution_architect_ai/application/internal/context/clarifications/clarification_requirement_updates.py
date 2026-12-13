@@ -18,6 +18,12 @@ def requirements_with_decisions(
     targets: dict[UUID, list[UUID]] = {
         question.id: question.requirement_ids for question in questions
     }
+    resolved_targets: set[UUID] = {
+        identifier
+        for question in questions
+        if question.mandatory_conflict is not None and question.mandatory_conflict_resolved
+        for identifier in question.requirement_ids
+    }
     updated: list[RequirementView] = []
     requirement: RequirementView
     for requirement in requirements:
@@ -31,7 +37,14 @@ def requirements_with_decisions(
         updated.append(
             requirement.model_copy(
                 update={
-                    "normalized_text": requirement.normalized_text + "\n" + "\n".join(additions)
+                    "normalized_text": (
+                        "Исходное требование (до решения архитектора):\n"
+                        if label_provenance and requirement.id in resolved_targets
+                        else ""
+                    )
+                    + requirement.normalized_text
+                    + "\n"
+                    + "\n".join(additions)
                 }
             )
             if additions

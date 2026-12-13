@@ -62,7 +62,12 @@ class QuestionReviewVerdict(SourceReviewVerdict):
 class QuestionReviewSelection(DTO):
     resolved: bool
     reason: Text
-    relevance: QuestionRelevance
+    relevance: QuestionRelevance = Field(
+        description=(
+            "out_of_scope when the question proposes a capability not requested or needed for an "
+            "existing required outcome, even if a business owner could choose to add it."
+        )
+    )
     blocking_justified: bool
     evidence_fragment_ids: list[Content] = Field(
         max_length=20,

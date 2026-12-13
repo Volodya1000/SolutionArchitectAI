@@ -16,6 +16,9 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
 from solution_architect_ai.application.internal.context.clarifications.mandatory_conflict_questions import (
     bind_confirmed_conflicts,
 )
+from solution_architect_ai.application.internal.context.source_fingerprints import (
+    fragment_fingerprints,
+)
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
     ClarificationSet,
 )
@@ -112,7 +115,19 @@ class ClarificationReview:
         assessments: list[ConflictAssessment] = await ClarificationConflictReview(
             self.clarification_agent.structured_output_generator, self.review_cache
         ).run(original, windows, budget, progress)
-        questions = bind_confirmed_conflicts(list(original.requirements), questions, assessments)
+        questions = bind_confirmed_conflicts(
+            list(original.requirements),
+            questions,
+            assessments,
+            link_source_rules=(
+                original.pipeline_versions is None
+                or original.pipeline_versions.clarification_review_prompt_version
+                != "clarify-review-2"
+            ),
+            source_fingerprints=fragment_fingerprints(
+                original.all_fragments or original.part.fragments
+            ),
+        )
         retained: list[ClarificationQuestion] = []
         question: ClarificationQuestion
         for question in questions:

@@ -85,8 +85,25 @@ class RequirementsExtraction(DTO):
         return self
 
 
+class NonRequirementFragment(DTO):
+    fragment_id: Content
+    kind: Literal["heading", "bibliographic"]
+    reason: Content
+
+
 class RequirementsInventory(RequirementsExtraction):
-    non_requirement_fragments: list[str] = Field(
+    requirements: Annotated[
+        list[ExtractedRequirement],
+        Field(
+            max_length=500,
+            description=(
+                "Inventory all factual clauses, including exclusions and existing assets. "
+                "Normalization only cleans layout and resolves subjects; prefer verbatim source "
+                "wording, never summarize away qualifiers, permissions, time bases or negations."
+            ),
+        ),
+    ]
+    non_requirement_fragments: list[NonRequirementFragment] = Field(
         default_factory=list,
         max_length=500,
         description=(
@@ -98,4 +115,4 @@ class RequirementsInventory(RequirementsExtraction):
 
 
 def extraction_output_schema(prompt_version: str) -> type[RequirementsExtraction]:
-    return RequirementsInventory if prompt_version == "extract-8" else RequirementsExtraction
+    return RequirementsInventory if prompt_version == "extract-9" else RequirementsExtraction

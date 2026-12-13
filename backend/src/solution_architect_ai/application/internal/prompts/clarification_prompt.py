@@ -1,6 +1,6 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-7"
+PROMPT_VERSION: Final[str] = "clarify-8"
 CONTRACT_VERSION: Final[str] = "clarification-1"
 SYSTEM_PROMPT: Final[str] = (
     "Return ClarificationSet JSON in source language. Independently review candidates against ALL "
@@ -12,7 +12,9 @@ SYSTEM_PROMPT: Final[str] = (
     "or limit suffices for validation; missing extra restrictions do not imply a blocker. "
     "If another fragment or a saved answer defines the behavior, do not ask. Never infer a gap from "
     "omitted context. For contradictions cite both sides, name both values and their start event, "
-    "and explain the consequence of choosing. Do not assume either alternative is already chosen. "
+    "and explain the consequence of choosing. Put the known trigger/time base explicitly in "
+    "question text, not only evidence; ask about the unresolved value, not the already known trigger. "
+    "Do not assume either alternative is already chosen. "
     "blocking=true only if that concrete design decision cannot proceed. Empty questions is valid. "
     "requirement_ids must be exact requirements[].id values, never document codes, subjects or IDs "
     "from history. Empty requirements means empty questions. gap_key identifies a subject and "
@@ -25,5 +27,7 @@ SYSTEM_PROMPT: Final[str] = (
     "are provisional and will be checked against remaining sources. No architecture or approval."
     " For external integrations, distinguish a successful empty result from a failed/unconfirmed "
     "request. If a missing failure/commit policy affects consistency or safe continuation, ask "
-    "about that behavior rather than inventing a successful response or asking for coding details."
+    "about that behavior rather than inventing a successful response or asking for coding details. "
+    "An optional new capability absent from the requested scope is not a missing business decision; "
+    "do not expand the product by asking whether to add it."
 )

@@ -67,6 +67,19 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
 )
 
 
+def answer_review_context(
+    original: ClarificationContext, question: ClarificationQuestion, decision: DecisionResult
+) -> ClarificationContext:
+    return ClarificationContextBuilder().build_fragments(
+        original.all_fragments or original.part.fragments,
+        list(original.requirements),
+        [question],
+        [decision],
+        original.profile,
+        pipeline_versions=original.pipeline_versions,
+    )
+
+
 @dataclass
 class ClarificationWorkflow:
     clarification_store_context: StoreContext[ClarificationStore]
@@ -100,9 +113,7 @@ class ClarificationWorkflow:
         budget: ExecutionBudget = self.extraction_budget_builder.build_budget(
             run_id, extraction, usage
         )
-        windows: list[ClarificationContext] = await ClarificationContextPlanner(
-            self.clarification_agent.structured_output_generator, budget.correction_retries
-        ).plan(await self.build_context(run_id, view))
+        original: ClarificationContext = await self.build_context(run_id, view)
         review: ClarificationReview = ClarificationReview(
             self.clarification_agent,
             ClarificationReviewCache(run_id, self.clarification_store_context),
@@ -119,6 +130,17 @@ class ClarificationWorkflow:
             verdict: SourceReviewVerdict = SourceReviewVerdict(
                 resolved=False, reason="Нет подтверждения устранения обязательного противоречия"
             )
+            windows: list[ClarificationContext]
+            if original.pipeline_versions is not None and (
+                original.pipeline_versions.clarification_review_prompt_version == "clarify-review-2"
+            ):
+                windows = await ClarificationContextPlanner(
+                    self.clarification_agent.structured_output_generator, budget.correction_retries
+                ).plan(original)
+            else:
+                windows = await review.source_review_windows(
+                    answer_review_context(original, question, decision), question, budget
+                )
             window: ClarificationContext
             for window in windows:
                 verdict = await review.review_evidence(question, window, budget, None)

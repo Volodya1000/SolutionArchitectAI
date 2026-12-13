@@ -3,6 +3,9 @@ from functools import partial
 from solution_architect_ai.application.internal.context.clarifications.clarification_decision_selector import (
     applicable_review_decisions,
 )
+from solution_architect_ai.application.internal.context.clarifications.review_source_bindings import (
+    review_source_bindings,
+)
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
     ContextSource,
@@ -50,7 +53,7 @@ class ClarificationEvidenceAgent:
         )
         return (
             QuestionReviewSelection
-            if source_review_revision(version).version == "clarify-review-6"
+            if source_review_revision(version).version == "clarify-review-7"
             else SourceReviewVerdict
         )
 
@@ -60,6 +63,17 @@ class ClarificationEvidenceAgent:
         aliases: dict[str, str] = {
             identifier: alias for alias, identifier in context.source_aliases.items()
         }
+        fragments: list[ContextSource] = (
+            [
+                ContextSource(fragment_id=alias, text=fragment.text)
+                for alias, fragment in review_source_bindings(context).items()
+            ]
+            if self.schema(context) is QuestionReviewSelection
+            else [
+                ContextSource(fragment_id=aliases[str(fragment.fragment_id)], text=fragment.text)
+                for fragment in context.part.fragments
+            ]
+        )
         payload: SourceReviewPayload = SourceReviewPayload(
             question=SourceReviewSubject(
                 text=question.text,
@@ -67,10 +81,7 @@ class ClarificationEvidenceAgent:
                 dependent_decision=question.dependent_decision,
                 mandatory_conflict=question.mandatory_conflict,
             ),
-            fragments=[
-                ContextSource(fragment_id=aliases[str(fragment.fragment_id)], text=fragment.text)
-                for fragment in context.part.fragments
-            ],
+            fragments=fragments,
             history=context.payload.history,
             decisions=[
                 DecisionHistoryContext.from_decision(decision)

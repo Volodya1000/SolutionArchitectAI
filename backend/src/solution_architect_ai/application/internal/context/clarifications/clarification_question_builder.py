@@ -3,6 +3,9 @@ from uuid import UUID, uuid4
 from solution_architect_ai.application.internal.context.clarifications.clarification_history_matcher import (
     ClarificationHistoryMatcher,
 )
+from solution_architect_ai.application.internal.context.clarifications.mandatory_conflict_questions import (
+    linked_source_rules,
+)
 from solution_architect_ai.application.internal.context.source_fingerprints import (
     has_changed_clarification_basis,
     requirement_basis_fingerprint,
@@ -84,6 +87,20 @@ def build_question(
     )
     if previous is None:
         return question
+    if previous.mandatory_conflict is not None and (
+        context.pipeline_versions is None
+        or context.pipeline_versions.clarification_review_prompt_version != "clarify-review-2"
+    ):
+        question.requirement_ids = linked_source_rules(question, list(context.requirements))
+        question.requirement_fingerprints = {
+            identifier: matcher.requirement_fingerprints[identifier]
+            for identifier in question.requirement_ids
+        }
+        question.requirement_basis_fingerprints = {
+            item.id: requirement_basis_fingerprint(item)
+            for item in context.requirements
+            if item.id in question.requirement_ids
+        }
     if (
         previous.mandatory_conflict is not None
         and previous.sources

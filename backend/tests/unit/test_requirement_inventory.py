@@ -8,6 +8,7 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPart,
 )
 from solution_architect_ai.application.internal.models.extraction_output import (
+    NonRequirementFragment,
     RequirementsInventory,
 )
 from solution_architect_ai.application.internal.validation.extraction_inventory import (
@@ -21,16 +22,16 @@ from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
 RULE: Final[str] = "Calendar integration is excluded."
 
 
-def source_part() -> ContextPart:
+def source_part(text: str = RULE, locator: SourceLocator | None = None) -> ContextPart:
     fragment: ContextFragment = ContextFragment(
         uuid4(),
         uuid4(),
         "a" * 64,
         uuid4(),
-        SourceLocator(LocatorKind.LINES, 1, 1),
-        RULE,
+        locator or SourceLocator(LocatorKind.LINES, 1, 1),
+        text,
         0,
-        len(RULE),
+        len(text),
     )
     return ContextPart("inventory", (fragment,), (), 0)
 
@@ -46,7 +47,12 @@ def test_explicit_non_requirement_inventory_must_reference_available_fragments()
     with pytest.raises(EvidenceValidationFailure, match="unknown inventory fragment"):
         validate_primary_inventory(
             RequirementsInventory(
-                requirements=[], gaps=[], contradictions=[], non_requirement_fragments=["invented"]
+                requirements=[],
+                gaps=[],
+                contradictions=[],
+                non_requirement_fragments=[
+                    NonRequirementFragment(fragment_id="invented", kind="heading", reason="Title")
+                ],
             ),
             source_part(),
         )
@@ -74,7 +80,35 @@ def test_cited_primary_or_explicit_metadata_coverage_preserves_the_original_sour
     assert context == before
     validate_primary_inventory(
         RequirementsInventory(
-            requirements=[], gaps=[], contradictions=[], non_requirement_fragments=["f0"]
+            requirements=[],
+            gaps=[],
+            contradictions=[],
+            non_requirement_fragments=[
+                NonRequirementFragment(fragment_id="f0", kind="heading", reason="Document title")
+            ],
         ),
-        context,
+        source_part("# Case study"),
     )
+
+
+def test_table_data_cannot_be_discarded_as_heading_metadata() -> None:
+    context: ContextPart = source_part(
+        "Only before confirmation",
+        SourceLocator(
+            LocatorKind.TABLE_CELL,
+            1,
+            1,
+            "Operation | Condition",
+            "body/block/2/row/4/cell/2/block/1",
+        ),
+    )
+    payload: RequirementsInventory = RequirementsInventory(
+        requirements=[],
+        gaps=[],
+        contradictions=[],
+        non_requirement_fragments=[
+            NonRequirementFragment(fragment_id="f0", kind="heading", reason="A table label")
+        ],
+    )
+    with pytest.raises(EvidenceValidationFailure, match="table data must be cited"):
+        validate_primary_inventory(payload, context)

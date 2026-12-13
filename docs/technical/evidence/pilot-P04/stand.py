@@ -71,6 +71,7 @@ def main() -> None:
     assert settings.llm.output_limit == 6912
     (state / "version.json").write_text(json.dumps({
         "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "dirty_tracked": bool(subprocess.check_output(["git", "diff", "HEAD", "--name-only"], text=True).strip()),
         "model": settings.llm.model,
         "context_window": settings.llm.context_window,
         "output_limit": settings.llm.output_limit,
