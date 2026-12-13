@@ -15,6 +15,7 @@ import {
 import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { createTaskScope, TaskContext } from '../../shared/api/scope/task-context';
 import { DialogueRequest } from './architecture-dialogue';
+import { DialogueAdjustment } from './review/dialogue-adjustment';
 import { FirstComposition } from './review/first-composition';
 import { ProposalActions } from './review/proposal-actions';
 const base = { ...proposalChoicesFixture, analysis_digest: 'c'.repeat(64) };
@@ -167,4 +168,76 @@ it('identifies the broken flow and its excluded endpoint before submission', asy
   await user.click(screen.getByLabelText('Включить Архив'));
   await user.click(screen.getByRole('button', { name: 'Проверить выбранный состав' }));
   expect(screen.getByRole('alert')).toHaveTextContent('«Запись» требует «Архив»');
+});
+
+it('checks the grounds and submits a manual child of the reviewed proposal', async () => {
+  const requests: unknown[] = [];
+  server.use(
+    http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
+      requests.push(await request.json());
+      return HttpResponse.json(proposalReceiptFixture());
+    }),
+  );
+  const user = userEvent.setup();
+  const item = {
+    key: 'flow',
+    name: 'Передача',
+    purpose: 'Отправка',
+    included: true,
+    kind: 'flow' as const,
+    transient: true,
+    data: ['booking'],
+    refs: ['R1'],
+  };
+  const digest = 'f'.repeat(64);
+  mount(
+    <DialogueAdjustment
+      editing
+      edit={() => undefined}
+      proposal={{
+        ...proposalFixture,
+        design_scope: 'architecture_dialogue',
+        data_subject_id: focus.subject_id,
+        review_digest: digest,
+        requirement: {
+          digest: base.analysis_digest,
+          run_id: fixtureId('run'),
+          namespace: fixtureId('ns'),
+          title: 'Анализ',
+          cycle: 1,
+          resume_version: 1,
+        },
+      }}
+      plan={{
+        items: [item],
+        datasets: [{ key: 'booking', label: 'Бронь' }],
+        grounds: [{ key: 'R1', label: 'Правило обмена' }],
+        rationale: 'Выбор',
+        alternative: 'Второй вариант',
+        consequences: 'Стоимость',
+        unknowns: [],
+        assumptions: [],
+      }}
+    />,
+  );
+  await user.click(screen.getByText('Связанные основания · Передача'));
+  const rule = screen.getByLabelText('Правило обмена');
+  await user.click(rule);
+  const check = screen.getByRole('button', { name: 'Проверить мой вариант' });
+  await user.click(check);
+  expect(screen.getByRole('alert')).toHaveTextContent('хотя бы одно основание');
+  expect(requests).toHaveLength(0);
+  await user.click(rule);
+  await user.click(screen.getByText('Передаваемые данные · Передача'));
+  await user.type(screen.getByLabelText('Отдельное сообщение · Передача'), 'Резерв');
+  await user.click(check);
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(requests[0]).toMatchObject({
+    parent_proposal_id: proposalFixture.proposal_id,
+    subject_id: focus.subject_id,
+    adjustment: {
+      review_digest: digest,
+      edits: [{ key: item.key, refs: ['R1'], message: 'Резерв' }],
+    },
+  });
 });

@@ -184,14 +184,7 @@ async def first_review(client: httpx.AsyncClient, basis: DraftView, task: str) -
     assert result.status_code == 202, result.text
     assert (await client.post(f"{path}/proposals", json=start)).json() == result.json()
     url: str = f"{task}/proposals/{result.json()['proposal_id']}"
-    async with asyncio.timeout(30):
-        while True:
-            if (await client.get(f"{url}/status")).json()["status"] != "running":
-                break
-            await asyncio.sleep(0.05)
-    response: httpx.Response = await client.get(url)
-    assert response.status_code == 200, response.text
-    parent: ProposalView = ProposalView.model_validate_json(response.content)
+    parent: ProposalView = await reviewed_card(client, url)
     assert parent.status == "ready", parent.diagnostics
     assert (await client.post(f"{path}/proposals", json=start)).json() == result.json()
     different: httpx.Response = await client.post(
@@ -319,3 +312,112 @@ async def test_new_document_blocks_review_and_acceptance(
     assert (await analysis_client.get(f"{task}/architecture-draft")).json() == basis.model_dump(
         mode="json"
     )
+
+
+async def reviewed_card(client: httpx.AsyncClient, url: str) -> ProposalView:
+    async with asyncio.timeout(30):
+        while True:
+            if (await client.get(f"{url}/status")).json()["status"] != "running":
+                break
+            await asyncio.sleep(0.05)
+    response: httpx.Response = await client.get(url)
+    assert response.status_code == 200, response.text
+    return ProposalView.model_validate_json(response.content)
+
+
+async def dialogue_card(
+    client: httpx.AsyncClient, path: str, task: str, body: dict[str, object]
+) -> ProposalView:
+    response: httpx.Response = await client.post(path, json=body)
+    assert response.status_code == 202, response.text
+    assert (await client.post(path, json=body)).json() == response.json()
+    url: str = f"{task}/proposals/{response.json()['proposal_id']}"
+    return await reviewed_card(client, url)
+
+
+async def dialogue_request(client: httpx.AsyncClient, task: str) -> tuple[str, dict[str, object]]:
+    first: ProposalView = await first_review(client, await imported_basis(client, task), task)
+    accepted: httpx.Response = await client.post(
+        f"{task}/proposals/{first.proposal_id}/accept", json=accept_payload(first)
+    )
+    assert accepted.status_code == 200
+    chat: str = f"{task}/chats/{first.chat_id}"
+    pins: ProposalChoices = ProposalChoices.model_validate_json(
+        (await client.get(f"{chat}/proposal-choices")).content
+    )
+    basis: DraftView = DraftView.model_validate_json(
+        (await client.get(f"{task}/architecture-draft")).content
+    )
+    assert basis.model
+    flow: UUID = next(r.id for r in basis.model.relationships if r.semantics.interaction_id)
+    return f"{chat}/proposals", {
+        "design_scope": "architecture_dialogue",
+        "operation_id": str(uuid4()),
+        "expected_version": pins.base_version,
+        "expected_digest": pins.base_digest,
+        "expected_base_head": pins.base_head,
+        "expected_observed_head": pins.observed_head,
+        "analysis_digest": pins.analysis_digest,
+        "confirm_evidence": True,
+        "view_id": str(first.view_id),
+        "projection": "data",
+        "subject_id": str(flow),
+        "intent": "explain",
+        "request_text": "Почему нужен этот поток?",
+    }
+
+
+async def test_dialogue_review_and_atomic_race(analysis_client: httpx.AsyncClient) -> None:
+    task: str = await new_task(analysis_client)
+    path: str
+    question: dict[str, object]
+    path, question = await dialogue_request(analysis_client, task)
+    draft: str = f"{task}/architecture-draft"
+    before: httpx.Response = await analysis_client.get(draft)
+    answer: ProposalView = await dialogue_card(analysis_client, path, task, question)
+    assert answer.status == "already_accounted", answer.diagnostics
+    assert not answer.diff
+    assert answer.evidence
+    change: dict[str, object] = question | {
+        "operation_id": str(uuid4()),
+        "intent": "change",
+        "request_text": "Уточнить подтверждение передачи",
+    }
+    parent: ProposalView = await dialogue_card(analysis_client, path, task, change)
+    assert parent.status == "ready", parent.diagnostics
+    reject: str = f"{task}/proposals/{parent.proposal_id}/reject"
+    assert (
+        await analysis_client.post(reject, json=accept_payload(parent) | {"reason": "нет"})
+    ).status_code == 422
+    assert (
+        await analysis_client.post(
+            reject, json=accept_payload(parent) | {"reason": "После сверки оригинала"}
+        )
+    ).status_code == 200
+    assert (await analysis_client.get(draft)).json() == before.json()
+    child: ProposalView = await dialogue_card(
+        analysis_client,
+        path,
+        task,
+        change | {"operation_id": str(uuid4()), "parent_proposal_id": str(parent.proposal_id)},
+    )
+    assert child.status == "ready", child.diagnostics
+    assert any(d.subject and "После сверки оригинала" in d.subject.after for d in child.diff)
+    assert {d.subject.projection for d in child.diff if d.subject} == {"data", "interactions"}
+    assert child.dialogue_plan
+    other: ProposalView = await dialogue_card(
+        analysis_client, path, task, change | {"operation_id": str(uuid4())}
+    )
+    url: str = f"{task}/proposals/{child.proposal_id}/accept"
+    cmd: dict[str, object] = accept_payload(child)
+    receipts: tuple[httpx.Response, httpx.Response] = await asyncio.gather(
+        analysis_client.post(url, json=cmd), analysis_client.post(url, json=cmd)
+    )
+    assert receipts[0].status_code == 200
+    assert receipts[0].json() == receipts[1].json()
+    assert receipts[0].json()["accepted_digest"] == child.candidate_digest
+    assert (await analysis_client.get(f"{task}/proposals/{other.proposal_id}")).json()[
+        "status"
+    ] == "stale"
+    assert (await analysis_client.get(draft)).json()["version"] == 3
+    assert (await analysis_client.get(f"{draft}/revisions/2")).json() == before.json()
