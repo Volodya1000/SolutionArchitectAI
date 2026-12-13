@@ -50,7 +50,9 @@ def adjacent(r: Relationship, keys: dict[UUID, str], involved: set[str]) -> bool
 
 
 def adjacent_calls(context: DialogueContext, change: Change) -> tuple[DesignCall, ...]:
-    involved: set[str] = touched_keys(change)
+    # A flow can refer to an existing invocation without editing the invocation.
+    involved: set[str] = touched_keys(change) - {f.call for f in change.flows if f.call}
+    involved.update(c.key for c in change.calls)
     keys: dict[UUID, str] = context.keys
     values: list[DesignCall] = []
     for r in context.model.relationships:
