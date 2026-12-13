@@ -69,6 +69,7 @@ def main() -> None:
     parser.add_argument("--database", required=True)
     parser.add_argument("--database-port", type=int, default=55404)
     parser.add_argument("--port", type=int, default=8010)
+    parser.add_argument("--minimum-start-interval", type=float, default=6)
     arguments: argparse.Namespace = parser.parse_args()
     state: Path = arguments.state.resolve()
     state.mkdir(parents=True, exist_ok=True)
@@ -103,6 +104,7 @@ def main() -> None:
     assert settings.llm.output_limit == 6912
     version: dict[str, object] = {
         "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "minimum_start_interval_seconds": arguments.minimum_start_interval,
         "dirty_tracked": bool(subprocess.check_output(["git", "diff", "HEAD", "--name-only"], text=True).strip()),
         "model": settings.llm.model,
         "context_window": settings.llm.context_window,
@@ -117,12 +119,20 @@ def main() -> None:
     (state / boot_name).write_text(json.dumps(version, indent=2), encoding="utf-8")
     original: Invocation = LangChainStructuredModel.invoke
 
+    next_start: float = 0
+
     async def traced[T: BaseModel](
         model: LangChainStructuredModel, request: StructuredRequest, schema: type[T],
     ) -> StructuredResponse[T]:
+        nonlocal next_start
+        waiting: float = max(0, next_start - perf_counter())
+        if waiting:
+            await asyncio.sleep(waiting)
         started: float = perf_counter()
+        next_start = started + arguments.minimum_start_interval
         event: dict[str, object] = {
             "at": datetime.now(UTC).isoformat(), "schema": schema.__name__,
+            "pacing_seconds": waiting,
             "transport": "gemini", "messages": [message.content for message in request.messages],
         }
         try:

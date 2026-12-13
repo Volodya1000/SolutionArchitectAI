@@ -58,5 +58,9 @@
   "supersedes_application_sha": "429c99b7f6f3d03a1dc5cb63862046c536f71fe2",
   "saved_negative": "results/resume-primary-A-429c99b.json",
   "reason_for_new_pin": "Saved A showed changing decomposition and redundant checks after every component was already unnecessary; CI exposed old clarification metadata and source-span inflation. Causal regressions precede these fixes. No quality reroll at unchanged code.",
-  "quota_policy": "Use the approved profile and unchanged budgets. A provider rate limit is unverified; do not spend further calls after a persistent quota rejection. No best-of pooling, no semantic quality reroll."
+  "quota_policy": "Use the approved profile and unchanged budgets. A provider rate limit is unverified; do not spend further calls after a persistent quota rejection. No best-of pooling, no semantic quality reroll.",
+  "test_scheduling": {
+    "minimum_model_start_interval_seconds": 6,
+    "reason": "Conservative provider pacing after observed bursts and two rate limits; this is scheduling, not a claim about an unpublished quota. Model profile, retries, request count and deadline remain unchanged. Pacing is included in wall time; no speedup claim."
+  }
 }
