@@ -81,14 +81,17 @@ function rows(d: Design) {
   };
 }
 
-function ItemSources({ item, proposal }: { item: Item; proposal: ProposalView }) {
-  const evidence = proposal.evidence.filter((e) => item.refs.includes(e.ref));
+function ItemSources({ item, proposal }: { item?: Item; proposal: ProposalView }) {
+  const evidence = proposal.evidence.filter((e) => !item || item.refs.includes(e.ref));
   return (
     <details>
-      <summary>Основания ({evidence.length})</summary>
+      <summary>
+        {item ? 'Основания' : 'Все основания принятого анализа'} ({evidence.length})
+      </summary>
       {evidence.map((e) => (
         <div className="proposal-evidence" key={e.ref}>
           <strong>
+            {e.ref} ·{' '}
             {e.analysis_ref
               ? e.analysis_ref.unverified_assumption
                 ? 'Допущение анализа'
@@ -272,6 +275,7 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
             ))}
           </div>
           <h4>Ограничения</h4>
+          <ItemSources proposal={proposal} />
           <ul>
             {design.constraints.map((c, i) => (
               <li key={i}>{c}</li>

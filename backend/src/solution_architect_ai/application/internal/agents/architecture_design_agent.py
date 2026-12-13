@@ -56,7 +56,7 @@ class ArchitectureDesignAgent:
             StructuredRequest(
                 first_messages(context),
                 profile,
-                correction_guidance="Correct all dependencies. Use component keys instead of the system key in links and possession. Return the full object.",
+                correction_guidance="Return the entire corrected packet. Use participant keys in exchanges. Keep verified decisions in refs. Do not add undocumented capabilities.",
                 retain_last_response=True,
             ),
             FirstDesignResponse,

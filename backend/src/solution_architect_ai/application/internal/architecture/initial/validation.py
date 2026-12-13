@@ -150,8 +150,8 @@ def validate_design(design: FirstDesign, context: FirstDesignContext) -> None:
 
 
 def validate_response(response: FirstDesignResponse, context: FirstDesignContext) -> None:
-    if isinstance(response.result, FirstDesign):
-        validate_design(response.result, context)
+    if isinstance(design := response.unpack(), FirstDesign):
+        validate_design(design, context)
 
 
 def _retained_assumptions(

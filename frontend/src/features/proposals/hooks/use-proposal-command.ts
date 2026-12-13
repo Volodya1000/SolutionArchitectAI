@@ -48,8 +48,8 @@ export function useFirstCommand(chatId: string, parentId?: string) {
     execute: (command: StartFirstDesign) => startProposal(taskId, chatId, command),
     outcomeUnknown: commandOutcomeUnknown,
     onSuccess: async (receipt) => {
-      await refresh(receipt);
-      await navigate('/proposals/' + receipt.proposal_id);
+      const opening = navigate('/proposals/' + receipt.proposal_id);
+      await Promise.all([opening, refresh(receipt)]);
     },
   });
 }

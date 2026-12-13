@@ -19,7 +19,11 @@ from solution_architect_ai.application.internal.architecture.initial.validation 
     validate_design,
 )
 from solution_architect_ai.application.internal.models.first_design_models import (
+    DesignPacket,
+    Exchange,
+    FirstDesignQuestion,
     FirstDesignResponse,
+    Initiation,
 )
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
@@ -29,6 +33,7 @@ from solution_architect_ai.application.models.inbound.first_design import (
     FirstSelection,
     ItemEdit,
 )
+from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer, AnalysisQuestion
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
 from tools.fake_llm.initial import initial_answer
@@ -58,8 +63,9 @@ def proposal() -> FirstDesign:
     response: FirstDesignResponse = FirstDesignResponse.model_validate(
         initial_answer(), strict=True
     )
-    assert isinstance(response.result, FirstDesign)
-    return response.result
+    design: FirstDesign | FirstDesignQuestion = response.unpack()
+    assert isinstance(design, FirstDesign)
+    return design
 
 
 def test_first_design_excludes_historical_requirements() -> None:
@@ -212,3 +218,65 @@ def test_isolated_external_system_is_not_a_route() -> None:
     )
     with pytest.raises(EvidenceValidationFailure, match="operator"):
         validate_design(broken, context())
+
+
+def test_exchange_keeps_call_direction_independent_of_payload() -> None:
+    response: FirstDesignResponse = FirstDesignResponse.model_validate(
+        initial_answer(), strict=True
+    )
+    assert isinstance(response.result, DesignPacket)
+    original: Exchange = response.result.exchanges[0]
+    assert original.invocation
+    request: Initiation = original.invocation.model_copy(update={"initiator": "target"})
+    reverse: Exchange = original.model_copy(update={"invocation": request})
+    updated: FirstDesign = response.result.model_copy(update={"exchanges": [reverse]}).design()
+    validate_design(updated, context())
+    assert updated.flows[0].target == updated.calls[0].caller == "archive"
+    assert updated.flows[0].source == updated.calls[0].target == "intake"
+    assert updated.flows[0].call == updated.calls[0].key
+    with pytest.raises(ValidationError, match="explicit initiator"):
+        response.result.model_copy(
+            update={"exchanges": [original.model_copy(update={"invocation": None})]}
+        )
+
+
+def test_current_decision_is_distinct_from_source_and_replaced_answer() -> None:
+    model: ArchitectureModel = context().model
+    assert model.analysis
+    q: AnalysisQuestion = AnalysisQuestion(
+        uuid4(),
+        "duration",
+        2,
+        "How long?",
+        "Missing duration",
+        "Archive",
+        True,
+        (model.requirements[-1].id,),
+        (),
+        status="answered",
+    )
+    decision: AnalysisAnswer = AnalysisAnswer(
+        uuid4(),
+        model.analysis.run_id,
+        q.id,
+        2,
+        uuid4(),
+        "answer",
+        "One week",
+        "Audit",
+        uuid4(),
+        "Architect",
+        datetime.now(UTC),
+        q.requirement_ids,
+    )
+    old: AnalysisAnswer = replace(
+        decision, question_revision=1, operation_id=uuid4(), text="One month"
+    )
+    basis: FirstDesignContext = first_context(
+        replace(model, analysis=replace(model.analysis, questions=(q,), answers=(old, decision)))
+    )
+    assert "One month" not in basis.manifest_json
+    assert basis.grounds["A1"].evidence.quote == "One week"
+    assert basis.grounds["R1"].evidence.quote == "Retain sales"
+    assert basis.grounds["A1"].evidence.analysis_ref
+    assert basis.grounds["A1"].evidence.analysis_ref.decision_id == decision.decision_id

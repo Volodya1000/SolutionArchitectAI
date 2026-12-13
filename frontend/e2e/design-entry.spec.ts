@@ -530,6 +530,13 @@ test('P05 · свой BRD без каталога, отказ, выбор сос
   await page.getByLabel('Включить Оператор сверки').uncheck();
   await page.getByLabel('Название · Архив поручений').fill('Хранилище оригиналов');
   await page.getByLabel('Решение по допущению №1').selectOption('yes');
+  const archive = page.getByLabel('Включить Архив поручений');
+  await archive.uncheck();
+  await page.getByRole('button', { name: 'Проверить выбранный состав' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Проверьте состав' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('incomplete.png') });
+  expect(await architectureState(page, root)).toEqual(baseline);
+  await archive.check();
   const child = await firstDesign(page, root, 'Проверить выбранный состав');
   expect(child.parent_proposal_id).toBe(parent.proposal_id);
   expect(child.view_id).toBe(parent.view_id);

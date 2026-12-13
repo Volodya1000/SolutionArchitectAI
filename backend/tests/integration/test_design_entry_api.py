@@ -193,6 +193,12 @@ async def first_review(client: httpx.AsyncClient, basis: DraftView, task: str) -
     assert response.status_code == 200, response.text
     parent: ProposalView = ProposalView.model_validate_json(response.content)
     assert parent.status == "ready", parent.diagnostics
+    assert (await client.post(f"{path}/proposals", json=start)).json() == result.json()
+    different: httpx.Response = await client.post(
+        f"{path}/proposals", json=start | {"analysis_digest": "0" * 64}
+    )
+    assert different.status_code == 409
+    assert different.json()["code"] == "proposal_operation_conflict"
     assert parent.first_design
     assert "accept" not in parent.actions
     assert (await client.post(f"{url}/accept", json=accept_payload(parent))).status_code == 409

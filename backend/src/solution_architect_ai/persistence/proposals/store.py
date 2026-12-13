@@ -232,8 +232,20 @@ class SqlAlchemyProposalStore:
             )
         )
         await self.session.flush()
-        await self._receipt(record.view, record.command.operation_id, digest, "start")
-        return proposal_receipt(record.view), True
+        return await self._start_receipt(record, digest), True
+
+    async def _start_receipt(self, record: ProposalRecord, digest: str) -> ProposalReceipt:
+        # Legacy starts report live progress. Initial designs freeze the exact
+        # acknowledgement, even when a later decision supersedes the review.
+        receipt: ProposalReceipt = proposal_receipt(record.view)
+        action: str = "start"
+        if record.view.design_scope == "initial_architecture":
+            action = "first_design"
+            if record.view.parent_proposal_id:
+                # Selection and validated candidate commit in this transaction.
+                receipt = receipt.model_copy(update={"status": ProposalStatus.READY})
+        await self._receipt(receipt, record.command.operation_id, digest, action)
+        return receipt
 
     async def _update_view(self, view: ProposalView) -> ProposalRow:
         row: ProposalRow = await self._lock_attempt(view.proposal_id)
@@ -279,7 +291,7 @@ class SqlAlchemyProposalStore:
         return row
 
     async def _receipt(
-        self, view: ProposalView, operation_id: UUID, digest: str, action: str
+        self, view: ProposalView | ProposalReceipt, operation_id: UUID, digest: str, action: str
     ) -> None:
         self.session.add(
             ProposalCommandRow(
@@ -290,7 +302,8 @@ class SqlAlchemyProposalStore:
                 payload_digest=digest,
                 receipt_json=(
                     view
-                    if action in {ProposalAction.ACCEPT, "applicability"}
+                    if isinstance(view, ProposalReceipt)
+                    or action in {ProposalAction.ACCEPT, "applicability"}
                     else proposal_receipt(view)
                 ).model_dump_json(),
             )

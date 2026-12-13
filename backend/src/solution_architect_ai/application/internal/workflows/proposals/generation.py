@@ -388,14 +388,13 @@ class ProposalGenerationWorkflow:
                 response: FirstDesignResponse = await self.runtime.agent.first_design(
                     context, self.runtime.profile, budget
                 )
+            parsed: FirstDesign | FirstDesignQuestion = response.unpack()
             result = await self._first_result(
                 record,
                 context,
-                FirstReview(
-                    design=response.result, selection=None, edited=(), author_id=self.actor.id
-                )
-                if isinstance(response.result, FirstDesign)
-                else response.result,
+                FirstReview(design=parsed, selection=None, edited=(), author_id=self.actor.id)
+                if isinstance(parsed, FirstDesign)
+                else parsed,
             )
         else:
             result = await self._generate_result(record, context, budget)

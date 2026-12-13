@@ -50,16 +50,7 @@ def initial_answer() -> dict[str, object]:
                     "storage": "archive",
                 }
             ],
-            "calls": [
-                {
-                    **item(
-                        "save", "Сохранение документа", "Инициатор передаёт поручение на хранение."
-                    ),
-                    "caller": "intake",
-                    "target": "archive",
-                }
-            ],
-            "flows": [
+            "exchanges": [
                 {
                     **item(
                         "delivery", "Передача поручения", "Исходные реквизиты сохраняются вместе."
@@ -68,7 +59,14 @@ def initial_answer() -> dict[str, object]:
                     "target": "archive",
                     "data": ["document"],
                     "access": "write",
-                    "call": "save",
+                    "invocation": {
+                        **item(
+                            "save",
+                            "Сохранение документа",
+                            "Инициатор передаёт поручение на хранение.",
+                        ),
+                        "initiator": "source",
+                    },
                 }
             ],
             "assumptions": [

@@ -62,11 +62,14 @@ class DesignCall(DesignItem):
     target: LocalKey
 
 
-class DesignFlow(DesignItem):
+class Transfer(DesignItem):
     source: LocalKey
     target: LocalKey
     data: Annotated[tuple[LocalKey, ...], Field(min_length=1, max_length=40)]
     access: Literal["read", "write", "read_write", "not_applicable"]
+
+
+class DesignFlow(Transfer):
     call: LocalKey | None
 
 
@@ -79,7 +82,7 @@ class ProjectAssumption(DesignRecord):
     depends_on: Annotated[tuple[LocalKey, ...], Field(min_length=1, max_length=160)]
 
 
-class FirstDesign(DesignRecord):
+class DesignBoundary(DesignRecord):
     tag: Literal["propose_initial_architecture"]
     system: DesignItem
     exclusions: Description
@@ -90,6 +93,9 @@ class FirstDesign(DesignRecord):
     unknowns: Annotated[tuple[Description, ...], Field(max_length=30)]
     participants: Annotated[tuple[Participant, ...], Field(min_length=2, max_length=40)]
     datasets: Annotated[tuple[DesignData, ...], Field(min_length=1, max_length=40)]
+
+
+class FirstDesign(DesignBoundary):
     calls: Annotated[tuple[DesignCall, ...], Field(min_length=1, max_length=40)]
     flows: Annotated[tuple[DesignFlow, ...], Field(min_length=1, max_length=40)]
     assumptions: Annotated[tuple[ProjectAssumption, ...], Field(max_length=12)]
