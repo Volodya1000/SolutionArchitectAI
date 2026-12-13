@@ -1,5 +1,5 @@
 {
-  "base_main": "c32778e2c368662e72231d2c4328e954582bc4e3",
+  "base_main": "619da7fcdfff9fa20e33fc487cc402a8affe97a1",
   "continued_pr": 82,
   "branch": "codex/p04-requirements-quality",
   "inputs": {
@@ -62,5 +62,6 @@
   "test_scheduling": {
     "minimum_model_start_interval_seconds": 6,
     "reason": "Conservative provider pacing after observed bursts and two rate limits; this is scheduling, not a claim about an unpublished quota. Model profile, retries, request count and deadline remain unchanged. Pacing is included in wall time; no speedup claim."
-  }
+  },
+  "main_update": "Merged #85 documentation only before the frozen series; P05 implementation remains out of scope."
 }
