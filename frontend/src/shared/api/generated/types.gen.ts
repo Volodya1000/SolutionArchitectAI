@@ -2193,6 +2193,121 @@ export type DiagramViews = {
   views: Array<DiagramViewChoice>;
 };
 
+/**
+ * DialogueAdjustment
+ */
+export type DialogueAdjustment = {
+  alternative: Description;
+  /**
+   * Assumptions
+   */
+  assumptions: Array<Description>;
+  consequences: Description;
+  /**
+   * Edits
+   */
+  edits: Array<DialogueEdit>;
+  rationale: Description;
+  review_digest: Digest;
+  /**
+   * Unknowns
+   */
+  unknowns: Array<Description>;
+};
+
+/**
+ * DialogueEdit
+ */
+export type DialogueEdit = {
+  /**
+   * Extra Data
+   */
+  extra_data?: Array<LocalKey>;
+  key: LocalKey;
+  message?: Name | null;
+  purpose: Description;
+  /**
+   * Refs
+   */
+  refs: Array<string>;
+  /**
+   * Transient
+   */
+  transient?: boolean;
+};
+
+/**
+ * DialogueLine
+ */
+export type DialogueLine = {
+  /**
+   * Data
+   */
+  data: Array<string>;
+  /**
+   * Included
+   */
+  included: boolean;
+  key: LocalKey;
+  /**
+   * Kind
+   */
+  kind: 'flow' | 'call' | 'dataset' | 'participant';
+  name: Name;
+  purpose: Description;
+  /**
+   * Refs
+   */
+  refs: Array<string>;
+  /**
+   * Transient
+   */
+  transient: boolean;
+};
+
+/**
+ * DialogueOption
+ */
+export type DialogueOption = {
+  /**
+   * Key
+   */
+  key: string;
+  /**
+   * Label
+   */
+  label: string;
+};
+
+/**
+ * DialoguePlan
+ */
+export type DialoguePlan = {
+  alternative: Description;
+  /**
+   * Assumptions
+   */
+  assumptions: Array<Description>;
+  consequences: Description;
+  /**
+   * Datasets
+   */
+  datasets: Array<DialogueOption>;
+  /**
+   * Grounds
+   */
+  grounds: Array<DialogueOption>;
+  /**
+   * Items
+   */
+  items: Array<DialogueLine>;
+  rationale: Description;
+  /**
+   * Unknowns
+   */
+  unknowns: Array<Description>;
+};
+
 export type Digest = string;
 
 /**
@@ -4881,6 +4996,7 @@ export type ProposalView = {
    * Diagnostics
    */
   diagnostics: Array<string>;
+  dialogue_plan?: DialoguePlan | null;
   /**
    * Diff
    */
@@ -6387,6 +6503,7 @@ export type SourceVersion = {
  * StartDialogue
  */
 export type StartDialogue = {
+  adjustment?: DialogueAdjustment | null;
   analysis_digest: Digest;
   /**
    * Confirm Evidence

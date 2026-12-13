@@ -143,6 +143,8 @@ const errors: Readonly<Record<string, string>> = {
 export function proposalError(error: unknown): string {
   if (!(error instanceof ApiError))
     return 'Не удалось получить результат. Проверьте подключение и повторите прежнюю команду.';
+  if (error.code === 'proposal_invalid_selection' && error.message.includes('требует'))
+    return error.message;
   if (error.code === 'analysis_version_conflict')
     return 'Основа устарела. Повторите анализ последней версии документа и примите его заново.';
   if (error.status === 422)

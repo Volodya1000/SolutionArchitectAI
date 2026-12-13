@@ -356,6 +356,14 @@ export const zDiagramViews = z.object({
   views: z.array(zDiagramViewChoice),
 });
 
+/**
+ * DialogueOption
+ */
+export const zDialogueOption = z.object({
+  key: z.string(),
+  label: z.string(),
+});
+
 export const zDigest = z.string().regex(/^[0-9a-f]{64}$/);
 
 /**
@@ -979,6 +987,65 @@ export const zDesignItem = z.object({
     .array(z.string().regex(/^[RA][1-9][0-9]*$/))
     .min(1)
     .max(60),
+});
+
+/**
+ * DialogueEdit
+ */
+export const zDialogueEdit = z.object({
+  extra_data: z.array(zLocalKey).optional().default([]),
+  key: zLocalKey,
+  message: zName.nullish(),
+  purpose: zDescription,
+  refs: z
+    .array(z.string().regex(/^[RA][1-9][0-9]*$/))
+    .min(1)
+    .max(60),
+  transient: z.boolean().optional().default(false),
+});
+
+/**
+ * DialogueAdjustment
+ */
+export const zDialogueAdjustment = z.object({
+  alternative: zDescription,
+  assumptions: z.array(zDescription).max(8),
+  consequences: zDescription,
+  edits: z.array(zDialogueEdit).min(1).max(60),
+  rationale: zDescription,
+  review_digest: zDigest,
+  unknowns: z.array(zDescription).max(12),
+});
+
+/**
+ * DialogueLine
+ */
+export const zDialogueLine = z.object({
+  data: z.array(z.string()),
+  included: z.boolean(),
+  key: zLocalKey,
+  kind: z.enum(['flow', 'call', 'dataset', 'participant']),
+  name: zName,
+  purpose: zDescription,
+  refs: z
+    .array(z.string().regex(/^[RA][1-9][0-9]*$/))
+    .min(1)
+    .max(60),
+  transient: z.boolean(),
+});
+
+/**
+ * DialoguePlan
+ */
+export const zDialoguePlan = z.object({
+  alternative: zDescription,
+  assumptions: z.array(zDescription).max(8),
+  consequences: zDescription,
+  datasets: z.array(zDialogueOption),
+  grounds: z.array(zDialogueOption),
+  items: z.array(zDialogueLine),
+  rationale: zDescription,
+  unknowns: z.array(zDescription).max(12),
 });
 
 /**
@@ -2255,6 +2322,7 @@ export const zResumeRun = z.object({
  * StartDialogue
  */
 export const zStartDialogue = z.object({
+  adjustment: zDialogueAdjustment.nullish(),
   analysis_digest: zDigest,
   confirm_evidence: z.literal(true),
   design_scope: z.literal('architecture_dialogue'),
@@ -2487,6 +2555,7 @@ export const zProposalView = z.object({
     ])
     .default('component_responsibility'),
   diagnostics: z.array(z.string()).default([]),
+  dialogue_plan: zDialoguePlan.nullish(),
   diff: z.array(zProposalDelta).default([]),
   evidence: z.array(zProposalEvidence).default([]),
   feedback: z.string().nullable(),

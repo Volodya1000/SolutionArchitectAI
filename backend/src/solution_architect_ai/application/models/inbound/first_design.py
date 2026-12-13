@@ -159,6 +159,49 @@ class FirstReview(ImmutableDTO):
         return bool(self.design.assumptions) and self.selection is None
 
 
+class DialogueEdit(DesignRecord):
+    key: LocalKey
+    purpose: Description
+    refs: Annotated[
+        tuple[Annotated[str, StringConstraints(pattern=r"^[RA][1-9][0-9]*$")], ...],
+        Field(min_length=1, max_length=60),
+    ]
+    transient: StrictBool = False
+    message: Name | None = None
+    extra_data: tuple[LocalKey, ...] = ()
+
+
+class DialogueReasoning(DesignRecord):
+    rationale: Description
+    alternative: Description
+    consequences: Description
+    unknowns: Annotated[tuple[Description, ...], Field(max_length=12)]
+    assumptions: Annotated[tuple[Description, ...], Field(max_length=8)]
+
+
+class DialogueAdjustment(DialogueReasoning):
+    review_digest: Digest
+    edits: Annotated[tuple[DialogueEdit, ...], Field(min_length=1, max_length=60)]
+
+
+class DialogueOption(DesignRecord):
+    key: str
+    label: str
+
+
+class DialogueLine(DesignItem):
+    included: bool
+    kind: Literal["flow", "call", "dataset", "participant"]
+    transient: bool
+    data: tuple[str, ...]
+
+
+class DialoguePlan(DialogueReasoning):
+    items: tuple[DialogueLine, ...]
+    grounds: tuple[DialogueOption, ...]
+    datasets: tuple[DialogueOption, ...]
+
+
 class StartDialogue(ImmutableDTO):
     design_scope: Literal["architecture_dialogue"]
     operation_id: UUID
@@ -171,6 +214,9 @@ class StartDialogue(ImmutableDTO):
     subject_id: UUID
     projection: Literal["data", "interactions"]
     intent: Literal["explain", "change"]
+    adjustment: DialogueAdjustment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     request_text: Description
     confirm_evidence: Literal[True]
     parent_proposal_id: UUID | None = None

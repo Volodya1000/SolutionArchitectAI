@@ -20,6 +20,7 @@ from solution_architect_ai.application.internal.context.actor_context import (
     ActorContext,
     ensure_can_write,
 )
+from solution_architect_ai.application.models.inbound.first_design import StartDialogue
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalIndexItem,
@@ -52,6 +53,15 @@ def compatible(parent: ProposalRecord, record: ProposalRecord) -> bool:
     if (
         parent.view.chat_id != record.view.chat_id
         or parent.view.design_scope != record.view.design_scope
+    ):
+        return False
+    if (
+        isinstance(record.command, StartDialogue)
+        and record.command.adjustment
+        and (
+            parent.view.status != ProposalStatus.READY
+            or parent.view.review_digest != record.command.adjustment.review_digest
+        )
     ):
         return False
     if parent.view.design_scope == "architecture_dialogue":

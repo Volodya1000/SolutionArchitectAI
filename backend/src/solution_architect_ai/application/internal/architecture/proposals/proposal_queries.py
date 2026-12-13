@@ -1,6 +1,10 @@
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.dialogue.amend import review_plan
+from solution_architect_ai.application.internal.architecture.dialogue.context import (
+    dialogue_context,
+)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_applicability import (
     current_readiness_view,
     review_available,
@@ -18,6 +22,8 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
+from solution_architect_ai.application.internal.models.dialogue import Change, DialogueResponse
+from solution_architect_ai.application.models.inbound.first_design import StartDialogue
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalChoices,
     ProposalIndexItem,
@@ -106,6 +112,18 @@ class ProposalQueries:
             except ArchitectureFailure as error:
                 view = view.with_status(
                     ProposalStatus.STALE, diagnostics=(*view.diagnostics, error.code)
+                )
+        if isinstance(record.command, StartDialogue) and view.status == ProposalStatus.READY:
+            reply: DialogueResponse = DialogueResponse.model_validate_json(
+                record.response_json or ""
+            )
+            if isinstance(reply.result, Change):
+                view = view.model_copy(
+                    update={
+                        "dialogue_plan": review_plan(
+                            dialogue_context(model, record.command, view.feedback), reply.result
+                        )
+                    }
                 )
         return ProposalView.model_validate(
             view.model_dump() | {"applicability_review_available": review_available(record, model)}

@@ -6,7 +6,14 @@ import pytest
 from pydantic import ValidationError
 
 from backend.test_helpers.data_flows import DAILY_FLOW, REFERENCE, REFERENCE_FLOW, data_record
-from solution_architect_ai.application.errors.proposal_errors import ProposalBaseChanged
+from solution_architect_ai.application.errors.proposal_errors import (
+    ProposalBaseChanged,
+    ProposalFailure,
+)
+from solution_architect_ai.application.internal.architecture.dialogue.amend import (
+    amend,
+    review_plan,
+)
 from solution_architect_ai.application.internal.architecture.dialogue.candidate import (
     dialogue_preview,
     explanation_text,
@@ -33,7 +40,13 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
     DraftDiagramSource,
     ModelSelection,
 )
-from solution_architect_ai.application.models.inbound.first_design import DesignCall, StartDialogue
+from solution_architect_ai.application.models.inbound.first_design import (
+    DesignCall,
+    DialogueAdjustment,
+    DialogueEdit,
+    DialoguePlan,
+    StartDialogue,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import ProposalDelta
 from solution_architect_ai.domain.architecture.analysis import AnalysisSnapshot
 from solution_architect_ai.domain.architecture.common import EntityRevision
@@ -215,4 +228,42 @@ def test_explanation_uses_manifest_keys_instead_of_document_codes() -> None:
     with pytest.raises(ValidationError, match="refs"):
         DialogueResponse.model_validate_json(
             '{"result":{"tag":"explain","answer":"From the BRD","limitation":"Check","refs":["ARCH-02"]}}'
+        )
+
+
+def test_architect_amends_one_review_without_merging_other_variants() -> None:
+    context: DialogueContext = basis()
+    original: Change = change(context)
+    form: DialoguePlan = review_plan(context, original)
+    chosen: DialogueAdjustment = DialogueAdjustment(
+        review_digest="e" * 64,
+        rationale="Chosen",
+        alternative="Separate import",
+        consequences="Coordination",
+        assumptions=(),
+        unknowns=("Schedule",),
+        edits=tuple(
+            DialogueEdit(
+                key=i.key,
+                purpose="Revised",
+                refs=i.refs,
+                message="Reply" if i.key == original.flows[0].key else None,
+            )
+            for i in form.items
+            if i.included
+        ),
+    )
+    result: Change = amend(context, original, chosen)
+    assert original.flows[0].purpose == "Delivery"
+    assert result.flows[0].purpose == "Revised"
+    assert result.datasets[-1].name == "Reply"
+    assert result.datasets[-1].storage is None
+    assert result.flows[0].call == original.calls[0].key
+    with pytest.raises(ProposalFailure):
+        amend(
+            context,
+            original,
+            chosen.model_copy(
+                update={"edits": (chosen.edits[0].model_copy(update={"key": "fake"}),)}
+            ),
         )

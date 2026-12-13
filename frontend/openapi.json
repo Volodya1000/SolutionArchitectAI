@@ -4050,6 +4050,232 @@
         "title": "DiagramViews",
         "type": "object"
       },
+      "DialogueAdjustment": {
+        "additionalProperties": false,
+        "properties": {
+          "alternative": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            },
+            "maxItems": 8,
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "consequences": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/DialogueEdit"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Edits",
+            "type": "array"
+          },
+          "rationale": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "review_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "unknowns": {
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            },
+            "maxItems": 12,
+            "title": "Unknowns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rationale",
+          "alternative",
+          "consequences",
+          "unknowns",
+          "assumptions",
+          "review_digest",
+          "edits"
+        ],
+        "title": "DialogueAdjustment",
+        "type": "object"
+      },
+      "DialogueEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "extra_data": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LocalKey"
+            },
+            "title": "Extra Data",
+            "type": "array"
+          },
+          "key": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "refs": {
+            "items": {
+              "pattern": "^[RA][1-9][0-9]*$",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          },
+          "transient": {
+            "default": false,
+            "title": "Transient",
+            "type": "boolean"
+          }
+        },
+        "required": ["key", "purpose", "refs"],
+        "title": "DialogueEdit",
+        "type": "object"
+      },
+      "DialogueLine": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "included": {
+            "title": "Included",
+            "type": "boolean"
+          },
+          "key": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "kind": {
+            "enum": ["flow", "call", "dataset", "participant"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "refs": {
+            "items": {
+              "pattern": "^[RA][1-9][0-9]*$",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          },
+          "transient": {
+            "title": "Transient",
+            "type": "boolean"
+          }
+        },
+        "required": ["key", "name", "purpose", "refs", "included", "kind", "transient", "data"],
+        "title": "DialogueLine",
+        "type": "object"
+      },
+      "DialogueOption": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": ["key", "label"],
+        "title": "DialogueOption",
+        "type": "object"
+      },
+      "DialoguePlan": {
+        "additionalProperties": false,
+        "properties": {
+          "alternative": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            },
+            "maxItems": 8,
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "consequences": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "datasets": {
+            "items": {
+              "$ref": "#/components/schemas/DialogueOption"
+            },
+            "title": "Datasets",
+            "type": "array"
+          },
+          "grounds": {
+            "items": {
+              "$ref": "#/components/schemas/DialogueOption"
+            },
+            "title": "Grounds",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DialogueLine"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "rationale": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "unknowns": {
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            },
+            "maxItems": 12,
+            "title": "Unknowns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rationale",
+          "alternative",
+          "consequences",
+          "unknowns",
+          "assumptions",
+          "items",
+          "grounds",
+          "datasets"
+        ],
+        "title": "DialoguePlan",
+        "type": "object"
+      },
       "Digest": {
         "pattern": "^[0-9a-f]{64}$",
         "type": "string"
@@ -8654,6 +8880,16 @@
             "title": "Diagnostics",
             "type": "array"
           },
+          "dialogue_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DialoguePlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "diff": {
             "default": [],
             "items": {
@@ -11311,6 +11547,16 @@
       "StartDialogue": {
         "additionalProperties": false,
         "properties": {
+          "adjustment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DialogueAdjustment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "analysis_digest": {
             "$ref": "#/components/schemas/Digest"
           },

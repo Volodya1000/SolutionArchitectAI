@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import Field, StringConstraints, field_validator, model_validator
 
 from solution_architect_ai.application.models.inbound.first_design import (
+    DialoguePlan,
     FirstDesignBasis,
     FirstReview,
 )
@@ -269,6 +270,7 @@ class ProposalView(ImmutableDTO):
     review_digest: str | None = None
     requirement: ProposalRequirement | FirstDesignBasis
     view_id: UUID
+    dialogue_plan: DialoguePlan | None = Field(default=None, exclude_if=lambda value: value is None)
     first_design: FirstReview | None = Field(default=None, exclude_if=lambda value: value is None)
     rationale: str | None = None
     alternative: str | None = None

@@ -1,3 +1,4 @@
+import { DialogueAdjustment } from './dialogue-adjustment';
 import { FirstComposition } from './first-composition';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -139,6 +140,14 @@ function ReviewActions({
         <FirstComposition
           proposal={proposal}
           review={proposal.first_design}
+          editing={editing}
+          edit={edit}
+        />
+      )}
+      {proposal?.dialogue_plan && proposal.actions.includes('revise') && (
+        <DialogueAdjustment
+          proposal={proposal}
+          plan={proposal.dialogue_plan}
           editing={editing}
           edit={edit}
         />
