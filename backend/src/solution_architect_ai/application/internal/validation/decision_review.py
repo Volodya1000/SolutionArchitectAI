@@ -1,0 +1,90 @@
+from solution_architect_ai.application.internal.agents.clarification_agent import (
+    map_clarification_questions,
+)
+from solution_architect_ai.application.internal.context.clarifications.review_source_bindings import (
+    review_source_bindings,
+)
+from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
+    bind_question_selection,
+)
+from solution_architect_ai.application.internal.context.clarifications.source_labels import (
+    humanize_source_labels,
+)
+from solution_architect_ai.application.internal.context.context_models import ContextFragment
+from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    ClarificationSet,
+    QuestionCandidate,
+)
+from solution_architect_ai.application.internal.models.clarification_context_models import (
+    ClarificationContext,
+)
+from solution_architect_ai.application.internal.models.decision_review_selection import (
+    DecisionReviewSelection,
+)
+from solution_architect_ai.application.internal.validation.clarification_review_validation import (
+    validate_source_review,
+)
+from solution_architect_ai.application.internal.validation.evidence import verify_evidence
+from solution_architect_ai.application.internal.validation.source_selection import (
+    bind_source_selection,
+)
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    ClarificationQuestion,
+)
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    DecisionReviewVerdict,
+    ReviewedQuestionDecision,
+)
+
+
+def bind_decision_review(
+    selection: DecisionReviewSelection,
+    context: ClarificationContext,
+    question: ClarificationQuestion,
+) -> DecisionReviewVerdict:
+    if len({item.component_index for item in selection.decisions}) != len(selection.decisions):
+        raise ValueError("duplicate decision component")
+    if not selection.decisions and not selection.resolved:
+        raise ValueError("each proposed decision needs an assessment")
+    reviews: list[ReviewedQuestionDecision] = []
+    bindings: dict[str, ContextFragment] = review_source_bindings(context)
+    for assessment in selection.decisions:
+        candidate: QuestionCandidate = bind_question_selection(
+            assessment.decision, context, bindings=bindings
+        )
+        candidate.gap_key = f"{question.gap_key}:decision:{assessment.component_index}"
+        mapped: ClarificationQuestion = map_clarification_questions(
+            ClarificationSet(questions=[candidate]),
+            context,
+        )[0]
+        mapped.blocking = assessment.design_dependency == "blocking"
+        reviews.append(
+            ReviewedQuestionDecision(
+                component_index=assessment.component_index,
+                question=mapped,
+                in_scope=assessment.in_scope,
+                premise_supported=assessment.premise_supported,
+                answer_present=assessment.answer_present,
+                design_dependency=assessment.design_dependency,
+                reason=humanize_source_labels(assessment.reason, context),
+                sources=[
+                    verify_evidence(item, context.part)
+                    for item in bind_source_selection(
+                        assessment.evidence_fragment_ids,
+                        context.part,
+                        bindings=bindings,
+                    )
+                ],
+            )
+        )
+    verdict: DecisionReviewVerdict = DecisionReviewVerdict(
+        resolved=selection.resolved,
+        reason=humanize_source_labels(selection.reason, context),
+        evidence=bind_source_selection(
+            selection.evidence_fragment_ids, context.part, bindings=bindings
+        ),
+        answer_decision_ids=selection.answer_decision_ids,
+        decisions=reviews,
+    )
+    validate_source_review(verdict, context, question)
+    return verdict

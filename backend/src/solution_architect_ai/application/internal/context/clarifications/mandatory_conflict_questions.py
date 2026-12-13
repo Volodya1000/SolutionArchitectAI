@@ -1,9 +1,13 @@
+from dataclasses import dataclass
 from uuid import UUID, uuid4
 
 from pydantic import TypeAdapter, ValidationError
 
 from solution_architect_ai.application.internal.context.clarifications.clarification_question_merge import (
     merge_sources,
+)
+from solution_architect_ai.application.internal.context.clarifications.source_labels import (
+    source_location,
 )
 from solution_architect_ai.application.internal.context.source_fingerprints import (
     requirement_basis_fingerprint,
@@ -23,6 +27,12 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
 from solution_architect_ai.domain.requirements import EvidenceStatus
 
 
+@dataclass(frozen=True)
+class ConflictQuestionPolicy:
+    text_limit: int = 16000
+    require_complete_basis: bool = False
+
+
 def same_source_clause(left: SourceRef, right: SourceRef) -> bool:
     return (
         left.status == right.status == EvidenceStatus.VERIFIED
@@ -37,12 +47,16 @@ def same_source_clause(left: SourceRef, right: SourceRef) -> bool:
 def source_grounded_question_text(question: ClarificationQuestion, maximum_characters: int) -> str:
     quotes: list[str] = list(
         dict.fromkeys(
-            source.quote for source in question.sources if source.status == EvidenceStatus.VERIFIED
+            f"{source_location(source.locator)}: «{source.quote}»"
+            if source.locator
+            else f"«{source.quote}»"
+            for source in question.sources
+            if source.status == EvidenceStatus.VERIFIED
         )
     )
     if len(quotes) < 2:
         return question.text
-    text: str = question.text + "\n" + "\n".join(f"«{quote}»" for quote in quotes)
+    text: str = question.text + "\n" + "\n".join(quotes)
     if len(text) > maximum_characters:
         return question.text
     try:
@@ -115,7 +129,7 @@ def bind_confirmed_conflicts(
     *,
     link_source_rules: bool = True,
     source_fingerprints: dict[str, str] | None = None,
-    question_text_limit: int = 16000,
+    question_policy: ConflictQuestionPolicy = ConflictQuestionPolicy(),
 ) -> list[ClarificationQuestion]:
 
     result: list[ClarificationQuestion] = [item.model_copy(deep=True) for item in questions]
@@ -131,7 +145,15 @@ def bind_confirmed_conflicts(
             (
                 item
                 for item in result
-                if item.status == "open" and requirement.id in item.requirement_ids
+                if item.status == "open"
+                and requirement.id in item.requirement_ids
+                and (
+                    not question_policy.require_complete_basis
+                    or all(
+                        any(same_source_clause(source, basis) for source in item.sources)
+                        for basis in assessment.sources
+                    )
+                )
             ),
             None,
         )
@@ -148,7 +170,7 @@ def bind_confirmed_conflicts(
             question.sources = merge_sources([*question.sources, *assessment.sources])
 
         if link_source_rules:
-            question.text = source_grounded_question_text(question, question_text_limit)
+            question.text = source_grounded_question_text(question, question_policy.text_limit)
             question.requirement_ids = linked_source_rules(question, requirements)
             question.requirement_fingerprints = {
                 item.id: requirement_fingerprint(item)

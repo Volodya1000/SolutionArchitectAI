@@ -1,5 +1,8 @@
 from functools import partial
 
+from solution_architect_ai.application.internal.context.clarifications.source_labels import (
+    humanize_source_labels,
+)
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
@@ -77,9 +80,15 @@ class ConflictAssessmentAgent:
     async def assess(
         self, requirement: RequirementView, context: ClarificationContext, budget: ExecutionBudget
     ) -> ConflictAssessmentVerdict:
-        return await self.generator.generate(
+        verdict: ConflictAssessmentVerdict = await self.generator.generate(
             self.request(requirement, context),
             ConflictAssessmentVerdict,
             budget,
             validator=partial(validate_conflict_assessment, context=context),
         )
+        if (
+            context.pipeline_versions is not None
+            and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-11"
+        ):
+            verdict.reason = humanize_source_labels(verdict.reason, context)
+        return verdict

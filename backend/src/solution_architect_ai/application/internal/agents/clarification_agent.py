@@ -1,3 +1,4 @@
+from dataclasses import replace
 from uuid import UUID
 
 from solution_architect_ai.application.errors.structured_errors import (
@@ -10,7 +11,12 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
 from solution_architect_ai.application.internal.context.clarifications.clarification_question_builder import (
     build_question,
 )
+from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
+    bind_clarification_selection,
+    uses_question_selection,
+)
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    ClarificationSelection,
     ClarificationSet,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
@@ -43,6 +49,8 @@ class ClarificationAgent:
         # still participates in source review, but cannot supply an invented ID.
         if not context.requirement_ids:
             return map_clarification_questions(ClarificationSet(questions=[]), context)
+        if uses_question_selection(context):
+            return await self.clarify_selection(context, budget)
         last_payload: ClarificationSet | None = None
 
         def validate(payload: ClarificationSet) -> None:
@@ -62,6 +70,30 @@ class ClarificationAgent:
                 raise ClarificationEvidenceFailure(last_payload, error.diagnostic) from None
             raise
         return map_clarification_questions(payload, context)
+
+    @staticmethod
+    def schema(context: ClarificationContext) -> type[ClarificationSet | ClarificationSelection]:
+        return ClarificationSelection if uses_question_selection(context) else ClarificationSet
+
+    async def clarify_selection(
+        self, context: ClarificationContext, budget: ExecutionBudget
+    ) -> list[ClarificationQuestion]:
+        context = replace(
+            context, requirement_ids=frozenset(str(item.id) for item in context.requirements)
+        )
+
+        def validate(selection: ClarificationSelection) -> None:
+            validate_clarifications(bind_clarification_selection(selection, context), context)
+
+        selection: ClarificationSelection = await self.structured_output_generator.generate(
+            StructuredRequest(context.part.messages, context.profile),
+            ClarificationSelection,
+            budget,
+            validator=validate,
+        )
+        return map_clarification_questions(
+            bind_clarification_selection(selection, context), context
+        )
 
 
 def map_clarification_questions(

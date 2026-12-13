@@ -1,5 +1,6 @@
 from collections.abc import Awaitable, Callable
 from dataclasses import replace
+from uuid import UUID
 
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
@@ -13,20 +14,27 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
 from solution_architect_ai.application.internal.context.clarifications.clarification_question_merge import (
     merge_question_windows,
 )
+from solution_architect_ai.application.internal.context.clarifications.decision_review_merge import (
+    retain_necessary_decisions,
+)
 from solution_architect_ai.application.internal.context.clarifications.mandatory_conflict_questions import (
+    ConflictQuestionPolicy,
     bind_confirmed_conflicts,
+)
+from solution_architect_ai.application.internal.context.clarifications.question_review_context import (
+    with_question_sources,
 )
 from solution_architect_ai.application.internal.context.source_fingerprints import (
     fragment_fingerprints,
-)
-from solution_architect_ai.application.internal.models.clarification_agent_models import (
-    ClarificationSet,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
 from solution_architect_ai.application.internal.models.clarification_review_models import (
     ClarificationReviewResult,
+)
+from solution_architect_ai.application.internal.models.decision_review_selection import (
+    DecisionReviewSelection,
 )
 from solution_architect_ai.application.internal.models.evidence_recovery import (
     ClarificationEvidenceFailure,
@@ -57,6 +65,7 @@ from solution_architect_ai.application.models.inbound.evidence_recovery_models i
     EvidenceFailureStage,
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    DecisionReviewVerdict,
     QuestionReviewVerdict,
     SourceReviewVerdict,
 )
@@ -107,12 +116,19 @@ class ClarificationReview:
         progress: ClarificationReviewProgress,
     ) -> ClarificationReviewResult:
         planner: ClarificationContextPlanner = ClarificationContextPlanner(
-            self.clarification_agent.structured_output_generator, budget.correction_retries
+            self.clarification_agent.structured_output_generator,
+            budget.correction_retries,
+            response_schema=self.clarification_agent.schema(original),
         )
         windows: list[ClarificationContext] = await planner.plan(original)
         questions: list[ClarificationQuestion] = await self.collect_questions(
             windows, budget, progress
         )
+        decision_review: bool = (
+            self.clarification_evidence_agent.schema(original) is DecisionReviewSelection
+        )
+        if decision_review:
+            questions = await self.review_decisions(original, questions, budget, progress)
         assessments: list[ConflictAssessment] = await ClarificationConflictReview(
             self.clarification_agent.structured_output_generator, self.review_cache
         ).run(original, windows, budget, progress)
@@ -128,8 +144,13 @@ class ClarificationReview:
             source_fingerprints=fragment_fingerprints(
                 original.all_fragments or original.part.fragments
             ),
-            question_text_limit=max(1, original.profile.input_budget // 2),
+            question_policy=ConflictQuestionPolicy(
+                max(1, original.profile.input_budget // 2), decision_review
+            ),
         )
+        if decision_review:
+            await progress.publish(budget, complete=True)
+            return ClarificationReviewResult(questions, progress.coverage, assessments)
         retained: list[ClarificationQuestion] = []
         question: ClarificationQuestion
         for question in questions:
@@ -153,6 +174,35 @@ class ClarificationReview:
         await progress.publish(budget, complete=True)
         return ClarificationReviewResult(retained, progress.coverage, assessments)
 
+    async def review_decisions(
+        self,
+        original: ClarificationContext,
+        questions: list[ClarificationQuestion],
+        budget: ExecutionBudget,
+        progress: ClarificationReviewProgress,
+    ) -> list[ClarificationQuestion]:
+        retained: list[ClarificationQuestion] = []
+        for question in questions:
+            if question.status != "open":
+                retained.append(question)
+                continue
+            windows: list[ClarificationContext] = await self.source_review_windows(
+                original, question, budget
+            )
+            verdicts: list[DecisionReviewVerdict] = []
+            for context in windows:
+                verdict: SourceReviewVerdict = await self.review_evidence(
+                    question, context, budget, progress
+                )
+                if not isinstance(verdict, DecisionReviewVerdict):
+                    raise StoredExtractionCorrupt("stored_extraction_corrupt")
+                verdicts.append(verdict)
+            retained.extend(retain_necessary_decisions(verdicts))
+        by_id: dict[UUID, list[ClarificationQuestion]] = {}
+        for question in retained:
+            by_id.setdefault(question.id, []).append(question)
+        return [merge_question_windows(group) for group in by_id.values()]
+
     async def source_review_windows(
         self,
         original: ClarificationContext,
@@ -164,6 +214,8 @@ class ClarificationReview:
         # Review requests contain sources and history, not the candidate registry.
         # Measure that exact request instead of inheriting its much smaller windows.
         def bind(context: ClarificationContext) -> ClarificationContext:
+            if self.clarification_evidence_agent.schema(original) is DecisionReviewSelection:
+                context = with_question_sources(context, question)
             return (
                 replace(context, history=(question,), decisions=(decision,))
                 if decision
@@ -208,7 +260,9 @@ class ClarificationReview:
         if self.review_cache is None:
             return await self.clarification_agent.clarify(context, budget)
         key: str = self.review_cache.key(
-            context, StructuredRequest(context.part.messages, context.profile), ClarificationSet
+            context,
+            StructuredRequest(context.part.messages, context.profile),
+            self.clarification_agent.schema(context),
         )
         saved: ClarificationStepResult | None = await self.review_cache.load(key)
         if saved is None:
@@ -219,6 +273,11 @@ class ClarificationReview:
                 )
             except ClarificationEvidenceFailure as error:
                 await self.review_cache.save_failure(error, context, key, budget.requests)
+                raise
+            except StructuredGenerationFailure as error:
+                await self.review_cache.save_review_failure(
+                    error, key, budget.requests, EvidenceFailureStage.QUESTIONS
+                )
                 raise
             saved = await self.review_cache.save(
                 key,

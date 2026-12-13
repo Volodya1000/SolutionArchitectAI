@@ -10,8 +10,14 @@ from solution_architect_ai.application.internal.models.extraction_output import 
     RequirementsExtraction,
     RequirementsInventory,
 )
+from solution_architect_ai.application.internal.models.extractive_inventory import (
+    ExtractiveInventory,
+)
 from solution_architect_ai.application.internal.validation.extraction_inventory import (
     validate_primary_inventory,
+)
+from solution_architect_ai.application.internal.validation.extractive_inventory import (
+    bind_inventory,
 )
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
@@ -24,6 +30,8 @@ class RequirementsExtractionAgent:
         self.structured_output_generator: StructuredOutputGenerator = structured_output_generator
 
     async def extract(self, request: AgentRequest, budget: ExecutionBudget) -> AgentResult:
+        if request.part.extraction_contract_version == "requirements-5":
+            return await self.extract_selection(request, budget)
         schema: type[RequirementsExtraction] = (
             RequirementsInventory
             if request.part.extraction_contract_version == "requirements-4"
@@ -42,3 +50,19 @@ class RequirementsExtractionAgent:
             validator=validate,
         )
         return AgentResult(request.run_id, request.attempt_id, result)
+
+    async def extract_selection(
+        self, request: AgentRequest, budget: ExecutionBudget
+    ) -> AgentResult:
+        def validate(selection: ExtractiveInventory) -> None:
+            bind_inventory(selection, request.part)
+
+        selection: ExtractiveInventory = await self.structured_output_generator.generate(
+            StructuredRequest(request.part.messages, request.profile),
+            ExtractiveInventory,
+            budget,
+            validator=validate,
+        )
+        return AgentResult(
+            request.run_id, request.attempt_id, bind_inventory(selection, request.part)
+        )

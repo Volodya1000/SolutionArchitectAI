@@ -1,0 +1,93 @@
+from solution_architect_ai.application.internal.context.context_models import (
+    ContextFragment,
+    ContextPart,
+)
+from solution_architect_ai.application.internal.context.source_selections import (
+    source_selection_bindings,
+)
+from solution_architect_ai.application.internal.models.extraction_output import (
+    ExtractedContradiction,
+    ExtractedRequirement,
+    NonRequirementFragment,
+    RequirementsInventory,
+)
+from solution_architect_ai.application.internal.models.extractive_inventory import (
+    ExtractiveInventory,
+    SelectedContradiction,
+    SelectedRequirement,
+)
+from solution_architect_ai.application.internal.validation.extraction_inventory import (
+    validate_primary_inventory,
+)
+from solution_architect_ai.application.internal.validation.source_selection import (
+    bind_source_selection,
+)
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    SourceInventoryValidationFailure,
+)
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
+
+
+def bind_inventory(selection: ExtractiveInventory, part: ContextPart) -> RequirementsInventory:
+    bindings: dict[str, ContextFragment] = source_selection_bindings(part)
+    validate_selected_ranges(selection, part, bindings)
+    requirements: list[ExtractedRequirement] = []
+    for candidate in selection.requirements:
+        evidence: list[Evidence] = bind_source_selection(candidate.source_fragment_ids, part)
+        text: str = "\n".join(item.quote for item in evidence)
+        requirements.append(
+            ExtractedRequirement(
+                category=candidate.category,
+                original_text=text,
+                normalized_text=text,
+                evidence=evidence,
+            )
+        )
+    contradictions: list[ExtractedContradiction] = []
+    for conflict in selection.contradictions:
+        evidence = bind_source_selection(conflict.source_fragment_ids, part)
+        contradictions.append(
+            ExtractedContradiction(
+                description="\n".join(item.quote for item in evidence),
+                evidence=evidence,
+            )
+        )
+    result: RequirementsInventory = RequirementsInventory(
+        requirements=requirements,
+        gaps=[],
+        contradictions=contradictions,
+        non_requirement_fragments=[
+            NonRequirementFragment(
+                fragment_id=str(bindings[item.fragment_id].fragment_id),
+                kind=item.kind,
+                reason=item.reason,
+            )
+            for item in selection.non_requirement_fragments
+        ],
+    )
+    validate_primary_inventory(result, part)
+    return result
+
+
+def validate_selected_ranges(
+    selection: ExtractiveInventory,
+    part: ContextPart,
+    bindings: dict[str, ContextFragment],
+) -> None:
+    ignored: set[str] = {item.fragment_id for item in selection.non_requirement_fragments}
+    if not ignored <= set(bindings):
+        raise SourceInventoryValidationFailure("unknown inventory range")
+    statements: tuple[SelectedRequirement | SelectedContradiction, ...] = (
+        *selection.requirements,
+        *selection.contradictions,
+    )
+    cited: set[str] = {
+        identifier for statement in statements for identifier in statement.source_fragment_ids
+    }
+    missing: list[str] = [
+        alias
+        for alias, fragment in bindings.items()
+        if part.owns_source(str(fragment.fragment_id)) and alias not in cited | ignored
+    ]
+    if missing:
+        raise SourceInventoryValidationFailure("uncited primary ranges: " + ",".join(missing))

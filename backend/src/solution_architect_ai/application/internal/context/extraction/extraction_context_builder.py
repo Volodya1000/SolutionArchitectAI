@@ -25,9 +25,15 @@ from solution_architect_ai.application.internal.context.context_payload import (
 from solution_architect_ai.application.internal.context.extraction.response_estimator import (
     estimate_response_tokens,
 )
+from solution_architect_ai.application.internal.context.source_selections import (
+    source_selection_bindings,
+)
 from solution_architect_ai.application.internal.models.extraction_output import (
     RequirementsExtraction,
     extraction_output_schema,
+)
+from solution_architect_ai.application.internal.models.extractive_inventory import (
+    ExtractiveInventory,
 )
 from solution_architect_ai.application.internal.prompts.revisions import (
     PromptRevision,
@@ -73,8 +79,10 @@ class ExtractionContextBuilder:
             context_policy.input_limit,
             context_policy.shared_context,
         )
-        self.response_schema: type[RequirementsExtraction] = extraction_output_schema(
-            self.prompt.version
+        self.response_schema: type[RequirementsExtraction | ExtractiveInventory] = (
+            ExtractiveInventory
+            if self.prompt.version == "extract-13"
+            else extraction_output_schema(self.prompt.version)
         )
         self.schema: str = json.dumps(
             self.response_schema.model_json_schema(), sort_keys=True, separators=(",", ":")
@@ -93,11 +101,16 @@ class ExtractionContextBuilder:
         scope: str,
         primary_fragment_ids: frozenset[str] | None = None,
     ) -> tuple[StructuredMessage, ...]:
+        bindings: dict[str, ContextFragment] = (
+            source_selection_bindings(ContextPart("offered", fragments, (), 0))
+            if self.prompt.version == "extract-13"
+            else {f"f{index}": item for index, item in enumerate(fragments)}
+        )
         payload: ContextPayload = ContextPayload(
             scope,
             [
                 PromptFragment(
-                    f"f{index}",
+                    alias,
                     item.text,
                     " | ".join(
                         value for value in (item.locator.section, item.table_header) if value
@@ -106,10 +119,10 @@ class ExtractionContextBuilder:
                     primary_fragment_ids is not None
                     and str(item.fragment_id) not in primary_fragment_ids,
                 )
-                for index, item in enumerate(fragments)
+                for alias, item in bindings.items()
             ],
         )
-        if self.prompt.version == "extract-12":
+        if self.prompt.version in {"extract-12", "extract-13"}:
             payload = InventoryContextPayload(
                 payload.analysis_scope,
                 payload.fragments,
@@ -346,5 +359,7 @@ class ExtractionContextBuilder:
             self.estimate(fragments, scope, primary_fragment_ids),
             structural_ids.intersection(str(fragment.fragment_id) for fragment in fragments),
             primary_fragment_ids,
-            "requirements-4" if self.prompt.version == "extract-12" else "requirements-1",
+            {"extract-12": "requirements-4", "extract-13": "requirements-5"}.get(
+                self.prompt.version, "requirements-1"
+            ),
         )

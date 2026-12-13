@@ -17,8 +17,14 @@ from backend.test_helpers.clarification_graph import (
 from backend.test_helpers.evidence_recovery import EvidenceModelInvocation
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from solution_architect_ai.application.errors.chat_errors import StorageUnavailable
+from solution_architect_ai.application.internal.models.decision_review_selection import (
+    DecisionReviewSelection,
+)
 from solution_architect_ai.application.internal.models.extraction_output import (
     RequirementsExtraction,
+)
+from solution_architect_ai.application.internal.models.extractive_inventory import (
+    ExtractiveInventory,
 )
 from solution_architect_ai.application.internal.workflows.clarifications.clarification_workflow import (
     ClarificationWorkflow,
@@ -279,8 +285,19 @@ async def test_evidence_retry_after_answer_review_preserves_answer_question_and_
         model: LangChainStructuredModel, request: StructuredRequest, schema: type[T]
     ) -> StructuredResponse[T]:
         nonlocal extraction_calls
-        if issubclass(schema, RequirementsExtraction):
+        if issubclass(schema, (RequirementsExtraction, ExtractiveInventory)):
             extraction_calls += 1
+        if schema is DecisionReviewSelection and not available:
+            selection: T = schema.model_validate(
+                {
+                    "resolved": True,
+                    "reason": "Проверка источника",
+                    "evidence_fragment_ids": ["unknown"],
+                    "answer_decision_ids": [],
+                    "decisions": [],
+                }
+            )
+            return StructuredResponse(selection.model_dump_json(), "stop", parsed=selection)
         if issubclass(schema, (SourceReviewVerdict, QuestionReviewSelection)) and not available:
             value: T = schema.model_validate(
                 {

@@ -6,6 +6,9 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
 from solution_architect_ai.application.internal.context.clarifications.review_source_bindings import (
     review_source_bindings,
 )
+from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
+    subject_requirement_ids,
+)
 from solution_architect_ai.application.internal.context.context_models import ContextFragment
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
@@ -13,7 +16,10 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
 from solution_architect_ai.application.internal.validation.clarification_validation import (
     resolve_evidence,
 )
-from solution_architect_ai.application.internal.validation.evidence import verify_evidence
+from solution_architect_ai.application.internal.validation.evidence import (
+    reverify_source,
+    verify_evidence,
+)
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
 )
@@ -22,6 +28,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
 )
 from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    DecisionReviewVerdict,
     QuestionReviewSelection,
     QuestionReviewVerdict,
     SourceReviewVerdict,
@@ -72,6 +79,8 @@ def validate_source_review(
     if not set(verdict.answer_decision_ids) <= available:
         raise EvidenceValidationFailure("answer_decision_ids", "unavailable or rejected answer")
     validate_mandatory_correction(verdict, context, question)
+    if isinstance(verdict, DecisionReviewVerdict):
+        validate_decision_sources(verdict, context)
     item: Evidence
     for item in verdict.evidence:
         source: SourceRef = verify_evidence(resolve_evidence(item, context), context.part)
@@ -80,6 +89,25 @@ def validate_source_review(
                 "evidence", "quote not present in selected source window", source
             )
     verdict.answer_decision_ids = list(dict.fromkeys(verdict.answer_decision_ids))
+
+
+def validate_decision_sources(
+    verdict: DecisionReviewVerdict, context: ClarificationContext
+) -> None:
+    for review in verdict.decisions:
+        if set(subject_requirement_ids(review.question.sources, context)) != {
+            str(identifier) for identifier in review.question.requirement_ids
+        }:
+            raise EvidenceValidationFailure(
+                "requirement_ids", "decision targets do not own its subject"
+            )
+        for source in [*review.question.sources, *review.sources]:
+            if source.status != EvidenceStatus.VERIFIED or source != reverify_source(
+                source, context.part
+            ):
+                raise EvidenceValidationFailure(
+                    "decisions", "decision source identity or text changed", source
+                )
 
 
 def validate_mandatory_correction(

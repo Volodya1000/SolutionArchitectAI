@@ -5,6 +5,10 @@ from pydantic import Field, model_validator
 
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.chat_dto import Text
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    ClarificationQuestion,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.outbound.evidence_models import Content, Evidence
 
 type QuestionRelevance = Literal[
@@ -74,3 +78,27 @@ class QuestionReviewSelection(DTO):
         description="Select exact supplied fragment_id values; the server binds their authentic text.",
     )
     answer_decision_ids: list[UUID] = Field(default_factory=list, max_length=20)
+
+
+class ReviewedQuestionDecision(DTO):
+    component_index: int
+    question: ClarificationQuestion
+    in_scope: bool
+    premise_supported: bool
+    answer_present: bool
+    design_dependency: Literal["blocking", "nonblocking", "none"]
+    reason: Text
+    sources: list[SourceRef]
+
+    @property
+    def necessary(self) -> bool:
+        return (
+            self.in_scope
+            and self.premise_supported
+            and not self.answer_present
+            and self.design_dependency != "none"
+        )
+
+
+class DecisionReviewVerdict(SourceReviewVerdict):
+    decisions: list[ReviewedQuestionDecision]

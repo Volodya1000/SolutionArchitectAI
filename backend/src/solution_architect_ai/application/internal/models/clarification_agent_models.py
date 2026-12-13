@@ -2,6 +2,7 @@ from typing import Annotated
 
 from pydantic import Field
 
+from solution_architect_ai.application.internal.models.source_selection import SourceIdentifiers
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.chat_dto import Text
 from solution_architect_ai.application.models.outbound.evidence_models import Evidence
@@ -20,3 +21,17 @@ class QuestionCandidate(DTO):
 
 class ClarificationSet(DTO):
     questions: Annotated[list[QuestionCandidate], Field(max_length=100)]
+
+
+class QuestionSelection(DTO):
+    gap_key: Text
+    text: Text
+    basis: Text
+    dependent_decision: Text
+    blocking: bool
+    subject_fragment_ids: SourceIdentifiers
+    changed_basis: bool = False
+
+
+class ClarificationSelection(DTO):
+    questions: Annotated[list[QuestionSelection], Field(max_length=100)]

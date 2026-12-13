@@ -5,9 +5,15 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
     canonical_fragments,
     source_pins_match,
 )
+from solution_architect_ai.application.internal.context.clarifications.source_labels import (
+    source_location,
+)
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
+)
+from solution_architect_ai.application.internal.context.source_selections import (
+    source_selection_bindings,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     CandidateQuoteReference,
@@ -64,7 +70,7 @@ def clarification_payload_json(
     payload: ClarificationPayload, versions: ExtractionPipelineVersions | None
 ) -> str:
     if versions is not None and versions.clarification_prompt_version == "clarify-5":
-        return payload.model_dump_json()
+        return payload.model_dump_json(exclude={"fragments": {"__all__": {"location"}}})
     rendered: ClarificationPayload = payload.model_copy(deep=True)
     texts: dict[str, str] = {item.fragment_id: item.text for item in payload.fragments}
     requirement: RequirementContext
@@ -74,17 +80,25 @@ def clarification_payload_json(
             compact_candidate_quote(evidence, texts)
     return rendered.model_dump_json(
         exclude={
+            **(
+                {"fragments": {"__all__": {"location"}}}
+                if versions is None or versions.clarification_prompt_version != "clarify-12"
+                else {}
+            ),
             "requirements": {
                 index: {"original_text"}
                 for index, item in enumerate(payload.requirements)
                 if item.original_text == item.normalized_text
-            }
+            },
         }
     )
 
 
 def requirement_evidence(
-    source: SourceRef, source_keys: dict[str, str], fragments: tuple[ContextFragment, ...]
+    source: SourceRef,
+    source_keys: dict[str, str],
+    fragments: tuple[ContextFragment, ...],
+    selections: dict[str, ContextFragment] | None = None,
 ) -> RequirementEvidenceContext:
     available: bool = any(source_pins_match(source, fragment) for fragment in fragments)
     verified: bool = (
@@ -98,8 +112,21 @@ def requirement_evidence(
     reason: str | None = source.reason
     if not verified:
         reason = "quote_not_in_context" if available else "source_not_verified_in_context"
+    alias: str = source_keys.get(source.fragment_id, source.fragment_id)
+    if selections is not None:
+        alias = next(
+            (
+                key
+                for key, fragment in selections.items()
+                if source_pins_match(source, fragment) and source.quote in fragment.text
+            ),
+            source.fragment_id,
+        )
+        verified = verified and alias in selections
+        if not verified and reason is None:
+            reason = "quote_not_in_selected_range"
     return RequirementEvidenceContext(
-        fragment_id=source_keys.get(source.fragment_id, source.fragment_id),
+        fragment_id=alias,
         candidate_quote=source.quote,
         status=source.status if verified else EvidenceStatus.UNVERIFIED,
         reason=reason,
@@ -146,8 +173,19 @@ class ClarificationContextBuilder:
         pipeline_versions: ExtractionPipelineVersions | None = None,
     ) -> ClarificationContext:
         fragments = canonical_fragments(fragments)
+        selections: dict[str, ContextFragment] | None = (
+            source_selection_bindings(ContextPart("offered", fragments, (), 0))
+            if pipeline_versions is not None
+            and pipeline_versions.clarification_prompt_version == "clarify-12"
+            else None
+        )
         source_aliases: dict[str, str] = {
-            f"f{index}": str(fragment.fragment_id) for index, fragment in enumerate(fragments)
+            alias: str(fragment.fragment_id)
+            for alias, fragment in (
+                selections.items()
+                if selections is not None
+                else ((f"f{index}", item) for index, item in enumerate(fragments))
+            )
         }
         requirement_aliases: dict[str, str] = {
             f"r{index}": str(requirement.id) for index, requirement in enumerate(requirements)
@@ -169,11 +207,19 @@ class ClarificationContextBuilder:
         payload: ClarificationPayload = ClarificationPayload(
             fragments=[
                 ContextSource(
-                    fragment_id=source_keys[str(fragment.fragment_id)],
+                    fragment_id=alias,
                     text=fragment.text,
                     table_header=fragment.table_header,
+                    location=source_location(fragment.locator)
+                    if pipeline_versions is not None
+                    and pipeline_versions.clarification_prompt_version == "clarify-12"
+                    else "",
                 )
-                for fragment in fragments
+                for alias, fragment in (
+                    selections.items()
+                    if selections is not None
+                    else ((f"f{index}", item) for index, item in enumerate(fragments))
+                )
             ],
             requirements=[
                 RequirementContext(
@@ -182,12 +228,12 @@ class ClarificationContextBuilder:
                     original_text=requirement.original_text,
                     normalized_text=requirement.normalized_text,
                     fragment_ids=[
-                        source_keys[source.fragment_id]
+                        requirement_evidence(source, source_keys, fragments, selections).fragment_id
                         for source in requirement.sources
                         if source.fragment_id in source_keys
                     ],
                     evidence=[
-                        requirement_evidence(source, source_keys, fragments)
+                        requirement_evidence(source, source_keys, fragments, selections)
                         for source in requirement.sources
                     ],
                 )
@@ -224,7 +270,9 @@ class ClarificationContextBuilder:
             StructuredMessage(
                 MessageRole.SYSTEM,
                 clarification_revision(
-                    pipeline_versions.clarification_prompt_version if pipeline_versions else None
+                    pipeline_versions.clarification_prompt_version
+                    if pipeline_versions
+                    else "clarify-11"
                 ).text,
             ),
             StructuredMessage(

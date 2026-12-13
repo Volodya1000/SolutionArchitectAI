@@ -2,6 +2,9 @@ from dataclasses import replace
 from typing import Final
 
 from solution_architect_ai.application.internal.context.context_models import ContextFragment
+from solution_architect_ai.application.internal.context.source_selections import (
+    source_selection_bindings,
+)
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
@@ -10,6 +13,11 @@ REVIEW_QUOTE_LIMIT: Final[int] = 8000
 
 
 def review_source_bindings(context: ClarificationContext) -> dict[str, ContextFragment]:
+    if (
+        context.pipeline_versions is not None
+        and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-11"
+    ):
+        return source_selection_bindings(context.part)
     bindings: dict[str, ContextFragment] = {}
     index: int
     fragment: ContextFragment

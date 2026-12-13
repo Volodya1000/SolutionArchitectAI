@@ -6,6 +6,7 @@ from solution_architect_ai.application.internal.prompts import (
     conflict_assessment_prompt,
     extraction_prompt,
     legacy_revisions,
+    p04_revisions,
 )
 
 
@@ -26,6 +27,8 @@ def select_revision(
 
 
 def extraction_revision(version: str | None = None) -> PromptRevision:
+    if version == "extract-12":
+        return PromptRevision(version, p04_revisions.EXTRACTION_12)
     return select_revision(
         version,
         PromptRevision(extraction_prompt.PROMPT_VERSION, extraction_prompt.SYSTEM_PROMPT),
@@ -34,6 +37,8 @@ def extraction_revision(version: str | None = None) -> PromptRevision:
 
 
 def clarification_revision(version: str | None = None) -> PromptRevision:
+    if version == "clarify-11":
+        return PromptRevision(version, p04_revisions.CLARIFICATION_11)
     return select_revision(
         version,
         PromptRevision(clarification_prompt.PROMPT_VERSION, clarification_prompt.SYSTEM_PROMPT),
@@ -42,6 +47,8 @@ def clarification_revision(version: str | None = None) -> PromptRevision:
 
 
 def source_review_revision(version: str | None = None) -> PromptRevision:
+    if version == "clarify-review-10":
+        return PromptRevision(version, p04_revisions.SOURCE_REVIEW_10)
     return select_revision(
         version,
         PromptRevision(

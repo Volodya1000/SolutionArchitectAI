@@ -6,6 +6,9 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
 from solution_architect_ai.application.internal.context.clarifications.review_source_bindings import (
     review_source_bindings,
 )
+from solution_architect_ai.application.internal.context.clarifications.source_labels import (
+    source_location,
+)
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
     ContextSource,
@@ -15,11 +18,17 @@ from solution_architect_ai.application.internal.models.clarification_review_inpu
     SourceReviewPayload,
     SourceReviewSubject,
 )
+from solution_architect_ai.application.internal.models.decision_review_selection import (
+    DecisionReviewSelection,
+)
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.prompts.revisions import source_review_revision
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
     map_review_selection,
     validate_source_review,
+)
+from solution_architect_ai.application.internal.validation.decision_review import (
+    bind_decision_review,
 )
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
@@ -45,12 +54,14 @@ class ClarificationEvidenceAgent:
     @staticmethod
     def schema(
         context: ClarificationContext,
-    ) -> type[SourceReviewVerdict | QuestionReviewSelection]:
+    ) -> type[SourceReviewVerdict | QuestionReviewSelection | DecisionReviewSelection]:
         version: str | None = (
             context.pipeline_versions.clarification_review_prompt_version
             if context.pipeline_versions
-            else None
+            else "clarify-review-10"
         )
+        if version == "clarify-review-11":
+            return DecisionReviewSelection
         return (
             QuestionReviewSelection
             if source_review_revision(version).version == "clarify-review-10"
@@ -65,10 +76,16 @@ class ClarificationEvidenceAgent:
         }
         fragments: list[ContextSource] = (
             [
-                ContextSource(fragment_id=alias, text=fragment.text)
+                ContextSource(
+                    fragment_id=alias,
+                    text=fragment.text,
+                    location=source_location(fragment.locator)
+                    if self.schema(context) is DecisionReviewSelection
+                    else "",
+                )
                 for alias, fragment in review_source_bindings(context).items()
             ]
-            if self.schema(context) is QuestionReviewSelection
+            if self.schema(context) in {QuestionReviewSelection, DecisionReviewSelection}
             else [
                 ContextSource(fragment_id=aliases[str(fragment.fragment_id)], text=fragment.text)
                 for fragment in context.part.fragments
@@ -95,10 +112,17 @@ class ClarificationEvidenceAgent:
                     source_review_revision(
                         context.pipeline_versions.clarification_review_prompt_version
                         if context.pipeline_versions
-                        else None
+                        else "clarify-review-10"
                     ).text,
                 ),
-                StructuredMessage(MessageRole.USER, payload.model_dump_json()),
+                StructuredMessage(
+                    MessageRole.USER,
+                    payload.model_dump_json(
+                        exclude=None
+                        if self.schema(context) is DecisionReviewSelection
+                        else {"fragments": {"__all__": {"location"}}},
+                    ),
+                ),
             ),
             context.profile,
         )
@@ -109,6 +133,18 @@ class ClarificationEvidenceAgent:
         context: ClarificationContext,
         budget: ExecutionBudget,
     ) -> SourceReviewVerdict:
+        if self.schema(context) is DecisionReviewSelection:
+
+            def validate_decisions(selection: DecisionReviewSelection) -> None:
+                bind_decision_review(selection, context, question)
+
+            assessed: DecisionReviewSelection = await self.structured_output_generator.generate(
+                self.request(question, context),
+                DecisionReviewSelection,
+                budget,
+                validator=validate_decisions,
+            )
+            return bind_decision_review(assessed, context, question)
         if self.schema(context) is QuestionReviewSelection:
 
             def validate(selection: QuestionReviewSelection) -> None:

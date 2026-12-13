@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from typing import Literal, Self
 from uuid import UUID
 
+from pydantic import Field
+
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
@@ -33,6 +35,7 @@ class ContextSource(DTO):
     text: str
     table_header: str = ""
     context_only: bool = False
+    location: str = Field(default="", exclude_if=lambda value: not value)
 
 
 class RequirementEvidenceContext(DTO):

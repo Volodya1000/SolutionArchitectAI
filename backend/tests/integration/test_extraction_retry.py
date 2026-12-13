@@ -22,6 +22,9 @@ from solution_architect_ai.application.errors.structured_errors import (
 from solution_architect_ai.application.internal.models.extraction_output import (
     RequirementsExtraction,
 )
+from solution_architect_ai.application.internal.models.extractive_inventory import (
+    ExtractiveInventory,
+)
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.evidence_recovery_models import (
     EvidenceFailureView,
@@ -183,7 +186,7 @@ async def partial_checkpoint(
     async def transient[T: BaseModel](
         model: LangChainStructuredModel, request: StructuredRequest, schema: type[T]
     ) -> StructuredResponse[T]:
-        if issubclass(schema, RequirementsExtraction):
+        if issubclass(schema, (RequirementsExtraction, ExtractiveInventory)):
             control.inputs.append(request.messages[-1].content)
             if len(control.inputs) > 1 and not control.available:
                 raise StructuredGenerationFailure(StructuredErrorCode.UNAVAILABLE, retryable=True)

@@ -7,6 +7,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationQuestion,
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    DecisionReviewVerdict,
     QuestionReviewVerdict,
     SourceReviewVerdict,
 )
@@ -23,7 +24,7 @@ class QuestionWindowResult(DTO):
 
 class SourceReviewWindowResult(DTO):
     phase: Literal["source_review"] = "source_review"
-    verdict: QuestionReviewVerdict | SourceReviewVerdict
+    verdict: DecisionReviewVerdict | QuestionReviewVerdict | SourceReviewVerdict
     model_requests: int = Field(default=0, ge=0)
 
 
