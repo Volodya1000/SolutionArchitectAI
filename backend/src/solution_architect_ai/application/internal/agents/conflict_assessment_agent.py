@@ -1,10 +1,15 @@
 from functools import partial
 
+from solution_architect_ai.application.internal.context.clarifications.review_source_bindings import (
+    review_source_bindings,
+)
 from solution_architect_ai.application.internal.context.clarifications.source_labels import (
     humanize_source_labels,
+    source_location,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
+    ContextSource,
 )
 from solution_architect_ai.application.internal.models.conflict_agent_models import (
     ConflictAssessmentPayload,
@@ -58,9 +63,22 @@ class ConflictAssessmentAgent:
 
     @staticmethod
     def request(requirement: RequirementView, context: ClarificationContext) -> StructuredRequest:
+        current: bool = (
+            context.pipeline_versions is not None
+            and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-15"
+        )
         payload: ConflictAssessmentPayload = ConflictAssessmentPayload(
             candidate_description=requirement.normalized_text,
-            fragments=context.payload.fragments,
+            fragments=[
+                ContextSource(
+                    fragment_id=alias,
+                    text=fragment.text,
+                    location=source_location(fragment.locator) if fragment.locator.section else "",
+                )
+                for alias, fragment in review_source_bindings(context).items()
+            ]
+            if current
+            else context.payload.fragments,
         )
         return StructuredRequest(
             (
@@ -88,7 +106,8 @@ class ConflictAssessmentAgent:
         )
         if (
             context.pipeline_versions is not None
-            and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-11"
+            and context.pipeline_versions.clarification_review_prompt_version
+            in {"clarify-review-11", "clarify-review-15"}
         ):
             verdict.reason = humanize_source_labels(verdict.reason, context)
         return verdict

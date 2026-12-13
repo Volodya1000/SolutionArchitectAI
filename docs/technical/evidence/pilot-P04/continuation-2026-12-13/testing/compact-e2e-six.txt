@@ -1,0 +1,109 @@
+ Network saa-quality-b802ac074a64_rendering  Creating
+ Network saa-quality-b802ac074a64_rendering  Created
+ Network saa-quality-b802ac074a64_default  Creating
+ Network saa-quality-b802ac074a64_default  Created
+ Volume saa-quality-b802ac074a64_file-data  Creating
+ Volume saa-quality-b802ac074a64_file-data  Created
+ Volume saa-quality-b802ac074a64_postgres-data  Creating
+ Volume saa-quality-b802ac074a64_postgres-data  Created
+ Volume saa-quality-b802ac074a64_git-data  Creating
+ Volume saa-quality-b802ac074a64_git-data  Created
+ Container saa-quality-b802ac074a64-fake-llm-1  Creating
+ Container saa-quality-b802ac074a64-plantuml-1  Creating
+ Container saa-quality-b802ac074a64-postgres-1  Creating
+ Container saa-quality-b802ac074a64-postgres-1  Created
+ Container saa-quality-b802ac074a64-migrate-1  Creating
+ Container saa-quality-b802ac074a64-fake-llm-1  Created
+ Container saa-quality-b802ac074a64-plantuml-1  Created
+ Container saa-quality-b802ac074a64-migrate-1  Created
+ Container saa-quality-b802ac074a64-backend-1  Creating
+ Container saa-quality-b802ac074a64-backend-1  Created
+ Container saa-quality-b802ac074a64-frontend-1  Creating
+ Container saa-quality-b802ac074a64-frontend-1  Created
+ Container saa-quality-b802ac074a64-postgres-1  Starting
+ Container saa-quality-b802ac074a64-fake-llm-1  Starting
+ Container saa-quality-b802ac074a64-plantuml-1  Starting
+ Container saa-quality-b802ac074a64-postgres-1  Started
+ Container saa-quality-b802ac074a64-postgres-1  Waiting
+ Container saa-quality-b802ac074a64-fake-llm-1  Started
+ Container saa-quality-b802ac074a64-plantuml-1  Started
+ Container saa-quality-b802ac074a64-postgres-1  Healthy
+ Container saa-quality-b802ac074a64-migrate-1  Starting
+ Container saa-quality-b802ac074a64-migrate-1  Started
+ Container saa-quality-b802ac074a64-migrate-1  Waiting
+ Container saa-quality-b802ac074a64-migrate-1  Exited
+ Container saa-quality-b802ac074a64-backend-1  Starting
+ Container saa-quality-b802ac074a64-backend-1  Started
+ Container saa-quality-b802ac074a64-backend-1  Waiting
+ Container saa-quality-b802ac074a64-backend-1  Healthy
+ Container saa-quality-b802ac074a64-frontend-1  Starting
+ Container saa-quality-b802ac074a64-frontend-1  Started
+ Container saa-quality-b802ac074a64-fake-llm-1  Waiting
+ Container saa-quality-b802ac074a64-backend-1  Waiting
+ Container saa-quality-b802ac074a64-migrate-1  Waiting
+ Container saa-quality-b802ac074a64-frontend-1  Waiting
+ Container saa-quality-b802ac074a64-plantuml-1  Waiting
+ Container saa-quality-b802ac074a64-postgres-1  Waiting
+ Container saa-quality-b802ac074a64-fake-llm-1  Healthy
+ Container saa-quality-b802ac074a64-postgres-1  Healthy
+ Container saa-quality-b802ac074a64-backend-1  Healthy
+ Container saa-quality-b802ac074a64-migrate-1  Exited
+ Container saa-quality-b802ac074a64-plantuml-1  Healthy
+ Container saa-quality-b802ac074a64-frontend-1  Healthy
+NOTICE:  database "solution_architect_test" does not exist, skipping
+2026-12-13 10:07:31,214 INFO httpx HTTP Request: GET http://demo/api/tasks/10000000-0000-4000-8000-000000000002/architecture-draft "HTTP/1.1 404 Not Found"
+2026-12-13 10:07:31,492 INFO httpx HTTP Request: POST http://demo/api/tasks/10000000-0000-4000-8000-000000000002/architecture/initialize "HTTP/1.1 200 OK"
+2026-12-13 10:07:31,535 INFO httpx HTTP Request: PUT http://demo/api/tasks/10000000-0000-4000-8000-000000000002/architecture-draft "HTTP/1.1 200 OK"
+2026-12-13 10:07:32,201 INFO httpx HTTP Request: POST http://demo/api/tasks/10000000-0000-4000-8000-000000000002/architecture/publications "HTTP/1.1 200 OK"
+2026-12-13 10:07:32,275 INFO httpx HTTP Request: POST http://demo/api/chats "HTTP/1.1 201 Created"
+Откройте /chats/e0c27d5e-6945-40b4-861d-4c9cf5146f83
+Первая публикация: 3fb19d061164738fc49de75d2fd90a0b3e7d60c4
+Общий компонент: 50000000-0000-4000-8000-000000000001
+Quality: P04 affected browser acceptance
+
+Running 6 tests using 1 worker
+
+(node:65355) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/mandatory-conflict.spec.ts:10:1 › mandatory conflict survives assumption confirmation and accepts factual resolution in the same run (6.1s)
+  ✓  2 e2e/pr20-desktop-navigation.spec.ts:13:1 › a requirement opens its question and returns with focus and a separately attributed answer (16.7s)
+  ✓  3 e2e/pr20-desktop-navigation.spec.ts:74:1 › version history and source discussion retain the selected analysis (6.0s)
+  ✓  4 e2e/pr20-desktop-navigation.spec.ts:106:1 › a reused assumption opens its risk and returns inside the selected analysis (26.1s)
+  ✓  5 e2e/pr20-desktop-navigation.spec.ts:151:1 › an explicit history choice is sent without changing the pinned document analysis (25.1s)
+  ✓  6 e2e/review-discussion-scope.spec.ts:6:1 › a source panel uses the server scope and keeps another requirement assumption and risk out (23.3s)
+
+  6 passed (1.8m)
+ Container saa-quality-b802ac074a64-fake-llm-1  Stopping
+ Container saa-quality-b802ac074a64-frontend-1  Stopping
+ Container saa-quality-b802ac074a64-plantuml-1  Stopping
+ Container saa-quality-b802ac074a64-frontend-1  Stopped
+ Container saa-quality-b802ac074a64-frontend-1  Removing
+ Container saa-quality-b802ac074a64-frontend-1  Removed
+ Container saa-quality-b802ac074a64-backend-1  Stopping
+ Container saa-quality-b802ac074a64-backend-1  Stopped
+ Container saa-quality-b802ac074a64-backend-1  Removing
+ Container saa-quality-b802ac074a64-backend-1  Removed
+ Container saa-quality-b802ac074a64-migrate-1  Stopping
+ Container saa-quality-b802ac074a64-migrate-1  Stopped
+ Container saa-quality-b802ac074a64-migrate-1  Removing
+ Container saa-quality-b802ac074a64-migrate-1  Removed
+ Container saa-quality-b802ac074a64-postgres-1  Stopping
+ Container saa-quality-b802ac074a64-postgres-1  Stopped
+ Container saa-quality-b802ac074a64-postgres-1  Removing
+ Container saa-quality-b802ac074a64-postgres-1  Removed
+ Container saa-quality-b802ac074a64-fake-llm-1  Stopped
+ Container saa-quality-b802ac074a64-fake-llm-1  Removing
+ Container saa-quality-b802ac074a64-plantuml-1  Stopped
+ Container saa-quality-b802ac074a64-plantuml-1  Removing
+ Container saa-quality-b802ac074a64-fake-llm-1  Removed
+ Container saa-quality-b802ac074a64-plantuml-1  Removed
+ Volume saa-quality-b802ac074a64_postgres-data  Removing
+ Volume saa-quality-b802ac074a64_file-data  Removing
+ Network saa-quality-b802ac074a64_rendering  Removing
+ Network saa-quality-b802ac074a64_default  Removing
+ Volume saa-quality-b802ac074a64_postgres-data  Removed
+ Volume saa-quality-b802ac074a64_git-data  Removing
+ Volume saa-quality-b802ac074a64_file-data  Removed
+ Network saa-quality-b802ac074a64_rendering  Removed
+ Volume saa-quality-b802ac074a64_git-data  Removed
+ Network saa-quality-b802ac074a64_default  Removed

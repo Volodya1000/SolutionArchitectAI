@@ -1,0 +1,37 @@
+{
+  "label": "compact-primary-C",
+  "run_id": "fcb643c0-1dec-4a60-bb0d-e503c54652b8",
+  "requirement": "093ac343-6d19-4b82-a01e-9c41eb7bebdd",
+  "source": {
+    "file_id": "7d315a7b-c3c3-4f05-b784-49b9ddda3a63",
+    "version_id": "4d1d4ca9-ecc7-492d-b202-069ebf18021c",
+    "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+    "fragment_id": "65196e6c-ab37-5e54-b1d4-2015d1858c76",
+    "locator": {
+      "kind": "table_cell",
+      "start": 1,
+      "end": 1,
+      "section": "Операции | row 4: Отмена | column 3: Результат",
+      "path": "body/block/7/row/4/cell/3/block/1"
+    },
+    "quote": "Повторная отмена не меняет остаток.",
+    "status": "verified",
+    "reason": null
+  },
+  "before": {
+    "top": 754,
+    "left": 0,
+    "maximum": 762,
+    "contentTop": 0
+  },
+  "after": {
+    "top": 754,
+    "left": 0,
+    "contentTop": 0
+  },
+  "filter": "functional",
+  "query": "е",
+  "reload": true,
+  "keyboardReturn": true,
+  "browser": "159.0.8154.6"
+}

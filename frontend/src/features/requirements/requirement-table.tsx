@@ -7,6 +7,7 @@ import { DiscussButton } from '../clarifications';
 import { useLocation, useSearchParams } from 'react-router';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { readSourceReturn } from '../../shared/ui/navigation/source-return-state';
+import { restoreSourcePosition } from '../../shared/ui/navigation/restore-source-position';
 import {
   questionBlocksCompletion,
   type Decision,
@@ -44,11 +45,9 @@ export function RequirementTable({
     const row = selectedId ? document.getElementById(`requirement-${selectedId}`) : null;
     if (!row || restored.current === location.key) return;
     if (saved && saved.id === selectedId && register.current) {
-      register.current.scrollTop = saved.top;
-      register.current.scrollLeft = saved.left;
-      const content = register.current.closest('.workspace-content');
-      if (content) content.scrollTop = saved.contentTop;
-      row.focus({ preventScroll: true });
+      return restoreSourcePosition(register.current, row, saved, () => {
+        restored.current = location.key;
+      });
     } else {
       row.scrollIntoView?.({ block: 'center' });
       row.focus();

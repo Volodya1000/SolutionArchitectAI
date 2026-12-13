@@ -1,0 +1,39 @@
+{
+  "label": "working-A-settled",
+  "run_id": "ffc5f50d-392a-4869-b2b4-24dba049334d",
+  "requirement": "02960ff9-cbc8-4591-a0b3-675ab90d8126",
+  "source": {
+    "file_id": "c08e764a-7479-4096-95f7-9079531ddb1b",
+    "version_id": "43cac5d0-1c59-4850-85f3-d1ac6d722b1e",
+    "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+    "fragment_id": "031b0885-ee2c-5818-81a3-56eb65abc99c",
+    "locator": {
+      "kind": "page",
+      "start": 1,
+      "end": 1,
+      "section": "",
+      "path": "page/1/line/34"
+    },
+    "quote": "R-03                                      Хранить продажи за последние 30 календарных дней, включая текущий",
+    "status": "verified",
+    "reason": null
+  },
+  "before": {
+    "top": 7624,
+    "left": 0,
+    "maximum": 7649,
+    "contentTop": 949,
+    "contentMaximum": 967
+  },
+  "after": {
+    "top": 7624,
+    "left": 0,
+    "contentTop": 949,
+    "contentMaximum": 967
+  },
+  "filter": "functional",
+  "query": "е",
+  "reload": true,
+  "keyboardReturn": true,
+  "browser": "159.0.8154.6"
+}

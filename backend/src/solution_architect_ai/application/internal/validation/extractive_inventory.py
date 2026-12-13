@@ -29,10 +29,14 @@ from solution_architect_ai.application.internal.validation.validation_errors imp
 from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 
 
-def bind_inventory(selection: ExtractiveInventory, part: ContextPart) -> RequirementsInventory:
+def bind_inventory(
+    selection: ExtractiveInventory, part: ContextPart, *, strict_metadata: bool = True
+) -> RequirementsInventory:
     bindings: dict[str, ContextFragment] = source_selection_bindings(part)
     validate_selected_ranges(selection, part, bindings)
     validate_selected_metadata(selection, part, bindings)
+    if strict_metadata:
+        validate_metadata_continuations(selection, part, bindings)
     requirements: list[ExtractedRequirement] = []
     for candidate in selection.requirements:
         evidence: list[Evidence] = bind_source_selection(
@@ -71,6 +75,43 @@ def bind_inventory(selection: ExtractiveInventory, part: ContextPart) -> Require
     )
     validate_primary_inventory(result, part)
     return result
+
+
+def validate_metadata_continuations(
+    selection: ExtractiveInventory, part: ContextPart, bindings: dict[str, ContextFragment]
+) -> None:
+    ignored: set[str] = {item.fragment_id for item in selection.non_requirement_fragments}
+    statements: tuple[SelectedRequirement | SelectedContradiction, ...] = (
+        *selection.requirements,
+        *selection.contradictions,
+    )
+    cited_fragments: set[str] = {
+        str(bindings[identifier].fragment_id)
+        for statement in statements
+        for identifier in statement.source_fragment_ids
+        if identifier in bindings
+    }
+    invalid: list[str] = [
+        alias
+        for alias in ignored
+        if part.owns_source(str(bindings[alias].fragment_id))
+        and str(bindings[alias].fragment_id) not in part.structural_fragment_ids
+        and (
+            str(bindings[alias].fragment_id) in cited_fragments
+            or (
+                bindings[alias].locator.kind.value == "page"
+                and bool(bindings[alias].text[:1].isspace())
+                and bool(bindings[alias].text.strip())
+                and bindings[alias].text.strip()[0].islower()
+            )
+        )
+    ]
+    if invalid:
+        raise SourceInventoryValidationFailure(
+            "metadata cannot discard a rule's continuation: "
+            + ", ".join(sorted(invalid))
+            + "; cite the complete physical line and adjacent clause, preserving all endings"
+        )
 
 
 def validate_selected_metadata(

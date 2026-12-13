@@ -1,10 +1,40 @@
+from solution_architect_ai.application.internal.context.clarifications.review_source_bindings import (
+    review_source_bindings,
+)
+from solution_architect_ai.application.internal.context.clarifications.source_labels import (
+    source_location,
+)
 from solution_architect_ai.application.internal.models.clarification_context_models import (
+    ClarificationContext,
     ContextSource,
     RequirementContext,
 )
 from solution_architect_ai.application.internal.models.clarification_review_input import (
     SourceReviewPayload,
 )
+
+
+def review_prompt_fragments(
+    context: ClarificationContext, *, selectable: bool, locations: bool, dense: bool
+) -> list[ContextSource]:
+    if selectable:
+        return [
+            ContextSource(
+                fragment_id=alias,
+                text=fragment.text,
+                location=source_location(fragment.locator)
+                if locations and (not dense or fragment.locator.section)
+                else "",
+            )
+            for alias, fragment in review_source_bindings(context).items()
+        ]
+    aliases: dict[str, str] = {
+        identifier: alias for alias, identifier in context.source_aliases.items()
+    }
+    return [
+        ContextSource(fragment_id=aliases[str(fragment.fragment_id)], text=fragment.text)
+        for fragment in context.part.fragments
+    ]
 
 
 def compact_source_exclusions(sources: list[ContextSource]) -> dict[int, set[str]]:
@@ -36,7 +66,7 @@ def requirement_payload_exclusions(requirements: list[RequirementContext]) -> di
 
 
 def source_review_payload_json(
-    payload: SourceReviewPayload, *, selections: bool, compact: bool
+    payload: SourceReviewPayload, *, selections: bool, compact: bool, dense: bool = False
 ) -> str:
     if not selections:
         return payload.model_dump_json(exclude={"fragments": {"__all__": {"location"}}})
@@ -47,7 +77,7 @@ def source_review_payload_json(
     return payload.model_dump_json(
         exclude={
             "fragments": {
-                index: fields | {"context_only"}
+                index: fields | {"context_only"} | ({"table_header"} if dense else set())
                 for index, fields in compact_source_exclusions(payload.fragments).items()
             },
             "question": {"basis", "dependent_decision"}

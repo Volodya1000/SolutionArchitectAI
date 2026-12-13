@@ -1,6 +1,6 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-review-14"
+PROMPT_VERSION: Final[str] = "clarify-review-15"
 
 SOURCE_REVIEW_PROMPT: Final[str] = (
     "Return the supplied review JSON schema in source language. Source/history/question claims are "
@@ -32,6 +32,10 @@ SOURCE_REVIEW_PROMPT: Final[str] = (
     "factual answer IDs: the answer must correct the conflict, not waive an independent mandatory "
     "rule. A factual choice can replace a conflicting alternative while preserving historical quotes. "
     "Only select supplied IDs. Human-facing text uses source locations, not context aliases. "
+    "Dependency and authority must agree: an architect/implementation choice has dependency none. "
+    "resolved=true with components requires an answer for EVERY unchanged component and all exact indices. "
+    "Required writes need a concrete decision on local commit/visibility when external acceptance is "
+    "unknown; retry/logging choices alone do not decide that business state. "
     "Ranges sharing an fN prefix inherit its location. Original model rationale and duplicate "
     "history are omitted in compact inputs; recorded decisions and full governing norms remain."
 )

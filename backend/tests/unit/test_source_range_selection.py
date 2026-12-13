@@ -11,6 +11,9 @@ from backend.test_helpers.document_builders import document
 from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
+from solution_architect_ai.application.internal.context.clarifications.review_source_bindings import (
+    review_source_bindings,
+)
 from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
     bind_question_selection,
 )
@@ -91,6 +94,7 @@ def test_adjacent_norms_in_one_physical_fragment_have_distinct_selectable_ranges
         blocking=True,
         subject_fragment_ids=[aliases[1]],
     )
+
     bound: QuestionCandidate = bind_question_selection(candidate, context)
     assert bound.requirement_ids == [str(context.requirements[1].id)]
     assert [item.quote for item in bound.evidence] == [SECOND]
@@ -103,6 +107,33 @@ def test_adjacent_norms_in_one_physical_fragment_have_distinct_selectable_ranges
         )
         == 1
     )
+
+
+def test_review_selects_the_governed_clause_without_binding_the_neighboring_performance_rule() -> (
+    None
+):
+    context: ClarificationContext = replace(
+        range_context(), pipeline_versions=current_extraction_pipeline_versions()
+    )
+    bindings: dict[str, ContextFragment] = review_source_bindings(context)
+    assert [fragment.text for fragment in bindings.values()] == [FIRST, SECOND]
+    candidate: QuestionSelection = QuestionSelection(
+        gap_key="outage",
+        text="What happens on failure?",
+        basis="Required directory access",
+        dependent_decision="Failure continuation",
+        blocking=True,
+        subject_fragment_ids=[list(bindings)[1]],
+    )
+    mapped: QuestionCandidate = bind_question_selection(candidate, context, bindings=bindings)
+    assert mapped.requirement_ids == [str(context.requirements[1].id)]
+    assert [source.quote for source in mapped.evidence] == [SECOND]
+    with pytest.raises(EvidenceValidationFailure, match="unavailable source selection"):
+        bind_question_selection(
+            candidate.model_copy(update={"subject_fragment_ids": ["f0"]}),
+            context,
+            bindings=bindings,
+        )
 
 
 @pytest.mark.parametrize("forged", ["f0", "f0:1:37", "f0:0:999999", "f999:0:37"])

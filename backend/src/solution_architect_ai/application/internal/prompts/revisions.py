@@ -27,6 +27,8 @@ def select_revision(
 
 
 def extraction_revision(version: str | None = None) -> PromptRevision:
+    if version == "extract-14":
+        return PromptRevision(version, p04_revisions.EXTRACTION_14)
     if version == "extract-13":
         return PromptRevision(version, p04_revisions.EXTRACTION_13)
     if version == "extract-12":
@@ -51,6 +53,8 @@ def clarification_revision(version: str | None = None) -> PromptRevision:
 
 
 def source_review_revision(version: str | None = None) -> PromptRevision:
+    if version == "clarify-review-14":
+        return PromptRevision(version, p04_revisions.SOURCE_REVIEW_14)
     if version == "clarify-review-13":
         return PromptRevision(version, p04_revisions.SOURCE_REVIEW_13)
     if version == "clarify-review-12":

@@ -78,14 +78,25 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
     )
     previous_metadata: ExtractionPipelineVersions = current.model_copy(
         update={
+            "extraction_prompt_version": "extract-14",
+            "extraction_contract_version": "requirements-5",
             "clarification_prompt_version": "clarify-12",
             "clarification_review_prompt_version": "clarify-review-12",
         }
     )
     previous_authority: ExtractionPipelineVersions = current.model_copy(
         update={
+            "extraction_prompt_version": "extract-14",
+            "extraction_contract_version": "requirements-5",
             "clarification_prompt_version": "clarify-12",
             "clarification_review_prompt_version": "clarify-review-13",
+        }
+    )
+    previous_compact: ExtractionPipelineVersions = current.model_copy(
+        update={
+            "extraction_prompt_version": "extract-14",
+            "extraction_contract_version": "requirements-5",
+            "clarification_review_prompt_version": "clarify-review-14",
         }
     )
     return versions in (
@@ -96,4 +107,5 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
         first_selection,
         previous_metadata,
         previous_authority,
+        previous_compact,
     )

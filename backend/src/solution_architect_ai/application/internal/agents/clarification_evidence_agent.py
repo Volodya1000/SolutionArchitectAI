@@ -9,10 +9,8 @@ from solution_architect_ai.application.internal.context.clarifications.review_so
 from solution_architect_ai.application.internal.context.clarifications.selected_requirement_evidence import (
     source_aliases_for_pins,
 )
-from solution_architect_ai.application.internal.context.clarifications.source_labels import (
-    source_location,
-)
 from solution_architect_ai.application.internal.context.clarifications.source_payload import (
+    review_prompt_fragments,
     source_review_payload_json,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
@@ -76,7 +74,7 @@ class ClarificationEvidenceAgent:
             if context.pipeline_versions
             else "clarify-review-10"
         )
-        if version in {"clarify-review-13", "clarify-review-14"}:
+        if version in {"clarify-review-13", "clarify-review-14", "clarify-review-15"}:
             return (
                 AuthorityDecisionReassessmentSelection
                 if context.review_components
@@ -97,33 +95,23 @@ class ClarificationEvidenceAgent:
     ) -> StructuredRequest:
         compact: bool = (
             context.pipeline_versions is not None
-            and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-14"
+            and context.pipeline_versions.clarification_review_prompt_version
+            in {"clarify-review-14", "clarify-review-15"}
         )
-        aliases: dict[str, str] = {
-            identifier: alias for alias, identifier in context.source_aliases.items()
-        }
-        fragments: list[ContextSource] = (
-            [
-                ContextSource(
-                    fragment_id=alias,
-                    text=fragment.text,
-                    location=source_location(fragment.locator)
-                    if issubclass(
-                        self.schema(context),
-                        (DecisionReviewSelection, DecisionReassessmentSelection),
-                    )
-                    else "",
-                )
-                for alias, fragment in review_source_bindings(context).items()
-            ]
-            if issubclass(
+        dense: bool = (
+            context.pipeline_versions is not None
+            and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-15"
+        )
+        fragments: list[ContextSource] = review_prompt_fragments(
+            context,
+            selectable=issubclass(
                 self.schema(context),
                 (QuestionReviewSelection, DecisionReviewSelection, DecisionReassessmentSelection),
-            )
-            else [
-                ContextSource(fragment_id=aliases[str(fragment.fragment_id)], text=fragment.text)
-                for fragment in context.part.fragments
-            ]
+            ),
+            locations=issubclass(
+                self.schema(context), (DecisionReviewSelection, DecisionReassessmentSelection)
+            ),
+            dense=dense,
         )
         payload: SourceReviewPayload = SourceReviewPayload(
             question=SourceReviewSubject(
@@ -138,7 +126,7 @@ class ClarificationEvidenceAgent:
                 )
                 if context.pipeline_versions is not None
                 and context.pipeline_versions.clarification_review_prompt_version
-                in {"clarify-review-13", "clarify-review-14"}
+                in {"clarify-review-13", "clarify-review-14", "clarify-review-15"}
                 else [],
             ),
             fragments=fragments,
@@ -184,6 +172,7 @@ class ClarificationEvidenceAgent:
                     source_review_payload_json(
                         payload,
                         compact=compact,
+                        dense=dense,
                         selections=issubclass(
                             self.schema(context),
                             (DecisionReviewSelection, DecisionReassessmentSelection),

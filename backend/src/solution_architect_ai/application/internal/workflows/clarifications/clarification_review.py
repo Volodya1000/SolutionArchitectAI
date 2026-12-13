@@ -128,27 +128,23 @@ class ClarificationReview:
         decision_review: bool = issubclass(
             self.clarification_evidence_agent.schema(original), DecisionReviewSelection
         )
+        source_conflicts: bool = (
+            original.pipeline_versions is not None
+            and original.pipeline_versions.clarification_review_prompt_version
+            == "clarify-review-15"
+        )
+        conflicts: ClarificationConflictReview = ClarificationConflictReview(
+            self.clarification_agent.structured_output_generator, self.review_cache
+        )
+        assessments: list[ConflictAssessment] = []
+        if source_conflicts:
+            assessments = await conflicts.run(original, windows, budget, progress, questions)
+            questions = self.bind_conflicts(original, questions, assessments, decision_review)
         if decision_review:
             questions = await self.review_decisions(original, questions, budget, progress)
-        assessments: list[ConflictAssessment] = await ClarificationConflictReview(
-            self.clarification_agent.structured_output_generator, self.review_cache
-        ).run(original, windows, budget, progress)
-        questions = bind_confirmed_conflicts(
-            list(original.requirements),
-            questions,
-            assessments,
-            link_source_rules=(
-                original.pipeline_versions is None
-                or original.pipeline_versions.clarification_review_prompt_version
-                != "clarify-review-2"
-            ),
-            source_fingerprints=fragment_fingerprints(
-                original.all_fragments or original.part.fragments
-            ),
-            question_policy=ConflictQuestionPolicy(
-                max(1, original.profile.input_budget // 2), decision_review
-            ),
-        )
+        if not source_conflicts:
+            assessments = await conflicts.run(original, windows, budget, progress)
+        questions = self.bind_conflicts(original, questions, assessments, decision_review)
         if decision_review:
             await progress.publish(budget, complete=True)
             return ClarificationReviewResult(questions, progress.coverage, assessments)
@@ -175,6 +171,30 @@ class ClarificationReview:
         await progress.publish(budget, complete=True)
         return ClarificationReviewResult(retained, progress.coverage, assessments)
 
+    @staticmethod
+    def bind_conflicts(
+        original: ClarificationContext,
+        questions: list[ClarificationQuestion],
+        assessments: list[ConflictAssessment],
+        decision_review: bool,
+    ) -> list[ClarificationQuestion]:
+        return bind_confirmed_conflicts(
+            list(original.requirements),
+            questions,
+            assessments,
+            link_source_rules=(
+                original.pipeline_versions is None
+                or original.pipeline_versions.clarification_review_prompt_version
+                != "clarify-review-2"
+            ),
+            source_fingerprints=fragment_fingerprints(
+                original.all_fragments or original.part.fragments
+            ),
+            question_policy=ConflictQuestionPolicy(
+                max(1, original.profile.input_budget // 2), decision_review
+            ),
+        )
+
     async def review_decisions(
         self,
         original: ClarificationContext,
@@ -184,7 +204,12 @@ class ClarificationReview:
     ) -> list[ClarificationQuestion]:
         retained: list[ClarificationQuestion] = []
         for question in questions:
-            if question.status != "open":
+            if question.status != "open" or (
+                original.pipeline_versions is not None
+                and original.pipeline_versions.clarification_review_prompt_version
+                == "clarify-review-15"
+                and question.mandatory_conflict is not None
+            ):
                 retained.append(question)
                 continue
             verdicts: list[DecisionReviewVerdict] = await self.decision_verdicts(
@@ -209,7 +234,7 @@ class ClarificationReview:
         frozen_review: bool = (
             original.pipeline_versions is not None
             and original.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-12", "clarify-review-13", "clarify-review-14"}
+            in {"clarify-review-12", "clarify-review-13", "clarify-review-14", "clarify-review-15"}
         )
         return (
             await self.review_frozen_windows(original, question, windows, budget, progress)

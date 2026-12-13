@@ -1,0 +1,7 @@
+{
+  "sha": "a00f45a230f170f88d8c334f266b781773943dd0",
+  "dirty_tracked": false,
+  "main": "619da7fcdfff9fa20e33fc487cc402a8affe97a1",
+  "baseline": "04d33f1392cd406a60faad0ee1410c3c7ed11487",
+  "result": "1 passed in 20.21s; actual old application process, raw historical checkpoints and populated PostgreSQL upgrade 0027 to 0028; six scenarios plus recovery"
+}

@@ -54,7 +54,7 @@ async def test_current_selection_answer_and_same_version_history_survive_restart
         for source in before.questions[0].sources
     )
     assert (await resources.view(run.id)).pipeline_versions is not None
-    assert (await resources.view(run.id)).contract_version == "requirements-5"
+    assert (await resources.view(run.id)).contract_version == "requirements-6"
     assert before.metadata is not None
     assert before.metadata.contract_version == "clarification-2"
     assert (

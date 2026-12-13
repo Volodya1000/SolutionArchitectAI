@@ -30,7 +30,7 @@ class RequirementsExtractionAgent:
         self.structured_output_generator: StructuredOutputGenerator = structured_output_generator
 
     async def extract(self, request: AgentRequest, budget: ExecutionBudget) -> AgentResult:
-        if request.part.extraction_contract_version == "requirements-5":
+        if request.part.extraction_contract_version in {"requirements-5", "requirements-6"}:
             return await self.extract_selection(request, budget)
         schema: type[RequirementsExtraction] = (
             RequirementsInventory
@@ -54,8 +54,10 @@ class RequirementsExtractionAgent:
     async def extract_selection(
         self, request: AgentRequest, budget: ExecutionBudget
     ) -> AgentResult:
+        strict_metadata: bool = request.part.extraction_contract_version == "requirements-6"
+
         def validate(selection: ExtractiveInventory) -> None:
-            bind_inventory(selection, request.part)
+            bind_inventory(selection, request.part, strict_metadata=strict_metadata)
 
         selection: ExtractiveInventory = await self.structured_output_generator.generate(
             StructuredRequest(request.part.messages, request.profile),
@@ -64,5 +66,7 @@ class RequirementsExtractionAgent:
             validator=validate,
         )
         return AgentResult(
-            request.run_id, request.attempt_id, bind_inventory(selection, request.part)
+            request.run_id,
+            request.attempt_id,
+            bind_inventory(selection, request.part, strict_metadata=strict_metadata),
         )

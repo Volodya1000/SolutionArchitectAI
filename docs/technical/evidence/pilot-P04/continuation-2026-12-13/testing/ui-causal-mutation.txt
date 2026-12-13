@@ -1,0 +1,1 @@
+{"file": "frontend/src/features/requirements/requirement-table.tsx", "restored_sha256": "6aec5124e1aafc5f2012bf2bfa24695ecdada7c52d785a721db3571b1b6d2d5d", "negative_failed": true, "method": "Temporarily restored the previous one-shot layout behavior; exact same saved A and 5-second settlement assertion; original fixed file restored byte-for-byte."}

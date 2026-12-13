@@ -60,6 +60,7 @@ from solution_architect_ai.application.internal.validation.clarification_review_
     validate_source_review,
 )
 from solution_architect_ai.application.internal.validation.decision_review import (
+    bind_decision_reassessment,
     bind_decision_review,
 )
 from solution_architect_ai.application.internal.validation.validation_errors import (
@@ -602,3 +603,52 @@ def test_answer_survives_regrouping_only_for_the_same_immutable_source_version(
         assert rebound.status == "answered"
         assert rebound.id == question.id
         assert rebound.sources == question.sources
+
+
+@pytest.mark.parametrize(
+    ("indices", "answered"), [([0], True), ([0], False), ([], True), ([1], True), ([0, 0], True)]
+)
+def test_resolved_frozen_review_keeps_every_original_component_with_its_actual_answer(
+    indices: list[int], answered: bool
+) -> None:
+    context: ClarificationContext
+    question: ClarificationQuestion
+    context, question = review_context()
+    original: DecisionReviewVerdict = bind_decision_review(review_selection(), context, question)
+    context = replace(context, review_components=tuple(original.decisions))
+    response: AuthorityDecisionReassessmentSelection = AuthorityDecisionReassessmentSelection(
+        resolved=True,
+        reason="The supplied source answers the complete fixed choice.",
+        evidence_fragment_ids=["f0"],
+        answer_decision_ids=[],
+        needs=need_proofs(indices),
+        assessments=[
+            DecisionEvidenceAssessment(
+                component_index=index,
+                in_scope=True,
+                premise_supported=True,
+                answer_present=answered,
+                design_dependency="none",
+                reason="The exact required choice is already specified.",
+                evidence_fragment_ids=["f0"],
+            )
+            for index in indices
+        ],
+    )
+    if indices != [0] or not answered:
+        with pytest.raises(ValueError, match=r"frozen decision|frozen component"):
+            bind_decision_reassessment(response, context, question)
+        return
+    result: DecisionReviewVerdict = bind_decision_reassessment(response, context, question)
+    assert result.resolved
+    assert result.decisions[0].question == original.decisions[0].question
+    assert result.decisions[0].answer_present
+    assert context.pipeline_versions is not None
+    historical: ClarificationContext = replace(
+        context,
+        pipeline_versions=context.pipeline_versions.model_copy(
+            update={"clarification_review_prompt_version": "clarify-review-14"}
+        ),
+    )
+    with pytest.raises(ValueError, match="resolved reassessment"):
+        bind_decision_reassessment(response, historical, question)

@@ -83,7 +83,14 @@ def bind_decision_review(
             )
         )
     if isinstance(selection, AuthorityDecisionReviewSelection):
-        bind_need_proofs(reviews, selection.needs)
+        bind_need_proofs(reviews, selection.needs, strict=coherent_review(context))
+    if (
+        coherent_review(context)
+        and selection.resolved
+        and reviews
+        and any(not item.answer_present for item in reviews)
+    ):
+        raise ValueError("resolved requires an explicit answer to every component")
     verdict: DecisionReviewVerdict = DecisionReviewVerdict(
         resolved=selection.resolved,
         reason=humanize_source_labels(selection.reason, context),
@@ -106,12 +113,14 @@ def bind_decision_reassessment(
         item.component_index: item for item in context.review_components
     }
     received: list[int] = [item.component_index for item in selection.assessments]
-    if not selection.resolved and (
+    if (not selection.resolved or coherent_review(context)) and (
         set(received) != set(expected) or len(received) != len(expected)
     ):
         raise ValueError("assess every frozen decision component exactly once")
-    if selection.resolved and received:
+    if selection.resolved and received and not coherent_review(context):
         raise ValueError("resolved reassessment must not replace frozen components")
+    if selection.resolved and any(not item.answer_present for item in selection.assessments):
+        raise ValueError("resolved requires an explicit answer to every frozen component")
     bindings: dict[str, ContextFragment] = review_source_bindings(context)
     verdict: DecisionReviewVerdict = DecisionReviewVerdict(
         resolved=selection.resolved,
@@ -140,22 +149,42 @@ def bind_decision_reassessment(
         ],
     )
     if isinstance(selection, AuthorityDecisionReassessmentSelection):
-        bind_need_proofs(verdict.decisions, selection.needs)
+        bind_need_proofs(verdict.decisions, selection.needs, strict=coherent_review(context))
     validate_source_review(verdict, context, question)
     return verdict
 
 
 def bind_need_proofs(
-    reviews: list[ReviewedQuestionDecision], needs: list[DecisionNeedAssessment]
+    reviews: list[ReviewedQuestionDecision],
+    needs: list[DecisionNeedAssessment],
+    *,
+    strict: bool = True,
 ) -> None:
     by_index: dict[int, DecisionNeedAssessment] = {item.component_index: item for item in needs}
     if len(by_index) != len(needs) or set(by_index) != {item.component_index for item in reviews}:
         raise ValueError("each decision requires its own authority and necessity proof")
     for review in reviews:
         need: DecisionNeedAssessment = by_index[review.component_index]
+        unanswered_dependency: bool = (
+            review.in_scope
+            and review.premise_supported
+            and not review.answer_present
+            and review.design_dependency != "none"
+        )
+        if strict and unanswered_dependency and need.authority in {"architect", "implementation"}:
+            raise ValueError(
+                "inconsistent design dependency and authority: architect choices have dependency none; external state/commit policies require their actual authority"
+            )
         review.need = DecisionNeedProof(
             authority=need.authority,
             requires_stakeholder_choice=need.requires_stakeholder_choice,
             minimum_compliant_behavior=need.minimum_compliant_behavior,
             reason=need.reason,
         )
+
+
+def coherent_review(context: ClarificationContext) -> bool:
+    return (
+        context.pipeline_versions is not None
+        and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-15"
+    )

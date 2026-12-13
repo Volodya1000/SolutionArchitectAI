@@ -15,7 +15,8 @@ REVIEW_QUOTE_LIMIT: Final[int] = 8000
 def review_source_bindings(context: ClarificationContext) -> dict[str, ContextFragment]:
     if (
         context.pipeline_versions is not None
-        and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-11"
+        and context.pipeline_versions.clarification_review_prompt_version
+        in {"clarify-review-11", "clarify-review-15"}
     ):
         return source_selection_bindings(context.part)
     bindings: dict[str, ContextFragment] = {}

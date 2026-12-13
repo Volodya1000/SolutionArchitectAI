@@ -1,4 +1,5 @@
 from solution_architect_ai.application.internal.policies.contained_claims import (
+    join_overlapping_claims,
     remove_contained_claims,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
@@ -42,6 +43,8 @@ def completed_extraction(
 
 def final_requirements(view: ExtractionView, parts: list[PartResult]) -> list[RequirementView]:
     requirements: list[RequirementView] = merge_extraction_results(parts)
+    if view.contract_version == "requirements-6":
+        return join_overlapping_claims(requirements)
     return (
         remove_contained_claims(requirements)
         if view.contract_version == "requirements-5"

@@ -51,3 +51,49 @@ def source_contains(parent: SourceRef, source: SourceRef) -> bool:
         source.fragment_id,
         source.locator,
     ) and source.quote in parent.quote
+
+
+def join_overlapping_claims(requirements: list[RequirementView]) -> list[RequirementView]:
+    """Join only a verified suffix/prefix overlap; never reconstruct a source quote."""
+    result: list[RequirementView] = remove_contained_claims(requirements)
+    while (joined := join_first_boundary(result)) is not None:
+        result = joined
+    return result
+
+
+def join_first_boundary(requirements: list[RequirementView]) -> list[RequirementView] | None:
+    for index, left in enumerate(requirements):
+        for offset, right in enumerate(requirements[index + 1 :], index + 1):
+            merged: RequirementView | None = join_boundary(left=left, right=right) or join_boundary(
+                left=right, right=left
+            )
+            if merged is not None:
+                return [
+                    merged if position == index else item
+                    for position, item in enumerate(requirements)
+                    if position != offset
+                ]
+    return None
+
+
+def join_boundary(left: RequirementView, right: RequirementView) -> RequirementView | None:
+    if left.category != right.category or not all(
+        is_verbatim_claim(item) for item in (left, right)
+    ):
+        return None
+    tail: SourceRef = left.sources[-1]
+    head: SourceRef = right.sources[0]
+    shared: SourceRef | None = (
+        tail if source_contains(tail, head) else head if source_contains(head, tail) else None
+    )
+    if shared is None:
+        return None
+    sources: list[SourceRef] = [*left.sources[:-1], shared, *right.sources[1:]]
+    text: str = "\n".join(source.quote for source in sources)
+    return RequirementView(
+        id=left.id,
+        category=left.category,
+        original_text=text,
+        normalized_text=text,
+        sources=sources,
+    )
