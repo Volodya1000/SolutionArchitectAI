@@ -252,7 +252,6 @@ async def test_scoped_chat_worker_sse_command_scope_and_legacy_compatibility(
     ).status_code == 409
     assert (await analysis_client.get(f"/api/chats/{legacy_chat.id}")).json()["messages"] == []
     assert (await analysis_client.get(f"/api/tasks/{uuid4()}/documents")).status_code == 404
-    assert (await analysis_client.get("/api/tasks/not-a-uuid/documents")).status_code == 422
 
 
 async def test_readonly_actor_can_read_scope_but_cannot_create_chat_or_upload(

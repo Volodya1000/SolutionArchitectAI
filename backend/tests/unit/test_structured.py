@@ -64,6 +64,16 @@ class ScriptedModel:
         self.started: asyncio.Event = asyncio.Event()
         self.closed: bool = False
 
+    async def wait_for_start(self, task: asyncio.Task[Answer]) -> None:
+        try:
+            await asyncio.wait_for(self.started.wait(), timeout=1)
+        except TimeoutError:
+            if task.done():
+                task.result()
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            raise
+
     async def invoke[T: BaseModel](
         self, request: StructuredRequest, _schema: type[T]
     ) -> StructuredResponse[T]:
@@ -296,7 +306,7 @@ async def test_cancellation_event_closes_in_flight_request_without_retry() -> No
             response_decoder=PydanticResponseDecoder(),
         ).generate(structured_request(), Answer, execution)
     )
-    await model.started.wait()
+    await model.wait_for_start(task)
     execution.cancellation.set()
     with pytest.raises(StructuredGenerationFailure) as error:
         await asyncio.wait_for(task, timeout=1)
@@ -419,7 +429,7 @@ async def test_direct_task_cancellation_propagates_and_closes_upstream() -> None
             response_decoder=PydanticResponseDecoder(),
         ).generate(structured_request(), Answer, budget())
     )
-    await model.started.wait()
+    await model.wait_for_start(task)
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task

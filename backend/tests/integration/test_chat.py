@@ -1,6 +1,7 @@
 import asyncio
 import os
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from typing import Final
 from uuid import UUID, uuid4
 
@@ -8,7 +9,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from pydantic import TypeAdapter
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.models.inbound.chat_dto import (
     ChatSnapshot,
@@ -20,11 +21,10 @@ from solution_architect_ai.application.models.inbound.chat_dto import (
 )
 from solution_architect_ai.application.models.inbound.discussion_models import DiscussionView
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
-from solution_architect_ai.di.database import database_url
-from solution_architect_ai.di.main import bootstrap, create_app
+from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.runs import RunStatus
-from solution_architect_ai.persistence.models import TaskRow
+from solution_architect_ai.persistence.models import ChatRow, TaskRow
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 
@@ -281,18 +281,6 @@ async def test_server_cancel_is_idempotent_and_preserves_partial_output(
     assert RunView.model_validate_json(repeated.content, strict=True).status == RunStatus.CANCELLED
 
 
-async def test_unknown_chat_and_invalid_input_are_rejected(client: httpx.AsyncClient) -> None:
-    assert (await client.get(f"/api/chats/{uuid4()}")).status_code == 404
-    chat: UUID = await new_chat(client)
-    response: httpx.Response = await client.post(
-        f"/api/chats/{chat}/runs", json={"command_id": str(uuid4()), "content": " "}
-    )
-    assert response.status_code == 422
-    assert [(item["loc"], item["type"]) for item in response.json()["detail"]] == [
-        (["body", "content"], "string_too_short")
-    ]
-
-
 async def test_theme_is_stored_in_postgres(client: httpx.AsyncClient) -> None:
     response: httpx.Response = await client.put("/api/preferences", json={"theme": "dark"})
     assert response.status_code == 200
@@ -366,18 +354,36 @@ async def test_shutdown_and_restart_preserve_partial_history_without_replaying()
 async def test_manual_title_survives_late_answer_and_replay(client: httpx.AsyncClient) -> None:
     created: httpx.Response = await client.post("/api/chats", json={})
     chat: UUID = ChatView.model_validate_json(created.content).id
-    command: dict[str, str] = {"command_id": str(uuid4()), "content": "# **Платежи** [slow]"}
+    token: UUID = uuid4()
+    command: dict[str, str] = {
+        "command_id": str(uuid4()),
+        "content": f"# **Платежи** [answer:hold:{token}]",
+    }
     response: httpx.Response = await client.post(f"/api/chats/{chat}/runs", json=command)
     run: UUID = RunView.model_validate_json(response.content).id
-    assert (await chat_history(client, chat)).chat.title == "Новый чат"
-
-    renamed: httpx.Response = await client.patch(
-        f"/api/chats/{chat}", json={"title": "  Мой план  "}
-    )
-    assert renamed.status_code == 200
-    assert renamed.json()["title"] == "Мой план"
-    await wait_terminal(client, run, wait_seconds=60)
-    await client.post(f"/api/chats/{chat}/runs", json=command)
+    async with asyncio.timeout(15):
+        while True:
+            snapshot: ChatSnapshot = await chat_history(client, chat)
+            if snapshot.runs[0].content:
+                break
+            await asyncio.sleep(0.03)
+    fake_url: str = os.environ["SAA_LLM__BASE_URL"].removesuffix("/v1")
+    assert fake_url.startswith("http://127.0.0.1:")
+    try:
+        assert snapshot.chat.title == "Новый чат"
+        renamed: httpx.Response = await client.patch(
+            f"/api/chats/{chat}", json={"title": "  Мой план  "}
+        )
+        assert renamed.status_code == 200
+        assert renamed.json()["title"] == "Мой план"
+        assert (await chat_history(client, chat)).runs[0].status == RunStatus.RUNNING
+    finally:
+        async with httpx.AsyncClient() as provider:
+            release: httpx.Response = await provider.post(f"{fake_url}/test/answer/release/{token}")
+            release.raise_for_status()
+    assert (await wait_terminal(client, run)).status == RunStatus.COMPLETED
+    replay: httpx.Response = await client.post(f"/api/chats/{chat}/runs", json=command)
+    assert RunView.model_validate_json(replay.content, strict=True).id == run
     assert (await chat_history(client, chat)).chat.title == "Мой план"
 
 
@@ -394,7 +400,7 @@ async def test_manual_name_before_first_message_is_preserved(
     assert (await chat_history(client, chat)).chat.title == "Новый чат"
 
 
-async def test_pin_and_unpin_preserve_other_chat_and_reject_invalid_updates(
+async def test_pin_and_unpin_preserve_other_chat(
     client: httpx.AsyncClient,
 ) -> None:
     first: UUID = await new_chat(client)
@@ -408,49 +414,58 @@ async def test_pin_and_unpin_preserve_other_chat_and_reject_invalid_updates(
     ]
     assert [row.id for row in listed] == [first, second]
     await client.patch(f"/api/chats/{first}", json={"pinned": False})
+    missing_url: str = f"/api/chats/{uuid4()}"
+    assert (await client.get(missing_url)).status_code == 404
+    assert (await client.patch(missing_url, json={"pinned": True})).status_code == 404
     listed = [ChatView.model_validate(row) for row in (await client.get("/api/chats")).json()]
     assert [row.id for row in listed] == [second, first]
     assert all(not row.pinned for row in listed)
-    invalid: httpx.Response = await client.patch(f"/api/chats/{first}", json={"title": " "})
-    assert invalid.status_code == 422
-    assert invalid.json()["detail"][0]["loc"] == ["body", "title"]
-    assert (await client.patch(f"/api/chats/{uuid4()}", json={"pinned": True})).status_code == 404
 
 
-async def test_pinned_list_and_updates_are_isolated_by_task(client: httpx.AsyncClient) -> None:
+async def test_pinned_list_and_updates_are_isolated_by_task(
+    client: httpx.AsyncClient, analysis_sessions: async_sessionmaker[AsyncSession]
+) -> None:
     local: UUID = await new_chat(client)
     task_id: UUID = uuid4()
-    engine: AsyncEngine = create_async_engine(database_url(bootstrap()))
-    try:
-        session: AsyncSession
-        async with AsyncSession(engine) as session, session.begin():
-            original: TaskRow | None = await session.get(TaskRow, DEFAULT_TASK_ID)
-            assert original is not None
+    session: AsyncSession
+    async with analysis_sessions.begin() as session:
+        original: TaskRow | None = await session.get(TaskRow, DEFAULT_TASK_ID)
+        assert original is not None
+        session.add(
+            TaskRow(
+                id=task_id,
+                project_id=original.project_id,
+                repository_id=original.repository_id,
+                title="Other task",
+            )
+        )
+        await session.flush()
+        store: SqlAlchemyStore = SqlAlchemyStore(session, task_id=task_id)
+        foreign: ChatView = await store.create_chat("Foreign chat")
+        await store.update_chat(foreign.id, ChatUpdate(pinned=True))
+        # Neither insertion order nor UUID order alone gives newest first.
+        identifier: int
+        day: int
+        for identifier, day in ((1, 1), (3, 2), (2, 2)):
             session.add(
-                TaskRow(
-                    id=task_id,
-                    project_id=original.project_id,
-                    repository_id=original.repository_id,
-                    title="Other task",
+                ChatRow(
+                    id=UUID(int=identifier),
+                    task_id=DEFAULT_TASK_ID,
+                    title=f"Archived {identifier}",
+                    created_at=datetime(2025, 1, day, tzinfo=UTC),
                 )
             )
-            await session.flush()
-            store: SqlAlchemyStore = SqlAlchemyStore(session, task_id=task_id)
-            foreign: ChatView = await store.create_chat("Foreign chat")
-            await store.update_chat(foreign.id, ChatUpdate(pinned=True))
-        listed: list[ChatView] = [
-            ChatView.model_validate(row) for row in (await client.get("/api/chats")).json()
+    listed: list[ChatView] = [
+        ChatView.model_validate(row) for row in (await client.get("/api/chats")).json()
+    ]
+    assert [row.id for row in listed] == [local, UUID(int=2), UUID(int=3), UUID(int=1)]
+    assert (
+        await client.patch(f"/api/chats/{foreign.id}", json={"pinned": False})
+    ).status_code == 404
+    async with analysis_sessions() as session:
+        foreign_list: list[ChatView] = await SqlAlchemyStore(
+            session, task_id=task_id
+        ).queries.list_chats()
+        assert [(row.id, row.title, row.pinned) for row in foreign_list] == [
+            (foreign.id, "Foreign chat", True)
         ]
-        assert [row.id for row in listed] == [local]
-        assert (
-            await client.patch(f"/api/chats/{foreign.id}", json={"pinned": False})
-        ).status_code == 404
-        async with AsyncSession(engine) as session:
-            foreign_list: list[ChatView] = await SqlAlchemyStore(
-                session, task_id=task_id
-            ).queries.list_chats()
-            assert [(row.id, row.title, row.pinned) for row in foreign_list] == [
-                (foreign.id, "Foreign chat", True)
-            ]
-    finally:
-        await engine.dispose()

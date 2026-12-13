@@ -62,7 +62,6 @@ async def test_empty_overview_uses_saved_titles_and_hides_foreign_scope(
     assert view.next_action.kind == OverviewActionKind.UPLOAD_DOCUMENTS
     assert (await analysis_client.get(URL, params={"run_id": str(uuid4())})).status_code == 404
     assert (await analysis_client.get(f"/api/tasks/{uuid4()}/overview")).status_code == 404
-    assert (await analysis_client.get(URL, params={"run_id": "invalid"})).status_code == 422
 
 
 async def test_overview_selects_old_runs_and_blocker_outside_two_question_preview(

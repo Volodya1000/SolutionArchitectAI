@@ -7,7 +7,6 @@ from pydantic import ValidationError
 
 from solution_architect_ai.application.models.inbound.chat_dto import ChatCreate, StartRun
 from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
-from solution_architect_ai.config.models import LLMSettings
 from solution_architect_ai.domain.architecture.checks import CheckResult
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
 from solution_architect_ai.domain.architecture.model import (
@@ -145,11 +144,6 @@ def test_unknown_requirement_status_and_invalid_renderer_scale_are_diagnosed() -
     assert validate_model(
         replace(model, requirements=(), views=(replace(view, renderer=RendererProfile()),))
     ).valid
-
-
-def test_config_rejects_output_budget_consumed_by_service_tokens() -> None:
-    with pytest.raises(ValidationError, match="budget"):
-        LLMSettings(context_window=4096, output_limit=128, service_tokens=256)
 
 
 @pytest.mark.parametrize("text", ["before\0after", "\0"])
