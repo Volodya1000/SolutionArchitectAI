@@ -162,7 +162,7 @@ function FlowProperties({ row }: { row: DataFlowRow }) {
       <Property name="Доступ">{accessName(row.access_mode)}</Property>
       <Property name="Периодичность">{row.periodicity}</Property>
       <Property name="Окно передачи">{row.transfer_window}</Property>
-      <Property name="Готовность источника">{row.readiness}</Property>
+      <Property name="Готовность данных">{row.readiness}</Property>
     </dl>
   );
 }

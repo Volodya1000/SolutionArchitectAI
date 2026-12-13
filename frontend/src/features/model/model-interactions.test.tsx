@@ -161,6 +161,7 @@ it('follows call → response arrow → source → call on the same historical s
   expect(screen.getByRole('status', { name: 'Адрес' })).toHaveTextContent(`view=${dataViewId}`);
   await userEvent.click(within(selected).getByRole('button', { name: 'Свойства и основание' }));
   const dialog = screen.getByRole('dialog', { name: 'Получение справочника' });
+  expect(within(dialog).getByText('Готовность данных')).toBeVisible();
   expect(
     within(dialog).getByRole('link', { name: 'Открыть источник · BRD · раздел I · версия 1' }),
   ).toHaveAttribute('href', `/tasks/${modelData.task_id}/documents?version=source-v1`);
