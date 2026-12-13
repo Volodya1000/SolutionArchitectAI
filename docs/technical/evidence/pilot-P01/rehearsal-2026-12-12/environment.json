@@ -1,0 +1,48 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "available_cpus": 5,
+  "meminfo": "MemTotal:       18440076 kB",
+  "host_python": "Python 3.13.9",
+  "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)",
+  "node": "v26.13.1",
+  "pnpm": "12.21.0 (verified)",
+  "docker": "29.9.2; vfs",
+  "compose": "2.40.3",
+  "browser": "Chromium 156.0.8078.79; headless Playwright 1.65.1",
+  "baseline_application_sha": "cd23897c36a24f6ee45d1558b620c4bb2d84641a",
+  "tested_application_sha": "f35d11554fb3f12b54b6121354c30fbd9a58d0fc",
+  "baseline_backend_image": "sha256:b46ebad14e8d7b5f0b118c81c24292f41fc25b32680b64025d181863256d1fe9",
+  "fixed_backend_image": "sha256:1af705de1c80aec32ec02bf0c9bfa5cc6e14abd7d00321b275a8d6757aa663f6",
+  "frontend_image": "sha256:0cef1eacc9792d6d25725b6b9aa12c80596ece2f4e77c50522d5a7e0c3feb349",
+  "startup_attempts": [
+    {
+      "log": "build.log",
+      "result": "migration ModuleNotFoundError; no model calls"
+    },
+    {
+      "log": "observe-up.log",
+      "result": "same migration import failure; no model calls"
+    },
+    {
+      "log": "rebuild.log",
+      "result": "one Dockerfile fix; migration exit 0, backend/frontend healthy"
+    },
+    {
+      "log": "observe-start.log",
+      "result": "measurement observer attached through PYTHONPATH; no model calls"
+    }
+  ],
+  "image_regression_before": "Traceback (most recent call last):\n  File \"<stdin>\", line 2, in <module>\nModuleNotFoundError: No module named 'solution_architect_ai.di'",
+  "image_regression_after": "PASS: non-root container, migration and smoke entrypoints import without network",
+  "checkout_permissions": "directories 0700, source files 0600; host permissions unchanged by image fix",
+  "first_build_command_at": "2026-12-12T22:16:59.342296990Z",
+  "first_build_log_finished_at": "2026-12-12T22:22:01.547884+00:00",
+  "fixed_start_log_finished_at": "2026-12-12T22:26:47.181603+00:00",
+  "measurement_harness_corrections": [
+    "A1 first UI screenshot preceded status-query refresh; actual API time retained, later UI upper bound recorded separately.",
+    "B terminal UI uses a collapsed analysis summary; observer corrected to wait for that real state.",
+    "After final blocking answer the app resumes automatically, without a separate Continue button; saved answers were not resubmitted.",
+    "Headless injected Alt+Left did not navigate; keyboard return uses visible Requirements navigation instead."
+  ],
+  "operator": "Codex developer; not first-time human; no independent architect acceptance"
+}

@@ -1,0 +1,495 @@
+{
+  "stage": "before-restart",
+  "startedAt": "2026-12-12T22:50:38.980Z",
+  "tasks": [
+    {
+      "label": "A1",
+      "task": "/tasks/720a7487-ae09-4efb-9c7e-7c4accec837b",
+      "scopeChecks": [
+        {
+          "foreign": "B",
+          "resource": "extractions/5dda6446-b203-482e-afed-8531b6989d97",
+          "status": 404
+        },
+        {
+          "foreign": "B",
+          "resource": "document-versions/59207f67-66ab-4471-9595-12e22561389b/parsed",
+          "status": 404
+        },
+        {
+          "foreign": "C",
+          "resource": "extractions/e6b86c5a-16de-459a-8f0e-d9a3055ee2dc",
+          "status": 404
+        },
+        {
+          "foreign": "C",
+          "resource": "document-versions/d4df3b50-87fd-4ee9-b654-bcdef08382d1/parsed",
+          "status": 404
+        },
+        {
+          "foreign": "A2",
+          "resource": "extractions/a2654809-d925-4125-ac6e-9ebd44b1d5b9",
+          "status": 404
+        },
+        {
+          "foreign": "A2",
+          "resource": "document-versions/0033b199-bc74-4bca-a0fc-3489b333bd7f/parsed",
+          "status": 404
+        }
+      ],
+      "originalSha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "requirements": [
+        "feabb985-9273-41b3-91c3-adf2fc08538d",
+        "075cbc58-dc3c-40a3-8042-cc2a4d3990b9",
+        "8d193ae4-3e33-4002-93b2-835c1b4940d8",
+        "db770589-b515-456b-8945-18d8428b300d",
+        "641534c6-6131-4f29-b168-255c456f2488",
+        "57944936-1ae7-4d3a-96fe-7088aa327e06",
+        "196c5146-a125-4e65-81f2-6515abed5259",
+        "ce19d02e-8de6-492d-9303-a9a9c0e1a824",
+        "e3f49d45-a180-49c6-84ae-21bddf2be7da",
+        "1347e228-747f-4d25-87a0-d1457239d9a1",
+        "30a35ad2-3430-4449-8c58-3f3518c6b28d",
+        "a35855b5-0666-4508-a5d4-8bd28dd96890",
+        "07b39db5-d727-43b9-8448-e6e2f9512bea",
+        "5d62e873-8b55-4a96-946a-cd06d5cb4d70",
+        "c02e146a-0166-433f-838a-a3ed28f600c7",
+        "aab14de5-706f-41a8-99e4-65bbd25f12ac",
+        "f6f2827e-cc73-40cd-a957-31212a949111",
+        "b2edf5c3-eaef-42c1-86a5-5f9ff3918cf4",
+        "37db18b9-570c-4441-8291-881622540352",
+        "533e29ae-59a9-4d42-ad2a-d599f58ddd1c",
+        "3fc8cce4-db8c-4f19-9896-c591c4e7f8de",
+        "175445d0-9b5f-4a99-ad47-f11f52e0c934",
+        "69d2248b-98dc-4d3d-b5fd-54a40838de83",
+        "eee7695a-0bbe-4f70-b53d-7324e80628bf",
+        "c38cbce5-1e6e-41f8-adb9-62662ed84187",
+        "54299bdb-ac1c-4f5e-9001-ac2f1ed39a4f",
+        "c8a16bf7-da65-4d92-beac-bbd4e835326c",
+        "d3d8ec55-8d84-4597-8cfc-9be110d78997",
+        "ae68a9b7-93de-4d7c-9c0b-3236f795d8eb",
+        "5c235d95-0795-4c79-bf39-f043f57e40f6",
+        "e1959780-8ef2-42b8-b632-cdbf956fb4da",
+        "e04384ac-c2ad-46ca-b1fa-4cf23323a8bd",
+        "d9b243fe-fce2-40a2-b8c4-224bd9a2ffdc",
+        "4aba7060-e59c-499d-8224-e418ba8a5be3",
+        "5f040fbc-8708-481c-84fb-fe67971a7902",
+        "0115ce41-074d-4aec-9204-9930b3674850",
+        "ce4f9f08-be78-412e-85eb-6f58a8ac79da",
+        "5491d456-09d1-4718-857b-a182808359ae",
+        "b3b89204-13a2-4434-b654-7749e64782e9",
+        "4a399e48-cb3d-4bf3-a3eb-d1d33cd2c8b5",
+        "a9ce428b-1f11-4295-bd85-6c673618fb90",
+        "c9a0560a-d21d-43e5-a073-bee620d058df",
+        "b1b19ef1-a599-4c02-9775-30340cec7cce",
+        "378d1bb8-a48b-4a91-af47-a4ed4fd1003a",
+        "15c1a6e6-563b-4da7-ad22-d7d3292f1c78",
+        "3169e4d3-ac50-4a4a-865a-3300293c6d60",
+        "5b81b04d-0e96-42bf-a724-63c38fc70dd9",
+        "8f5c357c-6120-4474-9b74-dba0bb58ff3d",
+        "8a8574d4-0554-4606-85a7-1841e9e900dd",
+        "3457f893-b712-42fd-b2c0-61eebb983e03",
+        "0a178c1b-4134-4e41-8c48-7dbb8234de62",
+        "b3c6e1d6-83bf-4cf6-af09-646b8a13bad5",
+        "33271573-2bea-4ae2-a512-90fcfe4bf98d",
+        "63a75e0a-a98c-4f69-9dcb-049a165a5c37",
+        "79ffa507-c05c-489a-9453-a49112a9c249",
+        "a5346cf3-1fe4-4307-a41a-790bfda8be58",
+        "c71958eb-abe9-4158-adb9-2862973d4cd8",
+        "b25ab5ea-a07e-4b73-b4c0-68a9dfd62fed",
+        "895a735a-856e-4e10-a009-516099e5224f",
+        "e84aee47-50bc-48c3-8fa1-a6a5cbebb9a4",
+        "45f03d3e-e8eb-4c97-9ab9-ab1e1b49a28a"
+      ],
+      "questions": [],
+      "decisions": [],
+      "requests": 13,
+      "status": "failed",
+      "keyboard": {
+        "tabsToSource": 30,
+        "target": "/tasks/720a7487-ae09-4efb-9c7e-7c4accec837b/documents?version=2775ad80-bccb-4bab-8e3e-cf51ae164792&fragment=1758896b-3972-5e59-b51d-484d1e2a5009&run=042d7d17-d96f-41dc-b0b6-848f1a50b4e9",
+        "action": "Enter",
+        "altLeftNavigated": false,
+        "returnAction": "Shift+Tab × 15, Требования, Enter",
+        "focusAfterReturn": {
+          "tag": "A",
+          "href": "/tasks/720a7487-ae09-4efb-9c7e-7c4accec837b/requirements?run=042d7d17-d96f-41dc-b0b6-848f1a50b4e9"
+        },
+        "focusRestored": false
+      },
+      "citation": {
+        "source": {
+          "file_id": "13c6e607-e438-497e-a81e-f5f90ae6dc97",
+          "version_id": "2775ad80-bccb-4bab-8e3e-cf51ae164792",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "1758896b-3972-5e59-b51d-484d1e2a5009",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/15"
+          },
+          "quote": "Аналитик просматривает продажи по подразделениям за выбранный день, скачивает",
+          "status": "verified",
+          "reason": null
+        },
+        "exactInOriginalParsedFragment": true
+      },
+      "readbackPassed": true
+    },
+    {
+      "label": "B",
+      "task": "/tasks/b9e69a60-0742-44a2-9896-3f809f2c1136",
+      "scopeChecks": [
+        {
+          "foreign": "A1",
+          "resource": "extractions/042d7d17-d96f-41dc-b0b6-848f1a50b4e9",
+          "status": 404
+        },
+        {
+          "foreign": "A1",
+          "resource": "document-versions/2775ad80-bccb-4bab-8e3e-cf51ae164792/parsed",
+          "status": 404
+        },
+        {
+          "foreign": "C",
+          "resource": "extractions/e6b86c5a-16de-459a-8f0e-d9a3055ee2dc",
+          "status": 404
+        },
+        {
+          "foreign": "C",
+          "resource": "document-versions/d4df3b50-87fd-4ee9-b654-bcdef08382d1/parsed",
+          "status": 404
+        },
+        {
+          "foreign": "A2",
+          "resource": "extractions/a2654809-d925-4125-ac6e-9ebd44b1d5b9",
+          "status": 404
+        },
+        {
+          "foreign": "A2",
+          "resource": "document-versions/0033b199-bc74-4bca-a0fc-3489b333bd7f/parsed",
+          "status": 404
+        }
+      ],
+      "originalSha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "requirements": [
+        "6896d9e3-970f-42ed-bc0d-2c2cf858ddbd",
+        "6c0f3b19-4204-4d70-b292-0cb6445409ab",
+        "6b8b02c2-c5be-47f1-a90e-1313cdcd5f93",
+        "25fa4a1d-1efd-4b96-828b-cdb5b8e81f62",
+        "dafe8c1e-4aec-4110-a9a1-8dba925a9b44",
+        "b8bc9c72-b59a-4e1c-8d5d-2762ad5dd9d3",
+        "cfd58d66-6369-40a1-949e-f8c3b64f8cd1",
+        "b2a76708-d356-4dd3-bdfe-628c61e2338e",
+        "2ef14a93-2785-4416-a8b7-00fab29f84b8",
+        "5ef60a24-d619-4e81-ab74-9ab34ab4050f"
+      ],
+      "questions": [
+        {
+          "id": "cde3cf46-ad22-4186-8f88-bf8e2b65a4f7",
+          "status": "answered",
+          "revision": 1
+        },
+        {
+          "id": "8a568dbe-fd78-45c0-9a0b-ba2efe215ba1",
+          "status": "open",
+          "revision": 1
+        },
+        {
+          "id": "ca610ac0-b86a-483f-8782-a3978afad421",
+          "status": "assumed",
+          "revision": 1
+        }
+      ],
+      "decisions": [
+        "5bbf8735-8e6e-463c-80e8-7d333948a4e0",
+        "f616f3ce-dc55-469b-96dc-63eae05c8088"
+      ],
+      "requests": 16,
+      "status": "completed",
+      "keyboard": {
+        "tabsToSource": 26,
+        "target": "/tasks/b9e69a60-0742-44a2-9896-3f809f2c1136/documents?version=59207f67-66ab-4471-9595-12e22561389b&fragment=ae7e312e-b209-5a46-aa55-98d01a7b4c1e&run=5dda6446-b203-482e-afed-8531b6989d97",
+        "action": "Enter",
+        "altLeftNavigated": false,
+        "returnAction": "Shift+Tab × 15, Требования, Enter",
+        "focusAfterReturn": {
+          "tag": "A",
+          "href": "/tasks/b9e69a60-0742-44a2-9896-3f809f2c1136/requirements?run=5dda6446-b203-482e-afed-8531b6989d97"
+        },
+        "focusRestored": false
+      },
+      "citation": {
+        "source": {
+          "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+          "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+          "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+          "fragment_id": "ae7e312e-b209-5a46-aa55-98d01a7b4c1e",
+          "locator": {
+            "kind": "lines",
+            "start": 5,
+            "end": 5,
+            "section": "Бронирование переговорных",
+            "path": ""
+          },
+          "quote": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует",
+          "status": "verified",
+          "reason": null
+        },
+        "exactInOriginalParsedFragment": true
+      },
+      "mismatchedQuestion": {
+        "id": "cde3cf46-ad22-4186-8f88-bf8e2b65a4f7",
+        "text": "Каким образом система определяет, какой из двух одновременных запросов на одну комнату получает подтверждение, а какой — отказ?",
+        "requirementId": "2ef14a93-2785-4416-a8b7-00fab29f84b8",
+        "requirementText": "При недоступности справочника создание новых броней приостанавливается, уже подтверждённые сохраняются.\nДополнительный приоритет победителя не требуется. Подтверждение получает один запрос, остальные видят конфликт и обновлённую занятость. Конкретный технический механизм предлагает проектировщик."
+      },
+      "readbackPassed": true
+    },
+    {
+      "label": "C",
+      "task": "/tasks/27414a15-92dc-487d-b4b2-5eec473230b5",
+      "scopeChecks": [
+        {
+          "foreign": "A1",
+          "resource": "extractions/042d7d17-d96f-41dc-b0b6-848f1a50b4e9",
+          "status": 404
+        },
+        {
+          "foreign": "A1",
+          "resource": "document-versions/2775ad80-bccb-4bab-8e3e-cf51ae164792/parsed",
+          "status": 404
+        },
+        {
+          "foreign": "B",
+          "resource": "extractions/5dda6446-b203-482e-afed-8531b6989d97",
+          "status": 404
+        },
+        {
+          "foreign": "B",
+          "resource": "document-versions/59207f67-66ab-4471-9595-12e22561389b/parsed",
+          "status": 404
+        },
+        {
+          "foreign": "A2",
+          "resource": "extractions/a2654809-d925-4125-ac6e-9ebd44b1d5b9",
+          "status": 404
+        },
+        {
+          "foreign": "A2",
+          "resource": "document-versions/0033b199-bc74-4bca-a0fc-3489b333bd7f/parsed",
+          "status": 404
+        }
+      ],
+      "originalSha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "requirements": [
+        "4f4f5669-c025-4e0f-a2a2-a67e8e6f26d0",
+        "003f950e-4e30-47c2-95fe-37d60148eb39",
+        "f96be59b-41fd-4855-b068-f54c7f6779bb",
+        "3fdf3eff-a5da-4676-9f29-50228d735bd6",
+        "854a1cb2-b459-47e8-ad35-7facfadcf84e",
+        "ee2dcc52-3383-4f61-93e6-4955fe28f9cc",
+        "fbc0207c-472f-4c8f-a43a-ba09e6a56819",
+        "fed9fdc0-416b-4bb5-9a63-ca1a64466737",
+        "e49b30c1-5217-4bbe-b541-14517e9f2b5b",
+        "b315950e-d397-4619-9687-c1705bb95610",
+        "d5ba57a5-ce5f-470b-bfb3-154a893970a2",
+        "317df89d-5756-4531-aaef-4ddeb8c61822",
+        "9298e8a9-6c4a-4e27-a3f7-be9054f2784f"
+      ],
+      "questions": [
+        {
+          "id": "d97b1ee5-413c-4921-8e9a-9294d6f6443e",
+          "status": "open",
+          "revision": 1
+        },
+        {
+          "id": "d1caa9fd-ebfd-4f1a-88d3-76c64af7f362",
+          "status": "open",
+          "revision": 1
+        },
+        {
+          "id": "39729bf2-9200-47e1-be94-e21e701e9a90",
+          "status": "open",
+          "revision": 1
+        },
+        {
+          "id": "b8b9ba73-ef17-4957-9b43-b56c7132131c",
+          "status": "answered",
+          "revision": 1
+        }
+      ],
+      "decisions": [
+        "6b411646-ad94-4d10-8c4e-75de230aec16"
+      ],
+      "requests": 18,
+      "status": "waiting_input",
+      "keyboard": {
+        "tabsToSource": 25,
+        "target": "/tasks/27414a15-92dc-487d-b4b2-5eec473230b5/documents?version=d4df3b50-87fd-4ee9-b654-bcdef08382d1&fragment=8c318b5f-dfe9-5502-a16a-92a5c248ab60&run=e6b86c5a-16de-459a-8f0e-d9a3055ee2dc",
+        "action": "Enter",
+        "altLeftNavigated": false,
+        "returnAction": "Shift+Tab × 15, Требования, Enter",
+        "focusAfterReturn": {
+          "tag": "A",
+          "href": "/tasks/27414a15-92dc-487d-b4b2-5eec473230b5/requirements?run=e6b86c5a-16de-459a-8f0e-d9a3055ee2dc"
+        },
+        "focusRestored": false
+      },
+      "citation": {
+        "source": {
+          "file_id": "986bd4b3-11ec-46df-b23b-2c5eb03b906d",
+          "version_id": "d4df3b50-87fd-4ee9-b654-bcdef08382d1",
+          "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+          "fragment_id": "8c318b5f-dfe9-5502-a16a-92a5c248ab60",
+          "locator": {
+            "kind": "paragraph",
+            "start": 4,
+            "end": 4,
+            "section": "Задача",
+            "path": "body/block/4"
+          },
+          "quote": "Сотрудник подаёт заявку на один ноутбук.",
+          "status": "verified",
+          "reason": null
+        },
+        "exactInOriginalParsedFragment": true
+      },
+      "readbackPassed": true
+    },
+    {
+      "label": "A2",
+      "task": "/tasks/24944472-7ae5-4b84-9777-43031a01c946",
+      "scopeChecks": [
+        {
+          "foreign": "A1",
+          "resource": "extractions/042d7d17-d96f-41dc-b0b6-848f1a50b4e9",
+          "status": 404
+        },
+        {
+          "foreign": "A1",
+          "resource": "document-versions/2775ad80-bccb-4bab-8e3e-cf51ae164792/parsed",
+          "status": 404
+        },
+        {
+          "foreign": "B",
+          "resource": "extractions/5dda6446-b203-482e-afed-8531b6989d97",
+          "status": 404
+        },
+        {
+          "foreign": "B",
+          "resource": "document-versions/59207f67-66ab-4471-9595-12e22561389b/parsed",
+          "status": 404
+        },
+        {
+          "foreign": "C",
+          "resource": "extractions/e6b86c5a-16de-459a-8f0e-d9a3055ee2dc",
+          "status": 404
+        },
+        {
+          "foreign": "C",
+          "resource": "document-versions/d4df3b50-87fd-4ee9-b654-bcdef08382d1/parsed",
+          "status": 404
+        }
+      ],
+      "originalSha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "requirements": [
+        "d299b5df-1c9a-466c-997a-50bc1770b423",
+        "2b82a37b-ac54-4a47-843a-642fc5896cbd",
+        "6a021c6f-4fa1-43e9-8b1e-310c68fdb204",
+        "b33fee5b-182b-48ae-9f2e-db9f2d5865d4",
+        "fe19bb46-2c26-4203-8b29-1dc34ce50370",
+        "3376fa53-4119-40c5-b1a7-fb35a3e680fc",
+        "2d8b71e3-e17d-46b1-ab56-ce6f83fb986b",
+        "a6c67c8d-6bc3-4848-86e4-7cedb8b680ea",
+        "fbe32632-c582-4212-8c2c-47aca5529a31",
+        "0fdae8aa-1b22-4d27-bb10-75a4f3b69957",
+        "4ea0d24b-57d6-42c8-9bae-f649b3ab9e26",
+        "8f05bb83-993a-4ee7-b358-8fff3d2ea43e",
+        "ab64e1a3-e893-43a8-919c-5ec761ba94c1",
+        "3e5f236b-ab3b-4526-a3b8-1d37ecc7c7ef",
+        "91dee4e9-07b5-48ed-9e4c-2b9eca01a522",
+        "e16b8835-9a92-4e02-ae07-963a716ef4b5",
+        "087dc16a-eb2e-491f-bd24-a7ba3624d311",
+        "19e5ae97-8452-440a-9773-50558d1a5be6",
+        "a06e0818-f6e0-44c7-b692-fcc1b96438a8",
+        "cabbb733-dc89-413c-9516-bc23ddf97b27",
+        "effacb1f-a3fa-47db-8e14-64594b941110",
+        "0935f390-dcba-4949-adda-b605d8b7771f",
+        "8ec07527-4de6-4e3b-ae61-86324a442eed",
+        "095425b5-9eae-4b22-b147-08824ec18c07",
+        "0b85ee6a-1ff8-4f42-850d-4eb9da2c7302",
+        "3eb2d0e6-2d9c-4de2-ae4d-05e5d4e48bc7",
+        "853bef44-43ae-42aa-a7e4-8808b3d71124",
+        "30f592f7-cf4a-4e4e-82aa-f54c73a1e6dd",
+        "30d1fef9-f293-4ae4-96c2-d6dbcc4c8392",
+        "c4b87471-da53-4cd5-8c5d-06bd1098290e",
+        "794313c6-a836-4d49-938b-4c7b15a20a2f",
+        "8217c860-e19c-493d-9023-445555a8c115",
+        "f267cf9f-7b4b-45a5-b522-9c448a3dcf17",
+        "cd3110ff-8a1d-46cd-af94-cb667b3cf1bf",
+        "1ca75efd-3f51-4877-8781-14360fe549d6",
+        "90466677-5ec8-4967-967c-71e84e578f45",
+        "6ae69b8c-bb44-49f1-b2e9-91004400dfbd",
+        "288b1e9f-aec7-45ff-acef-721e1cb80a51",
+        "083557bb-7b3c-4c89-ae15-3f5423a7174d",
+        "ba2f3c3e-972d-48f8-8b00-eec9c468e380",
+        "bcd7590b-e0ad-4532-8da3-4750122b313e",
+        "15c1a80a-5d04-44ab-b6ee-775260f5aab4",
+        "17ddf6ba-268d-4a11-89cf-47ea67518e27",
+        "17c329ab-de3f-414a-86fe-80de81ff8532",
+        "166ed753-a067-4cd9-b551-923207d66a7e",
+        "5b0e45a6-7292-4077-a6de-56ed96343f2c",
+        "956a55b2-a607-4fdc-80f1-611bf57c8708",
+        "aae83cee-2582-496b-b3e5-9a6c12aad263",
+        "8c1cb073-89ad-43de-a020-0fca0864ddbe",
+        "b528e5f3-ebca-4754-9bfc-f779393fb218",
+        "8ec07d16-39fc-4e7d-b149-254276855013",
+        "ca4a99b6-9919-4260-b6ef-815f7be98f48",
+        "01cfef62-e602-4b2e-93bb-f06854c90467"
+      ],
+      "questions": [],
+      "decisions": [],
+      "requests": 13,
+      "status": "failed",
+      "keyboard": {
+        "tabsToSource": 30,
+        "target": "/tasks/24944472-7ae5-4b84-9777-43031a01c946/documents?version=0033b199-bc74-4bca-a0fc-3489b333bd7f&fragment=4983a2d7-2441-5876-87ff-47ee4eff4667&run=a2654809-d925-4125-ac6e-9ebd44b1d5b9",
+        "action": "Enter",
+        "altLeftNavigated": false,
+        "returnAction": "Shift+Tab × 15, Требования, Enter",
+        "focusAfterReturn": {
+          "tag": "A",
+          "href": "/tasks/24944472-7ae5-4b84-9777-43031a01c946/requirements?run=a2654809-d925-4125-ac6e-9ebd44b1d5b9"
+        },
+        "focusRestored": false
+      },
+      "citation": {
+        "source": {
+          "file_id": "59a64516-81c3-4b93-be92-65cfe21643d1",
+          "version_id": "0033b199-bc74-4bca-a0fc-3489b333bd7f",
+          "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+          "fragment_id": "4983a2d7-2441-5876-87ff-47ee4eff4667",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/27"
+          },
+          "quote": "Система                       Выполняет двухфакторную",
+          "status": "verified",
+          "reason": null
+        },
+        "exactInOriginalParsedFragment": true
+      },
+      "readbackPassed": true
+    }
+  ],
+  "automated": true,
+  "humanAcceptance": false,
+  "browser": "156.0.8078.79",
+  "completedAt": "2026-12-12T22:50:56.411Z"
+}

@@ -1,0 +1,74 @@
+{
+  "A1": {
+    "binding": {
+      "task_id": "720a7487-ae09-4efb-9c7e-7c4accec837b",
+      "project_id": "10000000-0000-4000-8000-000000000001",
+      "workspace_id": "10000000-0000-4000-8000-000000000004",
+      "repository_id": "bd11b920-257e-4331-89c1-f47df9ea8ae4",
+      "branch_ref": "refs/heads/task/720a7487-ae09-4efb-9c7e-7c4accec837b",
+      "base_main_sha": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "head_sha": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "git_state": "ready"
+    },
+    "observed_head": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+    "published_draft_version": null,
+    "published_head": null,
+    "draft_version": null,
+    "draft_base": null,
+    "pending_operations": []
+  },
+  "B": {
+    "binding": {
+      "task_id": "b9e69a60-0742-44a2-9896-3f809f2c1136",
+      "project_id": "10000000-0000-4000-8000-000000000001",
+      "workspace_id": "10000000-0000-4000-8000-000000000004",
+      "repository_id": "bd11b920-257e-4331-89c1-f47df9ea8ae4",
+      "branch_ref": "refs/heads/task/b9e69a60-0742-44a2-9896-3f809f2c1136",
+      "base_main_sha": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "head_sha": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "git_state": "ready"
+    },
+    "observed_head": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+    "published_draft_version": null,
+    "published_head": null,
+    "draft_version": null,
+    "draft_base": null,
+    "pending_operations": []
+  },
+  "C": {
+    "binding": {
+      "task_id": "27414a15-92dc-487d-b4b2-5eec473230b5",
+      "project_id": "10000000-0000-4000-8000-000000000001",
+      "workspace_id": "10000000-0000-4000-8000-000000000004",
+      "repository_id": "bd11b920-257e-4331-89c1-f47df9ea8ae4",
+      "branch_ref": "refs/heads/task/27414a15-92dc-487d-b4b2-5eec473230b5",
+      "base_main_sha": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "head_sha": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "git_state": "ready"
+    },
+    "observed_head": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+    "published_draft_version": null,
+    "published_head": null,
+    "draft_version": null,
+    "draft_base": null,
+    "pending_operations": []
+  },
+  "A2": {
+    "binding": {
+      "task_id": "24944472-7ae5-4b84-9777-43031a01c946",
+      "project_id": "10000000-0000-4000-8000-000000000001",
+      "workspace_id": "10000000-0000-4000-8000-000000000004",
+      "repository_id": "bd11b920-257e-4331-89c1-f47df9ea8ae4",
+      "branch_ref": "refs/heads/task/24944472-7ae5-4b84-9777-43031a01c946",
+      "base_main_sha": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "head_sha": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "git_state": "ready"
+    },
+    "observed_head": "14fdae22c3fa5f6636b0de012060c382f6b8913f",
+    "published_draft_version": null,
+    "published_head": null,
+    "draft_version": null,
+    "draft_base": null,
+    "pending_operations": []
+  }
+}
