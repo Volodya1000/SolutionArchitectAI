@@ -43,21 +43,29 @@ async def main() -> None:
     data: dict[str, object] = json.loads(arguments.record.read_text(encoding="utf-8"))
     document: ParsedDocument = TypeAdapter(ParsedDocument).validate_python(data["parsed"])
     requirements: list[RequirementView] = TypeAdapter(list[RequirementView]).validate_python(data["run"]["requirements"])
-    profile: ModelProfile = ModelProfile("gemini-3.1-flash-lite", StructuredMode.JSON_TEXT, 12288, 6912)
+    stored: dict[str, object] = data["run"]["model_profile"]
+    profile: ModelProfile = ModelProfile(
+        stored["model"], StructuredMode(stored["structured_mode"]), stored["context_window"],
+        stored["output_limit"], stored["service_tokens"], stored["input_limit"], stored["shared_context"],
+    )
     original: ClarificationContext = builder_module.ClarificationContextBuilder().build_fragments(
         builder_module.ClarificationContextBuilder().build((document,), [], [], [], profile).part.fragments,
         requirements, [], [], profile, pipeline_versions=current_extraction_pipeline_versions(),
     )
     generator: StructuredOutputGenerator = StructuredOutputGenerator(
         NoModel(), GenerationPolicy(1, 1800, 2, 128, 60, profile.input_budget),
-        LangChainTokenCounter(2, chat_prompt=False), retry_executor=TenacityRetryExecutor(),
+        LangChainTokenCounter(stored["approximate_chars_per_token"], chat_prompt=False), retry_executor=TenacityRetryExecutor(),
         technical_execution=AsyncioTechnicalExecution(), response_decoder=PydanticResponseDecoder(),
     )
     planner: planner_module.ClarificationContextPlanner = planner_module.ClarificationContextPlanner(generator, 2)
     with patch.object(builder_module, "clarification_payload_json", full_payload), patch.object(planner_module, "clarification_payload_json", full_payload):
         before: list[ClarificationContext] = await planner.plan(original)
     after: list[ClarificationContext] = await planner.plan(original)
-    metrics: dict[str, object] = {"input_record": str(arguments.record), "model_calls": 0, "profile": {"context": 12288, "output": 6912}}
+    metrics: dict[str, object] = {"input_record": str(arguments.record), "model_calls": 0, "profile": {
+        "context": profile.context_window, "output": profile.output_limit, "service_tokens": profile.service_tokens,
+        "input_limit": profile.input_limit, "shared_context": profile.shared_context,
+        "approximate_chars_per_token": stored["approximate_chars_per_token"],
+    }}
     for label, windows in (("before", before), ("after", after)):
         sources: set[tuple[str, int, str]] = {(str(fragment.fragment_id), fragment.offset, fragment.text) for window in windows for fragment in window.part.fragments}
         assert sources == {(str(fragment.fragment_id), fragment.offset, fragment.text) for fragment in original.part.fragments}

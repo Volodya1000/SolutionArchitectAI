@@ -59,3 +59,5 @@ def test_conflict_question_targets_both_source_rules_without_unrelated_same_frag
     assert len(bound.requirement_ids) == 3
     assert bound.sources == original_sources
     assert question.requirement_ids == [conflict.id]
+    assert all(source.quote in bound.text for source in original_sources)
+    assert bound.dependent_decision == question.dependent_decision

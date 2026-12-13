@@ -80,7 +80,7 @@ async def test_full_reporting_pipeline_freezes_initial_artifacts(
     version: DocumentVersionView
     extraction: ExtractionView
     version, extraction = await complete_reporting_analysis(analysis_client)
-    assert len(extraction.requirements) == 11
+    assert len(extraction.requirements) == 45
     command: dict[str, object] = {
         "operation_id": str(uuid4()),
         "expected_version": 0,
@@ -97,7 +97,7 @@ async def test_full_reporting_pipeline_freezes_initial_artifacts(
     assert draft.version == 1
     assert draft.model is not None
     assert draft.model.analysis is not None
-    assert len(draft.model.requirements) == 11
+    assert len(draft.model.requirements) == 45
     assert {item.code for item in draft.model.requirements} == {
         "R-01",
         "R-02",
@@ -119,7 +119,7 @@ async def test_full_reporting_pipeline_freezes_initial_artifacts(
     assert draft.model.analysis.questions == ()
     assert draft.model.analysis.answers == ()
     assert draft.model.analysis.risks == ()
-    assert len(draft.model.analysis.source_check_ids) == 11
+    assert len(draft.model.analysis.source_check_ids) == 45
     assert {pin.version_id for pin in draft.model.analysis.sources} == {version.version_id}
     assert_reporting_records(draft.model)
     artifacts: list[AnalysisArtifactView] = []
@@ -151,23 +151,32 @@ def assert_reporting_records(model: ArchitectureModel) -> None:
     records += TypeAdapter(tuple[ReportingRequirement, ...]).validate_json(
         (FIXTURES / "initial-facts.json").read_bytes()
     )
-    expected: dict[str | None, ReportingRequirement] = {record.code: record for record in records}
+    records += TypeAdapter(tuple[ReportingRequirement, ...]).validate_json(
+        (FIXTURES / "context-facts.json").read_bytes()
+    )
+    expected: dict[tuple[str | None, str], ReportingRequirement] = {
+        (record.code, record.quote): record for record in records
+    }
+    assert len(records) == len(expected) == len(model.requirements) == 45
+    assert {(item.code, item.evidence[0].quote) for item in model.requirements} == set(expected)
     requirement: Requirement
     for requirement in model.requirements:
-        record: ReportingRequirement = expected[requirement.code]
+        assert len(requirement.evidence) == 1
+        quote: str | None = requirement.evidence[0].quote
+        assert quote is not None
+        record: ReportingRequirement = expected[(requirement.code, quote)]
         assert (requirement.category, requirement.original_text, requirement.normalized_text) == (
             record.category,
             record.original_text,
             record.normalized_text,
         )
-        assert len(requirement.evidence) == 1
         assert requirement.evidence[0].quote == record.quote
     assert model.objects == ()
     assert model.analysis is not None
     source_checks: tuple[CheckResult, ...] = tuple(
         check for check in model.checks if check.origin == CheckOrigin.ANALYSIS
     )
-    assert len(source_checks) == 11
+    assert len(source_checks) == 45
     assert {check.source_ids[0] for check in source_checks} == {
         pin.id for pin in model.analysis.sources
     }

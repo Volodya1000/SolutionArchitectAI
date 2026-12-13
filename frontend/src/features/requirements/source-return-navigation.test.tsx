@@ -76,22 +76,15 @@ it('restores saved register positions without a second centering of the selected
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/requirements']}>
         <Routes>
-          <Route
-            path="/requirements"
-            element={
-              <div className="workspace-content">
-                <Requirements />
-              </div>
-            }
-          />
+          <Route path="/requirements" element={<Requirements />} />
           <Route path="/documents" element={<SourceReturnLink />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   );
   const row = await screen.findByRole('row', { name: /Исходный выбранный анализ/ });
-  const register = row.closest('[data-source-register]')!;
-  const content = register.closest('.workspace-content')!;
+  const register = screen.getByLabelText('Таблица требований');
+  const content = screen.getByRole('region', { name: 'Рабочая область требований' });
   register.scrollTop = 250;
   register.scrollLeft = 20;
   content.scrollTop = 50;
@@ -99,10 +92,10 @@ it('restores saved register positions without a second centering of the selected
   center.mockClear();
   await userEvent.click(screen.getByRole('link', { name: 'Вернуться к требованию' }));
   const returned = await screen.findByRole('row', { name: /Исходный выбранный анализ/ });
-  const restored = returned.closest('[data-source-register]')!;
+  const restored = screen.getByLabelText('Таблица требований');
   expect(restored.scrollTop).toBe(250);
   expect(restored.scrollLeft).toBe(20);
-  expect(restored.closest('.workspace-content')!.scrollTop).toBe(50);
+  expect(screen.getByRole('region', { name: 'Рабочая область требований' }).scrollTop).toBe(50);
   expect(returned).toHaveFocus();
   expect(center).not.toHaveBeenCalled();
 });

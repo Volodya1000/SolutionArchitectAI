@@ -47,12 +47,7 @@ export function RunResult({
     const id = targetId ?? (blocker ? `question-${blocker}` : null);
     // RequirementTable owns row focus and restores both scroll containers.
     if (tab === 'requirements' && id?.startsWith('requirement-')) return;
-    const target = id ? document.getElementById(id) : null;
-    if (target && target !== focusedTarget.current) {
-      target.scrollIntoView?.({ block: 'center' });
-      target.focus();
-    }
-    focusedTarget.current = target;
+    focusedTarget.current = focusResultTarget(id, focusedTarget.current);
   }, [tab, filter, firstBlocker, targetId, view]);
   if (questionsPage) return <QuestionResult query={query} />;
   return (
@@ -103,6 +98,15 @@ export function RunResult({
       />
     </div>
   );
+}
+
+function focusResultTarget(id: string | null, previous: HTMLElement | null) {
+  const target = id ? document.getElementById(id) : null;
+  if (target && target !== previous) {
+    target.scrollIntoView?.({ block: 'center' });
+    target.focus();
+  }
+  return target;
 }
 
 function tabCounts(view: ClarificationView | undefined, requirements: Requirement[]) {

@@ -3,17 +3,21 @@
   "model_calls": 0,
   "profile": {
     "context": 12288,
-    "output": 6912
+    "output": 6912,
+    "service_tokens": 256,
+    "input_limit": null,
+    "shared_context": true,
+    "approximate_chars_per_token": 2.0
   },
   "before": {
-    "windows": 23,
-    "request_characters": 96422,
+    "windows": 27,
+    "request_characters": 99620,
     "complete_sources": true,
     "complete_requirement_ids": true
   },
   "after": {
-    "windows": 23,
-    "request_characters": 91995,
+    "windows": 27,
+    "request_characters": 95186,
     "complete_sources": true,
     "complete_requirement_ids": true
   }

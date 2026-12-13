@@ -113,7 +113,8 @@ async def test_selected_requirement_keeps_all_cited_fragments_and_adjacent_conti
         }
         assert len(window.payload.requirements[0].evidence) == 2
         assert all(
-            item.candidate_quote in available[item.fragment_id]
+            isinstance(item.candidate_quote, str)
+            and item.candidate_quote in available[item.fragment_id]
             for item in window.payload.requirements[0].evidence
         )
         assert source.fragments[2].text in available.values()

@@ -87,7 +87,7 @@ class RequirementsExtraction(DTO):
 
 class NonRequirementFragment(DTO):
     fragment_id: Content
-    kind: Literal["heading", "bibliographic"]
+    kind: Literal["document_title", "section_heading", "author_or_revision"]
     reason: Content
 
 
@@ -102,13 +102,12 @@ class RequirementsInventory(RequirementsExtraction):
         ),
     ]
     non_requirement_fragments: list[NonRequirementFragment] = Field(
-        default_factory=list,
         max_length=500,
         description=(
-            "Only headings/bibliography; facts, exclusions and table data are requirements."
+            "Only titles, headings, author/revision; facts, exclusions and table data are requirements."
         ),
     )
 
 
 def extraction_output_schema(prompt_version: str) -> type[RequirementsExtraction]:
-    return RequirementsInventory if prompt_version == "extract-10" else RequirementsExtraction
+    return RequirementsInventory if prompt_version == "extract-11" else RequirementsExtraction

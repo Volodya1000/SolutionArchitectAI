@@ -112,7 +112,7 @@ export function RequirementTable({
               </td>
               <td>
                 <span className="register-status">
-                  {requirementState(requirement.id, questions, decisions)}
+                  {requirementState(requirement.id, requirement.category, questions, decisions)}
                 </span>
               </td>
               <td>
@@ -135,7 +135,12 @@ export function RequirementTable({
   );
 }
 
-function requirementState(id: string, questions: Question[], decisions: Decision[]): string {
+function requirementState(
+  id: string,
+  category: Requirement['category'],
+  questions: Question[],
+  decisions: Decision[],
+): string {
   const related = questions.filter((question) => question.requirement_ids.includes(id));
   if (related.some(questionBlocksCompletion)) return 'Требуется решение';
   if (related.some((question) => question.status === 'open')) return 'Открытый вопрос';
@@ -152,5 +157,7 @@ function requirementState(id: string, questions: Question[], decisions: Decision
     return 'Допущение · открытый риск';
   if (current.some((decision) => decision.kind === 'answer')) return 'Ответ архитектора';
   if (current.some((decision) => decision.kind === 'assumption')) return 'Допущение подтверждено';
-  return 'Кандидат из документа';
+  return ['gap', 'contradiction'].includes(category)
+    ? 'Вывод модели · кандидат'
+    : 'Кандидат из документа';
 }

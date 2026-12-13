@@ -69,7 +69,7 @@ def main() -> None:
     assert settings.llm.model == "gemini-3.1-flash-lite"
     assert settings.llm.context_window == 12288
     assert settings.llm.output_limit == 6912
-    (state / "version.json").write_text(json.dumps({
+    version: dict[str, object] = {
         "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "dirty_tracked": bool(subprocess.check_output(["git", "diff", "HEAD", "--name-only"], text=True).strip()),
         "model": settings.llm.model,
@@ -77,7 +77,12 @@ def main() -> None:
         "output_limit": settings.llm.output_limit,
         "structured_mode": settings.llm.structured_mode,
         "retry": settings.llm.retry.model_dump(),
-    }, indent=2), encoding="utf-8")
+    }
+    version_path: Path = state / "version.json"
+    if not version_path.exists():
+        version_path.write_text(json.dumps(version, indent=2), encoding="utf-8")
+    boot_name: str = "boot-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ") + ".json"
+    (state / boot_name).write_text(json.dumps(version, indent=2), encoding="utf-8")
     original: Invocation = LangChainStructuredModel.invoke
 
     async def traced[T: BaseModel](

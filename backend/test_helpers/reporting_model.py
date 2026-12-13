@@ -30,6 +30,7 @@ from tools.fake_llm.server import (
     document_fragments,
     question_review_answer,
     request_payloads,
+    schema_property_requested,
 )
 
 FIXTURES: Final[Path] = Path(__file__).parents[1] / "tests/fixtures/pr4b"
@@ -43,12 +44,35 @@ class ReportingRequirement(DTO):
     code: str | None = None
 
 
+class AdministrativeFragment(DTO):
+    quote: str
+    kind: str
+    reason: str
+
+
+def reporting_inventory(body: dict[str, object]) -> dict[str, object]:
+    if not schema_property_requested(body, "non_requirement_fragments"):
+        return {}
+    records: tuple[AdministrativeFragment, ...] = TypeAdapter(
+        tuple[AdministrativeFragment, ...]
+    ).validate_json((FIXTURES / "administrative-fragments.json").read_bytes())
+    return {
+        "non_requirement_fragments": [
+            {"fragment_id": fragment["fragment_id"], "kind": record.kind, "reason": record.reason}
+            for fragment in document_fragments(body)
+            for record in records
+            if fragment["text"] == record.quote
+        ]
+    }
+
+
 def reporting_extraction_answer(body: dict[str, object]) -> str:
     requirements: list[dict[str, object]] = []
     fixture: Path
     for fixture in (
         FIXTURES / "accepted-requirements.json",
         FIXTURES / "initial-facts.json",
+        FIXTURES / "context-facts.json",
     ):
         records: tuple[ReportingRequirement, ...] = TypeAdapter(
             tuple[ReportingRequirement, ...]
@@ -73,7 +97,13 @@ def reporting_extraction_answer(body: dict[str, object]) -> str:
                     }
                 )
     return json.dumps(
-        {"requirements": requirements, "gaps": [], "contradictions": []}, ensure_ascii=False
+        {
+            "requirements": requirements,
+            "gaps": [],
+            "contradictions": [],
+            **reporting_inventory(body),
+        },
+        ensure_ascii=False,
     )
 
 
@@ -125,7 +155,7 @@ class ReportingQuestionHandler(ReportingHandler):
             (
                 item
                 for item in payload.requirements
-                if item.original_text.startswith("Получать новые продажи")
+                if (item.original_text or item.normalized_text).startswith("Получать новые продажи")
             ),
             None,
         )

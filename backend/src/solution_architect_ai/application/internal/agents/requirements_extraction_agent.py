@@ -26,7 +26,7 @@ class RequirementsExtractionAgent:
     async def extract(self, request: AgentRequest, budget: ExecutionBudget) -> AgentResult:
         schema: type[RequirementsExtraction] = (
             RequirementsInventory
-            if request.part.extraction_contract_version == "requirements-3"
+            if request.part.extraction_contract_version == "requirements-4"
             else RequirementsExtraction
         )
 

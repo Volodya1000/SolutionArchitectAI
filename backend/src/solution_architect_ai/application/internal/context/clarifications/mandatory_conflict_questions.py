@@ -1,5 +1,7 @@
 from uuid import UUID, uuid4
 
+from pydantic import TypeAdapter, ValidationError
+
 from solution_architect_ai.application.internal.context.clarifications.clarification_question_merge import (
     merge_sources,
 )
@@ -7,6 +9,7 @@ from solution_architect_ai.application.internal.context.source_fingerprints impo
     requirement_basis_fingerprint,
     requirement_fingerprint,
 )
+from solution_architect_ai.application.models.inbound.chat_dto import Text
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
@@ -29,6 +32,24 @@ def same_source_clause(left: SourceRef, right: SourceRef) -> bool:
         and bool(left.quote and right.quote)
         and (left.quote in right.quote or right.quote in left.quote)
     )
+
+
+def source_grounded_question_text(question: ClarificationQuestion, maximum_characters: int) -> str:
+    quotes: list[str] = list(
+        dict.fromkeys(
+            source.quote for source in question.sources if source.status == EvidenceStatus.VERIFIED
+        )
+    )
+    if len(quotes) < 2:
+        return question.text
+    text: str = question.text + "\n" + "\n".join(f"«{quote}»" for quote in quotes)
+    if len(text) > maximum_characters:
+        return question.text
+    try:
+        return TypeAdapter(Text).validate_python(text)
+    except ValidationError:
+        # Never truncate a clause to fit the question field; full sources remain separate.
+        return question.text
 
 
 def linked_source_rules(
@@ -94,6 +115,7 @@ def bind_confirmed_conflicts(
     *,
     link_source_rules: bool = True,
     source_fingerprints: dict[str, str] | None = None,
+    question_text_limit: int = 16000,
 ) -> list[ClarificationQuestion]:
 
     result: list[ClarificationQuestion] = [item.model_copy(deep=True) for item in questions]
@@ -126,6 +148,7 @@ def bind_confirmed_conflicts(
             question.sources = merge_sources([*question.sources, *assessment.sources])
 
         if link_source_rules:
+            question.text = source_grounded_question_text(question, question_text_limit)
             question.requirement_ids = linked_source_rules(question, requirements)
             question.requirement_fingerprints = {
                 item.id: requirement_fingerprint(item)

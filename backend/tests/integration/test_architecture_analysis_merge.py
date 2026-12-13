@@ -234,7 +234,7 @@ async def test_import_preserves_unrelated_manual_requirement_and_maps_only_selec
     expected: set[tuple[UUID, int]] = {
         (requirement.id, 1) for requirement in extraction.requirements
     }
-    assert len(expected) == len(imported.model.analysis.requirement_refs) == 11
+    assert len(expected) == len(imported.model.analysis.requirement_refs) == 45
     assert {
         (reference.id, reference.revision) for reference in imported.model.analysis.requirement_refs
     } == expected
@@ -248,7 +248,7 @@ async def test_import_preserves_unrelated_manual_requirement_and_maps_only_selec
                 )
             )
         ]
-        assert len(mapping) == 11
+        assert len(mapping) == 45
         assert set(mapping) == expected
 
 

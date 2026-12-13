@@ -1,10 +1,12 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-review-8"
+PROMPT_VERSION: Final[str] = "clarify-review-9"
 
 SOURCE_REVIEW_PROMPT: Final[str] = (
     "Independently judge whether the proposed clarification is needed for initial architectural design. "
     "First classify relevance, then check its premise, answer and blocking_justified. "
+    "Test proposed alternatives against explicit source rules: violating an unambiguous rule "
+    "is not an unresolved business choice. Omit false-premise questions. "
     "implementation_detail: choosing UI interactions, error wording, validation mechanics or ordinary "
     "implementation of an already stated outcome; omit these questions. out_of_scope: hypothetical "
     "new features such as optional notifications not requested by the source; omit them. "

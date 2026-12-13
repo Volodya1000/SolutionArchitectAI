@@ -60,7 +60,7 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
     }
     return versions == current or (
         versions == legacy
-        and current.extraction_contract_version in {"requirements-1", "requirements-3"}
+        and current.extraction_contract_version in {"requirements-1", "requirements-4"}
         and current.model_dump(include=shared_contracts)
         == legacy.model_dump(include=shared_contracts)
     )

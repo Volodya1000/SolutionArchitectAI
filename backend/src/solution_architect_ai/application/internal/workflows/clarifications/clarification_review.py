@@ -128,6 +128,7 @@ class ClarificationReview:
             source_fingerprints=fragment_fingerprints(
                 original.all_fragments or original.part.fragments
             ),
+            question_text_limit=max(1, original.profile.input_budget // 2),
         )
         retained: list[ClarificationQuestion] = []
         question: ClarificationQuestion

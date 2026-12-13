@@ -135,7 +135,12 @@ def extracted_requirements(body: object) -> str:
                 }
             )
     return json.dumps(
-        {"requirements": requirements, "gaps": [], "contradictions": []},
+        {
+            "requirements": requirements,
+            "gaps": [],
+            "contradictions": [],
+            **controlled_inventory(body),
+        },
         ensure_ascii=False,
     )
 
@@ -161,7 +166,7 @@ def controlled_inventory(body: object) -> dict[str, object]:
         "non_requirement_fragments": [
             {
                 "fragment_id": fragment["fragment_id"],
-                "kind": "bibliographic",
+                "kind": "author_or_revision",
                 "reason": "Deterministic adapter control metadata",
             }
             for fragment in document_fragments(body)
