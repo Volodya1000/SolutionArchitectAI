@@ -97,9 +97,7 @@ class RequirementsInventory(RequirementsExtraction):
         Field(
             max_length=500,
             description=(
-                "Inventory all factual clauses, including exclusions and existing assets. "
-                "Normalization only cleans layout and resolves subjects; prefer verbatim source "
-                "wording, never summarize away qualifiers, permissions, time bases or negations."
+                "Preserve source clauses verbatim; clean layout/subjects, never summarize qualifiers."
             ),
         ),
     ]
@@ -107,12 +105,10 @@ class RequirementsInventory(RequirementsExtraction):
         default_factory=list,
         max_length=500,
         description=(
-            "Exact fragment_id values of headings or bibliographic metadata ONLY. "
-            "Descriptive statements about existing systems, interfaces, access, data, scope "
-            "exclusions or constraints MUST be requirements (e.g. system_boundary), never metadata."
+            "Only headings/bibliography; facts, exclusions and table data are requirements."
         ),
     )
 
 
 def extraction_output_schema(prompt_version: str) -> type[RequirementsExtraction]:
-    return RequirementsInventory if prompt_version == "extract-9" else RequirementsExtraction
+    return RequirementsInventory if prompt_version == "extract-10" else RequirementsExtraction

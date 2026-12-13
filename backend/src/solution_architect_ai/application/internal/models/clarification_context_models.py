@@ -22,6 +22,12 @@ from solution_architect_ai.application.models.inbound.model_profile import Model
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 
 
+class CandidateQuoteReference(DTO):
+    fragment_id: str
+    start: int
+    end: int
+
+
 class ContextSource(DTO):
     fragment_id: str
     text: str
@@ -31,7 +37,7 @@ class ContextSource(DTO):
 
 class RequirementEvidenceContext(DTO):
     fragment_id: str
-    candidate_quote: str = ""
+    candidate_quote: str | CandidateQuoteReference
     status: EvidenceStatus
     reason: str | None
     source_available: bool = True

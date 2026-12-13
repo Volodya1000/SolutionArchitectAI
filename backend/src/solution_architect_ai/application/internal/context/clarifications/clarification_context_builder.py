@@ -10,6 +10,7 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPart,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
+    CandidateQuoteReference,
     ClarificationContext,
     ClarificationPayload,
     ContextCoverage,
@@ -48,12 +49,34 @@ def clarification_payload_json(
 ) -> str:
     if versions is not None and versions.clarification_prompt_version == "clarify-5":
         return payload.model_dump_json()
-    # Authentic text is already in fragments; candidate claims and verification
-    # flags remain explicit. Avoid sending the same text three times per rule.
-    return payload.model_dump_json(
+    # References replace only verified exact substrings of supplied text.
+    # Unverified candidate claims remain literal, visibly distinct from source.
+    rendered: ClarificationPayload = payload.model_copy(deep=True)
+    texts: dict[str, str] = {item.fragment_id: item.text for item in payload.fragments}
+    requirement: RequirementContext
+    evidence: RequirementEvidenceContext
+    for requirement in rendered.requirements:
+        for evidence in requirement.evidence:
+            if evidence.status != EvidenceStatus.VERIFIED or not isinstance(
+                evidence.candidate_quote, str
+            ):
+                continue
+            text: str = texts.get(evidence.fragment_id, "")
+            start: int = text.find(evidence.candidate_quote)
+            if evidence.candidate_quote and start >= 0:
+                reference: CandidateQuoteReference = CandidateQuoteReference(
+                    fragment_id=evidence.fragment_id,
+                    start=start,
+                    end=start + len(evidence.candidate_quote),
+                )
+                if len(reference.model_dump_json()) < len(evidence.candidate_quote):
+                    evidence.candidate_quote = reference
+    return rendered.model_dump_json(
         exclude={
             "requirements": {
-                "__all__": {"original_text": True, "evidence": {"__all__": {"candidate_quote"}}}
+                index: {"original_text"}
+                for index, item in enumerate(payload.requirements)
+                if item.original_text == item.normalized_text
             }
         }
     )

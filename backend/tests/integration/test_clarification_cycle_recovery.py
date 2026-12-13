@@ -332,7 +332,7 @@ async def test_evidence_retry_after_answer_review_preserves_answer_question_and_
     assert admission.failure is not None
     assert admission.failure.stage == "source_review"
     assert admission.failure.source.fragment_id == "unknown"
-    assert admission.failure.source.quote == "Неподтверждённая цитата"
+    assert admission.failure.source.quote == ""
     assert admission.failure.matching_sources == []
     await retry.retry(
         run.id, ExtractionRetry(operation_id=uuid4(), expected_requests=failed.requests)

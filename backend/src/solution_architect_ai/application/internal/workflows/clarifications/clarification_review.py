@@ -1,5 +1,5 @@
 from collections.abc import Awaitable, Callable
-from functools import partial
+from dataclasses import replace
 
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
@@ -48,6 +48,7 @@ from solution_architect_ai.application.internal.workflows.clarifications.clarifi
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
     ClarificationReviewCoverage,
+    DecisionResult,
 )
 from solution_architect_ai.application.models.inbound.conflict_assessment_models import (
     ConflictAssessment,
@@ -156,15 +157,28 @@ class ClarificationReview:
         original: ClarificationContext,
         question: ClarificationQuestion,
         budget: ExecutionBudget,
+        *,
+        decision: DecisionResult | None = None,
     ) -> list[ClarificationContext]:
         # Review requests contain sources and history, not the candidate registry.
         # Measure that exact request instead of inheriting its much smaller windows.
-        return await ClarificationContextPlanner(
+        def bind(context: ClarificationContext) -> ClarificationContext:
+            return (
+                replace(context, history=(question,), decisions=(decision,))
+                if decision
+                else context
+            )
+
+        def request(context: ClarificationContext) -> StructuredRequest:
+            return self.clarification_evidence_agent.request(question, bind(context))
+
+        windows: list[ClarificationContext] = await ClarificationContextPlanner(
             self.clarification_agent.structured_output_generator,
             budget.correction_retries,
-            request_builder=partial(self.clarification_evidence_agent.request, question),
+            request_builder=request,
             response_schema=self.clarification_evidence_agent.schema(original),
         ).plan(original, include_requirements=False)
+        return [bind(context) for context in windows]
 
     async def collect_questions(
         self,

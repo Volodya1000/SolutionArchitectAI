@@ -1,6 +1,6 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-review-7"
+PROMPT_VERSION: Final[str] = "clarify-review-8"
 
 SOURCE_REVIEW_PROMPT: Final[str] = (
     "Independently judge whether the proposed clarification is needed for initial architectural design. "

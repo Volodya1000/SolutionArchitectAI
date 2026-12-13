@@ -1,0 +1,20 @@
+{
+  "input_record": ".build/p04/final4/final4-A.json",
+  "model_calls": 0,
+  "profile": {
+    "context": 12288,
+    "output": 6912
+  },
+  "before": {
+    "windows": 23,
+    "request_characters": 96422,
+    "complete_sources": true,
+    "complete_requirement_ids": true
+  },
+  "after": {
+    "windows": 23,
+    "request_characters": 91995,
+    "complete_sources": true,
+    "complete_requirement_ids": true
+  }
+}

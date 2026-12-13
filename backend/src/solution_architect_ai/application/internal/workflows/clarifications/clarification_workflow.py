@@ -106,13 +106,7 @@ class ClarificationWorkflow:
         ]
         if not pending:
             return
-        extraction_store: ExtractionStore
-        async with self.extraction_store_context.open() as extraction_store:
-            extraction: ExtractionView = await extraction_store.get(run_id)
-            usage: BudgetUsage = await extraction_store.usage(run_id)
-        budget: ExecutionBudget = self.extraction_budget_builder.build_budget(
-            run_id, extraction, usage
-        )
+        budget: ExecutionBudget = await self.answer_review_budget(run_id)
         original: ClarificationContext = await self.build_context(run_id, view)
         review: ClarificationReview = ClarificationReview(
             self.clarification_agent,
@@ -139,7 +133,10 @@ class ClarificationWorkflow:
                 ).plan(original)
             else:
                 windows = await review.source_review_windows(
-                    answer_review_context(original, question, decision), question, budget
+                    answer_review_context(original, question, decision),
+                    question,
+                    budget,
+                    decision=decision,
                 )
             window: ClarificationContext
             for window in windows:
@@ -149,6 +146,13 @@ class ClarificationWorkflow:
             store: ClarificationStore
             async with self.clarification_store_context.open() as store:
                 await store.review_mandatory_answer(run_id, decision, verdict)
+
+    async def answer_review_budget(self, run_id: UUID) -> ExecutionBudget:
+        extraction_store: ExtractionStore
+        async with self.extraction_store_context.open() as extraction_store:
+            extraction: ExtractionView = await extraction_store.get(run_id)
+            usage: BudgetUsage = await extraction_store.usage(run_id)
+        return self.extraction_budget_builder.build_budget(run_id, extraction, usage)
 
     async def prepare_questions(self, run_id: UUID) -> None:
         view: ClarificationView = await self.get(run_id)

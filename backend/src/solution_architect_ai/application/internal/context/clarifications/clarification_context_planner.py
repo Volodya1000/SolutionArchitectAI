@@ -217,7 +217,10 @@ class ClarificationContextPlanner:
                 context.part,
                 messages=(
                     context.part.messages[0],
-                    StructuredMessage(MessageRole.USER, context.payload.model_dump_json()),
+                    StructuredMessage(
+                        MessageRole.USER,
+                        clarification_payload_json(context.payload, context.pipeline_versions),
+                    ),
                 ),
             ),
         )
