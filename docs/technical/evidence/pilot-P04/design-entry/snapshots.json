@@ -1,0 +1,68 @@
+{
+  "A1": {
+    "archived_responses": "final/primary-A",
+    "task_id": "050260ae-a480-47bb-8b24-a35090e72049",
+    "source_version_id": "9c680bea-e677-4a61-8102-599354d9fa46",
+    "source_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+    "draft_version": 1,
+    "model_digest": "3bcdd343fc137152f6d56d3a817e37a91d29b8d150369ba0b05039b93f5abc1c",
+    "run_id": "dfafec18-c389-4a51-b71c-94c60ba5ec4e",
+    "cycle": 0,
+    "resume_version": 0,
+    "digest": "87dcafd46157d91d126f3c297f735497c1341b9f5f20f1e7fb59303a100bfd35",
+    "requirements": 48,
+    "sources": 169,
+    "coverage": {
+      "complete": false,
+      "total_fragments": 189,
+      "processed_fragments": 189,
+      "warnings": [
+        "pdf_layout_and_tables_require_manual_review"
+      ]
+    }
+  },
+  "A2": {
+    "archived_responses": "final/repeat-A",
+    "task_id": "ca570388-3ad5-408b-b07c-d989c74658e4",
+    "source_version_id": "017b20da-5ec0-4c59-b229-8aecc9fe0466",
+    "source_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+    "draft_version": 1,
+    "model_digest": "ed3f38af98ceec8ac8ae80540827c9542696c5882dbd215d531147c2c838c5a3",
+    "run_id": "4ef1a92f-e31d-4b6f-bab9-a9ad9a61d49f",
+    "cycle": 0,
+    "resume_version": 0,
+    "digest": "9f946ca257215a04bc3fda6fbc2daf545049b6ec7d50a764576dffd99a8fc03f",
+    "requirements": 46,
+    "sources": 169,
+    "coverage": {
+      "complete": false,
+      "total_fragments": 189,
+      "processed_fragments": 189,
+      "warnings": [
+        "pdf_layout_and_tables_require_manual_review"
+      ]
+    }
+  },
+  "v2": {
+    "archived_responses": "final/primary-A",
+    "task_id": "050260ae-a480-47bb-8b24-a35090e72049",
+    "source_version_id": "1183429a-1e27-4662-981a-8cd9f07af911",
+    "source_sha256": "90670940c4b47713a7e681fdccb3a3f042530a01b9d5a56fc952c290a49f13a4",
+    "draft_version": 2,
+    "model_digest": "d0fd671d0af68e5ebb36f8c3951e09136cf9c7a75f374509f5c0d29f4d87b6af",
+    "run_id": "48d1874b-e0ad-48ff-8c30-c8ea9f5a3703",
+    "cycle": 0,
+    "resume_version": 0,
+    "digest": "00971ab33e01945c13b3c64a57e61c532ab416de22c7b914b8a4771e0613cf00",
+    "requirements": 48,
+    "sources": 169,
+    "coverage": {
+      "complete": false,
+      "total_fragments": 189,
+      "processed_fragments": 189,
+      "warnings": [
+        "pdf_layout_and_tables_require_manual_review"
+      ]
+    }
+  }
+}

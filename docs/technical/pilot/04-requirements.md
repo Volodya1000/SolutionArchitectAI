@@ -42,6 +42,7 @@ C дошёл до 13 кандидатов и 5 вопросов, включая 
 [сверку полных серий на Gemini](../evidence/pilot-P04/large-context/README.md)
 и [чек-лист](../evidence/pilot-P04/checklist.md). На `c077bf2` каждый документ
 занял одну часть. Сохранены обе квитанции C в каждой серии, B3 и повторный C.
+После исправления перехода [оба A приняты в черновик](../evidence/pilot-P04/design-entry/README.md).
 Прежние отрицательные результаты сохранены в [истории](../evidence/pilot-P04/continuation-2026-12-13/final-review.md).
 
 Проверь [DOCX](../../../backend/tests/unit/test_docx_parser_compatibility.py),
