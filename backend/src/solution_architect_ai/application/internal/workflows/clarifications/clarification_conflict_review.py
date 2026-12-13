@@ -11,6 +11,9 @@ from solution_architect_ai.application.internal.agents.conflict_assessment_agent
 from solution_architect_ai.application.internal.context.clarifications.clarification_context_planner import (
     ClarificationContextPlanner,
 )
+from solution_architect_ai.application.internal.context.clarifications.clarification_history_matcher import (
+    ClarificationHistoryMatcher,
+)
 from solution_architect_ai.application.internal.context.clarifications.conflict_assessment_merge import (
     record_conflict_assessment,
     summarize_conflict_assessment,
@@ -152,25 +155,48 @@ class ClarificationConflictReview:
         progress: ClarificationReviewProgress,
         proposed: list[ClarificationQuestion] | None = None,
     ) -> list[ConflictAssessment]:
+        current: bool = (
+            context.pipeline_versions is not None
+            and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-18"
+        )
         established: set[UUID] = {
             identifier
             for question in context.history
             if question.mandatory_conflict is not None
             for identifier in question.requirement_ids
         }
+        if current:
+            matcher: ClarificationHistoryMatcher = ClarificationHistoryMatcher(
+                context.all_fragments or context.part.fragments, context.requirements
+            )
+            established.update(
+                identifier
+                for question in context.history
+                if question.mandatory_conflict_resolved
+                and (rebound := matcher.rebind(question)) is not None
+                for identifier in rebound.requirement_ids
+            )
         assessments: list[ConflictAssessment] = [
             await self.assess(requirement, windows, budget, progress)
             for requirement in context.requirements
             if requirement.category == RequirementCategory.CONTRADICTION
             and requirement.id not in established
         ]
-        if (
-            context.pipeline_versions is None
-            or context.pipeline_versions.clarification_review_prompt_version
-            not in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
-        ):
-            return assessments
-        return await self.include_proposed(context, proposed or [], assessments, budget, progress)
+        candidates: list[ClarificationQuestion] = proposed or []
+        if not current:
+            if (
+                context.pipeline_versions is None
+                or context.pipeline_versions.clarification_review_prompt_version
+                not in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
+            ):
+                return assessments
+            # Replay only: pre-18 checkpoints have no explicit conflict disposition.
+            candidates = [
+                item for item in [*context.history, *candidates] if len(item.requirement_ids) >= 2
+            ]
+        return await self.include_proposed(
+            context, candidates, assessments, budget, progress, established
+        )
 
     async def include_proposed(
         self,
@@ -179,17 +205,19 @@ class ClarificationConflictReview:
         assessments: list[ConflictAssessment],
         budget: ExecutionBudget,
         progress: ClarificationReviewProgress,
+        established: set[UUID],
     ) -> list[ConflictAssessment]:
-        established: set[UUID] = {
-            identifier
-            for question in context.history
-            if question.mandatory_conflict is not None
-            for identifier in question.requirement_ids
-        }
         by_id: dict[UUID, ConflictAssessment] = {item.requirement_id: item for item in assessments}
+        explicit: frozenset[UUID] = frozenset(item.id for item in proposed)
         for candidate in question_conflict_candidates(
-            context, [*context.history, *(proposed or [])], established
+            context, proposed, established, disputed=explicit
         ):
+            if any(
+                assessment.status == "confirmed"
+                and all(pin in candidate.question.sources for pin in assessment.sources)
+                for assessment in assessments
+            ):
+                continue
             selected: list[ClarificationContext] = await self.question_windows(
                 context, candidate.question, candidate.requirement, budget
             )

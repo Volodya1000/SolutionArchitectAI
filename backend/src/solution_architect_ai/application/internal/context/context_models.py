@@ -80,6 +80,8 @@ class ContextPart:
     extraction_contract_version: str = "requirements-1"
 
     def resolve_source_label(self, identifier: str) -> str:
+        if not identifier.startswith("f") or "-" in identifier:
+            return identifier
         labels: dict[str, str] = {
             f"f{index}": str(fragment.fragment_id) for index, fragment in enumerate(self.fragments)
         }
@@ -87,6 +89,7 @@ class ContextPart:
             "requirements-5",
             "requirements-6",
             "requirements-7",
+            "requirements-8",
         }:
             labels = {
                 source_range_alias(index, start, end, len(fragment.text)): str(fragment.fragment_id)

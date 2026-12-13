@@ -76,7 +76,8 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
     first_selection: ExtractionPipelineVersions = previous_selection.model_copy(
         update={"clarification_review_prompt_version": "clarify-review-11"}
     )
-    previous_metadata: ExtractionPipelineVersions = current.model_copy(
+    previous: ExtractionPipelineVersions = previous_p04_selection()
+    previous_metadata: ExtractionPipelineVersions = previous.model_copy(
         update={
             "conflict_assessment_prompt_version": "conflict-assessment-2",
             "extraction_prompt_version": "extract-14",
@@ -85,7 +86,7 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
             "clarification_review_prompt_version": "clarify-review-12",
         }
     )
-    previous_authority: ExtractionPipelineVersions = current.model_copy(
+    previous_authority: ExtractionPipelineVersions = previous.model_copy(
         update={
             "conflict_assessment_prompt_version": "conflict-assessment-2",
             "extraction_prompt_version": "extract-14",
@@ -94,7 +95,7 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
             "clarification_review_prompt_version": "clarify-review-13",
         }
     )
-    previous_compact: ExtractionPipelineVersions = current.model_copy(
+    previous_compact: ExtractionPipelineVersions = previous.model_copy(
         update={
             "conflict_assessment_prompt_version": "conflict-assessment-2",
             "extraction_prompt_version": "extract-14",
@@ -102,7 +103,7 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
             "clarification_review_prompt_version": "clarify-review-14",
         }
     )
-    previous_coherent: ExtractionPipelineVersions = current.model_copy(
+    previous_coherent: ExtractionPipelineVersions = previous.model_copy(
         update={
             "conflict_assessment_prompt_version": "conflict-assessment-2",
             "extraction_prompt_version": "extract-15",
@@ -110,7 +111,7 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
             "clarification_review_prompt_version": "clarify-review-15",
         }
     )
-    previous_prefix: ExtractionPipelineVersions = current.model_copy(
+    previous_prefix: ExtractionPipelineVersions = previous.model_copy(
         update={
             "clarification_review_prompt_version": "clarify-review-16",
             "conflict_assessment_prompt_version": "conflict-assessment-2",
@@ -118,6 +119,7 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
     )
     return versions in (
         current,
+        previous,
         legacy,
         previous_p04,
         previous_selection,
@@ -127,4 +129,17 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
         previous_compact,
         previous_coherent,
         previous_prefix,
+    )
+
+
+def previous_p04_selection() -> ExtractionPipelineVersions:
+    return ExtractionPipelineVersions(
+        extraction_prompt_version="extract-16",
+        extraction_contract_version="requirements-7",
+        clarification_prompt_version="clarify-13",
+        clarification_contract_version="clarification-2",
+        clarification_review_prompt_version="clarify-review-17",
+        conflict_assessment_prompt_version="conflict-assessment-3",
+        structured_prompt_version="structured-4",
+        extraction_context_contract_version="adaptive-context-1",
     )

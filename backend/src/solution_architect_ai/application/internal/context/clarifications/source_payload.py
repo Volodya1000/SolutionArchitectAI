@@ -52,7 +52,15 @@ def compact_source_exclusions(sources: list[ContextSource]) -> dict[int, set[str
     return excluded
 
 
-def requirement_payload_exclusions(requirements: list[RequirementContext]) -> dict[int, set[str]]:
+def complete_ranges(requirement: RequirementContext, texts: dict[str, str] | None) -> bool:
+    return texts is not None and all(
+        item.candidate_quote == texts.get(item.fragment_id) for item in requirement.evidence
+    )
+
+
+def requirement_payload_exclusions(
+    requirements: list[RequirementContext], *, verbatim_texts: dict[str, str] | None = None
+) -> dict[int, set[str]]:
     excluded: dict[int, set[str]] = {}
     for index, requirement in enumerate(requirements):
         fields: set[str] = set()
@@ -60,6 +68,8 @@ def requirement_payload_exclusions(requirements: list[RequirementContext]) -> di
             fields.add("original_text")
         if requirement.verbatim_sources:
             fields.add("evidence")
+            if complete_ranges(requirement, verbatim_texts):
+                fields.add("normalized_text")
         if fields:
             excluded[index] = fields
     return excluded

@@ -20,7 +20,12 @@ def verify_evidence(evidence: Evidence, part: ContextPart) -> SourceRef:
     fragments: list[ContextFragment] = [
         item for item in part.fragments if str(item.fragment_id) == identifier
     ]
-    if part.extraction_contract_version in {"requirements-5", "requirements-6", "requirements-7"}:
+    if identifier != evidence.fragment_id and part.extraction_contract_version in {
+        "requirements-5",
+        "requirements-6",
+        "requirements-7",
+        "requirements-8",
+    }:
         selected: ContextFragment | None = source_selection_bindings(part).get(evidence.fragment_id)
         if selected is not None:
             fragments = [selected]

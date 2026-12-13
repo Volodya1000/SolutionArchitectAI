@@ -1,3 +1,4 @@
+from enum import StrEnum
 from typing import Literal, Self
 from uuid import UUID
 
@@ -93,7 +94,19 @@ class DecisionNeedProof(DTO):
         return self
 
 
+class DecisionOutcome(StrEnum):
+    REQUIRED = "required"
+    LATER = "later"
+    CONFLICT = "conflict"
+    ANSWERED = "answered"
+    ARCHITECT = "architect"
+    OUT_OF_SCOPE = "out_of_scope"
+    REFUTED = "refuted"
+    UNCERTAIN = "uncertain"
+
+
 class ReviewedQuestionDecision(DTO):
+    outcome: DecisionOutcome | None = Field(default=None, exclude_if=lambda value: value is None)
     component_index: int
     question: ClarificationQuestion
     in_scope: bool

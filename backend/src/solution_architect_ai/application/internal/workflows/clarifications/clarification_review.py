@@ -34,6 +34,7 @@ from solution_architect_ai.application.internal.models.clarification_review_mode
     ClarificationReviewResult,
 )
 from solution_architect_ai.application.internal.models.decision_review_selection import (
+    DecisionChecks,
     DecisionReassessmentSelection,
     DecisionReviewSelection,
 )
@@ -66,6 +67,7 @@ from solution_architect_ai.application.models.inbound.evidence_recovery_models i
     EvidenceFailureStage,
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    DecisionOutcome,
     DecisionReviewVerdict,
     QuestionReviewVerdict,
     SourceReviewVerdict,
@@ -126,7 +128,8 @@ class ClarificationReview:
             windows, budget, progress
         )
         decision_review: bool = issubclass(
-            self.clarification_evidence_agent.schema(original), DecisionReviewSelection
+            self.clarification_evidence_agent.schema(original),
+            (DecisionReviewSelection, DecisionChecks),
         )
         source_conflicts: bool = (
             original.pipeline_versions is not None
@@ -142,10 +145,11 @@ class ClarificationReview:
             questions = self.bind_legacy_pre_review_conflicts(
                 original, questions, assessments, decision_review
             )
+        disputes: list[ClarificationQuestion] = []
         if decision_review:
-            questions = await self.review_decisions(original, questions, budget, progress)
+            questions = await self.review_decisions(original, questions, budget, progress, disputes)
         if not source_conflicts:
-            assessments = await conflicts.run(original, windows, budget, progress)
+            assessments = await conflicts.run(original, windows, budget, progress, disputes)
         questions = self.bind_conflicts(original, questions, assessments, decision_review)
         if decision_review:
             await progress.publish(budget, complete=True)
@@ -214,7 +218,7 @@ class ClarificationReview:
                 decision_review,
                 source_choice=original.pipeline_versions is not None
                 and original.pipeline_versions.clarification_review_prompt_version
-                == "clarify-review-17",
+                in {"clarify-review-17", "clarify-review-18"},
             ),
         )
 
@@ -224,6 +228,7 @@ class ClarificationReview:
         questions: list[ClarificationQuestion],
         budget: ExecutionBudget,
         progress: ClarificationReviewProgress,
+        disputes: list[ClarificationQuestion] | None = None,
     ) -> list[ClarificationQuestion]:
         retained: list[ClarificationQuestion] = []
         for question in questions:
@@ -238,7 +243,16 @@ class ClarificationReview:
             verdicts: list[DecisionReviewVerdict] = await self.decision_verdicts(
                 original, question, budget, progress
             )
-            retained.extend(retain_necessary_decisions(verdicts))
+            kept: list[ClarificationQuestion] = retain_necessary_decisions(verdicts)
+            retained.extend(kept)
+            if disputes is not None:
+                disputed: set[UUID] = {
+                    item.question.id
+                    for verdict in verdicts
+                    for item in verdict.decisions
+                    if item.outcome == DecisionOutcome.CONFLICT
+                }
+                disputes.extend(item for item in kept if item.id in disputed)
         by_id: dict[UUID, list[ClarificationQuestion]] = {}
         for question in retained:
             by_id.setdefault(question.id, []).append(question)
@@ -264,6 +278,7 @@ class ClarificationReview:
                 "clarify-review-15",
                 "clarify-review-16",
                 "clarify-review-17",
+                "clarify-review-18",
             }
         )
         return (
@@ -328,6 +343,7 @@ class ClarificationReview:
                 (
                     DecisionReviewSelection,
                     DecisionReassessmentSelection,
+                    DecisionChecks,
                 ),
             ):
                 context = with_question_sources(context, question)

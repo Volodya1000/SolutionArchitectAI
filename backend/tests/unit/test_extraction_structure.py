@@ -92,7 +92,7 @@ def test_header_recognition_survives_splitting_and_window_boundaries() -> None:
         "text/markdown",
     )
     context: ContextPack = ExtractionContextBuilder(
-        LangChainTokenCounter(2, chat_prompt=False), ContextPolicy(12288, 1200, 256)
+        LangChainTokenCounter(2, chat_prompt=False), ContextPolicy(7100, 1200, 256)
     ).build((document,), "")
 
     assert len(context.parts) > 1

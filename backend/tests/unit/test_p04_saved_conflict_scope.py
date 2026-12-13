@@ -1,5 +1,5 @@
 from typing import Final
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -15,6 +15,9 @@ from solution_architect_ai.application.errors.structured_errors import Structure
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
 from solution_architect_ai.application.internal.agents.conflict_assessment_agent import (
     ConflictAssessmentAgent,
+)
+from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
+    subject_requirement_ids,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
@@ -76,12 +79,14 @@ async def test_confirmed_basis_does_not_bypass_question_premise_review() -> None
         basis="Два исходных срока",
         dependent_decision="Срок снятия",
         blocking=True,
-        requirement_ids=[candidate.id],
+        requirement_ids=[
+            UUID(item) for item in subject_requirement_ids(candidate.sources, context)
+        ],
         sources=candidate.sources,
         mandatory_conflict="Подтверждено наличие разных сроков",
     )
     model: ClarificationModel = ClarificationModel(
-        '{"resolved":false,"reason":"Срок ещё не выбран","evidence_fragment_ids":["f11","f19:0:100"],"answer_decision_ids":[],"decisions":[{"component_index":0,"decision":{"gap_key":"expiry","text":"Как автоматически снять резерв через выбранные 24 часа?","basis":"Два исходных срока","dependent_decision":"Срок снятия","blocking":true,"subject_fragment_ids":["f11","f19:0:100"]},"in_scope":true,"premise_supported":false,"answer_present":false,"design_dependency":"none","reason":"Срок ещё не выбран","evidence_fragment_ids":["f11","f19:0:100"]}],"needs":[{"component_index":0,"authority":"stakeholder","requires_stakeholder_choice":false,"minimum_compliant_behavior":"Сначала выбрать исходный срок","reason":"Нельзя предполагать выбор"}]}'
+        '{"checks":[{"outcome":"refuted","reason":"Срок ещё не выбран","evidence_fragment_ids":["f11","f19:0:100"]}]}'
     )
     review: ClarificationReview = ClarificationReview(ClarificationAgent(conflict_generator(model)))
     budget: ExecutionBudget = conflict_budget()

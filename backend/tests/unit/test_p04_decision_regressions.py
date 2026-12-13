@@ -10,6 +10,10 @@ from pydantic import TypeAdapter
 from solution_architect_ai.application.internal.context.clarifications.decision_review_merge import (
     retain_necessary_decisions,
 )
+from solution_architect_ai.application.internal.models.decision_review_selection import (
+    AuthorityDecisionReassessmentSelection,
+    AuthorityDecisionReviewSelection,
+)
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
@@ -175,3 +179,42 @@ def test_saved_B_architect_owned_storage_and_arbitration_cannot_become_stakehold
         reason="The stated outcome is complete; choosing an implementation does not require adding a stakeholder rule.",
     )
     assert not retain_necessary_decisions([verdict(review)])
+
+
+def test_saved_failure_policy_survives_contradictory_reassessment() -> None:
+    path: Path = RESULTS.parent / "continuation-2026-12-13/results/owned-repeat-C-99b91a5.json"
+    raw: dict[str, object] = json.loads(path.read_text())
+    traces: list[dict[str, object]] = TypeAdapter(list[dict[str, object]]).validate_python(
+        raw["trace"]
+    )
+    first: AuthorityDecisionReviewSelection = AuthorityDecisionReviewSelection.model_validate_json(
+        TypeAdapter(str).validate_python(traces[8]["response"])
+    )
+    last: AuthorityDecisionReassessmentSelection = (
+        AuthorityDecisionReassessmentSelection.model_validate_json(
+            TypeAdapter(str).validate_python(traces[11]["response"])
+        )
+    )
+    question: ClarificationQuestion = saved_questions("repeat-C")[0]
+    reviews: list[DecisionReviewVerdict] = []
+    for item, proof in ((first.decisions[0], first.needs[0]), (last.assessments[0], last.needs[0])):
+        reviews.append(
+            verdict(
+                ReviewedQuestionDecision(
+                    component_index=item.component_index,
+                    question=question,
+                    sources=question.sources,
+                    reason=item.reason,
+                    in_scope=item.in_scope,
+                    premise_supported=item.premise_supported,
+                    answer_present=item.answer_present,
+                    design_dependency=item.design_dependency,
+                    need=proof,
+                )
+            )
+        )
+    kept: list[ClarificationQuestion] = retain_necessary_decisions(reviews)
+    assert len(kept) == 1
+    assert kept[0].blocking
+    assert kept[0].sources == question.sources
+    assert first.decisions[0].reason in kept[0].basis

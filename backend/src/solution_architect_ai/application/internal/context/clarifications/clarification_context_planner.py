@@ -368,6 +368,12 @@ class ClarificationContextPlanner:
     async def plan(
         self, original: ClarificationContext, *, include_requirements: bool = True
     ) -> list[ClarificationContext]:
+        if (
+            original.pipeline_versions is not None
+            and original.pipeline_versions.clarification_prompt_version == "clarify-14"
+            and await self.fits(original)
+        ):
+            return [original]
         windows: list[ClarificationContext] = await self.source_windows(
             original,
             original.part.fragments,
@@ -388,6 +394,11 @@ class ClarificationContextPlanner:
                 )
             ]
             result.extend(await self.history_windows(original, window, history))
+        return await self.assign_ownership(result)
+
+    async def assign_ownership(
+        self, result: list[ClarificationContext]
+    ) -> list[ClarificationContext]:
         seen: set[ContextFragment] = set()
         owned: list[ClarificationContext] = []
         for window in result:

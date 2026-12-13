@@ -4,6 +4,7 @@ from pydantic import Field, model_validator
 
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ContextSource,
+    DecisionHistoryContext,
 )
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.chat_dto import Text
@@ -12,6 +13,9 @@ from solution_architect_ai.application.models.outbound.evidence_models import Co
 
 class ConflictAssessmentPayload(DTO):
     role: Literal["conflict_assessment"] = "conflict_assessment"
+    decisions: list[DecisionHistoryContext] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )
     candidate_description: str
     fragments: list[ContextSource]
     candidate_fragment_ids: list[str] = Field(

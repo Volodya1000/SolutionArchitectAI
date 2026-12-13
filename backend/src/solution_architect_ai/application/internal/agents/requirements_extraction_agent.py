@@ -11,6 +11,7 @@ from solution_architect_ai.application.internal.models.extraction_output import 
     RequirementsInventory,
 )
 from solution_architect_ai.application.internal.models.extractive_inventory import (
+    ClassifiedInventory,
     ExtractiveInventory,
 )
 from solution_architect_ai.application.internal.validation.extraction_inventory import (
@@ -30,6 +31,8 @@ class RequirementsExtractionAgent:
         self.structured_output_generator: StructuredOutputGenerator = structured_output_generator
 
     async def extract(self, request: AgentRequest, budget: ExecutionBudget) -> AgentResult:
+        if request.part.extraction_contract_version == "requirements-8":
+            return await self.classify(request, budget)
         if request.part.extraction_contract_version in {
             "requirements-5",
             "requirements-6",
@@ -53,6 +56,23 @@ class RequirementsExtractionAgent:
             budget,
             validator=validate,
         )
+        return AgentResult(request.run_id, request.attempt_id, result)
+
+    async def classify(self, request: AgentRequest, budget: ExecutionBudget) -> AgentResult:
+        result: RequirementsInventory | None = None
+
+        def validate(selection: ClassifiedInventory) -> None:
+            nonlocal result
+            result = bind_inventory(selection.inventory(), request.part)
+
+        await self.structured_output_generator.generate(
+            StructuredRequest(request.part.messages, request.profile),
+            ClassifiedInventory,
+            budget,
+            validator=validate,
+        )
+        if result is None:
+            raise RuntimeError("unvalidated inventory")
         return AgentResult(request.run_id, request.attempt_id, result)
 
     async def extract_selection(

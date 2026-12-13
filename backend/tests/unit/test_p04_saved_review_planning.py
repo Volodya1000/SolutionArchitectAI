@@ -32,7 +32,7 @@ from solution_architect_ai.application.internal.models.conflict_agent_models imp
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
-    current_extraction_pipeline_versions,
+    previous_p04_selection,
 )
 from solution_architect_ai.application.internal.workflows.clarifications.clarification_conflict_review import (
     ClarificationConflictReview,
@@ -119,7 +119,7 @@ def original_context(raw: dict[str, object]) -> ClarificationContext:
         [],
         [],
         profile,
-        pipeline_versions=current_extraction_pipeline_versions(),
+        pipeline_versions=previous_p04_selection(),
     )
 
 

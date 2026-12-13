@@ -18,11 +18,17 @@ class QuestionConflictCandidate:
 
 
 def question_conflict_candidates(
-    context: ClarificationContext, questions: list[ClarificationQuestion], established: set[UUID]
+    context: ClarificationContext,
+    questions: list[ClarificationQuestion],
+    established: set[UUID],
+    *,
+    disputed: frozenset[UUID] = frozenset(),
 ) -> list[QuestionConflictCandidate]:
     result: list[QuestionConflictCandidate] = []
     seen: set[tuple[str, ...]] = set()
     for question in questions:
+        if question.id not in disputed:
+            continue
         linked: list[RequirementView] = [
             item
             for item in context.requirements
@@ -33,9 +39,9 @@ def question_conflict_candidates(
         )
         if (
             question.status != "open"
-            or len(linked) < 2
+            or not linked
+            or len(sources) < 2
             or sources in seen
-            or not question.sources
             or any(source.status != EvidenceStatus.VERIFIED for source in question.sources)
         ):
             continue

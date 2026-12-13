@@ -2,6 +2,7 @@ import json
 from collections.abc import Iterator
 from dataclasses import asdict
 from itertools import groupby
+from typing import Literal
 from uuid import UUID
 
 from solution_architect_ai.application.internal.context.context_errors import ContextTooLarge
@@ -24,6 +25,7 @@ from solution_architect_ai.application.internal.context.context_payload import (
     PromptFragment,
 )
 from solution_architect_ai.application.internal.context.extraction.response_estimator import (
+    estimate_inventory_tokens,
     estimate_response_tokens,
 )
 from solution_architect_ai.application.internal.context.source_selections import (
@@ -34,6 +36,7 @@ from solution_architect_ai.application.internal.models.extraction_output import 
     extraction_output_schema,
 )
 from solution_architect_ai.application.internal.models.extractive_inventory import (
+    ClassifiedInventory,
     ExtractiveInventory,
 )
 from solution_architect_ai.application.internal.prompts.revisions import (
@@ -83,8 +86,12 @@ class ExtractionContextBuilder:
             context_policy.input_limit,
             context_policy.shared_context,
         )
-        self.response_schema: type[RequirementsExtraction | ExtractiveInventory] = (
-            ExtractiveInventory
+        self.response_schema: type[
+            RequirementsExtraction | ExtractiveInventory | ClassifiedInventory
+        ] = (
+            ClassifiedInventory
+            if self.prompt.version == "extract-17"
+            else ExtractiveInventory
             if self.prompt.version in {"extract-13", "extract-14", "extract-15", "extract-16"}
             else extraction_output_schema(self.prompt.version)
         )
@@ -107,7 +114,7 @@ class ExtractionContextBuilder:
     ) -> tuple[StructuredMessage, ...]:
         bindings: dict[str, ContextFragment] = (
             source_selection_bindings(ContextPart("offered", fragments, (), 0))
-            if self.prompt.version in {"extract-13", "extract-14", "extract-15", "extract-16"}
+            if self.response_schema in {ExtractiveInventory, ClassifiedInventory}
             else {f"f{index}": item for index, item in enumerate(fragments)}
         )
         payload: ContextPayload = ContextPayload(
@@ -117,13 +124,10 @@ class ExtractionContextBuilder:
                 for alias, item in bindings.items()
             ],
         )
-        if self.prompt.version in {
-            "extract-12",
-            "extract-13",
-            "extract-14",
-            "extract-15",
-            "extract-16",
-        }:
+        if (
+            self.response_schema in {ExtractiveInventory, ClassifiedInventory}
+            or self.prompt.version == "extract-12"
+        ):
             payload = InventoryContextPayload(
                 payload.analysis_scope,
                 payload.fragments,
@@ -146,7 +150,7 @@ class ExtractionContextBuilder:
             fragment.locator.path,
             primary is not None and str(fragment.fragment_id) not in primary,
         )
-        if self.prompt.version not in {"extract-14", "extract-15", "extract-16"}:
+        if self.prompt.version not in {"extract-14", "extract-15", "extract-16", "extract-17"}:
             return PromptFragment(*values)
         heading: bool | None = (
             not contradicts_parser_heading(fragment)
@@ -183,6 +187,8 @@ class ExtractionContextBuilder:
         )
 
     def response_estimate(self, fragments: tuple[ContextFragment, ...]) -> int:
+        if self.prompt.version == "extract-17":
+            return estimate_inventory_tokens(fragments, self.context_policy.response_expansion)
         return estimate_response_tokens(
             fragments, self.token_counter, self.context_policy.response_expansion
         )
@@ -193,12 +199,20 @@ class ExtractionContextBuilder:
         scope: str,
         primary_fragment_ids: frozenset[str] | None = None,
     ) -> bool:
-        return (
-            self.estimate(fragments, scope, primary_fragment_ids)
-            <= self.context_policy.input_budget
-            and self.response_estimate(fragments) + self.context_policy.service_tokens
-            <= self.context_policy.output_limit
-        )
+        return self.split_reason(fragments, scope, primary_fragment_ids) is None
+
+    def split_reason(
+        self,
+        fragments: tuple[ContextFragment, ...],
+        scope: str,
+        primary_fragment_ids: frozenset[str] | None = None,
+    ) -> Literal["input", "output"] | None:
+        policy: ContextPolicy = self.context_policy
+        if self.estimate(fragments, scope, primary_fragment_ids) > policy.input_budget:
+            return "input"
+        if self.response_estimate(fragments) + policy.service_tokens > policy.output_limit:
+            return "output"
+        return None
 
     def split(self, fragment: ContextFragment, scope: str) -> list[ContextFragment]:
         pieces: list[ContextFragment] = []
@@ -307,10 +321,14 @@ class ExtractionContextBuilder:
                     len(fragment.text),
                     table_header(document, fragment),
                 )
-                pieces.extend(
-                    [source] if self.fits((source,), scope) else self.split(source, scope)
-                )
-        return pieces
+                pieces.append(source)
+        if self.prompt.version == "extract-17" and self.fits(tuple(pieces), scope):
+            return pieces
+        return [
+            item
+            for source in pieces
+            for item in ([source] if self.fits((source,), scope) else self.split(source, scope))
+        ]
 
     def groups(self, pieces: list[ContextFragment], scope: str) -> list[ExtractionWindow]:
         groups: list[ExtractionWindow] = []
@@ -318,6 +336,9 @@ class ExtractionContextBuilder:
         document_pieces: Iterator[ContextFragment]
         for _version_id, document_pieces in groupby(pieces, key=lambda item: item.version_id):
             remaining: tuple[ContextFragment, ...] = tuple(document_pieces)
+            if remaining and self.fits(remaining, scope):
+                groups.append(ExtractionWindow(remaining, remaining))
+                continue
             offset: int = 0
             while offset < len(remaining):
                 length: int = self.group_length(remaining, offset, scope)
@@ -388,5 +409,6 @@ class ExtractionContextBuilder:
                 "extract-14": "requirements-5",
                 "extract-15": "requirements-6",
                 "extract-16": "requirements-7",
+                "extract-17": "requirements-8",
             }.get(self.prompt.version, "requirements-1"),
         )

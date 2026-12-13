@@ -127,7 +127,7 @@ def validate_frozen_components(
         or (
             context.pipeline_versions is not None
             and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
+            in {"clarify-review-15", "clarify-review-16", "clarify-review-17", "clarify-review-18"}
         )
     ):
         expected: dict[int, ClarificationQuestion] = {

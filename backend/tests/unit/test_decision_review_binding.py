@@ -54,7 +54,7 @@ from solution_architect_ai.application.internal.models.decision_review_selection
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
-    current_extraction_pipeline_versions,
+    previous_p04_selection,
 )
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
     validate_source_review,
@@ -141,7 +141,7 @@ def review_context() -> tuple[ClarificationContext, ClarificationQuestion]:
         [],
         [],
         ModelProfile("test", StructuredMode.JSON_TEXT, 32768, 6912),
-        pipeline_versions=current_extraction_pipeline_versions(),
+        pipeline_versions=previous_p04_selection(),
     )
     question: ClarificationQuestion = ClarificationQuestion(
         id=uuid4(),
@@ -353,7 +353,7 @@ def test_compact_review_keeps_current_and_prior_answers_without_duplicate_curren
         [question, prior],
         [current, previous],
         context.profile,
-        pipeline_versions=current_extraction_pipeline_versions(),
+        pipeline_versions=previous_p04_selection(),
     )
     agent: ClarificationEvidenceAgent = ClarificationEvidenceAgent(
         StructuredOutputGenerator(

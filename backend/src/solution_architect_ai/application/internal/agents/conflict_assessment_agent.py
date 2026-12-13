@@ -1,5 +1,8 @@
 from functools import partial
 
+from solution_architect_ai.application.internal.context.clarifications.clarification_decision_selector import (
+    applicable_review_decisions,
+)
 from solution_architect_ai.application.internal.context.clarifications.review_source_bindings import (
     review_source_bindings,
 )
@@ -10,6 +13,7 @@ from solution_architect_ai.application.internal.context.clarifications.source_la
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
     ContextSource,
+    DecisionHistoryContext,
 )
 from solution_architect_ai.application.internal.models.conflict_agent_models import (
     ConflictAssessmentPayload,
@@ -85,7 +89,7 @@ class ConflictAssessmentAgent:
             ConflictAssessmentSelection
             if context.pipeline_versions is not None
             and context.pipeline_versions.conflict_assessment_prompt_version
-            == "conflict-assessment-3"
+            in {"conflict-assessment-3", "conflict-assessment-4"}
             else ConflictAssessmentVerdict
         )
 
@@ -94,10 +98,18 @@ class ConflictAssessmentAgent:
         current: bool = (
             context.pipeline_versions is not None
             and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
+            in {"clarify-review-15", "clarify-review-16", "clarify-review-17", "clarify-review-18"}
         )
         payload: ConflictAssessmentPayload = ConflictAssessmentPayload(
             candidate_description=requirement.normalized_text,
+            decisions=[
+                DecisionHistoryContext.from_decision(item)
+                for item in applicable_review_decisions(context)
+            ]
+            if context.pipeline_versions is not None
+            and context.pipeline_versions.conflict_assessment_prompt_version
+            == "conflict-assessment-4"
+            else [],
             candidate_fragment_ids=candidate_source_ids(requirement, context)
             if ConflictAssessmentAgent.schema(context) == ConflictAssessmentSelection
             else [],
@@ -152,7 +164,13 @@ class ConflictAssessmentAgent:
         if (
             context.pipeline_versions is not None
             and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-11", "clarify-review-15", "clarify-review-16", "clarify-review-17"}
+            in {
+                "clarify-review-11",
+                "clarify-review-15",
+                "clarify-review-16",
+                "clarify-review-17",
+                "clarify-review-18",
+            }
         ):
             verdict.reason = humanize_source_labels(verdict.reason, context)
         return verdict

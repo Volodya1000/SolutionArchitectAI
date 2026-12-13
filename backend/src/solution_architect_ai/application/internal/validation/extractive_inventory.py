@@ -1,3 +1,5 @@
+from itertools import pairwise
+
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
@@ -27,6 +29,7 @@ from solution_architect_ai.application.internal.validation.validation_errors imp
     SourceInventoryValidationFailure,
 )
 from solution_architect_ai.application.models.outbound.evidence_models import Evidence
+from solution_architect_ai.domain.documents import LocatorKind
 
 
 def bind_inventory(
@@ -39,6 +42,8 @@ def bind_inventory(
     bindings: dict[str, ContextFragment] = source_selection_bindings(part)
     validate_selected_ranges(selection, part, bindings)
     validate_selected_metadata(selection, part, bindings)
+    if part.extraction_contract_version == "requirements-8":
+        validate_wrapped_statements(selection, bindings)
     if strict_metadata:
         validate_metadata_continuations(
             selection, part, bindings, allow_leading_metadata=allow_leading_metadata
@@ -46,7 +51,7 @@ def bind_inventory(
     requirements: list[ExtractedRequirement] = []
     for candidate in selection.requirements:
         evidence: list[Evidence] = bind_source_selection(
-            candidate.source_fragment_ids, part, coalesce_adjacent=True
+            candidate.source_fragment_ids, part, bindings=bindings, coalesce_adjacent=True
         )
         text: str = "\n".join(item.quote for item in evidence)
         requirements.append(
@@ -59,7 +64,9 @@ def bind_inventory(
         )
     contradictions: list[ExtractedContradiction] = []
     for conflict in selection.contradictions:
-        evidence = bind_source_selection(conflict.source_fragment_ids, part, coalesce_adjacent=True)
+        evidence = bind_source_selection(
+            conflict.source_fragment_ids, part, bindings=bindings, coalesce_adjacent=True
+        )
         contradictions.append(
             ExtractedContradiction(
                 description="\n".join(item.quote for item in evidence),
@@ -172,3 +179,41 @@ def validate_selected_ranges(
     ]
     if missing:
         raise SourceInventoryValidationFailure("uncited primary ranges: " + ",".join(missing))
+
+
+def wraps_line(left: ContextFragment, right: ContextFragment) -> bool:
+    if left.fragment_id == right.fragment_id or left.version_id != right.version_id:
+        return False
+    if left.locator.kind != right.locator.kind or left.table_header or right.table_header:
+        return False
+    if left.locator.kind == LocatorKind.LINES:
+        adjacent: bool = right.locator.start == left.locator.end + 1
+    elif left.locator.kind == LocatorKind.PAGE:
+        adjacent = left.locator.start == right.locator.start
+    else:
+        return False
+    return (
+        adjacent
+        and left.locator.section == right.locator.section
+        and not left.text.rstrip().endswith((".", "!", "?", ":"))
+        and right.text.lstrip()[:1].islower()
+    )
+
+
+def validate_wrapped_statements(
+    selection: ExtractiveInventory, bindings: dict[str, ContextFragment]
+) -> None:
+    """A continuation needs its antecedent in each claim, even if another row covers both."""
+    links: list[tuple[str, str]] = [
+        (a, b) for (a, left), (b, right) in pairwise(bindings.items()) if wraps_line(left, right)
+    ]
+    incomplete: set[str] = set()
+    for candidate in selection.requirements:
+        cited: set[str] = set(candidate.source_fragment_ids)
+        for a, b in links:
+            if (a in cited) != (b in cited):
+                incomplete.add(f"{a}+{b}")
+    if incomplete:
+        raise SourceInventoryValidationFailure(
+            "keep wrapped ranges together in each requirement: " + ", ".join(sorted(incomplete))
+        )

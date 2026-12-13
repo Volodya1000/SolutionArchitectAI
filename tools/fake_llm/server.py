@@ -172,13 +172,24 @@ def extracted_requirements(body: object) -> str:
     )
 
 
+def classify_rows(body: object, inventory: str) -> str:
+    data: dict[str, list[dict[str, object]]] = json.loads(inventory)
+    rows: list[dict[str, object]] = data["requirements"]
+    rows.extend(
+        {"category": "author_or_revision", "source_fragment_ids": [item["fragment_id"]]}
+        for item in document_fragments(body)
+        if MANDATORY_CONFLICT_MARKER in item["text"]
+    )
+    return json.dumps({"rows": rows, "contradictions": data["contradictions"]})
+
+
 def extractive_inventory(body: object) -> str:
     fragments: list[dict[str, str]] = document_fragments(body)
     conflicting: list[dict[str, str]] = controlled_conflict_evidence(fragments)
     grouped: dict[str, list[dict[str, str]]] = {}
     for fragment in fragments:
         grouped.setdefault(fragment["fragment_id"].split(":", 1)[0], []).append(fragment)
-    return json.dumps(
+    inventory: str = json.dumps(
         {
             "requirements": []
             if conflicting
@@ -206,6 +217,8 @@ def extractive_inventory(body: object) -> str:
         },
         ensure_ascii=False,
     )
+
+    return classify_rows(body, inventory) if schema_field_requested(body, "rows") else inventory
 
 
 def controlled_inventory(body: object) -> dict[str, object]:
@@ -275,7 +288,38 @@ def schema_field_requested(body: object, name: str) -> bool:
     )
 
 
+def compact_check(body: object, verdict: dict[str, object]) -> str:
+    payload: dict[str, object] = next(
+        item for item in request_payloads(body) if item.get("role") == "clarification_review"
+    )
+    subject: dict[str, object] = (
+        payload["question"] if isinstance(payload["question"], dict) else {}
+    )
+    fragments: list[dict[str, str]] = document_fragments(body)
+    keys: list[str] = decision_subject_identifiers(subject, fragments)
+    later: bool = any("[clarification:nonblocking]" in fragment["text"] for fragment in fragments)
+    return json.dumps(
+        {
+            "checks": [
+                {
+                    "outcome": "answered"
+                    if verdict["resolved"]
+                    else "later"
+                    if later
+                    else "required",
+                    "reason": verdict["reason"],
+                    "evidence_fragment_ids": keys,
+                    "answer_decision_ids": verdict.get("answer_decision_ids", []),
+                }
+            ]
+        },
+        ensure_ascii=False,
+    )
+
+
 def question_review_answer(body: object, verdict: dict[str, object]) -> str:
+    if schema_field_requested(body, "checks"):
+        return compact_check(body, verdict)
     if schema_field_requested(body, "component_index"):
         return decision_review_answer(body, verdict)
     if schema_property_requested(body, "blocking_justified"):

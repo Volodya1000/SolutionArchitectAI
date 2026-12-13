@@ -27,6 +27,8 @@ def select_revision(
 
 
 def extraction_revision(version: str | None = None) -> PromptRevision:
+    if version == "extract-16":
+        return PromptRevision(version, p04_revisions.EXTRACTION_16)
     if version == "extract-15":
         return PromptRevision(version, p04_revisions.EXTRACTION_15)
     if version == "extract-14":
@@ -43,6 +45,8 @@ def extraction_revision(version: str | None = None) -> PromptRevision:
 
 
 def clarification_revision(version: str | None = None) -> PromptRevision:
+    if version == "clarify-13":
+        return PromptRevision(version, p04_revisions.CLARIFICATION_13)
     if version == "clarify-12":
         return PromptRevision(version, p04_revisions.CLARIFICATION_12)
     if version == "clarify-11":
@@ -56,6 +60,7 @@ def clarification_revision(version: str | None = None) -> PromptRevision:
 
 def source_review_revision(version: str | None = None) -> PromptRevision:
     historical: dict[str, str] = {
+        "clarify-review-17": p04_revisions.SOURCE_REVIEW_17,
         "clarify-review-16": p04_revisions.SOURCE_REVIEW_16,
         "clarify-review-15": p04_revisions.SOURCE_REVIEW_15,
         "clarify-review-14": p04_revisions.SOURCE_REVIEW_14,
@@ -77,6 +82,8 @@ def source_review_revision(version: str | None = None) -> PromptRevision:
 
 
 def conflict_assessment_revision(version: str | None = None) -> PromptRevision:
+    if version == "conflict-assessment-3":
+        return PromptRevision(version, p04_revisions.CONFLICT_ASSESSMENT_3)
     if version == "conflict-assessment-2":
         return PromptRevision(version, p04_revisions.CONFLICT_ASSESSMENT_2)
     return select_revision(

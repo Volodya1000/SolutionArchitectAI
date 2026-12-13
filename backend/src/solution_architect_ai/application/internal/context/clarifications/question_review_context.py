@@ -39,6 +39,7 @@ def with_question_sources(
             "clarify-review-15",
             "clarify-review-16",
             "clarify-review-17",
+            "clarify-review-18",
         }
     ):
         sources.extend(
@@ -72,6 +73,7 @@ def with_question_sources(
             "clarify-review-15",
             "clarify-review-16",
             "clarify-review-17",
+            "clarify-review-18",
         }
     ):
         fragments = canonical_fragments(fragments)

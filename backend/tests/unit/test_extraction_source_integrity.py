@@ -55,7 +55,7 @@ def test_oversized_source_preserves_exact_primary_spans_and_counts_completion_on
     )
     original: ParsedDocument = deepcopy(source)
     builder: ExtractionContextBuilder = ExtractionContextBuilder(
-        CharacterCounter(), ContextPolicy(20000, 512, 64)
+        CharacterCounter(), ContextPolicy(12500, 512, 64)
     )
     pack: ContextPack = builder.build((source,), "")
     assert len(pack.parts) > 1

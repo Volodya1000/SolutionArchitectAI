@@ -1,7 +1,7 @@
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
     QuestionSelection,
@@ -11,6 +11,7 @@ from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.chat_dto import Text
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
     DecisionNeedProof,
+    DecisionOutcome,
 )
 
 
@@ -61,3 +62,26 @@ class AuthorityDecisionReviewSelection(DecisionReviewSelection):
 
 class AuthorityDecisionReassessmentSelection(DecisionReassessmentSelection):
     needs: Annotated[list[DecisionNeedAssessment], Field(max_length=20)]
+
+
+class DecisionCheck(DTO):
+    outcome: DecisionOutcome
+    reason: Text
+    evidence_fragment_ids: list[str] = Field(max_length=20)
+    answer_decision_ids: list[UUID] = Field(default_factory=list, max_length=20)
+    component_text: Text | None = None
+    component_fragment_ids: SourceIdentifiers | None = None
+
+    @model_validator(mode="after")
+    def require_grounds(self) -> Self:
+        if self.answer_decision_ids and self.outcome != DecisionOutcome.ANSWERED:
+            raise ValueError("Only an answer may resolve a choice with decision IDs")
+        if self.outcome != DecisionOutcome.UNCERTAIN and not (
+            self.evidence_fragment_ids or self.answer_decision_ids
+        ):
+            raise ValueError("A decisive assessment requires specific grounds")
+        return self
+
+
+class DecisionChecks(DTO):
+    checks: Annotated[list[DecisionCheck], Field(min_length=1, max_length=20)]

@@ -303,12 +303,18 @@ def test_only_server_verbatim_verified_norms_omit_redundant_evidence_metadata(ch
     rows: list[dict[str, object]] = TypeAdapter(list[dict[str, object]]).validate_python(
         payload["requirements"]
     )
-    assert rows[0]["normalized_text"] == requirement.normalized_text
+    assert context.payload.requirements[0].normalized_text == requirement.normalized_text
     assert context.payload.requirements[0].evidence
     if change == "none":
+        assert "normalized_text" not in rows[0]
+        offered: list[dict[str, object]] = TypeAdapter(list[dict[str, object]]).validate_python(
+            payload["fragments"]
+        )
+        assert "".join(str(item["text"]) for item in offered) == requirement.normalized_text
         assert rows[0]["verbatim_sources"] is True
         assert "evidence" not in rows[0]
         assert rows[0]["fragment_ids"] == list(context.source_aliases)
     else:
+        assert rows[0]["normalized_text"] == requirement.normalized_text
         assert not rows[0].get("verbatim_sources", False)
         assert rows[0]["evidence"]

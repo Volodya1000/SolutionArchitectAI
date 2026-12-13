@@ -1,0 +1,148 @@
+{
+  "calls": 0,
+  "budget": 32256,
+  "output_limit": 16384,
+  "service_tokens": 512,
+  "stages": [
+    {
+      "case": "A",
+      "stage": "extraction",
+      "input": 26840,
+      "output": 11248,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "A",
+      "stage": "ClarificationSelection",
+      "input": 23209,
+      "output": 2048,
+      "decisions": 0,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "A",
+      "stage": "DecisionChecks",
+      "input": 13995,
+      "output": 1024,
+      "decisions": 0,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "A",
+      "stage": "ConflictAssessmentSelection",
+      "input": 17945,
+      "output": 512,
+      "decisions": 0,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "B",
+      "stage": "extraction",
+      "input": 5615,
+      "output": 1552,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "B",
+      "stage": "ClarificationSelection",
+      "input": 5256,
+      "output": 2048,
+      "decisions": 0,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "B",
+      "stage": "DecisionChecks",
+      "input": 4158,
+      "output": 1024,
+      "decisions": 0,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "B",
+      "stage": "ConflictAssessmentSelection",
+      "input": 4381,
+      "output": 512,
+      "decisions": 0,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "C",
+      "stage": "extraction",
+      "input": 5618,
+      "output": 1408,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "C",
+      "stage": "ClarificationSelection",
+      "input": 5036,
+      "output": 2048,
+      "decisions": 0,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "C",
+      "stage": "DecisionChecks",
+      "input": 4097,
+      "output": 1024,
+      "decisions": 0,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "C",
+      "stage": "ConflictAssessmentSelection",
+      "input": 4150,
+      "output": 512,
+      "decisions": 0,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "C-history",
+      "stage": "extraction",
+      "input": 5618,
+      "output": 1408,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "C-history",
+      "stage": "ClarificationSelection",
+      "input": 5961,
+      "output": 2048,
+      "decisions": 1,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "C-history",
+      "stage": "DecisionChecks",
+      "input": 4454,
+      "output": 1024,
+      "decisions": 1,
+      "parts": 1,
+      "split_reason": null
+    },
+    {
+      "case": "C-history",
+      "stage": "ConflictAssessmentSelection",
+      "input": 4373,
+      "output": 512,
+      "decisions": 1,
+      "parts": 1,
+      "split_reason": null
+    }
+  ]
+}

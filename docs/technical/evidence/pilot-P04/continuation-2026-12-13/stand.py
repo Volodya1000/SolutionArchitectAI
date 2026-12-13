@@ -21,6 +21,8 @@ from solution_architect_ai.application.models.outbound.structured_models import 
     StructuredRequest,
     StructuredResponse,
 )
+from solution_architect_ai.application.internal.prompts.structured_prompt import render_messages, token_messages
+from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.di.main import bootstrap, create_app
 from solution_architect_ai.di.migrate import migrate
 from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
@@ -63,6 +65,19 @@ def quota_metadata(error: Exception) -> dict[str, object]:
     return result
 
 
+def configure_gemini() -> None:
+    os.environ.update({
+        "SAA_LLM__CONTEXT_WINDOW": "1048576",
+        "SAA_LLM__INPUT_LIMIT": "32768",
+        "SAA_LLM__SHARED_CONTEXT": "false",
+        "SAA_LLM__SERVICE_TOKENS": "512",
+        "SAA_LLM__OUTPUT_LIMIT": "16384",
+        "SAA_LLM__STRUCTURED_MODE": "json_text",
+        "SAA_LLM__CONNECTION_MODE": "external",
+        "SAA_LLM__TRUST_ENV": "true",
+    })
+
+
 def main() -> None:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, required=True)
@@ -92,16 +107,13 @@ def main() -> None:
         "SAA_DATABASE__CREDENTIALS__PASSWORD": password,
         "SAA_GIT__ROOT": str(state / "git"),
         "SAA_STORAGE__ROOT": str(state / "files"),
-        "SAA_LLM__STRUCTURED_MODE": "json_text",
-        "SAA_LLM__CONNECTION_MODE": "external",
-        "SAA_LLM__TRUST_ENV": "true",
         "SAA_LLM__RETRY__BACKOFF_INITIAL": "60",
         "SAA_LLM__RETRY__BACKOFF_MAX": "60",
     })
+    configure_gemini()
     settings = bootstrap()
     assert settings.llm.model == "gemini-3.1-flash-lite"
-    assert settings.llm.context_window == 12288
-    assert settings.llm.output_limit == 6912
+    assert settings.llm.base_url == "https://generativelanguage.googleapis.com/v1beta/openai/"
     version: dict[str, object] = {
         "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "minimum_start_interval_seconds": arguments.minimum_start_interval,
@@ -109,6 +121,11 @@ def main() -> None:
         "model": settings.llm.model,
         "context_window": settings.llm.context_window,
         "output_limit": settings.llm.output_limit,
+        "input_limit": settings.llm.input_limit,
+        "shared_context": settings.llm.shared_context,
+        "service_tokens": settings.llm.service_tokens,
+        "approximate_chars_per_token": settings.llm.approximate_chars_per_token,
+        "response_expansion": settings.llm.response_expansion,
         "structured_mode": settings.llm.structured_mode,
         "retry": settings.llm.retry.model_dump(),
     }
@@ -130,7 +147,10 @@ def main() -> None:
             await asyncio.sleep(waiting)
         started: float = perf_counter()
         next_start = started + arguments.minimum_start_interval
+        counter = LangChainTokenCounter(settings.llm.approximate_chars_per_token, chat_prompt=False)
         event: dict[str, object] = {
+            "rendered_tokens": counter.count(token_messages(render_messages(request, schema))),
+            "input_budget": request.profile.input_budget,
             "at": datetime.now(UTC).isoformat(), "schema": schema.__name__,
             "pacing_seconds": waiting,
             "transport": "gemini", "messages": [message.content for message in request.messages],

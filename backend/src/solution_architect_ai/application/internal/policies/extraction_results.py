@@ -43,7 +43,7 @@ def completed_extraction(
 
 def final_requirements(view: ExtractionView, parts: list[PartResult]) -> list[RequirementView]:
     requirements: list[RequirementView] = merge_extraction_results(parts)
-    if view.contract_version in {"requirements-6", "requirements-7"}:
+    if view.contract_version in {"requirements-6", "requirements-7", "requirements-8"}:
         return join_overlapping_claims(requirements)
     return (
         remove_contained_claims(requirements)

@@ -86,15 +86,22 @@ def clarification_payload_json(
     for requirement in rendered.requirements:
         for evidence in requirement.evidence:
             compact_candidate_quote(evidence, texts)
+    exclusions: dict[int, set[str]] = requirement_payload_exclusions(
+        payload.requirements,
+        verbatim_texts=texts
+        if versions is not None and versions.clarification_prompt_version == "clarify-14"
+        else None,
+    )
     return rendered.model_dump_json(
         exclude={
             **(
                 {"fragments": {"__all__": {"location"}}}
                 if versions is None
-                or versions.clarification_prompt_version not in {"clarify-12", "clarify-13"}
+                or versions.clarification_prompt_version
+                not in {"clarify-12", "clarify-13", "clarify-14"}
                 else {"fragments": compact_source_exclusions(rendered.fragments)}
             ),
-            "requirements": requirement_payload_exclusions(payload.requirements),
+            "requirements": exclusions,
         }
     )
 
@@ -228,7 +235,8 @@ class ClarificationContextBuilder:
         selections: dict[str, ContextFragment] | None = (
             source_selection_bindings(ContextPart("offered", fragments, (), 0))
             if pipeline_versions is not None
-            and pipeline_versions.clarification_prompt_version in {"clarify-12", "clarify-13"}
+            and pipeline_versions.clarification_prompt_version
+            in {"clarify-12", "clarify-13", "clarify-14"}
             else None
         )
         source_aliases: dict[str, str] = {
@@ -262,7 +270,7 @@ class ClarificationContextBuilder:
                     location=source_location(fragment.locator)
                     if pipeline_versions is not None
                     and pipeline_versions.clarification_prompt_version
-                    in {"clarify-12", "clarify-13"}
+                    in {"clarify-12", "clarify-13", "clarify-14"}
                     else "",
                 )
                 for alias, fragment in (
@@ -279,7 +287,8 @@ class ClarificationContextBuilder:
                     fragments,
                     selections,
                     pipeline_versions is not None
-                    and pipeline_versions.clarification_prompt_version == "clarify-13",
+                    and pipeline_versions.clarification_prompt_version
+                    in {"clarify-13", "clarify-14"},
                 )
                 for index, requirement in enumerate(requirements)
             ],

@@ -26,6 +26,7 @@ from solution_architect_ai.application.internal.models.clarification_review_inpu
 from solution_architect_ai.application.internal.models.decision_review_selection import (
     AuthorityDecisionReassessmentSelection,
     AuthorityDecisionReviewSelection,
+    DecisionChecks,
     DecisionReassessmentSelection,
     DecisionReviewSelection,
 )
@@ -35,6 +36,7 @@ from solution_architect_ai.application.internal.validation.clarification_review_
     map_review_selection,
     validate_source_review,
 )
+from solution_architect_ai.application.internal.validation.decision_checks import bind_checks
 from solution_architect_ai.application.internal.validation.decision_review import (
     bind_decision_reassessment,
     bind_decision_review,
@@ -66,6 +68,7 @@ class ClarificationEvidenceAgent:
     ) -> type[
         SourceReviewVerdict
         | QuestionReviewSelection
+        | DecisionChecks
         | DecisionReviewSelection
         | DecisionReassessmentSelection
     ]:
@@ -74,6 +77,8 @@ class ClarificationEvidenceAgent:
             if context.pipeline_versions
             else "clarify-review-10"
         )
+        if version == "clarify-review-18":
+            return DecisionChecks
         if version in {
             "clarify-review-13",
             "clarify-review-14",
@@ -102,21 +107,33 @@ class ClarificationEvidenceAgent:
         compact: bool = (
             context.pipeline_versions is not None
             and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-14", "clarify-review-15", "clarify-review-16", "clarify-review-17"}
+            in {
+                "clarify-review-14",
+                "clarify-review-15",
+                "clarify-review-16",
+                "clarify-review-17",
+                "clarify-review-18",
+            }
         )
         dense: bool = (
             context.pipeline_versions is not None
             and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
+            in {"clarify-review-15", "clarify-review-16", "clarify-review-17", "clarify-review-18"}
         )
         fragments: list[ContextSource] = review_prompt_fragments(
             context,
             selectable=issubclass(
                 self.schema(context),
-                (QuestionReviewSelection, DecisionReviewSelection, DecisionReassessmentSelection),
+                (
+                    QuestionReviewSelection,
+                    DecisionReviewSelection,
+                    DecisionReassessmentSelection,
+                    DecisionChecks,
+                ),
             ),
             locations=issubclass(
-                self.schema(context), (DecisionReviewSelection, DecisionReassessmentSelection)
+                self.schema(context),
+                (DecisionReviewSelection, DecisionReassessmentSelection, DecisionChecks),
             ),
             dense=dense,
         )
@@ -139,6 +156,7 @@ class ClarificationEvidenceAgent:
                     "clarify-review-15",
                     "clarify-review-16",
                     "clarify-review-17",
+                    "clarify-review-18",
                 }
                 else [],
             ),
@@ -188,7 +206,11 @@ class ClarificationEvidenceAgent:
                         dense=dense,
                         selections=issubclass(
                             self.schema(context),
-                            (DecisionReviewSelection, DecisionReassessmentSelection),
+                            (
+                                DecisionReviewSelection,
+                                DecisionReassessmentSelection,
+                                DecisionChecks,
+                            ),
                         ),
                     ),
                 ),
@@ -202,6 +224,15 @@ class ClarificationEvidenceAgent:
         context: ClarificationContext,
         budget: ExecutionBudget,
     ) -> SourceReviewVerdict:
+        if self.schema(context) is DecisionChecks:
+
+            def validate_checks(selection: DecisionChecks) -> None:
+                bind_checks(selection, context, question)
+
+            checks: DecisionChecks = await self.structured_output_generator.generate(
+                self.request(question, context), DecisionChecks, budget, validator=validate_checks
+            )
+            return bind_checks(checks, context, question)
         if issubclass(self.schema(context), DecisionReassessmentSelection):
             reassessment_schema: type[DecisionReassessmentSelection] = (
                 AuthorityDecisionReassessmentSelection
