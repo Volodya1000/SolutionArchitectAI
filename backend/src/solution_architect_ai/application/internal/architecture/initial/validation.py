@@ -63,6 +63,11 @@ def _links(design: FirstDesign) -> None:
     stores: set[str] = {p.key for p in design.participants if p.kind != "actor"}
     data: set[str] = {d.key for d in design.datasets}
     calls: dict[str, set[str]] = {c.key: {c.caller, c.target} for c in design.calls}
+    require(
+        any(p.kind == "component" for p in design.participants),
+        "participants",
+        "Добавьте внутренние компоненты kind=component. Для связей, owner и storage используйте участников, не ключ system.",
+    )
     for dataset in design.datasets:
         require(
             dataset.owner in endpoints and (dataset.storage is None or dataset.storage in stores),
@@ -105,8 +110,16 @@ def validate_design(design: FirstDesign, context: FirstDesignContext) -> None:
     for item in design.items():
         unique(item.refs, item.key)
         require(set(item.refs) <= context.grounds.keys(), item.key, "Ссылка вне принятого анализа")
+    used: set[str] = {ref for item in design.items() for ref in item.refs}
+    missing: set[str] = {alias for alias in context.grounds if alias.startswith("A")} - used
+    require(
+        not missing,
+        "refs",
+        "Добавьте ссылки на решения в refs зависимых объектов: " + ", ".join(sorted(missing)),
+    )
     for participant in design.participants:
         _participant(participant, context)
+    unique(tuple(a.text.casefold() for a in design.assumptions), "assumptions")
     for assumption in design.assumptions:
         unique(assumption.depends_on, "depends_on")
         require(
@@ -185,8 +198,8 @@ def selected_design(
         validate_design(result, context)
         return result
     except EvidenceValidationFailure as error:
-        raise ProposalFailure(ProposalErrorCode.REVIEW_CONFLICT, error.reason) from None
+        raise ProposalFailure(ProposalErrorCode.INVALID_SELECTION, error.reason) from None
     except ValidationError:
         raise ProposalFailure(
-            ProposalErrorCode.REVIEW_CONFLICT, "Нужны компоненты, данные, потоки и вызовы"
+            ProposalErrorCode.INVALID_SELECTION, "Нужны компоненты, данные, потоки и вызовы"
         ) from None

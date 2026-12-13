@@ -56,7 +56,7 @@ class ArchitectureDesignAgent:
             StructuredRequest(
                 first_messages(context),
                 profile,
-                correction_guidance="Correct the invalid references or fields. Return the full object.",
+                correction_guidance="Correct all dependencies. Use component keys instead of the system key in links and possession. Return the full object.",
                 retain_last_response=True,
             ),
             FirstDesignResponse,

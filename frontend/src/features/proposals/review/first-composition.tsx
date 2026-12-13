@@ -301,8 +301,8 @@ function FirstHeader({ proposal, review, editing, edit }: Props) {
       <ExtractionWarnings warnings={proposal.coverage} />
       <h4>Состав проекта · {design.system.name}</h4>
       <p>
-        Участники и компоненты · {design.participants.length} · Данные · {design.datasets.length}
-         · Связи · {links}
+        Участники и компоненты · {design.participants.length} · Данные · {design.datasets.length}·
+        Связи · {links}
       </p>
       {proposal.accepted_version && (
         <TaskLink

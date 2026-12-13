@@ -177,7 +177,7 @@ function DecisionButtons({
   );
 }
 
-function decisionActions(proposal:ProposalView|undefined) {
+function decisionActions(proposal: ProposalView | undefined) {
   const actions =
     proposal?.design_scope === 'initial_architecture'
       ? proposal.actions.filter((a) => a !== 'revise')

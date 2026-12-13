@@ -120,6 +120,16 @@ def _answer_ground(alias: str, answer: AnalysisAnswer, snapshot: AnalysisSnapsho
     )
 
 
+def ordered_pins(item: Requirement) -> tuple[SourcePin, ...]:
+    # Evidence is stored in identity order. Keep original lines together in the
+    # verified reading order, including multi-line conditions in PDF tables.
+    def position(pin: SourcePin) -> int:
+        index: int = item.original_text.find(pin.quote or "")
+        return index if index >= 0 else len(item.original_text)
+
+    return tuple(sorted(item.evidence, key=position))
+
+
 def first_context(model: ArchitectureModel) -> FirstDesignContext:
     snapshot: AnalysisSnapshot | None = model.analysis
     if snapshot is None:
@@ -140,12 +150,12 @@ def first_context(model: ArchitectureModel) -> FirstDesignContext:
                 revision=item.revision,
                 quote=item.original_text,
                 context_text=item.normalized_text,
-                sources=tuple(source_view(pin) for pin in item.evidence),
+                sources=tuple(source_view(pin) for pin in ordered_pins(item)),
             ),
             (EntityRevision(item.id, item.revision),),
         )
         facts[alias] = {
-            "quotes": [p.quote for p in item.evidence],
+            "quotes": [p.quote for p in ordered_pins(item)],
             "revision": item.revision,
             "versions": list(dict.fromkeys(str(p.version_id) for p in item.evidence)),
             "analysis": item.normalized_text

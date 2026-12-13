@@ -96,11 +96,7 @@ class ProposalService:
             proposal_actions(
                 view.status,
                 write=self.actor.can_write,
-                accept=not (
-                    view.first_design
-                    and view.first_design.design.assumptions
-                    and not view.first_design.selection
-                ),
+                accept=not (view.first_design and view.first_design.needs_consent),
             )
         )
 

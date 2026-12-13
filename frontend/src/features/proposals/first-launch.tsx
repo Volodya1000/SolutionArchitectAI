@@ -20,7 +20,8 @@ export function FirstLaunch({ draft, chatId }: { draft: DraftView; chatId: strin
   const analysis = draft.model?.analysis;
   if (!analysis) return null;
   const pins = choices.data;
-  const busy = command.mutation.isPending || Boolean(command.pending);
+  const current = pins?.base_version === draft.version;
+  const busy = [command.mutation.isPending, command.pending].some(Boolean);
   const start = () => {
     if (!pins) return;
     command.mutation.mutate({
@@ -83,15 +84,11 @@ export function FirstLaunch({ draft, chatId }: { draft: DraftView; chatId: strin
         </details>
       )}
       {choices.isError && <p role="alert">{proposalError(choices.error)}</p>}
-      {pins && pins.base_version !== draft.version && (
+      {pins && !current && (
         <p role="alert">Изменилась редакция черновика. Обновите основание.</p>
       )}
       <Button
-        disabled={
-          choices.isFetching ||
-          pins?.base_version !== draft.version ||
-          busy
-        }
+        disabled={choices.isFetching || !current || busy}
         onClick={start}
       >
         Предложить первый проект

@@ -157,3 +157,39 @@ def test_selection_requires_complete_subgraph_and_explicit_consent() -> None:
     ):
         with pytest.raises(ProposalFailure):
             selected_design(design, selection.model_copy(update=change), context())
+
+
+def test_split_condition_is_sent_in_source_order_without_altering_the_registry() -> None:
+    basis: FirstDesignContext = context()
+    model: ArchitectureModel = basis.model
+    assert model.analysis
+    active: Requirement = model.requirements[1]
+    line: SourcePin = active.evidence[0]
+    condition: SourcePin = replace(line, id=uuid4(), quote="Only on weekdays")
+    text: str = "Only on weekdays\nRetain sales"
+    current: Requirement = replace(
+        active, evidence=(line, condition), original_text=text, normalized_text=text
+    )
+    ordered: FirstDesignContext = first_context(
+        replace(
+            model,
+            requirements=(current,),
+            analysis=replace(model.analysis, sources=(line, condition)),
+        )
+    )
+    assert ordered.manifest_json.index("Only on weekdays") < ordered.manifest_json.index(
+        "Retain sales"
+    )
+    assert ordered.model.requirements[0].evidence == (line, condition)
+
+
+def test_answer_must_ground_an_element_and_survive_selection() -> None:
+    base: FirstDesignContext = context()
+    current: FirstDesignContext = replace(base, grounds={**base.grounds, "A1": base.grounds["R1"]})
+    design: FirstDesign = proposal()
+    with pytest.raises(EvidenceValidationFailure, match="A1"):
+        validate_design(design, current)
+    reviewed: FirstDesign = design.model_copy(
+        update={"system": design.system.model_copy(update={"refs": ["R1", "A1"]})}
+    )
+    validate_design(reviewed, current)

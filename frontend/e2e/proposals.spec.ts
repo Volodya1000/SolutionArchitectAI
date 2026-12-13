@@ -128,8 +128,10 @@ async function submitProposal(
   return zProposalView.parse(await finishedResponse.json());
 }
 
-function assertScoped(value:Proposal['requirement']):asserts value is Extract<Proposal['requirement'],{code:unknown}> {
- if(!('code' in value)) throw new Error('Expected a scoped requirement');
+function assertScoped(
+  value: Proposal['requirement'],
+): asserts value is Extract<Proposal['requirement'], { code: unknown }> {
+  if (!('code' in value)) throw new Error('Expected a scoped requirement');
 }
 function checkedPreview(proposal: Proposal, baseline: ArchitectureState) {
   const model = baseline.draft.model;
