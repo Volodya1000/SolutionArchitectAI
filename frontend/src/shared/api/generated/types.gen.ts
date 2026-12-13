@@ -1956,6 +1956,75 @@ export type DecisionSubject = {
   version: number;
 };
 
+export type Description = string;
+
+/**
+ * DesignCall
+ */
+export type DesignCall = {
+  caller: LocalKey;
+  key: LocalKey;
+  name: Name;
+  purpose: Description;
+  /**
+   * Refs
+   */
+  refs: Array<string>;
+  target: LocalKey;
+};
+
+/**
+ * DesignData
+ */
+export type DesignData = {
+  key: LocalKey;
+  name: Name;
+  owner: LocalKey;
+  purpose: Description;
+  /**
+   * Refs
+   */
+  refs: Array<string>;
+  storage: LocalKey | null;
+};
+
+/**
+ * DesignFlow
+ */
+export type DesignFlow = {
+  /**
+   * Access
+   */
+  access: 'read' | 'write' | 'read_write' | 'not_applicable';
+  call: LocalKey | null;
+  /**
+   * Data
+   */
+  data: Array<LocalKey>;
+  key: LocalKey;
+  name: Name;
+  purpose: Description;
+  /**
+   * Refs
+   */
+  refs: Array<string>;
+  source: LocalKey;
+  target: LocalKey;
+};
+
+/**
+ * DesignItem
+ */
+export type DesignItem = {
+  key: LocalKey;
+  name: Name;
+  purpose: Description;
+  /**
+   * Refs
+   */
+  refs: Array<string>;
+};
+
 /**
  * DiagramChoice
  */
@@ -2138,6 +2207,8 @@ export type DiagramViews = {
    */
   views: Array<DiagramViewChoice>;
 };
+
+export type Digest = string;
 
 /**
  * DiscussionState
@@ -2969,6 +3040,115 @@ export type FileDiff = {
 };
 
 /**
+ * FirstDesign
+ */
+export type FirstDesign = {
+  alternative: Description;
+  /**
+   * Assumptions
+   */
+  assumptions: Array<ProjectAssumption>;
+  /**
+   * Calls
+   */
+  calls: Array<DesignCall>;
+  consequences: Description;
+  /**
+   * Constraints
+   */
+  constraints: Array<Description>;
+  /**
+   * Datasets
+   */
+  datasets: Array<DesignData>;
+  exclusions: Description;
+  /**
+   * Flows
+   */
+  flows: Array<DesignFlow>;
+  /**
+   * Participants
+   */
+  participants: Array<Participant>;
+  rationale: Description;
+  system: DesignItem;
+  /**
+   * Tag
+   */
+  tag: 'propose_initial_architecture';
+  /**
+   * Unknowns
+   */
+  unknowns: Array<Description>;
+};
+
+/**
+ * FirstDesignBasis
+ */
+export type FirstDesignBasis = {
+  /**
+   * Cycle
+   */
+  cycle: number;
+  digest: Digest;
+  /**
+   * Namespace
+   */
+  namespace: string;
+  /**
+   * Resume Version
+   */
+  resume_version: number;
+  /**
+   * Run Id
+   */
+  run_id: string;
+  /**
+   * Title
+   */
+  title: string;
+};
+
+/**
+ * FirstReview
+ */
+export type FirstReview = {
+  /**
+   * Author Id
+   */
+  author_id: string;
+  design: FirstDesign;
+  /**
+   * Edited
+   */
+  edited: Array<LocalKey>;
+  selection: FirstSelection | null;
+};
+
+/**
+ * FirstSelection
+ */
+export type FirstSelection = {
+  /**
+   * Consent
+   */
+  consent: Array<boolean>;
+  /**
+   * Edits
+   */
+  edits: Array<ItemEdit>;
+  /**
+   * Keep
+   */
+  keep: Array<LocalKey>;
+  /**
+   * Parent Id
+   */
+  parent_id: string;
+  review_digest: Digest;
+};
+
+/**
  * Freshness
  */
 export type Freshness = 'current' | 'stale';
@@ -3263,7 +3443,18 @@ export type InterfaceRow = {
   security: string | null;
 };
 
+/**
+ * ItemEdit
+ */
+export type ItemEdit = {
+  key: LocalKey;
+  name: Name;
+  purpose: Description;
+};
+
 export type JsonValue = unknown;
+
+export type LocalKey = string;
 
 /**
  * LocatorKind
@@ -3657,6 +3848,8 @@ export type MoveNodeCommand = {
    */
   y: number;
 };
+
+export type Name = string;
 
 /**
  * ObjectKind
@@ -4055,6 +4248,28 @@ export type ParsedDocument = {
 };
 
 /**
+ * Participant
+ */
+export type Participant = {
+  existence_quote: Description | null;
+  key: LocalKey;
+  /**
+   * Kind
+   */
+  kind: 'component' | 'external' | 'actor';
+  name: Name;
+  /**
+   * Origin
+   */
+  origin: 'proposed_new' | 'documented_existing' | 'unconfirmed_external';
+  purpose: Description;
+  /**
+   * Refs
+   */
+  refs: Array<string>;
+};
+
+/**
  * PlantUMLProjection
  */
 export type PlantUmlProjection = {
@@ -4121,6 +4336,21 @@ export type PreparedBrdAddendum = {
    * Text
    */
   text: string;
+};
+
+/**
+ * ProjectAssumption
+ */
+export type ProjectAssumption = {
+  /**
+   * Depends On
+   */
+  depends_on: Array<LocalKey>;
+  mitigation: Description;
+  responsible: Name;
+  risk: Description;
+  text: Description;
+  verify: Description;
 };
 
 /**
@@ -4387,7 +4617,10 @@ export type ProposalIndexItem = {
    * Request Text
    */
   request_text: string;
-  requirement: ProposalRequirement;
+  /**
+   * Requirement
+   */
+  requirement: ProposalRequirement | FirstDesignBasis;
   status: ProposalStatus;
   /**
    * Task Id
@@ -4625,7 +4858,7 @@ export type ProposalView = {
   /**
    * Design Scope
    */
-  design_scope: 'component_responsibility' | 'data_flows' | 'interactions';
+  design_scope: 'component_responsibility' | 'data_flows' | 'interactions' | 'initial_architecture';
   /**
    * Diagnostics
    */
@@ -4642,6 +4875,7 @@ export type ProposalView = {
    * Feedback
    */
   feedback: string | null;
+  first_design?: FirstReview | null;
   /**
    * Gap
    */
@@ -4690,7 +4924,10 @@ export type ProposalView = {
    * Request Text
    */
   request_text: string;
-  requirement: ProposalRequirement;
+  /**
+   * Requirement
+   */
+  requirement: ProposalRequirement | FirstDesignBasis;
   /**
    * Review Digest
    */
@@ -6108,6 +6345,33 @@ export type SourceVersion = {
    * Version Id
    */
   version_id: string;
+};
+
+/**
+ * StartFirstDesign
+ */
+export type StartFirstDesign = {
+  analysis_digest: Digest;
+  /**
+   * Confirm Evidence
+   */
+  confirm_evidence: boolean;
+  /**
+   * Design Scope
+   */
+  design_scope: 'initial_architecture';
+  expected_base_head: GitSha;
+  expected_digest: Digest;
+  expected_observed_head: GitSha;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  selection?: FirstSelection | null;
 };
 
 /**
@@ -14625,7 +14889,10 @@ export type MessagesApiTasksTaskIdChatsChatIdProposalsGetResponse =
   MessagesApiTasksTaskIdChatsChatIdProposalsGetResponses[keyof MessagesApiTasksTaskIdChatsChatIdProposalsGetResponses];
 
 export type StartApiTasksTaskIdChatsChatIdProposalsPostData = {
-  body: StartProposal;
+  /**
+   * Body
+   */
+  body: StartProposal | StartFirstDesign;
   path: {
     /**
      * Chat Id

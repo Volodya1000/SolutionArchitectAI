@@ -10,7 +10,9 @@ import { Button } from '../../shared/ui/button';
 import { QueryError } from '../../shared/ui/feedback/query-error';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { ProposalForm } from './creation/proposal-form';
-export function ProposalDiscussion() {
+import type { DraftView } from '../../shared/api/resources/architecture-entry';
+import { FirstLaunch } from './first-launch';
+export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
   const scope = useTaskScope();
   const client = useQueryClient();
   const [search, setSearch] = useSearchParams();
@@ -35,11 +37,18 @@ export function ProposalDiscussion() {
   });
   return (
     <section className="entry-panel">
-      <h2>Подбор архитектурного решения</h2>
-      <p>
-        Предложение закрепляется в обсуждении и в истории задачи. Выберите требование и вид, затем
-        подтвердите основание.
-      </p>
+      <h2>{initial ? 'Первый проект по принятому анализу' : 'Подбор архитектурного решения'}</h2>
+      {initial ? (
+        <p>
+          Создайте обсуждение или выберите открытое. Вы сможете проверить состав и изменить его до
+          принятия в черновик.
+        </p>
+      ) : (
+        <p>
+          Предложение закрепляется в обсуждении и в истории задачи. Выберите требование и вид, затем
+          подтвердите основание.
+        </p>
+      )}
       <label>
         Обсуждение для предложения
         <select value={chatId} onChange={(event) => setChatId(event.target.value)}>
@@ -63,7 +72,12 @@ export function ProposalDiscussion() {
         />
       )}
       {create.isError && <QueryError error={create.error} retry={() => create.mutate()} />}
-      <SelectedDiscussion chatId={chatId} taskId={scope.taskId} chats={chats.data} />
+      <SelectedDiscussion
+        chatId={chatId}
+        taskId={scope.taskId}
+        chats={chats.data}
+        initial={initial}
+      />
     </section>
   );
 }
@@ -72,7 +86,9 @@ function SelectedDiscussion({
   chatId,
   taskId,
   chats,
+  initial,
 }: {
+  initial: DraftView | undefined;
   chatId: string;
   taskId: string;
   chats: z.infer<typeof chatSchema>[] | undefined;
@@ -86,5 +102,6 @@ function SelectedDiscussion({
         <TaskLink to={`/chats/${chatId}`}>Открыть обсуждение и возобновить тему</TaskLink>
       </p>
     );
+  if (initial) return <FirstLaunch draft={initial} chatId={chatId} key={chatId} />;
   return <ProposalForm key={chatId} taskId={taskId} chatId={chatId} />;
 }

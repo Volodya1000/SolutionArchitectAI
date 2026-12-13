@@ -216,7 +216,7 @@ def interaction_seed() -> tuple[ArchitectureModel, StartProposal, DesignResponse
             for item in base.model.relationships
         ),
     )
-    return model, record.command, response
+    return model, record.scoped_command, response
 
 
 async def imported_interaction_analysis(

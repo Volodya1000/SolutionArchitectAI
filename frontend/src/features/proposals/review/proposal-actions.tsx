@@ -32,7 +32,7 @@ export function ProposalActions({
   );
   const decision = useProposalDecision(progress, taskId);
   const blocked = decision.mutation.isPending || Boolean(decision.pending);
-  const actions = proposal?.actions ?? [];
+  const actions = decisionActions(proposal);
   const canCancel =
     progress.actions.includes('cancel') && (proposal ?? progress).status === 'running';
   const decide = (action: PendingProposalDecision['action'], reason: string | null) => {
@@ -175,4 +175,12 @@ function DecisionButtons({
       )}
     </div>
   );
+}
+
+function decisionActions(proposal:ProposalView|undefined) {
+  const actions =
+    proposal?.design_scope === 'initial_architecture'
+      ? proposal.actions.filter((a) => a !== 'revise')
+      : (proposal?.actions ?? []);
+  return actions;
 }

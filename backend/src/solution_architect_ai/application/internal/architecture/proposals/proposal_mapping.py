@@ -138,7 +138,7 @@ def requirement_view(
     )
 
 
-def _review_digest(view: ProposalView, preview: DesignPreview, pins_json: str) -> str:
+def review_digest(view: ProposalView, preview: DesignPreview, pins_json: str) -> str:
     payload: ProposalReviewPayload = ProposalReviewPayload(
         "proposal-review/v1",
         view.task_id,
@@ -168,7 +168,7 @@ def preview_view(
         if preview.status == DesignPreviewStatus.CONFLICT
         else ProposalStatus(preview.status.value),
         "candidate_digest": preview.candidate_digest,
-        "review_digest": _review_digest(view, preview, pins_json),
+        "review_digest": review_digest(view, preview, pins_json),
         **proposal_text_fields(result, preview, context),
         "diff": tuple(
             ProposalDelta(path=delta.path, before=delta.before, after=delta.after)

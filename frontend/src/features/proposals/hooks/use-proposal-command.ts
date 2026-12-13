@@ -3,6 +3,8 @@ import { refreshArchitecture } from '../../../shared/api/queries/architecture-ca
 import { useQueryClient } from '@tanstack/react-query';
 import {
   decideProposal,
+  firstDesignSchema,
+  type StartFirstDesign,
   pendingProposalDecisionSchema,
   startProposal,
   startProposalSchema,
@@ -12,7 +14,7 @@ import {
   type StartProposal,
 } from '../../../shared/api/resources/proposals';
 import { taskKeys } from '../../../shared/api/queries/query-keys';
-import { useTaskScope } from '../../../shared/api/scope/task-context';
+import { useTaskScope, useTaskNavigate } from '../../../shared/api/scope/task-context';
 import { useCommandMutation } from '../../../shared/hooks/use-command-mutation';
 import { proposalProgressKey } from './use-proposal-queries';
 
@@ -34,6 +36,22 @@ function useProposalRefresh(taskId: string) {
         }),
     ]);
   };
+}
+
+export function useFirstCommand(chatId: string, parentId?: string) {
+  const { taskId } = useTaskScope();
+  const refresh = useProposalRefresh(taskId);
+  const navigate = useTaskNavigate();
+  return useCommandMutation({
+    key: proposalCommandKey(taskId, chatId, parentId) + ':initial',
+    schema: firstDesignSchema,
+    execute: (command: StartFirstDesign) => startProposal(taskId, chatId, command),
+    outcomeUnknown: commandOutcomeUnknown,
+    onSuccess: async (receipt) => {
+      await refresh(receipt);
+      await navigate('/proposals/' + receipt.proposal_id);
+    },
+  });
 }
 
 export function useProposalCommand(

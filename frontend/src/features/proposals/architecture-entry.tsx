@@ -86,7 +86,13 @@ function PreparedArchitecture({
   return (
     <>
       {model.objects.length === 0 && model.views.length === 0 ? (
-        <CatalogImport key={draft.version} draft={draft} command={command} />
+        <>
+          <ProposalDiscussion initial={draft} key={draft.version} />
+          <details open={command.pending?.kind === 'catalog'}>
+            <summary>Импортировать готовый каталог JSON</summary>
+            <CatalogImport key={draft.version} draft={draft} command={command} />
+          </details>
+        </>
       ) : (
         <AvailableViews draft={draft} />
       )}

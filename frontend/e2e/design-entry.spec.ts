@@ -105,6 +105,7 @@ async function importCatalog(page: Page, basis: z.infer<typeof zDraftView>) {
       },
     ],
   };
+  await page.getByText('Импортировать готовый каталог JSON').click();
   await expect(page.getByRole('button', { name: 'Скачать шаблон каталога' })).toBeVisible();
   await page.getByLabel('Файл каталога JSON').setInputFiles({
     name: 'payments-catalog.json',
@@ -491,4 +492,85 @@ test('own uploaded BRD reaches a first diff, rejection and child acceptance with
     ),
   );
   await info.attach('design-entry.json', { path: evidencePath, contentType: 'application/json' });
+});
+
+async function firstDesign(page: Page, root: string, submit = 'Предложить первый проект') {
+  const started = page.waitForResponse(
+    (response) => response.url().endsWith('/proposals') && response.request().method() === 'POST',
+  );
+  const button = page.getByRole('button', { name: submit, exact: true });
+  await expect(button).toBeEnabled();
+  await button.focus();
+  await page.keyboard.press('Enter');
+  const response = await started;
+  expect(response.status()).toBe(202);
+  const receipt = zProposalReceipt.parse(await response.json());
+  await expect(page).toHaveURL(new RegExp('/proposals/' + receipt.proposal_id + '$'));
+  const proposal = await readyProposal(page, root, receipt.proposal_id);
+  await expect(page.getByRole('button', { name: 'Изменить состав' })).toBeVisible();
+  return proposal;
+}
+
+test('P05 · свой BRD без каталога, отказ, выбор состава и точное принятие', async ({
+  page,
+}, info) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const task = await cleanTask(page);
+  const root = '/api/tasks/' + task.task_id;
+  await uploadAndImport(page, task);
+  const baseline = await architectureState(page, root);
+  await page.getByRole('button', { name: 'Новое обсуждение проектирования' }).click();
+  const first = await firstDesign(page, root);
+  const rejection = await rejectProposal(page, root, first);
+  expect(await architectureState(page, root)).toEqual(baseline);
+  await page.goto('/tasks/' + task.task_id + '/proposals?chat=' + first.chat_id);
+  const parent = await firstDesign(page, root);
+  await page.getByRole('button', { name: 'Изменить состав' }).click();
+  await page.getByLabel('Включить Оператор сверки').uncheck();
+  await page.getByLabel('Название · Архив поручений').fill('Хранилище оригиналов');
+  await page.getByLabel('Решение по допущению №1').selectOption('yes');
+  const child = await firstDesign(page, root, 'Проверить выбранный состав');
+  expect(child.parent_proposal_id).toBe(parent.proposal_id);
+  expect(child.view_id).toBe(parent.view_id);
+  expect(child.first_design?.design.participants.map((item) => item.name)).toEqual([
+    'Приём документов',
+    'Хранилище оригиналов',
+  ]);
+  await expect(page.getByRole('region', { name: 'Хранилище оригиналов' })).toBeVisible();
+  expect(await architectureState(page, root)).toEqual(baseline);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    for (const theme of ['light', 'dark']) {
+      await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(theme);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+      await page
+        .getByRole('heading', { name: /Состав проекта/ })
+        .evaluate((el) => el.scrollIntoView());
+      await page.screenshot({
+        path: info.outputPath('review-' + String(width) + '-' + theme + '.png'),
+      });
+    }
+  }
+  const acceptance = await acceptChild(page, root, child);
+  const after = await architectureState(page, root);
+  expect(after).toEqual({
+    version: baseline.version + 1,
+    digest: child.candidate_digest,
+    head: baseline.head,
+  });
+  await page.reload();
+  await expect(page.getByText('Принято в черновик', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: /Открыть модель черновика/ }).click();
+  await expect(
+    page.getByRole('button', { name: 'Хранилище оригиналов', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Оператор сверки' })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('accepted.png') });
+  await writeFile(
+    info.outputPath('first-design.json'),
+    JSON.stringify({ task, baseline, rejection, parent, child, acceptance, after }, null, 2),
+  );
 });

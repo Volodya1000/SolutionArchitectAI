@@ -7,6 +7,7 @@ import {
   zProposalView as proposalSchema,
   zProposalProgress as progressSchema,
   zProposalReceipt as receiptSchema,
+  zStartFirstDesign,
   zStartProposal,
   zProposalCommand,
   zApplicabilityView,
@@ -30,6 +31,8 @@ export const confirmApplicability = (
     body: JSON.stringify(command),
   });
 
+export const firstDesignSchema = zStartFirstDesign;
+export type StartFirstDesign = z.infer<typeof firstDesignSchema>;
 export const startProposalSchema = zStartProposal
   .extend({
     design_scope: zStartProposal.shape.design_scope.removeDefault(),
@@ -52,7 +55,11 @@ export type PendingProposalDecision = z.infer<typeof pendingProposalDecisionSche
 export const proposalRoot = (taskId: string) => `/tasks/${taskId}`;
 export const proposalChoices = (taskId: string, chatId: string) =>
   request(`${proposalRoot(taskId)}/chats/${chatId}/proposal-choices`, choicesSchema);
-export const startProposal = (taskId: string, chatId: string, command: StartProposal) =>
+export const startProposal = (
+  taskId: string,
+  chatId: string,
+  command: StartProposal | StartFirstDesign,
+) =>
   request(`${proposalRoot(taskId)}/chats/${chatId}/proposals`, receiptSchema, {
     method: 'POST',
     body: JSON.stringify(command),
@@ -131,6 +138,8 @@ const errors: Readonly<Record<string, string>> = {
 export function proposalError(error: unknown): string {
   if (!(error instanceof ApiError))
     return 'Не удалось получить результат. Проверьте подключение и повторите прежнюю команду.';
+  if (error.code === 'analysis_version_conflict')
+    return 'Основа устарела. Повторите анализ последней версии документа и примите его заново.';
   if (error.status === 422)
     return 'Проверьте запрос и основание. Запрос, отзыв и причина должны содержать от 1 до 4 000 символов.';
   return (

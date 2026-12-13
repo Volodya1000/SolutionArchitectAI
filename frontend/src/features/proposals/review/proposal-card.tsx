@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { FirstComposition } from './first-composition';
+import { useEffect, useRef, useState } from 'react';
 import {
   proposalError,
   type ProposalProgress,
@@ -61,8 +62,7 @@ export function ProposalCard({
             taskId={taskId}
           />
           {review.isError && <div role="alert">{proposalError(review.error)}</div>}
-          {proposal && <ProposalReview proposal={proposal} taskId={taskId} />}
-          <ProposalActions progress={progress.data} proposal={proposal} taskId={taskId} />
+          <ReviewActions key={messageId} proposal={proposal} progress={progress.data} taskId={taskId}/>
         </article>
       )}
       <Button
@@ -111,4 +111,22 @@ function ProposalHeading({
       </p>
     </header>
   );
+}
+
+function ReviewActions({proposal,progress,taskId}:{proposal:ProposalView|undefined;progress:ProposalProgress;taskId:string}){
+  const [editing, edit] = useState(false);
+  return <>
+          {proposal?.first_design && (
+            <FirstComposition
+              proposal={proposal}
+              review={proposal.first_design}
+              editing={editing}
+              edit={edit}
+            />
+          )}
+          {proposal && <ProposalReview proposal={proposal} taskId={taskId} />}
+          {!editing && (
+            <ProposalActions progress={progress.data} proposal={proposal} taskId={taskId} />
+          )}
+</>
 }

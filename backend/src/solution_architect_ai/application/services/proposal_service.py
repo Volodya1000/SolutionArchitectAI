@@ -32,6 +32,7 @@ from solution_architect_ai.application.models.inbound.applicability_models impor
     ApplicabilityView,
     ConfirmApplicability,
 )
+from solution_architect_ai.application.models.inbound.first_design import StartFirstDesign
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalChoices,
@@ -85,12 +86,22 @@ class ProposalService:
     async def get(self, proposal_id: UUID) -> ProposalView:
         return self._actions(await self._queries.get(proposal_id))
 
-    async def start(self, chat_id: UUID, command: StartProposal) -> ProposalReceipt:
+    async def start(
+        self, chat_id: UUID, command: StartProposal | StartFirstDesign
+    ) -> ProposalReceipt:
         return await self._generation.start(chat_id, command)
 
     def _actions(self, view: ProposalView) -> ProposalView:
         return view.with_actions(
-            proposal_actions(view.status, write=self.actor.can_write, accept=True)
+            proposal_actions(
+                view.status,
+                write=self.actor.can_write,
+                accept=not (
+                    view.first_design
+                    and view.first_design.design.assumptions
+                    and not view.first_design.selection
+                ),
+            )
         )
 
     async def accept(self, proposal_id: UUID, command: ProposalCommand) -> ProposalView:

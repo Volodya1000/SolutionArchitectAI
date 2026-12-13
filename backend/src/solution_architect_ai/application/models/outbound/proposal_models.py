@@ -5,6 +5,7 @@ from typing import Annotated, ClassVar
 from pydantic import BeforeValidator, ConfigDict, Field, PlainSerializer
 
 from solution_architect_ai.application.internal.models.proposal_state import ProposalState
+from solution_architect_ai.application.models.inbound.first_design import StartFirstDesign
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalStatus,
     ProposalView,
@@ -40,7 +41,7 @@ class ProposalRecord:
         PlainSerializer(_write_state, return_type=ProposalView),
         Field(alias="view"),
     ]
-    command: StartProposal
+    command: StartProposal | StartFirstDesign
     base_json: str
     pins_json: str
     context_json: str
@@ -53,6 +54,12 @@ class ProposalRecord:
     @property
     def view(self) -> ProposalView:
         return self.state.to_view()
+
+    @property
+    def scoped_command(self) -> StartProposal:
+        if not isinstance(self.command, StartProposal):
+            raise ValueError("Expected a scoped proposal")
+        return self.command
 
     def with_view(self, view: ProposalView) -> "ProposalRecord":
         return replace(self, state=ProposalState.from_view(view))

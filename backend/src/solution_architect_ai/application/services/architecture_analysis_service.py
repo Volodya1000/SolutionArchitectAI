@@ -77,6 +77,15 @@ class ArchitectureAnalysisService:
             )
             if replay is not None:
                 return draft_view(replay, self.architecture_codec)
+            observed: DraftRevision | None = await store.current(task_id)
+            if (observed.version if observed else 0) != command.expected_version:
+                # A concurrent identical operation may have committed since the first lookup.
+                replay = await store.find_analysis_import(task_id, self.scope.workspace_id, command)
+                if replay is not None:
+                    return draft_view(replay, self.architecture_codec)
+                raise ArchitectureFailure(
+                    "draft_version_conflict", "Reopen the current draft before importing"
+                )
             selected: AnalysisSnapshotInput = await store.analysis_input(
                 task_id, self.scope.workspace_id, command
             )

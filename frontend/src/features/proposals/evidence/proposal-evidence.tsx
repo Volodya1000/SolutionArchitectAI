@@ -10,7 +10,9 @@ import {
 } from '../../../shared/ui/content/display-text';
 import { OriginalText, ReadableContent } from '../../../shared/ui/content/readable-content';
 
-function distinctRequirementTitle(requirement: ProposalView['requirement']): string | null {
+function distinctRequirementTitle(
+  requirement: Extract<ProposalView['requirement'], { sources: unknown }>,
+): string | null {
   const cells = requirement.title.trim().startsWith('|') ? markdownCells(requirement.title) : [];
   const excerpt =
     cells.length === 2 &&
@@ -27,7 +29,7 @@ export function ProposalEvidence({
   version,
   compact = false,
 }: {
-  requirement: ProposalView['requirement'];
+  requirement: Extract<ProposalView['requirement'], { sources: unknown }>;
   taskId: string;
   version: number;
   compact?: boolean;
@@ -77,7 +79,7 @@ function RequirementContent({
   requirement,
   title,
 }: {
-  requirement: ProposalView['requirement'];
+  requirement: Extract<ProposalView['requirement'], { sources: unknown }>;
   title: string | null;
 }) {
   return (

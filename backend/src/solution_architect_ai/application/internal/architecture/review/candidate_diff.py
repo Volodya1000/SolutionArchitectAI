@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Final, Literal
+from typing import Final, Literal, Protocol
 from uuid import UUID
 
 from pydantic import TypeAdapter
@@ -12,9 +12,6 @@ from solution_architect_ai.application.internal.architecture.serialization impor
     digest_text,
     model_payload,
     model_records,
-)
-from solution_architect_ai.application.internal.models.design_context_models import (
-    DesignContext,
 )
 from solution_architect_ai.application.internal.models.design_preview_models import (
     DesignBinding,
@@ -49,6 +46,14 @@ class DesignReviewPayload:
 REVIEW_ADAPTER: Final[TypeAdapter[DesignReviewPayload]] = TypeAdapter(DesignReviewPayload)
 
 
+class CandidateContext(Protocol):
+    @property
+    def model(self) -> ArchitectureModel: ...
+
+    @property
+    def input_digest(self) -> str: ...
+
+
 def full_diff(base: ArchitectureModel, candidate: ArchitectureModel) -> tuple[DesignDelta, ...]:
     before: dict[str, str] = model_records(model_payload(base))
     after: dict[str, str] = model_records(model_payload(candidate))
@@ -60,7 +65,7 @@ def full_diff(base: ArchitectureModel, candidate: ArchitectureModel) -> tuple[De
 
 
 def describe_candidate(
-    context: DesignContext,
+    context: CandidateContext,
     candidate: ArchitectureModel,
     proposal_id: UUID,
     codec: ArchitectureCodec,
@@ -124,7 +129,7 @@ def _changed_ids(diff: tuple[DesignDelta, ...]) -> tuple[UUID, ...]:
 
 
 def _preconditions(
-    context: DesignContext, diff: tuple[DesignDelta, ...]
+    context: CandidateContext, diff: tuple[DesignDelta, ...]
 ) -> tuple[DesignPrecondition, ...]:
     records: dict[str, str] = model_records(model_payload(context.model))
     paths: set[str] = records.keys() | {item.path for item in diff}

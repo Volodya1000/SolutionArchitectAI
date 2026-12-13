@@ -156,11 +156,13 @@ class SqlAlchemyArchitectureStore:
         return await revision_registry.register_model_revisions(self.session, workspace_id, model)
 
     async def analysis_input(
-        self, task_id: UUID, workspace_id: UUID, command: ImportAnalysis
+        self, task_id: UUID, workspace_id: UUID, command: ImportAnalysis, *, latest: bool = False
     ) -> AnalysisSnapshotInput:
         await self.authorize(task_id)
         await self.authorize_workspace(workspace_id)
-        return await read_analysis_input(self.session, self.actor, workspace_id, command)
+        return await read_analysis_input(
+            self.session, self.actor, workspace_id, command, latest=latest
+        )
 
     async def find_analysis_import(
         self, task_id: UUID, workspace_id: UUID, command: ImportAnalysis

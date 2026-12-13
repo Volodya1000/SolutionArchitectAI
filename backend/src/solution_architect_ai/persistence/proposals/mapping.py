@@ -1,5 +1,11 @@
+from pydantic import TypeAdapter
+
 from solution_architect_ai.application.errors.chat_errors import StoredDataCorrupt
 from solution_architect_ai.application.internal.models.proposal_state import ProposalState
+from solution_architect_ai.application.models.inbound.first_design import (
+    FirstDesignBasis,
+    StartFirstDesign,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalView,
     StartProposal,
@@ -10,13 +16,15 @@ from solution_architect_ai.application.models.outbound.proposal_models import (
 )
 from solution_architect_ai.domain.proposals import ProposalTransition
 from solution_architect_ai.persistence.proposals.models import ProposalRow
-from solution_architect_ai.persistence.stored_data import read_stored_json
+from solution_architect_ai.persistence.stored_data import read_stored_json, read_stored_json_value
 
 
 def proposal_record(row: ProposalRow) -> ProposalRecord:
     failure: StoredDataCorrupt = StoredDataCorrupt("proposal_snapshot_corrupt")
     view: ProposalView = read_stored_json(ProposalView, row.view_json, failure=failure)
-    command: StartProposal = read_stored_json(StartProposal, row.command_json, failure=failure)
+    command: StartProposal | StartFirstDesign = read_stored_json_value(
+        TypeAdapter(StartProposal | StartFirstDesign), row.command_json, failure=failure
+    )
     if (
         view.proposal_id,
         view.message_id,
@@ -31,26 +39,14 @@ def proposal_record(row: ProposalRow) -> ProposalRecord:
         view.request_text,
         view.base_version,
         view.base_digest,
-        view.requirement.id,
-        view.requirement.revision,
-        view.view_id,
         view.design_scope,
-        view.data_subject_id,
-        view.interaction_subject_id,
-        view.source_sketch_id,
     ) != (
         command.parent_proposal_id,
         command.request_text,
         command.expected_version,
         command.expected_digest,
-        command.requirement_id,
-        command.requirement_revision,
-        command.view_id,
         command.design_scope,
-        command.data_subject_id,
-        command.interaction_subject_id,
-        command.source_sketch_id,
-    ):
+    ) or not _matches_basis(view, command):
         raise failure
     return ProposalRecord(
         ProposalState.from_view(view),
@@ -63,6 +59,29 @@ def proposal_record(row: ProposalRow) -> ProposalRecord:
         row.candidate_json,
         row.response_json,
         row.applicability_json,
+    )
+
+
+def _matches_basis(view: ProposalView, command: StartProposal | StartFirstDesign) -> bool:
+    if isinstance(command, StartFirstDesign):
+        return (
+            isinstance(view.requirement, FirstDesignBasis)
+            and view.requirement.digest == command.analysis_digest
+        )
+    return not isinstance(view.requirement, FirstDesignBasis) and (
+        view.requirement.id,
+        view.requirement.revision,
+        view.view_id,
+        view.data_subject_id,
+        view.interaction_subject_id,
+        view.source_sketch_id,
+    ) == (
+        command.requirement_id,
+        command.requirement_revision,
+        command.view_id,
+        command.data_subject_id,
+        command.interaction_subject_id,
+        command.source_sketch_id,
     )
 
 

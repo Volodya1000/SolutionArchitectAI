@@ -2,9 +2,18 @@
 
 from hashlib import sha256
 
-from pydantic import TypeAdapter, ValidationError
+from pydantic import TypeAdapter
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.initial.candidate import (
+    allocate,
+    initial_preview,
+)
+from solution_architect_ai.application.internal.architecture.initial.context import (
+    FirstDesignContext,
+    first_context,
+)
+from solution_architect_ai.application.internal.architecture.initial.review import first_view
 from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
     preview_view,
 )
@@ -25,8 +34,15 @@ from solution_architect_ai.application.internal.architecture.review.preview impo
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.proposal_state import ProposalState
+from solution_architect_ai.application.models.inbound.first_design import (
+    FirstDesignBasis,
+    FirstReview,
+    StartFirstDesign,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalCommand,
+    ProposalRequirement,
     ProposalView,
 )
 from solution_architect_ai.application.models.inbound.task_models import (
@@ -45,6 +61,10 @@ from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
 
 def require_review(record: ProposalRecord, command: ProposalCommand) -> None:
+    if record.view.first_design and record.view.first_design.needs_consent:
+        raise ArchitectureFailure(
+            "proposal_review_conflict", "Сначала рассмотрите каждое допущение"
+        )
     if (
         record.view.base_version != command.expected_version
         or record.view.review_digest is None
@@ -55,20 +75,63 @@ def require_review(record: ProposalRecord, command: ProposalCommand) -> None:
         )
 
 
+def reproduce_first(
+    record: ProposalRecord, base: VerifiedProposalBase, codec: ArchitectureCodec
+) -> tuple[FirstDesignContext, DesignPreview, ProposalView]:
+    if not isinstance(record.command, StartFirstDesign):
+        raise ValueError("Expected initial design")
+    review: FirstReview = FirstReview.model_validate_json(record.response_json or "")
+    basis: FirstDesignBasis | ProposalRequirement = record.view.requirement
+    if (
+        not isinstance(basis, FirstDesignBasis)
+        or record.view.view_id != allocate(basis.namespace, "view")
+        or review.selection != record.command.selection
+        or review != record.view.first_design
+    ):
+        raise ValueError("Invalid saved first design")
+    context: FirstDesignContext = first_context(base.model)
+    reproduced: DesignPreview = initial_preview(context, record.view, review, codec)
+    expected: ProposalView = first_view(record, context, review, reproduced)
+    if record.state.generation != ProposalState.from_view(expected).generation:
+        raise ValueError("Review contents changed")
+    return context, reproduced, expected
+
+
+def reproduce(
+    record: ProposalRecord, base: VerifiedProposalBase, codec: ArchitectureCodec
+) -> tuple[DesignContext | FirstDesignContext, DesignPreview, ProposalView]:
+    if isinstance(record.command, StartFirstDesign):
+        return reproduce_first(record, base, codec)
+    response: DesignResponse = DesignResponse.model_validate_json(record.response_json or "")
+    context: DesignContext = proposal_context(record, base.model)
+    reproduced: DesignPreview = preview(
+        context,
+        response,
+        record.view.proposal_id,
+        codec,
+        applicability=saved_applicability(record),
+    )
+    if reproduced.status != "ready":
+        raise ValueError("Invalid candidate")
+    expected: ProposalView = preview_view(
+        record.state.generation_input(), response, reproduced, record.pins_json, context
+    )
+    return context, reproduced, expected
+
+
 def validated_candidate(
     record: ProposalRecord, base: VerifiedProposalBase, codec: ArchitectureCodec
 ) -> ArchitectureModel:
     try:
         pins: ProposalBasePins = TypeAdapter(ProposalBasePins).validate_json(record.pins_json)
-        response: DesignResponse = DesignResponse.model_validate_json(record.response_json or "")
-        context: DesignContext = proposal_context(record, base.model)
-    except ValidationError:
+        context: DesignContext | FirstDesignContext
+        reproduced: DesignPreview
+        expected: ProposalView
+        context, reproduced, expected = reproduce(record, base, codec)
+    except ValueError:
         raise ArchitectureFailure(
             "proposal_review_conflict", "Сохранённое предложение не прошло проверку"
         ) from None
-    reproduced: DesignPreview = preview(
-        context, response, record.view.proposal_id, codec, applicability=saved_applicability(record)
-    )
     saved: DecodedModel = codec.decode(record.candidate_json or "")
     if (
         reproduced.status != "ready"
@@ -79,9 +142,6 @@ def validated_candidate(
         raise ArchitectureFailure(
             "proposal_review_conflict", "Контекст или точный diff предложения изменился"
         )
-    expected: ProposalView = preview_view(
-        record.state.generation_input(), response, reproduced, record.pins_json, context
-    )
     unchanged: tuple[bool, ...] = (
         pins == base.pins,
         record.base_json == codec.encode(base.model),

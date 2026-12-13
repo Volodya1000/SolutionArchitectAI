@@ -80,6 +80,8 @@ function proposalTarget(
 }
 
 function parentProposalTarget(parent: ProposalView | undefined) {
+  if (parent?.design_scope === 'initial_architecture')
+    throw new Error('Для первого проекта доступен выбор состава');
   return {
     design_scope: parent?.design_scope ?? 'component_responsibility',
     data_subject_id: parent?.data_subject_id ?? null,

@@ -1,0 +1,159 @@
+from dataclasses import replace
+from datetime import UTC, datetime
+from uuid import uuid4
+
+import pytest
+from pydantic import ValidationError
+
+from backend.test_helpers.architecture_pin_boundaries import pinned_boundary_model
+from solution_architect_ai.application.errors.proposal_errors import (
+    ProposalBaseChanged,
+    ProposalFailure,
+)
+from solution_architect_ai.application.internal.architecture.initial.context import (
+    FirstDesignContext,
+    first_context,
+)
+from solution_architect_ai.application.internal.architecture.initial.validation import (
+    selected_design,
+    validate_design,
+)
+from solution_architect_ai.application.internal.models.first_design_models import (
+    FirstDesignResponse,
+)
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
+)
+from solution_architect_ai.application.models.inbound.first_design import (
+    FirstDesign,
+    FirstSelection,
+    ItemEdit,
+)
+from solution_architect_ai.domain.architecture.model import ArchitectureModel
+from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
+from tools.fake_llm.initial import initial_answer
+
+
+def context() -> FirstDesignContext:
+    model: ArchitectureModel = pinned_boundary_model(uuid4())
+    assert model.analysis
+    active: Requirement = model.requirements[0]
+    pin: SourcePin = replace(active.evidence[0], quote="Retain sales")
+    old: Requirement = replace(
+        active,
+        id=uuid4(),
+        normalized_text="Expired analysis",
+        evidence=(replace(pin, id=uuid4(), quote="Expired BRD"),),
+    )
+    return first_context(
+        replace(
+            model,
+            requirements=(old, replace(active, evidence=(pin,))),
+            analysis=replace(model.analysis, sources=(pin,), completed_at=datetime.now(UTC)),
+        )
+    )
+
+
+def proposal() -> FirstDesign:
+    response: FirstDesignResponse = FirstDesignResponse.model_validate(
+        initial_answer(), strict=True
+    )
+    assert isinstance(response.result, FirstDesign)
+    return response.result
+
+
+def test_first_design_excludes_historical_requirements() -> None:
+    basis: FirstDesignContext = context()
+    assert "Expired" not in basis.manifest_json
+    assert "Retain sales" in basis.manifest_json
+    assert tuple(basis.grounds) == ("R1",)
+    validate_design(proposal(), basis)
+    with pytest.raises(ProposalBaseChanged):
+        first_context(replace(basis.model, requirements=basis.model.requirements[:1]))
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [{}, {"result": {}}, {"result": []}, {"result": {"tag": "propose_initial_architecture"}}],
+)
+def test_empty_design(payload: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        FirstDesignResponse.model_validate(payload, strict=True)
+
+
+def test_invalid_packets_and_forged_ids() -> None:
+    design: FirstDesign = proposal()
+    fields: dict[str, object]
+    for fields in ({"id": str(uuid4())}, {"key": str(uuid4())}, {"refs": []}, {"purpose": " "}):
+        with pytest.raises(ValidationError):
+            design.system.model_copy(update=fields)
+    with pytest.raises(ValidationError):
+        design.model_copy(update={"calls": []})
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "ref",
+        "duplicate",
+        "call",
+        "flow",
+        "owner",
+        "storage",
+        "data",
+        "interaction",
+        "existing",
+        "assumption",
+    ],
+)
+def test_invalid_graph(defect: str) -> None:
+    design: FirstDesign = proposal()
+    broken: dict[str, dict[str, object]] = {
+        "ref": {"system": design.system.model_copy(update={"refs": ["R2"]})},
+        "duplicate": {"participants": design.participants * 2},
+        "call": {"calls": [design.calls[0].model_copy(update={"caller": "foreign"})]},
+        "flow": {"flows": [design.flows[0].model_copy(update={"target": "document"})]},
+        "owner": {"datasets": [design.datasets[0].model_copy(update={"owner": "foreign"})]},
+        "storage": {"datasets": [design.datasets[0].model_copy(update={"storage": "operator"})]},
+        "data": {"flows": [design.flows[0].model_copy(update={"data": ["system"]})]},
+        "interaction": {"flows": [design.flows[0].model_copy(update={"call": "other"})]},
+        "existing": {
+            "participants": (
+                *design.participants[:2],
+                design.participants[2].model_copy(
+                    update={"origin": "documented_existing", "existence_quote": "Fabricated"}
+                ),
+            )
+        },
+        "assumption": {
+            "assumptions": [design.assumptions[0].model_copy(update={"depends_on": ["invalid"]})]
+        },
+    }
+    with pytest.raises(EvidenceValidationFailure):
+        validate_design(design.model_copy(update=broken[defect]), context())
+
+
+def test_selection_requires_complete_subgraph_and_explicit_consent() -> None:
+    design: FirstDesign = proposal()
+    keep: tuple[str, ...] = tuple(i.key for i in design.items() if i.key != "operator")
+    selection: FirstSelection = FirstSelection(
+        parent_id=uuid4(),
+        review_digest="0" * 64,
+        keep=keep,
+        edits=(ItemEdit(key="intake", name="Приём", purpose="Проверка номера"),),
+        consent=(True,),
+    )
+    selected: FirstDesign = selected_design(design, selection, context())
+    assert selected.participants[0].name == "Приём"
+    assert selected.participants[0].key == design.participants[0].key
+    assert len(selected.participants) == 2
+    change: dict[str, object]
+    for change in (
+        {"keep": (*keep, "foreign")},
+        {"keep": (*keep, "archive")},
+        {"keep": tuple(k for k in keep if k != "archive")},
+        {"consent": []},
+        {"consent": [False]},
+    ):
+        with pytest.raises(ProposalFailure):
+            selected_design(design, selection.model_copy(update=change), context())

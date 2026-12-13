@@ -26,6 +26,7 @@ from solution_architect_ai.application.models.outbound.clarification_review_mode
 )
 from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.domain.requirements import RequirementCategory
+from tools.fake_llm.design import design_answer
 from tools.fake_llm.server import (
     Handler,
     clarification_payload,
@@ -114,8 +115,11 @@ class ReportingHandler(Handler):
         return ClarificationSet(questions=[]).model_dump_json()
 
     def structured(self, body: dict[str, object], _prompt: str) -> None:
-        if clarification_payload(body) is not None:
-            answer: str = self.clarification_answer(body)
+        initial: str | None = design_answer(body)
+        if initial is not None:
+            answer: str = initial
+        elif clarification_payload(body) is not None:
+            answer = self.clarification_answer(body)
         elif any(
             payload.get("role") == "clarification_review" for payload in request_payloads(body)
         ):

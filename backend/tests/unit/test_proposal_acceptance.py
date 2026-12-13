@@ -192,7 +192,7 @@ def test_retry_retains_feedback_when_the_parent_has_no_generation_result(
     context: DesignContext = build_context(
         base.model,
         base.pins.requirement_refs[0],
-        record.command.view_id,
+        record.scoped_command.view_id,
         record.command.request_text,
     )
     previous: PreviousProposal = previous_proposal(
@@ -214,7 +214,7 @@ def test_retry_cannot_replace_a_corrupt_parent_snapshot(field: str) -> None:
     context: DesignContext = build_context(
         base.model,
         base.pins.requirement_refs[0],
-        record.command.view_id,
+        record.scoped_command.view_id,
         record.command.request_text,
     )
     damaged: ProposalRecord = (
@@ -234,7 +234,7 @@ def test_revision_cannot_replace_a_parent_from_another_review_scope(field: str) 
     record: ProposalRecord
     _base: VerifiedProposalBase
     record, _base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
-    command: StartProposal = record.command
+    command: StartProposal = record.scoped_command
     if field == "requirement":
         command = command.model_copy(update={"requirement_id": uuid4()})
     elif field == "scope":
@@ -308,7 +308,7 @@ def test_revised_candidate_reproduces_the_frozen_previous_proposal_context() -> 
     record: ProposalRecord
     base: VerifiedProposalBase
     record, base = acceptance_record(uuid4(), uuid4(), uuid4(), "a" * 40)
-    command: StartProposal = record.command.model_copy(
+    command: StartProposal = record.scoped_command.model_copy(
         update={"parent_proposal_id": uuid4(), "feedback": "Keep the existing loader."}
     )
     context: DesignContext = build_context(

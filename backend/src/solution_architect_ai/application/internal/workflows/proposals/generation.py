@@ -21,6 +21,24 @@ from solution_architect_ai.application.internal.architecture.design.design_selec
     focus_data_subject,
     focus_interaction_subject,
 )
+from solution_architect_ai.application.internal.architecture.initial.candidate import (
+    initial_preview,
+)
+from solution_architect_ai.application.internal.architecture.initial.context import (
+    FirstDesignContext,
+    first_context,
+)
+from solution_architect_ai.application.internal.architecture.initial.review import (
+    child_record,
+    first_record,
+    first_view,
+)
+from solution_architect_ai.application.internal.architecture.initial.validation import (
+    selected_design,
+)
+from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
+    validated_candidate,
+)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_generation_snapshot import (
     generation_snapshot,
 )
@@ -65,7 +83,17 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
     DesignPreviewStatus,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.models.first_design_models import (
+    FirstDesignQuestion,
+    FirstDesignResponse,
+)
 from solution_architect_ai.application.internal.models.proposal_state import ProposalState
+from solution_architect_ai.application.models.inbound.first_design import (
+    FirstDesign,
+    FirstReview,
+    FirstSelection,
+    StartFirstDesign,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalBasis,
     ProposalIdentity,
@@ -113,7 +141,9 @@ class ProposalGenerationWorkflow:
     def cancel(self, proposal_id: UUID) -> None:
         self.runtime.executor.cancel(proposal_id)
 
-    async def start(self, chat_id: UUID, command: StartProposal) -> ProposalReceipt:
+    async def start(
+        self, chat_id: UUID, command: StartProposal | StartFirstDesign
+    ) -> ProposalReceipt:
         ensure_can_write(self.actor)
         digest: str = command_digest(self.actor.id, self.actor.task_id, chat_id, "start", command)
         store: ProposalStore
@@ -122,6 +152,8 @@ class ProposalGenerationWorkflow:
             replay: ProposalReceipt | None = await store.replay(command.operation_id, digest)
         if replay is not None:
             return replay
+        if isinstance(command, StartFirstDesign):
+            return await self._initial(chat_id, command, digest)
         if command.expected_base_head is None:
             raise ProposalBaseChanged()
         base: VerifiedProposalBase = await self.preflight.load(
@@ -167,6 +199,78 @@ class ProposalGenerationWorkflow:
             self.runtime.executor.submit(
                 record.view.proposal_id, partial(self._generate, record, context)
             )
+        return result
+
+    async def _initial(
+        self, chat_id: UUID, command: StartFirstDesign, digest: str
+    ) -> ProposalReceipt:
+        base: VerifiedProposalBase = await self.preflight.initial_base(command)
+        context: FirstDesignContext
+        selected: ProposalRecord | None = None
+        record: ProposalRecord
+        store: ProposalStore
+        if command.selection is None:
+            record, context = first_record(
+                self.actor, chat_id, command, base, self.runtime, codec=self.codec
+            )
+        else:
+            async with self.context.open() as store:
+                parent: ProposalRecord = await store.get(command.selection.parent_id)
+            context = first_context(base.model)
+            record = child_record(parent, self.actor, command, self.runtime.deadline_seconds)
+            selected = await self._select(parent, record, chat_id, base, context, command.selection)
+        receipt: ProposalReceipt
+        created: bool
+        async with (
+            self.runtime.repository_lock.acquire(self.task.scope.repository_id),
+            self.context.open() as store,
+        ):
+            await store.lock_commands()
+            replay: ProposalReceipt | None = await store.replay(command.operation_id, digest)
+            if replay is not None:
+                return replay
+            await self.preflight.verify_admission(store.architecture, base.pins)
+            await self.preflight.verify_first_design(store.architecture, base.model, command)
+            receipt, created = await store.claim(record, digest)
+            if created and selected is not None:
+                if not await store.finish(selected):
+                    raise ProposalBaseChanged()
+                return receipt.model_copy(update={"status": selected.view.status})
+        if created and selected is None:
+            self.runtime.executor.submit(
+                record.view.proposal_id, partial(self._generate, record, context)
+            )
+        return receipt
+
+    async def _select(
+        self,
+        parent: ProposalRecord,
+        record: ProposalRecord,
+        chat_id: UUID,
+        base: VerifiedProposalBase,
+        context: FirstDesignContext,
+        selection: FirstSelection,
+    ) -> ProposalRecord:
+        previous: FirstReview | None = parent.view.first_design
+        if (
+            not previous
+            or parent.view.status != ProposalStatus.READY
+            or parent.view.chat_id != chat_id
+            or parent.view.review_digest != selection.review_digest
+        ):
+            raise ProposalBaseChanged()
+        validated_candidate(parent, base, self.codec)
+        design: FirstDesign = selected_design(previous.design, selection, context)
+        edited: set[str] = set(previous.edited) | {e.key for e in selection.edits}
+        review: FirstReview = FirstReview(
+            design=design,
+            selection=selection,
+            author_id=self.actor.id,
+            edited=tuple(sorted(edited.intersection(selection.keep))),
+        )
+        result: ProposalRecord = await self._first_result(record, context, review)
+        if result.view.status != ProposalStatus.READY:
+            raise ProposalBaseChanged()
         return result
 
     async def _revision_context(
@@ -232,10 +336,14 @@ class ProposalGenerationWorkflow:
             datetime.now(UTC) + timedelta(seconds=self.runtime.deadline_seconds),
         )
 
-    async def _generate(self, record: ProposalRecord, context: DesignContext) -> None:
+    async def _generate(
+        self, record: ProposalRecord, context: DesignContext | FirstDesignContext
+    ) -> None:
         remaining: float = max(0, (record.deadline - datetime.now(UTC)).total_seconds())
         budget: ExecutionBudget = ExecutionBudget(
-            self.runtime.max_total_requests,
+            min(2, self.runtime.max_total_requests)
+            if isinstance(context, FirstDesignContext)
+            else self.runtime.max_total_requests,
             monotonic() + remaining,
             self.runtime.request_timeout,
             self.runtime.network_retries,
@@ -268,9 +376,40 @@ class ProposalGenerationWorkflow:
         )
 
     async def _run_generation(
-        self, record: ProposalRecord, context: DesignContext, budget: ExecutionBudget
+        self,
+        record: ProposalRecord,
+        context: DesignContext | FirstDesignContext,
+        budget: ExecutionBudget,
     ) -> None:
-        result: ProposalRecord = await self._generate_result(record, context, budget)
+        result: ProposalRecord
+        if isinstance(context, FirstDesignContext):
+            async with self.runtime.capacity.hold():
+                budget.check()
+                response: FirstDesignResponse = await self.runtime.agent.first_design(
+                    context, self.runtime.profile, budget
+                )
+            result = await self._first_result(
+                record,
+                context,
+                FirstReview(
+                    design=response.result, selection=None, edited=(), author_id=self.actor.id
+                )
+                if isinstance(response.result, FirstDesign)
+                else response.result,
+            )
+        else:
+            result = await self._generate_result(record, context, budget)
+        try:
+            await self.runtime.executor.retry_persistence(
+                partial(self.preflight.current_base, record)
+            )
+        except ArchitectureFailure as error:
+            if result.view.status == ProposalStatus.READY:
+                result = result.with_view(
+                    result.view.with_status(
+                        ProposalStatus.STALE, diagnostics=(*result.view.diagnostics, error.code)
+                    )
+                )
         budget.check()
         await self.runtime.executor.retry_persistence(partial(self._persist_result, result))
 
@@ -285,6 +424,28 @@ class ProposalGenerationWorkflow:
         store: ProposalStore
         async with self.context.open() as store:
             await store.fail(proposal_id, status, diagnostic)
+
+    async def _first_result(
+        self,
+        record: ProposalRecord,
+        context: FirstDesignContext,
+        result: FirstReview | FirstDesignQuestion,
+    ) -> ProposalRecord:
+        candidate: DesignPreview = (
+            initial_preview(context, record.view, result, self.codec)
+            if isinstance(result, FirstReview)
+            else DesignPreview(DesignPreviewStatus.NEEDS_INPUT)
+        )
+        candidate = await self.runtime.executor.retry_persistence(
+            partial(self._validate_preview, candidate)
+        )
+        view: ProposalView = first_view(record, context, result, candidate)
+        return replace(
+            record,
+            state=record.state.finish_generation(view),
+            candidate_json=self.codec.encode(candidate.candidate) if candidate.candidate else None,
+            response_json=result.model_dump_json(),
+        )
 
     async def _generate_result(
         self, record: ProposalRecord, context: DesignContext, budget: ExecutionBudget
@@ -302,15 +463,6 @@ class ProposalGenerationWorkflow:
         view: ProposalView = preview_view(
             record.view, response, candidate, record.pins_json, context
         )
-        try:
-            await self.runtime.executor.retry_persistence(
-                partial(self.preflight.current_base, record)
-            )
-        except ArchitectureFailure as error:
-            if view.status == ProposalStatus.READY:
-                view = view.with_status(
-                    ProposalStatus.STALE, diagnostics=(*view.diagnostics, error.code)
-                )
         return replace(
             record,
             state=record.state.finish_generation(view),

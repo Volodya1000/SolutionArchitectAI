@@ -339,6 +339,8 @@ export const zDecisionSubject = z.object({
   version: z.int().gte(1),
 });
 
+export const zDescription = z.string().min(1).max(1800);
+
 /**
  * DiagramViewChoice
  */
@@ -353,6 +355,8 @@ export const zDiagramViewChoice = z.object({
 export const zDiagramViews = z.object({
   views: z.array(zDiagramViewChoice),
 });
+
+export const zDigest = z.string().regex(/^[0-9a-f]{64}$/);
 
 /**
  * DiscussionState
@@ -579,6 +583,18 @@ export const zFileDiff = z.object({
 });
 
 /**
+ * FirstDesignBasis
+ */
+export const zFirstDesignBasis = z.object({
+  cycle: z.int(),
+  digest: zDigest,
+  namespace: z.uuid(),
+  resume_version: z.int(),
+  run_id: z.uuid(),
+  title: z.string(),
+});
+
+/**
  * Freshness
  */
 export const zFreshness = z.enum(['current', 'stale']);
@@ -749,6 +765,8 @@ export const zApiValidationFailure = z.object({
   detail: z.array(zApiValidationIssue),
 });
 
+export const zLocalKey = z.string().regex(/^[a-z][a-z0-9_]{0,47}$/);
+
 /**
  * LocatorKind
  */
@@ -897,6 +915,89 @@ export const zMoveNodeCommand = z.object({
   view_id: z.uuid(),
   x: z.number(),
   y: z.number(),
+});
+
+export const zName = z.string().min(1).max(160);
+
+/**
+ * DesignCall
+ */
+export const zDesignCall = z.object({
+  caller: zLocalKey,
+  key: zLocalKey,
+  name: zName,
+  purpose: zDescription,
+  refs: z
+    .array(z.string().regex(/^[RA][1-9][0-9]*$/))
+    .min(1)
+    .max(60),
+  target: zLocalKey,
+});
+
+/**
+ * DesignData
+ */
+export const zDesignData = z.object({
+  key: zLocalKey,
+  name: zName,
+  owner: zLocalKey,
+  purpose: zDescription,
+  refs: z
+    .array(z.string().regex(/^[RA][1-9][0-9]*$/))
+    .min(1)
+    .max(60),
+  storage: zLocalKey.nullable(),
+});
+
+/**
+ * DesignFlow
+ */
+export const zDesignFlow = z.object({
+  access: z.enum(['read', 'write', 'read_write', 'not_applicable']),
+  call: zLocalKey.nullable(),
+  data: z.array(zLocalKey).min(1).max(40),
+  key: zLocalKey,
+  name: zName,
+  purpose: zDescription,
+  refs: z
+    .array(z.string().regex(/^[RA][1-9][0-9]*$/))
+    .min(1)
+    .max(60),
+  source: zLocalKey,
+  target: zLocalKey,
+});
+
+/**
+ * DesignItem
+ */
+export const zDesignItem = z.object({
+  key: zLocalKey,
+  name: zName,
+  purpose: zDescription,
+  refs: z
+    .array(z.string().regex(/^[RA][1-9][0-9]*$/))
+    .min(1)
+    .max(60),
+});
+
+/**
+ * ItemEdit
+ */
+export const zItemEdit = z.object({
+  key: zLocalKey,
+  name: zName,
+  purpose: zDescription,
+});
+
+/**
+ * FirstSelection
+ */
+export const zFirstSelection = z.object({
+  consent: z.array(z.boolean()).max(12),
+  edits: z.array(zItemEdit).max(161),
+  keep: z.array(zLocalKey).min(1).max(161),
+  parent_id: z.uuid(),
+  review_digest: zDigest,
 });
 
 /**
@@ -1109,10 +1210,67 @@ export const zOverviewAction = z.object({
 });
 
 /**
+ * Participant
+ */
+export const zParticipant = z.object({
+  existence_quote: zDescription.nullable(),
+  key: zLocalKey,
+  kind: z.enum(['component', 'external', 'actor']),
+  name: zName,
+  origin: z.enum(['proposed_new', 'documented_existing', 'unconfirmed_external']),
+  purpose: zDescription,
+  refs: z
+    .array(z.string().regex(/^[RA][1-9][0-9]*$/))
+    .min(1)
+    .max(60),
+});
+
+/**
  * PrepareBrdAddendum
  */
 export const zPrepareBrdAddendum = z.object({
   decisions: z.array(zAddendumDecisionPin).min(1).max(100),
+});
+
+/**
+ * ProjectAssumption
+ */
+export const zProjectAssumption = z.object({
+  depends_on: z.array(zLocalKey).min(1).max(160),
+  mitigation: zDescription,
+  responsible: zName,
+  risk: zDescription,
+  text: zDescription,
+  verify: zDescription,
+});
+
+/**
+ * FirstDesign
+ */
+export const zFirstDesign = z.object({
+  alternative: zDescription,
+  assumptions: z.array(zProjectAssumption).max(12),
+  calls: z.array(zDesignCall).min(1).max(40),
+  consequences: zDescription,
+  constraints: z.array(zDescription).min(1).max(60),
+  datasets: z.array(zDesignData).min(1).max(40),
+  exclusions: zDescription,
+  flows: z.array(zDesignFlow).min(1).max(40),
+  participants: z.array(zParticipant).min(2).max(40),
+  rationale: zDescription,
+  system: zDesignItem,
+  tag: z.literal('propose_initial_architecture'),
+  unknowns: z.array(zDescription).max(30),
+});
+
+/**
+ * FirstReview
+ */
+export const zFirstReview = z.object({
+  author_id: z.uuid(),
+  design: zFirstDesign,
+  edited: z.array(zLocalKey),
+  selection: zFirstSelection.nullable(),
 });
 
 /**
@@ -1296,7 +1454,7 @@ export const zProposalIndexItem = z.object({
   parent_proposal_id: z.uuid().nullable(),
   proposal_id: z.uuid(),
   request_text: z.string(),
-  requirement: zProposalRequirement,
+  requirement: z.union([zProposalRequirement, zFirstDesignBasis]),
   status: zProposalStatus,
   task_id: z.uuid(),
 });
@@ -1359,12 +1517,13 @@ export const zProposalView = z.object({
   decision_actor_name: z.string().nullable(),
   dependent_decision: z.string().nullable(),
   design_scope: z
-    .enum(['component_responsibility', 'data_flows', 'interactions'])
+    .enum(['component_responsibility', 'data_flows', 'interactions', 'initial_architecture'])
     .default('component_responsibility'),
   diagnostics: z.array(z.string()).default([]),
   diff: z.array(zProposalDelta).default([]),
   evidence: z.array(zProposalEvidence).default([]),
   feedback: z.string().nullable(),
+  first_design: zFirstReview.nullish(),
   gap: z.string().nullable(),
   input_digest: z.string().nullable(),
   interaction_subject_id: z.uuid().nullable(),
@@ -1377,7 +1536,7 @@ export const zProposalView = z.object({
   rationale: z.string().nullable(),
   reason: z.string().nullable(),
   request_text: z.string(),
-  requirement: zProposalRequirement,
+  requirement: z.union([zProposalRequirement, zFirstDesignBasis]),
   review_digest: z.string().nullable(),
   source_sketch_id: z.uuid().nullable(),
   stale_base: zProposalStaleBase.nullable(),
@@ -2153,6 +2312,21 @@ export const zResumeRun = z.object({
   operation_id: z.uuid(),
   question_revisions: z.record(z.string(), z.int()),
   source_versions: z.array(zSourceVersion).max(20),
+});
+
+/**
+ * StartFirstDesign
+ */
+export const zStartFirstDesign = z.object({
+  analysis_digest: zDigest,
+  confirm_evidence: z.boolean(),
+  design_scope: z.literal('initial_architecture'),
+  expected_base_head: zGitSha,
+  expected_digest: zDigest,
+  expected_observed_head: zGitSha,
+  expected_version: z.int().gte(1),
+  operation_id: z.uuid(),
+  selection: zFirstSelection.nullish(),
 });
 
 /**
@@ -4217,7 +4391,13 @@ export const zMessagesApiTasksTaskIdChatsChatIdProposalsGetPath = z.object({
  */
 export const zMessagesApiTasksTaskIdChatsChatIdProposalsGetResponse = z.array(z.uuid());
 
-export const zStartApiTasksTaskIdChatsChatIdProposalsPostBody = zStartProposal;
+/**
+ * Body
+ */
+export const zStartApiTasksTaskIdChatsChatIdProposalsPostBody = z.union([
+  zStartProposal,
+  zStartFirstDesign,
+]);
 
 export const zStartApiTasksTaskIdChatsChatIdProposalsPostPath = z.object({
   chat_id: z.uuid(),

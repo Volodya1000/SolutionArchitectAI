@@ -3629,6 +3629,178 @@
         "title": "DecisionSubject",
         "type": "object"
       },
+      "Description": {
+        "maxLength": 1800,
+        "minLength": 1,
+        "type": "string"
+      },
+      "DesignCall": {
+        "additionalProperties": false,
+        "properties": {
+          "caller": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "key": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "refs": {
+            "items": {
+              "pattern": "^[RA][1-9][0-9]*$",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          },
+          "target": {
+            "$ref": "#/components/schemas/LocalKey"
+          }
+        },
+        "required": ["key", "name", "purpose", "refs", "caller", "target"],
+        "title": "DesignCall",
+        "type": "object"
+      },
+      "DesignData": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "refs": {
+            "items": {
+              "pattern": "^[RA][1-9][0-9]*$",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          },
+          "storage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocalKey"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["key", "name", "purpose", "refs", "owner", "storage"],
+        "title": "DesignData",
+        "type": "object"
+      },
+      "DesignFlow": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "enum": ["read", "write", "read_write", "not_applicable"],
+            "title": "Access",
+            "type": "string"
+          },
+          "call": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocalKey"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/LocalKey"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Data",
+            "type": "array"
+          },
+          "key": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "refs": {
+            "items": {
+              "pattern": "^[RA][1-9][0-9]*$",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "target": {
+            "$ref": "#/components/schemas/LocalKey"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "purpose",
+          "refs",
+          "source",
+          "target",
+          "data",
+          "access",
+          "call"
+        ],
+        "title": "DesignFlow",
+        "type": "object"
+      },
+      "DesignItem": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "refs": {
+            "items": {
+              "pattern": "^[RA][1-9][0-9]*$",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          }
+        },
+        "required": ["key", "name", "purpose", "refs"],
+        "title": "DesignItem",
+        "type": "object"
+      },
       "DiagramChoice": {
         "additionalProperties": false,
         "properties": {
@@ -3899,6 +4071,10 @@
         "required": ["views"],
         "title": "DiagramViews",
         "type": "object"
+      },
+      "Digest": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
       },
       "DiscussionState": {
         "enum": ["open", "closed"],
@@ -5416,6 +5592,216 @@
         "title": "FileDiff",
         "type": "object"
       },
+      "FirstDesign": {
+        "additionalProperties": false,
+        "properties": {
+          "alternative": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectAssumption"
+            },
+            "maxItems": 12,
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/DesignCall"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Calls",
+            "type": "array"
+          },
+          "consequences": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "constraints": {
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Constraints",
+            "type": "array"
+          },
+          "datasets": {
+            "items": {
+              "$ref": "#/components/schemas/DesignData"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Datasets",
+            "type": "array"
+          },
+          "exclusions": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "flows": {
+            "items": {
+              "$ref": "#/components/schemas/DesignFlow"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Flows",
+            "type": "array"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/Participant"
+            },
+            "maxItems": 40,
+            "minItems": 2,
+            "title": "Participants",
+            "type": "array"
+          },
+          "rationale": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "system": {
+            "$ref": "#/components/schemas/DesignItem"
+          },
+          "tag": {
+            "const": "propose_initial_architecture",
+            "title": "Tag",
+            "type": "string"
+          },
+          "unknowns": {
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            },
+            "maxItems": 30,
+            "title": "Unknowns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tag",
+          "system",
+          "exclusions",
+          "rationale",
+          "alternative",
+          "consequences",
+          "constraints",
+          "unknowns",
+          "participants",
+          "datasets",
+          "calls",
+          "flows",
+          "assumptions"
+        ],
+        "title": "FirstDesign",
+        "type": "object"
+      },
+      "FirstDesignBasis": {
+        "additionalProperties": false,
+        "properties": {
+          "cycle": {
+            "title": "Cycle",
+            "type": "integer"
+          },
+          "digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "namespace": {
+            "format": "uuid",
+            "title": "Namespace",
+            "type": "string"
+          },
+          "resume_version": {
+            "title": "Resume Version",
+            "type": "integer"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": ["run_id", "cycle", "resume_version", "digest", "namespace", "title"],
+        "title": "FirstDesignBasis",
+        "type": "object"
+      },
+      "FirstReview": {
+        "additionalProperties": false,
+        "properties": {
+          "author_id": {
+            "format": "uuid",
+            "title": "Author Id",
+            "type": "string"
+          },
+          "design": {
+            "$ref": "#/components/schemas/FirstDesign"
+          },
+          "edited": {
+            "items": {
+              "$ref": "#/components/schemas/LocalKey"
+            },
+            "title": "Edited",
+            "type": "array"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FirstSelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["design", "selection", "edited", "author_id"],
+        "title": "FirstReview",
+        "type": "object"
+      },
+      "FirstSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "items": {
+              "type": "boolean"
+            },
+            "maxItems": 12,
+            "title": "Consent",
+            "type": "array"
+          },
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/ItemEdit"
+            },
+            "maxItems": 161,
+            "title": "Edits",
+            "type": "array"
+          },
+          "keep": {
+            "items": {
+              "$ref": "#/components/schemas/LocalKey"
+            },
+            "maxItems": 161,
+            "minItems": 1,
+            "title": "Keep",
+            "type": "array"
+          },
+          "parent_id": {
+            "format": "uuid",
+            "title": "Parent Id",
+            "type": "string"
+          },
+          "review_digest": {
+            "$ref": "#/components/schemas/Digest"
+          }
+        },
+        "required": ["parent_id", "review_digest", "keep", "edits", "consent"],
+        "title": "FirstSelection",
+        "type": "object"
+      },
       "Freshness": {
         "enum": ["current", "stale"],
         "title": "Freshness",
@@ -5954,7 +6340,28 @@
         "title": "InterfaceRow",
         "type": "object"
       },
+      "ItemEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Description"
+          }
+        },
+        "required": ["key", "name", "purpose"],
+        "title": "ItemEdit",
+        "type": "object"
+      },
       "JsonValue": {},
+      "LocalKey": {
+        "pattern": "^[a-z][a-z0-9_]{0,47}$",
+        "type": "string"
+      },
       "LocatorKind": {
         "enum": ["lines", "page", "paragraph", "table_cell"],
         "title": "LocatorKind",
@@ -6507,6 +6914,11 @@
         "required": ["kind", "view_id", "node_id", "x", "y"],
         "title": "MoveNodeCommand",
         "type": "object"
+      },
+      "Name": {
+        "maxLength": 160,
+        "minLength": 1,
+        "type": "string"
       },
       "ObjectKind": {
         "enum": ["system", "component", "platform", "actor", "data", "interface"],
@@ -7131,6 +7543,53 @@
         "title": "ParsedDocument",
         "type": "object"
       },
+      "Participant": {
+        "additionalProperties": false,
+        "properties": {
+          "existence_quote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Description"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "kind": {
+            "enum": ["component", "external", "actor"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "origin": {
+            "enum": ["proposed_new", "documented_existing", "unconfirmed_external"],
+            "title": "Origin",
+            "type": "string"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "refs": {
+            "items": {
+              "pattern": "^[RA][1-9][0-9]*$",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          }
+        },
+        "required": ["key", "name", "purpose", "refs", "kind", "origin", "existence_quote"],
+        "title": "Participant",
+        "type": "object"
+      },
       "PlantUMLProjection": {
         "additionalProperties": false,
         "properties": {
@@ -7231,6 +7690,38 @@
         },
         "required": ["source", "basis", "text"],
         "title": "PreparedBrdAddendum",
+        "type": "object"
+      },
+      "ProjectAssumption": {
+        "additionalProperties": false,
+        "properties": {
+          "depends_on": {
+            "items": {
+              "$ref": "#/components/schemas/LocalKey"
+            },
+            "maxItems": 160,
+            "minItems": 1,
+            "title": "Depends On",
+            "type": "array"
+          },
+          "mitigation": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "responsible": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "text": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "verify": {
+            "$ref": "#/components/schemas/Description"
+          }
+        },
+        "required": ["text", "responsible", "verify", "risk", "mitigation", "depends_on"],
+        "title": "ProjectAssumption",
         "type": "object"
       },
       "ProjectSummary": {
@@ -7681,7 +8172,15 @@
             "type": "string"
           },
           "requirement": {
-            "$ref": "#/components/schemas/ProposalRequirement"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalRequirement"
+              },
+              {
+                "$ref": "#/components/schemas/FirstDesignBasis"
+              }
+            ],
+            "title": "Requirement"
           },
           "status": {
             "$ref": "#/components/schemas/ProposalStatus"
@@ -8096,7 +8595,12 @@
           },
           "design_scope": {
             "default": "component_responsibility",
-            "enum": ["component_responsibility", "data_flows", "interactions"],
+            "enum": [
+              "component_responsibility",
+              "data_flows",
+              "interactions",
+              "initial_architecture"
+            ],
             "title": "Design Scope",
             "type": "string"
           },
@@ -8134,6 +8638,16 @@
               }
             ],
             "title": "Feedback"
+          },
+          "first_design": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FirstReview"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "gap": {
             "anyOf": [
@@ -8238,7 +8752,15 @@
             "type": "string"
           },
           "requirement": {
-            "$ref": "#/components/schemas/ProposalRequirement"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalRequirement"
+              },
+              {
+                "$ref": "#/components/schemas/FirstDesignBasis"
+              }
+            ],
+            "title": "Requirement"
           },
           "review_digest": {
             "anyOf": [
@@ -10721,6 +11243,64 @@
         },
         "required": ["version_id", "sha256"],
         "title": "SourceVersion",
+        "type": "object"
+      },
+      "StartFirstDesign": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "confirm_evidence": {
+            "title": "Confirm Evidence",
+            "type": "boolean"
+          },
+          "design_scope": {
+            "const": "initial_architecture",
+            "title": "Design Scope",
+            "type": "string"
+          },
+          "expected_base_head": {
+            "$ref": "#/components/schemas/GitSha"
+          },
+          "expected_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "expected_observed_head": {
+            "$ref": "#/components/schemas/GitSha"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FirstSelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "design_scope",
+          "operation_id",
+          "expected_version",
+          "expected_digest",
+          "expected_base_head",
+          "expected_observed_head",
+          "analysis_digest",
+          "confirm_evidence"
+        ],
+        "title": "StartFirstDesign",
         "type": "object"
       },
       "StartProposal": {
@@ -47252,7 +47832,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StartProposal"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/StartProposal"
+                  },
+                  {
+                    "$ref": "#/components/schemas/StartFirstDesign"
+                  }
+                ],
+                "title": "Body"
               }
             }
           },

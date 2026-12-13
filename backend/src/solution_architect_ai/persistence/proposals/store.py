@@ -48,6 +48,17 @@ from solution_architect_ai.persistence.queries import Queries
 from solution_architect_ai.persistence.stored_data import read_stored_json
 
 
+def compatible(parent: ProposalRecord, record: ProposalRecord) -> bool:
+    if (
+        parent.view.chat_id != record.view.chat_id
+        or parent.view.design_scope != record.view.design_scope
+    ):
+        return False
+    if parent.view.design_scope == "initial_architecture":
+        return parent.view.requirement == record.view.requirement
+    return parent.scoped_command.requirement_id == record.scoped_command.requirement_id
+
+
 class SqlAlchemyProposalStore:
     def __init__(self, session: AsyncSession, *, actor: ActorContext, workspace_id: UUID) -> None:
         self.session: AsyncSession = session
@@ -183,10 +194,7 @@ class SqlAlchemyProposalStore:
         )
         if record.command.parent_proposal_id is not None:
             parent: ProposalRecord = await self.get(record.command.parent_proposal_id, lock=True)
-            if (
-                parent.view.chat_id != record.view.chat_id
-                or parent.command.requirement_id != record.command.requirement_id
-            ):
+            if not compatible(parent, record):
                 raise Missing("parent_proposal")
             state: ProposalStatus = require_transition(parent.view.status, ProposalAction.REVISE)
             await self._update_view(parent.view.with_status(state))

@@ -79,7 +79,7 @@ def data_record(
     context: DesignContext = build_context(
         model,
         verified.pins.requirement_refs[0],
-        original.command.view_id,
+        original.scoped_command.view_id,
         "Change directory readiness and its transfer window.",
         design_scope="data_flows",
     )

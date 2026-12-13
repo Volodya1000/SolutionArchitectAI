@@ -52,7 +52,7 @@ class AcceptedAssignment:
     def decision_id(self) -> UUID:
         return uuid5(
             self.record.view.task_id,
-            f"component-responsibility/v1/{self.record.command.requirement_id}",
+            f"component-responsibility/v1/{self.record.scoped_command.requirement_id}",
         )
 
     @property

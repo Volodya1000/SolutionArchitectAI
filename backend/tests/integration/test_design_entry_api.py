@@ -13,25 +13,32 @@ from solution_architect_ai.application.models.inbound.architecture_dto import Dr
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalAction,
+    ProposalChoices,
+    ProposalView,
+)
 from solution_architect_ai.persistence.architecture.models import CatalogImportRow
+from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
+TASK: Final[str] = f"/api/tasks/{DEFAULT_TASK_ID}"
 ROOT: Final[str] = f"/api/tasks/{DEFAULT_TASK_ID}/architecture-draft"
 
 
-async def imported_basis(client: httpx.AsyncClient) -> DraftView:
+async def imported_basis(client: httpx.AsyncClient, task: str = TASK) -> DraftView:
     version: DocumentVersionView
     run: ExtractionView
-    version, run = await complete_reporting_analysis(client)
+    version, run = await complete_reporting_analysis(client, root=task)
     assert version.version_id in {
         source.version_id for item in run.requirements for source in item.sources
     }
     review: ClarificationView = ClarificationView.model_validate_json(
-        (await client.get(f"/api/extractions/{run.id}/clarifications")).content
+        (await client.get(f"{task}/extractions/{run.id}/clarifications")).content
     )
     response: httpx.Response = await client.post(
-        f"{ROOT}/import-analysis",
+        f"{task}/architecture-draft/import-analysis",
         json={
             "operation_id": str(uuid4()),
             "expected_version": 0,
@@ -142,3 +149,167 @@ async def test_invalid_catalog_or_stale_basis_does_not_create_revision(
     }[defect]
     assert response.json()["code"] == expected_code
     assert (await analysis_client.get(ROOT)).json() == basis.model_dump(mode="json")
+
+
+async def new_task(client: httpx.AsyncClient) -> str:
+    project: str = (await client.get("/api/projects")).json()[0]["project_id"]
+    task: httpx.Response = await client.post(
+        f"/api/projects/{project}/tasks",
+        json={"operation_id": str(uuid4()), "title": "Проверка первого проекта"},
+    )
+    assert task.status_code == 201, task.text
+    return f"/api/tasks/{task.json()['task_id']}"
+
+
+async def first_review(client: httpx.AsyncClient, basis: DraftView, task: str) -> ProposalView:
+    assert basis.model
+    assert basis.model.analysis
+    chat: httpx.Response = await client.post(f"{task}/chats", json={"title": "Первый проект"})
+    assert chat.status_code == 201, chat.text
+    path: str = f"{task}/chats/{chat.json()['id']}"
+    choices: httpx.Response = await client.get(f"{path}/proposal-choices")
+    assert choices.status_code == 200, choices.text
+    pins: ProposalChoices = ProposalChoices.model_validate_json(choices.content)
+    start: dict[str, object] = {
+        "operation_id": str(uuid4()),
+        "expected_version": basis.version,
+        "expected_digest": pins.base_digest,
+        "expected_base_head": pins.base_head,
+        "expected_observed_head": pins.observed_head,
+        "design_scope": "initial_architecture",
+        "analysis_digest": basis.model.analysis.digest,
+        "confirm_evidence": True,
+    }
+    result: httpx.Response = await client.post(f"{path}/proposals", json=start)
+    assert result.status_code == 202, result.text
+    assert (await client.post(f"{path}/proposals", json=start)).json() == result.json()
+    url: str = f"{task}/proposals/{result.json()['proposal_id']}"
+    async with asyncio.timeout(30):
+        while True:
+            if (await client.get(f"{url}/status")).json()["status"] != "running":
+                break
+            await asyncio.sleep(0.05)
+    response: httpx.Response = await client.get(url)
+    assert response.status_code == 200, response.text
+    parent: ProposalView = ProposalView.model_validate_json(response.content)
+    assert parent.status == "ready", parent.diagnostics
+    assert parent.first_design
+    assert "accept" not in parent.actions
+    assert (await client.post(f"{url}/accept", json=accept_payload(parent))).status_code == 409
+    start.update(
+        operation_id=str(uuid4()),
+        selection={
+            "parent_id": str(parent.proposal_id),
+            "review_digest": parent.review_digest,
+            "keep": ["system", "intake", "archive", "document", "save", "delivery"],
+            "edits": [
+                {
+                    "key": "archive",
+                    "name": "Хранилище оригиналов",
+                    "purpose": "Хранит каждый оригинал для сверки.",
+                }
+            ],
+            "consent": [True],
+        },
+    )
+    selected: httpx.Response = await client.post(f"{path}/proposals", json=start)
+    assert selected.status_code == 202, selected.text
+    assert (await client.post(f"{path}/proposals", json=start)).json() == selected.json()
+    assert (await client.get(url)).json()["status"] == "superseded"
+    child: ProposalView = ProposalView.model_validate_json(
+        (await client.get(f"{task}/proposals/{selected.json()['proposal_id']}")).content
+    )
+    assert child.status == "ready", child.diagnostics
+    assert "accept" in child.actions
+    assert child.parent_proposal_id == parent.proposal_id
+    assert child.view_id == parent.view_id
+    return child
+
+
+def accept_payload(proposal: ProposalView) -> dict[str, object]:
+    return {
+        "operation_id": str(uuid4()),
+        "expected_version": proposal.base_version,
+        "expected_review_digest": proposal.review_digest,
+    }
+
+
+async def test_first_design_rollback_then_concurrent_replay(
+    analysis_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    task: str = await new_task(analysis_client)
+    basis: DraftView = await imported_basis(analysis_client, task)
+    child: ProposalView = await first_review(analysis_client, basis, task)
+    url: str = f"{task}/proposals/{child.proposal_id}/accept"
+    body: dict[str, object] = accept_payload(child)
+    original = SqlAlchemyProposalStore.decision
+
+    async def interrupt(
+        store: SqlAlchemyProposalStore,
+        view: ProposalView,
+        operation_id: UUID,
+        digest: str,
+        action: ProposalAction,
+    ) -> None:
+        await original(store, view, operation_id, digest, action)
+        raise RuntimeError("after receipt")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(SqlAlchemyProposalStore, "decision", interrupt)
+        with pytest.raises(RuntimeError, match="after receipt"):
+            await analysis_client.post(url, json=body)
+    assert (await analysis_client.get(f"{task}/architecture-draft")).json() == basis.model_dump(
+        mode="json"
+    )
+    responses: tuple[httpx.Response, httpx.Response] = await asyncio.gather(
+        analysis_client.post(url, json=body), analysis_client.post(url, json=body)
+    )
+    assert responses[0].status_code == responses[1].status_code == 200
+    assert responses[0].json() == responses[1].json()
+    receipt: ProposalView = ProposalView.model_validate_json(responses[0].content)
+    assert receipt.accepted_version == basis.version + 1
+    assert receipt.accepted_digest == child.candidate_digest
+    assert receipt.decision_audit
+    assert receipt.review_digest == child.review_digest
+    current: DraftView = DraftView.model_validate_json(
+        (await analysis_client.get(f"{task}/architecture-draft")).content
+    )
+    assert current.version == receipt.accepted_version
+    assert current.model
+    assert current.canonical_json
+    assert sha256(current.canonical_json.encode()).hexdigest() == child.candidate_digest
+    assert len(current.model.objects) == 4
+    assert len(current.model.relationships) == 2
+    assert {o.name for o in current.model.objects} == {
+        "Обработка поручений",
+        "Приём документов",
+        "Хранилище оригиналов",
+        "Поручение",
+    }
+    assert (await analysis_client.post(url, json=body | {"reason": "changed"})).status_code == 409
+
+
+async def test_new_document_blocks_review_and_acceptance(
+    analysis_client: httpx.AsyncClient,
+) -> None:
+    task: str = await new_task(analysis_client)
+    basis: DraftView = await imported_basis(analysis_client, task)
+    child: ProposalView = await first_review(analysis_client, basis, task)
+    assert basis.model
+    assert basis.model.analysis
+    document: UUID = basis.model.analysis.sources[0].document_id
+    uploaded: httpx.Response = await analysis_client.post(
+        f"{task}/documents/{document}/versions",
+        params={"operation_id": str(uuid4()), "filename": "reporting-system.md"},
+        content=b"New reporting rules",
+        headers={"content-type": "text/markdown"},
+    )
+    assert uploaded.status_code == 201, uploaded.text
+    url: str = f"{task}/proposals/{child.proposal_id}"
+    assert (await analysis_client.get(url)).json()["status"] == "stale"
+    stale: httpx.Response = await analysis_client.post(f"{url}/accept", json=accept_payload(child))
+    assert stale.status_code == 200
+    assert stale.json()["status"] == "stale"
+    assert (await analysis_client.get(f"{task}/architecture-draft")).json() == basis.model_dump(
+        mode="json"
+    )
