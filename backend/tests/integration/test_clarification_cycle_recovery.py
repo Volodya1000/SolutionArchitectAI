@@ -274,6 +274,38 @@ async def test_scheduler_resumes_closed_blockers_without_local_resume_marker(
         assert cycle_case.run_id not in {item.id for item in await extraction_store.pending()}
 
 
+def invalid_review_value[T: BaseModel](schema: type[T]) -> T | None:
+    if schema is DecisionReviewSelection:
+        selection: T = schema.model_validate(
+            {
+                "resolved": True,
+                "reason": "Проверка источника",
+                "evidence_fragment_ids": ["unknown"],
+                "answer_decision_ids": [],
+                "decisions": [],
+            }
+        )
+        return selection
+    if issubclass(schema, (SourceReviewVerdict, QuestionReviewSelection)):
+        value: T = schema.model_validate(
+            {
+                "resolved": False,
+                "relevance": "business_decision",
+                "blocking_justified": True,
+                "reason": "Проверка источника",
+                **(
+                    {"evidence_fragment_ids": ["unknown"]}
+                    if issubclass(schema, QuestionReviewSelection)
+                    else {
+                        "evidence": [{"fragment_id": "unknown", "quote": "Неподтверждённая цитата"}]
+                    }
+                ),
+            }
+        )
+        return value
+    return None
+
+
 async def test_evidence_retry_after_answer_review_preserves_answer_question_and_sources(
     resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -287,36 +319,9 @@ async def test_evidence_retry_after_answer_review_preserves_answer_question_and_
         nonlocal extraction_calls
         if issubclass(schema, (RequirementsExtraction, ExtractiveInventory)):
             extraction_calls += 1
-        if schema is DecisionReviewSelection and not available:
-            selection: T = schema.model_validate(
-                {
-                    "resolved": True,
-                    "reason": "Проверка источника",
-                    "evidence_fragment_ids": ["unknown"],
-                    "answer_decision_ids": [],
-                    "decisions": [],
-                }
-            )
-            return StructuredResponse(selection.model_dump_json(), "stop", parsed=selection)
-        if issubclass(schema, (SourceReviewVerdict, QuestionReviewSelection)) and not available:
-            value: T = schema.model_validate(
-                {
-                    "resolved": False,
-                    "relevance": "business_decision",
-                    "blocking_justified": True,
-                    "reason": "Проверка источника",
-                    **(
-                        {"evidence_fragment_ids": ["unknown"]}
-                        if issubclass(schema, QuestionReviewSelection)
-                        else {
-                            "evidence": [
-                                {"fragment_id": "unknown", "quote": "Неподтверждённая цитата"}
-                            ]
-                        }
-                    ),
-                }
-            )
-            return StructuredResponse(value.model_dump_json(), "stop", parsed=value)
+        invalid: T | None = invalid_review_value(schema) if not available else None
+        if invalid is not None:
+            return StructuredResponse(invalid.model_dump_json(), "stop", parsed=invalid)
         return await original(model, request, schema)
 
     monkeypatch.setattr(LangChainStructuredModel, "invoke", controlled)

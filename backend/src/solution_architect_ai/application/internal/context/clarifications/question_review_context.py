@@ -1,6 +1,9 @@
 from dataclasses import replace
 from types import MappingProxyType
 
+from solution_architect_ai.application.internal.context.clarifications.citation_context import (
+    cited_fragment_span,
+)
 from solution_architect_ai.application.internal.context.clarifications.clarification_sources import (
     source_pins_match,
 )
@@ -25,12 +28,20 @@ def with_question_sources(
 ) -> ClarificationContext:
     """Every audit window retains the complete norm whose decision is being judged."""
     mandatory: tuple[ContextFragment, ...] = tuple(
-        fragment
+        cited_fragment_span(fragment, question.sources)
         for fragment in context.all_fragments or context.part.fragments
         if any(source_pins_match(source, fragment) for source in question.sources)
     )
+    missing: tuple[ContextFragment, ...] = tuple(
+        fragment
+        for fragment in mandatory
+        if not any(
+            existing.fragment_id == fragment.fragment_id and fragment.text in existing.text
+            for existing in context.part.fragments
+        )
+    )
     fragments: tuple[ContextFragment, ...] = tuple(
-        dict.fromkeys((*mandatory, *context.part.fragments))
+        dict.fromkeys((*missing, *context.part.fragments))
     )
     part: ContextPart = replace(context.part, fragments=fragments)
     return replace(

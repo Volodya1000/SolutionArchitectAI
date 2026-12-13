@@ -4,6 +4,7 @@ from uuid import UUID, uuid4
 import pytest
 
 from backend.test_helpers.extraction_resources import ExtractionResources
+from backend.test_helpers.legacy_extraction_contract import pin_quote_contract
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
@@ -32,6 +33,9 @@ async def install_questions(
     *,
     blocking: bool = True,
 ) -> None:
+    # Scripted source-free questions exercise the preserved HITL graph, not
+    # the current source-selection/review model boundary.
+    pin_quote_contract(monkeypatch)
     agent: ClarificationAgent = await resources.container.get(ClarificationAgent)
 
     async def scripted(

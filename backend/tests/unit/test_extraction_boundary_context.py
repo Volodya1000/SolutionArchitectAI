@@ -1,10 +1,10 @@
-import json
 from collections import Counter
 from copy import deepcopy
 from typing import Final
 from uuid import UUID, uuid4
 
 import pytest
+from pydantic import TypeAdapter
 
 from solution_architect_ai.application.errors.chat_errors import Conflict
 from solution_architect_ai.application.internal.agents.extraction_result_mapper import verify_result
@@ -12,6 +12,9 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPack,
     ContextPart,
     ContextPolicy,
+)
+from solution_architect_ai.application.internal.context.context_payload import (
+    InventoryContextPayload,
 )
 from solution_architect_ai.application.internal.context.extraction.extraction_context_builder import (
     ExtractionContextBuilder,
@@ -119,22 +122,27 @@ def test_wrapped_boundary_has_authentic_neighbor_context_with_unique_primary_cov
     for part in pack.parts:
         indices: list[int] = [expected_ids.index(str(item.fragment_id)) for item in part.fragments]
         assert indices == sorted(indices)
-        payload: dict[str, object] = json.loads(part.messages[-1].content)
-        assert payload["primary_fragment_ids"] == [
-            f"f{index}"
-            for index, item in enumerate(part.fragments)
-            if str(item.fragment_id) in primary_ids(part)
+        payload: InventoryContextPayload = TypeAdapter(InventoryContextPayload).validate_json(
+            part.messages[-1].content
+        )
+        assert payload.primary_fragment_ids == [
+            row.fragment_id for row in payload.fragments if not row.context_only
         ]
-        assert payload["fragments"] == [
-            {
-                "fragment_id": f"f{index}",
-                "text": item.text,
-                "section": "",
-                "path": item.locator.path,
-                "context_only": str(item.fragment_id) not in primary_ids(part),
-            }
-            for index, item in enumerate(part.fragments)
-        ]
+        assert len({row.fragment_id for row in payload.fragments}) == len(payload.fragments)
+        for index, item in enumerate(part.fragments):
+            offered = [
+                row for row in payload.fragments if row.fragment_id.split(":")[0] == f"f{index}"
+            ]
+            assert "".join(row.text for row in offered) == item.text
+            assert all(row.section == "" and row.path == item.locator.path for row in offered)
+            assert all(
+                row.context_only == (str(item.fragment_id) not in primary_ids(part))
+                for row in offered
+            )
+            assert all(
+                part.resolve_source_label(row.fragment_id) == str(item.fragment_id)
+                for row in offered
+            )
 
 
 def test_mapping_keeps_mixed_citations_and_real_gap_but_excludes_neighbor_only_claims() -> None:

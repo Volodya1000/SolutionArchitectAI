@@ -8,6 +8,9 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
+from solution_architect_ai.application.internal.context.clarifications.citation_context import (
+    cited_fragment_span,
+)
 from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
     clarification_payload_json,
@@ -15,6 +18,9 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
 from solution_architect_ai.application.internal.context.clarifications.clarification_sources import (
     neighboring_fragments,
     source_pins_match,
+)
+from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
+    uses_question_selection,
 )
 from solution_architect_ai.application.internal.context.context_models import ContextFragment
 from solution_architect_ai.application.internal.context.source_fingerprints import (
@@ -35,7 +41,10 @@ from solution_architect_ai.application.internal.workflows.structured_output_gene
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
-from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.extraction_models import (
+    RequirementView,
+    SourceRef,
+)
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredMessage,
     StructuredRequest,
@@ -156,14 +165,19 @@ class ClarificationContextPlanner:
         requirements: list[RequirementView],
     ) -> tuple[ContextFragment, ...]:
         selected: dict[UUID, ContextFragment] = {item.fragment_id: item for item in primary}
+        sources: list[SourceRef] = [
+            source for requirement in requirements for source in requirement.sources
+        ]
+        use_ranges: bool = uses_question_selection(original)
         fragment: ContextFragment
         for fragment in original.all_fragments or original.part.fragments:
-            if any(
-                source_pins_match(source, fragment)
-                for requirement in requirements
-                for source in requirement.sources
-            ):
-                selected[fragment.fragment_id] = fragment
+            if any(source_pins_match(source, fragment) for source in sources):
+                if use_ranges:
+                    selected.setdefault(
+                        fragment.fragment_id, cited_fragment_span(fragment, sources)
+                    )
+                else:
+                    selected[fragment.fragment_id] = fragment
         return tuple(selected.values())
 
     @staticmethod

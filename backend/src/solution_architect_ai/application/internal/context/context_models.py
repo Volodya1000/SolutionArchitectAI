@@ -2,6 +2,10 @@ from dataclasses import dataclass, field
 from math import isfinite
 from uuid import UUID
 
+from solution_architect_ai.application.internal.context.source_ranges import (
+    source_range_alias,
+    source_range_bounds,
+)
 from solution_architect_ai.application.models.inbound.model_profile import (
     StructuredMode,
     input_token_budget,
@@ -79,6 +83,12 @@ class ContextPart:
         labels: dict[str, str] = {
             f"f{index}": str(fragment.fragment_id) for index, fragment in enumerate(self.fragments)
         }
+        if self.extraction_contract_version == "requirements-5":
+            labels = {
+                source_range_alias(index, start, end, len(fragment.text)): str(fragment.fragment_id)
+                for index, fragment in enumerate(self.fragments)
+                for start, end in source_range_bounds(fragment.text)
+            }
         return labels.get(identifier, identifier)
 
     def owns_source(self, identifier: str) -> bool:

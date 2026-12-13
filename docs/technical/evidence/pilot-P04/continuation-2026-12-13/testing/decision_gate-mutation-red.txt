@@ -1,0 +1,38 @@
+FFFF.F                                                                   [100%]
+=================================== FAILURES ===================================
+________ test_saved_B_mixed_verdict_cannot_carry_excluded_notifications ________
+backend/tests/unit/test_p04_decision_regressions.py:90: in test_saved_B_mixed_verdict_cannot_carry_excluded_notifications
+    assert len(kept) == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = len([ClarificationQuestion(id=UUID('6a68048a-9004-434a-a0d8-f542f08684ca'), gap_key='53f2c208-0073-4baf-9f8f-902b55b2ca4e:...ts={UUID('3800df93-1ca9-48f6-a21b-a2c96f8a6cc2'): 'f6013712880dc997eed4c3d13ce23a0b4e1e8758c7d8af8dc89cda1c1a1202b1'})])
+______________ test_saved_B_batch_premise_cannot_create_a_blocker ______________
+backend/tests/unit/test_p04_decision_regressions.py:96: in test_saved_B_batch_premise_cannot_create_a_blocker
+    assert (
+E   AssertionError: assert 1 == 0
+E    +  where 1 = len([ClarificationQuestion(id=UUID('a1980875-8e14-4495-849d-019b405e2939'), gap_key='53f2c208-0073-4baf-9f8f-902b55b2ca4e:...c', UUID('242efd76-4d74-453c-aef9-433c701e10d3'): '80b6bf2645c22f62b67d6350e87c688228eb1d57d29ec773ecd61b723e94f4a4'})])
+E    +    where [ClarificationQuestion(id=UUID('a1980875-8e14-4495-849d-019b405e2939'), gap_key='53f2c208-0073-4baf-9f8f-902b55b2ca4e:...c', UUID('242efd76-4d74-453c-aef9-433c701e10d3'): '80b6bf2645c22f62b67d6350e87c688228eb1d57d29ec773ecd61b723e94f4a4'})] = retain_necessary_decisions([DecisionReviewVerdict(resolved=False, reason='Проверены все независимые решения.', evidence=[], answer_decision_ids=[...апросе одного интервала на одну комнату подтверждение', status=<EvidenceStatus.VERIFIED: 'verified'>, reason=None)])])])
+_ test_saved_C_expiry_cannot_assume_a_choice_or_repeat_the_defined_action[1-False-False] _
+backend/tests/unit/test_p04_decision_regressions.py:110: in test_saved_C_expiry_cannot_assume_a_choice_or_repeat_the_defined_action
+    assert (
+E   AssertionError: assert 1 == 0
+E    +  where 1 = len([ClarificationQuestion(id=UUID('7584b184-7615-4702-8e05-51f8a7ce0c4f'), gap_key='f003a42e-f8f0-49a9-aed8-fff9347e93f9:...ts={UUID('8a40d109-ce92-4c8d-b5c8-2caac0e70c88'): '2045e8ea5e9f30db35478f8bbd1375da7adf995a7d081e932c8cc8dd2a7ba9f7'})])
+E    +    where [ClarificationQuestion(id=UUID('7584b184-7615-4702-8e05-51f8a7ce0c4f'), gap_key='f003a42e-f8f0-49a9-aed8-fff9347e93f9:...ts={UUID('8a40d109-ce92-4c8d-b5c8-2caac0e70c88'): '2045e8ea5e9f30db35478f8bbd1375da7adf995a7d081e932c8cc8dd2a7ba9f7'})] = retain_necessary_decisions([DecisionReviewVerdict(resolved=False, reason='Проверены все независимые решения.', evidence=[], answer_decision_ids=[...te='Резерв действует 24 часа с момента подтверждения.', status=<EvidenceStatus.VERIFIED: 'verified'>, reason=None)])])])
+_ test_saved_C_expiry_cannot_assume_a_choice_or_repeat_the_defined_action[1-True-True] _
+backend/tests/unit/test_p04_decision_regressions.py:110: in test_saved_C_expiry_cannot_assume_a_choice_or_repeat_the_defined_action
+    assert (
+E   AssertionError: assert 1 == 0
+E    +  where 1 = len([ClarificationQuestion(id=UUID('7584b184-7615-4702-8e05-51f8a7ce0c4f'), gap_key='f003a42e-f8f0-49a9-aed8-fff9347e93f9:...ts={UUID('8a40d109-ce92-4c8d-b5c8-2caac0e70c88'): '2045e8ea5e9f30db35478f8bbd1375da7adf995a7d081e932c8cc8dd2a7ba9f7'})])
+E    +    where [ClarificationQuestion(id=UUID('7584b184-7615-4702-8e05-51f8a7ce0c4f'), gap_key='f003a42e-f8f0-49a9-aed8-fff9347e93f9:...ts={UUID('8a40d109-ce92-4c8d-b5c8-2caac0e70c88'): '2045e8ea5e9f30db35478f8bbd1375da7adf995a7d081e932c8cc8dd2a7ba9f7'})] = retain_necessary_decisions([DecisionReviewVerdict(resolved=False, reason='Проверены все независимые решения.', evidence=[], answer_decision_ids=[...te='Резерв действует 24 часа с момента подтверждения.', status=<EvidenceStatus.VERIFIED: 'verified'>, reason=None)])])])
+__ test_one_answer_in_full_context_removes_the_same_decision_from_all_windows __
+backend/tests/unit/test_p04_decision_regressions.py:140: in test_one_answer_in_full_context_removes_the_same_decision_from_all_windows
+    assert (
+E   AssertionError: assert 1 == 0
+E    +  where 1 = len([ClarificationQuestion(id=UUID('7584b184-7615-4702-8e05-51f8a7ce0c4f'), gap_key='f003a42e-f8f0-49a9-aed8-fff9347e93f9:...ts={UUID('8a40d109-ce92-4c8d-b5c8-2caac0e70c88'): '2045e8ea5e9f30db35478f8bbd1375da7adf995a7d081e932c8cc8dd2a7ba9f7'})])
+E    +    where [ClarificationQuestion(id=UUID('7584b184-7615-4702-8e05-51f8a7ce0c4f'), gap_key='f003a42e-f8f0-49a9-aed8-fff9347e93f9:...ts={UUID('8a40d109-ce92-4c8d-b5c8-2caac0e70c88'): '2045e8ea5e9f30db35478f8bbd1375da7adf995a7d081e932c8cc8dd2a7ba9f7'})] = retain_necessary_decisions([DecisionReviewVerdict(resolved=False, reason='Проверены все независимые решения.', evidence=[], answer_decision_ids=[...te='Резерв действует 24 часа с момента подтверждения.', status=<EvidenceStatus.VERIFIED: 'verified'>, reason=None)])])])
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_p04_decision_regressions.py::test_saved_B_mixed_verdict_cannot_carry_excluded_notifications
+FAILED backend/tests/unit/test_p04_decision_regressions.py::test_saved_B_batch_premise_cannot_create_a_blocker
+FAILED backend/tests/unit/test_p04_decision_regressions.py::test_saved_C_expiry_cannot_assume_a_choice_or_repeat_the_defined_action[1-False-False]
+FAILED backend/tests/unit/test_p04_decision_regressions.py::test_saved_C_expiry_cannot_assume_a_choice_or_repeat_the_defined_action[1-True-True]
+FAILED backend/tests/unit/test_p04_decision_regressions.py::test_one_answer_in_full_context_removes_the_same_decision_from_all_windows
+5 failed, 1 passed in 0.19s

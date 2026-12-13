@@ -102,12 +102,14 @@ def validate_decision_sources(
                 "requirement_ids", "decision targets do not own its subject"
             )
         for source in [*review.question.sources, *review.sources]:
-            if source.status != EvidenceStatus.VERIFIED or source != reverify_source(
-                source, context.part
-            ):
-                raise EvidenceValidationFailure(
-                    "decisions", "decision source identity or text changed", source
-                )
+            validate_decision_source(source, context)
+
+
+def validate_decision_source(source: SourceRef, context: ClarificationContext) -> None:
+    if source.status != EvidenceStatus.VERIFIED or source != reverify_source(source, context.part):
+        raise EvidenceValidationFailure(
+            "decisions", "decision source identity or text changed", source
+        )
 
 
 def validate_mandatory_correction(

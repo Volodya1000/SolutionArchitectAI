@@ -186,22 +186,34 @@ class ClarificationReview:
             if question.status != "open":
                 retained.append(question)
                 continue
-            windows: list[ClarificationContext] = await self.source_review_windows(
-                original, question, budget
+            verdicts: list[DecisionReviewVerdict] = await self.decision_verdicts(
+                original, question, budget, progress
             )
-            verdicts: list[DecisionReviewVerdict] = []
-            for context in windows:
-                verdict: SourceReviewVerdict = await self.review_evidence(
-                    question, context, budget, progress
-                )
-                if not isinstance(verdict, DecisionReviewVerdict):
-                    raise StoredExtractionCorrupt("stored_extraction_corrupt")
-                verdicts.append(verdict)
             retained.extend(retain_necessary_decisions(verdicts))
         by_id: dict[UUID, list[ClarificationQuestion]] = {}
         for question in retained:
             by_id.setdefault(question.id, []).append(question)
         return [merge_question_windows(group) for group in by_id.values()]
+
+    async def decision_verdicts(
+        self,
+        original: ClarificationContext,
+        question: ClarificationQuestion,
+        budget: ExecutionBudget,
+        progress: ClarificationReviewProgress,
+    ) -> list[DecisionReviewVerdict]:
+        windows: list[ClarificationContext] = await self.source_review_windows(
+            original, question, budget
+        )
+        verdicts: list[DecisionReviewVerdict] = []
+        for context in windows:
+            verdict: SourceReviewVerdict = await self.review_evidence(
+                question, context, budget, progress
+            )
+            if not isinstance(verdict, DecisionReviewVerdict):
+                raise StoredExtractionCorrupt("stored_extraction_corrupt")
+            verdicts.append(verdict)
+        return verdicts
 
     async def source_review_windows(
         self,

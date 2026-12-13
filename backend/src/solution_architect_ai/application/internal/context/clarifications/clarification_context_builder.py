@@ -8,6 +8,9 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
 from solution_architect_ai.application.internal.context.clarifications.source_labels import (
     source_location,
 )
+from solution_architect_ai.application.internal.context.clarifications.source_payload import (
+    compact_source_exclusions,
+)
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
@@ -83,7 +86,7 @@ def clarification_payload_json(
             **(
                 {"fragments": {"__all__": {"location"}}}
                 if versions is None or versions.clarification_prompt_version != "clarify-12"
-                else {}
+                else {"fragments": compact_source_exclusions(rendered.fragments)}
             ),
             "requirements": {
                 index: {"original_text"}
@@ -114,14 +117,7 @@ def requirement_evidence(
         reason = "quote_not_in_context" if available else "source_not_verified_in_context"
     alias: str = source_keys.get(source.fragment_id, source.fragment_id)
     if selections is not None:
-        alias = next(
-            (
-                key
-                for key, fragment in selections.items()
-                if source_pins_match(source, fragment) and source.quote in fragment.text
-            ),
-            source.fragment_id,
-        )
+        alias = selected_evidence_alias(source, selections)
         verified = verified and alias in selections
         if not verified and reason is None:
             reason = "quote_not_in_selected_range"
@@ -131,6 +127,17 @@ def requirement_evidence(
         status=source.status if verified else EvidenceStatus.UNVERIFIED,
         reason=reason,
         source_available=available,
+    )
+
+
+def selected_evidence_alias(source: SourceRef, selections: dict[str, ContextFragment]) -> str:
+    return next(
+        (
+            key
+            for key, fragment in selections.items()
+            if source_pins_match(source, fragment) and source.quote in fragment.text
+        ),
+        source.fragment_id,
     )
 
 
@@ -193,9 +200,6 @@ class ClarificationContextBuilder:
         source_keys: dict[str, str] = {
             identifier: alias for alias, identifier in source_aliases.items()
         }
-        requirement_keys: dict[str, str] = {
-            identifier: alias for alias, identifier in requirement_aliases.items()
-        }
         file_ids: set[UUID] = {fragment.file_id for fragment in fragments}
         history = [
             question
@@ -223,7 +227,7 @@ class ClarificationContextBuilder:
             ],
             requirements=[
                 RequirementContext(
-                    id=requirement_keys[str(requirement.id)],
+                    id=f"r{index}",
                     category=requirement.category,
                     original_text=requirement.original_text,
                     normalized_text=requirement.normalized_text,
@@ -237,7 +241,7 @@ class ClarificationContextBuilder:
                         for source in requirement.sources
                     ],
                 )
-                for requirement in requirements
+                for index, requirement in enumerate(requirements)
             ],
             history=[
                 QuestionHistoryContext(

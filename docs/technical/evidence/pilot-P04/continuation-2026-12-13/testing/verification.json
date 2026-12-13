@@ -1,0 +1,34 @@
+{
+  "main": "c32778e2c368662e72231d2c4328e954582bc4e3",
+  "local_worktree": "joint main + P04, before clean code freeze",
+  "baseline_failure_replay": "final-A and repeat-A original glued quotes still rejected; ID/range selections bind authentic separate SourceRef",
+  "checks": [
+    {
+      "command": "pytest selected source, inventory, history and review tests --disable-socket --allow-unix-socket",
+      "result": "88 passed; overlapping targeted set, not added to whole-suite counts",
+      "log": "technical-targeted-green.txt"
+    },
+    {
+      "command": "pytest saved P04 failures and exact range tests after three reversible mutations",
+      "result": "31 passed; all three mutations detected, original files restored by SHA-256",
+      "log": "targeted-mutations-green.txt"
+    },
+    {
+      "command": "tools.quality backend-static",
+      "result": "passed all gates",
+      "log": "freeze-static.txt"
+    },
+    {
+      "command": "tools.quality backend-integration -- test_public_retry_continues_saved_checkpoint_without_regenerating_its_first_part test_evidence_recovery_upgrade.py test_p04_selection_cycle.py",
+      "result": "3 passed; real PostgreSQL and deterministic fake model; no Gemini calls",
+      "log": "joint-current-cycle.txt"
+    }
+  ],
+  "diagnostic_failures_preserved_locally": {
+    "unit_wrong_environment": "real model env initially inherited; those failures not counted as a successful check",
+    "broad_pre_merge": "interrupted on new main arrival: 9 failed, 166 passed; frozen normalized-record adapters and scripted graph questions needed their own preserved contract",
+    "joint_targeted": "32 passed, 1 failed context_too_large on the long retry input; fixed by authentic citation spans and bounded metadata rendering"
+  },
+  "paid_model_calls": 0,
+  "semantic_acceptance": "pending"
+}

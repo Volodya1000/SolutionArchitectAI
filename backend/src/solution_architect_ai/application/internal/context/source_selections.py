@@ -1,10 +1,12 @@
-import re
 from dataclasses import replace
-from itertools import pairwise
 
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
+)
+from solution_architect_ai.application.internal.context.source_ranges import (
+    source_range_alias,
+    source_range_bounds,
 )
 
 
@@ -12,20 +14,9 @@ def source_selection_bindings(part: ContextPart) -> dict[str, ContextFragment]:
     """Offer exact, bounded source ranges; separators remain part of the original text."""
     bindings: dict[str, ContextFragment] = {}
     for index, fragment in enumerate(part.fragments):
-        boundaries: list[int] = [
-            0,
-            *(match.end() for match in re.finditer(r"[.!?]\s+(?=\S)", fragment.text)),
-            len(fragment.text),
-        ]
-        for start, end in pairwise(boundaries):
-            for offset in range(start, end, 8000):
-                stop: int = min(offset + 8000, end)
-                alias: str = (
-                    f"f{index}"
-                    if offset == 0 and stop == len(fragment.text)
-                    else f"f{index}:{offset}:{stop}"
-                )
-                bindings[alias] = replace(
-                    fragment, text=fragment.text[offset:stop], offset=fragment.offset + offset
-                )
+        for start, end in source_range_bounds(fragment.text):
+            alias: str = source_range_alias(index, start, end, len(fragment.text))
+            bindings[alias] = replace(
+                fragment, text=fragment.text[start:end], offset=fragment.offset + start
+            )
     return bindings

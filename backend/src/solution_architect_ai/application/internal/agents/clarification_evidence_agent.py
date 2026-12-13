@@ -9,6 +9,9 @@ from solution_architect_ai.application.internal.context.clarifications.review_so
 from solution_architect_ai.application.internal.context.clarifications.source_labels import (
     source_location,
 )
+from solution_architect_ai.application.internal.context.clarifications.source_payload import (
+    compact_source_exclusions,
+)
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
     ContextSource,
@@ -118,7 +121,7 @@ class ClarificationEvidenceAgent:
                 StructuredMessage(
                     MessageRole.USER,
                     payload.model_dump_json(
-                        exclude=None
+                        exclude={"fragments": compact_source_exclusions(payload.fragments)}
                         if self.schema(context) is DecisionReviewSelection
                         else {"fragments": {"__all__": {"location"}}},
                     ),

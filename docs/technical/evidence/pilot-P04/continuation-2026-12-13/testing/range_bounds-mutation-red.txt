@@ -1,0 +1,10 @@
+.......F....                                                             [100%]
+=================================== FAILURES ===================================
+_____ test_bound_source_range_revalidates_identity_bounds_and_text[offset] _____
+backend/tests/unit/test_source_range_selection.py:142: in test_bound_source_range_revalidates_identity_bounds_and_text
+    with pytest.raises(EvidenceValidationFailure, match="identity, bounds or text"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE EvidenceValidationFailure
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_source_range_selection.py::test_bound_source_range_revalidates_identity_bounds_and_text[offset]
+1 failed, 11 passed in 0.29s

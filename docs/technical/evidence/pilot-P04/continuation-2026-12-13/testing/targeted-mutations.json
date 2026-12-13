@@ -1,0 +1,26 @@
+[
+  {
+    "fault": "decision_gate",
+    "file": "backend/src/solution_architect_ai/application/internal/context/clarifications/decision_review_merge.py",
+    "test": "backend/tests/unit/test_p04_decision_regressions.py",
+    "exit_code": 1,
+    "restored_sha256": "14f81fa4e70b2af2a711d9eb926575e75aa8f0898756b956a46eab31a780e1a0",
+    "restored": true
+  },
+  {
+    "fault": "proxy_qualifiers",
+    "file": "backend/src/solution_architect_ai/application/internal/validation/extractive_inventory.py",
+    "test": "backend/tests/unit/test_p04_extractive_regressions.py",
+    "exit_code": 1,
+    "restored_sha256": "480a13ff836f4d3fef9765f89e189029769bf7cc5a3fff17710c2b81b9ab01f1",
+    "restored": true
+  },
+  {
+    "fault": "range_bounds",
+    "file": "backend/src/solution_architect_ai/application/internal/validation/source_selection.py",
+    "test": "backend/tests/unit/test_source_range_selection.py",
+    "exit_code": 1,
+    "restored_sha256": "c473683efb991b080554d64557777c530354fb94812d1eab96a30a3aaeb56c72",
+    "restored": true
+  }
+]

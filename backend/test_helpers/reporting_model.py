@@ -7,8 +7,10 @@ from pathlib import Path
 from threading import Thread
 from typing import Final
 
+import pytest
 from pydantic import TypeAdapter
 
+from backend.test_helpers.legacy_extraction_contract import pin_quote_contract
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
     ClarificationSet,
     QuestionCandidate,
@@ -188,7 +190,11 @@ async def reporting_model_server(*, with_question: bool = False) -> AsyncGenerat
     thread: Thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        yield f"http://127.0.0.1:{server.server_port}/v1"
+        # These frozen oracle records contain model-authored normalized text. Keep
+        # their original contract; current source selection has separate coverage.
+        with pytest.MonkeyPatch.context() as contract_patch:
+            pin_quote_contract(contract_patch)
+            yield f"http://127.0.0.1:{server.server_port}/v1"
     finally:
         await asyncio.to_thread(server.shutdown)
         await asyncio.to_thread(thread.join)

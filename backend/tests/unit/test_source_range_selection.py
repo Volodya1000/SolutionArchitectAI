@@ -1,3 +1,4 @@
+from dataclasses import replace
 from typing import Final
 from uuid import uuid4
 
@@ -11,7 +12,10 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
 from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
     bind_question_selection,
 )
-from solution_architect_ai.application.internal.context.context_models import ContextPart
+from solution_architect_ai.application.internal.context.context_models import (
+    ContextFragment,
+    ContextPart,
+)
 from solution_architect_ai.application.internal.context.source_selections import (
     source_selection_bindings,
 )
@@ -116,3 +120,24 @@ def test_reordered_duplicate_selections_keep_each_authentic_range_once_in_source
         item.quote
         for item in bind_source_selection([aliases[1], aliases[0], aliases[1]], context.part)
     ] == [FIRST, SECOND]
+
+
+@pytest.mark.parametrize("changed", ["offset", "version", "sha", "locator", "text"])
+def test_bound_source_range_revalidates_identity_bounds_and_text(changed: str) -> None:
+    context: ClarificationContext = range_context()
+    bindings: dict[str, ContextFragment] = source_selection_bindings(context.part)
+    alias: str = next(iter(bindings))
+    selected: ContextFragment = bindings[alias]
+    match changed:
+        case "offset":
+            selected = replace(selected, offset=selected.offset + 1)
+        case "version":
+            selected = replace(selected, version_id=uuid4())
+        case "sha":
+            selected = replace(selected, sha256="b" * 64)
+        case "locator":
+            selected = replace(selected, locator=replace(selected.locator, start=99))
+        case "text":
+            selected = replace(selected, text="A different authentic-looking clause.")
+    with pytest.raises(EvidenceValidationFailure, match="identity, bounds or text"):
+        bind_source_selection([alias], context.part, bindings={alias: selected})
