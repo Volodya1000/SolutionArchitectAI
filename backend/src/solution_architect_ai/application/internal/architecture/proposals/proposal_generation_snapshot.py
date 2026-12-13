@@ -79,7 +79,7 @@ def generation_snapshot(
     contract: str
     if isinstance(context, DialogueContext):
         schema, inputs = DialogueResponse, dialogue_messages(context)
-        prompt, contract = DIALOGUE_VERSION, "architecture-dialogue/v1"
+        prompt, contract = DIALOGUE_VERSION, "architecture-dialogue/v2"
     elif isinstance(context, FirstDesignContext):
         schema, inputs = FirstDesignResponse, first_messages(context)
         prompt, contract = FIRST_PROMPT_VERSION, "initial-design/v1"

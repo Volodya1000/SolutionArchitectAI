@@ -73,7 +73,7 @@ def dialogue_context(
         raise ValueError("Expected a design manifest")
     manifest.update(
         {
-            "contract": "architecture-dialogue/v1",
+            "contract": "architecture-dialogue/v2",
             "view": view.name,
             "projection": command.projection,
             "subject": keys[command.subject_id],

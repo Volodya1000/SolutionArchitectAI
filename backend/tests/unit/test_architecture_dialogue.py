@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 import pytest
+from pydantic import ValidationError
 
 from backend.test_helpers.data_flows import DAILY_FLOW, REFERENCE, REFERENCE_FLOW, data_record
 from solution_architect_ai.application.errors.proposal_errors import ProposalBaseChanged
@@ -184,3 +185,10 @@ def test_rejects_forged_subject_and_invalid_half_of_combined_change() -> None:
                 uuid4(),
                 JsonArchitectureCodec(),
             )
+
+
+def test_explanation_uses_manifest_keys_instead_of_document_codes() -> None:
+    with pytest.raises(ValidationError, match="refs"):
+        DialogueResponse.model_validate_json(
+            '{"result":{"tag":"explain","answer":"From the BRD","refs":["ARCH-02"]}}'
+        )

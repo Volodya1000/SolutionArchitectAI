@@ -20,7 +20,10 @@ from solution_architect_ai.application.models.inbound.first_design import (
 class Explanation(DesignRecord):
     tag: Literal["explain"]
     answer: Description
-    refs: Annotated[tuple[str, ...], Field(min_length=1, max_length=12)]
+    refs: Annotated[
+        tuple[Annotated[str, Field(pattern=r"^[RA][1-9][0-9]*$")], ...],
+        Field(min_length=1, max_length=12),
+    ]
 
 
 class FlowEdit(DesignFlow):
@@ -50,4 +53,4 @@ class Change(DesignRecord):
 
 
 class DialogueResponse(DesignRecord):
-    result: Explanation | Change | FirstDesignQuestion
+    result: Annotated[Explanation | Change | FirstDesignQuestion, Field(discriminator="tag")]
