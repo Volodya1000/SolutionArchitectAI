@@ -1,12 +1,24 @@
 import { useContext } from 'react';
 import { useSearchParams } from 'react-router';
 import { Button } from '../../shared/ui/button';
+import { formatValue } from './model-format';
 import { ModelFacts } from './model-facts';
 import type { ModelData } from '../../shared/api/resources/model-data';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { displayText } from '../../shared/ui/content/display-text';
 import { ReadableContent } from '../../shared/ui/content/readable-content';
 import { isTechnicalBasis } from './data-context';
+
+export function ModelPurpose({ row }: { row: Pick<ModelData['flows'][number], 'attributes'> }) {
+  const purpose = row.attributes.find((a) => a.name === 'purpose');
+  if (!purpose) return null;
+  return (
+    <dl className="data-properties">
+      <dt>Назначение</dt>
+      <dd>{formatValue(purpose.value)}</dd>
+    </dl>
+  );
+}
 
 export function ModelEvidence({
   data,

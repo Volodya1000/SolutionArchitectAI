@@ -11,7 +11,7 @@ import { displayText } from '../../shared/ui/content/display-text';
 import { OriginalText } from '../../shared/ui/content/readable-content';
 import { revisionLabel } from '../../shared/ui/labels/revision-label';
 import { attributeName, formatValue, kindName, modelName } from './model-format';
-import { ModelEvidence } from './model-evidence';
+import { ModelEvidence, ModelPurpose } from './model-evidence';
 import { DataDiscussButton, DataProposal } from './data-discussion';
 import { interactionChangeContext } from './interaction-context';
 import { isTechnicalBasis } from './data-context';
@@ -74,7 +74,20 @@ function InteractionDetailDialog({
         row={row}
         close={() => dialog.current?.close()}
       />
+      <ModelPurpose row={row} />
       <InteractionProperties row={row} openInterface={openInterface} showFlow={showFlow} />
+      {'kind' in row &&
+        interactions.interactions
+          .filter((call) => call.initiator.id === row.id || call.receiver.id === row.id)
+          .map((call) => (
+            <section key={call.id}>
+              <h3>{modelName(call.name)}</h3>
+              <p>
+                {modelName(call.initiator.name)} → {modelName(call.receiver.name)}
+              </p>
+              <InteractionFlows row={call} showFlow={showFlow} />
+            </section>
+          ))}
       <ModelEvidence data={interactions} row={row} />
       <div className="data-detail-actions">
         {'initiator' in row && (
@@ -185,7 +198,7 @@ function InteractionTechnicalDetails({
         <summary>Все свойства</summary>
         <dl className="data-properties">
           {row.attributes
-            .filter((item) => item.name !== 'role')
+            .filter((item) => item.name !== 'role' && item.name !== 'purpose')
             .map((item) => (
               <div key={item.name}>
                 <dt>{attributeName(item.name)}</dt>

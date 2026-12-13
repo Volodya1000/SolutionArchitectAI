@@ -4,7 +4,7 @@ import type { DataSetRow, DataFlowRow, ModelData } from '../../shared/api/resour
 import { Button } from '../../shared/ui/button';
 import { displayText } from '../../shared/ui/content/display-text';
 import { OriginalText } from '../../shared/ui/content/readable-content';
-import { ModelEvidence } from './model-evidence';
+import { ModelEvidence, ModelPurpose } from './model-evidence';
 import { accessName, attributeName, formatValue, modelName } from './model-format';
 import { DataDiscussButton, DataProposal } from './data-discussion';
 import { dataChangeContext, isTechnicalBasis } from './data-context';
@@ -81,6 +81,7 @@ function DataDetailDialog({
           Закрыть свойства
         </Button>
       </div>
+      <ModelPurpose row={row} />
       {'source' in row ? <FlowProperties row={row} /> : <DataSetProperties row={row} />}
       {'source' in row && row.interaction_id && showInteraction && (
         <div className="data-detail-actions">
@@ -167,18 +168,17 @@ function FlowProperties({ row }: { row: DataFlowRow }) {
 }
 
 function ExtraProperties({ row }: { row: DataSetRow | DataFlowRow }) {
-  if (row.attributes.length === 0) return null;
+  const extra = row.attributes.filter((item) => item.name !== 'role' && item.name !== 'purpose');
+  if (!extra.length) return null;
   return (
     <details>
       <summary>Все свойства</summary>
       <dl className="data-properties">
-        {row.attributes
-          .filter((item) => item.name !== 'role')
-          .map((item) => (
-            <div key={item.name}>
-              <Property name={attributeName(item.name)}>{formatValue(item.value)}</Property>
-            </div>
-          ))}
+        {extra.map((item) => (
+          <div key={item.name}>
+            <Property name={attributeName(item.name)}>{formatValue(item.value)}</Property>
+          </div>
+        ))}
       </dl>
     </details>
   );

@@ -224,6 +224,9 @@ export function InteractionFlows({
           <p className="data-muted">
             {displayText(flow.source.name)} → {displayText(flow.target.name)}
           </p>
+          {flow.data_sets.length > 0 && (
+            <p>{flow.data_sets.map((set) => modelName(set.name)).join(', ')}</p>
+          )}
           {flow.usages.length === 0 && <small className="data-muted">Поток не включён в вид</small>}
         </div>
       ))}
