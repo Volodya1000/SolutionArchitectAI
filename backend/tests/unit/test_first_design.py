@@ -25,6 +25,7 @@ from solution_architect_ai.application.internal.models.first_design_models impor
     FirstDesignResponse,
     Initiation,
 )
+from solution_architect_ai.application.internal.prompts.first_design_prompt import first_messages
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
 )
@@ -34,8 +35,10 @@ from solution_architect_ai.application.models.inbound.first_design import (
     ItemEdit,
 )
 from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer, AnalysisQuestion
+from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
+from solution_architect_ai.domain.documents import SourceLocator
 from tools.fake_llm.initial import initial_answer
 
 
@@ -280,3 +283,32 @@ def test_current_decision_is_distinct_from_source_and_replaced_answer() -> None:
     assert basis.grounds["R1"].evidence.quote == "Retain sales"
     assert basis.grounds["A1"].evidence.analysis_ref
     assert basis.grounds["A1"].evidence.analysis_ref.decision_id == decision.decision_id
+
+
+def test_rendered_order_uses_numeric_document_position_without_renumbering() -> None:
+    model: ArchitectureModel = context().model
+    assert model.analysis
+    active: Requirement = model.requirements[-1]
+    pin: SourcePin = active.evidence[0]
+    second: SourcePin = replace(pin, locator=SourceLocator("page", 1, 1, path="page/1/line/10"))
+    first: SourcePin = replace(
+        pin, locator=SourceLocator("page", 1, 1, path="page/1/line/2"), id=uuid4(), quote="Producer"
+    )
+    producer: Requirement = replace(
+        active, id=uuid4(), evidence=(first,), original_text="Producer", normalized_text="Producer"
+    )
+    basis: FirstDesignContext = first_context(
+        replace(
+            model,
+            requirements=(replace(active, evidence=(second,)), producer),
+            analysis=replace(
+                model.analysis,
+                sources=(second, first),
+                requirement_refs=(*model.analysis.requirement_refs, EntityRevision(producer.id, 1)),
+            ),
+        )
+    )
+    body: str = first_messages(basis)[1].content
+    assert body.index('"R2"') < body.index('"R1"')
+    assert basis.grounds["R1"].evidence.quote == "Retain sales"
+    assert basis.grounds["R2"].evidence.quote == "Producer"
