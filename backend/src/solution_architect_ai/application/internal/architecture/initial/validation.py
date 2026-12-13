@@ -58,6 +58,24 @@ def _participant(item: Participant, context: FirstDesignContext) -> None:
     )
 
 
+def _check_participation(design: FirstDesign) -> None:
+    # A named system with no declared relationship or data role is not an
+    # integration. A person may be named solely to clarify the boundary.
+    used: set[str] = {key for link in design.calls for key in (link.caller, link.target)}
+    used.update(key for flow in design.flows for key in (flow.source, flow.target))
+    used.update(d.owner for d in design.datasets)
+    used.update(d.storage for d in design.datasets if d.storage is not None)
+    missing: tuple[str, ...] = tuple(
+        p.key for p in design.participants if p.kind != "actor" and p.key not in used
+    )
+    require(
+        not missing,
+        "participants",
+        "Обнаружены системы без связей. Покажите путь через всех посредников и получателей: "
+        + ", ".join(missing),
+    )
+
+
 def _links(design: FirstDesign) -> None:
     endpoints: set[str] = {p.key for p in design.participants}
     stores: set[str] = {p.key for p in design.participants if p.kind != "actor"}
@@ -128,6 +146,7 @@ def validate_design(design: FirstDesign, context: FirstDesignContext) -> None:
             "Неизвестная зависимость допущения",
         )
     _links(design)
+    _check_participation(design)
 
 
 def validate_response(response: FirstDesignResponse, context: FirstDesignContext) -> None:

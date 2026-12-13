@@ -83,8 +83,13 @@ def test_empty_design(payload: dict[str, object]) -> None:
 
 def test_invalid_packets_and_forged_ids() -> None:
     design: FirstDesign = proposal()
-    fields: dict[str, object]
-    for fields in ({"id": str(uuid4())}, {"key": str(uuid4())}, {"refs": []}, {"purpose": " "}):
+    invalid: tuple[dict[str, object], ...] = (
+        {"id": str(uuid4())},
+        {"key": str(uuid4())},
+        {"refs": []},
+        {"purpose": " "},
+    )
+    for fields in invalid:
         with pytest.raises(ValidationError):
             design.system.model_copy(update=fields)
     with pytest.raises(ValidationError):
@@ -147,14 +152,14 @@ def test_selection_requires_complete_subgraph_and_explicit_consent() -> None:
     assert selected.participants[0].name == "Приём"
     assert selected.participants[0].key == design.participants[0].key
     assert len(selected.participants) == 2
-    change: dict[str, object]
-    for change in (
+    changes: tuple[dict[str, object], ...] = (
         {"keep": (*keep, "foreign")},
         {"keep": (*keep, "archive")},
         {"keep": tuple(k for k in keep if k != "archive")},
         {"consent": []},
         {"consent": [False]},
-    ):
+    )
+    for change in changes:
         with pytest.raises(ProposalFailure):
             selected_design(design, selection.model_copy(update=change), context())
 
@@ -193,3 +198,17 @@ def test_answer_must_ground_an_element_and_survive_selection() -> None:
         update={"system": design.system.model_copy(update={"refs": ["R1", "A1"]})}
     )
     validate_design(reviewed, current)
+
+
+def test_isolated_external_system_is_not_a_route() -> None:
+    design: FirstDesign = proposal()
+    broken: FirstDesign = design.model_copy(
+        update={
+            "participants": (
+                *design.participants[:2],
+                design.participants[2].model_copy(update={"kind": "external"}),
+            )
+        }
+    )
+    with pytest.raises(EvidenceValidationFailure, match="operator"):
+        validate_design(broken, context())

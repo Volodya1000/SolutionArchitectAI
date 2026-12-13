@@ -84,13 +84,8 @@ export function FirstLaunch({ draft, chatId }: { draft: DraftView; chatId: strin
         </details>
       )}
       {choices.isError && <p role="alert">{proposalError(choices.error)}</p>}
-      {pins && !current && (
-        <p role="alert">Изменилась редакция черновика. Обновите основание.</p>
-      )}
-      <Button
-        disabled={choices.isFetching || !current || busy}
-        onClick={start}
-      >
+      {pins && !current && <p role="alert">Изменилась редакция черновика. Обновите основание.</p>}
+      <Button disabled={choices.isFetching || !current || busy} onClick={start}>
         Предложить первый проект
       </Button>
       <FirstOutcome command={command} />
