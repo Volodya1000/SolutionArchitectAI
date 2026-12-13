@@ -1,5 +1,7 @@
+import json
 from collections import Counter
 from copy import deepcopy
+from dataclasses import replace
 from typing import Final
 from uuid import UUID, uuid4
 
@@ -402,3 +404,28 @@ def test_ordered_inventory_keeps_all_data_and_only_discards_document_labels() ->
         "Each export includes a signed manifest."
     ]
     assert len(result.non_requirement_fragments) == 2
+
+
+def test_markdown_retains_line_groups_and_distinct_selectable_ranges() -> None:
+    source: ParsedDocument = document(
+        (
+            "Revision 2.0. Service charter.",
+            "If competing clients request a ticket,",
+            "one wins. The others receive a notice.",
+        )
+    )
+    source = replace(
+        source,
+        fragments=tuple(
+            replace(item, locator=SourceLocator(LocatorKind.LINES, index, index))
+            for index, item in enumerate(source.fragments, 1)
+        ),
+    )
+    plan: ExtractionContextBuilder = ExtractionContextBuilder(
+        CharacterCounter(), ContextPolicy(20000, 4096, 64)
+    )
+    part: ContextPart = plan.build((source,), "").parts[0]
+    groups: list[list[str]] = json.loads(part.messages[1].content)["line_groups"]
+    assert groups == [["f0:0:14", "f0:14:30"], ["f1", "f2:0:10", "f2:10:38"]]
+    older: ContextPart = plan.for_prompt_version("extract-17").build((source,), "").parts[0]
+    assert "line_groups" not in json.loads(older.messages[1].content)

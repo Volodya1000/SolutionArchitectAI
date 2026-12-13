@@ -119,6 +119,12 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
     )
     return versions in (
         current,
+        current.model_copy(
+            update={
+                "extraction_prompt_version": "extract-17",
+                "clarification_prompt_version": "clarify-14",
+            }
+        ),
         previous,
         legacy,
         previous_p04,

@@ -50,6 +50,7 @@ from solution_architect_ai.application.internal.prompts.structured_prompt import
 from solution_architect_ai.application.internal.validation.extraction_inventory import (
     contradicts_parser_heading,
 )
+from solution_architect_ai.application.internal.validation.extractive_inventory import wraps_line
 from solution_architect_ai.application.internal.validation.markdown_structure import (
     separator_fragment_ids,
     structural_fragment_ids,
@@ -64,6 +65,23 @@ from solution_architect_ai.application.protocols.outbound.chat_protocols import 
 from solution_architect_ai.domain.documents import DocumentFragment, LocatorKind, ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import CoverageWarning
+
+
+def line_groups(bindings: dict[str, ContextFragment]) -> list[list[str]]:
+    """Keep a Markdown line and its soft wraps visible without losing selectable subranges."""
+    groups: list[list[str]] = []
+    previous: ContextFragment | None = None
+    for alias, current in bindings.items():
+        if current.locator.kind != LocatorKind.LINES:
+            previous = None
+            continue
+        if previous is None or (
+            previous.fragment_id != current.fragment_id and not wraps_line(previous, current)
+        ):
+            groups.append([])
+        groups[-1].append(alias)
+        previous = current
+    return [group for group in groups if len(group) > 1]
 
 
 class ExtractionContextBuilder:
@@ -90,7 +108,7 @@ class ExtractionContextBuilder:
             RequirementsExtraction | ExtractiveInventory | ClassifiedInventory
         ] = (
             ClassifiedInventory
-            if self.prompt.version == "extract-17"
+            if self.prompt.version in {"extract-17", "extract-18"}
             else ExtractiveInventory
             if self.prompt.version in {"extract-13", "extract-14", "extract-15", "extract-16"}
             else extraction_output_schema(self.prompt.version)
@@ -133,9 +151,12 @@ class ExtractionContextBuilder:
                 payload.fragments,
                 [item.fragment_id for item in payload.fragments if not item.context_only],
             )
+        body: dict[str, object] = asdict(payload)
+        if self.prompt.version == "extract-18" and (groups := line_groups(bindings)):
+            body["line_groups"] = groups
         return (
             StructuredMessage(MessageRole.SYSTEM, self.prompt.text),
-            StructuredMessage(MessageRole.USER, json.dumps(asdict(payload), ensure_ascii=False)),
+            StructuredMessage(MessageRole.USER, json.dumps(body, ensure_ascii=False)),
         )
 
     def prompt_fragment(
@@ -150,7 +171,13 @@ class ExtractionContextBuilder:
             fragment.locator.path,
             primary is not None and str(fragment.fragment_id) not in primary,
         )
-        if self.prompt.version not in {"extract-14", "extract-15", "extract-16", "extract-17"}:
+        if self.prompt.version not in {
+            "extract-14",
+            "extract-15",
+            "extract-16",
+            "extract-17",
+            "extract-18",
+        }:
             return PromptFragment(*values)
         heading: bool | None = (
             not contradicts_parser_heading(fragment)
@@ -187,7 +214,7 @@ class ExtractionContextBuilder:
         )
 
     def response_estimate(self, fragments: tuple[ContextFragment, ...]) -> int:
-        if self.prompt.version == "extract-17":
+        if self.prompt.version in {"extract-17", "extract-18"}:
             return estimate_inventory_tokens(fragments, self.context_policy.response_expansion)
         return estimate_response_tokens(
             fragments, self.token_counter, self.context_policy.response_expansion
@@ -322,7 +349,7 @@ class ExtractionContextBuilder:
                     table_header(document, fragment),
                 )
                 pieces.append(source)
-        if self.prompt.version == "extract-17" and self.fits(tuple(pieces), scope):
+        if self.prompt.version in {"extract-17", "extract-18"} and self.fits(tuple(pieces), scope):
             return pieces
         return [
             item
@@ -410,5 +437,6 @@ class ExtractionContextBuilder:
                 "extract-15": "requirements-6",
                 "extract-16": "requirements-7",
                 "extract-17": "requirements-8",
+                "extract-18": "requirements-8",
             }.get(self.prompt.version, "requirements-1"),
         )

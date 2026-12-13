@@ -7,7 +7,7 @@
     {
       "case": "A",
       "stage": "extraction",
-      "input": 26840,
+      "input": 27022,
       "output": 11248,
       "parts": 1,
       "split_reason": null
@@ -15,7 +15,7 @@
     {
       "case": "A",
       "stage": "ClarificationSelection",
-      "input": 23209,
+      "input": 23299,
       "output": 2048,
       "decisions": 0,
       "parts": 1,
@@ -42,7 +42,7 @@
     {
       "case": "B",
       "stage": "extraction",
-      "input": 5615,
+      "input": 5943,
       "output": 1552,
       "parts": 1,
       "split_reason": null
@@ -50,7 +50,7 @@
     {
       "case": "B",
       "stage": "ClarificationSelection",
-      "input": 5256,
+      "input": 5346,
       "output": 2048,
       "decisions": 0,
       "parts": 1,
@@ -77,7 +77,7 @@
     {
       "case": "C",
       "stage": "extraction",
-      "input": 5618,
+      "input": 5800,
       "output": 1408,
       "parts": 1,
       "split_reason": null
@@ -85,7 +85,7 @@
     {
       "case": "C",
       "stage": "ClarificationSelection",
-      "input": 5036,
+      "input": 5126,
       "output": 2048,
       "decisions": 0,
       "parts": 1,
@@ -112,7 +112,7 @@
     {
       "case": "C-history",
       "stage": "extraction",
-      "input": 5618,
+      "input": 5800,
       "output": 1408,
       "parts": 1,
       "split_reason": null
@@ -120,7 +120,7 @@
     {
       "case": "C-history",
       "stage": "ClarificationSelection",
-      "input": 5961,
+      "input": 6051,
       "output": 2048,
       "decisions": 1,
       "parts": 1,

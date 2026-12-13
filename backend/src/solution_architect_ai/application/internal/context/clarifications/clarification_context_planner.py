@@ -370,7 +370,8 @@ class ClarificationContextPlanner:
     ) -> list[ClarificationContext]:
         if (
             original.pipeline_versions is not None
-            and original.pipeline_versions.clarification_prompt_version == "clarify-14"
+            and original.pipeline_versions.clarification_prompt_version
+            in {"clarify-14", "clarify-15"}
             and await self.fits(original)
         ):
             return [original]

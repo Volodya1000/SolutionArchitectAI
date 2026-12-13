@@ -26,7 +26,7 @@ def uses_question_selection(context: ClarificationContext) -> bool:
     return (
         context.pipeline_versions is not None
         and context.pipeline_versions.clarification_prompt_version
-        in {"clarify-12", "clarify-13", "clarify-14"}
+        in {"clarify-12", "clarify-13", "clarify-14", "clarify-15"}
     )
 
 
