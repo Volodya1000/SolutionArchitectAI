@@ -63,7 +63,17 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
         structured_prompt_version="structured-4",
         extraction_context_contract_version="adaptive-context-1",
     )
-    first_selection: ExtractionPipelineVersions = current.model_copy(
+    previous_selection: ExtractionPipelineVersions = ExtractionPipelineVersions(
+        extraction_prompt_version="extract-13",
+        extraction_contract_version="requirements-5",
+        clarification_prompt_version="clarify-12",
+        clarification_contract_version="clarification-2",
+        clarification_review_prompt_version="clarify-review-12",
+        conflict_assessment_prompt_version="conflict-assessment-2",
+        structured_prompt_version="structured-4",
+        extraction_context_contract_version="adaptive-context-1",
+    )
+    first_selection: ExtractionPipelineVersions = previous_selection.model_copy(
         update={"clarification_review_prompt_version": "clarify-review-11"}
     )
-    return versions in (current, legacy, previous_p04, first_selection)
+    return versions in (current, legacy, previous_p04, previous_selection, first_selection)

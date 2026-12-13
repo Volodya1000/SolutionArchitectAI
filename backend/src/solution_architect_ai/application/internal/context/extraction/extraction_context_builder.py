@@ -20,6 +20,7 @@ from solution_architect_ai.application.internal.context.context_models import (
 from solution_architect_ai.application.internal.context.context_payload import (
     ContextPayload,
     InventoryContextPayload,
+    InventoryPromptFragment,
     PromptFragment,
 )
 from solution_architect_ai.application.internal.context.extraction.response_estimator import (
@@ -43,6 +44,9 @@ from solution_architect_ai.application.internal.prompts.structured_prompt import
     render_messages,
     token_messages,
 )
+from solution_architect_ai.application.internal.validation.extraction_inventory import (
+    contradicts_parser_heading,
+)
 from solution_architect_ai.application.internal.validation.markdown_structure import (
     separator_fragment_ids,
     structural_fragment_ids,
@@ -54,7 +58,7 @@ from solution_architect_ai.application.models.outbound.structured_models import 
     StructuredRequest,
 )
 from solution_architect_ai.application.protocols.outbound.chat_protocols import TokenCounter
-from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument
+from solution_architect_ai.domain.documents import DocumentFragment, LocatorKind, ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import CoverageWarning
 
@@ -81,7 +85,7 @@ class ExtractionContextBuilder:
         )
         self.response_schema: type[RequirementsExtraction | ExtractiveInventory] = (
             ExtractiveInventory
-            if self.prompt.version == "extract-13"
+            if self.prompt.version in {"extract-13", "extract-14"}
             else extraction_output_schema(self.prompt.version)
         )
         self.schema: str = json.dumps(
@@ -103,26 +107,17 @@ class ExtractionContextBuilder:
     ) -> tuple[StructuredMessage, ...]:
         bindings: dict[str, ContextFragment] = (
             source_selection_bindings(ContextPart("offered", fragments, (), 0))
-            if self.prompt.version == "extract-13"
+            if self.prompt.version in {"extract-13", "extract-14"}
             else {f"f{index}": item for index, item in enumerate(fragments)}
         )
         payload: ContextPayload = ContextPayload(
             scope,
             [
-                PromptFragment(
-                    alias,
-                    item.text,
-                    " | ".join(
-                        value for value in (item.locator.section, item.table_header) if value
-                    ),
-                    item.locator.path,
-                    primary_fragment_ids is not None
-                    and str(item.fragment_id) not in primary_fragment_ids,
-                )
+                self.prompt_fragment(alias, item, primary_fragment_ids)
                 for alias, item in bindings.items()
             ],
         )
-        if self.prompt.version in {"extract-12", "extract-13"}:
+        if self.prompt.version in {"extract-12", "extract-13", "extract-14"}:
             payload = InventoryContextPayload(
                 payload.analysis_scope,
                 payload.fragments,
@@ -132,6 +127,28 @@ class ExtractionContextBuilder:
             StructuredMessage(MessageRole.SYSTEM, self.prompt.text),
             StructuredMessage(MessageRole.USER, json.dumps(asdict(payload), ensure_ascii=False)),
         )
+
+    def prompt_fragment(
+        self, alias: str, fragment: ContextFragment, primary: frozenset[str] | None
+    ) -> PromptFragment:
+        values: tuple[str, str, str, str, bool] = (
+            alias,
+            fragment.text,
+            " | ".join(
+                value for value in (fragment.locator.section, fragment.table_header) if value
+            ),
+            fragment.locator.path,
+            primary is not None and str(fragment.fragment_id) not in primary,
+        )
+        if self.prompt.version != "extract-14":
+            return PromptFragment(*values)
+        heading: bool | None = (
+            not contradicts_parser_heading(fragment)
+            if fragment.locator.section
+            and fragment.locator.kind in {LocatorKind.LINES, LocatorKind.PARAGRAPH}
+            else None
+        )
+        return InventoryPromptFragment(*values, heading)
 
     def estimate(
         self,
@@ -359,7 +376,9 @@ class ExtractionContextBuilder:
             self.estimate(fragments, scope, primary_fragment_ids),
             structural_ids.intersection(str(fragment.fragment_id) for fragment in fragments),
             primary_fragment_ids,
-            {"extract-12": "requirements-4", "extract-13": "requirements-5"}.get(
-                self.prompt.version, "requirements-1"
-            ),
+            {
+                "extract-12": "requirements-4",
+                "extract-13": "requirements-5",
+                "extract-14": "requirements-5",
+            }.get(self.prompt.version, "requirements-1"),
         )

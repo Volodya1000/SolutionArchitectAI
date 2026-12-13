@@ -27,6 +27,8 @@ def select_revision(
 
 
 def extraction_revision(version: str | None = None) -> PromptRevision:
+    if version == "extract-13":
+        return PromptRevision(version, p04_revisions.EXTRACTION_13)
     if version == "extract-12":
         return PromptRevision(version, p04_revisions.EXTRACTION_12)
     return select_revision(

@@ -17,6 +17,7 @@ from solution_architect_ai.application.internal.models.extractive_inventory impo
     SelectedRequirement,
 )
 from solution_architect_ai.application.internal.validation.extraction_inventory import (
+    contradicts_parser_heading,
     validate_primary_inventory,
 )
 from solution_architect_ai.application.internal.validation.source_selection import (
@@ -31,6 +32,7 @@ from solution_architect_ai.application.models.outbound.evidence_models import Ev
 def bind_inventory(selection: ExtractiveInventory, part: ContextPart) -> RequirementsInventory:
     bindings: dict[str, ContextFragment] = source_selection_bindings(part)
     validate_selected_ranges(selection, part, bindings)
+    validate_selected_metadata(selection, part, bindings)
     requirements: list[ExtractedRequirement] = []
     for candidate in selection.requirements:
         evidence: list[Evidence] = bind_source_selection(
@@ -69,6 +71,24 @@ def bind_inventory(selection: ExtractiveInventory, part: ContextPart) -> Require
     )
     validate_primary_inventory(result, part)
     return result
+
+
+def validate_selected_metadata(
+    selection: ExtractiveInventory, part: ContextPart, bindings: dict[str, ContextFragment]
+) -> None:
+    invalid: list[str] = [
+        item.fragment_id
+        for item in selection.non_requirement_fragments
+        if item.kind in {"document_title", "section_heading"}
+        and str(bindings[item.fragment_id].fragment_id) not in part.structural_fragment_ids
+        and contradicts_parser_heading(bindings[item.fragment_id])
+    ]
+    if invalid:
+        raise SourceInventoryValidationFailure(
+            "not source headings: "
+            + ", ".join(invalid)
+            + "; cite these ranges as requirements unless they are actual author/revision metadata"
+        )
 
 
 def validate_selected_ranges(
