@@ -1,0 +1,80 @@
+{
+  "actionlint": {
+    "command": [
+      ".build/quality-tools/actionlint/actionlint",
+      ".github/workflows/quality.yml"
+    ],
+    "exit_code": 0
+  },
+  "yamllint": {
+    "command": [
+      "backend/.venv/bin/yamllint",
+      ".github/workflows/quality.yml"
+    ],
+    "exit_code": 0
+  },
+  "typos": {
+    "command": [
+      ".build/quality-tools/typos/typos"
+    ],
+    "exit_code": 0
+  },
+  "measurement-python": {
+    "command": [
+      "backend/.venv/bin/ruff",
+      "check",
+      "--config",
+      "backend/pyproject.toml",
+      "--select",
+      "E,F,I",
+      "docs/technical/evidence/pilot-P01/rehearsal-2026-12-12/observe_http.py",
+      "docs/technical/evidence/pilot-P01/rehearsal-2026-12-12/replay.py"
+    ],
+    "exit_code": 0,
+    "note": "Initial run used default 88-column config; final run uses the unchanged repository config."
+  },
+  "offline-replay": {
+    "command": [
+      "backend/.venv/bin/python",
+      "docs/technical/evidence/pilot-P01/rehearsal-2026-12-12/replay.py"
+    ],
+    "exit_code": 0
+  },
+  "javascript-syntax": {
+    "files": [
+      "contrast.cjs",
+      "continue.cjs",
+      "readback.cjs",
+      "rehearse.cjs"
+    ],
+    "exit_code": 0
+  },
+  "json": {
+    "files": 23,
+    "exit_code": 0
+  },
+  "executed-behavior": {
+    "targeted_pytest": "9 recovery + 3 candidate evidence passed, sockets disabled",
+    "docker": "exact non-root entrypoint regression failed before and passed after; production migration/start passed",
+    "live": "4 independent UI routes, 60 provider HTTP requests",
+    "readback": "4 before + 4 after process restart; 48 denied cross-task requests; originals hashed; refs equal",
+    "observer": "sync/async pass-through and pre-send guard checked with MockTransport; 0 live calls"
+  },
+  "no-overwrite-guard": {
+    "result": "Existing A1 protocol rejected before browser/model actions",
+    "exit_code": 0
+  },
+  "markdown": {
+    "result": "206 files, 0 issues",
+    "exit_code": 0
+  },
+  "local-links": {
+    "result": "Local Markdown destinations passed",
+    "exit_code": 0
+  },
+  "saved-C-answer-capture": {
+    "command": "node .../continue.cjs C capture",
+    "exit_code": 0,
+    "assertions": "exact saved decision text visible; status answered, mandatory conflict false; HTTP still 60"
+  }
+}
