@@ -14,7 +14,7 @@ from solution_architect_ai.application.errors.document_errors import DocumentErr
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.internal.policies.extraction_results import (
     completed_extraction,
-    merge_extraction_results,
+    final_requirements,
 )
 from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
     current_extraction_pipeline_versions,
@@ -378,10 +378,10 @@ class SqlAlchemyExtractionStore:
 
     async def _terminal_result(self, row: ExtractionRow, view: ExtractionView) -> ExtractionView:
         try:
-            view.requirements = merge_extraction_results(await self.parts(row.id))
+            view.requirements = final_requirements(view, await self.parts(row.id))
         except StoredExtractionCorrupt:
             parts: list[PartResult] = await self._parts.read_parts(row.id, strict=False)
-            view.requirements = merge_extraction_results(parts)
+            view.requirements = final_requirements(view, parts)
             view.progress.completed_parts = len(parts)
             view.coverage.processed_fragments = len(
                 {identifier for part in parts for identifier in part.fragment_ids}

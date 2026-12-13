@@ -63,8 +63,10 @@ function pdfLineLabel(locator: Locator | LocatorView): string | null {
   return `строка ${match[2]}`;
 }
 
+export const pdfLayoutWarning = 'pdf_layout_and_tables_require_manual_review';
+
 export function parserWarningText(warning: string): string {
-  if (warning === 'pdf_layout_and_tables_require_manual_review')
+  if (warning === pdfLayoutWarning)
     return 'PDF: порядок текста и таблицы требуют ручной проверки по оригиналу.';
   if (warning.startsWith('pdf_pages_without_text:'))
     return `В PDF есть страницы без текста: ${warning.slice('pdf_pages_without_text:'.length)}. Покрытие исходного документа неполное.`;

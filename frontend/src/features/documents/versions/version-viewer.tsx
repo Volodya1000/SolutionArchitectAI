@@ -20,6 +20,7 @@ import { useDocumentVersionLabel } from '../../../shared/ui/labels/use-document-
 import { DiscussButton } from '../../clarifications';
 import { BrdAddendums } from '../addendums/brd-addendums';
 import { SourceTables } from './source-tables';
+import { SourceReturnLink } from '../../../shared/ui/navigation/source-return';
 
 export function VersionViewer({
   versionId,
@@ -37,6 +38,7 @@ export function VersionViewer({
   });
   return (
     <section className="surface-card source-viewer" aria-label={label}>
+      <SourceReturnLink />
       <div className="section-heading">
         <h2>{label}</h2>
         <a
@@ -103,6 +105,7 @@ function SourceFragments({
   const focused = parsed.fragments.find((fragment) => fragment.fragment_id === fragmentId);
   useEffect(() => {
     if (!fragmentId) return;
+    if (sourceNavigationHasFocus()) return;
     const target = document.getElementById(`source-fragment-${fragmentId}`);
     document.scrollingElement?.scrollTo?.({ top: 0, behavior: 'instant' });
     target?.closest('.workspace-content')?.scrollTo?.({ top: 0, behavior: 'instant' });
@@ -132,6 +135,11 @@ function SourceFragments({
       <OriginalText text={parsed.text} label="Оригинал текста документа" />
     </>
   );
+}
+
+function sourceNavigationHasFocus() {
+  const active = document.activeElement;
+  return active && active !== document.body && active !== document.documentElement;
 }
 
 function DocumentFragments({ parsed, exclude }: { parsed: ParsedDocument; exclude?: string }) {

@@ -227,14 +227,14 @@ async def test_import_preserves_unrelated_manual_requirement_and_maps_only_selec
     imported: DraftView = DraftView.model_validate_json(response.content)
     assert imported.model is not None
     assert imported.model.analysis is not None
-    assert len(imported.model.requirements) == 12
+    assert len(imported.model.requirements) == 46
     assert tuple(
         requirement for requirement in imported.model.requirements if requirement.id == manual.id
     ) == (manual,)
     expected: set[tuple[UUID, int]] = {
         (requirement.id, 1) for requirement in extraction.requirements
     }
-    assert len(expected) == len(imported.model.analysis.requirement_refs) == 11
+    assert len(expected) == len(imported.model.analysis.requirement_refs) == 45
     assert {
         (reference.id, reference.revision) for reference in imported.model.analysis.requirement_refs
     } == expected
@@ -248,7 +248,7 @@ async def test_import_preserves_unrelated_manual_requirement_and_maps_only_selec
                 )
             )
         ]
-        assert len(mapping) == 11
+        assert len(mapping) == 45
         assert set(mapping) == expected
 
 

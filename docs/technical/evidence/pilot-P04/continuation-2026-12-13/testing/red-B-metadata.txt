@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_saved_B_reports_all_false_metadata_with_the_exact_offered_range_ids ___
+
+    def test_saved_B_reports_all_false_metadata_with_the_exact_offered_range_ids() -> None:
+        raw: dict[str, object] = json.loads(SAVED.read_text())
+        document: ParsedDocument = TypeAdapter(ParsedDocument).validate_python(raw["parsed"])
+        traces: list[dict[str, object]] = TypeAdapter(list[dict[str, object]]).validate_python(raw["trace"])
+        response: ExtractiveInventory = ExtractiveInventory.model_validate_json(TypeAdapter(str).validate_python(traces[1]["response"]))
+        context = ClarificationContextBuilder().build((document,), [], [], [], ModelProfile("test", StructuredMode.JSON_TEXT, 16384, 2048))
+        part = replace(context.part, extraction_contract_version="requirements-5")
+        with pytest.raises(SourceInventoryValidationFailure) as caught:
+            bind_inventory(response, part)
+        for alias in ("f1:14:46", "f12:0:56", "f14:53:77", "f16"):
+>           assert alias in caught.value.diagnostic
+E           AssertionError: assert 'f1:14:46' in 'non_requirement_fragments: not a source heading: f1'
+E            +  where 'non_requirement_fragments: not a source heading: f1' = SourceInventoryValidationFailure('not a source heading: f1').diagnostic
+E            +    where SourceInventoryValidationFailure('not a source heading: f1') = <ExceptionInfo SourceInventoryValidationFailure('not a source heading: f1') tblen=4>.value
+
+backend/tests/unit/test_p04_metadata_regression.py:29: AssertionError
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_p04_metadata_regression.py::test_saved_B_reports_all_false_metadata_with_the_exact_offered_range_ids
+1 failed in 0.20s

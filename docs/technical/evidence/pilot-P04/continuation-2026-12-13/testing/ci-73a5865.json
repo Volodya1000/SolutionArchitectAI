@@ -1,0 +1,67 @@
+{
+  "sha": "73a58657009053a14b727b14dcb3a9d5b4019a3e",
+  "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49100721516",
+  "jobs": [
+    {
+      "id": 151037975097,
+      "name": "contracts-security",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151037975282,
+      "name": "acceptance",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 151037975285,
+      "name": "frontend",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151037975290,
+      "name": "backend-unit",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151037975314,
+      "name": "repository",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151037975323,
+      "name": "document-evaluation",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151037975336,
+      "name": "backend-static",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151037975412,
+      "name": "backend-integration",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151041226266,
+      "name": "coverage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151041378753,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "failure": "Source-discussion E2E compared the whole physical source with a narrower authentic question pin; the next revision independently asserts both texts and source identity."
+}

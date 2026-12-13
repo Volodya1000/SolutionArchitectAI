@@ -1,0 +1,22 @@
+{
+  "browser": "159.0.8154.6",
+  "requirement": "83c668b6-710a-4cb1-8c93-35d97627179e",
+  "source": {
+    "file_id": "53f2c208-0073-4baf-9f8f-902b55b2ca4e",
+    "version_id": "73376bbb-712f-4eb5-9131-a32b9ffd3752",
+    "sha256": "9d5cb9f7c3427e82a4d82bc8a2353d53cf361c982a35e552de7a0c4d74449470",
+    "fragment_id": "cb246dea-c5e5-51a4-bdcb-9826d4865ffb",
+    "locator": {
+      "kind": "lines",
+      "start": 28,
+      "end": 28,
+      "section": "Качество обслуживания",
+      "path": ""
+    },
+    "quote": "не более чем за 3 секунды для 95% запросов.",
+    "status": "verified",
+    "reason": null
+  },
+  "historical_unchanged": true,
+  "newVersionName": "rooms-3s.md · v2"
+}

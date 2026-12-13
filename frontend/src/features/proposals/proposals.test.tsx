@@ -12,7 +12,10 @@ import {
   proposalProgressFixture,
 } from '../../shared/api/resources/proposal-test-fixtures';
 import { createTaskScope, TaskContext } from '../../shared/api/scope/task-context';
-import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
+import {
+  fixtureId,
+  storedModelProfileFixture,
+} from '../../shared/api/resources/test-network-fixtures';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { Proposals } from './proposals';
 
@@ -278,3 +281,76 @@ it('keeps preparation immediately available for an explicit completed-analysis e
     screen.queryByRole('button', { name: 'Подготовить новое предложение' }),
   ).not.toBeInTheDocument();
 });
+
+it.each([
+  { processed: 189, warnings: [], ready: true },
+  { processed: 188, warnings: [], ready: false },
+  { processed: 189, warnings: ['pdf_pages_without_text:2'], ready: false },
+  { processed: 189, warnings: ['unknown_warning'], ready: false },
+])(
+  'requires explicit acceptance of a fully processed PDF ($processed, $warnings)',
+  async ({ processed, warnings, ready }) => {
+    const commands: unknown[] = [];
+    const completed = {
+      id: runId,
+      status: 'completed',
+      progress: { completed_parts: 1, total_parts: 1 },
+      error_code: null,
+      created_at: basis.created_at,
+      model: 'fake',
+      model_profile: storedModelProfileFixture,
+      contract_version: 'requirements-8',
+      prompt_version: 'extract-18',
+      pipeline_versions: null,
+      current_pipeline_versions: null,
+      version_ids: [fixtureId('pdf-v1')],
+      coverage: {
+        complete: false,
+        processed_fragments: processed,
+        total_fragments: 189,
+        warnings: ['pdf_layout_and_tables_require_manual_review', ...warnings],
+      },
+      requirements: [],
+    };
+    server.use(
+      http.get(
+        '/api/tasks/:task/document-versions/:version',
+        () => new HttpResponse(null, { status: 404 }),
+      ),
+      http.get('/api/tasks/:task/extractions/:run', () => HttpResponse.json(completed)),
+      http.get('/api/tasks/:task/extractions/:run/clarifications', () =>
+        HttpResponse.json({
+          ...clarification,
+          initialized: true,
+          completed_cycles: [
+            { cycle: 2, completed_at: basis.created_at, requirements: [], decision_ids: [] },
+          ],
+        }),
+      ),
+      http.post('/api/tasks/:task/architecture-draft/import-analysis', async ({ request }) => {
+        commands.push(await request.json());
+        return HttpResponse.json(basis);
+      }),
+    );
+    show(`/tasks/${taskId}/proposals?run=${runId}&cycle=2&resume=3`);
+    const confirmation = await screen.findByRole('checkbox', { name: /Использовать анализ/ });
+    const accept = screen.getByRole('button', { name: 'Принять анализ в черновик' });
+    expect(screen.getByText(/PDF: порядок текста и таблицы/)).toBeVisible();
+    expect(confirmation).not.toBeChecked();
+    expect(accept).toBeDisabled();
+    if (!ready) {
+      expect(confirmation).toBeDisabled();
+      return;
+    }
+    await userEvent.click(confirmation);
+    expect(commands).toHaveLength(0);
+    await userEvent.click(accept);
+    await waitFor(() => expect(commands).toHaveLength(1));
+    expect(commands[0]).toMatchObject({
+      expected_version: 0,
+      run_id: runId,
+      expected_cycle: 2,
+      expected_resume_version: 3,
+    });
+  },
+);

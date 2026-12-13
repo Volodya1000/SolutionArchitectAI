@@ -7,10 +7,7 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPart,
     ContextPolicy,
 )
-from solution_architect_ai.application.internal.prompts.extraction_prompt import (
-    PROMPT_VERSION,
-    SYSTEM_PROMPT,
-)
+from solution_architect_ai.application.internal.prompts.revisions import PromptRevision
 from solution_architect_ai.application.internal.prompts.structured_prompt import CORRECTION_PROMPT
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.documents import ParsedDocument
@@ -29,6 +26,12 @@ class ContextIdentity:
     scope: str
     parts: list[str]
     policy: ContextPolicy
+
+
+@dataclass(frozen=True)
+class ContextRendering:
+    prompt: PromptRevision
+    messages: tuple[StructuredMessage, ...]
 
 
 def part_digest(
@@ -50,14 +53,14 @@ def context_digest(
     scope: str,
     schema: str,
     policy: ContextPolicy,
-    rendered: tuple[StructuredMessage, ...],
+    rendered: ContextRendering,
 ) -> str:
     identity: ContextIdentity = ContextIdentity(
-        PROMPT_VERSION,
-        sha256(SYSTEM_PROMPT.encode()).hexdigest(),
+        rendered.prompt.version,
+        sha256(rendered.prompt.text.encode()).hexdigest(),
         sha256(
             json.dumps(
-                [(item.role.value, item.content) for item in rendered], ensure_ascii=False
+                [(item.role.value, item.content) for item in rendered.messages], ensure_ascii=False
             ).encode()
         ).hexdigest(),
         "context-11",

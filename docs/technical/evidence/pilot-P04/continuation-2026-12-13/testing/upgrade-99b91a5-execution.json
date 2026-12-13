@@ -1,0 +1,14 @@
+{
+  "new_application_sha": "99b91a55c688c099fb599ad921f52e02b5d5a501",
+  "old_application_sha": "04d33f1392cd406a60faad0ee1410c3c7ed11487",
+  "application_changes_since_pin": [],
+  "command": "QUALITY_IMAGES_READY=1 QUALITY_IMAGE_PREFIX=saa-p04-owned backend/.venv/bin/python -m tools.quality backend-integration -- backend/tests/integration/test_evidence_recovery_upgrade.py backend/tests/integration/test_p04_selection_cycle.py",
+  "result": "2 passed in 24.24s",
+  "checks": [
+    "actual historical 0027 application seeds populated PostgreSQL; process exits before 0028 migration",
+    "historical P03 retry and evidence recovery; source and checkpoint preservation",
+    "current selection contract, actual stored answer, fresh container and same immutable version history"
+  ],
+  "provenance": "upgrade-99b91a5-provenance.json",
+  "result_artifact": "upgrade-99b91a5-result.json"
+}

@@ -1,0 +1,11 @@
+{
+  "application_sha": "d81670557bd886984070bfc7eb0949aae2ac55fd",
+  "B3": {
+    "status": "not_run",
+    "reason": "Both C runs fail scope validation; a regression fix is required before another paid application pin. B3 remains unverified on d816705."
+  },
+  "same_version_C": {
+    "status": "blocked",
+    "reason": "Neither C extraction reaches a question that can be answered. No answer or completed C is fabricated."
+  }
+}

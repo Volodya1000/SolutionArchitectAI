@@ -174,7 +174,7 @@ async def test_c_full_brd_initial_snapshot_and_explicit_fact_keep_distinct_ident
             assert {record.id for record in draft.model.requirements} == {
                 record.id for record in extraction.requirements
             }
-            assert len(draft.model.requirements) == 11
+            assert len(draft.model.requirements) == 45
             assert draft.model.objects == ()
             assert {
                 pin.version_id for record in draft.model.requirements for pin in record.evidence

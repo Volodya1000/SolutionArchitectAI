@@ -5,11 +5,26 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
     canonical_fragments,
     source_pins_match,
 )
+from solution_architect_ai.application.internal.context.clarifications.selected_requirement_evidence import (
+    has_complete_verbatim_context,
+    project_selected_evidence,
+)
+from solution_architect_ai.application.internal.context.clarifications.source_labels import (
+    source_location,
+)
+from solution_architect_ai.application.internal.context.clarifications.source_payload import (
+    compact_source_exclusions,
+    requirement_payload_exclusions,
+)
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
 )
+from solution_architect_ai.application.internal.context.source_selections import (
+    source_selection_bindings,
+)
 from solution_architect_ai.application.internal.models.clarification_context_models import (
+    CandidateQuoteReference,
     ClarificationContext,
     ClarificationPayload,
     ContextCoverage,
@@ -20,7 +35,7 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
     RequirementContext,
     RequirementEvidenceContext,
 )
-from solution_architect_ai.application.internal.prompts.clarification_prompt import SYSTEM_PROMPT
+from solution_architect_ai.application.internal.prompts.revisions import clarification_revision
 from solution_architect_ai.application.internal.validation.markdown_structure import (
     separator_fragment_ids,
     table_header,
@@ -33,6 +48,9 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
     SourceRef,
 )
+from solution_architect_ai.application.models.inbound.extraction_pipeline_models import (
+    ExtractionPipelineVersions,
+)
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.documents import ParsedDocument
@@ -40,8 +58,60 @@ from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import EvidenceStatus
 
 
+def compact_candidate_quote(evidence: RequirementEvidenceContext, texts: dict[str, str]) -> None:
+    # References replace only verified exact substrings of supplied text.
+    # Unverified candidate claims remain literal, visibly distinct from source.
+    if evidence.status != EvidenceStatus.VERIFIED or not isinstance(evidence.candidate_quote, str):
+        return
+    text: str = texts.get(evidence.fragment_id, "")
+    start: int = text.find(evidence.candidate_quote)
+    if not evidence.candidate_quote or start < 0:
+        return
+    reference: CandidateQuoteReference = CandidateQuoteReference(
+        fragment_id=evidence.fragment_id, start=start, end=start + len(evidence.candidate_quote)
+    )
+    if len(reference.model_dump_json()) < len(evidence.candidate_quote):
+        evidence.candidate_quote = reference
+
+
+def clarification_payload_json(
+    payload: ClarificationPayload, versions: ExtractionPipelineVersions | None
+) -> str:
+    if versions is not None and versions.clarification_prompt_version == "clarify-5":
+        return payload.model_dump_json(exclude={"fragments": {"__all__": {"location"}}})
+    rendered: ClarificationPayload = payload.model_copy(deep=True)
+    texts: dict[str, str] = {item.fragment_id: item.text for item in payload.fragments}
+    requirement: RequirementContext
+    evidence: RequirementEvidenceContext
+    for requirement in rendered.requirements:
+        for evidence in requirement.evidence:
+            compact_candidate_quote(evidence, texts)
+    exclusions: dict[int, set[str]] = requirement_payload_exclusions(
+        payload.requirements,
+        verbatim_texts=texts
+        if versions is not None
+        and versions.clarification_prompt_version in {"clarify-14", "clarify-15"}
+        else None,
+    )
+    return rendered.model_dump_json(
+        exclude={
+            **(
+                {"fragments": {"__all__": {"location"}}}
+                if versions is None
+                or versions.clarification_prompt_version
+                not in {"clarify-12", "clarify-13", "clarify-14", "clarify-15"}
+                else {"fragments": compact_source_exclusions(rendered.fragments)}
+            ),
+            "requirements": exclusions,
+        }
+    )
+
+
 def requirement_evidence(
-    source: SourceRef, source_keys: dict[str, str], fragments: tuple[ContextFragment, ...]
+    source: SourceRef,
+    source_keys: dict[str, str],
+    fragments: tuple[ContextFragment, ...],
+    selections: dict[str, ContextFragment] | None = None,
 ) -> RequirementEvidenceContext:
     available: bool = any(source_pins_match(source, fragment) for fragment in fragments)
     verified: bool = (
@@ -55,12 +125,72 @@ def requirement_evidence(
     reason: str | None = source.reason
     if not verified:
         reason = "quote_not_in_context" if available else "source_not_verified_in_context"
+    alias: str = source_keys.get(source.fragment_id, source.fragment_id)
+    if selections is not None:
+        alias = selected_evidence_alias(source, selections)
+        verified = verified and alias in selections
+        if not verified and reason is None:
+            reason = "quote_not_in_selected_range"
     return RequirementEvidenceContext(
-        fragment_id=source_keys.get(source.fragment_id, source.fragment_id),
+        fragment_id=alias,
         candidate_quote=source.quote,
         status=source.status if verified else EvidenceStatus.UNVERIFIED,
         reason=reason,
         source_available=available,
+    )
+
+
+def selected_evidence_alias(source: SourceRef, selections: dict[str, ContextFragment]) -> str:
+    return next(
+        (
+            key
+            for key, fragment in selections.items()
+            if source_pins_match(source, fragment) and source.quote in fragment.text
+        ),
+        source.fragment_id,
+    )
+
+
+def requirement_context(
+    index: int,
+    requirement: RequirementView,
+    source_keys: dict[str, str],
+    fragments: tuple[ContextFragment, ...],
+    selections: dict[str, ContextFragment] | None,
+    compact_verbatim: bool = False,
+) -> RequirementContext:
+    evidence: list[RequirementEvidenceContext] = []
+    for source in requirement.sources:
+        projected: list[RequirementEvidenceContext] | None = (
+            project_selected_evidence(source, fragments, selections)
+            if selections is not None
+            else None
+        )
+        evidence.extend(
+            projected
+            if projected is not None
+            else [requirement_evidence(source, source_keys, fragments, selections)]
+        )
+    return RequirementContext(
+        id=f"r{index}",
+        category=requirement.category,
+        original_text=requirement.original_text,
+        normalized_text=requirement.normalized_text,
+        fragment_ids=(
+            [
+                requirement_evidence(source, source_keys, fragments).fragment_id
+                for source in requirement.sources
+                if source.fragment_id in source_keys
+            ]
+            if selections is None
+            else [
+                item.fragment_id
+                for item in evidence
+                if item.source_available and item.fragment_id in selections
+            ]
+        ),
+        evidence=evidence,
+        verbatim_sources=compact_verbatim and has_complete_verbatim_context(requirement, evidence),
     )
 
 
@@ -99,19 +229,30 @@ class ClarificationContextBuilder:
         history: list[ClarificationQuestion],
         decisions: list[DecisionResult],
         profile: ModelProfile,
+        *,
+        pipeline_versions: ExtractionPipelineVersions | None = None,
     ) -> ClarificationContext:
         fragments = canonical_fragments(fragments)
+        selections: dict[str, ContextFragment] | None = (
+            source_selection_bindings(ContextPart("offered", fragments, (), 0))
+            if pipeline_versions is not None
+            and pipeline_versions.clarification_prompt_version
+            in {"clarify-12", "clarify-13", "clarify-14", "clarify-15"}
+            else None
+        )
         source_aliases: dict[str, str] = {
-            f"f{index}": str(fragment.fragment_id) for index, fragment in enumerate(fragments)
+            alias: str(fragment.fragment_id)
+            for alias, fragment in (
+                selections.items()
+                if selections is not None
+                else ((f"f{index}", item) for index, item in enumerate(fragments))
+            )
         }
         requirement_aliases: dict[str, str] = {
             f"r{index}": str(requirement.id) for index, requirement in enumerate(requirements)
         }
         source_keys: dict[str, str] = {
             identifier: alias for alias, identifier in source_aliases.items()
-        }
-        requirement_keys: dict[str, str] = {
-            identifier: alias for alias, identifier in requirement_aliases.items()
         }
         file_ids: set[UUID] = {fragment.file_id for fragment in fragments}
         history = [
@@ -124,29 +265,33 @@ class ClarificationContextBuilder:
         payload: ClarificationPayload = ClarificationPayload(
             fragments=[
                 ContextSource(
-                    fragment_id=source_keys[str(fragment.fragment_id)],
+                    fragment_id=alias,
                     text=fragment.text,
                     table_header=fragment.table_header,
+                    location=source_location(fragment.locator)
+                    if pipeline_versions is not None
+                    and pipeline_versions.clarification_prompt_version
+                    in {"clarify-12", "clarify-13", "clarify-14", "clarify-15"}
+                    else "",
                 )
-                for fragment in fragments
+                for alias, fragment in (
+                    selections.items()
+                    if selections is not None
+                    else ((f"f{index}", item) for index, item in enumerate(fragments))
+                )
             ],
             requirements=[
-                RequirementContext(
-                    id=requirement_keys[str(requirement.id)],
-                    category=requirement.category,
-                    original_text=requirement.original_text,
-                    normalized_text=requirement.normalized_text,
-                    fragment_ids=[
-                        source_keys[source.fragment_id]
-                        for source in requirement.sources
-                        if source.fragment_id in source_keys
-                    ],
-                    evidence=[
-                        requirement_evidence(source, source_keys, fragments)
-                        for source in requirement.sources
-                    ],
+                requirement_context(
+                    index,
+                    requirement,
+                    source_keys,
+                    fragments,
+                    selections,
+                    pipeline_versions is not None
+                    and pipeline_versions.clarification_prompt_version
+                    in {"clarify-13", "clarify-14", "clarify-15"},
                 )
-                for requirement in requirements
+                for index, requirement in enumerate(requirements)
             ],
             history=[
                 QuestionHistoryContext(
@@ -176,8 +321,17 @@ class ClarificationContextBuilder:
             ),
         )
         messages: tuple[StructuredMessage, ...] = (
-            StructuredMessage(MessageRole.SYSTEM, SYSTEM_PROMPT),
-            StructuredMessage(MessageRole.USER, payload.model_dump_json()),
+            StructuredMessage(
+                MessageRole.SYSTEM,
+                clarification_revision(
+                    pipeline_versions.clarification_prompt_version
+                    if pipeline_versions
+                    else "clarify-11"
+                ).text,
+            ),
+            StructuredMessage(
+                MessageRole.USER, clarification_payload_json(payload, pipeline_versions)
+            ),
         )
         return ClarificationContext(
             ContextPart("clarification", fragments, messages, 0),
@@ -189,4 +343,5 @@ class ClarificationContextBuilder:
             tuple(requirements),
             payload,
             decisions=tuple(decisions),
+            pipeline_versions=pipeline_versions,
         )

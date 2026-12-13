@@ -1,0 +1,181 @@
+{
+  "schema_version": "p04-independent-code-review-5",
+  "created_at": "2026-12-13T00:39:12.165202+00:00",
+  "base_sha": "cd23897c36a24f6ee45d1558b620c4bb2d84641a",
+  "previous_reviewed_head_sha": "283bdd314d181cc4a74ae3d67e9427e4d8911d5e",
+  "reviewed_head_sha": "ba08c1d6428f85905de3809e81f2bc7df1ddbe80",
+  "review_worktree": "/workspace/p04-independent-review",
+  "verdict": "prior_product_findings_resolved; evidence_profile_correction_and_semantic_acceptance_remain",
+  "summary": {
+    "critical_findings": 0,
+    "important_product_code_findings": 0,
+    "important_evidence_findings": 1,
+    "targeted_tests_passed": 42,
+    "targeted_tests_failed": 0,
+    "model_calls": 0,
+    "actual_A_planner_window_count": 27,
+    "actual_A_primary_fragments": 189,
+    "actual_A_service_tokens": 256,
+    "acceptance_ready": false
+  },
+  "findings": [
+    {
+      "id": "P04-CR-09",
+      "severity": "Important",
+      "priority": "P2",
+      "status": "open_evidence_only",
+      "title": "Use the saved model profile in context-packing evidence",
+      "file": "docs/technical/evidence/pilot-P04/measure-context.py",
+      "line_start": 46,
+      "consequence": "Evidence uses ModelProfile(...,12288,6912) and default service_tokens=0, while real saved runs reserve256. The committed measurement reports23 windows; independent actual planning with the production profile yields27. This is an evidence mismatch, not a production planner-budget defect.",
+      "reproduction": {
+        "input": "final4-A",
+        "requirements": 55,
+        "primary_fragments": 189,
+        "model_calls": 0,
+        "actual_profile": {
+          "context_window": 12288,
+          "output_limit": 6912,
+          "service_tokens": 256,
+          "shared_context": true,
+          "input_limit": null
+        },
+        "actual_windows": 27,
+        "zero_reserve_evidence_windows": 23
+      },
+      "expected": "Build ModelProfile from saved run.model_profile, including service_tokens/input_limit/shared_context, and regenerate honest before/after measurements. Do not change the production budget.",
+      "evidence": [
+        ".build/p04-review/measure_A_windows_ba08.py",
+        ".build/p04-review/headba08-A-window-measurement.json",
+        "docs/technical/evidence/pilot-P04/results/context-packing.json"
+      ]
+    }
+  ],
+  "closed_prior_findings": [
+    {
+      "id": "P04-CR-06",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/head283-bindings-proof.json",
+      "assessment": "9841-character authentic text becomes8000+1841 contiguous chunks; tail maps to exact physical identity and validates as verified. Two existing slices retain distinct aliases; selecting second validates correctly. No truncation, expanded quote limit, unknown-ID omission or model call."
+    },
+    {
+      "id": "P04-CR-07",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/headba08-answer-windows.json",
+      "assessment": "Real request sizing and returned source-review windows bind the current question and actual decision together. Five-document independent diagnostic produces5/5 windows containing the current decision; unrelated history does not replace it. No model calls."
+    },
+    {
+      "id": "P04-CR-08",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/headba08-A-window-measurement.json",
+      "assessment": "Final planner.render uses the same version-aware clarification_payload_json helper as sizing/building. Authentic saved A55/189 plans successfully into27 windows with real service_tokens256 and full189 primary coverage. Verified quotes use exact offset references; unverified candidate wording remains literal; unequal originals stay present."
+    }
+  ],
+  "checks": [
+    {
+      "name": "targeted_backend",
+      "result": "42 passed,0 failed in0.66s",
+      "command": "PYTHONPATH=/workspace/p04-independent-review/backend/src:/workspace/p04-independent-review /workspace/SolutionArchitectAI/backend/.venv/bin/python -B -m pytest -c backend/pyproject.toml backend/tests/unit/test_review_source_selection.py backend/tests/unit/test_answer_review_context.py backend/tests/unit/test_conflict_requirement_targets.py backend/tests/unit/test_clarification_requirement_updates.py backend/tests/unit/test_requirement_inventory.py backend/tests/unit/test_clarification_review_windows.py backend/tests/unit/test_clarification_source_identity.py --disable-socket --allow-unix-socket -q"
+    },
+    {
+      "name": "actual_A_planning_no_model",
+      "artifact": ".build/p04-review/headba08-A-window-measurement.json",
+      "result": {
+        "head": "ba08c1d6428f85905de3809e81f2bc7df1ddbe80",
+        "input": "final4-A",
+        "requirements": 55,
+        "fragments": 189,
+        "initial_compact_chars": 76130,
+        "model_calls": 0,
+        "actual": {
+          "window_count": 27,
+          "nonempty_requirement_windows": 27,
+          "serialized_chars": 95186,
+          "original_text_present": 55,
+          "candidate_quote_present": 159,
+          "coverage_unique_primary": 189
+        },
+        "counterfactual_consistent_compact_render": {
+          "window_count": 27,
+          "nonempty_requirement_windows": 27,
+          "serialized_chars": 95186,
+          "original_text_present": 55,
+          "candidate_quote_present": 159,
+          "coverage_unique_primary": 189
+        }
+      }
+    },
+    {
+      "name": "multi_document_answer_windows",
+      "artifact": ".build/p04-review/headba08-answer-windows.json",
+      "result": "5/5 windows bind current decision; zero model calls"
+    },
+    {
+      "name": "full_markdown_fixture_inventory",
+      "artifact": ".build/p04-review/reporting-fixture-inventory.json",
+      "result": "62 fragments audited,34 substantive additions plus1 legitimate administrative notice; no fake bypass."
+    },
+    {
+      "name": "diff_check",
+      "command": "git diff --check cd23897c..ba08c1d6428f85905de3809e81f2bc7df1ddbe80",
+      "result": "passed"
+    }
+  ],
+  "assessments": [
+    {
+      "area": "source bindings",
+      "result": "CR06 remains closed",
+      "details": "No quote-limit increase, truncation or unknown-ID filtering introduced; bounded physical identities and aliases retained."
+    },
+    {
+      "area": "current compact contract",
+      "result": "CR08 closed; fixture consumer must follow current wire contract",
+      "details": "Only equal original/normalized duplicates omitted. Verified exact quotes are optionally replaced with a shorter fragment/start/end reference. Unverified strings, normalized claims, flags and all raw fragments preserved. Legacy clarify-5 stays full payload."
+    },
+    {
+      "area": "answer review",
+      "result": "CR07 closed by actual request binding",
+      "details": "Current decision binds during budget sizing and returned windows; workflow passes decision explicitly. Actual Q and decision retained across unrelated documents; strict factual-answer validation remains."
+    },
+    {
+      "area": "legacy compatibility",
+      "result": "No new defect found in reviewed diff",
+      "details": "Pinned P03 extraction/prompt/schema path and clarify-5 original payload remain separate. Legacy answer-review keeps original planner path. This reviewer did not rerun the real historical upgrade; the reported integration pass is parent evidence."
+    },
+    {
+      "area": "inventory schema",
+      "result": "Strict validation protects incomplete runs; optional-field availability issue remains at this head",
+      "details": "RequirementsInventory.non_requirement_fragments is optional at ba08c1d6428f85905de3809e81f2bc7df1ddbe80. A real run omitted it after using both corrections and failed evidence_invalid; no silent acceptance occurred. Parent is changing it to required and narrowing admin kinds; those later edits are outside this reviewed SHA."
+    },
+    {
+      "area": "test contract",
+      "result": "Full fixture expansion recommended; production bypass rejected",
+      "details": "Existing deterministic reporting handler covers11 of45 substantive fragments. Exact static manifest expansion and strict per-record/source checks restore a meaningful integration test; fake cannot support semantic acceptance."
+    }
+  ],
+  "semantic_evidence": {
+    "application_sha": "ba08c1d6428f85905de3809e81f2bc7df1ddbe80",
+    "phase": "final6 ABC",
+    "artifacts": [
+      ".build/p04-review/semantic-review-final6-ABC.json",
+      ".build/p04-review/semantic-review-final6-ABC.md"
+    ],
+    "control_condition_coverage": "12/16; A4/6,B5/5,C3/5",
+    "checked_conditions": 92,
+    "source_pins": 120,
+    "invalid_pins": 1,
+    "acceptance_ready": false,
+    "notes": "A failed incomplete; B false blocker/speculative question; C start event/source naming and external-failure gap missing. Negative phase retained; human-answer-loop success not inferred."
+  },
+  "limitations": [
+    "No paid calls, full suite or main-worktree/dependency changes by reviewer.",
+    "Later required inventory/admin-kind changes are not in reviewed ba08c1d6428f85905de3809e81f2bc7df1ddbe80.",
+    "Code fixes passing offline checks do not establish semantic readiness; final6 remains negative."
+  ],
+  "earlier_findings": {
+    "CR01_CR02_CR03": "Resolved at c5c434e; canonical task/run/clicked-row return URL and href tests.",
+    "CR04": "Resolved at 1313a6b; required relevance/blocking fields, separate pinned legacy schema.",
+    "CR05": "Resolved at 1313a6b; native nested-scroll diagnostic restores250/57 and records no parent scrollIntoView; frontend path unchanged since that review.",
+    "CR06": "Resolved at 283bdd3; bounded aliases/tail/source identity proof retained."
+  }
+}

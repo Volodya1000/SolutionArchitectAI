@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_________ ERROR collecting tests/unit/test_review_source_selection.py __________
+ImportError while importing test module '/workspace/SolutionArchitectAI/backend/tests/unit/test_review_source_selection.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/home/agent/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/tests/unit/test_review_source_selection.py:11: in <module>
+    from solution_architect_ai.application.internal.validation.clarification_review_validation import (
+E   ImportError: cannot import name 'map_review_selection' from 'solution_architect_ai.application.internal.validation.clarification_review_validation' (/workspace/SolutionArchitectAI/backend/src/solution_architect_ai/application/internal/validation/clarification_review_validation.py)
+=========================== short test summary info ============================
+ERROR backend/tests/unit/test_review_source_selection.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.29s

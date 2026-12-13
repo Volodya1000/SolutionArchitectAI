@@ -1,0 +1,24 @@
+{
+  "input_record": ".build/p04/final4/final4-A.json",
+  "model_calls": 0,
+  "profile": {
+    "context": 12288,
+    "output": 6912,
+    "service_tokens": 256,
+    "input_limit": null,
+    "shared_context": true,
+    "approximate_chars_per_token": 2.0
+  },
+  "before": {
+    "windows": 29,
+    "request_characters": 100866,
+    "complete_sources": true,
+    "complete_requirement_ids": true
+  },
+  "after": {
+    "windows": 27,
+    "request_characters": 95186,
+    "complete_sources": true,
+    "complete_requirement_ids": true
+  }
+}

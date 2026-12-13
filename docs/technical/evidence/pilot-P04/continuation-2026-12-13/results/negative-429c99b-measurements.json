@@ -1,0 +1,41 @@
+{
+  "sha": "429c99b7f6f3d03a1dc5cb63862046c536f71fe2",
+  "label": "resume-primary-A",
+  "run_id": "074331aa-245e-4765-8fb6-fc84cafc3f0b",
+  "status": "failed",
+  "error_code": "rate_limited",
+  "seconds": 270.14618718399925,
+  "processed_fragments": 189,
+  "total_fragments": 189,
+  "complete": false,
+  "requests": 47,
+  "network_failures": 1,
+  "validation_corrections": 2,
+  "phases": {
+    "ExtractiveInventory": {
+      "calls": 11,
+      "responses": 11,
+      "without_usage": 0,
+      "known_input_tokens": 26809,
+      "known_output_tokens": 7889,
+      "adapter_seconds": 22.914320726997175
+    },
+    "ClarificationSelection": {
+      "calls": 30,
+      "responses": 29,
+      "without_usage": 1,
+      "known_input_tokens": 50061,
+      "known_output_tokens": 7374,
+      "adapter_seconds": 48.12758254200344
+    },
+    "DecisionReviewSelection": {
+      "calls": 6,
+      "responses": 5,
+      "without_usage": 1,
+      "known_input_tokens": 9727,
+      "known_output_tokens": 3238,
+      "adapter_seconds": 11.243061712999406
+    }
+  },
+  "verdict": "unverified; extraction completed, initial source review failed on provider rate limit; no speedup claim"
+}

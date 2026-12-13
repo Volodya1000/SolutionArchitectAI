@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import {
   openAnalysisDocuments,
   readClarifications,
   runStatus,
   uploadAndAnalyze,
+  uploadTextAndAnalyze,
 } from './clarification-helpers';
 
 test.use({ viewport: { width: 1440, height: 1000 } });
@@ -11,13 +13,29 @@ test.use({ viewport: { width: 1440, height: 1000 } });
 test('a requirement opens its question and returns with focus and a separately attributed answer', async ({
   page,
 }, testInfo) => {
-  await uploadAndAnalyze(page, 'incomplete');
+  test.setTimeout(90000);
+  const input = await readFile(
+    new URL('../../docs/examples/pr3/reporting-system-incomplete.md', import.meta.url),
+  );
+  const context = Array.from(
+    { length: 30 },
+    (_, index) => `Проверочный контекст ${index + 1}: система сохраняет отдельную запись.`,
+  ).join('\n\n');
+  await uploadTextAndAnalyze(page, Buffer.concat([input, Buffer.from(`\n\n${context}`)]));
   const row = page
     .getByRole('row')
     .filter({ hasText: 'R-04' })
     .filter({ has: page.getByRole('link', { name: /^Открыть вопрос:/ }) })
     .first();
   await expect(row).toBeAttached();
+  await row.evaluate((element) => {
+    const register = element.closest<HTMLElement>('[data-source-register]');
+    if (!(element instanceof HTMLElement) || !register)
+      throw new Error('The requirement must be inside the real register');
+    const maximum = register.scrollHeight - register.clientHeight;
+    if (maximum <= 0) throw new Error('The fixture must exercise an overflowing register');
+    register.scrollTop = element.offsetTop < register.scrollHeight / 2 ? maximum : 0;
+  });
   await expect(row).not.toBeInViewport();
   await row.getByRole('link', { name: /^Открыть вопрос:/ }).click();
   const question = page.getByRole('region', {

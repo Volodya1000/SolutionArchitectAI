@@ -1,0 +1,105 @@
+
+ RUN  v5.1.1 /workspace/p04-independent-review/frontend
+
+ ❯ src/.build/review-late-parsed-focus.test.tsx (1 test | 1 failed) 331ms
+   × keeps user focus on return link after a delayed parsed response 316ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/.build/review-late-parsed-focus.test.tsx > keeps user focus on return link after a delayed parsed response
+Error: expect(element).toHaveFocus()
+
+Expected element with focus:
+  <a
+  class="text-link"
+  data-discover="true"
+  href="/requirements?run=2acd4eca-0000-4000-8000-2acd4eca0000&requirement=d022ae28-0000-4000-8000-d022ae280000&category=all"
+>
+  Вернуться к требованию
+</a>
+Received element with focus:
+  <article
+  aria-label="Строка 1"
+  class="source-fragment selected-fragment"
+  id="source-fragment-fc8185dd-0000-4000-8000-fc8185dd0000"
+  tabindex="-1"
+>
+  <div
+    class="fragment-locator"
+  >
+    Строка 1
+  </div>
+  <div
+    class="readable-content"
+  >
+    <p>
+      Хранить тридцать дней.
+    </p>
+  </div>
+  <details
+    class="original-text"
+  >
+    <summary>
+      Оригинал фрагмента
+    </summary>
+  </details>
+  <div
+    class="discussion-action"
+  >
+    <button
+      class="button button-ghost discuss-button"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-message-square"
+        fill="none"
+        height="14"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="14"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"
+        />
+      </svg>
+      Обсудить
+    </button>
+  </div>
+  <details
+    class="notice fragment-identity"
+  >
+    <summary>
+      Технические сведения фрагмента
+    </summary>
+    <dl>
+      <dt>
+        Идентификатор
+      </dt>
+      <dd>
+        <code>
+          fc8185dd-0000-4000-8000-fc8185dd0000
+        </code>
+      </dd>
+    </dl>
+  </details>
+</article>
+ ❯ src/.build/review-late-parsed-focus.test.tsx:37:16
+     35|   await act(async () => { release(); });
+     36|   await waitFor(() => expect(document.getElementById(`source-fragment-…
+     37|   expect(link).toHaveFocus();
+       |                ^
+     38| });
+     39|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  01:30:18
+   Duration  4.99s (environment 59%, import 16%, setup 9%, transform 9%, tests 7%)
+

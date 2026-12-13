@@ -55,7 +55,7 @@ def test_oversized_source_preserves_exact_primary_spans_and_counts_completion_on
     )
     original: ParsedDocument = deepcopy(source)
     builder: ExtractionContextBuilder = ExtractionContextBuilder(
-        CharacterCounter(), ContextPolicy(20000, 512, 64)
+        CharacterCounter(), ContextPolicy(12500, 512, 64)
     )
     pack: ContextPack = builder.build((source,), "")
     assert len(pack.parts) > 1
@@ -123,11 +123,26 @@ def test_actual_payload_aliases_keep_source_identity_and_primary_ownership() -> 
     assert len(pack.parts) > 1
     for part in pack.parts:
         payload: ContextPayload = PAYLOAD.validate_json(part.messages[-1].content)
-        for row, fragment in zip(payload.fragments, part.fragments, strict=True):
+        part_owned: set[str] = set()
+        for row in payload.fragments:
+            index: int = int(row.fragment_id.split(":")[0][1:])
+            fragment: ContextFragment = part.fragments[index]
             assert part.resolve_source_label(row.fragment_id) == str(fragment.fragment_id)
-            assert (row.text, row.path) == (fragment.text, fragment.locator.path)
+            assert row.text in fragment.text
+            assert row.path == fragment.locator.path
             assert row.context_only == (not part.owns_source(row.fragment_id))
             if not row.context_only:
-                owned.append(part.resolve_source_label(row.fragment_id))
+                part_owned.add(part.resolve_source_label(row.fragment_id))
+        for index, fragment in enumerate(part.fragments):
+            assert (
+                "".join(
+                    row.text
+                    for row in payload.fragments
+                    if row.fragment_id.split(":")[0] == f"f{index}"
+                )
+                == fragment.text
+            )
+        assert len({row.fragment_id for row in payload.fragments}) == len(payload.fragments)
+        owned.extend(sorted(part_owned))
     assert Counter(owned) == Counter(str(fragment.fragment_id) for fragment in original)
     assert source.fragments == original

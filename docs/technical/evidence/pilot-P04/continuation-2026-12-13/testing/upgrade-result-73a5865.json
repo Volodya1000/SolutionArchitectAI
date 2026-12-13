@@ -1,0 +1,198 @@
+{
+  "baseline": "04d33f1392cd406a60faad0ee1410c3c7ed11487",
+  "scenarios": {
+    "A": {
+      "run_id": "4392fc53-78c2-44b5-bb26-d57877550aa3",
+      "old_status": "running",
+      "new_status": "completed",
+      "requests": [
+        1,
+        3
+      ],
+      "parts": [
+        1,
+        2
+      ],
+      "cached_steps": [
+        0,
+        1
+      ],
+      "active_seconds": [
+        0.0,
+        0.605577
+      ],
+      "calls": [
+        "extraction",
+        "clarification"
+      ]
+    },
+    "B": {
+      "run_id": "0343c126-2da5-4dbd-b67e-8b26137024d2",
+      "old_status": "waiting_input",
+      "new_status": "completed",
+      "requests": [
+        3,
+        3
+      ],
+      "parts": [
+        1,
+        1
+      ],
+      "cached_steps": [
+        2,
+        2
+      ],
+      "active_seconds": [
+        0.286475,
+        0.370677
+      ],
+      "calls": []
+    },
+    "D": {
+      "run_id": "bf30f8f6-8209-4874-91b7-a4317ce3959e",
+      "old_status": "completed",
+      "new_status": "completed",
+      "requests": [
+        2,
+        2
+      ],
+      "parts": [
+        1,
+        1
+      ],
+      "cached_steps": [
+        1,
+        1
+      ],
+      "active_seconds": [
+        0.225978,
+        0.251349
+      ],
+      "calls": []
+    },
+    "E": {
+      "run_id": "5fde7c9a-d899-4760-8352-2284fcf4fb6b",
+      "old_status": "waiting_input",
+      "new_status": "completed",
+      "requests": [
+        3,
+        3
+      ],
+      "parts": [
+        1,
+        1
+      ],
+      "cached_steps": [
+        2,
+        2
+      ],
+      "active_seconds": [
+        0.455623,
+        0.584639
+      ],
+      "calls": []
+    },
+    "R": {
+      "run_id": "255b1eb4-132b-46b4-94a0-e1addc65432a",
+      "old_status": "queued",
+      "new_status": "completed",
+      "requests": [
+        1,
+        3
+      ],
+      "parts": [
+        1,
+        2
+      ],
+      "cached_steps": [
+        0,
+        1
+      ],
+      "active_seconds": [
+        0.0,
+        0.350561
+      ],
+      "calls": [
+        "extraction",
+        "clarification"
+      ]
+    },
+    "F": {
+      "run_id": "73cd71e4-5499-4e0d-87b1-5e9cd80ec615",
+      "old_status": "failed",
+      "new_status": "completed",
+      "requests": [
+        3,
+        4
+      ],
+      "parts": [
+        1,
+        1
+      ],
+      "cached_steps": [
+        0,
+        1
+      ],
+      "active_seconds": [
+        0.574024,
+        0.88398
+      ],
+      "calls": [
+        "clarification"
+      ]
+    }
+  },
+  "preserved_rows": {
+    "architecture_analysis_bindings": 0,
+    "architecture_analysis_imports": 0,
+    "architecture_analysis_requirement_mapping": 0,
+    "architecture_catalog_imports": 0,
+    "architecture_draft_revisions": 0,
+    "architecture_drafts": 0,
+    "architecture_operations": 0,
+    "architecture_proposal_commands": 0,
+    "architecture_proposals": 0,
+    "architecture_requirement_revisions": 0,
+    "architecture_rule_revisions": 0,
+    "architecture_source_pins": 0,
+    "architecture_source_reservations": 0,
+    "brd_addendums": 0,
+    "chat_diagrams": 0,
+    "chat_sketches": 0,
+    "chats": 0,
+    "checkpoint_blobs": 6,
+    "checkpoint_migrations": 10,
+    "checkpoint_writes": 187,
+    "checkpoints": 43,
+    "clarification_decisions": 2,
+    "clarification_operations": 3,
+    "clarification_question_links": 2,
+    "clarification_question_revisions": 3,
+    "clarification_questions": 2,
+    "clarification_review_steps": 5,
+    "clarification_risks": 1,
+    "clarification_runs": 6,
+    "discussion_operations": 0,
+    "discussion_state_operations": 0,
+    "discussions": 0,
+    "document_fragments": 21,
+    "document_uploads": 6,
+    "document_versions": 6,
+    "documents": 6,
+    "extraction_retry_operations": 1,
+    "message_document_versions": 0,
+    "messages": 0,
+    "parsed_documents": 6,
+    "preferences": 1,
+    "projects": 1,
+    "requirements": 9,
+    "requirements_extraction_parts": 6,
+    "requirements_extraction_sources": 6,
+    "requirements_extractions": 6,
+    "runs": 0,
+    "tasks": 1,
+    "workspace_repositories": 1,
+    "workspaces": 1
+  },
+  "new_recovery": "passed: manual correction, audit, immutable journals"
+}

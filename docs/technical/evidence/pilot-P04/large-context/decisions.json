@@ -1,0 +1,338 @@
+[
+  {
+    "series": "primary",
+    "kind": "issue",
+    "targets": [
+      8
+    ],
+    "question": "Может ли операция «Выдача» (Операции, строка 3: Выдача, столбец 1: Событие, ячейка таблицы 1, Операции, строка 3: Выдача, столбец 2: Условие, ячейка таблицы 1, Операции, строка 3: Выдача, столбец 3: Результат, ячейка таблицы 1) считаться успешно завершенной, если внешняя складская система не подтвердит получение сообщения о выдаче?",
+    "sources": [
+      {
+        "file_id": "9c8d6169-3021-4bfd-a3fc-0d8cf444bb7f",
+        "version_id": "a7288aa1-c7a6-4c31-a71f-0b117fd59b49",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+        "fragment_id": "1d261916-94eb-5109-9bc9-336982d76e61",
+        "locator": {
+          "kind": "table_cell",
+          "start": 1,
+          "end": 1,
+          "section": "Операции | row 3: Выдача | column 2: Условие",
+          "path": "body/block/7/row/3/cell/2/block/1"
+        },
+        "quote": "Сотрудник предъявил номер заявки",
+        "status": "verified",
+        "reason": null
+      },
+      {
+        "file_id": "9c8d6169-3021-4bfd-a3fc-0d8cf444bb7f",
+        "version_id": "a7288aa1-c7a6-4c31-a71f-0b117fd59b49",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+        "fragment_id": "39f64989-ad8d-55db-a796-e1a8cf944cf3",
+        "locator": {
+          "kind": "table_cell",
+          "start": 1,
+          "end": 1,
+          "section": "Операции | row 3: Выдача | column 1: Событие",
+          "path": "body/block/7/row/3/cell/1/block/1"
+        },
+        "quote": "Выдача",
+        "status": "verified",
+        "reason": null
+      },
+      {
+        "file_id": "9c8d6169-3021-4bfd-a3fc-0d8cf444bb7f",
+        "version_id": "a7288aa1-c7a6-4c31-a71f-0b117fd59b49",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+        "fragment_id": "9857abe8-434f-5d15-8156-f5be69037941",
+        "locator": {
+          "kind": "table_cell",
+          "start": 1,
+          "end": 1,
+          "section": "Операции | row 3: Выдача | column 3: Результат",
+          "path": "body/block/7/row/3/cell/3/block/1"
+        },
+        "quote": "Склад получает номер заявки и инвентарный номер.",
+        "status": "verified",
+        "reason": null
+      }
+    ],
+    "decision": {
+      "operation_id": "88394b6e-8b92-43cf-8b3a-6f66d17a8a16",
+      "run_id": "b6ea6d18-bdd5-40d4-8f7c-e99189db0ab8",
+      "question_id": "970cda66-21ef-4fcb-b019-c3e8e7445ada",
+      "question_revision": 1,
+      "decision_id": "2de9f3da-1e76-4379-8960-1a72582b1319",
+      "kind": "answer",
+      "text": "Не подтверждать выдачу до успешного ответа склада; при ошибке сохранить её неподтверждённой",
+      "basis": "Решение владельца проекта о подтверждении выдачи при недоступности склада.",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-13T13:48:34.913792Z",
+      "requirement_ids": [
+        "6c663648-4973-4dab-97c3-89383a589e4f"
+      ],
+      "source_versions": [
+        {
+          "version_id": "a7288aa1-c7a6-4c31-a71f-0b117fd59b49",
+          "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+        }
+      ],
+      "assumption": null,
+      "risk_id": null,
+      "resolution": "pending",
+      "resolution_reason": null,
+      "revision": 1,
+      "resolved_by": null,
+      "resolved_author": null,
+      "resolved_at": null
+    },
+    "idempotent_replay_equal": true,
+    "completed_at": "2026-12-13T13:48:40.034933Z"
+  },
+  {
+    "series": "primary",
+    "kind": "deadline",
+    "targets": [
+      7,
+      10,
+      14
+    ],
+    "question": "В документации указаны противоречивые сроки действия резерва: 24 часа (Операции, строка 2: Резерв, столбец 3: Результат, ячейка таблицы 1) и 48 часов (Регламент склада, абзац 9). Какой срок является актуальным для автоматического снятия резерва складом?\nРегламент склада, абзац 9: «Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв. »\nОперации, строка 2: Резерв, столбец 3: Результат, ячейка таблицы 1: «Резерв действует 24 часа с момента подтверждения.»",
+    "sources": [
+      {
+        "file_id": "9c8d6169-3021-4bfd-a3fc-0d8cf444bb7f",
+        "version_id": "a7288aa1-c7a6-4c31-a71f-0b117fd59b49",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+        "fragment_id": "1f0ec62e-55dc-582b-9d1a-aa3e47b08010",
+        "locator": {
+          "kind": "paragraph",
+          "start": 9,
+          "end": 9,
+          "section": "Регламент склада",
+          "path": "body/block/9"
+        },
+        "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв. ",
+        "status": "verified",
+        "reason": null
+      },
+      {
+        "file_id": "9c8d6169-3021-4bfd-a3fc-0d8cf444bb7f",
+        "version_id": "a7288aa1-c7a6-4c31-a71f-0b117fd59b49",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+        "fragment_id": "ad5cd4b7-c13e-5a57-bb08-b108ad6c1037",
+        "locator": {
+          "kind": "table_cell",
+          "start": 1,
+          "end": 1,
+          "section": "Операции | row 2: Резерв | column 3: Результат",
+          "path": "body/block/7/row/2/cell/3/block/1"
+        },
+        "quote": "Резерв действует 24 часа с момента подтверждения.",
+        "status": "verified",
+        "reason": null
+      }
+    ],
+    "decision": {
+      "operation_id": "edc301fd-575b-42d1-8246-d9f7b496792f",
+      "run_id": "b6ea6d18-bdd5-40d4-8f7c-e99189db0ab8",
+      "question_id": "da20e897-0ac3-44e5-ae9e-ac5a8e7fe2f1",
+      "question_revision": 1,
+      "decision_id": "a46e3b74-9d9a-4cf4-b1cc-8d2bf564c4e0",
+      "kind": "answer",
+      "text": "Применяем 24 часа с момента подтверждения. Это решение заменяет срок 48 часов",
+      "basis": "Решение владельца проекта о сроке действия резерва с момента подтверждения.",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-13T13:48:35.268661Z",
+      "requirement_ids": [
+        "0b83564d-d6e0-4e2a-8a9a-00c8a2acd7ee",
+        "ae7ee1ab-d83d-4aaf-aa32-06778d3c8b3b",
+        "f6d162e6-a3e4-4db6-8be2-5f6a2fe9303f"
+      ],
+      "source_versions": [
+        {
+          "version_id": "a7288aa1-c7a6-4c31-a71f-0b117fd59b49",
+          "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+        }
+      ],
+      "assumption": null,
+      "risk_id": null,
+      "resolution": "pending",
+      "resolution_reason": null,
+      "revision": 1,
+      "resolved_by": null,
+      "resolved_author": null,
+      "resolved_at": null
+    },
+    "idempotent_replay_equal": true,
+    "completed_at": "2026-12-13T13:48:40.034933Z"
+  },
+  {
+    "series": "repeat",
+    "kind": "issue",
+    "targets": [
+      8
+    ],
+    "question": "Операция «Выдача» (Операции, строка 3: Выдача, столбец 1: Событие, ячейка таблицы 1, Операции, строка 3: Выдача, столбец 2: Условие, ячейка таблицы 1, Операции, строка 3: Выдача, столбец 3: Результат, ячейка таблицы 1) предполагает передачу данных во внешнюю складскую систему. Может ли операция «Выдача» быть подтверждена, если внешняя система не пришлет подтверждение получения сообщения?",
+    "sources": [
+      {
+        "file_id": "428310ce-d84d-4fde-91a5-63380faeebc1",
+        "version_id": "748bee36-c348-411e-95d2-6d5faeaa8731",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+        "fragment_id": "5fa9b9dd-07a5-5ed8-b9be-7069570c9a97",
+        "locator": {
+          "kind": "table_cell",
+          "start": 1,
+          "end": 1,
+          "section": "Операции | row 3: Выдача | column 1: Событие",
+          "path": "body/block/7/row/3/cell/1/block/1"
+        },
+        "quote": "Выдача",
+        "status": "verified",
+        "reason": null
+      },
+      {
+        "file_id": "428310ce-d84d-4fde-91a5-63380faeebc1",
+        "version_id": "748bee36-c348-411e-95d2-6d5faeaa8731",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+        "fragment_id": "74367d8d-d993-57fa-947c-1d3980b73f00",
+        "locator": {
+          "kind": "table_cell",
+          "start": 1,
+          "end": 1,
+          "section": "Операции | row 3: Выдача | column 2: Условие",
+          "path": "body/block/7/row/3/cell/2/block/1"
+        },
+        "quote": "Сотрудник предъявил номер заявки",
+        "status": "verified",
+        "reason": null
+      },
+      {
+        "file_id": "428310ce-d84d-4fde-91a5-63380faeebc1",
+        "version_id": "748bee36-c348-411e-95d2-6d5faeaa8731",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+        "fragment_id": "87729ecf-e68d-57bc-a707-f938963f7dc2",
+        "locator": {
+          "kind": "table_cell",
+          "start": 1,
+          "end": 1,
+          "section": "Операции | row 3: Выдача | column 3: Результат",
+          "path": "body/block/7/row/3/cell/3/block/1"
+        },
+        "quote": "Склад получает номер заявки и инвентарный номер.",
+        "status": "verified",
+        "reason": null
+      }
+    ],
+    "decision": {
+      "operation_id": "9e9ca317-0328-492d-975f-73108359572b",
+      "run_id": "2fa0da68-5fcb-4664-a8a8-14cd939bafea",
+      "question_id": "a428387e-1d16-4b87-a779-bf965c59b9c2",
+      "question_revision": 1,
+      "decision_id": "731146e1-7273-46bf-ab28-6e94537a6012",
+      "kind": "answer",
+      "text": "Не подтверждать выдачу до успешного ответа склада; при ошибке сохранить её неподтверждённой",
+      "basis": "Решение владельца проекта о подтверждении выдачи при недоступности склада.",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-13T13:48:54.633290Z",
+      "requirement_ids": [
+        "d873b2cb-8270-4781-8773-0982d923a4d8"
+      ],
+      "source_versions": [
+        {
+          "version_id": "748bee36-c348-411e-95d2-6d5faeaa8731",
+          "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+        }
+      ],
+      "assumption": null,
+      "risk_id": null,
+      "resolution": "pending",
+      "resolution_reason": null,
+      "revision": 1,
+      "resolved_by": null,
+      "resolved_author": null,
+      "resolved_at": null
+    },
+    "idempotent_replay_equal": true,
+    "completed_at": "2026-12-13T13:48:58.781674Z"
+  },
+  {
+    "series": "repeat",
+    "kind": "deadline",
+    "targets": [
+      7,
+      10,
+      14
+    ],
+    "question": "В документации указаны противоречивые сроки действия резерва: 24 часа (Операции, строка 2: Резерв, столбец 3: Результат, ячейка таблицы 1) и 48 часов (Регламент склада, абзац 9). Какой срок является верным для автоматического снятия резерва складом?\nОперации, строка 2: Резерв, столбец 3: Результат, ячейка таблицы 1: «Резерв действует 24 часа с момента подтверждения.»\nРегламент склада, абзац 9: «Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв. »",
+    "sources": [
+      {
+        "file_id": "428310ce-d84d-4fde-91a5-63380faeebc1",
+        "version_id": "748bee36-c348-411e-95d2-6d5faeaa8731",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+        "fragment_id": "46a895e2-c78e-55e5-90bb-513bb3873d92",
+        "locator": {
+          "kind": "table_cell",
+          "start": 1,
+          "end": 1,
+          "section": "Операции | row 2: Резерв | column 3: Результат",
+          "path": "body/block/7/row/2/cell/3/block/1"
+        },
+        "quote": "Резерв действует 24 часа с момента подтверждения.",
+        "status": "verified",
+        "reason": null
+      },
+      {
+        "file_id": "428310ce-d84d-4fde-91a5-63380faeebc1",
+        "version_id": "748bee36-c348-411e-95d2-6d5faeaa8731",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+        "fragment_id": "dd4f988d-91a2-55d2-9519-41a376483415",
+        "locator": {
+          "kind": "paragraph",
+          "start": 9,
+          "end": 9,
+          "section": "Регламент склада",
+          "path": "body/block/9"
+        },
+        "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв. ",
+        "status": "verified",
+        "reason": null
+      }
+    ],
+    "decision": {
+      "operation_id": "39280d3e-9b40-46b7-b0aa-8e9aa3a8e49a",
+      "run_id": "2fa0da68-5fcb-4664-a8a8-14cd939bafea",
+      "question_id": "98e14992-8158-49c6-a708-be20ad9085b3",
+      "question_revision": 1,
+      "decision_id": "975daff6-4483-4091-a375-45d658136a3e",
+      "kind": "answer",
+      "text": "Применяем 24 часа с момента подтверждения. Это решение заменяет срок 48 часов",
+      "basis": "Решение владельца проекта о сроке действия резерва с момента подтверждения.",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-13T13:48:55.298231Z",
+      "requirement_ids": [
+        "25c61556-f75d-42a5-a1d3-7cadb0e6da9b",
+        "ada5a635-bda8-4f4c-bd90-a0384862a943",
+        "c08641be-90cd-4f65-91f0-126cd77fa846"
+      ],
+      "source_versions": [
+        {
+          "version_id": "748bee36-c348-411e-95d2-6d5faeaa8731",
+          "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+        }
+      ],
+      "assumption": null,
+      "risk_id": null,
+      "resolution": "pending",
+      "resolution_reason": null,
+      "revision": 1,
+      "resolved_by": null,
+      "resolved_author": null,
+      "resolved_at": null
+    },
+    "idempotent_replay_equal": true,
+    "completed_at": "2026-12-13T13:48:58.781674Z"
+  }
+]

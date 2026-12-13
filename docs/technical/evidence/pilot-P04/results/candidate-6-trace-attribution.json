@@ -1,0 +1,15 @@
+{
+  "B_raw_events": 9,
+  "B_run_requests": 6,
+  "B_trace_prefix_from_C": 3,
+  "B_actual_trace_indices": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "evaluator": "independent_review",
+  "note": "Initial runs C/B briefly overlapped. Raw events are preserved; primary final series must run sequentially."
+}

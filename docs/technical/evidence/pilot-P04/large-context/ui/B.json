@@ -1,0 +1,39 @@
+{
+  "label": "B",
+  "run_id": "e1ae0831-2db4-40b6-9fa3-6385c583e173",
+  "requirement": "39be4f03-9b8f-493d-9280-be958622e96e",
+  "source": {
+    "file_id": "7e368ff9-fc2f-48ec-b1c8-a557fdc8133e",
+    "version_id": "52e9a433-84e1-4c85-8ce6-a2ee036d7dd9",
+    "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+    "fragment_id": "51e8994e-ea07-56ac-9211-43c9b59011fc",
+    "locator": {
+      "kind": "lines",
+      "start": 14,
+      "end": 14,
+      "section": "Правила бронирования",
+      "path": ""
+    },
+    "quote": "При одновременном запросе одного интервала на одну комнату подтверждение",
+    "status": "verified",
+    "reason": null
+  },
+  "before": {
+    "top": 156,
+    "left": 0,
+    "maximum": 158,
+    "contentTop": 440,
+    "contentMaximum": 557
+  },
+  "after": {
+    "top": 156,
+    "left": 0,
+    "contentTop": 440,
+    "contentMaximum": 557
+  },
+  "filter": "functional",
+  "query": "е",
+  "reload": true,
+  "keyboardReturn": true,
+  "browser": "156.0.8078.79"
+}

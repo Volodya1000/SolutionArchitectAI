@@ -1,0 +1,33 @@
+{
+  "browser": "159.0.8154.6",
+  "reload": true,
+  "restart": true,
+  "designLinkVisible": true,
+  "questions": [
+    {
+      "id": "91cefee3-5efd-4c7b-8c75-8ec0b4ff202b",
+      "status": "answered",
+      "revision": 1,
+      "mandatory_conflict_resolved": false
+    },
+    {
+      "id": "81fe19b9-6b43-4f95-8602-4ad8167908ad",
+      "status": "answered",
+      "revision": 1,
+      "mandatory_conflict_resolved": true
+    }
+  ],
+  "decisions": [
+    {
+      "id": "5cb5e8ed-70fd-4fe5-a3e5-d4ece14b1a89",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-13T01:35:37.181064Z"
+    },
+    {
+      "id": "0f2eeda2-e956-4f22-9348-94da33efc097",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-13T01:35:24.079495Z"
+    }
+  ],
+  "generatedArchitecture": false
+}

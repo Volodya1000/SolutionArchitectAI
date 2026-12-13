@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from typing import Literal, Self
 from uuid import UUID
 
+from pydantic import Field
+
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
@@ -15,8 +17,20 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     QuestionStatus,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.extraction_pipeline_models import (
+    ExtractionPipelineVersions,
+)
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    ReviewedQuestionDecision,
+)
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
+
+
+class CandidateQuoteReference(DTO):
+    fragment_id: str
+    start: int
+    end: int
 
 
 class ContextSource(DTO):
@@ -24,11 +38,12 @@ class ContextSource(DTO):
     text: str
     table_header: str = ""
     context_only: bool = False
+    location: str = Field(default="", exclude_if=lambda value: not value)
 
 
 class RequirementEvidenceContext(DTO):
     fragment_id: str
-    candidate_quote: str
+    candidate_quote: str | CandidateQuoteReference
     status: EvidenceStatus
     reason: str | None
     source_available: bool = True
@@ -37,10 +52,11 @@ class RequirementEvidenceContext(DTO):
 class RequirementContext(DTO):
     id: str
     category: RequirementCategory
-    original_text: str
+    original_text: str = ""
     normalized_text: str
     fragment_ids: list[str]
-    evidence: list[RequirementEvidenceContext]
+    evidence: list[RequirementEvidenceContext] = Field(default_factory=list)
+    verbatim_sources: bool = Field(default=False, exclude_if=lambda value: value is False)
 
 
 class HistoricalSourceContext(DTO):
@@ -118,3 +134,5 @@ class ClarificationContext:
     payload: ClarificationPayload
     all_fragments: tuple[ContextFragment, ...] = ()
     decisions: tuple[DecisionResult, ...] = ()
+    pipeline_versions: ExtractionPipelineVersions | None = None
+    review_components: tuple[ReviewedQuestionDecision, ...] = ()

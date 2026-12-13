@@ -1,16 +1,26 @@
+from collections.abc import Callable
 from dataclasses import replace
 from uuid import UUID
+
+from pydantic import BaseModel
 
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
+from solution_architect_ai.application.internal.context.clarifications.citation_context import (
+    cited_fragment_span,
+)
 from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
+    clarification_payload_json,
 )
 from solution_architect_ai.application.internal.context.clarifications.clarification_sources import (
     neighboring_fragments,
     source_pins_match,
+)
+from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
+    uses_question_selection,
 )
 from solution_architect_ai.application.internal.context.context_models import ContextFragment
 from solution_architect_ai.application.internal.context.source_fingerprints import (
@@ -31,7 +41,10 @@ from solution_architect_ai.application.internal.workflows.structured_output_gene
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
-from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.extraction_models import (
+    RequirementView,
+    SourceRef,
+)
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredMessage,
     StructuredRequest,
@@ -41,10 +54,19 @@ from solution_architect_ai.domain.messages import MessageRole
 
 class ClarificationContextPlanner:
     def __init__(
-        self, structured_output_generator: StructuredOutputGenerator, correction_retries: int
+        self,
+        structured_output_generator: StructuredOutputGenerator,
+        correction_retries: int,
+        *,
+        request_builder: Callable[[ClarificationContext], StructuredRequest] | None = None,
+        response_schema: type[BaseModel] = ClarificationSet,
     ) -> None:
         self.structured_output_generator: StructuredOutputGenerator = structured_output_generator
         self.correction_retries: int = correction_retries
+        self.request_builder: Callable[[ClarificationContext], StructuredRequest] | None = (
+            request_builder
+        )
+        self.response_schema: type[BaseModel] = response_schema
         self.clarification_context_builder: ClarificationContextBuilder = (
             ClarificationContextBuilder()
         )
@@ -53,10 +75,15 @@ class ClarificationContextPlanner:
         corrections: tuple[StructuredMessage, ...] = (
             StructuredMessage(MessageRole.USER, CORRECTION_RESERVATION),
         ) * self.correction_retries
+        request: StructuredRequest = (
+            self.request_builder(context)
+            if self.request_builder is not None
+            else StructuredRequest(context.part.messages, context.profile)
+        )
         try:
             await self.structured_output_generator.check_context(
-                StructuredRequest((*context.part.messages, *corrections), context.profile),
-                ClarificationSet,
+                replace(request, messages=(*request.messages, *corrections)),
+                self.response_schema,
             )
             return True
         except StructuredGenerationFailure as error:
@@ -93,6 +120,7 @@ class ClarificationContextPlanner:
             history,
             [decision for decision in original.decisions if decision.question_id in history_ids],
             original.profile,
+            pipeline_versions=original.pipeline_versions,
         )
         history_ids = {question.id for question in context.payload.history}
         for source in context.payload.fragments:
@@ -119,7 +147,10 @@ class ClarificationContextPlanner:
                 primary_fragment_ids=primary_ids,
                 messages=(
                     context.part.messages[0],
-                    StructuredMessage(MessageRole.USER, context.payload.model_dump_json()),
+                    StructuredMessage(
+                        MessageRole.USER,
+                        clarification_payload_json(context.payload, context.pipeline_versions),
+                    ),
                 ),
             ),
             history=original.history,
@@ -134,14 +165,19 @@ class ClarificationContextPlanner:
         requirements: list[RequirementView],
     ) -> tuple[ContextFragment, ...]:
         selected: dict[UUID, ContextFragment] = {item.fragment_id: item for item in primary}
+        sources: list[SourceRef] = [
+            source for requirement in requirements for source in requirement.sources
+        ]
+        use_ranges: bool = uses_question_selection(original)
         fragment: ContextFragment
         for fragment in original.all_fragments or original.part.fragments:
-            if any(
-                source_pins_match(source, fragment)
-                for requirement in requirements
-                for source in requirement.sources
-            ):
-                selected[fragment.fragment_id] = fragment
+            if any(source_pins_match(source, fragment) for source in sources):
+                if use_ranges:
+                    selected.setdefault(
+                        fragment.fragment_id, cited_fragment_span(fragment, sources)
+                    )
+                else:
+                    selected[fragment.fragment_id] = fragment
         return tuple(selected.values())
 
     @staticmethod
@@ -195,7 +231,10 @@ class ClarificationContextPlanner:
                 context.part,
                 messages=(
                     context.part.messages[0],
-                    StructuredMessage(MessageRole.USER, context.payload.model_dump_json()),
+                    StructuredMessage(
+                        MessageRole.USER,
+                        clarification_payload_json(context.payload, context.pipeline_versions),
+                    ),
                 ),
             ),
         )
@@ -326,9 +365,20 @@ class ClarificationContextPlanner:
             *await self.history_windows(original, window, history[middle:]),
         ]
 
-    async def plan(self, original: ClarificationContext) -> list[ClarificationContext]:
+    async def plan(
+        self, original: ClarificationContext, *, include_requirements: bool = True
+    ) -> list[ClarificationContext]:
+        if (
+            original.pipeline_versions is not None
+            and original.pipeline_versions.clarification_prompt_version
+            in {"clarify-14", "clarify-15"}
+            and await self.fits(original)
+        ):
+            return [original]
         windows: list[ClarificationContext] = await self.source_windows(
-            original, original.part.fragments, list(original.requirements)
+            original,
+            original.part.fragments,
+            list(original.requirements) if include_requirements else [],
         )
         result: list[ClarificationContext] = []
         window: ClarificationContext
@@ -336,7 +386,8 @@ class ClarificationContextPlanner:
             history: list[ClarificationQuestion] = [
                 question
                 for question in original.history
-                if window.requirement_ids
+                if not include_requirements
+                or window.requirement_ids
                 or any(
                     source.quote in fragment.text
                     for source in question.sources
@@ -344,6 +395,11 @@ class ClarificationContextPlanner:
                 )
             ]
             result.extend(await self.history_windows(original, window, history))
+        return await self.assign_ownership(result)
+
+    async def assign_ownership(
+        self, result: list[ClarificationContext]
+    ) -> list[ClarificationContext]:
         seen: set[ContextFragment] = set()
         owned: list[ClarificationContext] = []
         for window in result:

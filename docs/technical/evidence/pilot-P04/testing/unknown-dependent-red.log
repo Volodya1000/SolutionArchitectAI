@@ -1,0 +1,88 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_background_window_cannot_request_a_question_without_a_dependent_requirement _
+
+    async def test_background_window_cannot_request_a_question_without_a_dependent_requirement() -> (
+        None
+    ):
+        """A background-only A window previously forced Gemini to invent a requirement ID."""
+        fragment: DocumentFragment = DocumentFragment(
+            uuid4(),
+            "Выбор протокола следует обязательным правилам.",
+            SourceLocator(LocatorKind.LINES, 1, 1),
+        )
+        document: ParsedDocument = ParsedDocument(
+            uuid4(), uuid4(), "a" * 64, "test", fragment.text, (fragment,)
+        )
+        model: ClarificationModel = ClarificationModel(
+            json.dumps(
+                {
+                    "questions": [
+                        {
+                            "gap_key": "integration-policy",
+                            "text": "Какие правила определяют протокол?",
+                            "basis": "Нет правил в окне",
+                            "dependent_decision": "Выбор протокола",
+                            "blocking": True,
+                            "requirement_ids": ["integration_strategy"],
+                            "evidence": [{"fragment_id": "f0", "quote": fragment.text}],
+                        }
+                    ],
+                },
+                ensure_ascii=False,
+            )
+        )
+        generator: StructuredOutputGenerator = StructuredOutputGenerator(
+            model,
+            GenerationPolicy(1, 10, 0, 1, 0, 12000),
+            LangChainTokenCounter(2, chat_prompt=False),
+            retry_executor=TenacityRetryExecutor(),
+            technical_execution=AsyncioTechnicalExecution(),
+            response_decoder=PydanticResponseDecoder(),
+        )
+        context: ClarificationContext = ClarificationContextBuilder().build(
+            (document,), [], [], [], ModelProfile("test", StructuredMode.JSON_TEXT, 16000, 2048)
+        )
+        budget: ExecutionBudget = ExecutionBudget(3, monotonic() + 10, 5, correction_retries=0)
+    
+>       questions: list[ClarificationQuestion] = await ClarificationAgent(generator).clarify(
+            context, budget
+        )
+
+backend/tests/unit/test_clarification_agent.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <solution_architect_ai.application.internal.agents.clarification_agent.ClarificationAgent object at 0x7f78152decf0>
+context = ClarificationContext(part=ContextPart(id='clarification', fragments=(ContextFragment(file_id=UUID('b25b7cf6-48cf-424d-...t=0, omitted_history_records=0, omitted_neighbor_fragments=0)), all_fragments=(), decisions=(), pipeline_versions=None)
+budget = ExecutionBudget(max_total_requests=3, deadline=12390.094763231, request_timeout=5, network_retries=1, correction_retries=0, cancellation=None, requests=1, network_failures=0, corrections=0, on_usage=None)
+
+    async def clarify(
+        self, context: ClarificationContext, budget: ExecutionBudget
+    ) -> list[ClarificationQuestion]:
+        # Every question must depend on a requirement in this window. Background
+        # still participates in source review, but cannot supply an invented ID.
+        if False:
+            return map_clarification_questions(ClarificationSet(questions=[]), context)
+        last_payload: ClarificationSet | None = None
+    
+        def validate(payload: ClarificationSet) -> None:
+            nonlocal last_payload
+            last_payload = payload
+            validate_clarifications(payload, context)
+    
+        try:
+            payload: ClarificationSet = await self.structured_output_generator.generate(
+                StructuredRequest(context.part.messages, context.profile),
+                ClarificationSet,
+                budget,
+                validator=validate,
+            )
+        except StructuredGenerationFailure as error:
+            if error.reason == StructuredErrorCode.EVIDENCE_INVALID and last_payload is not None:
+>               raise ClarificationEvidenceFailure(last_payload, error.diagnostic) from None
+E               solution_architect_ai.application.internal.models.evidence_recovery.ClarificationEvidenceFailure: evidence_invalid
+
+backend/src/solution_architect_ai/application/internal/agents/clarification_agent.py:62: ClarificationEvidenceFailure
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_clarification_agent.py::test_background_window_cannot_request_a_question_without_a_dependent_requirement
+1 failed, 3 deselected in 0.65s

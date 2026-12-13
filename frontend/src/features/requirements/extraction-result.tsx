@@ -1,6 +1,6 @@
 import { requirementLabel } from '../../shared/ui/labels/resource-labels';
 import { useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import {
   categories,
   categorySchema,
@@ -9,6 +9,7 @@ import {
 } from '../../shared/api/resources/extractions';
 import { RequirementTable } from './requirement-table';
 import type { Decision, Question } from '../../shared/api/resources/clarifications';
+import { resultLocation } from './result-location';
 
 export function ExtractionResult({
   candidates,
@@ -26,6 +27,7 @@ export function ExtractionResult({
   return (
     <section className="surface-card requirement-register" aria-label="Реестр требований">
       <h2>Реестр требований</h2>
+      <p className="notice">Формулировки модели требуют проверки по исходным цитатам.</p>
       <div className="register-kinds" aria-label="Вид требований">
         {(['all', 'functional', 'non_functional'] as const).map((kind) => (
           <button
@@ -100,10 +102,17 @@ export function ExtractionResult({
 
 function useRegisterFilter(candidates: Requirement[]) {
   const [search, setSearch] = useSearchParams();
-  const requested = search.get('requirement');
+  const location = useLocation();
+  const { targetId } = resultLocation(search, location.hash);
+  const requested = targetId?.startsWith('requirement-')
+    ? targetId.slice('requirement-'.length)
+    : null;
   const selected = candidates.find((item) => item.id === requested);
   const parsed = categorySchema.safeParse(search.get('category'));
-  const category: Category | 'all' = selected?.category ?? (parsed.success ? parsed.data : 'all');
+  const category: Category | 'all' =
+    search.get('category') === 'all'
+      ? 'all'
+      : (selected?.category ?? (parsed.success ? parsed.data : 'all'));
   const query = search.get('q') ?? '';
   const input = useRef<HTMLInputElement>(null);
   const requirements = candidates.filter(

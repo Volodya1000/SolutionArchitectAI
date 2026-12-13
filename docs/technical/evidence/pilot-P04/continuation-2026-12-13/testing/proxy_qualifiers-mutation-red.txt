@@ -1,0 +1,32 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_selected_proxy_clause_preserves_its_scope_and_protocols[final] ______
+backend/tests/unit/test_p04_extractive_regressions.py:93: in test_selected_proxy_clause_preserves_its_scope_and_protocols
+    assert (
+E   AssertionError: assert 'Технологичес...          443' == 'Технологичес...к получателю.'
+E
+E     Skipping 107 identical leading characters in diff, use -v to show
+E     -         443
+E     ?            -
+E     +         443
+E     - прокси                        внутренних приложений с рабочими
+E     -                               часами; HTTPS (HTTP поверх TLS) до
+E     -                               прокси на порту 443; метод HTTP
+E     -                               CONNECT создаёт туннель к получателю.
+_____ test_selected_proxy_clause_preserves_its_scope_and_protocols[repeat] _____
+backend/tests/unit/test_p04_extractive_regressions.py:93: in test_selected_proxy_clause_preserves_its_scope_and_protocols
+    assert (
+E   AssertionError: assert 'Технологичес...          443' == 'Технологичес...к получателю.'
+E
+E     Skipping 107 identical leading characters in diff, use -v to show
+E     -         443
+E     ?            -
+E     +         443
+E     - прокси                        внутренних приложений с рабочими
+E     -                               часами; HTTPS (HTTP поверх TLS) до
+E     -                               прокси на порту 443; метод HTTP
+E     -                               CONNECT создаёт туннель к получателю.
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_p04_extractive_regressions.py::test_selected_proxy_clause_preserves_its_scope_and_protocols[final]
+FAILED backend/tests/unit/test_p04_extractive_regressions.py::test_selected_proxy_clause_preserves_its_scope_and_protocols[repeat]
+2 failed in 0.34s

@@ -1,0 +1,183 @@
+{
+  "schema_version": "p04-independent-code-review-6",
+  "created_at": "2026-12-13T01:32:57.234068+00:00",
+  "base_sha": "cd23897c36a24f6ee45d1558b620c4bb2d84641a",
+  "previous_reviewed_head_sha": "ba08c1d6428f85905de3809e81f2bc7df1ddbe80",
+  "reviewed_head_sha": "8e50999c417977e6a6001f2f15df255a98814303",
+  "review_worktree": "/workspace/p04-independent-review",
+  "verdict": "request_changes: late parsed response steals user focus; semantic acceptance also negative",
+  "summary": {
+    "critical_findings": 0,
+    "important_product_findings": 1,
+    "important_evidence_findings": 0,
+    "targeted_backend_tests_passed": 82,
+    "targeted_frontend_tests_passed": 35,
+    "independent_regression_reproductions_failed_as_expected": 1,
+    "model_calls": 0,
+    "actual_A_planner_window_count": 27,
+    "full_primary_coverage": 189,
+    "acceptance_ready": false
+  },
+  "findings": [
+    {
+      "id": "P04-CR-10",
+      "severity": "Important",
+      "priority": "P2",
+      "status": "open_at_reviewed_head",
+      "title": "Preserve user focus when parsed document text arrives late",
+      "file": "frontend/src/features/documents/versions/version-viewer.tsx",
+      "line_start": 107,
+      "line_end": 112,
+      "consequence": "The return link is available while parsed text loads. A user tabs or focuses that link; when the parsed request completes, SourceFragments mounts and unconditionally focuses the source article, stealing the intended return action. Source-return tests route directly to SourceReturnLink and cannot catch this VersionViewer timing.",
+      "reproduction": {
+        "model_calls": 0,
+        "component": "real VersionViewer with real SourceReturnLink",
+        "external_boundary": "Only parsed API response is held by an explicit promise; version and document responses are valid static boundary data.",
+        "steps": [
+          "Render a source URL with valid returnTo while parsed response remains pending.",
+          "Focus the visible return link and verify it owns focus.",
+          "Release parsed API response; wait for selected source article.",
+          "Expect return link still focused: red, actual focus belongs to source article."
+        ],
+        "command": "cd frontend; node node_modules/vitest/vitest.mjs run src/.build/review-late-parsed-focus.test.tsx",
+        "result": "1 failed at final toHaveFocus assertion"
+      },
+      "expected": "Initial automatic source focus must not override focus deliberately placed on another control during loading. Preserve normal initial selection when the user has not moved focus.",
+      "evidence": [
+        "frontend/src/.build/review-late-parsed-focus.test.tsx",
+        ".build/p04-review/head8e50999-late-focus.log"
+      ],
+      "provenance": "Implementer reported matching E2E defect; reviewer independently reproduced it at the exact reviewed SHA. Later activeElement guard is not included here."
+    }
+  ],
+  "closed_prior_findings": [
+    {
+      "id": "P04-CR-06",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/head283-bindings-proof.json",
+      "assessment": "9841-character authentic text becomes8000+1841 contiguous chunks; tail maps to exact physical identity and validates as verified. Two existing slices retain distinct aliases; selecting second validates correctly. No truncation, expanded quote limit, unknown-ID omission or model call."
+    },
+    {
+      "id": "P04-CR-07",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/headba08-answer-windows.json",
+      "assessment": "Real request sizing and returned source-review windows bind the current question and actual decision together. Five-document independent diagnostic produces5/5 windows containing the current decision; unrelated history does not replace it. No model calls.",
+      "current_head_recheck": ".build/p04-review/head8e50999-answer-windows.json;5/5 current-decision windows"
+    },
+    {
+      "id": "P04-CR-08",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/headba08-A-window-measurement.json",
+      "assessment": "Final planner.render uses the same version-aware clarification_payload_json helper as sizing/building. Authentic saved A55/189 plans successfully into27 windows with real service_tokens256 and full189 primary coverage. Verified quotes use exact offset references; unverified candidate wording remains literal; unequal originals stay present.",
+      "current_head_recheck": ".build/p04-review/head8e50999-context-packing.json; helper applied to final requests,27 windows/full source coverage"
+    },
+    {
+      "id": "P04-CR-09",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/head8e50999-context-packing.json",
+      "assessment": "measure-context reads saved run.model_profile fields including service_tokens256/input_limit/shared_context/approximate_chars_per_token. Independent execution of the corrected script reproduces before27/after27 windows and189 source fragments, with exact requirement-ID coverage and no model calls."
+    }
+  ],
+  "checks": [
+    {
+      "name": "targeted_backend",
+      "result": "82 passed in4.83s",
+      "artifact": ".build/p04-review/head8e50999-backend.log",
+      "scope": "inventory/conflict targeting/evidence closure/answer context/review windows/bounded source selection/decision projection/source identity/exact retry compatibility"
+    },
+    {
+      "name": "targeted_frontend",
+      "result": "34 passed",
+      "artifact": ".build/p04-review/head8e50999-frontend.log",
+      "scope": "table/source return/result location/run links/status/readability/refresh/clarifications"
+    },
+    {
+      "name": "hash_navigation_filter_hypothesis",
+      "result": "1 passed; no filter-lock defect found",
+      "artifact": ".build/p04-review/head8e50999-hash-filter.log"
+    },
+    {
+      "name": "late_parsed_focus_regression",
+      "result": "1 failed as expected, independent defect reproduced",
+      "artifact": ".build/p04-review/head8e50999-late-focus.log"
+    },
+    {
+      "name": "full_reporting_fixture_contract",
+      "result": "62 parsed =45 substantive +17 administrative; all45 exact records observed across current windows; source identity one-to-one and no inventory bypass",
+      "artifact": ".build/p04-review/head8e50999-fixture-proof.json"
+    },
+    {
+      "name": "saved_profile_context_packing",
+      "result": "before27/after27, all189 source fragments and all55 candidate IDs preserved",
+      "artifact": ".build/p04-review/head8e50999-context-packing.json"
+    },
+    {
+      "name": "multi_document_answer_windows",
+      "result": "5/5 contain current decision; no model calls",
+      "artifact": ".build/p04-review/head8e50999-answer-windows.json"
+    },
+    {
+      "name": "legacy_pins_and_compatibility",
+      "result": "4 exact legacy prompt hashes,2 exact old schema hashes; exact current/P03 resumes allowed,null/eight single-field modifications rejected",
+      "artifact": ".build/p04-review/head8e50999-legacy-proof.json"
+    },
+    {
+      "name": "diff_check",
+      "result": "passed",
+      "command": "git diff --check cd23897c..8e50999"
+    }
+  ],
+  "assessments": [
+    {
+      "area": "requirements-4/extract-11",
+      "result": "No weakening found",
+      "details": "non_requirement_fragments required; narrow admin categories; known parser section headings checked against original text; table data cannot be ignored. Missing/unknown coverage becomes retryable SCHEMA_INVALID with rejected payload retained, not a manual evidence-binding failure. This is fragment inventory, not proof that every clause survived or that a model assigned an administrative kind correctly."
+    },
+    {
+      "area": "reporting deterministic fixture",
+      "result": "Minimal source-backed expansion implemented",
+      "details": "45 static records and17 explicit admin manifest entries account for the62-fragment source.34 new records preserve exact original/normalized/quote. No leftover classification rule or production fake exception. expected keys use(code,quote), assert cardinality/uniqueness/all associations. Effective original fallback preserves intended with-question test on compact wire. Fake establishes transport/storage contract only."
+    },
+    {
+      "area": "question text enrichment",
+      "result": "Source text preserved with bounded fallback",
+      "details": "Current conflict binding adds all verified unique source quotes when within conservative input/field limits; no truncation or invented values. P03 link_source_rules=False path keeps legacy text. Mandatory primary7 question now includes confirmation start via quotes, but source names remain opaque and another expiry blocker survives: semantic negative, not claimed fixed by this helper."
+    },
+    {
+      "area": "candidate/inference UX",
+      "result": "Honest labeling added; no acceptance inference",
+      "details": "gap/contradiction rows without current decisions say model inference/candidate; general register notice requires checking source citations. This does not remove false gaps, repair classification or imply approval. Hash selection flows through shared resultLocation; an independent category-change hypothesis passed."
+    },
+    {
+      "area": "CR01-CR08 closure",
+      "result": "Preserved in inspected paths;CR10 is separate",
+      "details": "Canonical task/run/clicked-row return path unchanged; required question classification remains separate from legacy schema; requirement row focus remains delegated to table. Bounded source bindings/strict unknown IDs unchanged. Current answer is present in all5 independently rebuilt windows; compact final render uses same helper. Late parsed-document focus is an additional timing issue, not the old parent-table recenter defect."
+    }
+  ],
+  "semantic_evidence": {
+    "application_sha": "8e50999c417977e6a6001f2f15df255a98814303",
+    "phase": "primary7 ABC + subsequent actual C answers",
+    "artifacts": [
+      ".build/p04-review/semantic-review-primary7-ABC.json",
+      ".build/p04-review/semantic-review-primary7-ABC.md"
+    ],
+    "control_condition_coverage": "13/16;A4/6 B5/5 C4/5",
+    "checked_conditions": 92,
+    "source_pins": 101,
+    "invalid_pins": 1,
+    "acceptance_ready": false,
+    "answer_loop": "Two authored/version-bound/idempotent answers projected with immutable originals/quotes; remaining false expiry blocker causes409, full answer-review/resume not complete."
+  },
+  "limitations": [
+    "No paid LLM calls/full suite/main-worktree or dependency edits by reviewer.",
+    "No historical-upgrade or full integration suite rerun; reported CI results are implementer evidence.",
+    "Later8750 candidate and activeElement guard are outside this SHA; require separate review.",
+    "Primary7 remains negative; code tests do not establish semantic acceptance."
+  ],
+  "earlier_findings": {
+    "CR01_CR02_CR03": "Resolved at c5c434e; canonical task/run/clicked-row return URL and href tests.",
+    "CR04": "Resolved at 1313a6b; required relevance/blocking fields, separate pinned legacy schema.",
+    "CR05": "Resolved at 1313a6b; native nested-scroll diagnostic restores250/57 and records no parent scrollIntoView; frontend path unchanged since that review.",
+    "CR06": "Resolved at 283bdd3; bounded aliases/tail/source identity proof retained."
+  }
+}

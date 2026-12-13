@@ -1,0 +1,72 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_saved_B_multi_norm_review_fits_without_losing_governing_clauses _____
+
+saved_storage_review = (ClarificationContext(part=ContextPart(id='clarification', fragments=(ContextFragment(file_id=UUID('99f8c563-d2a9-4f64...atory_conflict_resolved=False, source_fingerprints={}, requirement_fingerprints={}, requirement_basis_fingerprints={}))
+
+    async def test_saved_B_multi_norm_review_fits_without_losing_governing_clauses(saved_storage_review: tuple[ClarificationContext, ClarificationQuestion]) -> None:
+        context: ClarificationContext
+        question: ClarificationQuestion
+        context, question = saved_storage_review
+        model: ClarificationModel = ClarificationModel("")
+        generator: StructuredOutputGenerator = StructuredOutputGenerator(model, GenerationPolicy(1, 1800, 1, 128, 2, 600), LangChainTokenCounter(2, chat_prompt=False), TenacityRetryExecutor(), AsyncioTechnicalExecution(), PydanticResponseDecoder())
+>       windows: list[ClarificationContext] = await ClarificationReview(ClarificationAgent(generator)).source_review_windows(context, question, ExecutionBudget(128, monotonic() + 1800, 600, correction_retries=2))
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend/tests/unit/test_p04_review_budget.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+backend/src/solution_architect_ai/application/internal/workflows/clarifications/clarification_review.py:291: in source_review_windows
+    windows: list[ClarificationContext] = await ClarificationContextPlanner(
+backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py:371: in plan
+    windows: list[ClarificationContext] = await self.source_windows(
+backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py:272: in source_windows
+    return await self.partition_sources(original, fragments, requirements, history)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py:329: in partition_sources
+    result.extend(await self.source_windows(original, segment, relevant, history))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py:272: in source_windows
+    return await self.partition_sources(original, fragments, requirements, history)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py:329: in partition_sources
+    result.extend(await self.source_windows(original, segment, relevant, history))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py:272: in source_windows
+    return await self.partition_sources(original, fragments, requirements, history)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py:329: in partition_sources
+    result.extend(await self.source_windows(original, segment, relevant, history))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py:272: in source_windows
+    return await self.partition_sources(original, fragments, requirements, history)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py:329: in partition_sources
+    result.extend(await self.source_windows(original, segment, relevant, history))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py:286: in source_windows
+    return await self.split_background(original, fragments[0], history)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <solution_architect_ai.application.internal.context.clarifications.clarification_context_planner.ClarificationContextPlanner object at 0x7f8adc484c20>
+original = ClarificationContext(part=ContextPart(id='clarification', fragments=(ContextFragment(file_id=UUID('99f8c563-d2a9-4f64-...uctured_prompt_version='structured-4', extraction_context_contract_version='adaptive-context-1'), review_components=())
+fragment = ContextFragment(file_id=UUID('99f8c563-d2a9-4f64-bd41-c9007e079644'), version_id=UUID('404d3a12-cebc-4e34-856e-9f34a9e...='Бронирование переговорных', path=''), text='# Бронирование переговорных', offset=0, total_length=27, table_header='')
+history = None
+
+    async def split_background(
+        self,
+        original: ClarificationContext,
+        fragment: ContextFragment,
+        history: list[ClarificationQuestion] | None,
+    ) -> list[ClarificationContext]:
+        if len(fragment.text) < 256:
+>           raise StructuredGenerationFailure(
+                StructuredErrorCode.CONTEXT_TOO_LARGE,
+                diagnostic="clarification_history_or_source_exceeds_context",
+            )
+E           solution_architect_ai.application.errors.structured_errors.StructuredGenerationFailure: context_too_large
+
+backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py:295: StructuredGenerationFailure
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_p04_review_budget.py::test_saved_B_multi_norm_review_fits_without_losing_governing_clauses
+1 failed, 1 deselected in 0.51s

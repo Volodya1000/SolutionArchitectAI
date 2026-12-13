@@ -1,0 +1,203 @@
+Quality: Python environment matches lockfile
+Would use project environment at: backend/.venv
+Resolved 115 packages in 2ms
+Checked 112 packages in 11ms
+Would make no changes
+Quality: Ruff
+All checks passed!
+Quality: test private-member boundaries
+All checks passed!
+Quality: SQLAlchemy mock boundaries
+Quality: resource construction boundaries
+Quality: Ruff format
+971 files already formatted
+Quality: Mypy strict: source, tests, tools
+Success: no issues found in 963 source files
+Quality: Pylint source, tests and tools
+
+--------------------------------------------------------------------
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+Quality: Bandit source
+[tester]	WARNING	nosec encountered (B104), but no failed test on file backend/src/solution_architect_ai/di/container.py:9
+[manager]	WARNING	Test in comment: Local is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Git is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: plumbing is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: with is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: argv is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: and is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: bounded is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: execution is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Executable is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: resolved is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: once is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: argv is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: never is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: uses is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: a is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: shell is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Result is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: typing is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: for is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: local is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Git is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: plumbing is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: declarations is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: rejected is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: before is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: parsing is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: declarations is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: rejected is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: above is not a test name or id, ignoring
+Quality: Bandit tests and tools
+[manager]	WARNING	Test in comment: Actual is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: backend is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: process is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: no is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: shell is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Fixed is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Python is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: module is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: and is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: test is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: owned is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: arguments is not a test name or id, ignoring
+[tester]	WARNING	nosec encountered (B603), but no failed test on file backend/test_helpers/publication_faults.py:57
+[manager]	WARNING	Test in comment: Controlled is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: backend is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: lifecycle is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: for is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: integration is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: tests is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Resolved is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: executable is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: and is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: numeric is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: owned is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: PID is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Real is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Git is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: repository is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: assertions is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Independent is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: real is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Git is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: writer is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: assertions is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: No is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: shell is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: all is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: arguments is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: are is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: server is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: owned is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: only is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: sanitized is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: application is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: SVG is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: sanitized is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: application is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: response is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: sanitized is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: application is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: response is not a test name or id, ignoring
+[tester]	WARNING	nosec encountered (B608), but no failed test on file backend/tests/integration/test_evidence_recovery_upgrade.py:146
+[tester]	WARNING	nosec encountered (B608), but no failed test on file backend/tests/integration/test_evidence_recovery_upgrade.py:332
+[manager]	WARNING	Test in comment: sanitized is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: application is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: SVG is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: sanitized is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: application is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: response is not a test name or id, ignoring
+[tester]	WARNING	nosec encountered (B603), but no failed test on file backend/tests/quality/test_legacy_hooks.py:15
+[manager]	WARNING	Test in comment: Result is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: typing is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: for is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: the is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: launcher is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: double is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Independent is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Git is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: object is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: oracle is not a test name or id, ignoring
+[tester]	WARNING	nosec encountered (B607), but no failed test on file backend/tests/unit/test_git_object_encoding.py:11
+[tester]	WARNING	nosec encountered (B603), but no failed test on file backend/tests/unit/test_git_object_encoding.py:11
+[manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Bash is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: isolated is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: executable is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: fixtures is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: isolated is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: local is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: executable is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: fixtures is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: isolated is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: local is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: executable is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: fixtures is not a test name or id, ignoring
+[tester]	WARNING	nosec encountered (B607), but no failed test on file backend/tests/unit/test_start_launcher.py:52
+[tester]	WARNING	nosec encountered (B607), but no failed test on file backend/tests/unit/test_start_launcher.py:197
+[tester]	WARNING	nosec encountered (B607), but no failed test on file backend/tests/unit/test_start_launcher.py:221
+[tester]	WARNING	nosec encountered (B607), but no failed test on file tools/architecture_report.py:231
+[tester]	WARNING	nosec encountered (B603), but no failed test on file tools/architecture_report.py:231
+[manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: local is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: launcher is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: and is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: argv is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: no is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: shell is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Read is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: application is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Git is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: identity is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: only is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Read is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: the is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: tested is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: commit is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: identity is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: Fixed is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: read is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: only is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: argv is not a test name or id, ignoring
+[tester]	WARNING	nosec encountered (B607), but no failed test on file tools/design_evaluation/reliability_series.py:79
+[tester]	WARNING	nosec encountered (B603), but no failed test on file tools/design_evaluation/reliability_series.py:79
+Quality: application import contracts
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 1013 files, 9629 dependencies.
+---------------------------------------
+
+Presentation uses the Application public interface KEPT
+Test modules are independent KEPT
+Application boundaries KEPT
+Product code does not depend on tests or tools KEPT
+Domain has no framework dependencies KEPT
+Application has no adapter SDK dependencies KEPT
+Providers do not depend on entrypoints or Presentation KEPT
+Config is independent of business code KEPT
+Inbound DTOs and errors do not depend on execution or outbound DTOs KEPT
+Domain and Application do not import adapter SDKs KEPT
+Selected packages are acyclic KEPT
+Presentation uses only the documented Domain document exchange contract KEPT
+Architecture capabilities and features are acyclic KEPT
+Candidate evidence and applicability are independent of feature workflows KEPT
+Shared DTO configuration is independent of chat contracts KEPT
+
+Contracts: 15 kept, 0 broken.
+Quality: Python cognitive complexity
+Quality backend-static: passed.

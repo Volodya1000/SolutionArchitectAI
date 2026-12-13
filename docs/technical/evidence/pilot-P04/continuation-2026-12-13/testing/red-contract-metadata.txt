@@ -1,0 +1,131 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 744B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 254B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+#3 DONE 1.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 217B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 286B done
+#6 DONE 0.0s
+
+#7 [2/3] WORKDIR /app
+#7 CACHED
+
+#8 [3/3] COPY --chmod=755 tools/fake_llm ./tools/fake_llm
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:4e9968be4292a007837e98e854c01b7b47ee27767ce112631931b3e910b055ec done
+#9 naming to docker.io/library/saa-quality-6f14aa32a54bf7e4-fake-llm done
+#9 DONE 0.0s
+
+#10 resolving provenance for metadata file
+#10 DONE 0.0s
+ saa-quality-6f14aa32a54bf7e4-fake-llm  Built
+ Network saa-quality-30e7c568af9d_default  Creating
+ Network saa-quality-30e7c568af9d_default  Created
+ Network saa-quality-30e7c568af9d_rendering  Creating
+ Network saa-quality-30e7c568af9d_rendering  Created
+ Volume saa-quality-30e7c568af9d_postgres-data  Creating
+ Volume saa-quality-30e7c568af9d_postgres-data  Created
+ Container saa-quality-30e7c568af9d-postgres-1  Creating
+ Container saa-quality-30e7c568af9d-fake-llm-1  Creating
+ Container saa-quality-30e7c568af9d-plantuml-1  Creating
+ Container saa-quality-30e7c568af9d-fake-llm-1  Created
+ Container saa-quality-30e7c568af9d-postgres-1  Created
+ Container saa-quality-30e7c568af9d-plantuml-1  Created
+ Container saa-quality-30e7c568af9d-plantuml-1  Starting
+ Container saa-quality-30e7c568af9d-fake-llm-1  Starting
+ Container saa-quality-30e7c568af9d-postgres-1  Starting
+ Container saa-quality-30e7c568af9d-fake-llm-1  Started
+ Container saa-quality-30e7c568af9d-postgres-1  Started
+ Container saa-quality-30e7c568af9d-plantuml-1  Started
+ Container saa-quality-30e7c568af9d-fake-llm-1  Waiting
+ Container saa-quality-30e7c568af9d-plantuml-1  Waiting
+ Container saa-quality-30e7c568af9d-postgres-1  Waiting
+ Container saa-quality-30e7c568af9d-postgres-1  Healthy
+ Container saa-quality-30e7c568af9d-fake-llm-1  Healthy
+ Container saa-quality-30e7c568af9d-plantuml-1  Healthy
+NOTICE:  database "solution_architect_test" does not exist, skipping
+Quality: migrate dedicated test database
+Quality: Python tests
+============================= test session starts ==============================
+platform linux -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/SolutionArchitectAI/backend
+configfile: pyproject.toml
+plugins: cov-7.1.0, socket-0.8.1, xdist-3.8.0, anyio-4.16.0, platformdirs-4.14.8, langsmith-0.16.12
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_current_selection_answer_and_same_version_history_survive_restart ____
+[gw0] linux -- Python 3.13.9 /workspace/SolutionArchitectAI/backend/.venv/bin/python
+
+resources = ExtractionResources(container=<dishka.async_container.AsyncContainer object at 0x7fac50902260>, settings=Settings(conf...n_service.RequirementsExtractionService object at 0x7fac507f0590>, runs=[UUID('6c817267-4599-4870-8dd0-61fe1be06ee6')])
+
+    async def test_current_selection_answer_and_same_version_history_survive_restart(
+        resources: ExtractionResources,
+    ) -> None:
+        version: DocumentVersionView = await upload(
+            resources,
+            "# Decision\n\nR-04 [clarification:one] A failure policy requires an owner decision.",
+        )
+        run: ExtractionView = await resources.start([version.version_id])
+        worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
+        service: ClarificationService = await resources.container.get(ClarificationService)
+        await worker.execute(run.id)
+        before: ClarificationView = await service.get(run.id)
+        assert (await resources.view(run.id)).status == RunStatus.WAITING_INPUT
+        assert len(before.questions) == 1
+        assert before.questions[0].sources
+        assert all(
+            source.status == "verified" and source.version_id == version.version_id
+            for source in before.questions[0].sources
+        )
+        assert (await resources.view(run.id)).pipeline_versions is not None
+        assert (await resources.view(run.id)).contract_version == "requirements-5"
+        assert before.metadata is not None
+>       assert before.metadata.contract_version == "clarification-2"
+E       AssertionError: assert 'clarification-1' == 'clarification-2'
+E
+E         - clarification-2
+E         ?               ^
+E         + clarification-1
+E         ?               ^
+
+backend/tests/integration/test_p04_selection_cycle.py:59: AssertionError
+=========================== short test summary info ============================
+FAILED backend/tests/integration/test_p04_selection_cycle.py::test_current_selection_answer_and_same_version_history_survive_restart
+============================== 1 failed in 6.99s ===============================
+ Container saa-quality-30e7c568af9d-fake-llm-1  Stopping
+ Container saa-quality-30e7c568af9d-postgres-1  Stopping
+ Container saa-quality-30e7c568af9d-plantuml-1  Stopping
+ Container saa-quality-30e7c568af9d-postgres-1  Stopped
+ Container saa-quality-30e7c568af9d-postgres-1  Removing
+ Container saa-quality-30e7c568af9d-postgres-1  Removed
+ Container saa-quality-30e7c568af9d-fake-llm-1  Stopped
+ Container saa-quality-30e7c568af9d-fake-llm-1  Removing
+ Container saa-quality-30e7c568af9d-plantuml-1  Stopped
+ Container saa-quality-30e7c568af9d-plantuml-1  Removing
+ Container saa-quality-30e7c568af9d-fake-llm-1  Removed
+ Container saa-quality-30e7c568af9d-plantuml-1  Removed
+ Volume saa-quality-30e7c568af9d_postgres-data  Removing
+ Network saa-quality-30e7c568af9d_default  Removing
+ Network saa-quality-30e7c568af9d_rendering  Removing
+ Volume saa-quality-30e7c568af9d_postgres-data  Removed
+ Network saa-quality-30e7c568af9d_rendering  Removed
+ Network saa-quality-30e7c568af9d_default  Removed

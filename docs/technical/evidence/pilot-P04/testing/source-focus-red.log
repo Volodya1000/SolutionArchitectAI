@@ -1,0 +1,108 @@
+
+ RUN  v5.1.1 /workspace/SolutionArchitectAI/frontend
+
+ ❯ src/features/documents/versions/version-viewer.test.tsx (6 tests | 1 failed | 5 skipped) 427ms
+   × keeps the return link focused when parsed source arrives after a keyboard action 413ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/documents/versions/version-viewer.test.tsx > keeps the return link focused when parsed source arrives after a keyboard action
+Error: expect(element).toHaveFocus()
+
+Expected element with focus:
+  <a
+  class="text-link"
+  data-discover="true"
+  href="/requirements"
+>
+  Вернуться к требованию
+</a>
+Received element with focus:
+  <article
+  aria-label="Строка 50"
+  class="source-fragment selected-fragment"
+  id="source-fragment-0d33c4e1-0000-4000-8000-0d33c4e10000"
+  tabindex="-1"
+>
+  <div
+    class="fragment-locator"
+  >
+    Строка 50
+  </div>
+  <dl
+    class="readable-content readable-record"
+  >
+    <dt>
+      Kafka
+    </dt>
+    <dd>
+      Keep 30 days
+    </dd>
+  </dl>
+  <details
+    class="original-text"
+  >
+    <summary>
+      Оригинал фрагмента
+    </summary>
+  </details>
+  <div
+    class="discussion-action"
+  >
+    <button
+      class="button button-ghost discuss-button"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-message-square"
+        fill="none"
+        height="14"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="14"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"
+        />
+      </svg>
+      Обсудить
+    </button>
+  </div>
+  <details
+    class="notice fragment-identity"
+  >
+    <summary>
+      Технические сведения фрагмента
+    </summary>
+    <dl>
+      <dt>
+        Идентификатор
+      </dt>
+      <dd>
+        <code>
+          0d33c4e1-0000-4000-8000-0d33c4e10000
+        </code>
+      </dd>
+    </dl>
+  </details>
+</article>
+ ❯ src/features/documents/versions/version-viewer.test.tsx:91:16
+     89|
+     90|   expect(await screen.findByRole('article', { name: 'Строка 50' })).to…
+     91|   expect(back).toHaveFocus();
+       |                ^
+     92| });
+     93|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  01:21:56
+   Duration  4.89s (environment 47%, import 25%, setup 10%, tests 9%, transform 9%)
+

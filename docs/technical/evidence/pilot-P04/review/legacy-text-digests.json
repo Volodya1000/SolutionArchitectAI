@@ -1,0 +1,26 @@
+[
+  {
+    "source_file": "extraction_prompt.py",
+    "legacy_constant": "EXTRACTION_5",
+    "matches_baseline_exactly": true,
+    "sha256": "c163f59261cac05bf2c81855e2c04e001763229da61272352cacbaacaefa6f17"
+  },
+  {
+    "source_file": "clarification_prompt.py",
+    "legacy_constant": "CLARIFICATION_5",
+    "matches_baseline_exactly": true,
+    "sha256": "41c71bad1c21413edd2b2c9febc3d13fba5e112798183d60f92344be6fdcfd02"
+  },
+  {
+    "source_file": "clarification_review_prompt.py",
+    "legacy_constant": "SOURCE_REVIEW_2",
+    "matches_baseline_exactly": true,
+    "sha256": "4fd95d8b72e7b38b615fb54f70fe3e4c669dd601974b3158cf10d6f475109b98"
+  },
+  {
+    "source_file": "conflict_assessment_prompt.py",
+    "legacy_constant": "CONFLICT_ASSESSMENT_1",
+    "matches_baseline_exactly": true,
+    "sha256": "701089b8a7e6be6d580fec39fa99ec0b492a970a484077d0547c973fbb865315"
+  }
+]

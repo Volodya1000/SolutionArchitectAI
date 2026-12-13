@@ -214,3 +214,51 @@ it('returns to the overview for the same linked analysis even when another analy
     `/?run=${run.id}`,
   );
 });
+
+it.each([
+  { processed: 189, extra: [], blocking: false, ready: true },
+  { processed: 188, extra: [], blocking: false, ready: false },
+  { processed: 189, extra: ['pdf_pages_without_text:2'], blocking: false, ready: false },
+  { processed: 189, extra: [], blocking: true, ready: false },
+])(
+  'checks the PDF cycle before linking to design ($processed, $extra, blocker $blocking)',
+  async ({ processed, extra, blocking, ready }) => {
+    const completed = {
+      ...run,
+      status: 'completed',
+      coverage: {
+        complete: false,
+        total_fragments: 189,
+        processed_fragments: processed,
+        warnings: ['pdf_layout_and_tables_require_manual_review', ...extra],
+      },
+    };
+    server.use(
+      http.get(`/api/extractions/${run.id}/clarifications`, () =>
+        HttpResponse.json({
+          ...view,
+          questions: blocking ? [question] : [],
+          completed_cycles: [
+            {
+              cycle: 0,
+              completed_at: run.created_at,
+              requirements: run.requirements,
+              decision_ids: [],
+            },
+          ],
+        }),
+      ),
+      ...mockExtractions([completed]),
+    );
+    show('', <Requirements />);
+    expect(await screen.findByRole('tab', { name: 'Риски 1' })).toBeVisible();
+    expect(screen.getByText(/PDF: порядок текста и таблицы/)).toBeVisible();
+    const link = screen.queryByRole('link', { name: 'Перейти к проектированию' });
+    if (ready) {
+      expect(link).toBeVisible();
+      expect(link).toHaveAttribute('href', `/proposals?run=${run.id}&cycle=0&resume=0`);
+    } else {
+      expect(link).not.toBeInTheDocument();
+    }
+  },
+);

@@ -113,6 +113,7 @@ def test_completed_result_deduplicates_in_order_and_preserves_input(
 def test_analysis_selection_requires_the_unchanged_completed_cycle(changed: str) -> None:
     selected: ExtractionView = extraction()
     selected.status = RunStatus.COMPLETED
+    selected.progress.completed_parts = selected.progress.total_parts
     if changed != "coverage":
         selected.coverage.processed_fragments = selected.coverage.total_fragments
         selected.coverage.complete = True
@@ -160,6 +161,7 @@ def test_analysis_selection_requires_the_unchanged_completed_cycle(changed: str)
 def test_analysis_selection_freezes_decisions_at_completion(changed: str) -> None:
     selected: ExtractionView = extraction()
     selected.status = RunStatus.COMPLETED
+    selected.progress.completed_parts = selected.progress.total_parts
     selected.coverage.processed_fragments = selected.coverage.total_fragments
     selected.coverage.complete = True
     completed_at: datetime = selected.created_at + timedelta(hours=1)

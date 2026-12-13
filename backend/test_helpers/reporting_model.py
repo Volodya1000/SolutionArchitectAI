@@ -7,8 +7,10 @@ from pathlib import Path
 from threading import Thread
 from typing import Final
 
+import pytest
 from pydantic import TypeAdapter
 
+from backend.test_helpers.legacy_extraction_contract import pin_quote_contract
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
     ClarificationSet,
     QuestionCandidate,
@@ -28,7 +30,9 @@ from tools.fake_llm.server import (
     Handler,
     clarification_payload,
     document_fragments,
+    question_review_answer,
     request_payloads,
+    schema_property_requested,
 )
 
 FIXTURES: Final[Path] = Path(__file__).parents[1] / "tests/fixtures/pr4b"
@@ -42,12 +46,35 @@ class ReportingRequirement(DTO):
     code: str | None = None
 
 
+class AdministrativeFragment(DTO):
+    quote: str
+    kind: str
+    reason: str
+
+
+def reporting_inventory(body: dict[str, object]) -> dict[str, object]:
+    if not schema_property_requested(body, "non_requirement_fragments"):
+        return {}
+    records: tuple[AdministrativeFragment, ...] = TypeAdapter(
+        tuple[AdministrativeFragment, ...]
+    ).validate_json((FIXTURES / "administrative-fragments.json").read_bytes())
+    return {
+        "non_requirement_fragments": [
+            {"fragment_id": fragment["fragment_id"], "kind": record.kind, "reason": record.reason}
+            for fragment in document_fragments(body)
+            for record in records
+            if fragment["text"] == record.quote
+        ]
+    }
+
+
 def reporting_extraction_answer(body: dict[str, object]) -> str:
     requirements: list[dict[str, object]] = []
     fixture: Path
     for fixture in (
         FIXTURES / "accepted-requirements.json",
         FIXTURES / "initial-facts.json",
+        FIXTURES / "context-facts.json",
     ):
         records: tuple[ReportingRequirement, ...] = TypeAdapter(
             tuple[ReportingRequirement, ...]
@@ -72,7 +99,13 @@ def reporting_extraction_answer(body: dict[str, object]) -> str:
                     }
                 )
     return json.dumps(
-        {"requirements": requirements, "gaps": [], "contradictions": []}, ensure_ascii=False
+        {
+            "requirements": requirements,
+            "gaps": [],
+            "contradictions": [],
+            **reporting_inventory(body),
+        },
+        ensure_ascii=False,
     )
 
 
@@ -86,9 +119,10 @@ class ReportingHandler(Handler):
         elif any(
             payload.get("role") == "clarification_review" for payload in request_payloads(body)
         ):
-            answer = SourceReviewVerdict(
+            verdict: SourceReviewVerdict = SourceReviewVerdict(
                 resolved=False, reason="Условие не определено источником"
-            ).model_dump_json()
+            )
+            answer = question_review_answer(body, verdict.model_dump())
         else:
             answer = reporting_extraction_answer(body)
         payload: dict[str, object] = {
@@ -123,7 +157,7 @@ class ReportingQuestionHandler(ReportingHandler):
             (
                 item
                 for item in payload.requirements
-                if item.original_text.startswith("Получать новые продажи")
+                if (item.original_text or item.normalized_text).startswith("Получать новые продажи")
             ),
             None,
         )
@@ -156,7 +190,11 @@ async def reporting_model_server(*, with_question: bool = False) -> AsyncGenerat
     thread: Thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        yield f"http://127.0.0.1:{server.server_port}/v1"
+        # These frozen oracle records contain model-authored normalized text. Keep
+        # their original contract; current source selection has separate coverage.
+        with pytest.MonkeyPatch.context() as contract_patch:
+            pin_quote_contract(contract_patch)
+            yield f"http://127.0.0.1:{server.server_port}/v1"
     finally:
         await asyncio.to_thread(server.shutdown)
         await asyncio.to_thread(thread.join)

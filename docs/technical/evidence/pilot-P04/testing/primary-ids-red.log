@@ -1,0 +1,46 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_wrapped_boundary_has_authentic_neighbor_context_with_unique_primary_coverage _
+
+    def test_wrapped_boundary_has_authentic_neighbor_context_with_unique_primary_coverage() -> None:
+        source: ParsedDocument = boundary_document()
+        before: ParsedDocument = deepcopy(source)
+        context_builder: ExtractionContextBuilder = builder()
+        pack: ContextPack = context_builder.build((source,), "")
+        prefix_id: str = str(source.fragments[2].fragment_id)
+        owner: ContextPart = next(part for part in pack.parts if prefix_id in primary_ids(part))
+    
+        assert source.fragments[3].text in [fragment.text for fragment in owner.fragments]
+        assert source == before
+        expected_ids: list[str] = [str(fragment.fragment_id) for fragment in source.fragments]
+        owned: list[str] = [
+            str(fragment.fragment_id)
+            for part in pack.parts
+            for fragment in part.fragments
+            if str(fragment.fragment_id) in primary_ids(part)
+        ]
+        assert owned == expected_ids
+        assert Counter(owned) == Counter(expected_ids)
+        assert pack.total_fragments == len(expected_ids)
+        assert any(len(part.fragments) > len(primary_ids(part)) for part in pack.parts)
+        assert all(context_builder.fits(part.fragments, "", primary_ids(part)) for part in pack.parts)
+        assert all(
+            context_builder.response_estimate(part.fragments) + 64 <= 1700 for part in pack.parts
+        )
+        assert all(part.token_estimate + 700 + 64 <= 20000 for part in pack.parts)
+        for part in pack.parts:
+            indices: list[int] = [expected_ids.index(str(item.fragment_id)) for item in part.fragments]
+            assert indices == sorted(indices)
+            payload: dict[str, object] = json.loads(part.messages[-1].content)
+>           assert payload["primary_fragment_ids"] == [
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                f"f{index}"
+                for index, item in enumerate(part.fragments)
+                if str(item.fragment_id) in primary_ids(part)
+            ]
+E           KeyError: 'primary_fragment_ids'
+
+backend/tests/unit/test_extraction_boundary_context.py:123: KeyError
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_extraction_boundary_context.py::test_wrapped_boundary_has_authentic_neighbor_context_with_unique_primary_coverage
+1 failed, 8 deselected in 0.18s

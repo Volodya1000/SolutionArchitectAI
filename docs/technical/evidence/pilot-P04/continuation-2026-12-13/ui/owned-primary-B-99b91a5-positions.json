@@ -1,0 +1,18 @@
+{
+  "before": {
+    "top": 926,
+    "left": 0,
+    "maximum": 926,
+    "contentTop": 933,
+    "contentMaximum": 933
+  },
+  "after": {
+    "top": 926,
+    "left": 0,
+    "contentTop": 933,
+    "contentMaximum": 933
+  },
+  "stored": {
+    "source-return:/tasks/4146cfa8-686c-4848-adef-ea974241c2cc/requirements?run=e60836a6-51b3-4cc4-a332-43c2a26bf4c3&category=functional&q=%D0%B5&requirement=a2da8e2f-1a67-42cd-b750-f00dd11b37ad": "{\"id\":\"a2da8e2f-1a67-42cd-b750-f00dd11b37ad\",\"label\":\"При одновременном запросе одного интервала на одну комнату подтверждение\\nполучает только один сотрудник. \",\"top\":926,\"left\":0,\"contentTop\":933}"
+  }
+}

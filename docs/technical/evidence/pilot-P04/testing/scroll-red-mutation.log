@@ -1,0 +1,40 @@
+
+ RUN  v5.1.1 /workspace/SolutionArchitectAI/frontend
+
+ ❯ src/features/requirements/source-return-navigation.test.tsx (3 tests | 1 failed) 876ms
+   × restores saved register positions without a second centering of the selected row 525ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/requirements/source-return-navigation.test.tsx > restores saved register positions without a second centering of the selected row
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        "block": "center",
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/features/requirements/source-return-navigation.test.tsx:107:22
+    105|   expect(restored.closest('.workspace-content')!.scrollTop).toBe(50);
+    106|   expect(returned).toHaveFocus();
+    107|   expect(center).not.toHaveBeenCalled();
+       |                      ^
+    108| });
+    109| it('returns to the originating analysis when history changes while the…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  23:37:58
+   Duration  3.94s (environment 37%, tests 24%, import 19%, transform 12%, setup 9%, worker 1%)
+

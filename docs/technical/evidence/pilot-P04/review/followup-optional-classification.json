@@ -1,0 +1,15 @@
+{
+  "missing_classification_accepted": true,
+  "parsed": {
+    "resolved": false,
+    "reason": "No conclusive answer in this window",
+    "evidence": [],
+    "answer_decision_ids": [],
+    "relevance": null,
+    "blocking_justified": null
+  },
+  "required_schema_fields": [
+    "resolved",
+    "reason"
+  ]
+}

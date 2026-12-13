@@ -5,9 +5,13 @@ import pytest
 from pydantic import BaseModel
 
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
+from backend.test_helpers.legacy_extraction_contract import pin_quote_contract
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationPayload,
     ContextSource,
+)
+from solution_architect_ai.application.internal.models.extraction_output import (
+    RequirementsExtraction,
 )
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
@@ -47,13 +51,14 @@ class EvidenceModelInvocation(Protocol):
 async def fail_adjacent_quote(
     resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
 ) -> EvidenceRecoveryCase:
+    pin_quote_contract(monkeypatch)
     original: EvidenceModelInvocation = LangChainStructuredModel.invoke
     control: EvidenceModelControl = EvidenceModelControl()
 
     async def controlled[T: BaseModel](
         model: LangChainStructuredModel, request: StructuredRequest, schema: type[T]
     ) -> StructuredResponse[T]:
-        if schema.__name__ == "RequirementsExtraction":
+        if issubclass(schema, RequirementsExtraction):
             control.extraction_calls += 1
         if schema.__name__ != "ClarificationSet":
             return await original(model, request, schema)

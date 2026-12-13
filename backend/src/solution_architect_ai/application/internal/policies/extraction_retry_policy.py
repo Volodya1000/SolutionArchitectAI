@@ -2,7 +2,7 @@ from typing import Final
 
 from solution_architect_ai.application.errors.structured_errors import StructuredErrorCode
 from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
-    current_extraction_pipeline_versions,
+    supports_pipeline_resume,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.models.inbound.extraction_retry_models import (
@@ -42,7 +42,7 @@ def retry_block_reason(snapshot: ExtractionRetrySnapshot) -> ExtractionRetryReas
             ExtractionRetryReason.DEADLINE_EXHAUSTED,
         ),
         (
-            view.pipeline_versions != current_extraction_pipeline_versions(),
+            not supports_pipeline_resume(view.pipeline_versions),
             ExtractionRetryReason.CONFIGURATION_CHANGED,
         ),
         (snapshot.context_digest is None, ExtractionRetryReason.CONTEXT_CHANGED),

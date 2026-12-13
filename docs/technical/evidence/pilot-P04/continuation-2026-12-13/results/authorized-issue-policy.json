@@ -1,0 +1,9 @@
+{
+  "source": "Explicit user answer in this PR #82 continuation, 2026-12-13",
+  "decision": "Не подтверждать выдачу до успешного ответа склада; при ошибке сохранить её неподтверждённой",
+  "scope": "Equipment issuance confirmation when the warehouse write fails or times out",
+  "reservation_policy_is_separate": true,
+  "persisted_decision_id": null,
+  "application_status": "blocked: no matching persisted question; the final fresh C and same-version analysis fail, and completed C omitted this necessary question",
+  "application_policy": "Submit only to a matching persisted clarification and its own source norms; do not fabricate a question or answer a failed analysis. This file records authorization, not an application decision receipt."
+}

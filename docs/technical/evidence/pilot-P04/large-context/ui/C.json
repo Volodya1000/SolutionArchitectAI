@@ -1,0 +1,39 @@
+{
+  "label": "C",
+  "run_id": "b6ea6d18-bdd5-40d4-8f7c-e99189db0ab8",
+  "requirement": "c66d6ea2-a895-4ece-abbe-83f1e1dea241",
+  "source": {
+    "file_id": "9c8d6169-3021-4bfd-a3fc-0d8cf444bb7f",
+    "version_id": "a7288aa1-c7a6-4c31-a71f-0b117fd59b49",
+    "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+    "fragment_id": "53a35ee4-507e-5258-8a58-2fce89a53897",
+    "locator": {
+      "kind": "table_cell",
+      "start": 1,
+      "end": 1,
+      "section": "Операции | row 4: Отмена | column 1: Событие",
+      "path": "body/block/7/row/4/cell/1/block/1"
+    },
+    "quote": "Отмена",
+    "status": "verified",
+    "reason": null
+  },
+  "before": {
+    "top": 426,
+    "left": 0,
+    "maximum": 442,
+    "contentTop": 298,
+    "contentMaximum": 426
+  },
+  "after": {
+    "top": 426,
+    "left": 0,
+    "contentTop": 298,
+    "contentMaximum": 426
+  },
+  "filter": "functional",
+  "query": "е",
+  "reload": true,
+  "keyboardReturn": true,
+  "browser": "156.0.8078.79"
+}

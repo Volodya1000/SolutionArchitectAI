@@ -14,7 +14,10 @@ from solution_architect_ai.application.internal.context.extraction.extraction_co
     ExtractionContextBuilder,
 )
 from solution_architect_ai.application.internal.policies.extraction_policy import ExtractionPolicy
-from solution_architect_ai.application.models.inbound.extraction_models import ExtractionStart
+from solution_architect_ai.application.models.inbound.extraction_models import (
+    ExtractionStart,
+    StoredExtractionSummary,
+)
 from solution_architect_ai.application.protocols.inbound.document_protocols import DocumentReader
 from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
     ExtractionStore,
@@ -37,7 +40,7 @@ class ExtractionContextAssembler:
         self.documents_service: DocumentReader = documents_service
         self.extraction_context_builder: ExtractionContextBuilder = extraction_context_builder
         self.extraction_policy: ExtractionPolicy = extraction_policy
-        self.contexts: dict[UUID, tuple[tuple[str, str, ContextPolicy], ContextPack]] = {}
+        self.contexts: dict[UUID, tuple[tuple[str, str, str, ContextPolicy], ContextPack]] = {}
 
     def release_context(self, run_id: UUID) -> None:
         self.contexts.pop(run_id, None)
@@ -47,14 +50,22 @@ class ExtractionContextAssembler:
         async with self.extraction_store_context.open() as store:
             command: ExtractionStart = await store.command(run_id)
             expected_context: str | None = await store.context_digest(run_id)
+            summary: StoredExtractionSummary = await store.get_status(run_id)
             if await store.config_digest(run_id) != self.extraction_policy.config_digest:
                 raise Conflict("model_profile_changed")
-        signature: tuple[str, str, ContextPolicy] = (
+        try:
+            builder: ExtractionContextBuilder = self.extraction_context_builder.for_prompt_version(
+                summary.prompt_version
+            )
+        except ValueError:
+            raise Conflict("context_changed") from None
+        signature: tuple[str, str, str, ContextPolicy] = (
             self.extraction_policy.config_digest,
-            self.extraction_context_builder.schema,
-            self.extraction_context_builder.context_policy,
+            builder.prompt.version,
+            builder.schema,
+            builder.context_policy,
         )
-        cached: tuple[tuple[str, str, ContextPolicy], ContextPack] | None = self.contexts.get(
+        cached: tuple[tuple[str, str, str, ContextPolicy], ContextPack] | None = self.contexts.get(
             run_id
         )
         if cached is not None and cached[0] == signature:
@@ -67,7 +78,7 @@ class ExtractionContextAssembler:
             ]
         )
         pack: ContextPack = await asyncio.to_thread(
-            self.extraction_context_builder.build, parsed_documents, command.analysis_scope
+            builder.build, parsed_documents, command.analysis_scope
         )
         self.validate_context_digest(pack, expected_context)
         self.contexts[run_id] = (signature, pack)

@@ -1,0 +1,159 @@
+
+ RUN  v5.1.1 /workspace/p04-independent-review/frontend
+
+·······stderr | src/pages/workspace/workspace-requirements.test.tsx > shows the original source quote once and keeps technical metadata behind disclosure
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+··stderr | src/pages/workspace/workspace-requirements.test.tsx > preserves original wording when an unverified source has a blank quote ("")
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > preserves original wording when an unverified source has a blank quote ("   ")
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > filters candidate requirements and links evidence to an exact source version
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > shows unverified sources and incomplete coverage without approving the extraction
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+xstderr | src/pages/workspace/workspace-requirements.test.tsx > cancels an active extraction and keeps its saved progress visible
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > selects a historical extraction without replacing earlier requirements
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > loads another page of compact history without fetching the unselected results
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > keeps errors actionable and displays a typed generation failure
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > does not invent a document link for a fragment absent from the supplied context
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/pages/workspace/workspace-requirements.test.tsx > refreshes an active extraction until its persisted result is complete
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+··stderr | src/pages/workspace/workspace-requirements.test.tsx > shows effective requirements while another question still blocks the waiting run
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > searches full formulations with keyboard focus and keeps FR/NFR and empty results usable
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > reveals a directly selected requirement from another category
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+x·
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/workspace/workspace-requirements.test.tsx > filters candidate requirements and links evidence to an exact source version
+Error: expect(element).toHaveAttribute("href", "/documents?version=944a4668-0000-4000-8000-944a46680000&fragment=07d46a33-0000-4000-8000-07d46a330000&run=3c9d57fc-0000-4000-8000-3c9d57fc0000") // element.getAttribute("href") === "/documents?version=944a4668-0000-4000-8000-944a46680000&fragment=07d46a33-0000-4000-8000-07d46a330000&run=3c9d57fc-0000-4000-8000-3c9d57fc0000"
+
+Expected the element to have attribute:
+  href="/documents?version=944a4668-0000-4000-8000-944a46680000&fragment=07d46a33-0000-4000-8000-07d46a330000&run=3c9d57fc-0000-4000-8000-3c9d57fc0000"
+Received:
+  href="/documents?version=944a4668-0000-4000-8000-944a46680000&fragment=07d46a33-0000-4000-8000-07d46a330000&run=3c9d57fc-0000-4000-8000-3c9d57fc0000&returnTo=%2Frequirements"
+ ❯ src/pages/workspace/workspace-requirements.test.tsx:151:20
+    149|   expect(screen.queryByText(fixtureId('req-1'))).not.toBeInTheDocument…
+    150|   const evidence = screen.getByRole('link', { name: 'Источник · Строка…
+    151|   expect(evidence).toHaveAttribute(
+       |                    ^
+    152|     'href',
+    153|     `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragm…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/pages/workspace/workspace-requirements.test.tsx > searches full formulations with keyboard focus and keeps FR/NFR and empty results usable
+Error: expect(element).toHaveAttribute("href", "/documents?version=944a4668-0000-4000-8000-944a46680000&fragment=07d46a33-0000-4000-8000-07d46a330000&run=3c9d57fc-0000-4000-8000-3c9d57fc0000") // element.getAttribute("href") === "/documents?version=944a4668-0000-4000-8000-944a46680000&fragment=07d46a33-0000-4000-8000-07d46a330000&run=3c9d57fc-0000-4000-8000-3c9d57fc0000"
+
+Expected the element to have attribute:
+  href="/documents?version=944a4668-0000-4000-8000-944a46680000&fragment=07d46a33-0000-4000-8000-07d46a330000&run=3c9d57fc-0000-4000-8000-3c9d57fc0000"
+Received:
+  href="/documents?version=944a4668-0000-4000-8000-944a46680000&fragment=07d46a33-0000-4000-8000-07d46a330000&run=3c9d57fc-0000-4000-8000-3c9d57fc0000&returnTo=%2Frequirements%3Fq%3D%26category%3Dnon_functional"
+ ❯ src/pages/workspace/workspace-requirements.test.tsx:425:60
+    423|   await user.clear(search);
+    424|   expect(screen.getByRole('button', { name: 'Обсудить' })).toBeVisible…
+    425|   expect(screen.getByRole('link', { name: /Источник ·/ })).toHaveAttri…
+       |                                                            ^
+    426|     'href',
+    427|     `/documents?version=${source.version_id}&fragment=${source.fragmen…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 21 passed (23)
+   Start at  23:05:47
+   Duration  7.06s (environment 34%, tests 32%, import 14%, transform 13%, setup 6%)
+

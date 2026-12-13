@@ -10,7 +10,10 @@ import { recordExtraction } from '../../shared/api/queries/use-extraction-histor
 import { errorText } from '../../shared/api/transport/resource-client';
 import { Button } from '../../shared/ui/button';
 import { PipelineChanges } from '../../shared/ui/content/pipeline-changes';
-import { ExtractionTechnicalDetails, ExtractionWarnings } from './extraction-status-details';
+import {
+  ExtractionTechnicalDetails,
+  ExtractionWarnings,
+} from '../../shared/ui/content/extraction-status-details';
 import { ExtractionCoverageNotice } from './coverage-notice';
 
 const statusText: Readonly<Record<Extraction['status'], string>> = {

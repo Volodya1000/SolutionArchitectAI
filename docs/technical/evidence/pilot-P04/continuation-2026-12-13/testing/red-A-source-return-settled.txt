@@ -1,0 +1,23 @@
+ExpectError: expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+
+Call Log:
+- Timeout 5000ms exceeded while waiting on the predicate
+    at captureRawStack (/workspace/SolutionArchitectAI/frontend/node_modules/.pnpm/playwright-core@1.65.1/node_modules/playwright-core/lib/coreBundle.js:9551:17)
+    at callMatcherAsStep (/workspace/SolutionArchitectAI/frontend/node_modules/.pnpm/playwright@1.65.1/node_modules/playwright/lib/matchers/expect.js:13342:57)
+    at Object.toBe (/workspace/SolutionArchitectAI/frontend/node_modules/.pnpm/playwright@1.65.1/node_modules/playwright/lib/matchers/expect.js:13334:23)
+    at /workspace/SolutionArchitectAI/docs/technical/evidence/pilot-P04/continuation-2026-12-13/check-source-return.cjs:47:24 {
+  matcherResult: {
+    pass: false,
+    message: 'expect(received).toBe(expected) // Object.is equality\n' +
+      '\n' +
+      'Expected: true\n' +
+      'Received: false\n' +
+      '\n' +
+      'Call Log:\n' +
+      '- Timeout 5000ms exceeded while waiting on the predicate',
+    name: 'toBe'
+  }
+}

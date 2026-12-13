@@ -2,6 +2,7 @@ import json
 
 from pydantic import BaseModel
 
+from backend.test_helpers.clarification_models import review_classification, review_payload
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationPayload,
     ContextSource,
@@ -59,18 +60,22 @@ class CrossSectionModel:
             )
             return StructuredResponse(
                 json.dumps(
-                    {
-                        "resolved": answer is not None,
-                        "reason": "Проверены источники",
-                        "evidence": [
-                            {
-                                "fragment_id": answer.fragment_id,
-                                "quote": "При отказе отклонить запрос.",
-                            }
-                        ]
-                        if answer
-                        else [],
-                    }
+                    review_payload(
+                        _schema,
+                        {
+                            "resolved": answer is not None,
+                            "reason": "Проверены источники",
+                            **review_classification(_schema),
+                            "evidence": [
+                                {
+                                    "fragment_id": answer.fragment_id,
+                                    "quote": "При отказе отклонить запрос.",
+                                }
+                            ]
+                            if answer
+                            else [],
+                        },
+                    )
                 ),
                 "stop",
             )

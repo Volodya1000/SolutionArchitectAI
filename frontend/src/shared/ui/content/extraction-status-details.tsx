@@ -1,11 +1,11 @@
-import type { ExtractionSummary } from '../../shared/api/resources/extractions';
-import { parserWarningText } from '../../shared/api/resources/documents';
+import type { ExtractionSummary } from '../../api/resources/extractions';
+import { parserWarningText, pdfLayoutWarning } from '../../api/resources/documents';
 
 function warningText(warning: string): string | null {
   if (warning === 'cross_part_semantic_review_required')
     return 'Противоречия между частями документа не проверены.';
   if (
-    warning === 'pdf_layout_and_tables_require_manual_review' ||
+    warning === pdfLayoutWarning ||
     /^pdf_pages_without_text:[1-9]\d*(?:,[1-9]\d*)*$/u.test(warning)
   )
     return parserWarningText(warning);
@@ -13,12 +13,13 @@ function warningText(warning: string): string | null {
 }
 
 export function ExtractionWarnings({ warnings }: { warnings: string[] }) {
-  const messages = warnings.map(warningText);
+  const unique = [...new Set(warnings)];
+  const messages = unique.map(warningText);
   return (
     <>
       {messages.map((message, index) =>
         message ? (
-          <p className="notice evidence-warning" key={warnings[index]}>
+          <p className="notice evidence-warning" key={unique[index]}>
             {message}
           </p>
         ) : null,

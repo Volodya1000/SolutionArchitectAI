@@ -4,14 +4,17 @@ import { requirementLabel } from '../../shared/ui/labels/resource-labels';
 import { categories, type Requirement } from '../../shared/api/resources/extractions';
 import { Evidence } from './evidence';
 import { DiscussButton } from '../clarifications';
-import { useSearchParams } from 'react-router';
-import { useEffect } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { readSourceReturn } from '../../shared/ui/navigation/source-return-state';
+import { restoreSourcePosition } from '../../shared/ui/navigation/restore-source-position';
 import {
   questionBlocksCompletion,
   type Decision,
   type Question,
 } from '../../shared/api/resources/clarifications';
 import { RequirementClarifications } from './requirement-clarifications';
+import { resultLocation } from './result-location';
 
 export function RequirementTable({
   requirements,
@@ -27,16 +30,39 @@ export function RequirementTable({
   decisions?: Decision[];
 }) {
   const [search] = useSearchParams();
-  const selectedId = search.get('requirement');
-  useEffect(() => {
+  const location = useLocation();
+  const saved = useMemo(
+    () => readSourceReturn(location.pathname + location.search),
+    [location.pathname, location.search],
+  );
+  const { targetId } = resultLocation(search, location.hash);
+  const selectedId = targetId?.startsWith('requirement-')
+    ? targetId.slice('requirement-'.length)
+    : saved?.id;
+  const register = useRef<HTMLDivElement>(null);
+  const restored = useRef<string | null>(null);
+  useLayoutEffect(() => {
     const row = selectedId ? document.getElementById(`requirement-${selectedId}`) : null;
-    row?.scrollIntoView?.({ block: 'center' });
-    row?.focus();
-  }, [selectedId, requirements]);
+    if (!row || restored.current === location.key) return;
+    if (saved && saved.id === selectedId && register.current) {
+      return restoreSourcePosition(register.current, row, saved, () => {
+        restored.current = location.key;
+      });
+    } else {
+      row.scrollIntoView?.({ block: 'center' });
+      row.focus();
+    }
+    restored.current = location.key;
+  }, [selectedId, requirements, saved, location.key]);
   if (requirements.length === 0)
     return <p className="notice">В выбранной категории пока нет кандидатов требований.</p>;
   return (
-    <div className="table-scroll register-scroll" aria-label="Таблица требований">
+    <div
+      ref={register}
+      data-source-register
+      className="table-scroll register-scroll"
+      aria-label="Таблица требований"
+    >
       <table className="workspace-table requirements-table">
         <caption className="sr-only">Кандидаты требований</caption>
         <thead>
@@ -52,7 +78,7 @@ export function RequirementTable({
             <tr
               key={requirement.id}
               id={`requirement-${requirement.id}`}
-              aria-selected={search.get('requirement') === requirement.id}
+              aria-selected={selectedId === requirement.id}
               tabIndex={-1}
             >
               <td>
@@ -85,7 +111,7 @@ export function RequirementTable({
               </td>
               <td>
                 <span className="register-status">
-                  {requirementState(requirement.id, questions, decisions)}
+                  {requirementState(requirement.id, requirement.category, questions, decisions)}
                 </span>
               </td>
               <td>
@@ -93,6 +119,8 @@ export function RequirementTable({
                   sources={requirement.sources}
                   originalText={requirement.original_text}
                   runId={runId}
+                  requirementId={requirement.id}
+                  requirementText={requirement.normalized_text}
                 />
                 <DiscussButton
                   subject={{ kind: 'requirement', run_id: runId, requirement_id: requirement.id }}
@@ -106,7 +134,12 @@ export function RequirementTable({
   );
 }
 
-function requirementState(id: string, questions: Question[], decisions: Decision[]): string {
+function requirementState(
+  id: string,
+  category: Requirement['category'],
+  questions: Question[],
+  decisions: Decision[],
+): string {
   const related = questions.filter((question) => question.requirement_ids.includes(id));
   if (related.some(questionBlocksCompletion)) return 'Требуется решение';
   if (related.some((question) => question.status === 'open')) return 'Открытый вопрос';
@@ -123,5 +156,7 @@ function requirementState(id: string, questions: Question[], decisions: Decision
     return 'Допущение · открытый риск';
   if (current.some((decision) => decision.kind === 'answer')) return 'Ответ архитектора';
   if (current.some((decision) => decision.kind === 'assumption')) return 'Допущение подтверждено';
-  return 'Кандидат из документа';
+  return ['gap', 'contradiction'].includes(category)
+    ? 'Вывод модели · кандидат'
+    : 'Кандидат из документа';
 }

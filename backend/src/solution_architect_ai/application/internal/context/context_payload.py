@@ -11,6 +11,16 @@ class PromptFragment:
 
 
 @dataclass(frozen=True)
+class InventoryPromptFragment(PromptFragment):
+    parser_section_heading: bool | None = None
+
+
+@dataclass(frozen=True)
 class ContextPayload:
     analysis_scope: str
     fragments: list[PromptFragment]
+
+
+@dataclass(frozen=True)
+class InventoryContextPayload(ContextPayload):
+    primary_fragment_ids: list[str]

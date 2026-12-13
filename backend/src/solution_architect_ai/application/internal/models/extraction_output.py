@@ -83,3 +83,31 @@ class RequirementsExtraction(DTO):
                     field_path=f"{collection}.{index}.description",
                 )
         return self
+
+
+class NonRequirementFragment(DTO):
+    fragment_id: Content
+    kind: Literal["document_title", "section_heading", "author_or_revision"]
+    reason: Content
+
+
+class RequirementsInventory(RequirementsExtraction):
+    requirements: Annotated[
+        list[ExtractedRequirement],
+        Field(
+            max_length=500,
+            description=(
+                "Preserve source clauses verbatim; clean layout/subjects, never summarize qualifiers."
+            ),
+        ),
+    ]
+    non_requirement_fragments: list[NonRequirementFragment] = Field(
+        max_length=500,
+        description=(
+            "Only titles, headings, author/revision; facts, exclusions and table data are requirements."
+        ),
+    )
+
+
+def extraction_output_schema(prompt_version: str) -> type[RequirementsExtraction]:
+    return RequirementsInventory if prompt_version == "extract-12" else RequirementsExtraction

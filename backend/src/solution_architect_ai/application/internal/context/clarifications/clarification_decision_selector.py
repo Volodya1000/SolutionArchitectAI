@@ -13,7 +13,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
 
 
 def applicable_review_decisions(
-    context: ClarificationContext, question: ClarificationQuestion
+    context: ClarificationContext, question: ClarificationQuestion | None = None
 ) -> list[DecisionResult]:
     matcher: ClarificationHistoryMatcher = ClarificationHistoryMatcher(
         context.all_fragments or context.part.fragments, context.requirements
@@ -23,7 +23,11 @@ def applicable_review_decisions(
         for previous in context.history
         if previous.status != "open"
         and matcher.rebind(previous) is not None
-        and not (question.previous_basis is not None and previous.gap_key == question.gap_key)
+        and not (
+            question is not None
+            and question.previous_basis is not None
+            and previous.gap_key == question.gap_key
+        )
     }
     return [
         decision
@@ -32,7 +36,8 @@ def applicable_review_decisions(
         and (
             revisions.get(decision.question_id) == decision.question_revision
             or (
-                question.status == "answered"
+                question is not None
+                and question.status == "answered"
                 and decision.kind == "answer"
                 and decision.question_id == question.id
                 and decision.question_revision == question.revision

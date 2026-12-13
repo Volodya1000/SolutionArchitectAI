@@ -92,7 +92,9 @@ def text_fragment(value: object) -> dict[str, str] | None:
     return None
 
 
-def controlled_conflict_evidence(fragments: list[dict[str, str]]) -> list[dict[str, str]]:
+def controlled_conflict_evidence(
+    fragments: list[dict[str, str]],
+) -> list[dict[str, str]]:
     if not any(MANDATORY_CONFLICT_MARKER in fragment["text"] for fragment in fragments):
         return []
     return [
@@ -102,7 +104,31 @@ def controlled_conflict_evidence(fragments: list[dict[str, str]]) -> list[dict[s
     ][:2]
 
 
+def conflict_assessment_answer(body: object) -> str:
+    conflict_evidence: list[dict[str, str]] = controlled_conflict_evidence(document_fragments(body))
+    return json.dumps(
+        {
+            "status": "confirmed" if len(conflict_evidence) == 2 else "candidate",
+            "reason": "Требование противоречит обязательному правилу. Требуется фактическое урегулирование."
+            if len(conflict_evidence) == 2
+            else "Недостаточно исходных утверждений для подтверждения конфликта",
+            **(
+                {
+                    "evidence_fragment_ids": [item["fragment_id"] for item in conflict_evidence]
+                    if len(conflict_evidence) == 2
+                    else []
+                }
+                if schema_property_requested(body, "evidence_fragment_ids")
+                else {"evidence": conflict_evidence if len(conflict_evidence) == 2 else []}
+            ),
+        },
+        ensure_ascii=False,
+    )
+
+
 def extracted_requirements(body: object) -> str:
+    if schema_field_requested(body, "source_fragment_ids"):
+        return extractive_inventory(body)
     evidence: list[dict[str, str]] = controlled_conflict_evidence(document_fragments(body))
     if len(evidence) == 2:
         return json.dumps(
@@ -115,6 +141,7 @@ def extracted_requirements(body: object) -> str:
                         "evidence": evidence,
                     }
                 ],
+                **controlled_inventory(body),
             },
             ensure_ascii=False,
         )
@@ -135,8 +162,294 @@ def extracted_requirements(body: object) -> str:
                 }
             )
     return json.dumps(
-        {"requirements": requirements, "gaps": [], "contradictions": []}, ensure_ascii=False
+        {
+            "requirements": requirements,
+            "gaps": [],
+            "contradictions": [],
+            **controlled_inventory(body),
+        },
+        ensure_ascii=False,
     )
+
+
+def classify_rows(body: object, inventory: str) -> str:
+    data: dict[str, list[dict[str, object]]] = json.loads(inventory)
+    rows: list[dict[str, object]] = data["requirements"]
+    rows.extend(
+        {"category": "author_or_revision", "source_fragment_ids": [item["fragment_id"]]}
+        for item in document_fragments(body)
+        if MANDATORY_CONFLICT_MARKER in item["text"]
+    )
+    return json.dumps({"rows": rows, "contradictions": data["contradictions"]})
+
+
+def extractive_inventory(body: object) -> str:
+    fragments: list[dict[str, str]] = document_fragments(body)
+    conflicting: list[dict[str, str]] = controlled_conflict_evidence(fragments)
+    grouped: dict[str, list[dict[str, str]]] = {}
+    for fragment in fragments:
+        grouped.setdefault(fragment["fragment_id"].split(":", 1)[0], []).append(fragment)
+    inventory: str = json.dumps(
+        {
+            "requirements": []
+            if conflicting
+            else [
+                {
+                    "category": "non_functional"
+                    if any(
+                        "NFR" in fragment["text"] or "SLA" in fragment["text"] for fragment in group
+                    )
+                    else "functional",
+                    "source_fragment_ids": [
+                        fragment["fragment_id"] for fragment in group[start : start + 20]
+                    ],
+                }
+                for group in grouped.values()
+                if not any(MANDATORY_CONFLICT_MARKER in fragment["text"] for fragment in group)
+                for start in range(0, len(group), 20)
+            ],
+            "contradictions": [
+                {"source_fragment_ids": [item["fragment_id"] for item in conflicting]}
+            ]
+            if conflicting
+            else [],
+            **controlled_inventory(body),
+        },
+        ensure_ascii=False,
+    )
+
+    return classify_rows(body, inventory) if schema_field_requested(body, "rows") else inventory
+
+
+def controlled_inventory(body: object) -> dict[str, object]:
+    # The controlled conflict marker is test metadata. Older extraction schemas
+    # must continue receiving their exact legacy wire shape.
+    if not isinstance(body, dict):
+        return {}
+    messages: object = body.get("messages")
+    if not native_inventory_requested(body) and (
+        not isinstance(messages, list)
+        or not any(
+            isinstance(message, dict)
+            and message.get("role") == "system"
+            and isinstance(message.get("content"), str)
+            and '"non_requirement_fragments"' in str(message["content"])
+            for message in messages
+        )
+    ):
+        return {}
+    return {
+        "non_requirement_fragments": [
+            {
+                "fragment_id": fragment["fragment_id"],
+                "kind": "author_or_revision",
+                "reason": "Deterministic adapter control metadata",
+            }
+            for fragment in document_fragments(body)
+            if MANDATORY_CONFLICT_MARKER in fragment["text"]
+        ]
+    }
+
+
+def native_inventory_requested(body: dict[str, object]) -> bool:
+    return native_schema_property(body, "non_requirement_fragments")
+
+
+def native_schema_property(body: dict[str, object], name: str) -> bool:
+    schema: object = body.get("response_format")
+    for key in ("json_schema", "schema", "properties"):
+        if not isinstance(schema, dict):
+            return False
+        schema = schema.get(key)
+    return isinstance(schema, dict) and name in schema
+
+
+def schema_property_requested(body: object, name: str) -> bool:
+    if not isinstance(body, dict):
+        return False
+    messages: object = body.get("messages")
+    return native_schema_property(body, name) or (
+        isinstance(messages, list)
+        and any(
+            isinstance(message, dict)
+            and message.get("role") == "system"
+            and isinstance(message.get("content"), str)
+            and f'"{name}"' in str(message["content"])
+            for message in messages
+        )
+    )
+
+
+def schema_field_requested(body: object, name: str) -> bool:
+    if not isinstance(body, dict):
+        return False
+    return schema_property_requested(body, name) or f'"{name}"' in json.dumps(
+        body.get("response_format", {})
+    )
+
+
+def compact_check(body: object, verdict: dict[str, object]) -> str:
+    payload: dict[str, object] = next(
+        item for item in request_payloads(body) if item.get("role") == "clarification_review"
+    )
+    subject: dict[str, object] = (
+        payload["question"] if isinstance(payload["question"], dict) else {}
+    )
+    fragments: list[dict[str, str]] = document_fragments(body)
+    keys: list[str] = decision_subject_identifiers(subject, fragments)
+    later: bool = any("[clarification:nonblocking]" in fragment["text"] for fragment in fragments)
+    return json.dumps(
+        {
+            "checks": [
+                {
+                    "outcome": "answered"
+                    if verdict["resolved"]
+                    else "later"
+                    if later
+                    else "required",
+                    "reason": verdict["reason"],
+                    "evidence_fragment_ids": keys,
+                    "answer_decision_ids": verdict.get("answer_decision_ids", []),
+                }
+            ]
+        },
+        ensure_ascii=False,
+    )
+
+
+def question_review_answer(body: object, verdict: dict[str, object]) -> str:
+    if schema_field_requested(body, "checks"):
+        return compact_check(body, verdict)
+    if schema_field_requested(body, "component_index"):
+        return decision_review_answer(body, verdict)
+    if schema_property_requested(body, "blocking_justified"):
+        verdict.update({"relevance": "business_decision", "blocking_justified": True})
+    if schema_property_requested(body, "evidence_fragment_ids"):
+        evidence: object = verdict.pop("evidence", [])
+        verdict["evidence_fragment_ids"] = (
+            [item["fragment_id"] for item in evidence if isinstance(item, dict)]
+            if isinstance(evidence, list)
+            else []
+        )
+    return json.dumps(verdict, ensure_ascii=False)
+
+
+def decision_review_answer(body: object, verdict: dict[str, object]) -> str:
+    payload: dict[str, object] = next(
+        item for item in request_payloads(body) if item.get("role") == "clarification_review"
+    )
+    fragments: list[dict[str, str]] = document_fragments(body)
+    subject: dict[str, object] = (
+        payload["question"] if isinstance(payload["question"], dict) else {}
+    )
+    identifiers: list[str] = decision_subject_identifiers(subject, fragments)
+    blocking: bool = not any(
+        "[clarification:nonblocking]" in fragment["text"] for fragment in fragments
+    )
+    evidence: object = verdict.get("evidence", [])
+    answer_sources: list[str] = (
+        [str(item["fragment_id"]) for item in evidence if isinstance(item, dict)]
+        if isinstance(evidence, list)
+        else []
+    )
+    resolved: bool = verdict.get("resolved") is True
+    result: dict[str, object] = {
+        "resolved": resolved,
+        "reason": verdict["reason"],
+        "evidence_fragment_ids": answer_sources
+        if resolved and not verdict.get("answer_decision_ids")
+        else [],
+        "answer_decision_ids": verdict.get("answer_decision_ids", []),
+        "decisions": []
+        if resolved
+        else [
+            {
+                "component_index": 0,
+                "decision": {
+                    "gap_key": "query:outside-window",
+                    "text": subject.get("text", "Какое правило применяется?"),
+                    "basis": subject.get("basis", "Правило не определено"),
+                    "dependent_decision": subject.get("dependent_decision", "Обработка запроса"),
+                    "blocking": blocking,
+                    "subject_fragment_ids": identifiers,
+                },
+                "in_scope": True,
+                "premise_supported": True,
+                "answer_present": False,
+                "design_dependency": "blocking" if blocking else "nonblocking",
+                "reason": "Требуется исходное решение",
+                "evidence_fragment_ids": identifiers,
+            }
+        ],
+    }
+    if schema_field_requested(body, "assessments"):
+        result.pop("decisions")
+        result["assessments"] = (
+            []
+            if resolved
+            else fixed_assessments(payload.get("components", []), identifiers, blocking)
+        )
+    return json.dumps(authority_review_output(body, result), ensure_ascii=False)
+
+
+def authority_review_output(body: object, result: dict[str, object]) -> dict[str, object]:
+    if not schema_field_requested(body, "needs"):
+        return result
+    return {
+        **result,
+        "needs": []
+        if result.get("resolved") is True
+        else fixed_need_proofs(result.get("assessments", result.get("decisions"))),
+    }
+
+
+def decision_subject_identifiers(
+    subject: dict[str, object], fragments: list[dict[str, str]]
+) -> list[str]:
+    supplied: object = subject.get("subject_fragment_ids")
+    if isinstance(supplied, list) and supplied:
+        return [item for item in supplied if isinstance(item, str)]
+    return [
+        fragment["fragment_id"]
+        for fragment in fragments
+        if MANDATORY_CONFLICT_MARKER not in fragment["text"]
+    ][:1]
+
+
+def fixed_need_proofs(components: object) -> list[dict[str, object]]:
+    if not isinstance(components, list):
+        return []
+    return [
+        {
+            "component_index": component["component_index"],
+            "authority": "stakeholder",
+            "requires_stakeholder_choice": True,
+            "minimum_compliant_behavior": "The explicit incomplete rule needs the owner's response policy.",
+            "reason": "The missing response is a business decision in the controlled fixture.",
+        }
+        for component in components
+        if isinstance(component, dict)
+    ]
+
+
+def fixed_assessments(
+    components: object, identifiers: list[str], blocking: bool
+) -> list[dict[str, object]]:
+    if not isinstance(components, list):
+        return []
+    return [
+        {
+            "component_index": component["component_index"],
+            "in_scope": True,
+            "premise_supported": True,
+            "answer_present": False,
+            "design_dependency": "blocking" if blocking else "nonblocking",
+            "reason": "Требуется то же исходное решение",
+            "evidence_fragment_ids": identifiers,
+        }
+        for component in components
+        if isinstance(component, dict)
+    ]
 
 
 def request_payloads(body: object) -> list[dict[str, object]]:
@@ -202,19 +515,7 @@ def structured_answer(body: object) -> str:
     if design is not None:
         return design
     if any(payload.get("role") == "conflict_assessment" for payload in request_payloads(body)):
-        conflict_evidence: list[dict[str, str]] = controlled_conflict_evidence(
-            document_fragments(body)
-        )
-        return json.dumps(
-            {
-                "status": "confirmed" if len(conflict_evidence) == 2 else "candidate",
-                "reason": "Требование противоречит обязательному правилу. Требуется фактическое урегулирование."
-                if len(conflict_evidence) == 2
-                else "Недостаточно исходных утверждений для подтверждения конфликта",
-                "evidence": conflict_evidence if len(conflict_evidence) == 2 else [],
-            },
-            ensure_ascii=False,
-        )
+        return conflict_assessment_answer(body)
     if any(payload.get("role") == "clarification_review" for payload in request_payloads(body)):
         review_payload: dict[str, object] = next(
             payload
@@ -223,19 +524,20 @@ def structured_answer(body: object) -> str:
         )
         mandatory: str | None = mandatory_review_answer(review_payload)
         if mandatory is not None:
-            return mandatory
+            verdict: dict[str, object] = json.loads(mandatory)
+            return question_review_answer(body, verdict)
         evidence: list[dict[str, str]] = [
             {"fragment_id": fragment["fragment_id"], "quote": fragment["text"]}
             for fragment in document_fragments(body)
             if "Запрос даты вне окна отклоняется" in fragment["text"]
         ]
-        return json.dumps(
+        return question_review_answer(
+            body,
             {
                 "resolved": bool(evidence),
                 "reason": "Проверены выбранные источники",
                 "evidence": evidence,
             },
-            ensure_ascii=False,
         )
     payload: dict[str, object] | None = clarification_payload(body)
     return (
@@ -249,7 +551,19 @@ def clarification_questions(body: object, payload: dict[str, object]) -> str:
     fragments: list[dict[str, str]] = document_fragments(body)
     if any(MANDATORY_CONFLICT_MARKER in fragment["text"] for fragment in fragments):
         return json.dumps({"questions": []})
-    return source_questions(fragments, payload)
+    generated: str = source_questions(fragments, payload)
+    if not schema_field_requested(body, "subject_fragment_ids"):
+        return generated
+    answer: dict[str, list[dict[str, object]]] = json.loads(generated)
+    for question in answer["questions"]:
+        evidence: object = question.pop("evidence")
+        question.pop("requirement_ids")
+        question["subject_fragment_ids"] = (
+            [item["fragment_id"] for item in evidence if isinstance(item, dict)]
+            if isinstance(evidence, list)
+            else []
+        )
+    return json.dumps(answer, ensure_ascii=False)
 
 
 def source_questions(fragments: list[dict[str, str]], payload: dict[str, object]) -> str:
@@ -264,11 +578,9 @@ def source_questions(fragments: list[dict[str, str]], payload: dict[str, object]
         candidates: object = payload.get("requirements")
         requirements: list[object] = candidates if isinstance(candidates, list) else []
         index: int
+        choices: list[dict[str, str]] = question_source_choices(fragments)
         for index in range(count):
-            fragment: dict[str, str] = next(
-                (item for item in fragments if "R-04" in item["text"]),
-                fragments[min(index, len(fragments) - 1)],
-            )
+            fragment: dict[str, str] = choices[min(index, len(choices) - 1)]
             requirement_id: str | None = matching_requirement(
                 requirements, fragment["fragment_id"], index
             )
@@ -290,6 +602,24 @@ def source_questions(fragments: list[dict[str, str]], payload: dict[str, object]
                     }
                 )
     return json.dumps({"questions": questions}, ensure_ascii=False)
+
+
+def question_source_choices(fragments: list[dict[str, str]]) -> list[dict[str, str]]:
+    grouped: dict[str, list[dict[str, str]]] = {}
+    for fragment in fragments:
+        grouped.setdefault(fragment["fragment_id"].split(":", 1)[0], []).append(fragment)
+    groups: list[list[dict[str, str]]] = [
+        group
+        for group in grouped.values()
+        if any(not item["text"].lstrip().startswith("#") for item in group)
+    ] or list(grouped.values())
+    groups.sort(
+        key=lambda group: (
+            not any("R-04" in item["text"] for item in group),
+            not any("[clarification:" in item["text"] for item in group),
+        )
+    )
+    return [next((item for item in group if "R-04" in item["text"]), group[0]) for group in groups]
 
 
 def matching_requirement(requirements: list[object], fragment_id: str, index: int) -> str | None:

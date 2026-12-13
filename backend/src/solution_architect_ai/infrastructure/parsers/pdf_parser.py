@@ -15,6 +15,7 @@ from solution_architect_ai.domain.documents import (
     ParsedDocument,
     SourceLocator,
 )
+from solution_architect_ai.domain.requirements import CoverageWarning
 from solution_architect_ai.infrastructure.parsers.document_fragments import (
     PARSER_VERSION,
     check_parse_size,
@@ -54,7 +55,7 @@ def extract_pdf(
         check_parse_size(size, len(fragments))
     if not fragments:
         raise DocumentFailure(DocumentErrorCode.NO_TEXT)
-    warnings: list[str] = ["pdf_layout_and_tables_require_manual_review"]
+    warnings: list[str] = [CoverageWarning.PDF_LAYOUT_REVIEW.value]
     if empty:
         warnings.append("pdf_pages_without_text:" + ",".join(empty))
     return ParsedDocument(

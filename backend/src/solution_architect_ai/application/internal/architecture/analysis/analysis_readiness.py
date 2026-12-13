@@ -5,14 +5,40 @@ from uuid import UUID
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
 from solution_architect_ai.application.models.inbound.clarification_models import (
+    ClarificationMetadata,
     ClarificationView,
     CompletedCycle,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
+    CoverageView,
     ExtractionView,
     RequirementView,
 )
+from solution_architect_ai.domain.requirements import CoverageWarning
 from solution_architect_ai.domain.runs import RunStatus
+
+
+def processing_complete(extraction: ExtractionView) -> bool:
+    coverage: CoverageView = extraction.coverage
+    if not (
+        extraction.progress.completed_parts == extraction.progress.total_parts > 0
+        and coverage.processed_fragments == coverage.total_fragments > 0
+    ):
+        return False
+    # Saved PDFs report incomplete coverage even when only visual review remains.
+    warnings: set[str] = set(coverage.warnings)
+    if warnings == {CoverageWarning.PDF_LAYOUT_REVIEW}:
+        return True
+    return coverage.complete and warnings <= {CoverageWarning.CROSS_PART_REVIEW}
+
+
+def review_complete(clarification: ClarificationView) -> bool:
+    metadata: ClarificationMetadata | None = clarification.metadata
+    return (
+        clarification.initialized
+        and not clarification.resume_pending
+        and (metadata is None or metadata.coverage is None or metadata.coverage.complete)
+    )
 
 
 def validate_analysis_selection(
@@ -20,9 +46,10 @@ def validate_analysis_selection(
 ) -> None:
     if (
         extraction.status != RunStatus.COMPLETED
-        or not extraction.coverage.complete
-        or not clarification.initialized
-        or clarification.resume_pending
+        or not processing_complete(extraction)
+        or extraction.id != command.run_id
+        or clarification.run_id != extraction.id
+        or not review_complete(clarification)
     ):
         raise ArchitectureFailure(
             "analysis_version_conflict", "Select a complete, unchanged analysis cycle"

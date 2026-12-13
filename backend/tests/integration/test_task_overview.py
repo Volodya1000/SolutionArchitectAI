@@ -279,7 +279,7 @@ async def test_imported_analysis_exposes_intermediate_projections_without_ready_
     assert view.architecture.draft_version == 1
     assert view.architecture.analysis_id == extraction.id
     assert view.architecture.selected_analysis_matches
-    assert view.metrics[0].count == 11
+    assert view.metrics[0].count == 45
     assert (view.metrics[3].count, view.metrics[3].expected_count) == (0, 7)
     assert len(view.architecture.available_artifacts) == 3
     for artifact in view.architecture.available_artifacts:

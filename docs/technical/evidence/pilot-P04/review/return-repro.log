@@ -1,0 +1,906 @@
+
+ RUN  v5.1.1 /workspace/p04-independent-review/frontend
+
+ × .build/return-repro.test.tsx > returns to the originating analysis when history changes while the source is open 379ms
+   → Unable to find an element with the text: Исходный выбранный анализ. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-label[39m=[32m"Рабочая область требований"[39m
+      [33mclass[39m=[32m"workspace-content"[39m
+      [33mrole[39m=[32m"region"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page-intro register-intro"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mТребования[0m
+        [36m</h1>[39m
+      [36m</div>[39m
+      [36m<details[39m
+        [33mclass[39m=[32m"analysis-picker"[39m
+      [36m>[39m
+        [36m<summary>[39m
+          [0mСменить анализ[0m
+          [0m [0m
+          [36m<span[39m
+            [33mclass[39m=[32m"analysis-selected"[39m
+          [36m>[39m
+            [0m· [0m
+            [0mАнализ от 12.12.2026, 12:10:00 · fake[0m
+          [36m</span>[39m
+        [36m</summary>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field-label"[39m
+        [36m>[39m
+          [0mИстория извлечений[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"История извлечений"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"8c522a71-0000-4000-8000-8c522a710000"[39m
+            [36m>[39m
+              [0mАнализ от 12.12.2026, 12:10:00 · fake[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"4bf95f4e-0000-4000-8000-4bf95f4e0000"[39m
+            [36m>[39m
+              [0mАнализ от 12.12.2026, 12:00:00 · fake[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+      [36m</details>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"run-result"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"register-result-context"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Результаты анализа"[39m
+            [33mclass[39m=[32m"result-tabs"[39m
+            [33mrole[39m=[32m"tablist"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-controls[39m=[32m"result-panel-requirements"[39m
+              [33maria-selected[39m=[32m"true"[39m
+              [33mid[39m=[32m"result-tab-requirements"[39m
+              [33mrole[39m=[32m"tab"[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mТребования[0m
+              [0m [0m
+              [36m<span[39m
+                [33mclass[39m=[32m"tab-count"[39m
+              [36m>[39m
+                [0m1[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-controls[39m=[32m"result-panel-clarifications"[39m
+              [33maria-selected[39m=[32m"false"[39m
+              [33mid[39m=[32m"result-tab-clarifications"[39m
+              [33mrole[39m=[32m"tab"[39m
+              [33mtabindex[39m=[32m"-1"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mУточнения[0m
+              [0m [0m
+              [36m<span[39m
+                [33mclass[39m=[32m"tab-count"[39m
+              [36m>[39m
+                [0m0[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-controls[39m=[32m"result-panel-risks"[39m
+              [33maria-selected[39m=[32m"false"[39m
+              [33mid[39m=[32m"result-tab-risks"[39m
+              [33mrole[39m=[32m"tab"[39m
+              [33mtabindex[39m=[32m"-1"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mРиски[0m
+              [0m [0m
+              [36m<span[39m
+                [33mclass[39m=[32m"tab-count"[39m
+              [36m>[39m
+                [0m0[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"notice"[39m
+          [36m>[39m
+            [0mЦикл [0m
+            [0m1[0m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"result-tab-requirements"[39m
+          [33mid[39m=[32m"result-panel-requirements"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Реестр требований"[39m
+            [33mclass[39m=[32m"surface-card requirement-register"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [0mРеестр требований[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Вид требований"[39m
+              [33mclass[39m=[32m"register-kinds"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-pressed[39m=[32m"true"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mВсе[0m
+                [0m [0m
+                [36m<span>[39m
+                  [0m1[0m
+                [36m</span>[39m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-pressed[39m=[32m"false"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mФункциональные[0m
+                [0m [0m
+                [36m<span>[39m
+                  [0m1[0m
+                [36m</span>[39m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-pressed[39m=[32m"false"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mНефункциональные[0m
+                [0m [0m
+                [36m<span>[39m
+                  [0m0[0m
+                [36m</span>[39m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"section-heading"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"register-search"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"sr-only"[39m
+                [36m>[39m
+                  [0mПоиск требований[0m
+                [36m</span>[39m
+                [36m<input[39m
+                  [33mplaceholder[39m=[32m"Поиск в этой вкладке"[39m
+                  [33mtype[39m=[32m"search"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</label>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"field-label"[39m
+              [36m>[39m
+                [0mДругие категории[0m
+                [36m<select>[39m
+                  [36m<option[39m
+                    [33mdisabled[39m=[32m""[39m
+                    [33mvalue[39m=[32m""[39m
+                  [36m>[39m
+                    [0mВыбрать категорию[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"business_goal"[39m
+                  [36m>[39m
+                    [0mБизнес-цели[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"system_boundary"[39m
+                  [36m>[39m
+                    [0mГраницы системы[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"stakeholder"[39m
+                  [36m>[39m
+                    [0mУчастники и роли[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"data"[39m
+                  [36m>[39m
+                    [0mТребования к данным[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"constraint"[39m
+                  [36m>[39m
+                    [0mОграничения[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"gap"[39m
+                  [36m>[39m
+                    [0mИнформационные пробелы[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"contradiction"[39m
+                  [36m>[39m
+                    [0mПротиворечия[0m
+                  [36m</option>[39m
+                [36m</select>[39m
+              [36m</label>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"notice"[39m
+                [33mrole[39m=[32m"status"[39m
+              [36m>[39m
+                [0mКандидатов: [0m
+                [0m1[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Таблица требований"[39m
+              [33mclass[39m=[32m"table-scroll register-scroll"[39m
+              [33mdata-source-register[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33mclass[39m=[32m"workspace-table requirements-table"[39m
+              [36m>[39m
+                [36m<caption[39m
+                  [33mclass[39m=[32m"sr-only"[39m
+                [36m>[39m
+                  [0mКандидаты требований[0m
+                [36m</caption>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th>[39m
+                      [0mID / категория[0m
+                    [36m</th>[39m
+                    [36m<th>[39m
+                      [0mТребование[0m
+                    [36m</th>[39m
+                    [36m<th>[39m
+                      [0mСостояние[0m
+                    [36m</th>[39m
+                    [36m<th>[39m
+                      [0mИсточник и обсуждение[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody>[39m
+                  [36m<tr[39m
+                    [33maria-selected[39m=[32m"false"[39m
+                    [33mid[39m=[32m"requirement-8d6d496f-0000-4000-8000-8d6d496f0000"[39m
+                    [33mtabindex[39m=[32m"-1"[39m
+                  [36m>[39m
+                    [36m<td>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"requirement-id"[39m
+                      [36m>[39m
+                        [0mКандидат №1[0m
+                      [36m</span>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"category-label"[39m
+                      [36m>[39m
+                        [0mФункциональные[0m
+                      [36m</span>[39m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"requirement-text readable-content"[39m
+                      [36m>[39m
+                        [36m<p>[39m
+                          [0mДругой новый анализ[0m
+                        [36m</p>[39m
+                      [36m</div>[39m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"register-status"[39m
+                      [36m>[39m
+                        [0mКандидат из документа[0m
+                      [36m</span>[39m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [36m<ul[39m
+                        [33mclass[39m=[32m"evidence-list"[39m
+                      [36m>[39m
+                        [36m<li>[39m
+                          [36m<a[39m
+                            [33mclass[39m=[32m"text-link"[39m
+                            [33mdata-discover[39m=[32m"true"[39m
+                            [33mhref[39m=[32m"/documents?version=4671ae97-0000-4000-8000-4671ae970000&fragment=fc8185dd-0000-4000-8000-fc8185dd0000&run=8c522a71-0000-4000-8000-8c522a710000&returnTo=%2Frequirements"[39m
+                          [36m>[39m
+                            [0mИсточник · [0m
+                            [0mСтрока 1[0m
+                          [36m</a>[39m
+                          [36m<details>[39m
+                            [36m<summary>[39m
+                              [0mОригинал цитаты[0m
+                            [36m</summary>[39m
+                            [36m<pre[39m
+                              [33mclass[39m=[32m"source-original"[39m
+                            [36m>[39m
+                              [0mСтарое требование[0m
+                            [36m</pre>[39m
+                            [36m<details>[39m
+                              [36m<summary>[39m
+                                [0mТехнические сведения[0m
+                              [36m</summary>[39m
+                              [36m<p[39m
+                                [33mclass[39m=[32m"version-meta"[39m
+                              [36m>[39m
+                                [0mВерсия [0m
+                                [0m4671ae97-0000-4000-8000-4671ae970000[0m
+                              [36m</p>[39m
+                              [36m<p[39m
+                                [33mclass[39m=[32m"version-meta"[39m
+                              [36m>[39m
+                                [0mSHA-256: [0m
+                                [0mcec577d1000040008000cec577d10000cec577d1000040008000cec577d10000[0m
+                              [36m</p>[39m
+                            [36m</details>[39m
+                          [36m</details>[39m
+                        [36m</li>[39m
+                      [36m</ul>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"discussion-action"[39m
+                      [36m>[39m
+                        [36m<button[39m
+                          [33mclass[39m=[32m"button button-ghost discuss-button"[39m
+                        [36m>[39m
+                          [36m<svg[39m
+                            [33maria-hidden[39m=[32m"true"[39m
+                            [33mclass[39m=[32m"lucide lucide-message-square"[39m
+                            [33mfill[39m=[32m"none"[39m
+                            [33mheight[39m=[32m"14"[39m
+                            [33mstroke[39m=[32m"currentColor"[39m
+                            [33mstroke-linecap[39m=[32m"round"[39m
+                            [33mstroke-linejoin[39m=[32m"round"[39m
+                            [33mstroke-width[39m=[32m"2"[39m
+                            [33mviewBox[39m=[32m"0 0 24 24"[39m
+                            [33mwidth[39m=[32m"14"[39m
+                            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                          [36m>[39m
+                            [36m<path[39m
+                              [33md[39m=[32m"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"[39m
+                            [36m/>[39m
+                          [36m</svg>[39m
+                          [0mОбсудить[0m
+                        [36m</button>[39m
+                      [36m</div>[39m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                [36m</tbody>[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"result-tab-clarifications"[39m
+          [33mhidden[39m=[32m""[39m
+          [33mid[39m=[32m"result-panel-clarifications"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+        [36m/>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"result-tab-risks"[39m
+          [33mhidden[39m=[32m""[39m
+          [33mid[39m=[32m"result-panel-risks"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+        [36m/>[39m
+        [0m [0m
+      [36m</div>[39m
+      [36m<details[39m
+        [33mclass[39m=[32m"analysis-details"[39m
+      [36m>[39m
+        [36m<summary>[39m
+          [0mИзвлечение завершено[0m
+          [0m · сведения об анализе[0m
+        [36m</summary>[39m
+      [36m</details>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page-intro register-intro"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"text-link"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/?run=8c522a71-0000-4000-8000-8c522a710000"[39m
+        [36m>[39m
+          [0mВернуться к обзору проектирования[0m
+        [36m</a>[39m
+        [36m<details>[39m
+          [36m<summary>[39m
+            [0mОб анализе требований[0m
+          [36m</summary>[39m
+          [36m<p>[39m
+            [0mРезультаты анализа — кандидаты для проверки. Цитаты сверены с исходным текстом; это не подтверждает правильность формулировок и категорий.[0m
+          [36m</p>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"text-link"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/documents?run=8c522a71-0000-4000-8000-8c522a710000"[39m
+          [36m>[39m
+            [0mВыбрать документы для нового анализа[0m
+          [36m</a>[39m
+        [36m</details>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ × .build/return-repro.test.tsx > returns to the row whose source was opened even when the register had another selected row 167ms
+   → expect(element).toHaveAttribute("aria-selected", "true") // element.getAttribute("aria-selected") === "true"
+
+Expected the element to have attribute:
+  aria-selected="true"
+Received:
+  aria-selected="false"
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  .build/return-repro.test.tsx > returns to the originating analysis when history changes while the source is open
+TestingLibraryElementError: Unable to find an element with the text: Исходный выбранный анализ. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-label[39m=[32m"Рабочая область требований"[39m
+      [33mclass[39m=[32m"workspace-content"[39m
+      [33mrole[39m=[32m"region"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page-intro register-intro"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mТребования[0m
+        [36m</h1>[39m
+      [36m</div>[39m
+      [36m<details[39m
+        [33mclass[39m=[32m"analysis-picker"[39m
+      [36m>[39m
+        [36m<summary>[39m
+          [0mСменить анализ[0m
+          [0m [0m
+          [36m<span[39m
+            [33mclass[39m=[32m"analysis-selected"[39m
+          [36m>[39m
+            [0m· [0m
+            [0mАнализ от 12.12.2026, 12:10:00 · fake[0m
+          [36m</span>[39m
+        [36m</summary>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field-label"[39m
+        [36m>[39m
+          [0mИстория извлечений[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"История извлечений"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"8c522a71-0000-4000-8000-8c522a710000"[39m
+            [36m>[39m
+              [0mАнализ от 12.12.2026, 12:10:00 · fake[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"4bf95f4e-0000-4000-8000-4bf95f4e0000"[39m
+            [36m>[39m
+              [0mАнализ от 12.12.2026, 12:00:00 · fake[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+      [36m</details>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"run-result"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"register-result-context"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Результаты анализа"[39m
+            [33mclass[39m=[32m"result-tabs"[39m
+            [33mrole[39m=[32m"tablist"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-controls[39m=[32m"result-panel-requirements"[39m
+              [33maria-selected[39m=[32m"true"[39m
+              [33mid[39m=[32m"result-tab-requirements"[39m
+              [33mrole[39m=[32m"tab"[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mТребования[0m
+              [0m [0m
+              [36m<span[39m
+                [33mclass[39m=[32m"tab-count"[39m
+              [36m>[39m
+                [0m1[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-controls[39m=[32m"result-panel-clarifications"[39m
+              [33maria-selected[39m=[32m"false"[39m
+              [33mid[39m=[32m"result-tab-clarifications"[39m
+              [33mrole[39m=[32m"tab"[39m
+              [33mtabindex[39m=[32m"-1"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mУточнения[0m
+              [0m [0m
+              [36m<span[39m
+                [33mclass[39m=[32m"tab-count"[39m
+              [36m>[39m
+                [0m0[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-controls[39m=[32m"result-panel-risks"[39m
+              [33maria-selected[39m=[32m"false"[39m
+              [33mid[39m=[32m"result-tab-risks"[39m
+              [33mrole[39m=[32m"tab"[39m
+              [33mtabindex[39m=[32m"-1"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mРиски[0m
+              [0m [0m
+              [36m<span[39m
+                [33mclass[39m=[32m"tab-count"[39m
+              [36m>[39m
+                [0m0[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"notice"[39m
+          [36m>[39m
+            [0mЦикл [0m
+            [0m1[0m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"result-tab-requirements"[39m
+          [33mid[39m=[32m"result-panel-requirements"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Реестр требований"[39m
+            [33mclass[39m=[32m"surface-card requirement-register"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [0mРеестр требований[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Вид требований"[39m
+              [33mclass[39m=[32m"register-kinds"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-pressed[39m=[32m"true"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mВсе[0m
+                [0m [0m
+                [36m<span>[39m
+                  [0m1[0m
+                [36m</span>[39m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-pressed[39m=[32m"false"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mФункциональные[0m
+                [0m [0m
+                [36m<span>[39m
+                  [0m1[0m
+                [36m</span>[39m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-pressed[39m=[32m"false"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mНефункциональные[0m
+                [0m [0m
+                [36m<span>[39m
+                  [0m0[0m
+                [36m</span>[39m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"section-heading"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"register-search"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"sr-only"[39m
+                [36m>[39m
+                  [0mПоиск требований[0m
+                [36m</span>[39m
+                [36m<input[39m
+                  [33mplaceholder[39m=[32m"Поиск в этой вкладке"[39m
+                  [33mtype[39m=[32m"search"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</label>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"field-label"[39m
+              [36m>[39m
+                [0mДругие категории[0m
+                [36m<select>[39m
+                  [36m<option[39m
+                    [33mdisabled[39m=[32m""[39m
+                    [33mvalue[39m=[32m""[39m
+                  [36m>[39m
+                    [0mВыбрать категорию[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"business_goal"[39m
+                  [36m>[39m
+                    [0mБизнес-цели[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"system_boundary"[39m
+                  [36m>[39m
+                    [0mГраницы системы[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"stakeholder"[39m
+                  [36m>[39m
+                    [0mУчастники и роли[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"data"[39m
+                  [36m>[39m
+                    [0mТребования к данным[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"constraint"[39m
+                  [36m>[39m
+                    [0mОграничения[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"gap"[39m
+                  [36m>[39m
+                    [0mИнформационные пробелы[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"contradiction"[39m
+                  [36m>[39m
+                    [0mПротиворечия[0m
+                  [36m</option>[39m
+                [36m</select>[39m
+              [36m</label>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"notice"[39m
+                [33mrole[39m=[32m"status"[39m
+              [36m>[39m
+                [0mКандидатов: [0m
+                [0m1[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Таблица требований"[39m
+              [33mclass[39m=[32m"table-scroll register-scroll"[39m
+              [33mdata-source-register[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33mclass[39m=[32m"workspace-table requirements-table"[39m
+              [36m>[39m
+                [36m<caption[39m
+                  [33mclass[39m=[32m"sr-only"[39m
+                [36m>[39m
+                  [0mКандидаты требований[0m
+                [36m</caption>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th>[39m
+                      [0mID / категория[0m
+                    [36m</th>[39m
+                    [36m<th>[39m
+                      [0mТребование[0m
+                    [36m</th>[39m
+                    [36m<th>[39m
+                      [0mСостояние[0m
+                    [36m</th>[39m
+                    [36m<th>[39m
+                      [0mИсточник и обсуждение[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody>[39m
+                  [36m<tr[39m
+                    [33maria-selected[39m=[32m"false"[39m
+                    [33mid[39m=[32m"requirement-8d6d496f-0000-4000-8000-8d6d496f0000"[39m
+                    [33mtabindex[39m=[32m"-1"[39m
+                  [36m>[39m
+                    [36m<td>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"requirement-id"[39m
+                      [36m>[39m
+                        [0mКандидат №1[0m
+                      [36m</span>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"category-label"[39m
+                      [36m>[39m
+                        [0mФункциональные[0m
+                      [36m</span>[39m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"requirement-text readable-content"[39m
+                      [36m>[39m
+                        [36m<p>[39m
+                          [0mДругой новый анализ[0m
+                        [36m</p>[39m
+                      [36m</div>[39m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"register-status"[39m
+                      [36m>[39m
+                        [0mКандидат из документа[0m
+                      [36m</span>[39m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [36m<ul[39m
+                        [33mclass[39m=[32m"evidence-list"[39m
+                      [36m>[39m
+                        [36m<li>[39m
+                          [36m<a[39m
+                            [33mclass[39m=[32m"text-link"[39m
+                            [33mdata-discover[39m=[32m"true"[39m
+                            [33mhref[39m=[32m"/documents?version=4671ae97-0000-4000-8000-4671ae970000&fragment=fc8185dd-0000-4000-8000-fc8185dd0000&run=8c522a71-0000-4000-8000-8c522a710000&returnTo=%2Frequirements"[39m
+                          [36m>[39m
+                            [0mИсточник · [0m
+                            [0mСтрока 1[0m
+                          [36m</a>[39m
+                          [36m<details>[39m
+                            [36m<summary>[39m
+                              [0mОригинал цитаты[0m
+                            [36m</summary>[39m
+                            [36m<pre[39m
+                              [33mclass[39m=[32m"source-original"[39m
+                            [36m>[39m
+                              [0mСтарое требование[0m
+                            [36m</pre>[39m
+                            [36m<details>[39m
+                              [36m<summary>[39m
+                                [0mТехнические сведения[0m
+                              [36m</summary>[39m
+                              [36m<p[39m
+                                [33mclass[39m=[32m"version-meta"[39m
+                              [36m>[39m
+                                [0mВерсия [0m
+                                [0m4671ae97-0000-4000-8000-4671ae970000[0m
+                              [36m</p>[39m
+                              [36m<p[39m
+                                [33mclass[39m=[32m"version-meta"[39m
+                              [36m>[39m
+                                [0mSHA-256: [0m
+                                [0mcec577d1000040008000cec577d10000cec577d1000040008000cec577d10000[0m
+                              [36m</p>[39m
+                            [36m</details>[39m
+                          [36m</details>[39m
+                        [36m</li>[39m
+                      [36m</ul>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"discussion-action"[39m
+                      [36m>[39m
+                        [36m<button[39m
+                          [33mclass[39m=[32m"button button-ghost discuss-button"[39m
+                        [36m>[39m
+                          [36m<svg[39m
+                            [33maria-hidden[39m=[32m"true"[39m
+                            [33mclass[39m=[32m"lucide lucide-message-square"[39m
+                            [33mfill[39m=[32m"none"[39m
+                            [33mheight[39m=[32m"14"[39m
+                            [33mstroke[39m=[32m"currentColor"[39m
+                            [33mstroke-linecap[39m=[32m"round"[39m
+                            [33mstroke-linejoin[39m=[32m"round"[39m
+                            [33mstroke-width[39m=[32m"2"[39m
+                            [33mviewBox[39m=[32m"0 0 24 24"[39m
+                            [33mwidth[39m=[32m"14"[39m
+                            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                          [36m>[39m
+                            [36m<path[39m
+                              [33md[39m=[32m"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"[39m
+                            [36m/>[39m
+                          [36m</svg>[39m
+                          [0mОбсудить[0m
+                        [36m</button>[39m
+                      [36m</div>[39m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                [36m</tbody>[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"result-tab-clarifications"[39m
+          [33mhidden[39m=[32m""[39m
+          [33mid[39m=[32m"result-panel-clarifications"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+        [36m/>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"result-tab-risks"[39m
+          [33mhidden[39m=[32m""[39m
+          [33mid[39m=[32m"result-panel-risks"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+        [36m/>[39m
+        [0m [0m
+      [36m</div>[39m
+      [36m<details[39m
+        [33mclass[39m=[32m"analysis-details"[39m
+      [36m>[39m
+        [36m<summary>[39m
+          [0mИзвлечение завершено[0m
+          [0m · сведения об анализе[0m
+        [36m</summary>[39m
+      [36m</details>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page-intro register-intro"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"text-link"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/?run=8c522a71-0000-4000-8000-8c522a710000"[39m
+        [36m>[39m
+          [0mВернуться к обзору проектирования[0m
+        [36m</a>[39m
+        [36m<details>[39m
+          [36m<summary>[39m
+            [0mОб анализе требований[0m
+          [36m</summary>[39m
+          [36m<p>[39m
+            [0mРезультаты анализа — кандидаты для проверки. Цитаты сверены с исходным текстом; это не подтверждает правильность формулировок и категорий.[0m
+          [36m</p>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"text-link"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/documents?run=8c522a71-0000-4000-8000-8c522a710000"[39m
+          [36m>[39m
+            [0mВыбрать документы для нового анализа[0m
+          [36m</a>[39m
+        [36m</details>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ .build/return-repro.test.tsx:25:16
+     23|  await userEvent.click(screen.getByRole('link',{name:'Вернуться к треб…
+     24|  await screen.findByText('Другой новый анализ');
+     25|  expect(screen.getByText('Исходный выбранный анализ')).toBeVisible();
+       |                ^
+     26| });
+     27| it('returns to the row whose source was opened even when the register …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  .build/return-repro.test.tsx > returns to the row whose source was opened even when the register had another selected row
+Error: expect(element).toHaveAttribute("aria-selected", "true") // element.getAttribute("aria-selected") === "true"
+
+Expected the element to have attribute:
+  aria-selected="true"
+Received:
+  aria-selected="false"
+ ❯ .build/return-repro.test.tsx:37:33
+     35|  await userEvent.click(screen.getByRole('link',{name:'Вернуться к треб…
+     36|  const returned=await screen.findByText('Вторая выбранная строка');
+     37|  expect(returned.closest('tr')).toHaveAttribute('aria-selected','true'…
+       |                                 ^
+     38| });
+     39|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  23:07:59
+   Duration  3.23s (environment 40%, import 23%, tests 19%, transform 11%, setup 7%)
+

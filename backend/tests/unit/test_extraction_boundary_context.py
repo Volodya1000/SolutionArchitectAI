@@ -1,10 +1,12 @@
 import json
 from collections import Counter
 from copy import deepcopy
+from dataclasses import replace
 from typing import Final
 from uuid import UUID, uuid4
 
 import pytest
+from pydantic import TypeAdapter
 
 from solution_architect_ai.application.errors.chat_errors import Conflict
 from solution_architect_ai.application.internal.agents.extraction_result_mapper import verify_result
@@ -13,6 +15,9 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPart,
     ContextPolicy,
 )
+from solution_architect_ai.application.internal.context.context_payload import (
+    InventoryContextPayload,
+)
 from solution_architect_ai.application.internal.context.extraction.extraction_context_builder import (
     ExtractionContextBuilder,
 )
@@ -20,6 +25,17 @@ from solution_architect_ai.application.internal.models.extraction_output import 
     ExtractedGap,
     ExtractedRequirement,
     RequirementsExtraction,
+    RequirementsInventory,
+)
+from solution_architect_ai.application.internal.models.extractive_inventory import (
+    ClassifiedInventory,
+    ExtractiveInventory,
+)
+from solution_architect_ai.application.internal.validation.extractive_inventory import (
+    bind_inventory,
+)
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    SourceInventoryValidationFailure,
 )
 from solution_architect_ai.application.internal.workflows.extraction.extraction_context_assembler import (
     ExtractionContextAssembler,
@@ -69,7 +85,7 @@ def document(lines: tuple[str, ...]) -> ParsedDocument:
 
 
 def builder() -> ExtractionContextBuilder:
-    return ExtractionContextBuilder(CharacterCounter(), ContextPolicy(20000, 700, 64))
+    return ExtractionContextBuilder(CharacterCounter(), ContextPolicy(20000, 416, 64))
 
 
 def primary_ids(part: ContextPart) -> frozenset[str]:
@@ -119,17 +135,27 @@ def test_wrapped_boundary_has_authentic_neighbor_context_with_unique_primary_cov
     for part in pack.parts:
         indices: list[int] = [expected_ids.index(str(item.fragment_id)) for item in part.fragments]
         assert indices == sorted(indices)
-        payload: dict[str, object] = json.loads(part.messages[-1].content)
-        assert payload["fragments"] == [
-            {
-                "fragment_id": f"f{index}",
-                "text": item.text,
-                "section": "",
-                "path": item.locator.path,
-                "context_only": str(item.fragment_id) not in primary_ids(part),
-            }
-            for index, item in enumerate(part.fragments)
+        payload: InventoryContextPayload = TypeAdapter(InventoryContextPayload).validate_json(
+            part.messages[-1].content
+        )
+        assert payload.primary_fragment_ids == [
+            row.fragment_id for row in payload.fragments if not row.context_only
         ]
+        assert len({row.fragment_id for row in payload.fragments}) == len(payload.fragments)
+        for index, item in enumerate(part.fragments):
+            offered = [
+                row for row in payload.fragments if row.fragment_id.split(":")[0] == f"f{index}"
+            ]
+            assert "".join(row.text for row in offered) == item.text
+            assert all(row.section == "" and row.path == item.locator.path for row in offered)
+            assert all(
+                row.context_only == (str(item.fragment_id) not in primary_ids(part))
+                for row in offered
+            )
+            assert all(
+                part.resolve_source_label(row.fragment_id) == str(item.fragment_id)
+                for row in offered
+            )
 
 
 def test_mapping_keeps_mixed_citations_and_real_gap_but_excludes_neighbor_only_claims() -> None:
@@ -209,7 +235,7 @@ def test_neighbors_never_cross_document_versions() -> None:
 def test_single_fragment_budget_fallback_preserves_every_owned_source() -> None:
     source: ParsedDocument = document(("a" * 200, "b" * 200, "c" * 200))
     context_builder: ExtractionContextBuilder = ExtractionContextBuilder(
-        CharacterCounter(), ContextPolicy(20000, 600, 64)
+        CharacterCounter(), ContextPolicy(20000, 200, 64)
     )
     pack: ContextPack = context_builder.build((source,), "")
 
@@ -224,7 +250,7 @@ def test_single_fragment_budget_fallback_preserves_every_owned_source() -> None:
 def test_neighbor_flags_are_measured_in_the_actual_input_budget() -> None:
     source: ParsedDocument = boundary_document()
     context_builder: ExtractionContextBuilder = ExtractionContextBuilder(
-        ExpensiveNeighborCounter(), ContextPolicy(20000, 700, 64)
+        ExpensiveNeighborCounter(), ContextPolicy(20000, 416, 64)
     )
     pack: ContextPack = context_builder.build((source,), "")
 
@@ -316,3 +342,90 @@ def test_previous_analysis_plan_identity_is_rejected_even_with_unchanged_primary
     with pytest.raises(Conflict, match="context_changed"):
         ExtractionContextAssembler.validate_context_digest(pack, previous_digest)
     assert saved.model_dump_json() == snapshot
+
+
+def test_full_inventory_budget_depends_on_selected_ranges_and_reports_binding_limit() -> None:
+    source: ParsedDocument = document(("One long rule " * 360 + ".", "Another obligation."))
+    plan: ExtractionContextBuilder = ExtractionContextBuilder(
+        CharacterCounter(), ContextPolicy(30000, 1024, 64, input_limit=20000, shared_context=False)
+    )
+    pack: ContextPack = plan.build((source,), "")
+    assert len(pack.parts) == 1
+    part: ContextPart = pack.parts[0]
+    assert [item.text for item in part.fragments] == [item.text for item in source.fragments]
+    available: int = plan.response_estimate(part.fragments) + 64
+    for input_limit, output_limit, expected in (
+        (part.token_estimate + 64, available, None),
+        (part.token_estimate + 63, available, "input"),
+        (part.token_estimate + 64, available - 1, "output"),
+    ):
+        measured: ExtractionContextBuilder = ExtractionContextBuilder(
+            CharacterCounter(),
+            ContextPolicy(30000, output_limit, 64, input_limit=input_limit, shared_context=False),
+        )
+        assert measured.split_reason(part.fragments, "") == expected
+
+
+def test_every_row_requires_its_own_wrapped_condition() -> None:
+    source: ParsedDocument = document(
+        ("When publishing finishes, release the lease only after", "all replicas acknowledge.")
+    )
+    part: ContextPart = builder().build((source,), "").parts[0]
+    broken: ExtractiveInventory = ExtractiveInventory.model_validate(
+        {
+            "requirements": [
+                {"category": "functional", "source_fragment_ids": ["f0", "f1"]},
+                {"category": "constraint", "source_fragment_ids": ["f0"]},
+            ],
+            "non_requirement_fragments": [],
+            "contradictions": [],
+        }
+    )
+    with pytest.raises(SourceInventoryValidationFailure, match="wrapped"):
+        bind_inventory(broken, part)
+
+
+def test_ordered_inventory_keeps_all_data_and_only_discards_document_labels() -> None:
+    source: ParsedDocument = document(
+        ("Edition 1.5. Customer specification.", "Each export includes a signed manifest.")
+    )
+    part: ContextPart = builder().build((source,), "").parts[0]
+    rows: ClassifiedInventory = ClassifiedInventory.model_validate(
+        {
+            "rows": [
+                {"category": "author_or_revision", "source_fragment_ids": ["f0:0:13", "f0:13:36"]},
+                {"category": "data", "source_fragment_ids": ["f1"]},
+            ],
+            "contradictions": [],
+        }
+    )
+    result: RequirementsInventory = bind_inventory(rows.inventory(), part)
+    assert [item.normalized_text for item in result.requirements] == [
+        "Each export includes a signed manifest."
+    ]
+    assert len(result.non_requirement_fragments) == 2
+
+
+def test_markdown_retains_line_groups_and_distinct_selectable_ranges() -> None:
+    source: ParsedDocument = document(
+        (
+            "Revision 2.0. Service charter.",
+            "If competing clients request a ticket,",
+            "one wins. The others receive a notice.",
+        )
+    )
+    source = replace(
+        source,
+        fragments=tuple(
+            replace(item, locator=SourceLocator(LocatorKind.LINES, index, index))
+            for index, item in enumerate(source.fragments, 1)
+        ),
+    )
+    plan: ExtractionContextBuilder = ExtractionContextBuilder(
+        CharacterCounter(), ContextPolicy(20000, 4096, 64)
+    )
+    part: ContextPart = plan.build((source,), "").parts[0]
+    groups: list[list[str]] = json.loads(part.messages[1].content)["line_groups"]
+    assert groups == [["f0:0:14", "f0:14:30"], ["f1", "f2:0:10", "f2:10:38"]]
+    older: ContextPart = plan.for_prompt_version("extract-17").build((source,), "").parts[0]
+    assert "line_groups" not in json.loads(older.messages[1].content)

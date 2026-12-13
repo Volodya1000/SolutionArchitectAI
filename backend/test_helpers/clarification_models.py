@@ -1,12 +1,17 @@
 from uuid import uuid4
 
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
 
 from solution_architect_ai.application.models.inbound.extraction_models import (
     LocatorView,
     RequirementView,
     SourceRef,
 )
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    QuestionReviewSelection,
+    QuestionReviewVerdict,
+)
+from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredRequest,
     StructuredResponse,
@@ -28,6 +33,23 @@ class ClarificationModel:
     ) -> StructuredResponse[T]:
         self.requests.append(request)
         return StructuredResponse(self.payload, "stop")
+
+
+def review_classification(schema: type[BaseModel]) -> dict[str, str | bool]:
+    return (
+        {"relevance": "business_decision", "blocking_justified": True}
+        if issubclass(schema, (QuestionReviewVerdict, QuestionReviewSelection))
+        else {}
+    )
+
+
+def review_payload(schema: type[BaseModel], payload: dict[str, object]) -> dict[str, object]:
+    if issubclass(schema, QuestionReviewSelection):
+        evidence: list[Evidence] = TypeAdapter(list[Evidence]).validate_python(
+            payload.pop("evidence", [])
+        )
+        payload["evidence_fragment_ids"] = [item.fragment_id for item in evidence]
+    return payload
 
 
 def referenced_requirement(document: ParsedDocument, fragment: DocumentFragment) -> RequirementView:

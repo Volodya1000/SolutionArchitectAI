@@ -1,0 +1,90 @@
+{
+  "head_sha": "80bcd268632039b1b1391aff2171eec4b1d69cf6",
+  "run_id": 49051807997,
+  "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49051807997",
+  "scope": "Last production-code commit before evidence-only changes; exact final HEAD CI is linked in PR #82 checks and final PR description.",
+  "jobs": [
+    {
+      "name": "document-evaluation",
+      "id": 150882495290,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49051807997/job/150882495290"
+    },
+    {
+      "name": "backend-static",
+      "id": 150882495478,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49051807997/job/150882495478"
+    },
+    {
+      "name": "frontend",
+      "id": 150882495479,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49051807997/job/150882495479"
+    },
+    {
+      "name": "backend-unit",
+      "id": 150882495497,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49051807997/job/150882495497"
+    },
+    {
+      "name": "backend-integration",
+      "id": 150882495561,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49051807997/job/150882495561"
+    },
+    {
+      "name": "acceptance",
+      "id": 150882495562,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49051807997/job/150882495562"
+    },
+    {
+      "name": "repository",
+      "id": 150882495636,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49051807997/job/150882495636"
+    },
+    {
+      "name": "contracts-security",
+      "id": 150882495639,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49051807997/job/150882495639"
+    },
+    {
+      "name": "coverage",
+      "id": 150885283644,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49051807997/job/150885283644"
+    },
+    {
+      "name": "verify",
+      "id": 150885394281,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49051807997/job/150885394281"
+    }
+  ],
+  "counts": {
+    "backend_unit_passed": 2207,
+    "backend_unit_skipped": 1,
+    "backend_integration_passed": 676,
+    "frontend_passed": 523,
+    "frontend_files": 75,
+    "e2e_passed": 67,
+    "e2e_skipped": 7,
+    "backend_coverage_percent": 94.24,
+    "frontend_statement_coverage_percent": 91.1,
+    "frontend_branch_coverage_percent": 83.97
+  }
+}

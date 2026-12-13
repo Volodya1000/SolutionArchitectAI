@@ -1,0 +1,1358 @@
+{
+  "before": {
+    "run_id": "ca505751-0fd9-4939-aba1-a98fff846b2c",
+    "history_id": "65c1fecf-16b0-49b2-9d05-c664e848cb8a",
+    "cycle": 0,
+    "initialized": true,
+    "resume_pending": false,
+    "resume_version": 0,
+    "metadata": {
+      "prompt_version": "clarify-7",
+      "review_prompt_version": "clarify-review-6",
+      "contract_version": "clarification-1",
+      "context_digest": "4b62a390761e8e25050e033769dc59dfcbffda7e95095ec949ed995ed224f48b",
+      "model_profile": {
+        "name": "gemini-3.1-flash-lite",
+        "mode": "json_text",
+        "context_window": 12288,
+        "output_limit": 6912,
+        "service_tokens": 256,
+        "input_limit": null,
+        "shared_context": true
+      },
+      "coverage": {
+        "total_fragments": 21,
+        "reviewed_fragments": 21,
+        "total_history": 0,
+        "reviewed_history": 0,
+        "model_requests": 8,
+        "complete": true,
+        "unreviewed_fragment_ids": [],
+        "unreviewed_question_ids": []
+      },
+      "review_start_requests": 1,
+      "conflict_assessment_prompt_version": "conflict-assessment-2"
+    },
+    "questions": [
+      {
+        "id": "f0dbf599-5828-4c20-8324-35d1329dfb8c",
+        "gap_key": "7e7d48bb-a769-42e7-a441-3bf30bad58ee:cancellation_notification_policy",
+        "revision": 1,
+        "text": "Должна ли система уведомлять сотрудника о том, что резерв был автоматически снят по истечении 48 часов, или это происходит без оповещения?",
+        "basis": "В фрагменте f5 указано, что склад автоматически снимает резерв через 48 часов, но не определено, требуется ли информирование сотрудника об этом событии.",
+        "dependent_decision": "Архитектору необходимо решить, нужно ли реализовывать механизм уведомлений для автоматического снятия резерва, чтобы обеспечить прозрачность статуса заявки для сотрудника.",
+        "blocking": false,
+        "requirement_ids": [
+          "ae23d46c-62ab-439d-bc7b-166a84024893"
+        ],
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "open",
+        "previous_basis": null,
+        "previous_sources": [],
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "source_fingerprints": {
+          "0f9b48fe-f969-5fca-8217-aed5151459a9": "988f183600d6e8d0c00e3723db2645de3db7f84c45b62f47bd3bc0ffa7a7647b"
+        },
+        "requirement_fingerprints": {
+          "ae23d46c-62ab-439d-bc7b-166a84024893": "2df31aa9c311e43ba35767ef113103ece0d18f7670be13552bc6118da77f5849"
+        },
+        "requirement_basis_fingerprints": {
+          "ae23d46c-62ab-439d-bc7b-166a84024893": "5f1fb15ce0aee095954d602cd9146b079e481dcc04d298028d4eb3bb2b8525db"
+        }
+      },
+      {
+        "id": "fbd84824-8e93-4f68-8da1-178c4f8a6e74",
+        "gap_key": "7e7d48bb-a769-42e7-a441-3bf30bad58ee:inventory_system_failure_policy",
+        "revision": 1,
+        "text": "Каким образом система должна обрабатывать ситуацию, если складская система возвращает ошибку или недоступна при попытке резервирования или выдачи оборудования?",
+        "basis": "В требовании r3 указано, что складская система принимает сообщения о резерве и выдаче, но не определено поведение при сбоях интеграции.",
+        "dependent_decision": "Архитектору необходимо выбрать стратегию обработки ошибок (например, повторные попытки, постановка в очередь или уведомление пользователя об ошибке), чтобы обеспечить консистентность данных между заявкой и складской системой.",
+        "blocking": true,
+        "requirement_ids": [
+          "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81"
+        ],
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "17596791-3e8e-5223-aae9-ea31b31cdd2f",
+            "locator": {
+              "kind": "paragraph",
+              "start": 5,
+              "end": 5,
+              "section": "Задача",
+              "path": "body/block/5"
+            },
+            "quote": "Она предоставляет остатки по HTTPS на порту 443 и принимает сообщения о резерве и выдаче.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "open",
+        "previous_basis": null,
+        "previous_sources": [],
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "source_fingerprints": {
+          "17596791-3e8e-5223-aae9-ea31b31cdd2f": "4b17d70ba774be1707e66de7f5c791189f69641b65e51e732f00b70a3cc4a79c"
+        },
+        "requirement_fingerprints": {
+          "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81": "f55686ba0b8eaa9dcc79c37302bd4e5cd5ee3c67d5e476bad0fa58b82dbe57e4"
+        },
+        "requirement_basis_fingerprints": {
+          "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81": "26f7aa26bdb82d45114e88f0f079c1d24c18b9025758f4e6609cf67168e94f09"
+        }
+      },
+      {
+        "id": "15da7e20-d11f-4e92-8d00-7321584e7c01",
+        "gap_key": "7e7d48bb-a769-42e7-a441-3bf30bad58ee:reservation_duration_conflict",
+        "revision": 1,
+        "text": "Уточните корректный срок действия резерва: 24 часа или 48 часов?",
+        "basis": "В документации содержатся противоречивые данные: фрагмент f2 указывает срок 24 часа, тогда как фрагмент f8 указывает срок 48 часов до автоматического снятия резерва.",
+        "dependent_decision": "Архитектору необходимо выбрать единый срок действия резерва для настройки автоматики склада, так как текущее противоречие делает невозможным определение момента снятия резерва.",
+        "blocking": true,
+        "requirement_ids": [
+          "5d7ef680-4bdc-48dd-8256-1d790cd2949d"
+        ],
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "1e29d4f1-1881-5904-805e-3547ca5aff56",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 2: Резерв | column 3: Результат",
+              "path": "body/block/7/row/2/cell/3/block/1"
+            },
+            "quote": "Резерв действует 24 часа с момента подтверждения.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "open",
+        "previous_basis": null,
+        "previous_sources": [],
+        "mandatory_conflict": "В предоставленных фрагментах содержатся взаимоисключающие требования относительно срока действия резерва на технику. Фрагмент f2 устанавливает срок действия резерва в 24 часа, тогда как фрагмент f8 определяет срок ожидания получения ноутбука до автоматического снятия резерва в 48 часов.",
+        "mandatory_conflict_resolved": false,
+        "source_fingerprints": {
+          "1e29d4f1-1881-5904-805e-3547ca5aff56": "dbd2bb2d574529ad1a56048177c64da6f9e247ad557097f8ea21492490936a9b",
+          "0f9b48fe-f969-5fca-8217-aed5151459a9": "988f183600d6e8d0c00e3723db2645de3db7f84c45b62f47bd3bc0ffa7a7647b"
+        },
+        "requirement_fingerprints": {
+          "5d7ef680-4bdc-48dd-8256-1d790cd2949d": "d3acd0f95beadb7d47f675f71ceb3cf69ef1c13994e4d9fd235a02a9e0a05345"
+        },
+        "requirement_basis_fingerprints": {
+          "5d7ef680-4bdc-48dd-8256-1d790cd2949d": "a4301acafa29d9e49306af4a7ab8c5ca4108942ecb04f065796ad36e47d25ece"
+        }
+      }
+    ],
+    "decisions": [],
+    "risks": [],
+    "requirements": [
+      {
+        "id": "8ede9ab5-bd76-49d4-8537-3092cecd95da",
+        "category": "functional",
+        "original_text": "Сотрудник подаёт заявку на один ноутбук.",
+        "normalized_text": "Система должна обеспечивать подачу сотрудником заявки на один ноутбук.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "acb01cf5-9ce4-5999-ac74-776c7c55400a",
+            "locator": {
+              "kind": "paragraph",
+              "start": 4,
+              "end": 4,
+              "section": "Задача",
+              "path": "body/block/4"
+            },
+            "quote": "Сотрудник подаёт заявку на один ноутбук.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "0c65bf47-2458-43ab-87e0-aff3e300ac2e",
+        "category": "functional",
+        "original_text": "Специалист склада выбирает свободный экземпляр и подтверждает резерв.",
+        "normalized_text": "Система должна позволять специалисту склада выбирать свободный экземпляр ноутбука и подтверждать резерв.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "acb01cf5-9ce4-5999-ac74-776c7c55400a",
+            "locator": {
+              "kind": "paragraph",
+              "start": 4,
+              "end": 4,
+              "section": "Задача",
+              "path": "body/block/4"
+            },
+            "quote": "Специалист склада выбирает свободный экземпляр и подтверждает резерв.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "0a773adc-d997-425e-8e47-2d51826fec19",
+        "category": "functional",
+        "original_text": "Сотрудник видит номер заявки, статус и точку выдачи.",
+        "normalized_text": "Система должна отображать сотруднику номер заявки, статус и точку выдачи.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "acb01cf5-9ce4-5999-ac74-776c7c55400a",
+            "locator": {
+              "kind": "paragraph",
+              "start": 4,
+              "end": 4,
+              "section": "Задача",
+              "path": "body/block/4"
+            },
+            "quote": "Сотрудник видит номер заявки, статус и точку выдачи.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81",
+        "category": "system_boundary",
+        "original_text": "Учёт оборудования ведётся в действующей складской системе. Она предоставляет остатки по HTTPS на порту 443 и принимает сообщения о резерве и выдаче.",
+        "normalized_text": "Учёт оборудования ведётся в действующей складской системе, которая предоставляет остатки по HTTPS на порту 443 и принимает сообщения о резерве и выдаче.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "17596791-3e8e-5223-aae9-ea31b31cdd2f",
+            "locator": {
+              "kind": "paragraph",
+              "start": 5,
+              "end": 5,
+              "section": "Задача",
+              "path": "body/block/5"
+            },
+            "quote": "Учёт оборудования ведётся в действующей складской системе. Она предоставляет остатки по HTTPS на порту 443 и принимает сообщения о резерве и выдаче.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "161b4fcc-8435-4080-a3f8-052847f62567",
+        "category": "data",
+        "original_text": "Заявка содержит табельный номер сотрудника и код подразделения.",
+        "normalized_text": "Заявка должна содержать табельный номер сотрудника и код подразделения.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "17596791-3e8e-5223-aae9-ea31b31cdd2f",
+            "locator": {
+              "kind": "paragraph",
+              "start": 5,
+              "end": 5,
+              "section": "Задача",
+              "path": "body/block/5"
+            },
+            "quote": "Заявка содержит табельный номер сотрудника и код подразделения.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "ae1d9041-e070-4359-9dfe-adfef54ae6b2",
+        "category": "functional",
+        "original_text": "Резерв действует 24 часа с момента подтверждения.",
+        "normalized_text": "Резерв должен действовать 24 часа с момента подтверждения.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "1e29d4f1-1881-5904-805e-3547ca5aff56",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 2: Резерв | column 3: Результат",
+              "path": "body/block/7/row/2/cell/3/block/1"
+            },
+            "quote": "Резерв действует 24 часа с момента подтверждения.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "7c2f04ea-9914-4120-b2fb-030d3f4b1f4d",
+        "category": "functional",
+        "original_text": "Склад получает номер заявки и инвентарный номер.",
+        "normalized_text": "При выдаче склад должен получать номер заявки и инвентарный номер.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "666bc667-687a-598e-8c14-3528bd1fce90",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 3: Выдача | column 3: Результат",
+              "path": "body/block/7/row/3/cell/3/block/1"
+            },
+            "quote": "Склад получает номер заявки и инвентарный номер.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "92bfd1f7-e522-40b8-8b94-f9abe6cef2db",
+        "category": "functional",
+        "original_text": "Освободить резерв. Повторная отмена не меняет остаток.",
+        "normalized_text": "При отмене заявки (если ноутбук не выдан) система должна освободить резерв; повторная отмена не должна менять остаток.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "27cb31b6-43d3-5631-8b8d-5c773ac72a6f",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 4: Отмена | column 3: Результат",
+              "path": "body/block/7/row/4/cell/3/block/1"
+            },
+            "quote": "Освободить резерв. Повторная отмена не меняет остаток.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "ae23d46c-62ab-439d-bc7b-166a84024893",
+        "category": "functional",
+        "original_text": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+        "normalized_text": "Если ноутбук не получен в течение 48 часов после подтверждения, склад должен автоматически снимать резерв.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "5f01e8a3-72ad-4d6c-9210-7985b5034a30",
+        "category": "constraint",
+        "original_text": "До окончания срока выдавать зарезервированный экземпляр другому сотруднику нельзя.",
+        "normalized_text": "Запрещено выдавать зарезервированный экземпляр другому сотруднику до истечения срока резерва.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "До окончания срока выдавать зарезервированный экземпляр другому сотруднику нельзя.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "d05e3f91-82a7-4bb8-82a4-f6bce623fec6",
+        "category": "functional",
+        "original_text": "При отсутствии свободной техники сотрудник видит статус «Ожидает поступления».",
+        "normalized_text": "При отсутствии свободной техники система должна отображать сотруднику статус «Ожидает поступления».",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "d6a28a82-23c0-5aac-ab18-9ee804fa69ca",
+            "locator": {
+              "kind": "paragraph",
+              "start": 10,
+              "end": 10,
+              "section": "Регламент склада",
+              "path": "body/block/10"
+            },
+            "quote": "При отсутствии свободной техники сотрудник видит статус «Ожидает поступления».",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "17be8922-0021-47c8-a272-f79b08477f71",
+        "category": "constraint",
+        "original_text": "Табельный номер запрещено записывать в технические журналы.",
+        "normalized_text": "Запрещено записывать табельный номер сотрудника в технические журналы.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "d6a28a82-23c0-5aac-ab18-9ee804fa69ca",
+            "locator": {
+              "kind": "paragraph",
+              "start": 10,
+              "end": 10,
+              "section": "Регламент склада",
+              "path": "body/block/10"
+            },
+            "quote": "Табельный номер запрещено записывать в технические журналы.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "5d7ef680-4bdc-48dd-8256-1d790cd2949d",
+        "category": "contradiction",
+        "original_text": "Резерв действует 24 часа с момента подтверждения.\nЕсли ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+        "normalized_text": "Противоречие в сроках действия резерва: 24 часа против 48 часов.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "1e29d4f1-1881-5904-805e-3547ca5aff56",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 2: Резерв | column 3: Результат",
+              "path": "body/block/7/row/2/cell/3/block/1"
+            },
+            "quote": "Резерв действует 24 часа с момента подтверждения.",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      }
+    ],
+    "completed_cycles": [],
+    "conflict_assessments": [
+      {
+        "requirement_id": "5d7ef680-4bdc-48dd-8256-1d790cd2949d",
+        "status": "confirmed",
+        "reason": "В предоставленных фрагментах содержатся взаимоисключающие требования относительно срока действия резерва на технику. Фрагмент f2 устанавливает срок действия резерва в 24 часа, тогда как фрагмент f8 определяет срок ожидания получения ноутбука до автоматического снятия резерва в 48 часов.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "1e29d4f1-1881-5904-805e-3547ca5aff56",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 2: Резерв | column 3: Результат",
+              "path": "body/block/7/row/2/cell/3/block/1"
+            },
+            "quote": "Резерв действует 24 часа с момента подтверждения.",
+            "status": "verified",
+            "reason": null
+          }
+        ]
+      }
+    ]
+  },
+  "command": {
+    "operation_id": "51d4ab8e-7cd6-441c-9b78-921d977a742f",
+    "expected_question_revision": 1,
+    "source_versions": [
+      {
+        "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+      }
+    ],
+    "kind": "answer",
+    "text": "Применяем 24 часа с момента подтверждения. Это решение заменяет срок 48 часов",
+    "basis": "Решение владельца в ответ на выявленное противоречие 24/48 часов"
+  },
+  "decision": {
+    "operation_id": "51d4ab8e-7cd6-441c-9b78-921d977a742f",
+    "run_id": "ca505751-0fd9-4939-aba1-a98fff846b2c",
+    "question_id": "15da7e20-d11f-4e92-8d00-7321584e7c01",
+    "question_revision": 1,
+    "decision_id": "af4e3e68-5c3b-41df-b2fe-d01ae777ce57",
+    "kind": "answer",
+    "text": "Применяем 24 часа с момента подтверждения. Это решение заменяет срок 48 часов",
+    "basis": "Решение владельца в ответ на выявленное противоречие 24/48 часов",
+    "author_id": "10000000-0000-4000-8000-000000000003",
+    "author": "Локальный архитектор",
+    "created_at": "2026-12-12T23:46:46.298443Z",
+    "requirement_ids": [
+      "5d7ef680-4bdc-48dd-8256-1d790cd2949d"
+    ],
+    "source_versions": [
+      {
+        "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+        "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+      }
+    ],
+    "assumption": null,
+    "risk_id": null,
+    "resolution": "pending",
+    "resolution_reason": null,
+    "revision": 1,
+    "resolved_by": null,
+    "resolved_author": null,
+    "resolved_at": null
+  },
+  "idempotent_replay_equal": true,
+  "after_answer": {
+    "run_id": "ca505751-0fd9-4939-aba1-a98fff846b2c",
+    "history_id": "65c1fecf-16b0-49b2-9d05-c664e848cb8a",
+    "cycle": 0,
+    "initialized": true,
+    "resume_pending": true,
+    "resume_version": 1,
+    "metadata": {
+      "prompt_version": "clarify-7",
+      "review_prompt_version": "clarify-review-6",
+      "contract_version": "clarification-1",
+      "context_digest": "4b62a390761e8e25050e033769dc59dfcbffda7e95095ec949ed995ed224f48b",
+      "model_profile": {
+        "name": "gemini-3.1-flash-lite",
+        "mode": "json_text",
+        "context_window": 12288,
+        "output_limit": 6912,
+        "service_tokens": 256,
+        "input_limit": null,
+        "shared_context": true
+      },
+      "coverage": {
+        "total_fragments": 21,
+        "reviewed_fragments": 21,
+        "total_history": 0,
+        "reviewed_history": 0,
+        "model_requests": 8,
+        "complete": true,
+        "unreviewed_fragment_ids": [],
+        "unreviewed_question_ids": []
+      },
+      "review_start_requests": 1,
+      "conflict_assessment_prompt_version": "conflict-assessment-2"
+    },
+    "questions": [
+      {
+        "id": "f0dbf599-5828-4c20-8324-35d1329dfb8c",
+        "gap_key": "7e7d48bb-a769-42e7-a441-3bf30bad58ee:cancellation_notification_policy",
+        "revision": 1,
+        "text": "Должна ли система уведомлять сотрудника о том, что резерв был автоматически снят по истечении 48 часов, или это происходит без оповещения?",
+        "basis": "В фрагменте f5 указано, что склад автоматически снимает резерв через 48 часов, но не определено, требуется ли информирование сотрудника об этом событии.",
+        "dependent_decision": "Архитектору необходимо решить, нужно ли реализовывать механизм уведомлений для автоматического снятия резерва, чтобы обеспечить прозрачность статуса заявки для сотрудника.",
+        "blocking": false,
+        "requirement_ids": [
+          "ae23d46c-62ab-439d-bc7b-166a84024893"
+        ],
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "open",
+        "previous_basis": null,
+        "previous_sources": [],
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "source_fingerprints": {
+          "0f9b48fe-f969-5fca-8217-aed5151459a9": "988f183600d6e8d0c00e3723db2645de3db7f84c45b62f47bd3bc0ffa7a7647b"
+        },
+        "requirement_fingerprints": {
+          "ae23d46c-62ab-439d-bc7b-166a84024893": "2df31aa9c311e43ba35767ef113103ece0d18f7670be13552bc6118da77f5849"
+        },
+        "requirement_basis_fingerprints": {
+          "ae23d46c-62ab-439d-bc7b-166a84024893": "5f1fb15ce0aee095954d602cd9146b079e481dcc04d298028d4eb3bb2b8525db"
+        }
+      },
+      {
+        "id": "fbd84824-8e93-4f68-8da1-178c4f8a6e74",
+        "gap_key": "7e7d48bb-a769-42e7-a441-3bf30bad58ee:inventory_system_failure_policy",
+        "revision": 1,
+        "text": "Каким образом система должна обрабатывать ситуацию, если складская система возвращает ошибку или недоступна при попытке резервирования или выдачи оборудования?",
+        "basis": "В требовании r3 указано, что складская система принимает сообщения о резерве и выдаче, но не определено поведение при сбоях интеграции.",
+        "dependent_decision": "Архитектору необходимо выбрать стратегию обработки ошибок (например, повторные попытки, постановка в очередь или уведомление пользователя об ошибке), чтобы обеспечить консистентность данных между заявкой и складской системой.",
+        "blocking": true,
+        "requirement_ids": [
+          "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81"
+        ],
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "17596791-3e8e-5223-aae9-ea31b31cdd2f",
+            "locator": {
+              "kind": "paragraph",
+              "start": 5,
+              "end": 5,
+              "section": "Задача",
+              "path": "body/block/5"
+            },
+            "quote": "Она предоставляет остатки по HTTPS на порту 443 и принимает сообщения о резерве и выдаче.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "open",
+        "previous_basis": null,
+        "previous_sources": [],
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "source_fingerprints": {
+          "17596791-3e8e-5223-aae9-ea31b31cdd2f": "4b17d70ba774be1707e66de7f5c791189f69641b65e51e732f00b70a3cc4a79c"
+        },
+        "requirement_fingerprints": {
+          "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81": "f55686ba0b8eaa9dcc79c37302bd4e5cd5ee3c67d5e476bad0fa58b82dbe57e4"
+        },
+        "requirement_basis_fingerprints": {
+          "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81": "26f7aa26bdb82d45114e88f0f079c1d24c18b9025758f4e6609cf67168e94f09"
+        }
+      },
+      {
+        "id": "15da7e20-d11f-4e92-8d00-7321584e7c01",
+        "gap_key": "7e7d48bb-a769-42e7-a441-3bf30bad58ee:reservation_duration_conflict",
+        "revision": 1,
+        "text": "Уточните корректный срок действия резерва: 24 часа или 48 часов?",
+        "basis": "В документации содержатся противоречивые данные: фрагмент f2 указывает срок 24 часа, тогда как фрагмент f8 указывает срок 48 часов до автоматического снятия резерва.",
+        "dependent_decision": "Архитектору необходимо выбрать единый срок действия резерва для настройки автоматики склада, так как текущее противоречие делает невозможным определение момента снятия резерва.",
+        "blocking": true,
+        "requirement_ids": [
+          "5d7ef680-4bdc-48dd-8256-1d790cd2949d"
+        ],
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "1e29d4f1-1881-5904-805e-3547ca5aff56",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 2: Резерв | column 3: Результат",
+              "path": "body/block/7/row/2/cell/3/block/1"
+            },
+            "quote": "Резерв действует 24 часа с момента подтверждения.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "answered",
+        "previous_basis": null,
+        "previous_sources": [],
+        "mandatory_conflict": "В предоставленных фрагментах содержатся взаимоисключающие требования относительно срока действия резерва на технику. Фрагмент f2 устанавливает срок действия резерва в 24 часа, тогда как фрагмент f8 определяет срок ожидания получения ноутбука до автоматического снятия резерва в 48 часов.",
+        "mandatory_conflict_resolved": false,
+        "source_fingerprints": {
+          "1e29d4f1-1881-5904-805e-3547ca5aff56": "dbd2bb2d574529ad1a56048177c64da6f9e247ad557097f8ea21492490936a9b",
+          "0f9b48fe-f969-5fca-8217-aed5151459a9": "988f183600d6e8d0c00e3723db2645de3db7f84c45b62f47bd3bc0ffa7a7647b"
+        },
+        "requirement_fingerprints": {
+          "5d7ef680-4bdc-48dd-8256-1d790cd2949d": "d3acd0f95beadb7d47f675f71ceb3cf69ef1c13994e4d9fd235a02a9e0a05345"
+        },
+        "requirement_basis_fingerprints": {
+          "5d7ef680-4bdc-48dd-8256-1d790cd2949d": "a4301acafa29d9e49306af4a7ab8c5ca4108942ecb04f065796ad36e47d25ece"
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "operation_id": "51d4ab8e-7cd6-441c-9b78-921d977a742f",
+        "run_id": "ca505751-0fd9-4939-aba1-a98fff846b2c",
+        "question_id": "15da7e20-d11f-4e92-8d00-7321584e7c01",
+        "question_revision": 1,
+        "decision_id": "af4e3e68-5c3b-41df-b2fe-d01ae777ce57",
+        "kind": "answer",
+        "text": "Применяем 24 часа с момента подтверждения. Это решение заменяет срок 48 часов",
+        "basis": "Решение владельца в ответ на выявленное противоречие 24/48 часов",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-12T23:46:46.298443Z",
+        "requirement_ids": [
+          "5d7ef680-4bdc-48dd-8256-1d790cd2949d"
+        ],
+        "source_versions": [
+          {
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c"
+          }
+        ],
+        "assumption": null,
+        "risk_id": null,
+        "resolution": "pending",
+        "resolution_reason": null,
+        "revision": 1,
+        "resolved_by": null,
+        "resolved_author": null,
+        "resolved_at": null
+      }
+    ],
+    "risks": [],
+    "requirements": [
+      {
+        "id": "8ede9ab5-bd76-49d4-8537-3092cecd95da",
+        "category": "functional",
+        "original_text": "Сотрудник подаёт заявку на один ноутбук.",
+        "normalized_text": "Система должна обеспечивать подачу сотрудником заявки на один ноутбук.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "acb01cf5-9ce4-5999-ac74-776c7c55400a",
+            "locator": {
+              "kind": "paragraph",
+              "start": 4,
+              "end": 4,
+              "section": "Задача",
+              "path": "body/block/4"
+            },
+            "quote": "Сотрудник подаёт заявку на один ноутбук.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "0c65bf47-2458-43ab-87e0-aff3e300ac2e",
+        "category": "functional",
+        "original_text": "Специалист склада выбирает свободный экземпляр и подтверждает резерв.",
+        "normalized_text": "Система должна позволять специалисту склада выбирать свободный экземпляр ноутбука и подтверждать резерв.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "acb01cf5-9ce4-5999-ac74-776c7c55400a",
+            "locator": {
+              "kind": "paragraph",
+              "start": 4,
+              "end": 4,
+              "section": "Задача",
+              "path": "body/block/4"
+            },
+            "quote": "Специалист склада выбирает свободный экземпляр и подтверждает резерв.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "0a773adc-d997-425e-8e47-2d51826fec19",
+        "category": "functional",
+        "original_text": "Сотрудник видит номер заявки, статус и точку выдачи.",
+        "normalized_text": "Система должна отображать сотруднику номер заявки, статус и точку выдачи.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "acb01cf5-9ce4-5999-ac74-776c7c55400a",
+            "locator": {
+              "kind": "paragraph",
+              "start": 4,
+              "end": 4,
+              "section": "Задача",
+              "path": "body/block/4"
+            },
+            "quote": "Сотрудник видит номер заявки, статус и точку выдачи.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81",
+        "category": "system_boundary",
+        "original_text": "Учёт оборудования ведётся в действующей складской системе. Она предоставляет остатки по HTTPS на порту 443 и принимает сообщения о резерве и выдаче.",
+        "normalized_text": "Учёт оборудования ведётся в действующей складской системе, которая предоставляет остатки по HTTPS на порту 443 и принимает сообщения о резерве и выдаче.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "17596791-3e8e-5223-aae9-ea31b31cdd2f",
+            "locator": {
+              "kind": "paragraph",
+              "start": 5,
+              "end": 5,
+              "section": "Задача",
+              "path": "body/block/5"
+            },
+            "quote": "Учёт оборудования ведётся в действующей складской системе. Она предоставляет остатки по HTTPS на порту 443 и принимает сообщения о резерве и выдаче.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "161b4fcc-8435-4080-a3f8-052847f62567",
+        "category": "data",
+        "original_text": "Заявка содержит табельный номер сотрудника и код подразделения.",
+        "normalized_text": "Заявка должна содержать табельный номер сотрудника и код подразделения.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "17596791-3e8e-5223-aae9-ea31b31cdd2f",
+            "locator": {
+              "kind": "paragraph",
+              "start": 5,
+              "end": 5,
+              "section": "Задача",
+              "path": "body/block/5"
+            },
+            "quote": "Заявка содержит табельный номер сотрудника и код подразделения.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "ae1d9041-e070-4359-9dfe-adfef54ae6b2",
+        "category": "functional",
+        "original_text": "Резерв действует 24 часа с момента подтверждения.",
+        "normalized_text": "Резерв должен действовать 24 часа с момента подтверждения.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "1e29d4f1-1881-5904-805e-3547ca5aff56",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 2: Резерв | column 3: Результат",
+              "path": "body/block/7/row/2/cell/3/block/1"
+            },
+            "quote": "Резерв действует 24 часа с момента подтверждения.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "7c2f04ea-9914-4120-b2fb-030d3f4b1f4d",
+        "category": "functional",
+        "original_text": "Склад получает номер заявки и инвентарный номер.",
+        "normalized_text": "При выдаче склад должен получать номер заявки и инвентарный номер.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "666bc667-687a-598e-8c14-3528bd1fce90",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 3: Выдача | column 3: Результат",
+              "path": "body/block/7/row/3/cell/3/block/1"
+            },
+            "quote": "Склад получает номер заявки и инвентарный номер.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "92bfd1f7-e522-40b8-8b94-f9abe6cef2db",
+        "category": "functional",
+        "original_text": "Освободить резерв. Повторная отмена не меняет остаток.",
+        "normalized_text": "При отмене заявки (если ноутбук не выдан) система должна освободить резерв; повторная отмена не должна менять остаток.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "27cb31b6-43d3-5631-8b8d-5c773ac72a6f",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 4: Отмена | column 3: Результат",
+              "path": "body/block/7/row/4/cell/3/block/1"
+            },
+            "quote": "Освободить резерв. Повторная отмена не меняет остаток.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "ae23d46c-62ab-439d-bc7b-166a84024893",
+        "category": "functional",
+        "original_text": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+        "normalized_text": "Если ноутбук не получен в течение 48 часов после подтверждения, склад должен автоматически снимать резерв.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "5f01e8a3-72ad-4d6c-9210-7985b5034a30",
+        "category": "constraint",
+        "original_text": "До окончания срока выдавать зарезервированный экземпляр другому сотруднику нельзя.",
+        "normalized_text": "Запрещено выдавать зарезервированный экземпляр другому сотруднику до истечения срока резерва.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "До окончания срока выдавать зарезервированный экземпляр другому сотруднику нельзя.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "d05e3f91-82a7-4bb8-82a4-f6bce623fec6",
+        "category": "functional",
+        "original_text": "При отсутствии свободной техники сотрудник видит статус «Ожидает поступления».",
+        "normalized_text": "При отсутствии свободной техники система должна отображать сотруднику статус «Ожидает поступления».",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "d6a28a82-23c0-5aac-ab18-9ee804fa69ca",
+            "locator": {
+              "kind": "paragraph",
+              "start": 10,
+              "end": 10,
+              "section": "Регламент склада",
+              "path": "body/block/10"
+            },
+            "quote": "При отсутствии свободной техники сотрудник видит статус «Ожидает поступления».",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "17be8922-0021-47c8-a272-f79b08477f71",
+        "category": "constraint",
+        "original_text": "Табельный номер запрещено записывать в технические журналы.",
+        "normalized_text": "Запрещено записывать табельный номер сотрудника в технические журналы.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "d6a28a82-23c0-5aac-ab18-9ee804fa69ca",
+            "locator": {
+              "kind": "paragraph",
+              "start": 10,
+              "end": 10,
+              "section": "Регламент склада",
+              "path": "body/block/10"
+            },
+            "quote": "Табельный номер запрещено записывать в технические журналы.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "5d7ef680-4bdc-48dd-8256-1d790cd2949d",
+        "category": "contradiction",
+        "original_text": "Резерв действует 24 часа с момента подтверждения.\nЕсли ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+        "normalized_text": "Противоречие в сроках действия резерва: 24 часа против 48 часов.\nОтвет архитектора: Применяем 24 часа с момента подтверждения. Это решение заменяет срок 48 часов",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "1e29d4f1-1881-5904-805e-3547ca5aff56",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 2: Резерв | column 3: Результат",
+              "path": "body/block/7/row/2/cell/3/block/1"
+            },
+            "quote": "Резерв действует 24 часа с момента подтверждения.",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      }
+    ],
+    "completed_cycles": [],
+    "conflict_assessments": [
+      {
+        "requirement_id": "5d7ef680-4bdc-48dd-8256-1d790cd2949d",
+        "status": "confirmed",
+        "reason": "В предоставленных фрагментах содержатся взаимоисключающие требования относительно срока действия резерва на технику. Фрагмент f2 устанавливает срок действия резерва в 24 часа, тогда как фрагмент f8 определяет срок ожидания получения ноутбука до автоматического снятия резерва в 48 часов.",
+        "sources": [
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "0f9b48fe-f969-5fca-8217-aed5151459a9",
+            "locator": {
+              "kind": "paragraph",
+              "start": 9,
+              "end": 9,
+              "section": "Регламент склада",
+              "path": "body/block/9"
+            },
+            "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "7e7d48bb-a769-42e7-a441-3bf30bad58ee",
+            "version_id": "2dccd4e9-839b-401d-bc32-eb1d1693c122",
+            "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+            "fragment_id": "1e29d4f1-1881-5904-805e-3547ca5aff56",
+            "locator": {
+              "kind": "table_cell",
+              "start": 1,
+              "end": 1,
+              "section": "Операции | row 2: Резерв | column 3: Результат",
+              "path": "body/block/7/row/2/cell/3/block/1"
+            },
+            "quote": "Резерв действует 24 часа с момента подтверждения.",
+            "status": "verified",
+            "reason": null
+          }
+        ]
+      }
+    ]
+  },
+  "overview": {
+    "documents_count": 1,
+    "project": {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "title": "Локальный проект"
+    },
+    "task": {
+      "id": "65c1fecf-16b0-49b2-9d05-c664e848cb8a",
+      "title": "P04 final4-C"
+    },
+    "analyses": {
+      "items": [
+        {
+          "id": "ca505751-0fd9-4939-aba1-a98fff846b2c",
+          "status": "waiting_input",
+          "created_at": "2026-12-12T23:45:19.364655Z",
+          "cycle": 0,
+          "model": "gemini-3.1-flash-lite",
+          "href": "/requirements?run=ca505751-0fd9-4939-aba1-a98fff846b2c"
+        }
+      ],
+      "has_more": false
+    },
+    "selected_analysis": {
+      "id": "ca505751-0fd9-4939-aba1-a98fff846b2c",
+      "status": "waiting_input",
+      "created_at": "2026-12-12T23:45:19.364655Z",
+      "cycle": 0,
+      "model": "gemini-3.1-flash-lite",
+      "href": "/requirements?run=ca505751-0fd9-4939-aba1-a98fff846b2c",
+      "resume_version": 1,
+      "resume_pending": true,
+      "coverage_complete": true,
+      "analysis_scope": "",
+      "requirements_count": 13,
+      "open_questions_count": 2,
+      "questions_count": 3,
+      "blocking_questions_count": 2,
+      "open_risks_count": 0
+    },
+    "architecture": null,
+    "metrics": [
+      {
+        "kind": "requirements",
+        "count": 13,
+        "expected_count": null,
+        "href": "/requirements?run=ca505751-0fd9-4939-aba1-a98fff846b2c"
+      },
+      {
+        "kind": "questions",
+        "count": 2,
+        "expected_count": null,
+        "href": "/questions?run=ca505751-0fd9-4939-aba1-a98fff846b2c&questions=open"
+      },
+      {
+        "kind": "views",
+        "count": 0,
+        "expected_count": null,
+        "href": "/model?run=ca505751-0fd9-4939-aba1-a98fff846b2c"
+      },
+      {
+        "kind": "artifacts",
+        "count": 0,
+        "expected_count": 7,
+        "href": "/?run=ca505751-0fd9-4939-aba1-a98fff846b2c#overview-artifacts"
+      }
+    ],
+    "questions": [
+      {
+        "id": "fbd84824-8e93-4f68-8da1-178c4f8a6e74",
+        "revision": 1,
+        "text": "Каким образом система должна обрабатывать ситуацию, если складская система возвращает ошибку или недоступна при попытке резервирования или выдачи оборудования?",
+        "basis": "В требовании r3 указано, что складская система принимает сообщения о резерве и выдаче, но не определено поведение при сбоях интеграции.",
+        "dependent_decision": "Архитектору необходимо выбрать стратегию обработки ошибок (например, повторные попытки, постановка в очередь или уведомление пользователя об ошибке), чтобы обеспечить консистентность данных между заявкой и складской системой.",
+        "blocking": true,
+        "requirement_ids": [
+          "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81"
+        ],
+        "requirements": [
+          {
+            "id": "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81",
+            "text": "Учёт оборудования ведётся в действующей складской системе, которая предоставляет остатки по HTTPS на порту 443 и принимает сообщения о резерве и выдаче."
+          }
+        ],
+        "href": "/questions?run=ca505751-0fd9-4939-aba1-a98fff846b2c&question=fbd84824-8e93-4f68-8da1-178c4f8a6e74"
+      },
+      {
+        "id": "f0dbf599-5828-4c20-8324-35d1329dfb8c",
+        "revision": 1,
+        "text": "Должна ли система уведомлять сотрудника о том, что резерв был автоматически снят по истечении 48 часов, или это происходит без оповещения?",
+        "basis": "В фрагменте f5 указано, что склад автоматически снимает резерв через 48 часов, но не определено, требуется ли информирование сотрудника об этом событии.",
+        "dependent_decision": "Архитектору необходимо решить, нужно ли реализовывать механизм уведомлений для автоматического снятия резерва, чтобы обеспечить прозрачность статуса заявки для сотрудника.",
+        "blocking": false,
+        "requirement_ids": [
+          "ae23d46c-62ab-439d-bc7b-166a84024893"
+        ],
+        "requirements": [
+          {
+            "id": "ae23d46c-62ab-439d-bc7b-166a84024893",
+            "text": "Если ноутбук не получен в течение 48 часов после подтверждения, склад должен автоматически снимать резерв."
+          }
+        ],
+        "href": "/questions?run=ca505751-0fd9-4939-aba1-a98fff846b2c&question=f0dbf599-5828-4c20-8324-35d1329dfb8c"
+      }
+    ],
+    "next_action": {
+      "kind": "answer_question",
+      "href": "/questions?run=ca505751-0fd9-4939-aba1-a98fff846b2c&question=fbd84824-8e93-4f68-8da1-178c4f8a6e74",
+      "question_id": "fbd84824-8e93-4f68-8da1-178c4f8a6e74",
+      "question": {
+        "id": "fbd84824-8e93-4f68-8da1-178c4f8a6e74",
+        "revision": 1,
+        "text": "Каким образом система должна обрабатывать ситуацию, если складская система возвращает ошибку или недоступна при попытке резервирования или выдачи оборудования?",
+        "basis": "В требовании r3 указано, что складская система принимает сообщения о резерве и выдаче, но не определено поведение при сбоях интеграции.",
+        "dependent_decision": "Архитектору необходимо выбрать стратегию обработки ошибок (например, повторные попытки, постановка в очередь или уведомление пользователя об ошибке), чтобы обеспечить консистентность данных между заявкой и складской системой.",
+        "blocking": true,
+        "requirement_ids": [
+          "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81"
+        ],
+        "requirements": [
+          {
+            "id": "d02b21fd-d1bc-45d4-ad5a-0afb7dbe9d81",
+            "text": "Учёт оборудования ведётся в действующей складской системе, которая предоставляет остатки по HTTPS на порту 443 и принимает сообщения о резерве и выдаче."
+          }
+        ],
+        "href": "/questions?run=ca505751-0fd9-4939-aba1-a98fff846b2c&question=fbd84824-8e93-4f68-8da1-178c4f8a6e74"
+      }
+    },
+    "links": {
+      "questions": "/questions?run=ca505751-0fd9-4939-aba1-a98fff846b2c&questions=open",
+      "analysis": "/requirements?run=ca505751-0fd9-4939-aba1-a98fff846b2c",
+      "architecture": "/model?run=ca505751-0fd9-4939-aba1-a98fff846b2c",
+      "documents": "/documents"
+    }
+  }
+}

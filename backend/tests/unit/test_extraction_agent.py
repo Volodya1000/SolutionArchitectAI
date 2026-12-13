@@ -4,7 +4,7 @@ from typing import Final
 from uuid import UUID, uuid4
 
 import pytest
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
@@ -22,6 +22,7 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPart,
     ContextPolicy,
 )
+from solution_architect_ai.application.internal.context.context_payload import ContextPayload
 from solution_architect_ai.application.internal.context.extraction.extraction_context_builder import (
     ExtractionContextBuilder,
 )
@@ -116,16 +117,28 @@ def test_context_labels_do_not_confuse_equal_text_in_different_versions(part: Co
     second: ContextFragment = replace(
         first, file_id=uuid4(), version_id=uuid4(), fragment_id=uuid4()
     )
-    combined: ContextPart = replace(part, fragments=(first, second))
+    combined: ContextPart = replace(
+        part, fragments=(first, second), extraction_contract_version="requirements-5"
+    )
     builder: ExtractionContextBuilder = ExtractionContextBuilder(
         LangChainTokenCounter(2), ContextPolicy(16000, 2048, 128)
     )
     payload: str = builder.messages(combined.fragments, "")[-1].content
     assert str(first.fragment_id) not in payload
     assert str(second.fragment_id) not in payload
-    assert '"fragment_id": "f0"' in payload
-    assert '"fragment_id": "f1"' in payload
-    resolved: SourceRef = verify_evidence(Evidence(fragment_id="f1", quote=SOURCE_TEXT), combined)
+    offered: ContextPayload = TypeAdapter(ContextPayload).validate_json(payload)
+    assert [item.fragment_id.split(":")[0] for item in offered.fragments] == [
+        "f0",
+        "f0",
+        "f1",
+        "f1",
+    ]
+    assert "".join(item.text for item in offered.fragments[:2]) == first.text
+    assert "".join(item.text for item in offered.fragments[2:]) == second.text
+    resolved: SourceRef = verify_evidence(
+        Evidence(fragment_id=offered.fragments[2].fragment_id, quote=offered.fragments[2].text),
+        combined,
+    )
     assert resolved.status == EvidenceStatus.VERIFIED
     assert resolved.version_id == second.version_id
     assert resolved.fragment_id == str(second.fragment_id)

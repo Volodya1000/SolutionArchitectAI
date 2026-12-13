@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_extractive_row_uses_one_authentic_contiguous_span_within_one_physical_fragment _
+
+    def test_extractive_row_uses_one_authentic_contiguous_span_within_one_physical_fragment() -> None:
+        context: ClarificationContext = range_context()
+        selected: ExtractiveInventory = ExtractiveInventory(requirements=[SelectedRequirement(category="constraint", source_fragment_ids=list(source_selection_bindings(context.part)))], contradictions=[], non_requirement_fragments=[])
+        bound = bind_inventory(selected, context.part)
+>       assert [item.quote for item in bound.requirements[0].evidence] == [FIRST + SECOND]
+E       AssertionError: assert ['Responses t...ed bookings.'] == ['Responses t...ed bookings.']
+E
+E         At index 0 diff: 'Responses take no more than 3 seconds. ' != 'Responses take no more than 3 seconds. If the directory fails, preserve confirmed bookings.'
+E         Left contains one more item: 'If the directory fails, preserve confirmed bookings.'
+E         Use -v to get more diff
+
+backend/tests/unit/test_source_range_selection.py:129: AssertionError
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_source_range_selection.py::test_extractive_row_uses_one_authentic_contiguous_span_within_one_physical_fragment
+1 failed, 12 deselected in 0.19s

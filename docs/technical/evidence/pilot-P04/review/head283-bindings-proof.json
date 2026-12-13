@@ -1,0 +1,36 @@
+{
+  "head": "283bdd314d181cc4a74ae3d67e9427e4d8911d5e",
+  "long_source_length": 9841,
+  "bindings": [
+    {
+      "alias": "f0:0",
+      "length": 8000,
+      "offset": 0
+    },
+    {
+      "alias": "f0:8000",
+      "length": 1841,
+      "offset": 8000
+    }
+  ],
+  "full_text_preserved": true,
+  "selected_tail_verified": {
+    "file_id": "55fd664f-e4dc-41bf-8962-ef96f516dd15",
+    "version_id": "7b4a14a6-86de-49a8-8a39-b9447e589a63",
+    "sha256": "ec997f146db24147b810ab66f0b1dc7dec997f146db24147b810ab66f0b1dc7d",
+    "fragment_id": "96c3c2e2-ccb9-4999-8566-9534e9761e76",
+    "locator": {
+      "kind": "lines",
+      "start": 1,
+      "end": 1,
+      "section": "",
+      "path": ""
+    },
+    "quote": "ing contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. Supporting contextual text. ",
+    "status": "verified",
+    "reason": null
+  },
+  "two_slices_second_alias_quote": "Second rule.",
+  "two_slices_second_alias_validated": true,
+  "model_calls": 0
+}

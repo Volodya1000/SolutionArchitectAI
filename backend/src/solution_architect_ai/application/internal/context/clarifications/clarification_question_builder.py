@@ -3,6 +3,12 @@ from uuid import UUID, uuid4
 from solution_architect_ai.application.internal.context.clarifications.clarification_history_matcher import (
     ClarificationHistoryMatcher,
 )
+from solution_architect_ai.application.internal.context.clarifications.mandatory_conflict_questions import (
+    linked_source_rules,
+)
+from solution_architect_ai.application.internal.context.clarifications.source_labels import (
+    humanize_source_labels,
+)
 from solution_architect_ai.application.internal.context.source_fingerprints import (
     has_changed_clarification_basis,
     requirement_basis_fingerprint,
@@ -47,6 +53,8 @@ def build_question(
     ]
     key: str = canonical_gap_key(candidate.gap_key, sources, context.history)
     previous: ClarificationQuestion | None = existing.get(key)
+    if previous is not None:
+        previous = matcher.rebind(previous) or previous
     identifiers: list[UUID] = [
         UUID(context.requirement_aliases.get(identifier, identifier))
         for identifier in candidate.requirement_ids
@@ -54,9 +62,9 @@ def build_question(
     question: ClarificationQuestion = ClarificationQuestion(
         id=previous.id if previous else uuid4(),
         gap_key=key,
-        text=candidate.text,
-        basis=candidate.basis,
-        dependent_decision=candidate.dependent_decision,
+        text=humanize_source_labels(candidate.text, context),
+        basis=humanize_source_labels(candidate.basis, context),
+        dependent_decision=humanize_source_labels(candidate.dependent_decision, context),
         blocking=candidate.blocking,
         requirement_ids=identifiers,
         sources=sources,
@@ -84,6 +92,20 @@ def build_question(
     )
     if previous is None:
         return question
+    if previous.mandatory_conflict is not None and (
+        context.pipeline_versions is None
+        or context.pipeline_versions.clarification_review_prompt_version != "clarify-review-2"
+    ):
+        question.requirement_ids = linked_source_rules(question, list(context.requirements))
+        question.requirement_fingerprints = {
+            identifier: matcher.requirement_fingerprints[identifier]
+            for identifier in question.requirement_ids
+        }
+        question.requirement_basis_fingerprints = {
+            item.id: requirement_basis_fingerprint(item)
+            for item in context.requirements
+            if item.id in question.requirement_ids
+        }
     if (
         previous.mandatory_conflict is not None
         and previous.sources

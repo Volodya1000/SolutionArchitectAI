@@ -1,0 +1,193 @@
+{
+  "schema_version": "p04-independent-code-review-2",
+  "created_at": "2026-12-12T23:40:16.207139+00:00",
+  "base_sha": "cd23897c36a24f6ee45d1558b620c4bb2d84641a",
+  "previous_reviewed_head_sha": "03999721777903c83e09e05866bd9ff0d3e588b3",
+  "reviewed_head_sha": "c5c434ee9c75cb5c11842eb70dd42f96f8baf411",
+  "review_worktree": "/workspace/p04-independent-review",
+  "review_branch": "codex/p04-independent-review",
+  "verdict": "request_changes",
+  "summary": {
+    "critical_findings": 0,
+    "important_findings": 2,
+    "prior_important_findings_resolved": 3,
+    "targeted_backend_passed": 73,
+    "targeted_frontend_passed": 24,
+    "paid_llm_calls": 0
+  },
+  "scope": [
+    "Follow-up diff 0399972..c5c434e plus relevant original P04 paths.",
+    "Canonical source return URL/run/row/category, actual nested-scroll restoration.",
+    "Requirements-2 / extract-7 primary-fragment inventory and legacy extraction schema selection.",
+    "Clarify-review-4 QuestionReviewVerdict schema, grounds validation, cache persistence and disposition.",
+    "Legacy P03 exact prompts/schemas and current/legacy retry boundary."
+  ],
+  "findings": [
+    {
+      "id": "P04-CR-04",
+      "severity": "Important",
+      "priority": "P2",
+      "status": "open_at_reviewed_head",
+      "title": "Требовать явную classification/blocking оценку в текущем review-контракте",
+      "file": "backend/src/solution_architect_ai/application/models/outbound/clarification_review_models.py",
+      "line_start": 25,
+      "line_end": 42,
+      "consequence": "Новый QuestionReviewVerdict принимает прежний JSON без relevance/blocking_justified и без ошибки превращает оба поля в null. Поэтому новый независимый review может пропустить оба заявленных этапа и сохранить исходный blocker без явной классификации; структурированная гарантия остаётся только инструкцией.",
+      "reproduction": {
+        "schema": "QuestionReviewVerdict",
+        "decoder": "PydanticResponseDecoder.decode",
+        "response": {
+          "resolved": false,
+          "reason": "No conclusive answer in this window",
+          "evidence": []
+        },
+        "actual": {
+          "resolved": false,
+          "reason": "No conclusive answer in this window",
+          "evidence": [],
+          "answer_decision_ids": [],
+          "relevance": null,
+          "blocking_justified": null
+        },
+        "required_schema_fields": [
+          "resolved",
+          "reason"
+        ]
+      },
+      "expected": "Текущий schema требует присутствия новых полей, с явным unknown/null только если это выбранная и задокументированная политика. Прежний SourceReviewVerdict остаётся отдельной legacy-схемой.",
+      "evidence": ".build/p04-review/followup-optional-classification.json",
+      "minimum_test": "Текущий decoder отвергает ответ без новых полей; legacy decoder продолжает принимать прежнюю форму; явный текущий verdict с основаниями проходит и сохраняет classification через cache.",
+      "owner_update": "Implementer сообщил об исправлении в 30f1e7c с red→green тестом. Этот commit reviewer ещё не проверял."
+    },
+    {
+      "id": "P04-CR-05",
+      "severity": "Important",
+      "priority": "P2",
+      "status": "open_at_reviewed_head",
+      "title": "Не перезаписывать восстановленную прокрутку повторным центрированием строки",
+      "file": "frontend/src/shared/ui/navigation/source-return-state.ts",
+      "line_start": 36,
+      "line_end": 37,
+      "related_location": {
+        "file": "frontend/src/features/requirements/run-result.tsx",
+        "line": 50
+      },
+      "consequence": "Canonical return добавляет requirement, после layout-restoration в RequirementTable родительский RunResult effect вызывает scrollIntoView({block:center}). Выбранная строка верна, но положение таблицы меняется, нарушая P04 возврат к той же позиции.",
+      "reproduction": [
+        "Реальные Requirements/RunResult/SourceLink/SourceReturnLink с production CSS, 20 строк и вложенными scroll containers; только фиксированные API fixtures.",
+        "Задать таблице scrollTop=250, открыть источник строки 5, нажать «Вернуться к требованию».",
+        "Session storage сохраняет top=250. На фазе returning native scrollIntoView вызывается при registerTop=250; после него top=372."
+      ],
+      "actual": {
+        "stored_table_top": 250,
+        "after_table_top": 372,
+        "native_scroll_calls": [
+          {
+            "phase": "returning",
+            "id": "requirement-00000000-0000-4000-8000-000000000005",
+            "registerTop": 250,
+            "contentTop": 0
+          }
+        ]
+      },
+      "expected": "Сохранённые вертикальная/горизонтальная позиции и фокус восстанавливаются без последующего центрирования; обычные deep links продолжают фокусировать цель.",
+      "evidence": [
+        ".build/p04-review/scroll-repro.cjs",
+        ".build/p04-review/scroll-repro.json",
+        ".build/p04-review/scroll-repro.log",
+        ".build/p04-review/scroll-before.png",
+        ".build/p04-review/scroll-after.png"
+      ],
+      "minimum_test": "Ненулевые table top/left и workspace top после открытия/возврата/reload, правильная строка и фокус; проверить отсутствие повторного center при восстановлении.",
+      "owner_update": "Implementer подтвердил обратимой мутацией старого parent scrollIntoView и подготовил исправление с передачей ответственности RequirementTable; новый HEAD ещё не предоставлен."
+    }
+  ],
+  "closed_prior_findings": [
+    {
+      "id": "P04-CR-01",
+      "status": "resolved_at_reviewed_head",
+      "verified_by": "24 passing frontend tests, including two behavioral source-return regressions and independent exact href expectations."
+    },
+    {
+      "id": "P04-CR-02",
+      "status": "resolved_at_reviewed_head",
+      "verified_by": "24 passing frontend tests, including two behavioral source-return regressions and independent exact href expectations."
+    },
+    {
+      "id": "P04-CR-03",
+      "status": "resolved_at_reviewed_head",
+      "verified_by": "24 passing frontend tests, including two behavioral source-return regressions and independent exact href expectations."
+    }
+  ],
+  "checks": [
+    {
+      "name": "targeted_backend",
+      "result": "73 passed in 1.44s",
+      "command": "PYTHONPATH=/workspace/p04-independent-review/backend/src:/workspace/p04-independent-review /workspace/SolutionArchitectAI/backend/.venv/bin/python -B -m pytest -c backend/pyproject.toml backend/tests/unit/test_question_review_disposition.py backend/tests/unit/test_requirement_inventory.py backend/tests/unit/test_clarification_review_windows.py backend/tests/unit/test_clarification_agent.py backend/tests/unit/test_extraction_agent.py backend/tests/unit/test_extraction_retry_policy.py backend/tests/unit/test_context_budget.py --disable-socket --allow-unix-socket -q",
+      "environment": "Outside restricted sandbox; network sockets disabled. Dependencies read from existing venv; imports explicitly target reviewer worktree; no other venv modified."
+    },
+    {
+      "name": "targeted_frontend",
+      "result": "24 passed in 7.55s",
+      "command": "node node_modules/vitest/vitest.mjs run src/shared/ui/navigation/source-return.test.ts src/features/requirements/source-return-navigation.test.tsx src/pages/workspace/workspace-requirements.test.tsx --reporter=dot",
+      "log": ".build/p04-review/followup-frontend.log"
+    },
+    {
+      "name": "actual_browser_scroll_reproduction",
+      "result": "Failing assertion confirms stored table top250 changes to372 after native returning-phase scrollIntoView",
+      "browser": "159.0.8154.6",
+      "component_fixture": "Real Requirements/RunResult/SourceLink/SourceReturnLink and production CSS; fixed 800/300 scroll containers; API fixtures only, no backend or LLM.",
+      "command": "Start own frontend Vite at127.0.0.1:5186; node .build/p04-review/scroll-repro.cjs",
+      "artifact": ".build/p04-review/scroll-repro.json",
+      "trust_boundary": "Real React components, production CSS, Chromium layout/native scrolling. Fixed API fixtures and explicitly fixed scroll-container heights. This is a component behavior test, not semantic model or full runtime acceptance."
+    },
+    {
+      "name": "current_review_schema_missing_fields",
+      "result": "Confirmed current decoder accepts omitted classification/blocking fields",
+      "artifact": ".build/p04-review/followup-optional-classification.json"
+    },
+    {
+      "name": "legacy_schema_and_retry",
+      "result": "RequirementsExtraction and SourceReviewVerdict JSON schemas exactly equal base; legacy/current accepted and None/eight unsupported single-field changes rejected",
+      "artifact": ".build/p04-review/followup-legacy-compatibility.json"
+    }
+  ],
+  "assessments": [
+    {
+      "area": "inventory strength and silent omissions",
+      "result": "Fragment accounting strengthened; semantic completeness not proved",
+      "details": "Uncited primary fragments cause evidence validation failure; unavailable non_requirement IDs are rejected. Inventory covers fragment identifiers, not all clauses inside a cited fragment. non_requirement_fragments are model assertions (even business fragments can be listed); verify_result does not expose this list in PartResult/UI. This is an explicit semantic limitation, not a claim that every clause is preserved. Real outputs still need full independent A/B/C comparison, including omissions and wrongly ignored substantive fragments."
+    },
+    {
+      "area": "legacy extraction and review path",
+      "result": "No new compatibility defect found",
+      "details": "extract-5 selects RequirementsExtraction and requirements-1 ContextPart; extract-7 selects RequirementsInventory/requirements-2. Review agent chooses SourceReviewVerdict for clarify-review-2 and new subtype only for clarify-review-4. Old prompt constants remain immutable from prior review; old base schemas independently match cd23897c exactly. Context/cache identity and exact supported pipeline checks remain."
+    },
+    {
+      "area": "grounds and cache",
+      "result": "Existing exact source/decision validation retained",
+      "details": "Omission or unblocking verdict needs evidence/decision IDs, then validate_source_review checks authentic exact quote/available non-rejected decision. New fields round-trip in saved step tests. No source quote or accepted human answer is replaced by classification text. Current field presence is the separate open finding."
+    },
+    {
+      "area": "return run/row/category and isolation",
+      "result": "Prior findings resolved, scroll finding remains",
+      "details": "Canonical address pins actual run and clicked row; default all category is explicit, explicit all remains all. Same-task exact register pathname/origin and session address keys remain. SourceLink replaces current history entry before ordinary navigation, preserving browser Back pin. New tests prove latest-run and selected-row issues fixed; actual nonzero scroll exposed remaining parent effect."
+    },
+    {
+      "area": "fake versus real evaluation",
+      "result": "Trust distinction retained",
+      "details": "New fake LLM inventory helper supplies controlled metadata only when requested by current schema, leaving legacy wire shape unchanged. These checks do not establish Gemini semantic quality. No paid calls made by reviewer."
+    }
+  ],
+  "visual_evidence": [
+    "Inspected local Chromium before/after scroll screenshots; selected row is correct but viewport shifts.",
+    "Inspected candidate-1-C-source.png showing DOCX reserve cell and explicit return. This is historical candidate1 source evidence, not final semantic acceptance."
+  ],
+  "limitations": [
+    "New 30f1e7c classification fix and uncommitted scroll fix were only reported by implementer; not independently reviewed yet.",
+    "No full suite or external infrastructure started. Actual historical PostgreSQL upgrade was reported passing by implementer and code path checked; not independently rerun.",
+    "Final real Gemini A/B/C and 16-criterion semantic review remain separate and pending. Negative candidate1/2 results are not replaced by a favorable subset.",
+    "First scroll measurement outer content offset changed before storage; only stored table250→after372 is used as a stable independent defect. Outer stored57→after57 is not claimed as a separate failure.",
+    "No tracked code/test modifications or commits by reviewer. Local component fixtures/review artifacts are uncommitted; other worktree dependencies were not modified."
+  ]
+}

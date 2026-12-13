@@ -61,17 +61,41 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterAll(() => server.close());
 afterEach(() => server.resetHandlers());
 
-function show(fragmentId: string | null = null) {
+function show(fragmentId: string | null = null, address = '/') {
   return render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[address]}>
         <VersionViewer versionId={versionId} fragmentId={fragmentId} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
 }
+
+it('keeps the return link focused when parsed source arrives after a keyboard action', async () => {
+  let release: () => void = () => {
+    throw new Error('Response gate has not been initialized');
+  };
+  const response = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http.get('/api/document-versions/:id/parsed', async () => {
+      await response;
+      return HttpResponse.json(parsed);
+    }),
+  );
+  show(fixtureId('kafka'), '/documents?returnTo=%2Frequirements');
+  const back = await screen.findByRole('link', { name: 'Вернуться к требованию' });
+  back.focus();
+  expect(back).toHaveFocus();
+
+  release();
+
+  expect(await screen.findByRole('article', { name: 'Строка 50' })).toBeVisible();
+  expect(back).toHaveFocus();
+});
 
 it('shows Kafka with its physical line while omitting the technical separator card', async () => {
   show();
