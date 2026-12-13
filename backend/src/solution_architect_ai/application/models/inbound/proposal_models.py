@@ -106,6 +106,7 @@ class ProposalChoices(ImmutableDTO):
     base_digest: str
     base_head: str
     observed_head: str
+    analysis_digest: str | None = Field(default=None, exclude_if=lambda v: v is None)
     requirements: tuple[ProposalRequirement, ...]
     views: tuple[ProposalViewChoice, ...]
 
@@ -123,7 +124,14 @@ class ProposalIndexItem(ImmutableDTO):
     created_at: datetime
 
 
+class SubjectChange(ImmutableDTO):
+    projection: Literal["data", "interactions", "both"]
+    before: str | None
+    after: str
+
+
 class ProposalDelta(ImmutableDTO):
+    subject: SubjectChange | None = Field(default=None, exclude_if=lambda v: v is None)
     path: str
     before: str | None
     after: str | None
@@ -185,7 +193,11 @@ class ProposalIdentity(ImmutableDTO):
     data_subject_id: UUID | None = None
     interaction_subject_id: UUID | None = None
     design_scope: Literal[
-        "component_responsibility", "data_flows", "interactions", "initial_architecture"
+        "component_responsibility",
+        "data_flows",
+        "interactions",
+        "initial_architecture",
+        "architecture_dialogue",
     ] = "component_responsibility"
     proposal_id: UUID
     message_id: UUID
@@ -235,7 +247,11 @@ class ProposalView(ImmutableDTO):
     data_subject_id: UUID | None = None
     interaction_subject_id: UUID | None = None
     design_scope: Literal[
-        "component_responsibility", "data_flows", "interactions", "initial_architecture"
+        "component_responsibility",
+        "data_flows",
+        "interactions",
+        "initial_architecture",
+        "architecture_dialogue",
     ] = "component_responsibility"
     proposal_id: UUID
     message_id: UUID
@@ -303,9 +319,9 @@ class ProposalView(ImmutableDTO):
     @model_validator(mode="after")
     def validate_content(self) -> Self:
         initial: bool = self.design_scope == "initial_architecture"
-        if initial != isinstance(self.requirement, FirstDesignBasis) or (
-            self.first_design and not initial
-        ):
+        if (initial or self.design_scope == "architecture_dialogue") != isinstance(
+            self.requirement, FirstDesignBasis
+        ) or (self.first_design and not initial):
             raise ValueError("Proposal scope and basis disagree")
         if initial and self.status == ProposalStatus.READY and self.first_design is None:
             raise ValueError("Missing initial composition")

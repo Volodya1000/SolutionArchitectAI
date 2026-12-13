@@ -2125,21 +2125,6 @@ export type DiagramNode = {
   name: string;
 };
 
-/**
- * DiagramSelection
- */
-export type DiagramSelection = {
-  /**
-   * Profile
-   */
-  profile?: 'light-v1';
-  source: DiagramSourceInput;
-  /**
-   * View Id
-   */
-  view_id: string;
-};
-
 export type DiagramSourceInput =
   | ({
       kind: 'draft';
@@ -3745,6 +3730,25 @@ export type ModelProfile = {
 };
 
 /**
+ * ModelSelection
+ */
+export type ModelSelection = {
+  /**
+   * Profile
+   */
+  profile?: 'light-v1';
+  /**
+   * Projection
+   */
+  projection?: 'data' | 'interactions' | null;
+  source: DiagramSourceInput;
+  /**
+   * View Id
+   */
+  view_id: string;
+};
+
+/**
  * ModelStatus
  */
 export type ModelStatus = {
@@ -3775,6 +3779,10 @@ export type ModelView = {
    * References
    */
   references: Array<ModelViewReference>;
+  /**
+   * Requirements
+   */
+  requirements?: Array<RequirementLabel>;
   /**
    * Revision Label
    */
@@ -4485,6 +4493,10 @@ export type ProposalAnalysisRef = {
  */
 export type ProposalChoices = {
   /**
+   * Analysis Digest
+   */
+  analysis_digest?: string | null;
+  /**
    * Base Digest
    */
   base_digest: string;
@@ -4542,6 +4554,7 @@ export type ProposalDelta = {
    * Path
    */
   path: string;
+  subject?: SubjectChange | null;
 };
 
 export type ProposalDigest = string;
@@ -4858,7 +4871,12 @@ export type ProposalView = {
   /**
    * Design Scope
    */
-  design_scope: 'component_responsibility' | 'data_flows' | 'interactions' | 'initial_architecture';
+  design_scope:
+    | 'component_responsibility'
+    | 'data_flows'
+    | 'interactions'
+    | 'initial_architecture'
+    | 'architecture_dialogue';
   /**
    * Diagnostics
    */
@@ -5472,6 +5490,24 @@ export type RequirementCoverage = {
    * Warnings
    */
   warnings: Array<string>;
+};
+
+/**
+ * RequirementLabel
+ */
+export type RequirementLabel = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Revision
+   */
+  revision: number;
 };
 
 /**
@@ -6348,6 +6384,53 @@ export type SourceVersion = {
 };
 
 /**
+ * StartDialogue
+ */
+export type StartDialogue = {
+  analysis_digest: Digest;
+  /**
+   * Confirm Evidence
+   */
+  confirm_evidence: true;
+  /**
+   * Design Scope
+   */
+  design_scope: 'architecture_dialogue';
+  expected_base_head: GitSha;
+  expected_digest: Digest;
+  expected_observed_head: GitSha;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Intent
+   */
+  intent: 'explain' | 'change';
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Parent Proposal Id
+   */
+  parent_proposal_id?: string | null;
+  /**
+   * Projection
+   */
+  projection: 'data' | 'interactions';
+  request_text: Description;
+  /**
+   * Subject Id
+   */
+  subject_id: string;
+  /**
+   * View Id
+   */
+  view_id: string;
+};
+
+/**
  * StartFirstDesign
  */
 export type StartFirstDesign = {
@@ -6549,6 +6632,24 @@ export type StoredRetryProfile = {
  * StructuredMode
  */
 export type StructuredMode = 'native_json_schema' | 'json_text';
+
+/**
+ * SubjectChange
+ */
+export type SubjectChange = {
+  /**
+   * After
+   */
+  after: string;
+  /**
+   * Before
+   */
+  before: string | null;
+  /**
+   * Projection
+   */
+  projection: 'data' | 'interactions' | 'both';
+};
 
 /**
  * SubjectKind
@@ -14892,7 +14993,7 @@ export type StartApiTasksTaskIdChatsChatIdProposalsPostData = {
   /**
    * Body
    */
-  body: StartProposal | StartFirstDesign;
+  body: StartProposal | StartFirstDesign | StartDialogue;
   path: {
     /**
      * Chat Id
@@ -19104,7 +19205,7 @@ export type ExportInteractionsApiTasksTaskIdModelInteractionsExportPostResponse 
   ExportInteractionsApiTasksTaskIdModelInteractionsExportPostResponses[keyof ExportInteractionsApiTasksTaskIdModelInteractionsExportPostResponses];
 
 export type ModelViewApiTasksTaskIdModelViewPostData = {
-  body: DiagramSelection;
+  body: ModelSelection;
   path: {
     /**
      * Task Id

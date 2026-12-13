@@ -623,15 +623,6 @@ export const zDiagramCommand = z.object({
 });
 
 /**
- * DiagramSelection
- */
-export const zDiagramSelection = z.object({
-  profile: z.literal('light-v1').optional().default('light-v1'),
-  source: zDiagramSourceInput,
-  view_id: z.uuid(),
-});
-
-/**
  * GitDiagramSource
  */
 export const zGitDiagramSourceOutput = z.object({
@@ -886,6 +877,16 @@ export const zModelObjectUsage = z.object({
   label: z.string(),
   view_id: z.uuid(),
   view_name: z.string(),
+});
+
+/**
+ * ModelSelection
+ */
+export const zModelSelection = z.object({
+  profile: z.literal('light-v1').optional().default('light-v1'),
+  projection: z.enum(['data', 'interactions']).nullish(),
+  source: zDiagramSourceInput,
+  view_id: z.uuid(),
 });
 
 /**
@@ -1322,15 +1323,6 @@ export const zProposalAnalysisRef = z.object({
   unverified_assumption: z.boolean().default(false),
 });
 
-/**
- * ProposalDelta
- */
-export const zProposalDelta = z.object({
-  after: z.string().nullable(),
-  before: z.string().nullable(),
-  path: z.string(),
-});
-
 export const zProposalDigest = z.string().regex(/^[0-9a-f]{64}$/);
 
 /**
@@ -1415,17 +1407,6 @@ export const zProposalRequirement = z.object({
 });
 
 /**
- * ProposalStaleBase
- */
-export const zProposalStaleBase = z.object({
-  diagnostic: z.string().nullable(),
-  diff: z.array(zProposalDelta).default([]),
-  digest: z.string(),
-  observed_head: z.string().nullable(),
-  version: z.int(),
-});
-
-/**
  * ProposalStatus
  */
 export const zProposalStatus = z.enum([
@@ -1493,60 +1474,6 @@ export const zProposalCommand = z.object({
 });
 
 /**
- * ProposalView
- */
-export const zProposalView = z.object({
-  accepted_digest: z.string().nullable(),
-  accepted_version: z.int().nullable(),
-  actions: z.array(zProposalAction).default([]),
-  affected_ids: z.array(z.uuid()).default([]),
-  affected_views: z.array(z.uuid()).default([]),
-  alternative: z.string().nullable(),
-  applicability_review_available: z.boolean().default(false),
-  author_name: z.string(),
-  base_digest: z.string(),
-  base_head: z.string(),
-  base_version: z.int(),
-  candidate_digest: z.string().nullable(),
-  chat_id: z.uuid(),
-  coverage: z.array(z.string()).default([]),
-  created_at: z.iso.datetime({ offset: true }),
-  data_subject_id: z.uuid().nullable(),
-  decided_at: z.iso.datetime({ offset: true }).nullable(),
-  decision_actor_id: z.uuid().nullable(),
-  decision_actor_name: z.string().nullable(),
-  dependent_decision: z.string().nullable(),
-  design_scope: z
-    .enum(['component_responsibility', 'data_flows', 'interactions', 'initial_architecture'])
-    .default('component_responsibility'),
-  diagnostics: z.array(z.string()).default([]),
-  diff: z.array(zProposalDelta).default([]),
-  evidence: z.array(zProposalEvidence).default([]),
-  feedback: z.string().nullable(),
-  first_design: zFirstReview.nullish(),
-  gap: z.string().nullable(),
-  input_digest: z.string().nullable(),
-  interaction_subject_id: z.uuid().nullable(),
-  message_id: z.uuid(),
-  model_profile: z.string().default(''),
-  observed_head: z.string(),
-  parent_proposal_id: z.uuid().nullable(),
-  proposal_id: z.uuid(),
-  question: z.string().nullable(),
-  rationale: z.string().nullable(),
-  reason: z.string().nullable(),
-  request_text: z.string(),
-  requirement: z.union([zProposalRequirement, zFirstDesignBasis]),
-  review_digest: z.string().nullable(),
-  source_sketch_id: z.uuid().nullable(),
-  stale_base: zProposalStaleBase.nullable(),
-  status: zProposalStatus,
-  task_id: z.uuid(),
-  unknown_conditions: z.array(z.string()).default([]),
-  view_id: z.uuid(),
-});
-
-/**
  * ProposalViewChoice
  */
 export const zProposalViewChoice = z.object({
@@ -1558,6 +1485,7 @@ export const zProposalViewChoice = z.object({
  * ProposalChoices
  */
 export const zProposalChoices = z.object({
+  analysis_digest: z.string().nullish(),
   base_digest: z.string(),
   base_head: z.string(),
   base_version: z.int(),
@@ -1746,6 +1674,15 @@ export const zRequirementCoverage = z.object({
   subject_ids: z.array(z.uuid()).default([]),
   total_fragments: z.int().default(0),
   warnings: z.array(z.string()).default([]),
+});
+
+/**
+ * RequirementLabel
+ */
+export const zRequirementLabel = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  revision: z.int(),
 });
 
 /**
@@ -2315,6 +2252,26 @@ export const zResumeRun = z.object({
 });
 
 /**
+ * StartDialogue
+ */
+export const zStartDialogue = z.object({
+  analysis_digest: zDigest,
+  confirm_evidence: z.literal(true),
+  design_scope: z.literal('architecture_dialogue'),
+  expected_base_head: zGitSha,
+  expected_digest: zDigest,
+  expected_observed_head: zGitSha,
+  expected_version: z.int().gte(1),
+  intent: z.enum(['explain', 'change']),
+  operation_id: z.uuid(),
+  parent_proposal_id: z.uuid().nullish(),
+  projection: z.enum(['data', 'interactions']),
+  request_text: zDescription,
+  subject_id: z.uuid(),
+  view_id: z.uuid(),
+});
+
+/**
  * StartFirstDesign
  */
 export const zStartFirstDesign = z.object({
@@ -2464,6 +2421,96 @@ export const zExtractionView = z.object({
   requirements: z.array(zRequirementView),
   status: zRunStatus,
   version_ids: z.array(z.uuid()),
+});
+
+/**
+ * SubjectChange
+ */
+export const zSubjectChange = z.object({
+  after: z.string(),
+  before: z.string().nullable(),
+  projection: z.enum(['data', 'interactions', 'both']),
+});
+
+/**
+ * ProposalDelta
+ */
+export const zProposalDelta = z.object({
+  after: z.string().nullable(),
+  before: z.string().nullable(),
+  path: z.string(),
+  subject: zSubjectChange.nullish(),
+});
+
+/**
+ * ProposalStaleBase
+ */
+export const zProposalStaleBase = z.object({
+  diagnostic: z.string().nullable(),
+  diff: z.array(zProposalDelta).default([]),
+  digest: z.string(),
+  observed_head: z.string().nullable(),
+  version: z.int(),
+});
+
+/**
+ * ProposalView
+ */
+export const zProposalView = z.object({
+  accepted_digest: z.string().nullable(),
+  accepted_version: z.int().nullable(),
+  actions: z.array(zProposalAction).default([]),
+  affected_ids: z.array(z.uuid()).default([]),
+  affected_views: z.array(z.uuid()).default([]),
+  alternative: z.string().nullable(),
+  applicability_review_available: z.boolean().default(false),
+  author_name: z.string(),
+  base_digest: z.string(),
+  base_head: z.string(),
+  base_version: z.int(),
+  candidate_digest: z.string().nullable(),
+  chat_id: z.uuid(),
+  coverage: z.array(z.string()).default([]),
+  created_at: z.iso.datetime({ offset: true }),
+  data_subject_id: z.uuid().nullable(),
+  decided_at: z.iso.datetime({ offset: true }).nullable(),
+  decision_actor_id: z.uuid().nullable(),
+  decision_actor_name: z.string().nullable(),
+  dependent_decision: z.string().nullable(),
+  design_scope: z
+    .enum([
+      'component_responsibility',
+      'data_flows',
+      'interactions',
+      'initial_architecture',
+      'architecture_dialogue',
+    ])
+    .default('component_responsibility'),
+  diagnostics: z.array(z.string()).default([]),
+  diff: z.array(zProposalDelta).default([]),
+  evidence: z.array(zProposalEvidence).default([]),
+  feedback: z.string().nullable(),
+  first_design: zFirstReview.nullish(),
+  gap: z.string().nullable(),
+  input_digest: z.string().nullable(),
+  interaction_subject_id: z.uuid().nullable(),
+  message_id: z.uuid(),
+  model_profile: z.string().default(''),
+  observed_head: z.string(),
+  parent_proposal_id: z.uuid().nullable(),
+  proposal_id: z.uuid(),
+  question: z.string().nullable(),
+  rationale: z.string().nullable(),
+  reason: z.string().nullable(),
+  request_text: z.string(),
+  requirement: z.union([zProposalRequirement, zFirstDesignBasis]),
+  review_digest: z.string().nullable(),
+  source_sketch_id: z.uuid().nullable(),
+  stale_base: zProposalStaleBase.nullable(),
+  status: zProposalStatus,
+  task_id: z.uuid(),
+  unknown_conditions: z.array(z.string()).default([]),
+  view_id: z.uuid(),
 });
 
 /**
@@ -2729,6 +2776,7 @@ export const zModelView = z.object({
   objects: z.array(zModelViewObject),
   projection: zPlantUmlProjection,
   references: z.array(zModelViewReference),
+  requirements: z.array(zRequirementLabel).optional().default([]),
   revision_label: z.string(),
   source: zDiagramSourceOutput,
   svg: z.string(),
@@ -4397,6 +4445,7 @@ export const zMessagesApiTasksTaskIdChatsChatIdProposalsGetResponse = z.array(z.
 export const zStartApiTasksTaskIdChatsChatIdProposalsPostBody = z.union([
   zStartProposal,
   zStartFirstDesign,
+  zStartDialogue,
 ]);
 
 export const zStartApiTasksTaskIdChatsChatIdProposalsPostPath = z.object({
@@ -4988,7 +5037,7 @@ export const zExportInteractionsApiTasksTaskIdModelInteractionsExportPostPath = 
  */
 export const zExportInteractionsApiTasksTaskIdModelInteractionsExportPostResponse = z.string();
 
-export const zModelViewApiTasksTaskIdModelViewPostBody = zDiagramSelection;
+export const zModelViewApiTasksTaskIdModelViewPostBody = zModelSelection;
 
 export const zModelViewApiTasksTaskIdModelViewPostPath = z.object({
   task_id: z.uuid(),

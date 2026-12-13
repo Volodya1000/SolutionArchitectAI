@@ -8,6 +8,7 @@ import {
   zProposalProgress as progressSchema,
   zProposalReceipt as receiptSchema,
   zStartFirstDesign,
+  zStartDialogue,
   zStartProposal,
   zProposalCommand,
   zApplicabilityView,
@@ -31,6 +32,8 @@ export const confirmApplicability = (
     body: JSON.stringify(command),
   });
 
+export const dialogueSchema = zStartDialogue;
+export type StartDialogue = z.infer<typeof dialogueSchema>;
 export const firstDesignSchema = zStartFirstDesign;
 export type StartFirstDesign = z.infer<typeof firstDesignSchema>;
 export const startProposalSchema = zStartProposal
@@ -58,7 +61,7 @@ export const proposalChoices = (taskId: string, chatId: string) =>
 export const startProposal = (
   taskId: string,
   chatId: string,
-  command: StartProposal | StartFirstDesign,
+  command: StartProposal | StartFirstDesign | StartDialogue,
 ) =>
   request(`${proposalRoot(taskId)}/chats/${chatId}/proposals`, receiptSchema, {
     method: 'POST',

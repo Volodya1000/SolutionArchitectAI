@@ -4,6 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   decideProposal,
   firstDesignSchema,
+  dialogueSchema,
+  type StartDialogue,
   type StartFirstDesign,
   pendingProposalDecisionSchema,
   startProposal,
@@ -88,5 +90,20 @@ export function useProposalDecision(progress: ProposalProgress, taskId: string) 
       decideProposal(taskId, progress.proposal_id, decision),
     outcomeUnknown: commandOutcomeUnknown,
     onSuccess: refresh,
+  });
+}
+
+export function useDialogueCommand(chatId: string, parent?: string) {
+  const { taskId } = useTaskScope();
+  const refresh = useProposalRefresh(taskId);
+  const navigate = useTaskNavigate();
+  return useCommandMutation({
+    key: proposalCommandKey(taskId, chatId, parent) + ':dialogue',
+    schema: dialogueSchema,
+    execute: (command: StartDialogue) => startProposal(taskId, chatId, command),
+    outcomeUnknown: commandOutcomeUnknown,
+    onSuccess: async (receipt) => {
+      await Promise.all([navigate('/proposals/' + receipt.proposal_id), refresh(receipt)]);
+    },
   });
 }

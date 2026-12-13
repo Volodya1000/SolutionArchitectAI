@@ -58,6 +58,7 @@ export function ProposalActions({
       />
       {rejecting && actions.includes('reject') && (
         <ProposalRejection
+          dialogue={proposal?.design_scope === 'architecture_dialogue'}
           storageKey={`proposal-reject-reason:${taskId}:${progress.proposal_id}`}
           blocked={blocked}
           onReject={(reason) => decide('reject', reason)}
@@ -70,10 +71,12 @@ export function ProposalActions({
 }
 
 function ProposalRejection({
+  dialogue,
   storageKey,
   blocked,
   onReject,
 }: {
+  dialogue: boolean;
   storageKey: string;
   blocked: boolean;
   onReject: (reason: string) => void;
@@ -92,7 +95,11 @@ function ProposalRejection({
           }}
         />
       </label>
-      <Button disabled={blocked || !reason.trim()} onClick={() => onReject(reason.trim())}>
+      {dialogue && <small>Укажите, что следует исправить, хотя бы в двух словах.</small>}
+      <Button
+        disabled={blocked || !reason.trim() || (dialogue && reason.trim().split(/\s+/).length < 2)}
+        onClick={() => onReject(reason.trim())}
+      >
         Подтвердить отклонение
       </Button>
     </div>
@@ -179,7 +186,8 @@ function DecisionButtons({
 
 function decisionActions(proposal: ProposalView | undefined) {
   const actions =
-    proposal?.design_scope === 'initial_architecture'
+    proposal?.design_scope === 'initial_architecture' ||
+    proposal?.design_scope === 'architecture_dialogue'
       ? proposal.actions.filter((a) => a !== 'revise')
       : (proposal?.actions ?? []);
   return actions;

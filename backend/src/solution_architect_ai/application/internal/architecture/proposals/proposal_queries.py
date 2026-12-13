@@ -61,6 +61,7 @@ class ProposalQueries:
         base: VerifiedProposalBase = await self.preflight.load()
         refs: set[EntityRevision] = set(base.pins.requirement_refs)
         return ProposalChoices(
+            analysis_digest=base.model.analysis.digest if base.model.analysis else None,
             base_version=base.pins.version,
             base_digest=base.pins.digest,
             base_head=base.pins.effective_base_head,

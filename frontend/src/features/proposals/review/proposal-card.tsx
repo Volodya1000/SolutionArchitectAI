@@ -107,7 +107,12 @@ function ProposalHeading({
         )}
       </p>
       <p className="proposal-status">
-        <span role="status">{statuses[proposal?.status ?? progress.status]}</span>
+        <span role="status">
+          {proposal?.design_scope === 'architecture_dialogue' &&
+          proposal.status === 'already_accounted'
+            ? 'Объяснение · модель без изменений'
+            : statuses[proposal?.status ?? progress.status]}
+        </span>
         <small>
           {' '}
           · {proposal?.accepted_version ? `черновик №${proposal.accepted_version} · ` : ''}

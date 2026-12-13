@@ -32,7 +32,10 @@ from solution_architect_ai.application.models.inbound.applicability_models impor
     ApplicabilityView,
     ConfirmApplicability,
 )
-from solution_architect_ai.application.models.inbound.first_design import StartFirstDesign
+from solution_architect_ai.application.models.inbound.first_design import (
+    StartDialogue,
+    StartFirstDesign,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalChoices,
@@ -87,7 +90,7 @@ class ProposalService:
         return self._actions(await self._queries.get(proposal_id))
 
     async def start(
-        self, chat_id: UUID, command: StartProposal | StartFirstDesign
+        self, chat_id: UUID, command: StartProposal | StartFirstDesign | StartDialogue
     ) -> ProposalReceipt:
         return await self._generation.start(chat_id, command)
 
@@ -139,10 +142,7 @@ class ProposalService:
                     "Откройте точную карточку предложения ещё раз",
                 )
             if action == ProposalAction.REJECT:
-                try:
-                    require_rejection_reason(ProposalStatus.REJECTED, command.reason)
-                except ValueError:
-                    raise ProposalReasonRequired() from None
+                validate_reason(record.view, command.reason)
             status: ProposalStatus = require_transition(record.view.status, action)
             audit: ProposalDecisionAudit = ProposalDecisionAudit(
                 reason=command.reason,
@@ -155,3 +155,12 @@ class ProposalService:
         if action == ProposalAction.CANCEL:
             self._generation.cancel(proposal_id)
         return proposal_receipt(view)
+
+
+def validate_reason(view: ProposalView, reason: str | None) -> None:
+    try:
+        require_rejection_reason(ProposalStatus.REJECTED, reason)
+    except ValueError:
+        raise ProposalReasonRequired() from None
+    if view.design_scope == "architecture_dialogue" and len((reason or "").split()) < 2:
+        raise ProposalReasonRequired()

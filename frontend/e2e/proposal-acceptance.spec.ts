@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { z } from 'zod';
+import { displayText } from '../src/shared/ui/content/display-text';
 import {
   zArchitectureModel,
   zChatSnapshot,
@@ -33,6 +34,7 @@ test.skip(
 );
 
 async function activate(page: Page, control: Locator) {
+  await expect(control).toBeEnabled();
   await control.focus();
   await expect(control).toBeFocused();
   await page.keyboard.press('Enter');
@@ -85,7 +87,9 @@ async function generateProposal(page: Page, root: string, chatId: string) {
   await expect(
     basis.getByRole('heading', { name: `Требование ${requirement.code}`, exact: true }),
   ).toBeVisible();
-  await expect(basis.getByText(requirement.text, { exact: true })).toBeVisible();
+  await expect(
+    basis.getByText(displayText(requirement.text, { omitCode: true }), { exact: true }),
+  ).toBeVisible();
   await expect(
     basis.getByText(`Редакция требования №${requirement.revision}`, { exact: true }),
   ).toBeVisible();
@@ -263,7 +267,8 @@ async function addPinnedDiagram(page: Page, ready: Proposal, label: string) {
   const diagram = zDiagramView.parse(await response.json());
   await activate(page, shortcut);
   const image = diagramCard(page, diagram).getByRole('img');
-  await expect(image).toBeVisible();
+  await image.scrollIntoViewIfNeeded();
+  await expect(image).toBeVisible({ timeout: 15000 });
   await expect
     .poll(() => image.evaluate((item: HTMLImageElement) => item.naturalWidth))
     .toBeGreaterThan(0);
@@ -388,7 +393,7 @@ test('accepted proposal recovers its lost receipt, publishes once, and retains t
   expect(chatResponse.status()).toBe(201);
   const chat = zChatView.parse(await chatResponse.json());
   expect(chat.task_id).toBe(prepared.task_id);
-  await page.goto(`/chats/${chat.id}`);
+  await page.goto(`/tasks/${prepared.task_id}/chats/${chat.id}`);
   const ready = await generateProposal(page, root, chat.id);
   expect(ready.status).toBe('ready');
   expect(ready.base_digest).toBe(baseline.digest);

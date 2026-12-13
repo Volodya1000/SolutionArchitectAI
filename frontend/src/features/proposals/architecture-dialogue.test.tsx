@@ -1,0 +1,170 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { MemoryRouter } from 'react-router';
+import { afterEach, afterAll, beforeAll, it, expect } from 'vitest';
+import { type ReactNode } from 'react';
+import {
+  proposalChoicesFixture,
+  proposalFixture,
+  proposalReceiptFixture,
+  proposalProgressFixture,
+} from '../../shared/api/resources/proposal-test-fixtures';
+import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
+import { createTaskScope, TaskContext } from '../../shared/api/scope/task-context';
+import { DialogueRequest } from './architecture-dialogue';
+import { FirstComposition } from './review/first-composition';
+import { ProposalActions } from './review/proposal-actions';
+const base = { ...proposalChoicesFixture, analysis_digest: 'c'.repeat(64) };
+const focus = {
+  projection: 'data' as const,
+  subject_id: fixtureId('flow'),
+  expected_digest: base.base_digest,
+  expected_version: 7,
+  view_id: proposalFixture.view_id,
+};
+const path = '/api/tasks/:task/chats/:chat/proposal-choices';
+const server = setupServer(http.get(path, () => HttpResponse.json(base)));
+const scope = createTaskScope(proposalFixture.task_id);
+beforeAll(() => server.listen());
+afterEach(() => {
+  server.resetHandlers();
+  sessionStorage.clear();
+});
+afterAll(() => server.close());
+function mount(
+  node: ReactNode = <DialogueRequest focus={focus} chatId={proposalFixture.chat_id} />,
+) {
+  return render(
+    <MemoryRouter>
+      <TaskContext.Provider value={scope}>
+        <QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>
+      </TaskContext.Provider>
+    </MemoryRouter>,
+  );
+}
+it('blocks a stale snapshot including an otherwise valid explanation', async () => {
+  server.use(http.get(path, () => HttpResponse.json({ ...base, base_version: 8 })));
+  mount();
+  const user = userEvent.setup();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Редакция устарела');
+  await user.type(screen.getByRole('textbox'), 'Почему?');
+  expect(screen.getByRole('button', { name: 'Объяснить без изменений' })).toBeDisabled();
+});
+it('blocks pending changes, then recovers the same command after reload and response loss', async () => {
+  const requests: unknown[] = [];
+  let resume!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  server.use(
+    http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
+      requests.push(await request.json());
+      await gate;
+      return requests.length === 1
+        ? HttpResponse.error()
+        : HttpResponse.json(proposalReceiptFixture());
+    }),
+  );
+  const user = userEvent.setup();
+  const page = mount();
+  await user.type(screen.getByRole('textbox'), 'Правка');
+  const go = screen.getByRole('button', { name: 'Подготовить правку' });
+  expect(go).toBeDisabled();
+  await user.click(screen.getByRole('checkbox'));
+  await user.click(go);
+  expect(await screen.findByText('Закрепляем редакцию и запрос…')).toBeVisible();
+  expect(go).toBeDisabled();
+  resume();
+  await screen.findByRole('button', { name: 'Восстановить отправленный запрос' });
+  page.unmount();
+  mount();
+  expect(screen.getByRole('textbox')).toHaveValue('Правка');
+  await user.click(screen.getByRole('button', { name: 'Восстановить отправленный запрос' }));
+  await waitFor(() => expect(requests).toHaveLength(2));
+  expect(requests[0]).toMatchObject({
+    ...focus,
+    intent: 'change',
+    analysis_digest: base.analysis_digest,
+  });
+  expect(requests[1]).toEqual(requests[0]);
+});
+it('requires a reason before an explicit rejection', async () => {
+  const user = userEvent.setup();
+  mount(
+    <ProposalActions
+      proposal={{
+        ...proposalFixture,
+        design_scope: 'architecture_dialogue',
+        actions: ['accept', 'reject'],
+      }}
+      taskId={scope.taskId}
+      progress={proposalProgressFixture()}
+    />,
+  );
+  await user.click(screen.getByRole('button', { name: 'Отклонить' }));
+  const reject = screen.getByRole('button', { name: 'Подтвердить отклонение' });
+  await user.type(screen.getByLabelText('Причина отклонения'), 'Нет');
+  expect(reject).toBeDisabled();
+  await user.type(screen.getByLabelText('Причина отклонения'), ' чтения справочника');
+  expect(reject).toBeEnabled();
+});
+it('identifies the broken flow and its excluded endpoint before submission', async () => {
+  const user = userEvent.setup();
+  const item = { key: 'root', name: 'Проект', purpose: 'Назначение', refs: ['R1'] };
+  const store = { ...item, key: 'store', name: 'Архив' };
+  const flow = {
+    ...item,
+    key: 'save',
+    name: 'Запись',
+    source: 'root',
+    target: 'store',
+    data: ['root'],
+    access: 'write' as const,
+    call: null,
+  };
+  mount(
+    <FirstComposition
+      editing
+      edit={() => undefined}
+      proposal={{
+        ...proposalFixture,
+        requirement: {
+          digest: base.analysis_digest,
+          run_id: fixtureId('run'),
+          namespace: fixtureId('ns'),
+          title: 'Анализ',
+          cycle: 1,
+          resume_version: 1,
+        },
+      }}
+      review={{
+        selection: null,
+        edited: [],
+        author_id: fixtureId('actor'),
+        design: {
+          tag: 'propose_initial_architecture',
+          system: item,
+          participants: [
+            { ...store, origin: 'proposed_new', kind: 'component', existence_quote: null },
+          ],
+          flows: [flow],
+          calls: [],
+          datasets: [],
+          constraints: [],
+          assumptions: [],
+          unknowns: [],
+          rationale: 'Выбор',
+          exclusions: 'Нет',
+          alternative: 'Другой',
+          consequences: 'Цена',
+        },
+      }}
+    />,
+  );
+  await user.click(screen.getByLabelText('Включить Архив'));
+  await user.click(screen.getByRole('button', { name: 'Проверить выбранный состав' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('«Запись» требует «Архив»');
+});

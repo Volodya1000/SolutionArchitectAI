@@ -157,3 +157,24 @@ class FirstReview(ImmutableDTO):
     @property
     def needs_consent(self) -> bool:
         return bool(self.design.assumptions) and self.selection is None
+
+
+class StartDialogue(ImmutableDTO):
+    design_scope: Literal["architecture_dialogue"]
+    operation_id: UUID
+    expected_version: Annotated[int, Field(ge=1)]
+    expected_digest: Digest
+    expected_base_head: GitSha
+    expected_observed_head: GitSha
+    analysis_digest: Digest
+    view_id: UUID
+    subject_id: UUID
+    projection: Literal["data", "interactions"]
+    intent: Literal["explain", "change"]
+    request_text: Description
+    confirm_evidence: Literal[True]
+    parent_proposal_id: UUID | None = None
+
+    @property
+    def focus(self) -> tuple[UUID, UUID, str]:
+        return self.view_id, self.subject_id, self.projection

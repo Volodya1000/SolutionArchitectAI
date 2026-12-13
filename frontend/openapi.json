@@ -3940,28 +3940,6 @@
         "title": "DiagramNode",
         "type": "object"
       },
-      "DiagramSelection": {
-        "additionalProperties": false,
-        "properties": {
-          "profile": {
-            "const": "light-v1",
-            "default": "light-v1",
-            "title": "Profile",
-            "type": "string"
-          },
-          "source": {
-            "$ref": "#/components/schemas/DiagramSource-Input"
-          },
-          "view_id": {
-            "format": "uuid",
-            "title": "View Id",
-            "type": "string"
-          }
-        },
-        "required": ["source", "view_id"],
-        "title": "DiagramSelection",
-        "type": "object"
-      },
       "DiagramSource-Input": {
         "discriminator": {
           "mapping": {
@@ -6770,6 +6748,40 @@
         "title": "ModelProfile",
         "type": "object"
       },
+      "ModelSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "const": "light-v1",
+            "default": "light-v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "projection": {
+            "anyOf": [
+              {
+                "enum": ["data", "interactions"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Projection"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DiagramSource-Input"
+          },
+          "view_id": {
+            "format": "uuid",
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": ["source", "view_id"],
+        "title": "ModelSelection",
+        "type": "object"
+      },
       "ModelStatus": {
         "additionalProperties": false,
         "properties": {
@@ -6808,6 +6820,14 @@
               "$ref": "#/components/schemas/ModelViewReference"
             },
             "title": "References",
+            "type": "array"
+          },
+          "requirements": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RequirementLabel"
+            },
+            "title": "Requirements",
             "type": "array"
           },
           "revision_label": {
@@ -7946,6 +7966,17 @@
       "ProposalChoices": {
         "additionalProperties": false,
         "properties": {
+          "analysis_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis Digest"
+          },
           "base_digest": {
             "title": "Base Digest",
             "type": "string"
@@ -8054,6 +8085,16 @@
           "path": {
             "title": "Path",
             "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubjectChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": ["path", "before", "after"],
@@ -8599,7 +8640,8 @@
               "component_responsibility",
               "data_flows",
               "interactions",
-              "initial_architecture"
+              "initial_architecture",
+              "architecture_dialogue"
             ],
             "title": "Design Scope",
             "type": "string"
@@ -9794,6 +9836,27 @@
           "subject_ids"
         ],
         "title": "RequirementCoverage",
+        "type": "object"
+      },
+      "RequirementLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": ["id", "revision", "name"],
+        "title": "RequirementLabel",
         "type": "object"
       },
       "RequirementSubject": {
@@ -11245,6 +11308,95 @@
         "title": "SourceVersion",
         "type": "object"
       },
+      "StartDialogue": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "confirm_evidence": {
+            "const": true,
+            "title": "Confirm Evidence",
+            "type": "boolean"
+          },
+          "design_scope": {
+            "const": "architecture_dialogue",
+            "title": "Design Scope",
+            "type": "string"
+          },
+          "expected_base_head": {
+            "$ref": "#/components/schemas/GitSha"
+          },
+          "expected_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "expected_observed_head": {
+            "$ref": "#/components/schemas/GitSha"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "intent": {
+            "enum": ["explain", "change"],
+            "title": "Intent",
+            "type": "string"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "parent_proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Proposal Id"
+          },
+          "projection": {
+            "enum": ["data", "interactions"],
+            "title": "Projection",
+            "type": "string"
+          },
+          "request_text": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "subject_id": {
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "view_id": {
+            "format": "uuid",
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "design_scope",
+          "operation_id",
+          "expected_version",
+          "expected_digest",
+          "expected_base_head",
+          "expected_observed_head",
+          "analysis_digest",
+          "view_id",
+          "subject_id",
+          "projection",
+          "intent",
+          "request_text",
+          "confirm_evidence"
+        ],
+        "title": "StartDialogue",
+        "type": "object"
+      },
       "StartFirstDesign": {
         "additionalProperties": false,
         "properties": {
@@ -11623,6 +11775,34 @@
         "enum": ["native_json_schema", "json_text"],
         "title": "StructuredMode",
         "type": "string"
+      },
+      "SubjectChange": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "projection": {
+            "enum": ["data", "interactions", "both"],
+            "title": "Projection",
+            "type": "string"
+          }
+        },
+        "required": ["projection", "before", "after"],
+        "title": "SubjectChange",
+        "type": "object"
       },
       "SubjectKind": {
         "enum": [
@@ -47838,6 +48018,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/StartFirstDesign"
+                  },
+                  {
+                    "$ref": "#/components/schemas/StartDialogue"
                   }
                 ],
                 "title": "Body"
@@ -66637,7 +66820,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DiagramSelection"
+                "$ref": "#/components/schemas/ModelSelection"
               }
             }
           },

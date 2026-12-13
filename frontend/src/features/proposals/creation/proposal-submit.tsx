@@ -80,12 +80,21 @@ function proposalTarget(
 }
 
 function parentProposalTarget(parent: ProposalView | undefined) {
-  if (parent?.design_scope === 'initial_architecture')
+  if (!parent)
+    return {
+      design_scope: 'component_responsibility',
+      data_subject_id: null,
+      interaction_subject_id: null,
+    } as const;
+  if (
+    parent.design_scope === 'initial_architecture' ||
+    parent.design_scope === 'architecture_dialogue'
+  )
     throw new Error('Для первого проекта доступен выбор состава');
   return {
-    design_scope: parent?.design_scope ?? 'component_responsibility',
-    data_subject_id: parent?.data_subject_id ?? null,
-    interaction_subject_id: parent?.interaction_subject_id ?? null,
+    design_scope: parent.design_scope,
+    data_subject_id: parent.data_subject_id ?? null,
+    interaction_subject_id: parent.interaction_subject_id ?? null,
   } as const;
 }
 

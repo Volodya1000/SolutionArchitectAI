@@ -20,6 +20,7 @@ from solution_architect_ai.application.internal.architecture.workspace.diagram_s
     DiagramSnapshotReader,
 )
 from solution_architect_ai.application.internal.architecture.workspace.model_workspace import (
+    projected_model,
     view_objects,
     view_references,
 )
@@ -42,6 +43,7 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
     GitDiagramSource,
     ModelView,
     PlantUMLProjection,
+    RequirementLabel,
 )
 from solution_architect_ai.application.models.inbound.discussion_models import ModelDataSubject
 from solution_architect_ai.application.models.inbound.interaction_models import ModelInteractions
@@ -184,9 +186,18 @@ class DiagramService:
             self.task_id, selection.source, label, digest
         )
         generated: GeneratedDiagram = await self.diagram_generator.generate(
-            model, selection.view_id, identity, selection.profile
+            projected_model(model, selection), selection.view_id, identity, selection.profile
         )
         return ModelView(
+            requirements=tuple(
+                RequirementLabel(id=r.id, revision=r.revision, name=r.normalized_text)
+                for r in model.requirements
+                if model.analysis
+                and any(
+                    ref.id == r.id and ref.revision == r.revision
+                    for ref in model.analysis.requirement_refs
+                )
+            ),
             source=selection.source,
             revision_label=label,
             model_digest=digest,

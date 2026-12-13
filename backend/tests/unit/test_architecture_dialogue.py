@@ -1,0 +1,186 @@
+from dataclasses import replace
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
+
+import pytest
+
+from backend.test_helpers.data_flows import DAILY_FLOW, REFERENCE, REFERENCE_FLOW, data_record
+from solution_architect_ai.application.errors.proposal_errors import ProposalBaseChanged
+from solution_architect_ai.application.internal.architecture.dialogue.candidate import (
+    dialogue_preview,
+)
+from solution_architect_ai.application.internal.architecture.dialogue.context import (
+    DialogueContext,
+    dialogue_context,
+)
+from solution_architect_ai.application.internal.architecture.dialogue.impact import reviewed_deltas
+from solution_architect_ai.application.internal.architecture.workspace.model_workspace import (
+    projected_model,
+)
+from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.dialogue import (
+    Change,
+    DialogueResponse,
+    Explanation,
+    FlowEdit,
+)
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
+)
+from solution_architect_ai.application.models.inbound.diagram_models import (
+    DraftDiagramSource,
+    ModelSelection,
+)
+from solution_architect_ai.application.models.inbound.first_design import DesignCall, StartDialogue
+from solution_architect_ai.application.models.inbound.proposal_models import ProposalDelta
+from solution_architect_ai.domain.architecture.analysis import AnalysisSnapshot
+from solution_architect_ai.domain.architecture.common import EntityRevision
+from solution_architect_ai.domain.architecture.model import ArchitectureModel, Relationship
+from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
+
+
+def basis() -> DialogueContext:
+    model: ArchitectureModel = data_record()[1].model
+    snapshot: AnalysisSnapshot = AnalysisSnapshot(
+        uuid4(),
+        0,
+        0,
+        "a" * 64,
+        (EntityRevision(model.requirements[0].id, 1),),
+        sources=model.requirements[0].evidence,
+        completed_at=datetime.now(UTC),
+    )
+    model = replace(model, analysis=snapshot)
+    command: StartDialogue = StartDialogue(
+        design_scope="architecture_dialogue",
+        operation_id=uuid4(),
+        expected_version=2,
+        expected_digest="b" * 64,
+        analysis_digest=snapshot.digest,
+        expected_base_head="c" * 40,
+        expected_observed_head="c" * 40,
+        view_id=model.views[0].id,
+        subject_id=REFERENCE_FLOW,
+        projection="data",
+        intent="change",
+        request_text="Show when the directory is ready",
+        confirm_evidence=True,
+    )
+    return dialogue_context(model, command, None)
+
+
+def change(context: DialogueContext) -> Change:
+    flow: Relationship = next(r for r in context.model.relationships if r.id == REFERENCE_FLOW)
+    source: str = context.keys[flow.source_id]
+    target: str = context.keys[flow.target_id]
+    return Change(
+        tag="change",
+        rationale="Fetch before processing",
+        alternative="Load a staged copy",
+        consequences="Requires storage",
+        assumptions=(),
+        unknowns=("Capacity",),
+        participants=(),
+        datasets=(),
+        calls=(
+            DesignCall(
+                key="new_lookup",
+                name="Fetch",
+                caller=target,
+                target=source,
+                purpose="Look up records",
+                refs=("R1",),
+            ),
+        ),
+        flows=(
+            FlowEdit(
+                key=context.keys[flow.id],
+                name="Response",
+                source=source,
+                target=target,
+                data=(context.keys[REFERENCE],),
+                call="new_lookup",
+                access="read",
+                purpose="Delivery",
+                readiness="Before processing",
+                refs=("R1",),
+            ),
+        ),
+    )
+
+
+def test_explanation_has_no_candidate_or_write() -> None:
+    context: DialogueContext = basis()
+    context = dialogue_context(
+        context.model, context.command.model_copy(update={"intent": "explain"}), None
+    )
+    response: DialogueResponse = DialogueResponse(
+        result=Explanation(tag="explain", answer="Based on processing", refs=("R1",))
+    )
+    preview: DesignPreview = dialogue_preview(context, response, uuid4(), JsonArchitectureCodec())
+    assert (preview.candidate, preview.diff, preview.candidate_digest) == (None, (), None)
+    with pytest.raises(EvidenceValidationFailure, match="intent"):
+        dialogue_preview(
+            context, DialogueResponse(result=change(context)), uuid4(), JsonArchitectureCodec()
+        )
+
+
+def test_one_review_pins_the_call_and_reverse_data_to_the_same_ids() -> None:
+    context: DialogueContext = basis()
+    namespace: UUID = uuid4()
+    response: DialogueResponse = DialogueResponse(result=change(context))
+    preview: DesignPreview = dialogue_preview(context, response, namespace, JsonArchitectureCodec())
+    assert preview.status == "ready", preview.diagnostics
+    assert preview == dialogue_preview(context, response, namespace, JsonArchitectureCodec())
+    model: ArchitectureModel | None = preview.candidate
+    assert model
+    assert model.objects == context.model.objects
+    links: dict[UUID, Relationship] = {r.id: r for r in model.relationships}
+    assert len(links) == len(model.relationships) == 3
+    assert links[DAILY_FLOW] == next(r for r in context.model.relationships if r.id == DAILY_FLOW)
+    flow: Relationship = links[REFERENCE_FLOW]
+    assert flow.semantics.interaction_id
+    assert flow.semantics.data_ids == (REFERENCE,)
+    call: Relationship = links[flow.semantics.interaction_id]
+    assert (call.source_id, call.target_id) == (flow.target_id, flow.source_id)
+    draft: DraftDiagramSource = DraftDiagramSource(version=3, digest=preview.candidate_digest or "")
+    data: ModelSelection = ModelSelection(
+        source=draft, view_id=context.command.view_id, projection="data"
+    )
+    assert {e.relationship_id for e in projected_model(model, data).views[0].edges} == {
+        DAILY_FLOW,
+        REFERENCE_FLOW,
+    }
+    interactions: ModelSelection = ModelSelection(
+        source=draft, view_id=data.view_id, projection="interactions"
+    )
+    assert [e.relationship_id for e in projected_model(model, interactions).views[0].edges] == [
+        call.id
+    ]
+    deltas: tuple[ProposalDelta, ...] = reviewed_deltas(context.model, preview)
+    assert {d.subject.projection for d in deltas if d.subject} == {"data", "interactions"}
+    assert any(
+        d.subject
+        and d.subject.before
+        and "Directory delivery" in d.subject.before
+        and "Before processing" in d.subject.after
+        for d in deltas
+    )
+
+
+def test_rejects_forged_subject_and_invalid_half_of_combined_change() -> None:
+    context: DialogueContext = basis()
+    with pytest.raises(ProposalBaseChanged):
+        dialogue_context(
+            context.model, context.command.model_copy(update={"subject_id": uuid4()}), None
+        )
+    patch: Change = change(context)
+    for invalid in ({"call": "missing"}, {"refs": ["R999"]}, {"data": ["new_missing"]}):
+        modified: FlowEdit = patch.flows[0].model_copy(update=invalid)
+        with pytest.raises(EvidenceValidationFailure):
+            dialogue_preview(
+                context,
+                DialogueResponse(result=patch.model_copy(update={"flows": [modified]})),
+                uuid4(),
+                JsonArchitectureCodec(),
+            )
