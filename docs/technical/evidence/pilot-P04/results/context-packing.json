@@ -10,8 +10,8 @@
     "approximate_chars_per_token": 2.0
   },
   "before": {
-    "windows": 27,
-    "request_characters": 99620,
+    "windows": 29,
+    "request_characters": 100866,
     "complete_sources": true,
     "complete_requirement_ids": true
   },

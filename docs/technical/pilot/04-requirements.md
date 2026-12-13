@@ -36,6 +36,16 @@ C дошёл до 13 кандидатов и 5 вопросов, включая 
 с содержательным колонтитулом. Допустима явная диагностика с объяснением
 пересохранения, тихая потеря содержания недопустима. Этот вариант вне зачёта C.
 
+## Фактический статус P04
+
+[Draft PR #82](https://github.com/Volodya1000/SolutionArchitectAI/pull/82) и
+[evidence](../evidence/pilot-P04/README.md): baseline, primary, независимый повтор,
+все 92 условия, реальные ответы/restart C, ссылки трёх форматов и варианты
+проверены. Узкое покрытие выросло 10/16 → 15/16, но семантическая приёмка
+отрицательна: A падает на quote, B/C создают нестабильные ложные blockers,
+отдельные строки не подтверждены достаточно. [Чек-лист](../evidence/pilot-P04/checklist.md)
+сохраняет эти условия открытыми; карточка не отмечается завершённой.
+
 Проверь [DOCX](../../../backend/tests/unit/test_docx_parser_compatibility.py),
 [границы контекста](../../../backend/tests/unit/test_extraction_boundary_context.py),
 [источник ответа](../../../backend/tests/unit/test_clarification_source_identity.py)

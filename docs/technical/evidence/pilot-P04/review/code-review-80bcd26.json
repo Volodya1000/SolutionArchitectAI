@@ -1,0 +1,177 @@
+{
+  "schema_version": "p04-independent-code-review-7",
+  "created_at": "2026-12-13T01:47:18.739476+00:00",
+  "base_sha": "cd23897c36a24f6ee45d1558b620c4bb2d84641a",
+  "previous_reviewed_head_sha": "8e50999c417977e6a6001f2f15df255a98814303",
+  "reviewed_head_sha": "80bcd268632039b1b1391aff2171eec4b1d69cf6",
+  "review_worktree": "/workspace/p04-independent-review",
+  "verdict": "No new Important deterministic code findings; P04 acceptance remains not ready from real model evidence.",
+  "summary": {
+    "critical_code_findings": 0,
+    "important_code_findings": 0,
+    "all_prior_findings_CR01_through_CR10_closed": true,
+    "targeted_backend_tests_passed_on_last_backend_change": 58,
+    "targeted_UI_tests_passed_on_final_UI_head": 10,
+    "model_calls_by_reviewer": 0,
+    "actual_saved_A_context_before_windows": 29,
+    "actual_saved_A_context_after_windows": 27,
+    "all189_sources_and55_requirement_ids_preserved": true,
+    "technical_C_answer_loop_completed": true,
+    "semantic_acceptance_ready": false
+  },
+  "findings": [],
+  "closed_prior_findings": [
+    {
+      "id": "P04-CR-06",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/head283-bindings-proof.json",
+      "assessment": "9841-character authentic text becomes8000+1841 contiguous chunks; tail maps to exact physical identity and validates as verified. Two existing slices retain distinct aliases; selecting second validates correctly. No truncation, expanded quote limit, unknown-ID omission or model call."
+    },
+    {
+      "id": "P04-CR-07",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/head8750-answer-windows.json",
+      "assessment": "Real request sizing and returned source-review windows bind the current question and actual decision together. Five-document independent diagnostic produces5/5 windows containing the current decision; unrelated history does not replace it. No model calls.",
+      "current_head_recheck": ".build/p04-review/head8e50999-answer-windows.json;5/5 current-decision windows",
+      "real_primary8_evidence": ".build/p04-review/primary8-answer-review-trace.json"
+    },
+    {
+      "id": "P04-CR-08",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/head80bcd26-context-packing.json",
+      "assessment": "Final planner.render uses the same version-aware clarification_payload_json helper as sizing/building. Authentic saved A55/189 plans successfully into27 windows with real service_tokens256 and full189 primary coverage. Verified quotes use exact offset references; unverified candidate wording remains literal; unequal originals stay present.",
+      "current_head_recheck": ".build/p04-review/head8e50999-context-packing.json; helper applied to final requests,27 windows/full source coverage"
+    },
+    {
+      "id": "P04-CR-09",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/head8e50999-context-packing.json",
+      "assessment": "measure-context reads saved run.model_profile fields including service_tokens256/input_limit/shared_context/approximate_chars_per_token. Independent execution of the corrected script reproduces before27/after27 windows and189 source fragments, with exact requirement-ID coverage and no model calls."
+    },
+    {
+      "id": "P04-CR-10",
+      "status": "resolved_at_backend8750_and_final_UI80bcd26",
+      "reproduction_before": ".build/p04-review/head8e50999-late-focus.log",
+      "reproduction_after": ".build/p04-review/head80bcd26-focus.log",
+      "assessment": "The identical independent real-VersionViewer delayed-API test was red at 8e50999 and green with activeElement guard at 8750 and final helper extraction at 80bcd26. Final10 UI checks passed. Initial source focus remains available only when body/documentElement has focus."
+    }
+  ],
+  "checks": [
+    {
+      "name": "changed_backend_contracts_and_refactors",
+      "result": "58 passed in 1.19s at backend 8750; final UI commit has no backend changes",
+      "artifact": ".build/p04-review/head8750-backend.log",
+      "scope": "extraction boundary/primary aliases, inventory, current answer context, decision projection, actual review windows, exact resume policy"
+    },
+    {
+      "name": "final_source_navigation_UI",
+      "result": "10 passed in 4.77s at 80bcd26",
+      "artifact": ".build/p04-review/head80bcd26-focus.log",
+      "scope": "VersionViewer, own delayed-parsed-focus regression, source-return navigation"
+    },
+    {
+      "name": "current_and_legacy_primary_wire",
+      "result": "4 prompt hashes and2 old schema hashes exact; current payload owns f1 and excludes context-only f0/f2; legacy wire byte-equal to independent expected, no new field",
+      "artifact": ".build/p04-review/head80bcd26-legacy-primary-proof.json"
+    },
+    {
+      "name": "reporting_fixture_after_primary_wire_change",
+      "result": "All45 exact source-backed records and17 explicit administrative fragments account for62 parsed fragments; current validator passes every window, effective-original question path retained",
+      "artifact": ".build/p04-review/head8750-fixture-proof.json"
+    },
+    {
+      "name": "multi_document_current_answer",
+      "result": "5/5 windows carry actual current decision after answer_review_windows refactor",
+      "artifact": ".build/p04-review/head8750-answer-windows.json"
+    },
+    {
+      "name": "actual_real_C_answer_review",
+      "result": "One actual source-review request has current24-hour answer and exact decision ID; resolved verdict cites that ID, not an invented history answer",
+      "artifact": ".build/p04-review/primary8-answer-review-trace.json"
+    },
+    {
+      "name": "current_compact_final_render",
+      "result": "Saved authentic A55/189 data: full29 windows, compact27, service_tokens256, complete source/ID coverage, NoModel",
+      "artifact": ".build/p04-review/head80bcd26-context-packing.json"
+    },
+    {
+      "name": "diff_check",
+      "result": "passed",
+      "command": "git diff --check cd23897c..80bcd26"
+    }
+  ],
+  "assessments": [
+    {
+      "area": "Exact primary alias list",
+      "result": "No defect found",
+      "details": "InventoryContextPayload adds only current extract-12 primary_fragment_ids from exact supplied aliases whose context_only flag is false. It passes through the same rendering/token measurement/digest path. P03 ContextPayload retains byte-identical independent expected wire and legacy prompt/schema. This explicit list helps fragment inventory; it does not prove per-clause semantics."
+    },
+    {
+      "area": "Pure helper refactors",
+      "result": "Behavior preserved in inspected diff and targeted tests",
+      "details": "compact_candidate_quote still mutates only a deep rendered copy and retains unavailable/unverified literal claims. project_requirement preserves unchanged original/source data and labels resolved documentary text historical. answer_review_windows preserves exact legacy planner branch and current decision binding during request sizing and execution."
+    },
+    {
+      "area": "Late parsed source focus",
+      "result": "CR10 closed independently red to green",
+      "details": "activeElement predicate prevents delayed parsed arrival from stealing a deliberately focused return link. Tiny UI helper is equivalent to the inline condition; explicit response gate is compatible with selected TS library. No product source edits by reviewer."
+    },
+    {
+      "area": "Legacy/current compatibility",
+      "result": "Preserved",
+      "details": "Exact P03/current resume only; null and all eight single-field pipeline mutations rejected. Legacy four prompt texts and two old schemas retain original hashes. Required current inventory and classification do not enter pinned legacy schemas."
+    },
+    {
+      "area": "Budget/cache/source integrity",
+      "result": "No new bypass found",
+      "details": "New primary alias list participates in actual rendered requests; compact final render retains all source fragments and candidate IDs with saved reserve256. No output limit, correction count or total budget increase. Strict unknown source-ID checks and bounded source bindings unchanged."
+    },
+    {
+      "area": "C human answers and restart",
+      "result": "Technical path established on real primary8",
+      "details": "Two actual answers bind to existing question revisions and source versions; author/time retained, idempotent replay equal. Original text and source quotes immutable. Settled C completed with mandatory conflict resolved and no new open question. Before/after restart snapshots byte-equal, request count12 and trace event count36 unchanged. Saved UI artifact shows design link after reload/restart; P05 not invoked."
+    },
+    {
+      "area": "Visual/prototype scope",
+      "result": "Reviewed supplied screenshots and #40 contract; not pixel-parity approval",
+      "details": "Read #40 README and real requirements view, mockup-parity D03–D06. Compared baseline screenshots, preserved candidate7 examples, fixed B source, and actual primary8 conflict-before1440, conflict-answered390, after-answer390/dark and design-ready1440. Actual primary8 shows14 candidates,2 answered questions, preserved two documentary quotes/start event and ready link after reload/restart. Source aliases remain visibly opaque, matching semantic C.2 finding. No pixel-parity or independent live-browser claim."
+    }
+  ],
+  "semantic_evidence": {
+    "application_sha": "8750a104aca2bf506833f00e61eb22288f99c407",
+    "primary_phase": "primary8 ABC + actual C answers/restart",
+    "artifacts": [
+      ".build/p04-review/semantic-review-primary8-ABC.json",
+      ".build/p04-review/semantic-review-primary8-ABC.md",
+      ".build/p04-review/p04-open-findings.md"
+    ],
+    "control_condition_coverage": "15/16; A6/6, B5/5, C4/5",
+    "checked_conditions": 92,
+    "source_pins": 219,
+    "invalid_pins": 2,
+    "acceptance_ready": false,
+    "notes": "Failed A with overbroad rule/incomplete citations, B two unjustified blockers, C incoherent gap and opaque source names. Successful C continuation is technical evidence only. Repeat is evaluated separately; no cross-series selection.",
+    "repeat_artifacts": [
+      ".build/p04-review/semantic-review-repeat8-ABC.json",
+      ".build/p04-review/semantic-review-stability.md",
+      ".build/p04-review/semantic-review-92-atoms.md"
+    ],
+    "variant_artifacts": [
+      ".build/p04-review/variant-review.json"
+    ],
+    "repeat_acceptance_ready": false
+  },
+  "limitations": [
+    "Reviewer made no paid model calls, full-suite run, product/source edit or main-worktree/dependency change.",
+    "Full backend-static/integration/typecheck/E2E results reported by implementer were not rerun here; only stated independent checks are claimed passed.",
+    "All prior deterministic findings resolved does not approve P04 semantic readiness.",
+    "No deployment, PR mutation, merge or messages outside the agent collaboration channel performed."
+  ],
+  "earlier_findings": {
+    "CR01_CR02_CR03": "Resolved at c5c434e; canonical task/run/clicked-row return URL and href tests.",
+    "CR04": "Resolved at 1313a6b; required relevance/blocking fields, separate pinned legacy schema.",
+    "CR05": "Resolved at 1313a6b; native nested-scroll diagnostic restores250/57 and records no parent scrollIntoView; frontend path unchanged since that review.",
+    "CR06": "Resolved at 283bdd3; bounded aliases/tail/source identity proof retained."
+  },
+  "reviewed_backend_sha": "8750a104aca2bf506833f00e61eb22288f99c407"
+}

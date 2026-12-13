@@ -1,0 +1,158 @@
+{
+  "schema_version": "p04-independent-code-review-3",
+  "created_at": "2026-12-13T00:00:54.924664+00:00",
+  "base_sha": "cd23897c36a24f6ee45d1558b620c4bb2d84641a",
+  "previous_reviewed_head_sha": "c5c434ee9c75cb5c11842eb70dd42f96f8baf411",
+  "reviewed_head_sha": "1313a6b7142ffe96773591c34471da9c68a80651",
+  "review_worktree": "/workspace/p04-independent-review",
+  "verdict": "request_changes",
+  "summary": {
+    "critical_findings": 0,
+    "important_findings": 2,
+    "all_five_prior_important_findings_closed": true,
+    "backend_targeted_passed": 21,
+    "frontend_targeted_passed": 15,
+    "independent_native_scroll_regression": "passed",
+    "paid_calls_by_reviewer": 0
+  },
+  "findings": [
+    {
+      "id": "P04-CR-06",
+      "severity": "Important",
+      "priority": "P2",
+      "status": "open_at_reviewed_head",
+      "title": "Ограничить source bindings до допустимого Evidence.quote размера без потери текста",
+      "file": "backend/src/solution_architect_ai/application/internal/validation/clarification_review_validation.py",
+      "line_start": 31,
+      "line_end": 52,
+      "consequence": "IDs-only review выбирает весь fragment.text для Evidence.quote. Любой выбранный текст длиннее8000 вызывает ValidationError, даже когда он помещается в реальный request planner; модель не может выбрать короткую точную подтверждающую цитату.",
+      "reproduction": {
+        "head": "1313a6b7142ffe96773591c34471da9c68a80651",
+        "available_selected_fragment_length": 9841,
+        "profile_input_budget": 27904,
+        "mapper_failed": true,
+        "error": {
+          "type": "string_too_long",
+          "loc": [
+            "quote"
+          ],
+          "msg": "String should have at most 8000 characters",
+          "ctx": {
+            "max_length": 8000
+          }
+        },
+        "legacy_short_quote_accepted": true,
+        "actual_request_planner_keeps_one_window": true,
+        "planned_fragment_length": 9841,
+        "model_calls": 0
+      },
+      "expected": "Request и mapper используют один identity-preserving набор допустимых contiguous кусков/aliases; модель может выбрать и хвост длинного фрагмента. Нельзя молча отрезать хвост или ослаблять доступность/identity. Legacy short-quote path остаётся прежним.",
+      "evidence": ".build/p04-review/head1313-long-fragment.json",
+      "minimum_test": "Фрагмент>8000, начало и хвост содержат разные факты. Реальный planner принимает запрос, selection хвостового alias привязывается к точным исходным version/physical fragment/offset; неизвестные IDs отвергаются.",
+      "owner_update": "Implementer подтвердил и сообщил о подготовке request-specific bounded bindings; новый HEAD ещё не проверен."
+    },
+    {
+      "id": "P04-CR-07",
+      "severity": "Important",
+      "priority": "P1",
+      "status": "open_at_reviewed_head",
+      "title": "Проверять обязательный ответ в окнах с его фактическим decision",
+      "file": "backend/src/solution_architect_ai/application/internal/workflows/clarifications/clarification_workflow.py",
+      "line_start": 105,
+      "line_end": 125,
+      "consequence": "review_answers использует registry/history windows и начинает с окна без actual current24decision. Три коррекции в этом окне истощаются до релевантного источника; модель принимает OPEN optional question48 за решение и придумывает его ID какanswer ID. Strict validation правильно не пропускает ложный ответ, но конкретный C цикл не закрывается.",
+      "reproduction": {
+        "artifact": "/workspace/SolutionArchitectAI/.build/p04/final4/trace.jsonl",
+        "indices": [
+          17,
+          18,
+          19
+        ],
+        "question_id": "15da7e20-d11f-4e92-8d00-7321584e7c01",
+        "actual_decision_id": "af4e3e68-5c3b-41df-b2fe-d01ae777ce57",
+        "selected_decisions": [],
+        "only_history_question_id": "f0dbf599-5828-4c20-8324-35d1329dfb8c",
+        "history_status": "open",
+        "false_claim": "История якобы установила48 часов; open question ID выдан заanswer decision ID."
+      },
+      "expected": "Планировать фактический answer-review request; текущие Q/decision/version гарантированно присутствуют, неподходящие окна не могут расходовать corrections на невозможное подтверждение. Не принимать history question/candidate как human decision.",
+      "evidence": ".build/p04-review/final4-C-answer-review-trace.json",
+      "minimum_test": "Разделённые окна: первое без currentdecision с открытым вопросом48, следующее с actual24decision и обеими grounds. Доказать отсутствие ложного accepted answer, отсутствие бессмысленных calls к неподходящим окнам и успешное factual correction review.",
+      "owner_update": "Implementer независимо подтвердил trace и сообщил о подготовке request-specific answer-review planning; новый HEAD ещё не проверен."
+    }
+  ],
+  "closed_prior_findings": [
+    {
+      "id": "P04-CR-04",
+      "status": "resolved_at_reviewed_head",
+      "evidence": "Current QuestionReviewSelection and mapped QuestionReviewVerdict have required relevance/blocking; legacy SourceReviewVerdict remains separate; decoder/regression tests pass."
+    },
+    {
+      "id": "P04-CR-05",
+      "status": "resolved_at_reviewed_head",
+      "evidence": "Same independent native Chromium component fixture: saved table250/workspace57 restored to250/57; native scrollCalls=[]; no second centering. RequirementTable also reads existing hash target through resultLocation."
+    }
+  ],
+  "prior_history": "CR01–03 already closed at c5c434e; historical reports retained as code-review-0399972 and code-review-c5c434e.",
+  "checks": [
+    {
+      "name": "targeted_backend",
+      "result": "21 passed in3.42s",
+      "command": "PYTHONPATH=/workspace/p04-independent-review/backend/src:/workspace/p04-independent-review /workspace/SolutionArchitectAI/backend/.venv/bin/python -B -m pytest -c backend/pyproject.toml backend/tests/unit/test_review_source_selection.py backend/tests/unit/test_question_review_disposition.py backend/tests/unit/test_clarification_review_windows.py backend/tests/unit/test_pr20_history_review_regression.py backend/tests/unit/test_clarification_evidence_closure.py --disable-socket --allow-unix-socket -q"
+    },
+    {
+      "name": "targeted_frontend",
+      "result": "15 passed in4.51s",
+      "command": "node node_modules/vitest/vitest.mjs run src/shared/ui/navigation/source-return.test.ts src/features/requirements/source-return-navigation.test.tsx src/features/requirements/result-location.test.ts --reporter=dot",
+      "log": ".build/p04-review/head1313-frontend.log"
+    },
+    {
+      "name": "native_scroll_independent",
+      "result": "passed",
+      "browser": "159.0.8154.6",
+      "artifact": ".build/p04-review/head1313-scroll-repro.json",
+      "fixture": "Real Requirements/RunResult/SourceLink/SourceReturnLink and production CSS; fixed 800/300 scroll containers; API fixtures only, no backend or LLM.",
+      "stored_offsets": [
+        "{\"id\":\"00000000-0000-4000-8000-000000000005\",\"label\":\"Проверка строки 5. Сотрудник выбирает переговорную, видит свободные интервалы и бронирует помещение.\",\"top\":250,\"left\":0,\"contentTop\":57}"
+      ],
+      "after": {
+        "registerTop": 250,
+        "contentTop": 57
+      },
+      "native_calls": []
+    },
+    {
+      "name": "selected_long_fragment_boundary",
+      "result": "confirmed failure; actual planner keeps one9841-char fragment; mapper max8000 fails; model calls0",
+      "artifact": ".build/p04-review/head1313-long-fragment.json"
+    },
+    {
+      "name": "diff_check",
+      "command": "git diff --check cd23897c..HEAD",
+      "result": "passed"
+    }
+  ],
+  "review_assessments": [
+    {
+      "area": "source selection mapping",
+      "result": "Authenticity and unknown-ID handling preserved; length boundary open",
+      "details": "Current selection uses exact context aliases/physical IDs, maps selected authentic text, and validates source/answer grounds before acceptance. Unknown IDs fail explicitly, never disappear. New selection schema participates in request sizing/cache identity; persisted mapped verdict retains relevance. Source pin syntax still does not establish semantic relevance of a selected source."
+    },
+    {
+      "area": "legacy compatibility",
+      "result": "No new defect found in inspected path",
+      "details": "Legacy clarification schema/prompt path remains SourceReviewVerdict/clarify-review-2; current path is QuestionReviewSelection/clarify-review-6. extract-5 remains RequirementsExtraction/requirements-1, extract-8 is RequirementsInventory/requirements-2. Intermediate draft prompt revisions remain unsupported. Existing exact P03 pipeline retry remains the compatibility scope; no new paid or full-suite verification."
+    },
+    {
+      "area": "semantic acceptance",
+      "result": "Negative B/C evaluated separately",
+      "details": "See semantic-review-final4-BC.json/md: all57 B/C atoms, strict source-backed B3/5+C3/5, current semantic fields B3/5+C4/5. A pending. Required actual term24 is saved with authorship but functional48 remains unqualified; no successful C transition is claimed."
+    }
+  ],
+  "limitations": [
+    "This code review is pinned to1313a6b; owner-reported bounded binding/answer-review fixes are not independently verified.",
+    "No full suite/real PostgreSQL infrastructure or paid LLM calls performed by reviewer.",
+    "Native scroll fixture uses real production components/CSS/Chromium and fixed API data/scroll heights; it is not real Gemini semantic or full-runtime acceptance.",
+    "All source and tracked tests remained unchanged in reviewer worktree; local diagnostics and reports uncommitted."
+  ]
+}

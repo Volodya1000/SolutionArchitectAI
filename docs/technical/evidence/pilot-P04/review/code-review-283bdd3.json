@@ -1,0 +1,224 @@
+{
+  "schema_version": "p04-independent-code-review-4",
+  "created_at": "2026-12-13T00:16:09.226868+00:00",
+  "base_sha": "cd23897c36a24f6ee45d1558b620c4bb2d84641a",
+  "previous_reviewed_head_sha": "1313a6b7142ffe96773591c34471da9c68a80651",
+  "reviewed_head_sha": "283bdd314d181cc4a74ae3d67e9427e4d8911d5e",
+  "review_worktree": "/workspace/p04-independent-review",
+  "verdict": "request_changes",
+  "summary": {
+    "critical_findings": 0,
+    "important_findings": 2,
+    "targeted_tests_passed": 41,
+    "targeted_tests_failed": 1,
+    "model_calls": 0,
+    "actual_A_planner_window_count": null,
+    "actual_A_planner_error": "context_too_large",
+    "counterfactual_consistent_compact_windows": 21
+  },
+  "findings": [
+    {
+      "id": "P04-CR-08",
+      "severity": "Important",
+      "priority": "P1",
+      "status": "open_at_reviewed_head",
+      "title": "Сохранять compact serialization в финальном planner render",
+      "file": "backend/src/solution_architect_ai/application/internal/context/clarifications/clarification_context_planner.py",
+      "line_start": 215,
+      "line_end": 222,
+      "consequence": "Builder измеряет compact JSON, но render возвращает полный model_dump_json с original_text/candidate_quote. На реальном A4 final planner падает context_too_large до вызова модели; заявленная компактность не достигает фактических requests.",
+      "reproduction": {
+        "head": "283bdd314d181cc4a74ae3d67e9427e4d8911d5e",
+        "input": "final4-A",
+        "requirements": 55,
+        "fragments": 189,
+        "initial_compact_chars": 56940,
+        "model_calls": 0,
+        "actual": {
+          "error": "context_too_large",
+          "diagnostic": "clarification_primary_ownership_exceeds_context"
+        },
+        "counterfactual_consistent_compact_render": {
+          "window_count": 21,
+          "nonempty_requirement_windows": 21,
+          "serialized_chars": 71002,
+          "original_text_present": 0,
+          "candidate_quote_present": 0,
+          "coverage_unique_primary": 189
+        }
+      },
+      "expected": "Все пути рендеринга/повторного измерения применяют одну revision-aware serialization. Старый clarify-5 сохраняет полный wire shape; текущий сохраняет raw fragments/normalized claims/verification flags без дублей.",
+      "evidence": [
+        ".build/p04-review/measure_A_windows.py",
+        ".build/p04-review/head283-A-window-measurement.json"
+      ],
+      "minimum_test": "Настоящие сохранённые A55 candidates/189 fragments в офлайн планировании с подлинным token counter; actual final messages должны сохранять компактный контракт, все primary fragments и бюджет коррекций. Отдельно существующий test_clarification_review_windows сейчас красный."
+    },
+    {
+      "id": "P04-CR-07",
+      "severity": "Important",
+      "priority": "P2",
+      "status": "partially_fixed_multi_document_case_still_open",
+      "title": "Не проверять обязательный ответ в окнах без его current decision",
+      "file": "backend/src/solution_architect_ai/application/internal/workflows/clarifications/clarification_workflow.py",
+      "line_start": 145,
+      "line_end": 151,
+      "consequence": "answer_review_context устраняет unrelated history и сохраняет актуальный ответ для одиночного C. Но builder фильтрует history/decisions по file_id каждого окна; для нескольких документов первые окна остаются без текущего Q/decision, а review_answers всё ещё отправляет их модели. Возможны повтор прежнего отказа и истощение corrections до подходящего окна.",
+      "reproduction": {
+        "head": "283bdd314d181cc4a74ae3d67e9427e4d8911d5e",
+        "window_count": 5,
+        "model_calls": 0,
+        "current_question_id": "d3739227-fe23-4869-86c9-c4123a2185be",
+        "current_decision_id": "8cd16bbc-520b-466a-bbd7-dfaf460f8b62",
+        "windows": [
+          {
+            "files": [
+              "59e814f3-a18d-40c4-a402-48b9f845e234"
+            ],
+            "history_ids": [],
+            "decision_ids": [],
+            "current_decision_present": false
+          },
+          {
+            "files": [
+              "1bbd525c-ccf6-4ff2-8e62-d0f0bf8af2bc",
+              "73604a97-183b-4bae-9612-da834e53f1dc"
+            ],
+            "history_ids": [],
+            "decision_ids": [],
+            "current_decision_present": false
+          },
+          {
+            "files": [
+              "31299a88-74fa-4b4e-823e-7a9604207f94"
+            ],
+            "history_ids": [],
+            "decision_ids": [],
+            "current_decision_present": false
+          },
+          {
+            "files": [
+              "63891f28-50d5-429b-a6ca-53e9dc5d7f39"
+            ],
+            "history_ids": [],
+            "decision_ids": [],
+            "current_decision_present": false
+          },
+          {
+            "files": [
+              "cc73088d-3c27-4bc0-aed9-6e5fd529b46d"
+            ],
+            "history_ids": [
+              "d3739227-fe23-4869-86c9-c4123a2185be"
+            ],
+            "decision_ids": [
+              "8cd16bbc-520b-466a-bbd7-dfaf460f8b62"
+            ],
+            "current_decision_present": true
+          }
+        ]
+      },
+      "expected": "Текущий ответ присутствует в каждом проверяемом подходящем запросе, либо окна без него пропускаются. Strict factual-correction validation не ослабляется; legacy P03 path сохраняется.",
+      "evidence": [
+        ".build/p04-review/check_answer_windows.py",
+        ".build/p04-review/head283-answer-windows.json"
+      ],
+      "minimum_test": "Несколько unrelated documents перед документом текущего answered conflict; реальное request planning должно не вызывать модель в окнах без decision и достигать корректного окна. 0 model calls в независимом воспроизведении."
+    }
+  ],
+  "closed_prior_findings": [
+    {
+      "id": "P04-CR-06",
+      "status": "resolved_at_reviewed_head",
+      "evidence": ".build/p04-review/head283-bindings-proof.json",
+      "assessment": "9841-character authentic text becomes8000+1841 contiguous chunks; tail maps to exact physical identity and validates as verified. Two existing slices retain distinct aliases; selecting second validates correctly. No truncation, expanded quote limit, unknown-ID omission or model call."
+    }
+  ],
+  "checks": [
+    {
+      "name": "targeted_backend",
+      "result": "41 passed,1 failed in0.65s",
+      "command": "PYTHONPATH=/workspace/p04-independent-review/backend/src:/workspace/p04-independent-review /workspace/SolutionArchitectAI/backend/.venv/bin/python -B -m pytest -c backend/pyproject.toml backend/tests/unit/test_review_source_selection.py backend/tests/unit/test_answer_review_context.py backend/tests/unit/test_conflict_requirement_targets.py backend/tests/unit/test_clarification_requirement_updates.py backend/tests/unit/test_requirement_inventory.py backend/tests/unit/test_clarification_review_windows.py backend/tests/unit/test_clarification_source_identity.py --disable-socket --allow-unix-socket -q",
+      "failure": "test_source_cross_check_packs_sources_without_repeating_candidate_registry — clarification_primary_ownership_exceeds_context, same render regression"
+    },
+    {
+      "name": "real_A_planning_without_model",
+      "result": {
+        "head": "283bdd314d181cc4a74ae3d67e9427e4d8911d5e",
+        "input": "final4-A",
+        "requirements": 55,
+        "fragments": 189,
+        "initial_compact_chars": 56940,
+        "model_calls": 0,
+        "actual": {
+          "error": "context_too_large",
+          "diagnostic": "clarification_primary_ownership_exceeds_context"
+        },
+        "counterfactual_consistent_compact_render": {
+          "window_count": 21,
+          "nonempty_requirement_windows": 21,
+          "serialized_chars": 71002,
+          "original_text_present": 0,
+          "candidate_quote_present": 0,
+          "coverage_unique_primary": 189
+        }
+      },
+      "notes": "Counterfactual changes only local diagnostic planner.render to clarification_payload_json; production source unchanged.21 windows/21 with registry/189 unique primary; no original_text/candidate_quote serialized. Actual current planner returns error, not21 windows."
+    },
+    {
+      "name": "bounded_bindings_and_tail_identity",
+      "result": "passed",
+      "artifact": ".build/p04-review/head283-bindings-proof.json"
+    },
+    {
+      "name": "multi_document_answer_windows",
+      "result": "5 windows,first4 without current Q/decision,last1 with them",
+      "artifact": ".build/p04-review/head283-answer-windows.json"
+    },
+    {
+      "name": "diff_check",
+      "command": "git diff --check cd23897c..HEAD",
+      "result": "passed"
+    }
+  ],
+  "assessments": [
+    {
+      "area": "source bindings",
+      "result": "CR06 closed",
+      "details": "Request/mapper share bounded alias table; all contiguous text preserved and physical version/fragment/offset retained. Authentic source validation remains strict and finds matching text in existing slices. Legacy request remains on prior alias path."
+    },
+    {
+      "area": "inventory",
+      "result": "Deterministic table-data safeguard strengthened; semantic quality pending",
+      "details": "Current requirements-3 requires classified heading/bibliographic entries with reason; primary DOCX data cells outside parser first row and Markdown table-data fragments cannot be ignored. This catches demonstrated C guard/trigger disposal. Ordinary prose exclusion misclassification still requires semantic evaluation; no per-clause completeness proof claimed."
+    },
+    {
+      "area": "current conflict dependencies and projection",
+      "result": "Source identity narrowing and provenance checked in targeted tests",
+      "details": "Source rule expansion requires verified same file/version/hash/physical fragment and exact quote containment, avoiding same-fragment-only unrelated clauses. Linked IDs/fingerprints updated; resolved current projection labels documentary text historical and appends explicit architect answer. Source originals/quotes stay unchanged. Legacy link expansion and provenance labels remain disabled by pinned path."
+    },
+    {
+      "area": "legacy pin",
+      "result": "No new legacy-path defect found in inspected changes",
+      "details": "clarify-5 full payload remains revision gated; clarify-review-2 keeps original request/schema/window behavior and no new source-rule linking. extract-5 remains requirements-1; only current requirements-3 and exact known legacy pipeline are resumable. Intermediate experimental contract2 is not newly admitted."
+    }
+  ],
+  "semantic_evidence": {
+    "application_sha": "1313a6b7142ffe96773591c34471da9c68a80651",
+    "phase": "final4 ABC",
+    "artifacts": [
+      ".build/p04-review/semantic-review-final4-A.json",
+      ".build/p04-review/semantic-review-final4-ABC.json",
+      ".build/p04-review/semantic-review-final4-ABC.md"
+    ],
+    "control_condition_coverage": "12/16; A6/6,B3/5,C3/5",
+    "acceptance_ready": false,
+    "notes": "All92 atoms and196 pins reviewed;4 exact-quote failures marked unverified. A failed rate_limited49 calls,55 saved candidates,31 provisional questions/0 persisted. Coverage is not acceptance: false gaps, overbroad duplicate and substantive inventory losses separately block A. Final5 records not yet evaluated."
+  },
+  "limitations": [
+    "No paid LLM calls/full suite/external infrastructure started by reviewer.",
+    "New final5 series is pending and is not inferred successful from unit checks or counterfactual measurements.",
+    "Current code report pinned to283bdd3; owner-reported fixes after this SHA require independent follow-up.",
+    "No tracked files/source code modified by reviewer; local diagnostics are uncommitted."
+  ]
+}

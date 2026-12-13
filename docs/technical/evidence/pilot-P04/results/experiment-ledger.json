@@ -1,0 +1,68 @@
+{
+  "scope": "Instrumented real Gemini experiments only; excludes fake CI and does not represent a supplier invoice.",
+  "model": "gemini-3.1-flash-lite",
+  "frozen_model_profile": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "model": "gemini-3.1-flash-lite",
+    "context_window": 12288,
+    "output_limit": 6912,
+    "input_limit": null,
+    "shared_context": true,
+    "response_expansion": 2.0,
+    "tokenizer_encoding": null,
+    "temperature": 0.2,
+    "approximate_chars_per_token": 2.0,
+    "concurrency": 1,
+    "structured_mode": "json_text",
+    "service_tokens": 256,
+    "retry": {
+      "network_retries": 1,
+      "validation_retries": 2,
+      "max_total_requests": 128,
+      "deadline_seconds": 1800.0,
+      "request_timeout_seconds": 600.0,
+      "backoff_initial": 60.0,
+      "backoff_max": 60.0,
+      "jitter": 0.1
+    }
+  },
+  "budget_per_analysis": {
+    "max_total_requests": 128,
+    "validation_retries": 2,
+    "network_retries": 1,
+    "deadline_seconds": 1800,
+    "request_timeout_seconds": 600,
+    "backoff_seconds": 60
+  },
+  "analyses": 27,
+  "analysis_calls": 318,
+  "analysis_input_tokens_reported": 541716,
+  "analysis_output_tokens_reported": 194886,
+  "analysis_usage_unavailable_calls": 12,
+  "answer_reviews": [
+    {
+      "file": "candidate-4-C-answer-review-trace.json",
+      "calls": 3,
+      "input_tokens_reported": 5260,
+      "output_tokens_reported": 458,
+      "usage_unavailable_calls": 0
+    },
+    {
+      "file": "candidate-6-C-answer-trace.json",
+      "calls": 1,
+      "input_tokens_reported": 2096,
+      "output_tokens_reported": 170,
+      "usage_unavailable_calls": 0
+    },
+    {
+      "file": "C-answer-trace.json",
+      "calls": 1,
+      "input_tokens_reported": 2279,
+      "output_tokens_reported": 139,
+      "usage_unavailable_calls": 0
+    }
+  ],
+  "all_attached_instrumented_calls": 323,
+  "stop_reason": "Final primary/repeat recorded; B3 and same-version C hit rate_limited. No new paid attempts, model switch or enlarged budget after those failures.",
+  "attempt_reasons": "index.md"
+}

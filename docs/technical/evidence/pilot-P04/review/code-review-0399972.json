@@ -1,0 +1,225 @@
+{
+  "schema_version": "p04-independent-code-review-1",
+  "created_at": "2026-12-12T23:12:11.322663+00:00",
+  "base_sha": "cd23897c36a24f6ee45d1558b620c4bb2d84641a",
+  "reviewed_head_sha": "03999721777903c83e09e05866bd9ff0d3e588b3",
+  "review_worktree": "/workspace/p04-independent-review",
+  "review_branch": "codex/p04-independent-review",
+  "verdict": "request_changes",
+  "summary": {
+    "critical_findings": 0,
+    "important_findings": 3,
+    "backend_tests_passed": 163,
+    "existing_frontend_tests_passed": 21,
+    "existing_frontend_tests_failed": 2,
+    "independent_confirmed_behavioral_failures": 2,
+    "paid_llm_calls": 0
+  },
+  "scope": [
+    "All production and test changes in cd23897c..0399972 under P04.",
+    "Pinned legacy prompt revisions, retry compatibility, source-review window sizing/coverage, cache identities and budgets.",
+    "Requirement/answer/assumption provenance; source-return task scoping and navigation.",
+    "Saved baseline/fixed screenshots and #40 prototype comparison."
+  ],
+  "findings": [
+    {
+      "id": "P04-CR-01",
+      "severity": "Important",
+      "priority": "P2",
+      "status": "open_at_reviewed_head",
+      "title": "Закрепить originating run при возврате из источника",
+      "file": "frontend/src/shared/ui/navigation/source-return.tsx",
+      "line_start": 17,
+      "line_end": 32,
+      "consequence": "Если реестр открыт без run и новый анализ становится последним, возврат выбирает новый анализ, а исходная выбранная строка теряется. Источник остаётся старой версии, поэтому пользователь возвращается к другому результату.",
+      "reproduction": [
+        "Открыть /requirements, где по умолчанию выбран существующий old-run.",
+        "Открыть источник строки old-run.",
+        "Пока источник открыт, создать/сделать видимым новый latest-run и обновить историю (либо перезагрузить страницу).",
+        "Нажать «Вернуться к требованию».",
+        "Фактически открывается latest-run вместо old-run."
+      ],
+      "expected": "Адрес возврата и browser Back должны закреплять фактический run источника вместе с фильтрами, строкой и позицией.",
+      "evidence": {
+        "test_file": "frontend/.build/return-repro.test.tsx",
+        "test_name": "returns to the originating analysis when history changes while the source is open",
+        "log": ".build/p04-review/return-repro.log",
+        "result": "Expected old requirement visible; only new analysis is visible."
+      },
+      "minimal_regression_test": "Реальные Requirements/SourceLink/SourceReturnLink + независимые MSW old/new records; открыть без run, уйти к источнику, заменить history old→[new,old], очистить query cache как при reload и вернуться; проверить old run/строку/выбор.",
+      "implementation_owner_response": "Implementer подтвердил и сообщил о подготовке исправления; новый HEAD ещё не проверен."
+    },
+    {
+      "id": "P04-CR-02",
+      "severity": "Important",
+      "priority": "P2",
+      "status": "open_at_reviewed_head",
+      "title": "Возвращать к строке открытого источника при уже выбранной строке в URL",
+      "file": "frontend/src/features/requirements/requirement-table.tsx",
+      "line_start": 36,
+      "line_end": 50,
+      "consequence": "Старый query requirement=A имеет приоритет над сохранённым clicked id=B. Возврат выбирает и фокусирует A, а не строку B, чей источник был открыт; сохранённая позиция B также не применяется.",
+      "reproduction": [
+        "Открыть /requirements?run=R&requirement=A с двумя видимыми строками A/B одной категории.",
+        "Открыть источник строки B.",
+        "Нажать «Вернуться к требованию».",
+        "У B aria-selected=false; выбирается A."
+      ],
+      "expected": "Возврат восстанавливает B и его позицию, сохраняя исходный фильтр категории; обычный deep link на A при новом посещении остаётся действующим.",
+      "evidence": {
+        "test_file": "frontend/.build/return-repro.test.tsx",
+        "test_name": "returns to the row whose source was opened even when the register had another selected row",
+        "log": ".build/p04-review/return-repro.log",
+        "result": "aria-selected expected true, actual false for clicked B."
+      },
+      "minimal_regression_test": "Две реальные строки в Requirements, explicit requirement=A, открыть source B, вернуть; проверить selected/focus B и неизменность category/q.",
+      "implementation_owner_response": "Implementer подтвердил и сообщил о подготовке canonical return URL и сохранения explicit category; новый HEAD ещё не проверен."
+    },
+    {
+      "id": "P04-CR-03",
+      "severity": "Important",
+      "priority": "P2",
+      "status": "open_at_reviewed_head",
+      "title": "Обновить независимые ожидания существующих href-тестов",
+      "file": "frontend/src/shared/ui/navigation/source-return.tsx",
+      "line_start": 32,
+      "line_end": 32,
+      "related_test_locations": [
+        {
+          "file": "frontend/src/pages/workspace/workspace-requirements.test.tsx",
+          "line": 151
+        },
+        {
+          "file": "frontend/src/pages/workspace/workspace-requirements.test.tsx",
+          "line": 425
+        }
+      ],
+      "consequence": "Обязательные frontend tests падают после намеренного добавления returnTo; на этом HEAD нельзя заявлять зелёный набор проверок.",
+      "reproduction": [
+        "node node_modules/vitest/vitest.mjs run src/shared/ui/navigation/source-return.test.ts src/features/requirements/requirement-table.test.tsx src/pages/workspace/workspace-requirements.test.tsx --reporter=dot"
+      ],
+      "expected": "Все 23 существующих теста проходят с независимым exact expected URL, включая фактический originating run/строку и returnTo.",
+      "evidence": {
+        "log": ".build/p04-review/targeted-frontend.log",
+        "result": "2 failed / 21 passed; actual href has returnTo, expected href does not."
+      },
+      "minimal_regression_test": "Сохранить exact source version/fragment/run assertions и добавить отдельный ожидаемый canonical returnTo; не заменять контракт слабым contains.",
+      "implementation_owner_response": "Implementer подтвердил и сообщил о подготовке обновлённых exact href assertions; новый HEAD ещё не проверен."
+    }
+  ],
+  "checks": [
+    {
+      "name": "targeted_backend",
+      "command": "PYTHONPATH=/workspace/p04-independent-review/backend/src:/workspace/p04-independent-review /workspace/SolutionArchitectAI/backend/.venv/bin/python -B -m pytest -c backend/pyproject.toml backend/tests/unit/test_clarification_review_windows.py backend/tests/unit/test_conflict_assessment_merge.py backend/tests/unit/test_clarification_agent.py backend/tests/unit/test_clarification_requirement_updates.py backend/tests/unit/test_extraction_retry_policy.py backend/tests/unit/test_extraction_boundary_context.py backend/tests/unit/test_clarification_source_identity.py backend/tests/unit/test_docx_parser_compatibility.py --disable-socket --allow-unix-socket -q",
+      "result": "87 passed in 1.87s",
+      "execution": "outside restricted sandbox; network sockets blocked by pytest"
+    },
+    {
+      "name": "additional_context_cache_history_backend",
+      "command": "PYTHONPATH=/workspace/p04-independent-review/backend/src:/workspace/p04-independent-review /workspace/SolutionArchitectAI/backend/.venv/bin/python -B -m pytest -c backend/pyproject.toml backend/tests/unit/test_cached_clarification_sources.py backend/tests/unit/test_clarification_evidence_closure.py backend/tests/unit/test_clarification_history_fingerprints.py backend/tests/unit/test_clarification_candidate_evidence.py backend/tests/unit/test_clarification_output_profile.py backend/tests/unit/test_extraction_context.py backend/tests/unit/test_context_budget.py backend/tests/unit/test_pr20_requirement_context.py backend/tests/unit/test_extraction_agent.py --disable-socket --allow-unix-socket -q",
+      "result": "76 passed in 2.40s",
+      "execution": "outside restricted sandbox; network sockets blocked by pytest"
+    },
+    {
+      "name": "targeted_existing_frontend",
+      "command": "node node_modules/vitest/vitest.mjs run src/shared/ui/navigation/source-return.test.ts src/features/requirements/requirement-table.test.tsx src/pages/workspace/workspace-requirements.test.tsx --reporter=dot",
+      "result": "2 failed / 21 passed",
+      "log": ".build/p04-review/targeted-frontend.log"
+    },
+    {
+      "name": "independent_return_reproductions",
+      "command": "node node_modules/vitest/vitest.mjs run --config .build/review-vitest.config.ts --reporter=verbose",
+      "result": "2 failed as expected for confirmed defects",
+      "test_file": "frontend/.build/return-repro.test.tsx",
+      "log": ".build/p04-review/return-repro.log"
+    },
+    {
+      "name": "legacy_prompt_byte_identity",
+      "result": "All four legacy text constants exactly equal cd23897c text; SHA-256 recorded.",
+      "artifact": ".build/p04-review/legacy-text-digests.json"
+    },
+    {
+      "name": "resume_compatibility_matrix",
+      "result": "Current/exact legacy accepted; None and all eight individual version changes rejected; four selectors reject unknown revision.",
+      "artifact": ".build/p04-review/retry-compatibility.json"
+    },
+    {
+      "name": "git_diff_check",
+      "command": "git diff --check cd23897c..HEAD",
+      "result": "passed"
+    }
+  ],
+  "review_assessments": [
+    {
+      "area": "legacy prompt pin",
+      "result": "No defect found in reviewed paths",
+      "details": "Four legacy strings are byte-identical; persisted summary.prompt_version selects ExtractionContextBuilder, and pipeline_versions flow into clarification builder/planner/evidence/conflict agents. Legacy source review uses prior windows. Extraction agent sends part messages rather than importing current prompt anew."
+    },
+    {
+      "area": "retry compatibility",
+      "result": "No defect found in reviewed paths",
+      "details": "Only current and exact known P03 8-field pipeline accepted; contract versions must remain current. Null/mixed/unknown versions rejected. Existing attempt, request, deadline, context/config digest and authorization checks remain."
+    },
+    {
+      "area": "cache and budget",
+      "result": "No defect found in reviewed paths",
+      "details": "Context cache remains per run and adds prompt version to signature; digest includes selected prompt/version/text hash. Source-review planner measures actual SourceReviewVerdict request with reserved corrections, excludes candidate payload, preserves authentic fragments/history/decisions through windows and leaves global ExecutionBudget unchanged. Cache keys include prompt-rendered messages, identity maps, immutable source data and requirement/history/decision state."
+    },
+    {
+      "area": "source completeness",
+      "result": "Deterministic paths checked; semantic acceptance pending",
+      "details": "The empty-registry clarification early return cannot invent requirement IDs; background is still included in source review of other questions. New regression covers 3 source fragments packed into 1 source review. 76 additional tests cover cached sources/history/fingerprints/closure/context. These do not prove real model extraction completeness."
+    },
+    {
+      "area": "provenance and assumptions",
+      "result": "No new storage mutation found",
+      "details": "Current derived normalized text prefixes architect answer, confirmed assumption or unconfirmed assumption. Original_text and sources stay unchanged. Clarify-5 projection keeps historical text. Decision author/time/basis already rendered separately. Existing mandatory-rule checks remain; assumption acceptance is not reinterpreted as a source quote."
+    },
+    {
+      "area": "task isolation",
+      "result": "No new bypass found in reviewed paths",
+      "details": "Return URL is constrained to current task exact register pathname and same origin; session keys use complete task path/query. Existing source pin/task authorization remains unchanged. Unit cases reject another task and external origins. No independent real two-task integration/browser scenario executed in this phase."
+    },
+    {
+      "area": "runtime oracle boundary",
+      "result": "No oracle use found in changed production paths or reviewed experiment harness",
+      "details": "experiment.py uploads only provided document bytes into separate task; neither cases nor baseline review is sent to model. Production diffs use generic conditions without fixed A/B/C IDs, filenames or expected business values. New prompts still require independent real-model evaluation."
+    },
+    {
+      "area": "historical PostgreSQL upgrade",
+      "result": "Inspected, not independently rerun",
+      "details": "Integration test updates only derived configuration_current/current_pipeline_versions expectations; pinned stored pipeline and raw SQL/checkpoint comparisons remain exact. Implementer reported passing actual historical 04d33f1 upgrade; no PostgreSQL infrastructure started by reviewer."
+    }
+  ],
+  "visual_review": {
+    "inspected": [
+      "docs/technical/evidence/pilot-P04/baseline-B-source.png",
+      "docs/technical/evidence/pilot-P04/fixed-B-source.png",
+      "docs/technical/evidence/pilot-P04/baseline-B-1440-light.png",
+      "docs/technical/evidence/pilot-P04/baseline-A-1440-dark.png",
+      "docs/technical/evidence/pilot-P04/baseline-A-390-light.png",
+      "docs/technical/evidence/pilot-P04/baseline-B-390-dark.png",
+      "docs/technical/evidence/pilot-P04/baseline-C-1440-light.png",
+      "docs/technical/evidence/pilot-P04/baseline-C-390-dark.png",
+      "prototypes/desktop/shots/requirements-1440-light.png"
+    ],
+    "reference_docs": [
+      "prototypes/desktop/README.md",
+      "docs/technical/mockup-parity.md"
+    ],
+    "observations": [
+      "fixed-B-source adds checked requirement and explicit return while retaining selected fragment and version label.",
+      "Production register retains prototype left task navigation, requirement kinds/search and source/discussion actions; mobile cards show usable source/discuss links without full-page horizontal overflow in inspected images.",
+      "Source screen is a dedicated route while prototype uses contextual document viewing; explicit return improves orientation. Long normalized text remains more verbose than prototype short titles; this pre-existing gap is not introduced by this diff.",
+      "A failure and incomplete 82/189 clarification review are visible; C screenshot correctly shows 4 questions.",
+      "Only fixed source desktop image is available at this HEAD. Final fixed register/closed answer/reload and 1440/390 light/dark evidence remain unreviewed."
+    ]
+  },
+  "limitations": [
+    "Real final A/B/C semantic results were not part of this code-review phase; parent separately reported negative attempts and plans a new candidate.",
+    "No final UX browser/live route, nonzero nested scroll restoration, B 2→3, DOCX footer, or real two-task integration run independently in this phase.",
+    "Full 10-CI and required verify on final SHA not independently read; current review is only 0399972.",
+    "Initial restricted-sandbox backend run failed AF_UNIX guard startup (78 passed/9 blocked); after allowing Unix sockets the sandbox stalled thread wake-up. Both were diagnostic environment attempts, not app failures. Final 163 backend tests passed outside sandbox with network sockets disabled.",
+    "No source or tracked tests modified. Local reproduction files, copied own frontend dependencies and review artifacts stay uncommitted in reviewer worktree. Other worktree dependencies were only read."
+  ]
+}

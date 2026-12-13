@@ -88,12 +88,13 @@ def main() -> None:
             started = time.perf_counter()
             while True:
                 run: dict[str, object] = get(base)
-                if run["status"] not in {"queued", "running", "cancelling"}:
+                current = get(f"{base}/clarifications")
+                if run["status"] not in {"queued", "running", "cancelling"} and not current["resume_pending"]:
                     break
                 if time.perf_counter() - started > 1830:
                     raise RuntimeError("Existing workflow deadline exceeded; do not resubmit")
                 time.sleep(1)
-            output.update({"run": run, "after_resume": get(f"{base}/clarifications"),
+            output.update({"run": run, "after_resume": current,
                            "seconds": time.perf_counter() - started})
             save()
         output["overview"] = get(f"{record['task_api']}/overview?run_id={record['run_id']}")

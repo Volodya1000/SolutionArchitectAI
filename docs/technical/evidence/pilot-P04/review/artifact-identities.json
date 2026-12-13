@@ -1,0 +1,23 @@
+{
+  "normalization": "Only unambiguous abbreviated Git SHAs expanded to full identity in authored review copies for the unchanged typos gate; outcomes, assertions and raw model artifacts untouched.",
+  "files": [
+    {
+      "published": "semantic-review-final6-ABC.md",
+      "original_sha256": "c9030991874a101db4713f6d6aa428d7d3abfdc118c78454963c3931faa1e004",
+      "published_sha256": "610bcca887d1e4ca57d01f9fb72e5aa9aafccfa4f2605f5b2e361cb02c0be492",
+      "original_name_utf8_hex": "73656d616e7469632d7265766965772d66696e616c362d4142432e6d64"
+    },
+    {
+      "published": "code-review-ba08c1d6428f85905de3809e81f2bc7df1ddbe80.md",
+      "original_sha256": "387fa84b335fd421a927ef6956007c7f81b10a8455f11dca282e13a64bc8422e",
+      "published_sha256": "6f680be34795f9009cf73bac67c7cd80d9cb005fe184a80663c5bfb2b7e1651d",
+      "original_name_utf8_hex": "636f64652d7265766965772d626130386331642e6d64"
+    },
+    {
+      "published": "code-review-ba08c1d6428f85905de3809e81f2bc7df1ddbe80.json",
+      "original_sha256": "246a33f93e1e3f8e00337d6d77458decfe35ecf8efa4d9766f68267db14ed884",
+      "published_sha256": "b2abcb0f542a81a0b6c52d2b23815e443cc3cdd6198de7c1a7f0a10b2fd87155",
+      "original_name_utf8_hex": "636f64652d7265766965772d626130386331642e6a736f6e"
+    }
+  ]
+}

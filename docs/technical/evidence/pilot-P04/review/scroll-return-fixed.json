@@ -1,0 +1,35 @@
+{
+  "head": "1313a6b7142ffe96773591c34471da9c68a80651",
+  "browser": "159.0.8154.6",
+  "fixture": "Real Requirements/RunResult/SourceLink/SourceReturnLink and production CSS; fixed 800/300 scroll containers; API fixtures only, no backend or LLM.",
+  "before": {
+    "registerTop": 250,
+    "contentTop": 0,
+    "registerMax": 1877,
+    "contentMax": 57
+  },
+  "stored": {
+    "source-return:/requirements?run=11111111-1111-4111-8111-111111111111&requirement=00000000-0000-4000-8000-000000000005&category=all": "{\"id\":\"00000000-0000-4000-8000-000000000005\",\"label\":\"Проверка строки 5. Сотрудник выбирает переговорную, видит свободные интервалы и бронирует помещение.\",\"top\":250,\"left\":0,\"contentTop\":57}"
+  },
+  "after": {
+    "registerTop": 250,
+    "contentTop": 57
+  },
+  "scrollCalls": [],
+  "requests": [
+    "GET /api/extractions/11111111-1111-4111-8111-111111111111/status",
+    "GET /api/extractions/history",
+    "GET /api/extractions/11111111-1111-4111-8111-111111111111/clarifications",
+    "GET /api/extractions/11111111-1111-4111-8111-111111111111",
+    "GET /api/document-versions/62c3a645-4666-45f6-8d28-27ca33b2e867",
+    "GET /api/extractions/11111111-1111-4111-8111-111111111111/clarifications",
+    "GET /api/extractions/11111111-1111-4111-8111-111111111111/clarifications",
+    "GET /api/document-versions/62c3a645-4666-45f6-8d28-27ca33b2e867",
+    "GET /api/extractions/11111111-1111-4111-8111-111111111111/clarifications",
+    "GET /api/extractions/11111111-1111-4111-8111-111111111111/clarifications",
+    "GET /api/extractions/11111111-1111-4111-8111-111111111111/status",
+    "GET /api/extractions/11111111-1111-4111-8111-111111111111",
+    "GET /api/extractions/history",
+    "GET /api/extractions/11111111-1111-4111-8111-111111111111/clarifications"
+  ]
+}

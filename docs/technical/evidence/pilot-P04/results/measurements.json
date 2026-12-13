@@ -1,0 +1,1569 @@
+{
+  "transport": "real Gemini",
+  "analyses": [
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/B3.json",
+      "label": "B3",
+      "status": "failed",
+      "error_code": "rate_limited",
+      "requirements": 12,
+      "questions": 0,
+      "workflow_requests": 16,
+      "raw_trace_events": 16,
+      "attributed_model_calls": 16,
+      "input_tokens_reported": 27050,
+      "output_tokens_reported": 5043,
+      "usage_unavailable_calls": 2,
+      "wall_seconds": 83.02335425199999,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 1,
+          "seconds": 4.381437042000471,
+          "input_tokens": 2191,
+          "output_tokens": 2139,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 8,
+          "seconds": 10.081507930997759,
+          "input_tokens": 15242,
+          "output_tokens": 2303,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewSelection": {
+          "calls": 7,
+          "seconds": 4.732802816000913,
+          "input_tokens": 9617,
+          "output_tokens": 601,
+          "usage_unavailable_calls": 2,
+          "errors": 2
+        }
+      },
+      "attribution_note": null,
+      "sha256": "9d5cb9f7c3427e82a4d82bc8a2353d53cf361c982a35e552de7a0c4d74449470",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-12",
+        "extraction_contract_version": "requirements-4",
+        "clarification_prompt_version": "clarify-11",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-10",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/C-same-version.json",
+      "label": "C-same-version",
+      "status": "failed",
+      "error_code": "rate_limited",
+      "requirements": 0,
+      "questions": 0,
+      "workflow_requests": 2,
+      "raw_trace_events": 2,
+      "attributed_model_calls": 2,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "usage_unavailable_calls": 2,
+      "wall_seconds": 61.10977616299897,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 2,
+          "seconds": 0.2489395250013331,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "usage_unavailable_calls": 2,
+          "errors": 2
+        }
+      },
+      "attribution_note": null,
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-12",
+        "extraction_contract_version": "requirements-4",
+        "clarification_prompt_version": "clarify-11",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-10",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/baseline-A.json",
+      "label": "baseline-A",
+      "status": "failed",
+      "error_code": "evidence_invalid",
+      "requirements": 57,
+      "questions": 0,
+      "workflow_requests": 24,
+      "raw_trace_events": 24,
+      "attributed_model_calls": 24,
+      "input_tokens_reported": 42187,
+      "output_tokens_reported": 15661,
+      "usage_unavailable_calls": 1,
+      "wall_seconds": 230.552005941,
+      "stages": {
+        "RequirementsExtraction": {
+          "calls": 8,
+          "seconds": 27.674159983000038,
+          "input_tokens": 17560,
+          "output_tokens": 11721,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 16,
+          "seconds": 18.819200373000115,
+          "input_tokens": 24627,
+          "output_tokens": 3940,
+          "usage_unavailable_calls": 1,
+          "errors": 1
+        }
+      },
+      "attribution_note": null,
+      "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-5",
+        "extraction_contract_version": "requirements-1",
+        "clarification_prompt_version": "clarify-5",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-2",
+        "conflict_assessment_prompt_version": "conflict-assessment-1",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/baseline-B.json",
+      "label": "baseline-B",
+      "status": "waiting_input",
+      "error_code": null,
+      "requirements": 9,
+      "questions": 3,
+      "workflow_requests": 16,
+      "raw_trace_events": 16,
+      "attributed_model_calls": 16,
+      "input_tokens_reported": 17496,
+      "output_tokens_reported": 3185,
+      "usage_unavailable_calls": 1,
+      "wall_seconds": 80.229310468,
+      "stages": {
+        "RequirementsExtraction": {
+          "calls": 1,
+          "seconds": 3.453926513000056,
+          "input_tokens": 1944,
+          "output_tokens": 1488,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 3,
+          "seconds": 3.5143233910000617,
+          "input_tokens": 5312,
+          "output_tokens": 881,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "SourceReviewVerdict": {
+          "calls": 12,
+          "seconds": 11.591702121000026,
+          "input_tokens": 10240,
+          "output_tokens": 816,
+          "usage_unavailable_calls": 1,
+          "errors": 1
+        }
+      },
+      "attribution_note": null,
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-5",
+        "extraction_contract_version": "requirements-1",
+        "clarification_prompt_version": "clarify-5",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-2",
+        "conflict_assessment_prompt_version": "conflict-assessment-1",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/baseline-C.json",
+      "label": "baseline-C",
+      "status": "waiting_input",
+      "error_code": null,
+      "requirements": 13,
+      "questions": 4,
+      "workflow_requests": 20,
+      "raw_trace_events": 20,
+      "attributed_model_calls": 20,
+      "input_tokens_reported": 20968,
+      "output_tokens_reported": 3879,
+      "usage_unavailable_calls": 1,
+      "wall_seconds": 88.36820615399995,
+      "stages": {
+        "RequirementsExtraction": {
+          "calls": 1,
+          "seconds": 3.672593225000014,
+          "input_tokens": 2267,
+          "output_tokens": 1554,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 3,
+          "seconds": 10.544348183000125,
+          "input_tokens": 5289,
+          "output_tokens": 1004,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 3,
+          "seconds": 3.3377255859999195,
+          "input_tokens": 2314,
+          "output_tokens": 380,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "SourceReviewVerdict": {
+          "calls": 13,
+          "seconds": 9.061909482999909,
+          "input_tokens": 11098,
+          "output_tokens": 941,
+          "usage_unavailable_calls": 1,
+          "errors": 1
+        }
+      },
+      "attribution_note": null,
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-5",
+        "extraction_contract_version": "requirements-1",
+        "clarification_prompt_version": "clarify-5",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-2",
+        "conflict_assessment_prompt_version": "conflict-assessment-1",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-1-A.json",
+      "label": "final-A",
+      "status": "failed",
+      "error_code": "rate_limited",
+      "requirements": 42,
+      "questions": 0,
+      "workflow_requests": 20,
+      "raw_trace_events": 20,
+      "attributed_model_calls": 20,
+      "input_tokens_reported": 34735,
+      "output_tokens_reported": 13299,
+      "usage_unavailable_calls": 2,
+      "wall_seconds": 114.61069970000017,
+      "stages": {
+        "RequirementsExtraction": {
+          "calls": 9,
+          "seconds": 34.35004579499946,
+          "input_tokens": 17474,
+          "output_tokens": 10704,
+          "usage_unavailable_calls": 1,
+          "errors": 1
+        },
+        "ClarificationSet": {
+          "calls": 11,
+          "seconds": 16.351513731000068,
+          "input_tokens": 17261,
+          "output_tokens": 2595,
+          "usage_unavailable_calls": 1,
+          "errors": 1
+        }
+      },
+      "attribution_note": null,
+      "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-6",
+        "extraction_contract_version": "requirements-1",
+        "clarification_prompt_version": "clarify-6",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-3",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-1-B.json",
+      "label": "final-B",
+      "status": "waiting_input",
+      "error_code": null,
+      "requirements": 13,
+      "questions": 3,
+      "workflow_requests": 7,
+      "raw_trace_events": 7,
+      "attributed_model_calls": 7,
+      "input_tokens_reported": 12034,
+      "output_tokens_reported": 3129,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 29.911151823000182,
+      "stages": {
+        "RequirementsExtraction": {
+          "calls": 1,
+          "seconds": 4.248203867000029,
+          "input_tokens": 1931,
+          "output_tokens": 2026,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 3,
+          "seconds": 9.874434463999933,
+          "input_tokens": 5494,
+          "output_tokens": 795,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "SourceReviewVerdict": {
+          "calls": 3,
+          "seconds": 14.04905419700026,
+          "input_tokens": 4609,
+          "output_tokens": 308,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-6",
+        "extraction_contract_version": "requirements-1",
+        "clarification_prompt_version": "clarify-6",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-3",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-1-C.json",
+      "label": "final-C",
+      "status": "waiting_input",
+      "error_code": null,
+      "requirements": 13,
+      "questions": 4,
+      "workflow_requests": 10,
+      "raw_trace_events": 10,
+      "attributed_model_calls": 10,
+      "input_tokens_reported": 13878,
+      "output_tokens_reported": 3265,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 82.05168990399989,
+      "stages": {
+        "RequirementsExtraction": {
+          "calls": 1,
+          "seconds": 23.490752653000072,
+          "input_tokens": 2254,
+          "output_tokens": 1597,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 3,
+          "seconds": 7.504728390999844,
+          "input_tokens": 4984,
+          "output_tokens": 943,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 3,
+          "seconds": 7.644024883000839,
+          "input_tokens": 2338,
+          "output_tokens": 468,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "SourceReviewVerdict": {
+          "calls": 3,
+          "seconds": 42.36769963699999,
+          "input_tokens": 4302,
+          "output_tokens": 257,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-6",
+        "extraction_contract_version": "requirements-1",
+        "clarification_prompt_version": "clarify-6",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-3",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-2-B.json",
+      "label": "final2-B",
+      "status": "failed",
+      "error_code": "evidence_invalid",
+      "requirements": 9,
+      "questions": 0,
+      "workflow_requests": 8,
+      "raw_trace_events": 8,
+      "attributed_model_calls": 8,
+      "input_tokens_reported": 14299,
+      "output_tokens_reported": 4543,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 136.323761699,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 2,
+          "seconds": 7.008951909000189,
+          "input_tokens": 3960,
+          "output_tokens": 3083,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 3,
+          "seconds": 4.980765658999644,
+          "input_tokens": 4942,
+          "output_tokens": 1010,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewVerdict": {
+          "calls": 3,
+          "seconds": 2.513255670000035,
+          "input_tokens": 5397,
+          "output_tokens": 450,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-7",
+        "extraction_contract_version": "requirements-2",
+        "clarification_prompt_version": "clarify-7",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-4",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-2-C.json",
+      "label": "final2-C",
+      "status": "failed",
+      "error_code": "evidence_invalid",
+      "requirements": 0,
+      "questions": 0,
+      "workflow_requests": 3,
+      "raw_trace_events": 3,
+      "attributed_model_calls": 3,
+      "input_tokens_reported": 7002,
+      "output_tokens_reported": 5661,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 133.57590083900004,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 3,
+          "seconds": 12.438117110000348,
+          "input_tokens": 7002,
+          "output_tokens": 5661,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-7",
+        "extraction_contract_version": "requirements-2",
+        "clarification_prompt_version": "clarify-7",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-4",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-3-B.json",
+      "label": "final3-B",
+      "status": "failed",
+      "error_code": "evidence_invalid",
+      "requirements": 12,
+      "questions": 0,
+      "workflow_requests": 13,
+      "raw_trace_events": 13,
+      "attributed_model_calls": 13,
+      "input_tokens_reported": 23042,
+      "output_tokens_reported": 4934,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 143.55839268199998,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 1,
+          "seconds": 4.0454461539993645,
+          "input_tokens": 1995,
+          "output_tokens": 2042,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 4,
+          "seconds": 7.664340686000287,
+          "input_tokens": 6480,
+          "output_tokens": 1393,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewVerdict": {
+          "calls": 8,
+          "seconds": 9.712833032000162,
+          "input_tokens": 14567,
+          "output_tokens": 1499,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-8",
+        "extraction_contract_version": "requirements-2",
+        "clarification_prompt_version": "clarify-7",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-5",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-4-A.json",
+      "label": "final4-A",
+      "status": "failed",
+      "error_code": "rate_limited",
+      "requirements": 55,
+      "questions": 0,
+      "workflow_requests": 49,
+      "raw_trace_events": 49,
+      "attributed_model_calls": 49,
+      "input_tokens_reported": 83657,
+      "output_tokens_reported": 22919,
+      "usage_unavailable_calls": 2,
+      "wall_seconds": 263.98692343699986,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 8,
+          "seconds": 28.630512959000043,
+          "input_tokens": 17991,
+          "output_tokens": 13278,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 32,
+          "seconds": 38.84629543799838,
+          "input_tokens": 52012,
+          "output_tokens": 8375,
+          "usage_unavailable_calls": 1,
+          "errors": 1
+        },
+        "QuestionReviewSelection": {
+          "calls": 9,
+          "seconds": 8.958008654999503,
+          "input_tokens": 13654,
+          "output_tokens": 1266,
+          "usage_unavailable_calls": 1,
+          "errors": 1
+        }
+      },
+      "attribution_note": null,
+      "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-8",
+        "extraction_contract_version": "requirements-2",
+        "clarification_prompt_version": "clarify-7",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-6",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-4-B.json",
+      "label": "final4-B",
+      "status": "completed",
+      "error_code": null,
+      "requirements": 10,
+      "questions": 0,
+      "workflow_requests": 8,
+      "raw_trace_events": 8,
+      "attributed_model_calls": 8,
+      "input_tokens_reported": 12672,
+      "output_tokens_reported": 3052,
+      "usage_unavailable_calls": 1,
+      "wall_seconds": 70.94475123200027,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 1,
+          "seconds": 3.753342351000356,
+          "input_tokens": 1995,
+          "output_tokens": 1851,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 3,
+          "seconds": 3.349634631999834,
+          "input_tokens": 5342,
+          "output_tokens": 802,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewSelection": {
+          "calls": 4,
+          "seconds": 2.6233992369998305,
+          "input_tokens": 5335,
+          "output_tokens": 399,
+          "usage_unavailable_calls": 1,
+          "errors": 1
+        }
+      },
+      "attribution_note": null,
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-8",
+        "extraction_contract_version": "requirements-2",
+        "clarification_prompt_version": "clarify-7",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-6",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-4-C.json",
+      "label": "final4-C",
+      "status": "waiting_input",
+      "error_code": null,
+      "requirements": 13,
+      "questions": 3,
+      "workflow_requests": 9,
+      "raw_trace_events": 9,
+      "attributed_model_calls": 9,
+      "input_tokens_reported": 13075,
+      "output_tokens_reported": 3086,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 12.41240272200048,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 1,
+          "seconds": 3.5736471220006933,
+          "input_tokens": 2318,
+          "output_tokens": 1687,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 3,
+          "seconds": 3.0055709520001983,
+          "input_tokens": 5106,
+          "output_tokens": 747,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 3,
+          "seconds": 2.6732255630004147,
+          "input_tokens": 2305,
+          "output_tokens": 402,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewSelection": {
+          "calls": 2,
+          "seconds": 1.7170320380000703,
+          "input_tokens": 3346,
+          "output_tokens": 250,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-8",
+        "extraction_contract_version": "requirements-2",
+        "clarification_prompt_version": "clarify-7",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-6",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-5-C.json",
+      "label": "final5-C",
+      "status": "failed",
+      "error_code": "context_too_large",
+      "requirements": 11,
+      "questions": 0,
+      "workflow_requests": 3,
+      "raw_trace_events": 3,
+      "attributed_model_calls": 3,
+      "input_tokens_reported": 6111,
+      "output_tokens_reported": 4025,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 70.89197092999984,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 3,
+          "seconds": 9.488628164001057,
+          "input_tokens": 6111,
+          "output_tokens": 4025,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-9",
+        "extraction_contract_version": "requirements-3",
+        "clarification_prompt_version": "clarify-8",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-7",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-6-A.json",
+      "label": "final6-A",
+      "status": "failed",
+      "error_code": "evidence_invalid",
+      "requirements": 31,
+      "questions": 0,
+      "workflow_requests": 7,
+      "raw_trace_events": 7,
+      "attributed_model_calls": 7,
+      "input_tokens_reported": 16337,
+      "output_tokens_reported": 12267,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 153.85725208299937,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 7,
+          "seconds": 32.420544454001174,
+          "input_tokens": 16337,
+          "output_tokens": 12267,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-10",
+        "extraction_contract_version": "requirements-3",
+        "clarification_prompt_version": "clarify-9",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-8",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-6-B.json",
+      "label": "final6-B",
+      "status": "waiting_input",
+      "error_code": null,
+      "requirements": 12,
+      "questions": 2,
+      "workflow_requests": 6,
+      "raw_trace_events": 9,
+      "attributed_model_calls": 6,
+      "input_tokens_reported": 11324,
+      "output_tokens_reported": 3236,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 16.4966275959996,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 1,
+          "seconds": 5.186468266000702,
+          "input_tokens": 2018,
+          "output_tokens": 2131,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 2,
+          "seconds": 3.7403186780002216,
+          "input_tokens": 3958,
+          "output_tokens": 731,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewSelection": {
+          "calls": 3,
+          "seconds": 2.8085876840004858,
+          "input_tokens": 5348,
+          "output_tokens": 374,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": "First three raw events belong to C tail; see candidate-6-trace-attribution.json",
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-10",
+        "extraction_contract_version": "requirements-3",
+        "clarification_prompt_version": "clarify-9",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-8",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-6-C.json",
+      "label": "final6-C",
+      "status": "waiting_input",
+      "error_code": null,
+      "requirements": 13,
+      "questions": 1,
+      "workflow_requests": 9,
+      "raw_trace_events": 9,
+      "attributed_model_calls": 9,
+      "input_tokens_reported": 16314,
+      "output_tokens_reported": 7297,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 143.6060468810001,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 3,
+          "seconds": 13.393160513999646,
+          "input_tokens": 7271,
+          "output_tokens": 5979,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 2,
+          "seconds": 3.7511342999996486,
+          "input_tokens": 3932,
+          "output_tokens": 699,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 2,
+          "seconds": 1.8341735900003187,
+          "input_tokens": 1742,
+          "output_tokens": 301,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewSelection": {
+          "calls": 2,
+          "seconds": 3.216479609999624,
+          "input_tokens": 3369,
+          "output_tokens": 318,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-10",
+        "extraction_contract_version": "requirements-3",
+        "clarification_prompt_version": "clarify-9",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-8",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-7-A.json",
+      "label": "final7-A",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "requirements": 18,
+      "questions": 0,
+      "workflow_requests": 6,
+      "raw_trace_events": 6,
+      "attributed_model_calls": 6,
+      "input_tokens_reported": 13910,
+      "output_tokens_reported": 10805,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 145.91516539300028,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 6,
+          "seconds": 23.625005225001587,
+          "input_tokens": 13910,
+          "output_tokens": 10805,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-11",
+        "extraction_contract_version": "requirements-4",
+        "clarification_prompt_version": "clarify-10",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-9",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-7-B.json",
+      "label": "final7-B",
+      "status": "completed",
+      "error_code": null,
+      "requirements": 12,
+      "questions": 2,
+      "workflow_requests": 6,
+      "raw_trace_events": 6,
+      "attributed_model_calls": 6,
+      "input_tokens_reported": 11471,
+      "output_tokens_reported": 3170,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 18.210500172999673,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 1,
+          "seconds": 4.178137200999117,
+          "input_tokens": 2042,
+          "output_tokens": 2141,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 2,
+          "seconds": 3.3458177969987446,
+          "input_tokens": 4030,
+          "output_tokens": 583,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewSelection": {
+          "calls": 3,
+          "seconds": 7.06574684899897,
+          "input_tokens": 5399,
+          "output_tokens": 446,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-11",
+        "extraction_contract_version": "requirements-4",
+        "clarification_prompt_version": "clarify-10",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-9",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/candidate-7-C.json",
+      "label": "final7-C",
+      "status": "waiting_input",
+      "error_code": null,
+      "requirements": 9,
+      "questions": 3,
+      "workflow_requests": 9,
+      "raw_trace_events": 9,
+      "attributed_model_calls": 9,
+      "input_tokens_reported": 15592,
+      "output_tokens_reported": 5473,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 79.19525524799974,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 2,
+          "seconds": 8.010562661998847,
+          "input_tokens": 4816,
+          "output_tokens": 3816,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 2,
+          "seconds": 4.395711768000183,
+          "input_tokens": 3876,
+          "output_tokens": 953,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 2,
+          "seconds": 1.612332720998893,
+          "input_tokens": 1738,
+          "output_tokens": 269,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewSelection": {
+          "calls": 3,
+          "seconds": 3.220590066999648,
+          "input_tokens": 5162,
+          "output_tokens": 435,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-11",
+        "extraction_contract_version": "requirements-4",
+        "clarification_prompt_version": "clarify-10",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-9",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/final-A.json",
+      "label": "final8-A",
+      "status": "failed",
+      "error_code": "evidence_invalid",
+      "requirements": 64,
+      "questions": 0,
+      "workflow_requests": 18,
+      "raw_trace_events": 18,
+      "attributed_model_calls": 18,
+      "input_tokens_reported": 35801,
+      "output_tokens_reported": 18886,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 175.36940898300054,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 11,
+          "seconds": 37.91922705699835,
+          "input_tokens": 24324,
+          "output_tokens": 17138,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 7,
+          "seconds": 8.765673325002354,
+          "input_tokens": 11477,
+          "output_tokens": 1748,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-12",
+        "extraction_contract_version": "requirements-4",
+        "clarification_prompt_version": "clarify-11",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-10",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/final-B.json",
+      "label": "final8-B",
+      "status": "waiting_input",
+      "error_code": null,
+      "requirements": 12,
+      "questions": 2,
+      "workflow_requests": 6,
+      "raw_trace_events": 6,
+      "attributed_model_calls": 6,
+      "input_tokens_reported": 11870,
+      "output_tokens_reported": 3253,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 11.717631610999888,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 1,
+          "seconds": 4.012396520000038,
+          "input_tokens": 2191,
+          "output_tokens": 2142,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 2,
+          "seconds": 3.198508444998879,
+          "input_tokens": 4110,
+          "output_tokens": 670,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewSelection": {
+          "calls": 3,
+          "seconds": 2.3574282019999373,
+          "input_tokens": 5569,
+          "output_tokens": 441,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-12",
+        "extraction_contract_version": "requirements-4",
+        "clarification_prompt_version": "clarify-11",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-10",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/final-C.json",
+      "label": "final8-C",
+      "status": "waiting_input",
+      "error_code": null,
+      "requirements": 14,
+      "questions": 2,
+      "workflow_requests": 11,
+      "raw_trace_events": 11,
+      "attributed_model_calls": 11,
+      "input_tokens_reported": 18170,
+      "output_tokens_reported": 6111,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 77.91835464299947,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 2,
+          "seconds": 8.532830540998475,
+          "input_tokens": 5115,
+          "output_tokens": 4569,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 3,
+          "seconds": 3.5842446639999253,
+          "input_tokens": 5408,
+          "output_tokens": 850,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 3,
+          "seconds": 2.4437924480007496,
+          "input_tokens": 2363,
+          "output_tokens": 366,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewSelection": {
+          "calls": 3,
+          "seconds": 2.1545651110027393,
+          "input_tokens": 5284,
+          "output_tokens": 326,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-12",
+        "extraction_contract_version": "requirements-4",
+        "clarification_prompt_version": "clarify-11",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-10",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/repeat-A.json",
+      "label": "repeat8-A",
+      "status": "failed",
+      "error_code": "evidence_invalid",
+      "requirements": 64,
+      "questions": 0,
+      "workflow_requests": 18,
+      "raw_trace_events": 18,
+      "attributed_model_calls": 18,
+      "input_tokens_reported": 36691,
+      "output_tokens_reported": 20091,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 175.62605508399974,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 12,
+          "seconds": 39.821268386000156,
+          "input_tokens": 26699,
+          "output_tokens": 18648,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 6,
+          "seconds": 10.742165843999828,
+          "input_tokens": 9992,
+          "output_tokens": 1443,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-12",
+        "extraction_contract_version": "requirements-4",
+        "clarification_prompt_version": "clarify-11",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-10",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/repeat-B.json",
+      "label": "repeat8-B",
+      "status": "completed",
+      "error_code": null,
+      "requirements": 12,
+      "questions": 1,
+      "workflow_requests": 6,
+      "raw_trace_events": 6,
+      "attributed_model_calls": 6,
+      "input_tokens_reported": 11836,
+      "output_tokens_reported": 3221,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 10.454286181999123,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 1,
+          "seconds": 3.6620943950001674,
+          "input_tokens": 2191,
+          "output_tokens": 2142,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 2,
+          "seconds": 2.3189041669993458,
+          "input_tokens": 4104,
+          "output_tokens": 671,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewSelection": {
+          "calls": 3,
+          "seconds": 2.5344438680003805,
+          "input_tokens": 5541,
+          "output_tokens": 408,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-12",
+        "extraction_contract_version": "requirements-4",
+        "clarification_prompt_version": "clarify-11",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-10",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    },
+    {
+      "file": "docs/technical/evidence/pilot-P04/results/repeat-C.json",
+      "label": "repeat8-C",
+      "status": "waiting_input",
+      "error_code": null,
+      "requirements": 8,
+      "questions": 3,
+      "workflow_requests": 8,
+      "raw_trace_events": 8,
+      "attributed_model_calls": 8,
+      "input_tokens_reported": 14194,
+      "output_tokens_reported": 5395,
+      "usage_unavailable_calls": 0,
+      "wall_seconds": 77.19802044500102,
+      "stages": {
+        "RequirementsInventory": {
+          "calls": 2,
+          "seconds": 9.9348463740007,
+          "input_tokens": 5115,
+          "output_tokens": 4097,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ClarificationSet": {
+          "calls": 2,
+          "seconds": 2.3494214310012467,
+          "input_tokens": 3799,
+          "output_tokens": 727,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 2,
+          "seconds": 1.4769860749984218,
+          "input_tokens": 1742,
+          "output_tokens": 305,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        },
+        "QuestionReviewSelection": {
+          "calls": 2,
+          "seconds": 1.8900026489991433,
+          "input_tokens": 3538,
+          "output_tokens": 266,
+          "usage_unavailable_calls": 0,
+          "errors": 0
+        }
+      },
+      "attribution_note": null,
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "profile": {
+        "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+        "model": "gemini-3.1-flash-lite",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "mode": "external",
+        "structured_mode": "json_text"
+      },
+      "pipeline_versions": {
+        "extraction_prompt_version": "extract-12",
+        "extraction_contract_version": "requirements-4",
+        "clarification_prompt_version": "clarify-11",
+        "clarification_contract_version": "clarification-1",
+        "clarification_review_prompt_version": "clarify-review-10",
+        "conflict_assessment_prompt_version": "conflict-assessment-2",
+        "structured_prompt_version": "structured-4",
+        "extraction_context_contract_version": "adaptive-context-1"
+      }
+    }
+  ]
+}

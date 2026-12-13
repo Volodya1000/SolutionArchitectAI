@@ -1,0 +1,9 @@
+
+ RUN  v5.1.1 /workspace/SolutionArchitectAI/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  23:38:33
+   Duration  4.62s (tests 35%, environment 31%, import 18%, transform 9%, setup 6%)
+

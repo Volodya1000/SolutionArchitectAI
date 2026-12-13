@@ -16,7 +16,9 @@ def main() -> None:
     parser.add_argument("file", type=Path)
     parser.add_argument("--origin", default="http://127.0.0.1:8010")
     parser.add_argument("--state", type=Path, required=True)
-    parser.add_argument("--replace-record", type=Path, help="Upload a new version in the recorded task/file")
+    prior = parser.add_mutually_exclusive_group()
+    prior.add_argument("--replace-record", type=Path, help="Upload a new version in the recorded task/file")
+    prior.add_argument("--reuse-record", type=Path, help="Analyze the same immutable version with existing decision history")
     arguments = parser.parse_args()
     state: Path = arguments.state
     state.mkdir(parents=True, exist_ok=True)
@@ -38,9 +40,10 @@ def main() -> None:
             response.raise_for_status()
             return response.json()
 
+        previous_path: Path | None = arguments.replace_record or arguments.reuse_record
         previous_record: dict[str, object] | None = (
-            json.loads(arguments.replace_record.read_text(encoding="utf-8"))
-            if arguments.replace_record else None
+            json.loads(previous_path.read_text(encoding="utf-8"))
+            if previous_path else None
         )
         if previous_record:
             task = previous_record["task"]
@@ -62,11 +65,15 @@ def main() -> None:
             f"{task_api}/documents/{previous_record['version']['file_id']}/versions"
             if previous_record else f"{task_api}/documents"
         )
-        upload = client.post(upload_path, params={
-            "operation_id": str(uuid4()), "filename": filename.name,
-        }, content=data, headers={"content-type": mime})
-        upload.raise_for_status()
-        version = upload.json()
+        if arguments.reuse_record:
+            assert previous_record["sha256"] == hashlib.sha256(data).hexdigest()
+            version = previous_record["version"]
+        else:
+            upload = client.post(upload_path, params={
+                "operation_id": str(uuid4()), "filename": filename.name,
+            }, content=data, headers={"content-type": mime})
+            upload.raise_for_status()
+            version = upload.json()
         parsed = get(f"{task_api}/document-versions/{version['version_id']}/parsed")
         trace_file = state / "trace.jsonl"
         trace_start = len(trace_file.read_text(encoding="utf-8").splitlines()) if trace_file.exists() else 0
