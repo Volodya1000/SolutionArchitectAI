@@ -298,3 +298,83 @@ only_mutate = ["src/solution_architect_ai/application/internal/workflows/structu
 ```sh
 mutmut run --max-children 1 '*ǁgenerate__mutmut_7' '*ǁgenerate__mutmut_8' '*ǁ_invoke_once__mutmut_10'
 ```
+
+## Изменения после PR №79
+
+Выгрузить ec8379b вместо исходной базы в две свежие копии.
+Отдельно из репозитория подготовить списки для изменения конфигураций.
+
+```sh
+git diff --name-only 04d33f1 cd23897 -- backend/src/ | sed 's|^backend/||' | jq -R . | jq -sc . > "$work/p03py"
+git diff --name-only 04d33f1 cd23897 -- frontend/src/ | sed 's|^frontend/||' | grep -vE '(\.test\.|/test/|test-fixtures\.ts|test-network-fixtures\.ts|\.css$)' | jq -R . | jq -sc . > "$work/p03ts"
+```
+
+В backend сразу после добавления основной секции Mutmut и до запуска
+дописать `printf 'only_mutate = %s\n' "$(cat "$work/p03py")" >>pyproject.toml`.
+Запустить с --max-children 1. Архив содержит p03-python.txt и p03-python.json.
+В frontend начать с основной конфигурации Stryker и увеличенных ожиданий
+временной копии. Использовать отдельный каталог reports для каждого запуска.
+
+```sh
+jq --slurpfile paths "$work/p03ts" '.mutate=$paths[0] | .concurrency=1 | .vitest.related=false | .reporters+=["event-recorder"] | .eventReporter={"baseDir":"events-full"}' stryker.config.json >stryker.full.conf.json
+pnpm exec stryker run stryker.full.conf.json
+```
+
+После прерывания этого пакета повторить команду в чистой копии. Для будущего возобновления использовать только его собственный incremental JSON,
+не отчёт базы 04d33f1. Для полного нового прогона ec8379b использовать
+исходные конфигурации с полными путями и чистыми каталогами. Это потребует
+новых измерений после изменения исходников, включая общие схемы.
+
+Для повторной проверки формы исправления цитаты использовать адресную
+конфигурацию Stryker с disableBail и стандартными таймаутами Vitest
+на ec8379b и в последней версии PR. Вместо путей model-export указать
+`"mutate":["src/features/requirements/evidence-recovery.tsx:85-108"]`
+и `"testFiles":["src/features/requirements/extraction-retry.test.tsx"]`.
+Эта выборка проверяет точность ссылки и условия доступности сохранения.
+Она не покрывает весь компонент.
+
+## Конфликт порта тестового сервера
+
+В checkout с историей Git и Docker использовать обычные locked-зависимости.
+Из корня повторить на 135bf75 и после исправления. В PATH должен находиться
+backend/.venv/bin. Команда открывает только локальный сокет и освобождает
+его после завершения дочернего процесса. Если порт уже занят, запускать
+тест без дополнительного слушателя.
+
+```sh
+PYTEST_ADDOPTS=--durations=0 python - <<'PY'
+import socket
+import subprocess
+import sys
+with socket.socket() as sock:
+    sock.bind(("127.0.0.1", 55440))
+    sock.listen()
+    print("Holding 127.0.0.1:55440", flush=True)
+    sys.exit(subprocess.call([
+        sys.executable, "-m", "tools.quality", "backend-integration",
+        "--workers", "0", "--",
+        "backend/tests/integration/test_evidence_recovery_upgrade.py",
+    ]))
+PY
+```
+
+Состояние повторного прогона Mutmut сохранено вне Git в рабочей среде
+как `/workspace/shared/mutmut-resume.tar.gz`. В исходной копии
+`/tmp/audit/backend` уже есть изменения тестов e094ea8 и конфигурация.
+Для продолжения без повторной генерации при сохранённой среде выполнить
+следующие команды.
+
+```sh
+cd /tmp/audit/backend
+unset SAA_LLM__MODEL SAA_LLM__BASE_URL SAA_LLM__API_KEY
+export SAA_MODE=test PYTHONPATH=/tmp/audit PATH="$PWD/.venv/bin:$PATH"
+export PYTEST_ADDOPTS="-o faulthandler_timeout=45"
+mutmut run --max-children 2
+mutmut export-cicd-stats
+mutmut results --all true >full-python.txt
+```
+
+При восстановлении из архива подготовить исходную копию с настройками
+и заменой тестов e094ea8 выше. Распаковать архив из backend до mutmut run.
+Рабочая среда может быть удалена. За её пределами понадобятся чистый запуск
+Mutmut и сохранённые в PR отчёты для сравнения.
