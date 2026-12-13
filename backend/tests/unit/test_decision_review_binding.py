@@ -1,5 +1,6 @@
 import json
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from time import monotonic
 from typing import Final
@@ -75,6 +76,7 @@ from solution_architect_ai.application.internal.workflows.structured_output_gene
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
+    DecisionResult,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
 from solution_architect_ai.application.models.inbound.model_profile import (
@@ -311,6 +313,69 @@ async def test_each_current_review_component_requires_an_authority_proof() -> No
         await agent.review(
             question, context, ExecutionBudget(1, monotonic() + 10, 10, correction_retries=0)
         )
+
+
+def test_compact_review_keeps_current_and_prior_answers_without_duplicate_current_history() -> None:
+    context: ClarificationContext
+    question: ClarificationQuestion
+    context, question = review_context()
+    question.status = "answered"
+    prior: ClarificationQuestion = ClarificationQuestion.model_validate(
+        question.model_dump() | {"id": uuid4(), "gap_key": "earlier-choice"}
+    )
+    current: DecisionResult = DecisionResult(
+        operation_id=uuid4(),
+        run_id=uuid4(),
+        question_id=question.id,
+        question_revision=question.revision,
+        decision_id=uuid4(),
+        kind="answer",
+        text="Keep the transition unconfirmed until acknowledgement.",
+        basis="Owner decision",
+        author_id=uuid4(),
+        author="Architect",
+        created_at=datetime(2026, 12, 13, tzinfo=UTC),
+        requirement_ids=tuple(question.requirement_ids),
+    )
+    previous: DecisionResult = DecisionResult.model_validate(
+        current.model_dump()
+        | {
+            "operation_id": uuid4(),
+            "decision_id": uuid4(),
+            "question_id": prior.id,
+            "text": "The earlier source-bound answer remains available.",
+        }
+    )
+    context = ClarificationContextBuilder().build_fragments(
+        context.part.fragments,
+        list(context.requirements),
+        [question, prior],
+        [current, previous],
+        context.profile,
+        pipeline_versions=current_extraction_pipeline_versions(),
+    )
+    agent: ClarificationEvidenceAgent = ClarificationEvidenceAgent(
+        StructuredOutputGenerator(
+            ClarificationModel(""),
+            GenerationPolicy(1, 10, 0, 1, 0, 12000),
+            LangChainTokenCounter(2, chat_prompt=False),
+            TenacityRetryExecutor(),
+            AsyncioTechnicalExecution(),
+            PydanticResponseDecoder(),
+        )
+    )
+    payload: SourceReviewPayload = SourceReviewPayload.model_validate_json(
+        agent.request(question, context).messages[-1].content
+    )
+    assert payload.question.text == question.text
+    assert [item.id for item in payload.history] == [prior.id]
+    assert {item.decision_id: item.text for item in payload.decisions} == {
+        current.decision_id: current.text,
+        previous.decision_id: previous.text,
+    }
+    assert set(payload.question.subject_fragment_ids) <= {
+        item.fragment_id for item in payload.fragments
+    }
 
 
 @pytest.fixture(name="saved_A_reviews")

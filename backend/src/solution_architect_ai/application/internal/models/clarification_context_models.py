@@ -55,7 +55,8 @@ class RequirementContext(DTO):
     original_text: str = ""
     normalized_text: str
     fragment_ids: list[str]
-    evidence: list[RequirementEvidenceContext]
+    evidence: list[RequirementEvidenceContext] = Field(default_factory=list)
+    verbatim_sources: bool = Field(default=False, exclude_if=lambda value: value is False)
 
 
 class HistoricalSourceContext(DTO):

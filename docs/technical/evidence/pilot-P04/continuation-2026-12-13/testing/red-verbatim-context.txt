@@ -1,0 +1,30 @@
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_only_server_verbatim_verified_norms_omit_redundant_evidence_metadata[none] _
+
+change = 'none'
+
+    @pytest.mark.parametrize("change", ["none", "rewrite", "unverified", "partial"])
+    def test_only_server_verbatim_verified_norms_omit_redundant_evidence_metadata(change: str) -> None:
+        source: ParsedDocument = document(uuid4(), FIRST + SECOND)
+        requirement: RequirementView = referenced_requirement(source, source.fragments[0])
+        if change == "rewrite":
+            requirement.normalized_text = "A different model interpretation."
+        elif change == "unverified":
+            requirement.sources[0].status = EvidenceStatus.UNVERIFIED
+        legacy: ClarificationContext = ClarificationContextBuilder().build((source,), [requirement], [], [], ModelProfile("test", StructuredMode.JSON_TEXT, 16384, 2048))
+        fragments: tuple[ContextFragment, ...] = (replace(legacy.part.fragments[0], text=FIRST),) if change == "partial" else legacy.part.fragments
+        context: ClarificationContext = ClarificationContextBuilder().build_fragments(fragments, [requirement], [], [], legacy.profile, pipeline_versions=current_extraction_pipeline_versions())
+        payload: dict[str, object] = json.loads(context.part.messages[-1].content)
+        rows: list[dict[str, object]] = TypeAdapter(list[dict[str, object]]).validate_python(payload["requirements"])
+        assert rows[0]["normalized_text"] == requirement.normalized_text
+        assert context.payload.requirements[0].evidence
+        if change == "none":
+>           assert rows[0]["verbatim_sources"] is True
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'verbatim_sources'
+
+backend/tests/unit/test_source_range_selection.py:259: KeyError
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_source_range_selection.py::test_only_server_verbatim_verified_norms_omit_redundant_evidence_metadata[none]
+1 failed, 3 passed, 22 deselected in 0.25s

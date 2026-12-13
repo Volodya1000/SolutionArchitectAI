@@ -5,7 +5,11 @@ from solution_architect_ai.application.internal.context.context_models import Co
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     RequirementEvidenceContext,
 )
-from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
+from solution_architect_ai.application.internal.policies.contained_claims import is_verbatim_claim
+from solution_architect_ai.application.models.inbound.extraction_models import (
+    RequirementView,
+    SourceRef,
+)
 from solution_architect_ai.domain.requirements import EvidenceStatus
 
 
@@ -72,3 +76,15 @@ def source_aliases_for_pins(
                 if source_pins_match(source, fragment) and source.quote in fragment.text
             )
     return list(dict.fromkeys(aliases))
+
+
+def has_complete_verbatim_context(
+    requirement: RequirementView, evidence: list[RequirementEvidenceContext]
+) -> bool:
+    return (
+        is_verbatim_claim(requirement)
+        and bool(evidence)
+        and all(
+            item.status == EvidenceStatus.VERIFIED and item.source_available for item in evidence
+        )
+    )

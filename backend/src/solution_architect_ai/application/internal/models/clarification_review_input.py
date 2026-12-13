@@ -11,9 +11,9 @@ from solution_architect_ai.application.models.dto import DTO
 
 
 class SourceReviewSubject(DTO):
-    text: str
-    basis: str
-    dependent_decision: str
+    text: str = ""
+    basis: str = ""
+    dependent_decision: str = ""
     mandatory_conflict: str | None = None
     subject_fragment_ids: list[str] = Field(
         default_factory=list, exclude_if=lambda value: not value

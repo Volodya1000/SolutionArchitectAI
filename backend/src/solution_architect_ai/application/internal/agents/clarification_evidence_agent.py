@@ -13,7 +13,7 @@ from solution_architect_ai.application.internal.context.clarifications.source_la
     source_location,
 )
 from solution_architect_ai.application.internal.context.clarifications.source_payload import (
-    compact_source_exclusions,
+    source_review_payload_json,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
@@ -76,7 +76,7 @@ class ClarificationEvidenceAgent:
             if context.pipeline_versions
             else "clarify-review-10"
         )
-        if version == "clarify-review-13":
+        if version in {"clarify-review-13", "clarify-review-14"}:
             return (
                 AuthorityDecisionReassessmentSelection
                 if context.review_components
@@ -95,6 +95,10 @@ class ClarificationEvidenceAgent:
     def request(
         self, question: ClarificationQuestion, context: ClarificationContext
     ) -> StructuredRequest:
+        compact: bool = (
+            context.pipeline_versions is not None
+            and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-14"
+        )
         aliases: dict[str, str] = {
             identifier: alias for alias, identifier in context.source_aliases.items()
         }
@@ -126,17 +130,23 @@ class ClarificationEvidenceAgent:
                 text=question.text,
                 basis=question.basis,
                 dependent_decision=question.dependent_decision,
-                mandatory_conflict=question.mandatory_conflict,
+                mandatory_conflict=("confirmed" if question.mandatory_conflict else None)
+                if compact
+                else question.mandatory_conflict,
                 subject_fragment_ids=source_aliases_for_pins(
                     question.sources, context.part.fragments, review_source_bindings(context)
                 )
                 if context.pipeline_versions is not None
                 and context.pipeline_versions.clarification_review_prompt_version
-                == "clarify-review-13"
+                in {"clarify-review-13", "clarify-review-14"}
                 else [],
             ),
             fragments=fragments,
-            history=context.payload.history,
+            history=[
+                item
+                for item in context.payload.history
+                if not (compact and item.id == question.id and item.revision == question.revision)
+            ],
             decisions=[
                 DecisionHistoryContext.from_decision(decision)
                 for decision in applicable_review_decisions(context, question)
@@ -148,6 +158,13 @@ class ClarificationEvidenceAgent:
                     basis=item.question.basis,
                     dependent_decision=item.question.dependent_decision,
                     mandatory_conflict=item.question.mandatory_conflict,
+                    subject_fragment_ids=source_aliases_for_pins(
+                        item.question.sources,
+                        context.part.fragments,
+                        review_source_bindings(context),
+                    )
+                    if compact
+                    else [],
                 )
                 for item in context.review_components
             ],
@@ -164,13 +181,13 @@ class ClarificationEvidenceAgent:
                 ),
                 StructuredMessage(
                     MessageRole.USER,
-                    payload.model_dump_json(
-                        exclude={"fragments": compact_source_exclusions(payload.fragments)}
-                        if issubclass(
+                    source_review_payload_json(
+                        payload,
+                        compact=compact,
+                        selections=issubclass(
                             self.schema(context),
                             (DecisionReviewSelection, DecisionReassessmentSelection),
-                        )
-                        else {"fragments": {"__all__": {"location"}}},
+                        ),
                     ),
                 ),
             ),

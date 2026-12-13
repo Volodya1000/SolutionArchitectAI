@@ -6,6 +6,7 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
     source_pins_match,
 )
 from solution_architect_ai.application.internal.context.clarifications.selected_requirement_evidence import (
+    has_complete_verbatim_context,
     project_selected_evidence,
 )
 from solution_architect_ai.application.internal.context.clarifications.source_labels import (
@@ -13,6 +14,7 @@ from solution_architect_ai.application.internal.context.clarifications.source_la
 )
 from solution_architect_ai.application.internal.context.clarifications.source_payload import (
     compact_source_exclusions,
+    requirement_payload_exclusions,
 )
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
@@ -88,14 +90,11 @@ def clarification_payload_json(
         exclude={
             **(
                 {"fragments": {"__all__": {"location"}}}
-                if versions is None or versions.clarification_prompt_version != "clarify-12"
+                if versions is None
+                or versions.clarification_prompt_version not in {"clarify-12", "clarify-13"}
                 else {"fragments": compact_source_exclusions(rendered.fragments)}
             ),
-            "requirements": {
-                index: {"original_text"}
-                for index, item in enumerate(payload.requirements)
-                if item.original_text == item.normalized_text
-            },
+            "requirements": requirement_payload_exclusions(payload.requirements),
         }
     )
 
@@ -150,6 +149,7 @@ def requirement_context(
     source_keys: dict[str, str],
     fragments: tuple[ContextFragment, ...],
     selections: dict[str, ContextFragment] | None,
+    compact_verbatim: bool = False,
 ) -> RequirementContext:
     evidence: list[RequirementEvidenceContext] = []
     for source in requirement.sources:
@@ -182,6 +182,7 @@ def requirement_context(
             ]
         ),
         evidence=evidence,
+        verbatim_sources=compact_verbatim and has_complete_verbatim_context(requirement, evidence),
     )
 
 
@@ -227,7 +228,7 @@ class ClarificationContextBuilder:
         selections: dict[str, ContextFragment] | None = (
             source_selection_bindings(ContextPart("offered", fragments, (), 0))
             if pipeline_versions is not None
-            and pipeline_versions.clarification_prompt_version == "clarify-12"
+            and pipeline_versions.clarification_prompt_version in {"clarify-12", "clarify-13"}
             else None
         )
         source_aliases: dict[str, str] = {
@@ -260,7 +261,8 @@ class ClarificationContextBuilder:
                     table_header=fragment.table_header,
                     location=source_location(fragment.locator)
                     if pipeline_versions is not None
-                    and pipeline_versions.clarification_prompt_version == "clarify-12"
+                    and pipeline_versions.clarification_prompt_version
+                    in {"clarify-12", "clarify-13"}
                     else "",
                 )
                 for alias, fragment in (
@@ -270,7 +272,15 @@ class ClarificationContextBuilder:
                 )
             ],
             requirements=[
-                requirement_context(index, requirement, source_keys, fragments, selections)
+                requirement_context(
+                    index,
+                    requirement,
+                    source_keys,
+                    fragments,
+                    selections,
+                    pipeline_versions is not None
+                    and pipeline_versions.clarification_prompt_version == "clarify-13",
+                )
                 for index, requirement in enumerate(requirements)
             ],
             history=[

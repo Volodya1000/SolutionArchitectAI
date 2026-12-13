@@ -1,8 +1,10 @@
+import json
 from dataclasses import replace
 from typing import Final
 from uuid import uuid4
 
 import pytest
+from pydantic import TypeAdapter
 
 from backend.test_helpers.clarification_models import referenced_requirement
 from backend.test_helpers.document_builders import document
@@ -53,6 +55,7 @@ from solution_architect_ai.application.models.inbound.model_profile import (
     StructuredMode,
 )
 from solution_architect_ai.domain.documents import ParsedDocument
+from solution_architect_ai.domain.requirements import EvidenceStatus
 
 FIRST: Final[str] = "Responses take no more than 3 seconds. "
 SECOND: Final[str] = "If the directory fails, preserve confirmed bookings."
@@ -235,3 +238,46 @@ def test_bound_source_range_revalidates_identity_bounds_and_text(
         bind_source_selection(
             [alias], context.part, bindings={alias: selected}, coalesce_adjacent=coalesce_adjacent
         )
+
+
+@pytest.mark.parametrize("change", ["none", "rewrite", "unverified", "partial"])
+def test_only_server_verbatim_verified_norms_omit_redundant_evidence_metadata(change: str) -> None:
+    source: ParsedDocument = document(uuid4(), FIRST + SECOND)
+    requirement: RequirementView = referenced_requirement(source, source.fragments[0])
+    if change == "rewrite":
+        requirement.normalized_text = "A different model interpretation."
+    elif change == "unverified":
+        requirement.sources[0].status = EvidenceStatus.UNVERIFIED
+    legacy: ClarificationContext = ClarificationContextBuilder().build(
+        (source,),
+        [requirement],
+        [],
+        [],
+        ModelProfile("test", StructuredMode.JSON_TEXT, 16384, 2048),
+    )
+    fragments: tuple[ContextFragment, ...] = (
+        (replace(legacy.part.fragments[0], text=FIRST),)
+        if change == "partial"
+        else legacy.part.fragments
+    )
+    context: ClarificationContext = ClarificationContextBuilder().build_fragments(
+        fragments,
+        [requirement],
+        [],
+        [],
+        legacy.profile,
+        pipeline_versions=current_extraction_pipeline_versions(),
+    )
+    payload: dict[str, object] = json.loads(context.part.messages[-1].content)
+    rows: list[dict[str, object]] = TypeAdapter(list[dict[str, object]]).validate_python(
+        payload["requirements"]
+    )
+    assert rows[0]["normalized_text"] == requirement.normalized_text
+    assert context.payload.requirements[0].evidence
+    if change == "none":
+        assert rows[0]["verbatim_sources"] is True
+        assert "evidence" not in rows[0]
+        assert rows[0]["fragment_ids"] == list(context.source_aliases)
+    else:
+        assert not rows[0].get("verbatim_sources", False)
+        assert rows[0]["evidence"]

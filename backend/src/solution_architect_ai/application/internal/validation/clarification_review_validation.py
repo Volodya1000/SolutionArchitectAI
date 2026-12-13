@@ -96,7 +96,8 @@ def validate_decision_sources(
 ) -> None:
     if (
         context.pipeline_versions is not None
-        and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-13"
+        and context.pipeline_versions.clarification_review_prompt_version
+        in {"clarify-review-13", "clarify-review-14"}
         and any(item.need is None for item in verdict.decisions)
     ):
         raise EvidenceValidationFailure("decisions", "decision authority proof missing")

@@ -167,10 +167,13 @@ def extractive_inventory(body: object) -> str:
                         "NFR" in fragment["text"] or "SLA" in fragment["text"] for fragment in group
                     )
                     else "functional",
-                    "source_fragment_ids": [fragment["fragment_id"] for fragment in group],
+                    "source_fragment_ids": [
+                        fragment["fragment_id"] for fragment in group[start : start + 20]
+                    ],
                 }
                 for group in grouped.values()
                 if not any(MANDATORY_CONFLICT_MARKER in fragment["text"] for fragment in group)
+                for start in range(0, len(group), 20)
             ],
             "contradictions": [
                 {"source_fragment_ids": [item["fragment_id"] for item in conflicting]}
@@ -521,11 +524,9 @@ def source_questions(fragments: list[dict[str, str]], payload: dict[str, object]
         candidates: object = payload.get("requirements")
         requirements: list[object] = candidates if isinstance(candidates, list) else []
         index: int
+        choices: list[dict[str, str]] = question_source_choices(fragments)
         for index in range(count):
-            fragment: dict[str, str] = next(
-                (item for item in fragments if "R-04" in item["text"]),
-                fragments[min(index, len(fragments) - 1)],
-            )
+            fragment: dict[str, str] = choices[min(index, len(choices) - 1)]
             requirement_id: str | None = matching_requirement(
                 requirements, fragment["fragment_id"], index
             )
@@ -547,6 +548,24 @@ def source_questions(fragments: list[dict[str, str]], payload: dict[str, object]
                     }
                 )
     return json.dumps({"questions": questions}, ensure_ascii=False)
+
+
+def question_source_choices(fragments: list[dict[str, str]]) -> list[dict[str, str]]:
+    grouped: dict[str, list[dict[str, str]]] = {}
+    for fragment in fragments:
+        grouped.setdefault(fragment["fragment_id"].split(":", 1)[0], []).append(fragment)
+    groups: list[list[dict[str, str]]] = [
+        group
+        for group in grouped.values()
+        if any(not item["text"].lstrip().startswith("#") for item in group)
+    ] or list(grouped.values())
+    groups.sort(
+        key=lambda group: (
+            not any("R-04" in item["text"] for item in group),
+            not any("[clarification:" in item["text"] for item in group),
+        )
+    )
+    return [next((item for item in group if "R-04" in item["text"]), group[0]) for group in groups]
 
 
 def matching_requirement(requirements: list[object], fragment_id: str, index: int) -> str | None:
