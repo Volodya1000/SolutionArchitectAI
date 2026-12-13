@@ -51,7 +51,7 @@
 независимые exact record/cardinality/association assertions для 45 записей;
 manual requirement остаётся 46-й при импорте. Полный integration CI это проверил.
 
-Red/green логи и отрицательные мутации: [testing/](testing/).
+Red/green логи и отрицательные мутации: [testing](testing/README.md).
 Никакие CI thresholds, import contracts, static rules или source validation
 не ослаблялись. Известные предметные P1/P2 перечислены отдельно и не закрываются
 тестами с заранее подготовленным правильным ответом.

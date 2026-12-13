@@ -1,0 +1,54 @@
+{
+  "head": "283bdd314d181cc4a74ae3d67e9427e4d8911d5e",
+  "window_count": 5,
+  "model_calls": 0,
+  "current_question_id": "d3739227-fe23-4869-86c9-c4123a2185be",
+  "current_decision_id": "8cd16bbc-520b-466a-bbd7-dfaf460f8b62",
+  "windows": [
+    {
+      "files": [
+        "59e814f3-a18d-40c4-a402-48b9f845e234"
+      ],
+      "history_ids": [],
+      "decision_ids": [],
+      "current_decision_present": false
+    },
+    {
+      "files": [
+        "1bbd525c-ccf6-4ff2-8e62-d0f0bf8af2bc",
+        "73604a97-183b-4bae-9612-da834e53f1dc"
+      ],
+      "history_ids": [],
+      "decision_ids": [],
+      "current_decision_present": false
+    },
+    {
+      "files": [
+        "31299a88-74fa-4b4e-823e-7a9604207f94"
+      ],
+      "history_ids": [],
+      "decision_ids": [],
+      "current_decision_present": false
+    },
+    {
+      "files": [
+        "63891f28-50d5-429b-a6ca-53e9dc5d7f39"
+      ],
+      "history_ids": [],
+      "decision_ids": [],
+      "current_decision_present": false
+    },
+    {
+      "files": [
+        "cc73088d-3c27-4bc0-aed9-6e5fd529b46d"
+      ],
+      "history_ids": [
+        "d3739227-fe23-4869-86c9-c4123a2185be"
+      ],
+      "decision_ids": [
+        "8cd16bbc-520b-466a-bbd7-dfaf460f8b62"
+      ],
+      "current_decision_present": true
+    }
+  ]
+}

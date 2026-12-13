@@ -1,0 +1,122 @@
+
+ RUN  v5.1.1 /workspace/p04-independent-review/frontend
+
+········stderr | src/pages/workspace/workspace-requirements.test.tsx > shows the original source quote once and keeps technical metadata behind disclosure
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/pages/workspace/workspace-requirements.test.tsx > preserves original wording when an unverified source has a blank quote ("")
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+··stderr | src/pages/workspace/workspace-requirements.test.tsx > preserves original wording when an unverified source has a blank quote ("   ")
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+··stderr | src/pages/workspace/workspace-requirements.test.tsx > filters candidate requirements and links evidence to an exact source version
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > shows unverified sources and incomplete coverage without approving the extraction
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > cancels an active extraction and keeps its saved progress visible
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > selects a historical extraction without replacing earlier requirements
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > loads another page of compact history without fetching the unselected results
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > keeps errors actionable and displays a typed generation failure
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > does not invent a document link for a fragment absent from the supplied context
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/pages/workspace/workspace-requirements.test.tsx > refreshes an active extraction until its persisted result is complete
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+··stderr | src/pages/workspace/workspace-requirements.test.tsx > shows effective requirements while another question still blocks the waiting run
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > searches full formulations with keyboard focus and keeps FR/NFR and empty results usable
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+·stderr | src/pages/workspace/workspace-requirements.test.tsx > reveals a directly selected requirement from another category
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/projects
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+··
+
+ Test Files  3 passed (3)
+      Tests  24 passed (24)
+   Start at  23:31:44
+   Duration  7.55s (environment 37%, tests 35%, import 13%, transform 8%, setup 7%)
+

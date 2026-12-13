@@ -1,0 +1,20 @@
+{
+  "head": "283bdd314d181cc4a74ae3d67e9427e4d8911d5e",
+  "input": "final4-A",
+  "requirements": 55,
+  "fragments": 189,
+  "initial_compact_chars": 56940,
+  "model_calls": 0,
+  "actual": {
+    "error": "context_too_large",
+    "diagnostic": "clarification_primary_ownership_exceeds_context"
+  },
+  "counterfactual_consistent_compact_render": {
+    "window_count": 21,
+    "nonempty_requirement_windows": 21,
+    "serialized_chars": 71002,
+    "original_text_present": 0,
+    "candidate_quote_present": 0,
+    "coverage_unique_primary": 189
+  }
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "case": "current",
+    "supported": true
+  },
+  {
+    "case": "exact_legacy",
+    "supported": true
+  },
+  {
+    "case": "null",
+    "supported": false
+  },
+  {
+    "case": "legacy_modified_extraction_prompt_version",
+    "supported": false
+  },
+  {
+    "case": "legacy_modified_extraction_contract_version",
+    "supported": false
+  },
+  {
+    "case": "legacy_modified_clarification_prompt_version",
+    "supported": false
+  },
+  {
+    "case": "legacy_modified_clarification_contract_version",
+    "supported": false
+  },
+  {
+    "case": "legacy_modified_clarification_review_prompt_version",
+    "supported": false
+  },
+  {
+    "case": "legacy_modified_conflict_assessment_prompt_version",
+    "supported": false
+  },
+  {
+    "case": "legacy_modified_structured_prompt_version",
+    "supported": false
+  },
+  {
+    "case": "legacy_modified_extraction_context_contract_version",
+    "supported": false
+  }
+]

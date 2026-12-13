@@ -1,0 +1,20 @@
+{
+  "head": "1313a6b7142ffe96773591c34471da9c68a80651",
+  "available_selected_fragment_length": 9841,
+  "profile_input_budget": 27904,
+  "mapper_failed": true,
+  "error": {
+    "type": "string_too_long",
+    "loc": [
+      "quote"
+    ],
+    "msg": "String should have at most 8000 characters",
+    "ctx": {
+      "max_length": 8000
+    }
+  },
+  "legacy_short_quote_accepted": true,
+  "actual_request_planner_keeps_one_window": true,
+  "planned_fragment_length": 9841,
+  "model_calls": 0
+}

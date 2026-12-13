@@ -1,0 +1,27 @@
+{
+  "legacy_schemas": [
+    {
+      "schema": "RequirementsExtraction",
+      "byte_equal_canonical_json_schema": true,
+      "sha256": "cb9f73c6da6e3918922a851db2bc3edaab12547fa6c607da7423940b041f3eaa"
+    },
+    {
+      "schema": "SourceReviewVerdict",
+      "byte_equal_canonical_json_schema": true,
+      "sha256": "c8d891e5a2a79869d010ab8429247a7bc8e19d4804bb9a4b31da91085e2243cf"
+    }
+  ],
+  "current_pipeline": {
+    "extraction_prompt_version": "extract-7",
+    "extraction_contract_version": "requirements-2",
+    "clarification_prompt_version": "clarify-7",
+    "clarification_contract_version": "clarification-1",
+    "clarification_review_prompt_version": "clarify-review-4",
+    "conflict_assessment_prompt_version": "conflict-assessment-2",
+    "structured_prompt_version": "structured-4",
+    "extraction_context_contract_version": "adaptive-context-1"
+  },
+  "legacy_retry_supported": true,
+  "null_and_eight_single_field_changes_rejected": true,
+  "inventory_schema_distinct": true
+}
