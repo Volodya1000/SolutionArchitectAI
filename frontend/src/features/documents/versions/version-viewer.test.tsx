@@ -74,18 +74,24 @@ function show(fragmentId: string | null = null, address = '/') {
 }
 
 it('keeps the return link focused when parsed source arrives after a keyboard action', async () => {
-  const response = Promise.withResolvers<ParsedDocument>();
+  let release: () => void = () => {
+    throw new Error('Response gate has not been initialized');
+  };
+  const response = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   server.use(
-    http.get('/api/document-versions/:id/parsed', async () =>
-      HttpResponse.json(await response.promise),
-    ),
+    http.get('/api/document-versions/:id/parsed', async () => {
+      await response;
+      return HttpResponse.json(parsed);
+    }),
   );
   show(fixtureId('kafka'), '/documents?returnTo=%2Frequirements');
   const back = await screen.findByRole('link', { name: 'Вернуться к требованию' });
   back.focus();
   expect(back).toHaveFocus();
 
-  response.resolve(parsed);
+  release();
 
   expect(await screen.findByRole('article', { name: 'Строка 50' })).toBeVisible();
   expect(back).toHaveFocus();
