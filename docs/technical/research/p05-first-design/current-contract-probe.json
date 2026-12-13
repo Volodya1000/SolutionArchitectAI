@@ -1,0 +1,253 @@
+{
+  "application_sha": "037b367c900e4474c911be63c777b4a8af0d1ce2",
+  "mode": "offline_parser_and_current_fake_contract_probe",
+  "real_model_calls": 0,
+  "database_writes": 0,
+  "git_ref_writes": 0,
+  "inputs": [
+    {
+      "case": "A",
+      "input": "docs/technical/evidence/example-live-audit/parts-i-ii.pdf",
+      "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "parser_version": "documents-v1",
+      "fragment_count": 189,
+      "selected_fragments": [
+        {
+          "quote": "                               закончить обновление до 06:15. Справочник должен быть доступен до",
+          "locator": {
+            "kind": "page",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": "page/1/line/32"
+          }
+        },
+        {
+          "quote": "Система продаж                Публикует каждую завершённую продажу                Kafka поверх TLS          9093",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/18"
+          }
+        },
+        {
+          "quote": "Корпоративный брокер          Использует Apache Kafka; доступен                   Kafka поверх TLS          9093",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/20"
+          }
+        },
+        {
+          "quote": "подразделений                 05:45, содержащий подразделения всех",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/25"
+          }
+        },
+        {
+          "quote": "                              клиентов 24/7; два независимых узла,",
+          "locator": {
+            "kind": "page",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": "page/3/line/62"
+          }
+        },
+        {
+          "quote": "SEC-06                                 Любой запрос и передача данных за пределы контура проходят через",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/36"
+          }
+        },
+        {
+          "quote": "SEC-07                                 Для приложений, обслуживающих клиентов 24/7, обязателен",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/39"
+          }
+        },
+        {
+          "quote": "ARCH-02                              Дневная загрузка отделяется от обслуживания пользовательских запросов",
+          "locator": {
+            "kind": "page",
+            "start": 4,
+            "end": 4,
+            "section": "",
+            "path": "page/4/line/51"
+          }
+        }
+      ]
+    },
+    {
+      "case": "B",
+      "input": "docs/technical/pilot/inputs/rooms.md",
+      "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "parser_version": "documents-v1",
+      "fragment_count": 21,
+      "selected_fragments": [
+        {
+          "quote": "минимум 30 минут, максимум 2 часа. Смежные интервалы разрешены.",
+          "locator": {
+            "kind": "lines",
+            "start": 13,
+            "end": 13,
+            "section": "Правила бронирования",
+            "path": ""
+          }
+        },
+        {
+          "quote": "на порту 443. Справочник доступен только для чтения. Брони в нём не хранятся.",
+          "locator": {
+            "kind": "lines",
+            "start": 21,
+            "end": 21,
+            "section": "Доступные сведения",
+            "path": ""
+          }
+        },
+        {
+          "quote": "Вход сотрудника обеспечивает действующая корпоративная система авторизации.",
+          "locator": {
+            "kind": "lines",
+            "start": 22,
+            "end": 22,
+            "section": "Доступные сведения",
+            "path": ""
+          }
+        },
+        {
+          "quote": "Интеграция с календарями и отправка уведомлений в эту редакцию не входят.",
+          "locator": {
+            "kind": "lines",
+            "start": 23,
+            "end": 23,
+            "section": "Доступные сведения",
+            "path": ""
+          }
+        },
+        {
+          "quote": "не более чем за 2 секунды для 95% запросов. При недоступности справочника",
+          "locator": {
+            "kind": "lines",
+            "start": 28,
+            "end": 28,
+            "section": "Качество обслуживания",
+            "path": ""
+          }
+        }
+      ]
+    },
+    {
+      "case": "C",
+      "input": "docs/technical/pilot/inputs/equipment.docx",
+      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "parser_version": "documents-docx-v2",
+      "fragment_count": 21,
+      "selected_fragments": [
+        {
+          "quote": "Учёт оборудования ведётся в действующей складской системе. Она предоставляет остатки по HTTPS на порту 443 и принимает сообщения о резерве и выдаче. Заявка содержит табельный номер сотрудника и код подразделения.",
+          "locator": {
+            "kind": "paragraph",
+            "start": 5,
+            "end": 5,
+            "section": "Задача",
+            "path": "body/block/5"
+          }
+        },
+        {
+          "quote": "Резерв действует 24 часа с момента подтверждения.",
+          "locator": {
+            "kind": "table_cell",
+            "start": 1,
+            "end": 1,
+            "section": "Операции | row 2: Резерв | column 3: Результат",
+            "path": "body/block/7/row/2/cell/3/block/1"
+          }
+        },
+        {
+          "quote": "Освободить резерв. Повторная отмена не меняет остаток.",
+          "locator": {
+            "kind": "table_cell",
+            "start": 1,
+            "end": 1,
+            "section": "Операции | row 4: Отмена | column 3: Результат",
+            "path": "body/block/7/row/4/cell/3/block/1"
+          }
+        },
+        {
+          "quote": "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв. До окончания срока выдавать зарезервированный экземпляр другому сотруднику нельзя.",
+          "locator": {
+            "kind": "paragraph",
+            "start": 9,
+            "end": 9,
+            "section": "Регламент склада",
+            "path": "body/block/9"
+          }
+        },
+        {
+          "quote": "При отсутствии свободной техники сотрудник видит статус «Ожидает поступления». Табельный номер запрещено записывать в технические журналы.",
+          "locator": {
+            "kind": "paragraph",
+            "start": 10,
+            "end": 10,
+            "section": "Регламент склада",
+            "path": "body/block/10"
+          }
+        }
+      ]
+    }
+  ],
+  "start_proposal_required_fields": [
+    "operation_id",
+    "request_text",
+    "expected_version",
+    "expected_digest",
+    "requirement_id",
+    "requirement_revision",
+    "view_id",
+    "confirm_evidence"
+  ],
+  "current_scopes": ["component_responsibility", "data_flows", "interactions"],
+  "empty_catalog_fake": {
+    "fixture": "DR-01",
+    "fixture_annotation_sent": false,
+    "provided_view": "existing fixture view, nodes/edges cleared",
+    "object_count": 0,
+    "relationship_count": 0,
+    "result": {
+      "result": {
+        "tag": "needs_input",
+        "question": "Какой компонент имеет подтверждённую ответственность за эту операцию?",
+        "gap": "Предоставленные факты не устанавливают единственного исполнителя или внутреннего владельца.",
+        "dependent_decision": "Выбрать компонент без дублирования и нарушения обязательного разделения.",
+        "available_evidence": [
+          {
+            "ref": "R2",
+            "quote": "R-01. Получать продажи за текущий день с задержкой не более одной минуты в штатном режиме; исключение задаёт R-06."
+          }
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "No P05 implementation or P05 generation evaluated.",
+    "The existing fixture view remains: this is an owner/catalogue probe after the separate missing-view barrier.",
+    "Parsed fragments and substring validation do not establish semantic quality."
+  ]
+}
