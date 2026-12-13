@@ -34,8 +34,9 @@ it('keeps the chat length hint separate from resource validation failures', asyn
     'fetch',
     vi.fn().mockImplementation(() => Promise.resolve(Response.json(body, { status: 422 }))),
   );
-  await expect(request('/chat', z.string())).rejects.toBeInstanceOf(InputValidationError);
-  await expect(request('/chat', z.string())).rejects.toThrow(MESSAGE_LIMIT_HINT);
+  const chat = request('/chat', z.string());
+  await expect(chat).rejects.toBeInstanceOf(InputValidationError);
+  await expect(chat).rejects.toThrow(MESSAGE_LIMIT_HINT);
   await expect(resourceRequest('/resource', z.string())).rejects.toBeInstanceOf(ApiError);
 });
 

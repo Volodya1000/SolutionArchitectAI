@@ -267,10 +267,11 @@ async def test_total_deadline_remains_responsive_during_context_estimation() -> 
     llm: ScriptedLLM = ScriptedLLM([(Chunk("answer", "stop"),)])
     execution: PendingContextExecution = PendingContextExecution()
     worker: RunWorker = retry_worker(
-        stores, llm, replace(POLICY, deadline=0.01), LangChainTokenCounter(1)
+        stores, llm, replace(POLICY, deadline=0.25), LangChainTokenCounter(1)
     )
     worker.workflow.execution = execution
     async with asyncio.timeout(1):
+        stores.record.created_at = datetime.now(UTC)
         await worker.execute(stores.pending())
     assert execution.cancelled
     assert llm.attempts == 0
@@ -298,9 +299,10 @@ async def test_chat_deadline_includes_waiting_for_shared_generation_capacity() -
     stores: MemoryRun = MemoryRun()
     llm: ScriptedLLM = ScriptedLLM([(Chunk("answer", "stop"),)])
     worker: RunWorker = retry_worker(
-        stores, llm, replace(POLICY, deadline=0.01), LangChainTokenCounter(1)
+        stores, llm, replace(POLICY, deadline=0.25), LangChainTokenCounter(1)
     )
     async with worker.capacity.hold(), asyncio.timeout(1):
+        stores.record.created_at = datetime.now(UTC)
         await worker.execute(stores.pending())
     assert llm.attempts == 0
     assert stores.record.status == RunStatus.FAILED

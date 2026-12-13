@@ -134,15 +134,25 @@ class CountingHandler(Handler):
 
 
 @asynccontextmanager
-async def resources(root: Path) -> AsyncGenerator[ExtractionResources]:
-    server: ThreadingHTTPServer = ThreadingHTTPServer(("127.0.0.1", 55440), CountingHandler)
+async def model_server(port: int) -> AsyncGenerator[int]:
+    server: ThreadingHTTPServer = ThreadingHTTPServer(("127.0.0.1", port), CountingHandler)
     thread: Thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
+    try:
+        yield server.server_port
+    finally:
+        await asyncio.to_thread(server.shutdown)
+        await asyncio.to_thread(thread.join)
+        server.server_close()
+
+
+@asynccontextmanager
+async def resources(root: Path, port: int) -> AsyncGenerator[ExtractionResources]:
     settings: Settings = Settings(
         config_root=root,
         mode="test",
         llm=LLMSettings(
-            base_url="http://127.0.0.1:55440/v1",
+            base_url=f"http://127.0.0.1:{port}/v1",
             model="fake-chat",
             context_window=16000,
             output_limit=2048,
@@ -168,9 +178,6 @@ async def resources(root: Path) -> AsyncGenerator[ExtractionResources]:
         )
     finally:
         await container.close()
-        await asyncio.to_thread(server.shutdown)
-        await asyncio.to_thread(thread.join)
-        server.server_close()
 
 
 async def snapshot(resource: ExtractionResources, run_id: UUID) -> dict[str, object]:
@@ -564,7 +571,8 @@ async def main() -> None:
     )
     results: dict[str, dict[str, object]] = {}
     resource: ExtractionResources
-    async with resources(options.root) as resource:
+    port: int
+    async with model_server(55440) as port, resources(options.root, port) as resource:
         for scenario in SCENARIOS:
             CountingHandler.scenario = scenario
             results[scenario] = (

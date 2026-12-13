@@ -42,7 +42,6 @@ from solution_architect_ai.persistence.extractions.extraction_retry_store import
     SqlAlchemyExtractionRetryStore,
 )
 from tools.checkpoint_upgrade.phase import (
-    CountingHandler,
     Snapshot,
     SubmittedAnswer,
     apply_answer,
@@ -119,12 +118,11 @@ async def seed_legacy_evidence_failure(resource: ExtractionResources) -> dict[st
     return result
 
 
-async def seed_history(root: Path) -> None:
+async def seed_history(root: Path, port: int) -> None:
     cases: dict[str, HistoricalCase] = {}
     resource: ExtractionResources
-    async with resources(root) as resource:
+    async with resources(root, port) as resource:
         for scenario in ("A", "B", "D", "E", "R", "F"):
-            CountingHandler.scenario = scenario
             raw: dict[str, object] = (
                 await seed_legacy_evidence_failure(resource)
                 if scenario == "F"
@@ -169,4 +167,4 @@ async def seed_history(root: Path) -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(seed_history(Path(sys.argv[1])))
+    asyncio.run(seed_history(Path(sys.argv[1]), int(sys.argv[2])))

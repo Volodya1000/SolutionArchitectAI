@@ -4,6 +4,7 @@ import asyncio
 import io
 import json
 import os
+import shutil
 import subprocess  # nosec B404
 import sys
 import tarfile
@@ -52,6 +53,7 @@ from tools.checkpoint_upgrade.phase import (
     ModelCall,
     Snapshot,
     apply_answer,
+    model_server,
     resources,
     snapshot,
     verify_historical_requirements,
@@ -71,7 +73,7 @@ def migrate(connection: Connection, revision: str) -> None:
         command.upgrade(config, revision)
 
 
-def seed_with_previous_application(directory: Path) -> None:
+def seed_with_previous_application(directory: Path, port: int) -> None:
     checkout: Path = directory / "old"
     checkout.mkdir()
     # Read only fixed paths from the pinned commit in this repository.
@@ -82,7 +84,6 @@ def seed_with_previous_application(directory: Path) -> None:
             BASELINE,
             "backend/src",
             "backend/test_helpers",
-            "tools/checkpoint_upgrade",
             "tools/fake_llm",
             "config",
             "backend/alembic.ini",
@@ -91,6 +92,10 @@ def seed_with_previous_application(directory: Path) -> None:
     )
     with tarfile.open(fileobj=io.BytesIO(archive)) as files:
         files.extractall(checkout, filter="data")
+    # Share the test server harness, keeping all application and store code at 0027.
+    phase: Path = Path("tools/checkpoint_upgrade/phase.py")
+    (checkout / phase.parent).mkdir(parents=True)
+    shutil.copyfile(ROOT / phase, checkout / phase)
     env: dict[str, str] = {
         key: value
         for key, value in os.environ.items()
@@ -99,7 +104,12 @@ def seed_with_previous_application(directory: Path) -> None:
     env["PYTHONPATH"] = os.pathsep.join((str(checkout / "backend/src"), str(checkout)))
     env["SAA_MODE"] = "test"
     completed: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603
-        [sys.executable, str(ROOT / "backend/test_helpers/p03_upgrade.py"), str(directory)],
+        [
+            sys.executable,
+            str(ROOT / "backend/test_helpers/p03_upgrade.py"),
+            str(directory),
+            str(port),
+        ],
         cwd=checkout,
         env=env,
         check=False,
@@ -326,11 +336,11 @@ async def assert_immutable(engine: AsyncEngine, table: str) -> None:
 
 
 async def upgrade_database(
-    engine: AsyncEngine, directory: Path
+    engine: AsyncEngine, directory: Path, port: int
 ) -> tuple[dict[str, HistoricalCase], dict[str, list[str]]]:
     async with engine.begin() as connection:
         await connection.run_sync(migrate, "0027_extraction_retry")
-    await asyncio.to_thread(seed_with_previous_application, directory)
+    await asyncio.to_thread(seed_with_previous_application, directory, port)
     historical: dict[str, HistoricalCase] = TypeAdapter(dict[str, HistoricalCase]).validate_json(
         (directory / "history.json").read_bytes()
     )
@@ -364,14 +374,17 @@ async def test_populated_0027_database_survives_upgrade_and_resumes(
     try:
         historical: dict[str, HistoricalCase]
         before: dict[str, list[str]]
-        historical, before = await upgrade_database(engine, tmp_path)
         results: dict[str, dict[str, object]] = {}
         resource: ExtractionResources
-        async with resources(tmp_path) as resource:
-            for name, case in historical.items():
-                CountingHandler.calls = []
-                results[name] = await continue_history(resource, name, case)
-            await verify_new_recovery(resource, monkeypatch)
+        port: int
+        # Both versions store the model endpoint. Keep the same socket through migration.
+        async with model_server(0) as port:
+            historical, before = await upgrade_database(engine, tmp_path, port)
+            async with resources(tmp_path, port) as resource:
+                for name, case in historical.items():
+                    CountingHandler.calls = []
+                    results[name] = await continue_history(resource, name, case)
+                await verify_new_recovery(resource, monkeypatch)
         (tmp_path / "result.json").write_text(
             json.dumps(
                 {

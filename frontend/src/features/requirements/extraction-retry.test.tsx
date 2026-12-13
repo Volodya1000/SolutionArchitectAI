@@ -94,7 +94,14 @@ it('preserves a source correction and its reason after a lost response and remou
           id: failureId,
           stage: 'clarification_questions',
           source,
-          matching_sources: [target],
+          matching_sources: [
+            {
+              ...target,
+              fragment_id: fixtureId('alternative-fragment'),
+              locator: { ...source.locator, start: 6, end: 6 },
+            },
+            target,
+          ],
           requests: 12,
         },
       }),
@@ -115,15 +122,25 @@ it('preserves a source correction and its reason after a lost response and remou
     `/tasks/${retryTaskId}/documents?version=${source.version_id}&fragment=${source.fragment_id}&run=${failedExtraction.id}`,
   );
   const save = screen.getByRole('button', { name: 'Сохранить привязку и продолжить' });
+  const reason = screen.getByRole('textbox', { name: 'Причина исправления' });
+  const selected = { name: /Проверить выбранный источник/ };
   expect(save).toBeDisabled();
+  expect(screen.queryByRole('link', selected)).not.toBeInTheDocument();
+  await user.type(reason, 'Сверено');
+  expect(save).toBeDisabled();
+  await user.clear(reason);
   await user.selectOptions(
     screen.getByRole('combobox', { name: 'Правильный фрагмент' }),
     target.fragment_id,
   );
-  await user.type(
-    screen.getByRole('textbox', { name: 'Причина исправления' }),
-    'Сверен соседний абзац',
+  expect(screen.getByRole('link', selected)).toHaveAttribute(
+    'href',
+    `/tasks/${retryTaskId}/documents?version=${target.version_id}&fragment=${target.fragment_id}&run=${failedExtraction.id}`,
   );
+  await user.type(reason, '  ');
+  expect(save).toBeDisabled();
+  await user.type(reason, 'Сверен соседний абзац ');
+  expect(save).toBeEnabled();
   await user.click(save);
   expect(await screen.findByRole('button', { name: verify })).toBeEnabled();
   first.unmount();
