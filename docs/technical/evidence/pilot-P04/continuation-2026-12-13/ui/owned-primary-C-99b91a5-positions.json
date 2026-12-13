@@ -1,0 +1,18 @@
+{
+  "before": {
+    "top": 877,
+    "left": 0,
+    "maximum": 877,
+    "contentTop": 1016,
+    "contentMaximum": 1016
+  },
+  "after": {
+    "top": 877,
+    "left": 0,
+    "contentTop": 1016,
+    "contentMaximum": 1016
+  },
+  "stored": {
+    "source-return:/tasks/ee84676f-5256-4270-9544-98f465336358/requirements?run=342ec1ad-17ef-45d0-a466-53302dc183a2&category=functional&q=%D0%B5&requirement=a016d396-9403-4758-8076-ae95818b0046": "{\"id\":\"a016d396-9403-4758-8076-ae95818b0046\",\"label\":\"Выдача\\nСотрудник предъявил номер заявки\\nСклад получает номер заявки и инвентарный номер.\",\"top\":877,\"left\":0,\"contentTop\":1016}"
+  }
+}

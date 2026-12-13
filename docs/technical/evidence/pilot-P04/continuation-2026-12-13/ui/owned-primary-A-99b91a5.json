@@ -1,0 +1,39 @@
+{
+  "label": "owned-primary-A-99b91a5",
+  "run_id": "678326e7-8dff-43ef-a2cd-4a47d5a55123",
+  "requirement": "9ea0351e-a6d5-403f-893a-12c38873c4cf",
+  "source": {
+    "file_id": "c1766bfd-2275-4947-9ce7-0718c42675c9",
+    "version_id": "46f14617-bcc2-4d84-b60d-da818347efc7",
+    "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+    "fragment_id": "398ca510-bd11-55e6-84f4-e687e2c21eee",
+    "locator": {
+      "kind": "page",
+      "start": 1,
+      "end": 1,
+      "section": "",
+      "path": "page/1/line/18"
+    },
+    "quote": "В проект входят получение и хранение данных, формирование сводки и её передача.",
+    "status": "verified",
+    "reason": null
+  },
+  "before": {
+    "top": 565,
+    "left": 0,
+    "maximum": 565,
+    "contentTop": 876,
+    "contentMaximum": 876
+  },
+  "after": {
+    "top": 565,
+    "left": 0,
+    "contentTop": 876,
+    "contentMaximum": 876
+  },
+  "filter": "functional",
+  "query": "е",
+  "reload": true,
+  "keyboardReturn": true,
+  "browser": "159.0.8154.6"
+}

@@ -1,0 +1,18 @@
+{
+  "before": {
+    "top": 565,
+    "left": 0,
+    "maximum": 565,
+    "contentTop": 876,
+    "contentMaximum": 876
+  },
+  "after": {
+    "top": 565,
+    "left": 0,
+    "contentTop": 876,
+    "contentMaximum": 876
+  },
+  "stored": {
+    "source-return:/tasks/5d40b743-abc6-4dcc-9478-8d0e3b5d0cd3/requirements?run=678326e7-8dff-43ef-a2cd-4a47d5a55123&category=functional&q=%D0%B5&requirement=9ea0351e-a6d5-403f-893a-12c38873c4cf": "{\"id\":\"9ea0351e-a6d5-403f-893a-12c38873c4cf\",\"label\":\"В проект входят получение и хранение данных, формирование сводки и её передача.\",\"top\":565,\"left\":0,\"contentTop\":876}"
+  }
+}

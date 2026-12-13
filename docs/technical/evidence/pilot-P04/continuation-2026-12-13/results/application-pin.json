@@ -1,0 +1,14 @@
+{
+  "application_sha": "99b91a55c688c099fb599ad921f52e02b5d5a501",
+  "latest_main": "619da7fcdfff9fa20e33fc487cc402a8affe97a1",
+  "runtime_trees": {
+    "backend/src": "0045cc53851fce29c53e5a128be5c8a038829617",
+    "frontend/src": "2bb46f079521e871510cbb59c7798bc9cde188bd",
+    "tools": "9b4a266d26e14914c01b56a04ceb000f1cfc5108"
+  },
+  "tracked_runtime_diff": [],
+  "model_calls_total_on_final_application": 81,
+  "new_issue_policy_applied": false,
+  "new_issue_policy_reason": "No matching persisted question exists; consent preserved separately.",
+  "final_ci_location": "PR #82 checks and description after the evidence commit"
+}

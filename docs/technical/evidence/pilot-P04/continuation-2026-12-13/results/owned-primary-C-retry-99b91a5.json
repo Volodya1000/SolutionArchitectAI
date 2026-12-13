@@ -1,0 +1,27 @@
+{
+  "eligible": true,
+  "attempts_used": 0,
+  "max_attempts": 2,
+  "expected_requests": 14,
+  "reason": null,
+  "phase": "clarifications",
+  "saved_requirements": 14,
+  "verified_requirements": 14,
+  "failure": {
+    "id": "9fdef507-655f-4dc1-bc45-97c02a3566e8",
+    "stage": "source_review",
+    "reason": "quote_not_in_context",
+    "source": {
+      "file_id": null,
+      "version_id": null,
+      "sha256": null,
+      "fragment_id": "f7",
+      "locator": null,
+      "quote": "",
+      "status": "unverified",
+      "reason": "fragment_not_in_context"
+    },
+    "matching_sources": [],
+    "requests": 14
+  }
+}

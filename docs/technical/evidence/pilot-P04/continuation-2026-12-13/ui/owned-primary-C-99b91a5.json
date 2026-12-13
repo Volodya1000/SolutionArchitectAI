@@ -1,0 +1,39 @@
+{
+  "label": "owned-primary-C-99b91a5",
+  "run_id": "342ec1ad-17ef-45d0-a466-53302dc183a2",
+  "requirement": "a016d396-9403-4758-8076-ae95818b0046",
+  "source": {
+    "file_id": "ccbdf261-51dd-4796-9e5f-884955103793",
+    "version_id": "5a17d143-ae58-41f0-b91b-4ef30da2b879",
+    "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+    "fragment_id": "bce4fb49-0f49-51b3-8217-7b0a068724b0",
+    "locator": {
+      "kind": "table_cell",
+      "start": 1,
+      "end": 1,
+      "section": "Операции | row 3: Выдача | column 1: Событие",
+      "path": "body/block/7/row/3/cell/1/block/1"
+    },
+    "quote": "Выдача",
+    "status": "verified",
+    "reason": null
+  },
+  "before": {
+    "top": 877,
+    "left": 0,
+    "maximum": 877,
+    "contentTop": 1016,
+    "contentMaximum": 1016
+  },
+  "after": {
+    "top": 877,
+    "left": 0,
+    "contentTop": 1016,
+    "contentMaximum": 1016
+  },
+  "filter": "functional",
+  "query": "е",
+  "reload": true,
+  "keyboardReturn": true,
+  "browser": "159.0.8154.6"
+}

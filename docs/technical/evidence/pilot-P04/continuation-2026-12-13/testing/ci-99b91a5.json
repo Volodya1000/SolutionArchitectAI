@@ -1,0 +1,66 @@
+{
+  "application_sha": "99b91a55c688c099fb599ad921f52e02b5d5a501",
+  "run_id": 49106473021,
+  "jobs": [
+    {
+      "id": 151056139906,
+      "name": "backend-static",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151056140090,
+      "name": "document-evaluation",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151056140124,
+      "name": "backend-integration",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151056140150,
+      "name": "repository",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151056140151,
+      "name": "contracts-security",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151056140181,
+      "name": "acceptance",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151056140186,
+      "name": "backend-unit",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151056140188,
+      "name": "frontend",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151059500671,
+      "name": "coverage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151059639225,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

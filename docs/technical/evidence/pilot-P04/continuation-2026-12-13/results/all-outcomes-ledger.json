@@ -1,0 +1,1794 @@
+{
+  "method": "Every continuation outcome is retained; stages include corrections, errors and separate human-answer reviews. No successful-series pooling. Missing provider usage is unknown; these are known token totals, not upper bounds. Earlier termination is not acceleration.",
+  "application_pin": "99b91a55c688c099fb599ad921f52e02b5d5a501",
+  "outcomes": [
+    {
+      "label": "authority-primary-B",
+      "input_sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "run_id": "efc91a96-fdbb-48c1-a3be-c35270cdffd2",
+      "status": "failed",
+      "error_code": "context_too_large",
+      "wall_seconds": 115.19399430299927,
+      "requests": 10,
+      "trace_calls": 10,
+      "network_failures": 0,
+      "corrections": 1,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 23,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6534,
+          "output_tokens": 1668,
+          "missing_usage_calls": 0,
+          "transport_seconds": 4.8188745560000825,
+          "pacing_seconds": 3.9830618899995898,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 4,
+          "input_tokens": 6879,
+          "output_tokens": 1039,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.254460969999855,
+          "pacing_seconds": 18.42715651099934,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 2,
+          "input_tokens": 3688,
+          "output_tokens": 1183,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.142465545999585,
+          "pacing_seconds": 8.004669555999499,
+          "errors": {}
+        },
+        "AuthorityDecisionReassessmentSelection": {
+          "calls": 1,
+          "input_tokens": 1836,
+          "output_tokens": 568,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.5937582759997895,
+          "pacing_seconds": 2.756274293000388,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/authority-primary-B-b72fb99.json",
+      "artifact_sha256": "dc53a1795a17e387f41c9a02a6f59a9e12a0c9a8a7c6d72f95aa396d2ba67454",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "checked-primary-B",
+      "input_sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "run_id": "f9c658fc-af56-4cd4-b629-6c5944e7fa7e",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 141.58433816999968,
+      "requests": 3,
+      "trace_calls": 3,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 21,
+        "processed_fragments": 0,
+        "warnings": []
+      },
+      "requirements": 0,
+      "source_pins": 0,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 7905,
+          "output_tokens": 2952,
+          "missing_usage_calls": 0,
+          "transport_seconds": 19.44998198400026,
+          "pacing_seconds": 0,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/checked-primary-B-193ead7.json",
+      "artifact_sha256": "efd356fca5e31bdbb85ca45e69c5370237ff8428d192d94be7099753a2bfb5ea",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "coherent-primary-A",
+      "input_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "run_id": "cf3d3f71-21de-4066-9aed-cbee90573a2f",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 142.03347004999887,
+      "requests": 5,
+      "trace_calls": 5,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 28,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 7,
+      "source_pins": 19,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 5,
+          "input_tokens": 11639,
+          "output_tokens": 2701,
+          "missing_usage_calls": 0,
+          "transport_seconds": 12.174540108000656,
+          "pacing_seconds": 8.608441885999127,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/coherent-primary-A-73a5865.json",
+      "artifact_sha256": "b85bd617a7c4b9dbf831e2689cfdc1b1d8ea911b7b89674545ff277148f6f8ec",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "coherent-primary-B",
+      "input_sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "run_id": "153c42e8-0eb2-4914-85a0-5f2a6f620f93",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 140.1812392619995,
+      "requests": 3,
+      "trace_calls": 3,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 21,
+        "processed_fragments": 0,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 0,
+      "source_pins": 0,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 7176,
+          "output_tokens": 1888,
+          "missing_usage_calls": 0,
+          "transport_seconds": 19.523482861999582,
+          "pacing_seconds": 0,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/coherent-primary-B-73a5865.json",
+      "artifact_sha256": "093e9c9f9edadd8f197b38dd83fb13a17402148820bbdbccca28784e7ed93def",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "coherent-primary-C",
+      "input_sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "run_id": "caa92d64-d090-48de-ab7a-cbe173a443cd",
+      "status": "waiting_input",
+      "error_code": null,
+      "wall_seconds": 143.60506958899896,
+      "requests": 13,
+      "trace_calls": 13,
+      "network_failures": 0,
+      "corrections": 1,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 20,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 2,
+          "input_tokens": 4204,
+          "output_tokens": 963,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.4395292770004744,
+          "pacing_seconds": 3.8476864019994537,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 4005,
+          "output_tokens": 753,
+          "missing_usage_calls": 0,
+          "transport_seconds": 17.55654164599764,
+          "pacing_seconds": 7.50076038899897,
+          "errors": {}
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 1,
+          "input_tokens": 1930,
+          "output_tokens": 184,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.06179810499998,
+          "pacing_seconds": 0,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 3,
+          "input_tokens": 5898,
+          "output_tokens": 1442,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.498505024001133,
+          "pacing_seconds": 11.224610591001692,
+          "errors": {}
+        },
+        "AuthorityDecisionReassessmentSelection": {
+          "calls": 5,
+          "input_tokens": 9529,
+          "output_tokens": 1847,
+          "missing_usage_calls": 0,
+          "transport_seconds": 11.286472786001468,
+          "pacing_seconds": 17.23355500300022,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/coherent-primary-C-73a5865.json",
+      "artifact_sha256": "f40a03220a1ad3a556f8359baba683bea31ba192b9cbb3a141f41a8b9cd41993",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "coherent-repeat-A",
+      "input_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "run_id": "509778f7-f860-464d-9423-cfc0c88089e7",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 139.93076074200144,
+      "requests": 5,
+      "trace_calls": 5,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 28,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 7,
+      "source_pins": 19,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 5,
+          "input_tokens": 11723,
+          "output_tokens": 2973,
+          "missing_usage_calls": 0,
+          "transport_seconds": 8.627821216994562,
+          "pacing_seconds": 10.071301466001387,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/coherent-repeat-A-73a5865.json",
+      "artifact_sha256": "0967537b0a96205a86a7cf3d7bc8c42c13cb157556052efca35c573ea4a8f6b0",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "coherent-repeat-B",
+      "input_sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "run_id": "f5f2f06d-8ca5-46cd-a845-45f1d2e0b281",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 130.40627327900074,
+      "requests": 3,
+      "trace_calls": 3,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 21,
+        "processed_fragments": 0,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 0,
+      "source_pins": 0,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 7176,
+          "output_tokens": 1887,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.75845049200143,
+          "pacing_seconds": 3.431291210999916,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/coherent-repeat-B-73a5865.json",
+      "artifact_sha256": "f6cf2ff24e0a19cca950c0142fb82a197b59d51a330022525c3bfcd5e3882836",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "coherent-repeat-C",
+      "input_sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "run_id": "a5db0c91-dc76-47d1-b07c-333745fe0f62",
+      "status": "waiting_input",
+      "error_code": null,
+      "wall_seconds": 64.70649949300059,
+      "requests": 11,
+      "trace_calls": 11,
+      "network_failures": 0,
+      "corrections": 0,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 20,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 2,
+          "input_tokens": 4204,
+          "output_tokens": 963,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.2443127899987303,
+          "pacing_seconds": 6.61285046300145,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 3999,
+          "output_tokens": 684,
+          "missing_usage_calls": 0,
+          "transport_seconds": 6.059159315998841,
+          "pacing_seconds": 7.384437067999897,
+          "errors": {}
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 1,
+          "input_tokens": 1931,
+          "output_tokens": 204,
+          "missing_usage_calls": 0,
+          "transport_seconds": 0.9993185709990939,
+          "pacing_seconds": 2.9798430829996505,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 3,
+          "input_tokens": 5897,
+          "output_tokens": 1423,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.787455348001458,
+          "pacing_seconds": 12.783659493003142,
+          "errors": {}
+        },
+        "AuthorityDecisionReassessmentSelection": {
+          "calls": 3,
+          "input_tokens": 5667,
+          "output_tokens": 1169,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.855158996997488,
+          "pacing_seconds": 11.549375483999029,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/coherent-repeat-C-73a5865.json",
+      "artifact_sha256": "9e717707b64ce51a40a33f0b44c100baeed2705a52c3e02ff24fc9b5cf7a5cbf",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "compact-B3",
+      "input_sha256": "9d5cb9f7c3427e82a4d82bc8a2353d53cf361c982a35e552de7a0c4d74449470",
+      "run_id": "fa98c184-2d42-404c-bc6d-4556607a181f",
+      "status": "completed",
+      "error_code": null,
+      "wall_seconds": 121.36087784400115,
+      "requests": 8,
+      "trace_calls": 8,
+      "network_failures": 0,
+      "corrections": 1,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 23,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6534,
+          "output_tokens": 1666,
+          "missing_usage_calls": 0,
+          "transport_seconds": 24.472676494999178,
+          "pacing_seconds": 3.3407787609994557,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 3978,
+          "output_tokens": 580,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.1760397630005173,
+          "pacing_seconds": 7.0188306880008895,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 3,
+          "input_tokens": 5680,
+          "output_tokens": 1347,
+          "missing_usage_calls": 0,
+          "transport_seconds": 10.392717521001032,
+          "pacing_seconds": 11.562900799997806,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/compact-B3-a00f45a.json",
+      "artifact_sha256": "b8d89e629ca1fcf2aa8a452562fd005566b333f28b9b096c43f39f644b303407",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "compact-primary-A",
+      "input_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "run_id": "ffc5f50d-392a-4869-b2b4-24dba049334d",
+      "status": "failed",
+      "error_code": "context_too_large",
+      "wall_seconds": 365.5505594869992,
+      "requests": 41,
+      "trace_calls": 41,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 189,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 69,
+      "source_pins": 177,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 13,
+          "input_tokens": 28701,
+          "output_tokens": 6375,
+          "missing_usage_calls": 0,
+          "transport_seconds": 26.070474033003848,
+          "pacing_seconds": 49.624402056997496,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 20,
+          "input_tokens": 34950,
+          "output_tokens": 5872,
+          "missing_usage_calls": 0,
+          "transport_seconds": 34.79312602500249,
+          "pacing_seconds": 78.57177023800068,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 7,
+          "input_tokens": 13242,
+          "output_tokens": 4038,
+          "missing_usage_calls": 0,
+          "transport_seconds": 25.78197663300307,
+          "pacing_seconds": 5.776080785997692,
+          "errors": {}
+        },
+        "AuthorityDecisionReassessmentSelection": {
+          "calls": 1,
+          "input_tokens": 1794,
+          "output_tokens": 373,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.3106996830010758,
+          "pacing_seconds": 0.5956006529995648,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/compact-primary-A-a00f45a.json",
+      "artifact_sha256": "0fded791119514e1cd8eaadb92b6406968446006d5fa6049809abd49d7238da6",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "compact-primary-B",
+      "input_sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "run_id": "6b5a119f-9f43-4e24-83fd-eeb9ae139991",
+      "status": "completed",
+      "error_code": null,
+      "wall_seconds": 105.62588851799956,
+      "requests": 8,
+      "trace_calls": 8,
+      "network_failures": 0,
+      "corrections": 1,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 23,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6534,
+          "output_tokens": 1670,
+          "missing_usage_calls": 0,
+          "transport_seconds": 7.36232554399794,
+          "pacing_seconds": 3.9770934070002113,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 3986,
+          "output_tokens": 610,
+          "missing_usage_calls": 0,
+          "transport_seconds": 4.443921473000955,
+          "pacing_seconds": 8.090300328000012,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 3,
+          "input_tokens": 5680,
+          "output_tokens": 1474,
+          "missing_usage_calls": 0,
+          "transport_seconds": 10.16936538400114,
+          "pacing_seconds": 8.767524547998619,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/compact-primary-B-a00f45a.json",
+      "artifact_sha256": "6935c8e5233a427891a7df76450e8e60fe24d1217fcc9ef39a2cea602ead5146",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "compact-primary-C",
+      "input_sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "run_id": "fcb643c0-1dec-4a60-bb0d-e503c54652b8",
+      "status": "completed",
+      "error_code": null,
+      "wall_seconds": 100.87398549800128,
+      "requests": 8,
+      "trace_calls": 8,
+      "network_failures": 0,
+      "corrections": 1,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 15,
+      "source_pins": 21,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6679,
+          "output_tokens": 1666,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.228822270000819,
+          "pacing_seconds": 3.792237572999511,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 4034,
+          "output_tokens": 586,
+          "missing_usage_calls": 0,
+          "transport_seconds": 2.553727185999378,
+          "pacing_seconds": 9.048596618000374,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 3,
+          "input_tokens": 5849,
+          "output_tokens": 1693,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.934217542000624,
+          "pacing_seconds": 12.189168059998337,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/compact-primary-C-a00f45a.json",
+      "artifact_sha256": "bbd0e20a718ebf4e987624dc9a5bfa66c40acac9784b55942233b0ccf7ac7cbf",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "compact-repeat-A",
+      "input_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "run_id": "f83e99ea-6814-41dd-9759-69b626e44136",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 461.0496778020006,
+      "requests": 55,
+      "trace_calls": 55,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 189,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 71,
+      "source_pins": 179,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 13,
+          "input_tokens": 28701,
+          "output_tokens": 6351,
+          "missing_usage_calls": 0,
+          "transport_seconds": 45.75417228000333,
+          "pacing_seconds": 39.57308721899972,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 20,
+          "input_tokens": 34948,
+          "output_tokens": 5834,
+          "missing_usage_calls": 0,
+          "transport_seconds": 49.377699689008296,
+          "pacing_seconds": 64.00036583099609,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 16,
+          "input_tokens": 30297,
+          "output_tokens": 8215,
+          "missing_usage_calls": 0,
+          "transport_seconds": 47.76094563500192,
+          "pacing_seconds": 31.509592893995432,
+          "errors": {}
+        },
+        "AuthorityDecisionReassessmentSelection": {
+          "calls": 6,
+          "input_tokens": 11082,
+          "output_tokens": 2259,
+          "missing_usage_calls": 0,
+          "transport_seconds": 10.50687263799773,
+          "pacing_seconds": 17.404431447001116,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/compact-repeat-A-a00f45a.json",
+      "artifact_sha256": "be91e1ec921b8d9c0d7accc35d91a137e6e8e85f3cd3fdc7dffcfce01411aa95",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "compact-repeat-B",
+      "input_sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "run_id": "15d2dd39-e1c4-4643-b422-705f5ff69ba3",
+      "status": "completed",
+      "error_code": null,
+      "wall_seconds": 101.37951127199995,
+      "requests": 8,
+      "trace_calls": 8,
+      "network_failures": 0,
+      "corrections": 1,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 23,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6534,
+          "output_tokens": 1663,
+          "missing_usage_calls": 0,
+          "transport_seconds": 4.602232279999953,
+          "pacing_seconds": 4.7810651719992165,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 3978,
+          "output_tokens": 657,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.853590783999607,
+          "pacing_seconds": 6.8721772610006155,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 3,
+          "input_tokens": 5633,
+          "output_tokens": 1747,
+          "missing_usage_calls": 0,
+          "transport_seconds": 8.530991230998552,
+          "pacing_seconds": 8.733992139003021,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/compact-repeat-B-a00f45a.json",
+      "artifact_sha256": "ce386aa071493523ed9463fa91c18b2372cd79a9209d715d97c5d13300bed35c",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "compact-repeat-C",
+      "input_sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "run_id": "94f407db-a6e7-4a66-93b0-1ff1600161d5",
+      "status": "completed",
+      "error_code": null,
+      "wall_seconds": 121.15109418799875,
+      "requests": 11,
+      "trace_calls": 11,
+      "network_failures": 0,
+      "corrections": 1,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 15,
+      "source_pins": 21,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6679,
+          "output_tokens": 1666,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.291519600001266,
+          "pacing_seconds": 5.925647748999836,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 4038,
+          "output_tokens": 538,
+          "missing_usage_calls": 0,
+          "transport_seconds": 6.348648946997855,
+          "pacing_seconds": 9.033750194001186,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 3,
+          "input_tokens": 5835,
+          "output_tokens": 1423,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.6017448989969125,
+          "pacing_seconds": 6.803706655999122,
+          "errors": {}
+        },
+        "AuthorityDecisionReassessmentSelection": {
+          "calls": 3,
+          "input_tokens": 5401,
+          "output_tokens": 1069,
+          "missing_usage_calls": 0,
+          "transport_seconds": 8.229125615000157,
+          "pacing_seconds": 11.695909603000473,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/compact-repeat-C-a00f45a.json",
+      "artifact_sha256": "9486dca19b5d15e6667dae7baa9963580fc61d9776d735c6e4686bcfa1ce582e",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "metadata-primary-B",
+      "input_sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "run_id": "fb154780-4e05-4396-9d3e-62e995aa907e",
+      "status": "waiting_input",
+      "error_code": null,
+      "wall_seconds": 180.82828172399968,
+      "requests": 21,
+      "trace_calls": 21,
+      "network_failures": 0,
+      "corrections": 1,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 23,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6534,
+          "output_tokens": 1663,
+          "missing_usage_calls": 0,
+          "transport_seconds": 4.444255892999536,
+          "pacing_seconds": 4.298021840999354,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 4,
+          "input_tokens": 6868,
+          "output_tokens": 1035,
+          "missing_usage_calls": 0,
+          "transport_seconds": 8.504207296999994,
+          "pacing_seconds": 18.730272651000632,
+          "errors": {}
+        },
+        "DecisionReviewSelection": {
+          "calls": 6,
+          "input_tokens": 11133,
+          "output_tokens": 2718,
+          "missing_usage_calls": 0,
+          "transport_seconds": 21.34113629500098,
+          "pacing_seconds": 15.610227320000376,
+          "errors": {}
+        },
+        "DecisionReassessmentSelection": {
+          "calls": 8,
+          "input_tokens": 14545,
+          "output_tokens": 2380,
+          "missing_usage_calls": 0,
+          "transport_seconds": 21.688025364999703,
+          "pacing_seconds": 22.863062049998916,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/metadata-primary-B-3b438f4.json",
+      "artifact_sha256": "61a599debaa2507b7950249957ffada6d255d1a23c6968ef00c46190e221de07",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "owned-B3",
+      "input_sha256": "9d5cb9f7c3427e82a4d82bc8a2353d53cf361c982a35e552de7a0c4d74449470",
+      "run_id": "e0056061-4127-4676-b6a4-b739951023f4",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 170.15286209800252,
+      "requests": 10,
+      "trace_calls": 10,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 17,
+      "source_pins": 25,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6470,
+          "output_tokens": 1617,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.24076433299706,
+          "pacing_seconds": 3.7783538740004587,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 4063,
+          "output_tokens": 593,
+          "missing_usage_calls": 0,
+          "transport_seconds": 4.4442955819977215,
+          "pacing_seconds": 8.004380524002045,
+          "errors": {}
+        },
+        "ConflictAssessmentSelection": {
+          "calls": 1,
+          "input_tokens": 1919,
+          "output_tokens": 103,
+          "missing_usage_calls": 0,
+          "transport_seconds": 0.9380882870027563,
+          "pacing_seconds": 3.855083091999404,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 4,
+          "input_tokens": 7822,
+          "output_tokens": 1964,
+          "missing_usage_calls": 0,
+          "transport_seconds": 8.347113478004758,
+          "pacing_seconds": 13.158674318998237,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/owned-B3-99b91a5.json",
+      "artifact_sha256": "0f8dfbe39915152b51cfc12d7ddd7a82fbfe85fdc70fc322341dce9ecd935d75",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "owned-C-same-version",
+      "input_sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "run_id": "dcd2cc46-6747-49ff-b7c8-c9f825a7ea74",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 164.3345972820025,
+      "requests": 9,
+      "trace_calls": 9,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 22,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 2,
+          "input_tokens": 4232,
+          "output_tokens": 973,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.6522499050042825,
+          "pacing_seconds": 5.011603594000917,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 4,
+          "input_tokens": 9029,
+          "output_tokens": 1032,
+          "missing_usage_calls": 0,
+          "transport_seconds": 8.139095519003604,
+          "pacing_seconds": 14.83191698299197,
+          "errors": {}
+        },
+        "ConflictAssessmentSelection": {
+          "calls": 3,
+          "input_tokens": 5967,
+          "output_tokens": 397,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.669126121996669,
+          "pacing_seconds": 4.437644393998198,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/owned-C-same-version-99b91a5.json",
+      "artifact_sha256": "b7fcc9b6242e18e9ed1d91ed34bb969da48c61867ce3fb60a4d889e5a33c9c9d",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "owned-primary-A",
+      "input_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "run_id": "678326e7-8dff-43ef-a2cd-4a47d5a55123",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 140.4910905910001,
+      "requests": 5,
+      "trace_calls": 5,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 28,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 7,
+      "source_pins": 19,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 5,
+          "input_tokens": 11709,
+          "output_tokens": 2694,
+          "missing_usage_calls": 0,
+          "transport_seconds": 7.845598533000157,
+          "pacing_seconds": 11.385958958999254,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/owned-primary-A-99b91a5.json",
+      "artifact_sha256": "f909bd6dd6053592df49ab93aef8b476128851822eefda2dea8d8c9a83c4319b",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "owned-primary-B",
+      "input_sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "run_id": "e60836a6-51b3-4cc4-a332-43c2a26bf4c3",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 179.54847783500009,
+      "requests": 12,
+      "trace_calls": 12,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 17,
+      "source_pins": 25,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6470,
+          "output_tokens": 1616,
+          "missing_usage_calls": 0,
+          "transport_seconds": 4.388102394004818,
+          "pacing_seconds": 4.24688200500168,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 3,
+          "input_tokens": 6139,
+          "output_tokens": 1060,
+          "missing_usage_calls": 0,
+          "transport_seconds": 4.813889901000948,
+          "pacing_seconds": 8.192412701999274,
+          "errors": {}
+        },
+        "ConflictAssessmentSelection": {
+          "calls": 2,
+          "input_tokens": 3854,
+          "output_tokens": 261,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.6395691670004453,
+          "pacing_seconds": 9.905732896997506,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 3,
+          "input_tokens": 5823,
+          "output_tokens": 1617,
+          "missing_usage_calls": 0,
+          "transport_seconds": 4.92136629399829,
+          "pacing_seconds": 10.663520209996932,
+          "errors": {}
+        },
+        "AuthorityDecisionReassessmentSelection": {
+          "calls": 1,
+          "input_tokens": 1899,
+          "output_tokens": 434,
+          "missing_usage_calls": 0,
+          "transport_seconds": 2.7548109390008904,
+          "pacing_seconds": 4.1224922299988975,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/owned-primary-B-99b91a5.json",
+      "artifact_sha256": "ce8ddd573c5a8eaff22f2c82a29feefe55e1129d9fc94944e326ad947fa35987",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "owned-primary-C",
+      "input_sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "run_id": "342ec1ad-17ef-45d0-a466-53302dc183a2",
+      "status": "failed",
+      "error_code": "evidence_invalid",
+      "wall_seconds": 195.52280686200174,
+      "requests": 14,
+      "trace_calls": 14,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 22,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 2,
+          "input_tokens": 4232,
+          "output_tokens": 966,
+          "missing_usage_calls": 0,
+          "transport_seconds": 2.8750717969996913,
+          "pacing_seconds": 4.035828924999805,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 4018,
+          "output_tokens": 790,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.120284257998719,
+          "pacing_seconds": 8.432252519996837,
+          "errors": {}
+        },
+        "ConflictAssessmentSelection": {
+          "calls": 1,
+          "input_tokens": 1907,
+          "output_tokens": 171,
+          "missing_usage_calls": 0,
+          "transport_seconds": 0.8577663149990258,
+          "pacing_seconds": 5.007736599000054,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 3,
+          "input_tokens": 5945,
+          "output_tokens": 1483,
+          "missing_usage_calls": 0,
+          "transport_seconds": 10.829456486000709,
+          "pacing_seconds": 13.88909279499785,
+          "errors": {}
+        },
+        "AuthorityDecisionReassessmentSelection": {
+          "calls": 6,
+          "input_tokens": 11580,
+          "output_tokens": 2238,
+          "missing_usage_calls": 0,
+          "transport_seconds": 10.393143186000088,
+          "pacing_seconds": 13.562388540001848,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/owned-primary-C-99b91a5.json",
+      "artifact_sha256": "eaded4228b7ac1f74ebd31da788fa68f4995d0e1880ebe692d5b35ffdece9203",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "owned-repeat-A",
+      "input_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "run_id": "9b4f78a1-2c8e-4e65-803f-82292476f3f5",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 140.70710742200026,
+      "requests": 5,
+      "trace_calls": 5,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 28,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 7,
+      "source_pins": 19,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 5,
+          "input_tokens": 11709,
+          "output_tokens": 2700,
+          "missing_usage_calls": 0,
+          "transport_seconds": 9.31473411800107,
+          "pacing_seconds": 9.812512684999092,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/owned-repeat-A-99b91a5.json",
+      "artifact_sha256": "fbf359688ae83b43a752e959825870cf07a7d72f048bff46351f9eaaff5ddadf",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "owned-repeat-B",
+      "input_sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "run_id": "75e687a9-f95f-409d-adfe-777338e44c8f",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 170.9341356650002,
+      "requests": 10,
+      "trace_calls": 10,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 17,
+      "source_pins": 25,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6470,
+          "output_tokens": 1617,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.942142326002795,
+          "pacing_seconds": 7.282220447003056,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 4057,
+          "output_tokens": 552,
+          "missing_usage_calls": 0,
+          "transport_seconds": 2.547262422998756,
+          "pacing_seconds": 9.084163722996891,
+          "errors": {}
+        },
+        "ConflictAssessmentSelection": {
+          "calls": 1,
+          "input_tokens": 1919,
+          "output_tokens": 118,
+          "missing_usage_calls": 0,
+          "transport_seconds": 0.9747364349968848,
+          "pacing_seconds": 4.664314640998782,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 4,
+          "input_tokens": 7784,
+          "output_tokens": 2062,
+          "missing_usage_calls": 0,
+          "transport_seconds": 7.218844337003247,
+          "pacing_seconds": 12.96879715400064,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/owned-repeat-B-99b91a5.json",
+      "artifact_sha256": "984a45d3434742e4fae8baa7d7ddd002e79baf8f69ef5d75e5dea545919c2b85",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "owned-repeat-C",
+      "input_sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "run_id": "5a43e141-c9da-49d4-8a83-d9d59c054b9a",
+      "status": "waiting_input",
+      "error_code": null,
+      "wall_seconds": 145.14204104099917,
+      "requests": 15,
+      "trace_calls": 15,
+      "network_failures": 0,
+      "corrections": 1,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 22,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 2,
+          "input_tokens": 4232,
+          "output_tokens": 967,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.23677239799872,
+          "pacing_seconds": 7.210043967999809,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 4014,
+          "output_tokens": 719,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.7892687559979095,
+          "pacing_seconds": 5.635167888005526,
+          "errors": {}
+        },
+        "ConflictAssessmentSelection": {
+          "calls": 1,
+          "input_tokens": 1908,
+          "output_tokens": 133,
+          "missing_usage_calls": 0,
+          "transport_seconds": 0.7898184449986729,
+          "pacing_seconds": 4.078748479001661,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 4,
+          "input_tokens": 7879,
+          "output_tokens": 1861,
+          "missing_usage_calls": 0,
+          "transport_seconds": 6.804612863004877,
+          "pacing_seconds": 15.954871377998643,
+          "errors": {}
+        },
+        "AuthorityDecisionReassessmentSelection": {
+          "calls": 6,
+          "input_tokens": 11467,
+          "output_tokens": 2270,
+          "missing_usage_calls": 0,
+          "transport_seconds": 9.723005816002114,
+          "pacing_seconds": 21.51995178198922,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/owned-repeat-C-99b91a5.json",
+      "artifact_sha256": "cde8cfa75788e2571312ad87588f36200f67b70f58e6ac71b3ec2e5ea7a7efe2",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "prefix-primary-A",
+      "input_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "run_id": "f7c0c19b-de2b-4e53-b147-82bc0e59e1fc",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 142.48469548900175,
+      "requests": 5,
+      "trace_calls": 5,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 28,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 7,
+      "source_pins": 19,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 5,
+          "input_tokens": 11709,
+          "output_tokens": 2702,
+          "missing_usage_calls": 0,
+          "transport_seconds": 9.854725093995512,
+          "pacing_seconds": 11.155343599002663,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/prefix-primary-A-d816705.json",
+      "artifact_sha256": "f3ec2bb2cd98bc44ee593e033ce0cbd29e95421c0f19393008d36c8075624e71",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "prefix-primary-B",
+      "input_sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "run_id": "44f66f94-293b-4c13-94be-b75430bf4e77",
+      "status": "waiting_input",
+      "error_code": null,
+      "wall_seconds": 115.32323433599959,
+      "requests": 10,
+      "trace_calls": 10,
+      "network_failures": 0,
+      "corrections": 1,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 17,
+      "source_pins": 25,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6470,
+          "output_tokens": 1616,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.189026309995825,
+          "pacing_seconds": 7.605822597000952,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 4063,
+          "output_tokens": 622,
+          "missing_usage_calls": 0,
+          "transport_seconds": 2.373194340001646,
+          "pacing_seconds": 8.117547772002581,
+          "errors": {}
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 2,
+          "input_tokens": 3933,
+          "output_tokens": 412,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.01341871400291,
+          "pacing_seconds": 9.935756102997402,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 1,
+          "input_tokens": 1848,
+          "output_tokens": 497,
+          "missing_usage_calls": 0,
+          "transport_seconds": 1.9979547479997564,
+          "pacing_seconds": 3.8545928719977383,
+          "errors": {}
+        },
+        "AuthorityDecisionReassessmentSelection": {
+          "calls": 2,
+          "input_tokens": 3787,
+          "output_tokens": 669,
+          "missing_usage_calls": 0,
+          "transport_seconds": 4.907451453997055,
+          "pacing_seconds": 6.637042230999214,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/prefix-primary-B-d816705.json",
+      "artifact_sha256": "ef37d24aa48de0ab1a1a9e765921c6e039a1fa7453bd980e272324374397c7a4",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "prefix-primary-C",
+      "input_sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "run_id": "cbae569e-d08f-40d2-922b-0b952c8e6407",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 37.92892125400249,
+      "requests": 7,
+      "trace_calls": 7,
+      "network_failures": 0,
+      "corrections": 0,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 20,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 2,
+          "input_tokens": 4232,
+          "output_tokens": 955,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.06496812000114,
+          "pacing_seconds": 2.8746751860016957,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 3989,
+          "output_tokens": 576,
+          "missing_usage_calls": 0,
+          "transport_seconds": 2.8289227949971973,
+          "pacing_seconds": 7.5917127069988055,
+          "errors": {}
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 3,
+          "input_tokens": 5785,
+          "output_tokens": 467,
+          "missing_usage_calls": 0,
+          "transport_seconds": 3.8061813160020392,
+          "pacing_seconds": 13.948689629996807,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/prefix-primary-C-d816705.json",
+      "artifact_sha256": "119255edc582ca08c0eb75179b17bded053b190775190b630e1363e4c1d625c9",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "prefix-repeat-A",
+      "input_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "run_id": "7a31ff2f-e352-46cb-90e8-f425c77ce514",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 140.5750669730005,
+      "requests": 5,
+      "trace_calls": 5,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 28,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 7,
+      "source_pins": 19,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 5,
+          "input_tokens": 11709,
+          "output_tokens": 2710,
+          "missing_usage_calls": 0,
+          "transport_seconds": 7.722187154005951,
+          "pacing_seconds": 11.235989745000552,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/prefix-repeat-A-d816705.json",
+      "artifact_sha256": "2072493ed3e42b4086e66176e67319dc9734d6c37cdb788c20504acaf3d4dc01",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "prefix-repeat-B",
+      "input_sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+      "run_id": "4a00d7d0-3230-4e1c-b2fe-6358ff1c1b36",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 159.67950290099907,
+      "requests": 8,
+      "trace_calls": 8,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 17,
+      "source_pins": 25,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 3,
+          "input_tokens": 6470,
+          "output_tokens": 1617,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.837014215998352,
+          "pacing_seconds": 6.054698018997442,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 3,
+          "input_tokens": 6136,
+          "output_tokens": 827,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.555004740002914,
+          "pacing_seconds": 7.732312626998464,
+          "errors": {}
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 1,
+          "input_tokens": 1950,
+          "output_tokens": 242,
+          "missing_usage_calls": 0,
+          "transport_seconds": 1.1274126230018737,
+          "pacing_seconds": 4.619809510000778,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 1,
+          "input_tokens": 2034,
+          "output_tokens": 580,
+          "missing_usage_calls": 0,
+          "transport_seconds": 1.951060673000029,
+          "pacing_seconds": 4.740068307000911,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/prefix-repeat-B-d816705.json",
+      "artifact_sha256": "e51b792abfa6a79569738f9b78ce24bd85a5ee9d50458726c2ebefa91890c635",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "prefix-repeat-C",
+      "input_sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+      "run_id": "57b32513-f9d9-4e26-b87e-439f0c8e67f1",
+      "status": "failed",
+      "error_code": "schema_invalid",
+      "wall_seconds": 222.90986337100185,
+      "requests": 13,
+      "trace_calls": 13,
+      "network_failures": 0,
+      "corrections": 2,
+      "coverage": {
+        "complete": true,
+        "total_fragments": 21,
+        "processed_fragments": 21,
+        "warnings": [
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 14,
+      "source_pins": 22,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 2,
+          "input_tokens": 4232,
+          "output_tokens": 966,
+          "missing_usage_calls": 0,
+          "transport_seconds": 4.223725398001989,
+          "pacing_seconds": 4.5885706009976275,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 2,
+          "input_tokens": 4020,
+          "output_tokens": 773,
+          "missing_usage_calls": 0,
+          "transport_seconds": 6.141655781997542,
+          "pacing_seconds": 5.881556202002685,
+          "errors": {}
+        },
+        "ConflictAssessmentVerdict": {
+          "calls": 1,
+          "input_tokens": 1931,
+          "output_tokens": 147,
+          "missing_usage_calls": 0,
+          "transport_seconds": 1.6660730500007048,
+          "pacing_seconds": 3.104633584000112,
+          "errors": {}
+        },
+        "AuthorityDecisionReviewSelection": {
+          "calls": 5,
+          "input_tokens": 10091,
+          "output_tokens": 2798,
+          "missing_usage_calls": 0,
+          "transport_seconds": 49.355599049002194,
+          "pacing_seconds": 12.984081609996792,
+          "errors": {}
+        },
+        "AuthorityDecisionReassessmentSelection": {
+          "calls": 3,
+          "input_tokens": 5803,
+          "output_tokens": 1095,
+          "missing_usage_calls": 0,
+          "transport_seconds": 5.202000283003144,
+          "pacing_seconds": 7.653140615999291,
+          "errors": {}
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/prefix-repeat-C-d816705.json",
+      "artifact_sha256": "c34b11c57fe73513292e8f2eb511596deec152e600edb0d7804ff3c754af60b1",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "resume-primary-A",
+      "input_sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+      "run_id": "074331aa-245e-4765-8fb6-fc84cafc3f0b",
+      "status": "failed",
+      "error_code": "rate_limited",
+      "wall_seconds": 270.14618718399925,
+      "requests": 47,
+      "trace_calls": 47,
+      "network_failures": 1,
+      "corrections": 2,
+      "coverage": {
+        "complete": false,
+        "total_fragments": 189,
+        "processed_fragments": 189,
+        "warnings": [
+          "pdf_layout_and_tables_require_manual_review",
+          "cross_part_semantic_review_required"
+        ]
+      },
+      "requirements": 77,
+      "source_pins": 179,
+      "stages": {
+        "ExtractiveInventory": {
+          "calls": 11,
+          "input_tokens": 26809,
+          "output_tokens": 7889,
+          "missing_usage_calls": 0,
+          "transport_seconds": 22.914320726997175,
+          "pacing_seconds": 0,
+          "errors": {}
+        },
+        "ClarificationSelection": {
+          "calls": 30,
+          "input_tokens": 50061,
+          "output_tokens": 7374,
+          "missing_usage_calls": 1,
+          "transport_seconds": 48.12758254200344,
+          "pacing_seconds": 0,
+          "errors": {
+            "rate_limited": 1
+          }
+        },
+        "DecisionReviewSelection": {
+          "calls": 6,
+          "input_tokens": 9727,
+          "output_tokens": 3238,
+          "missing_usage_calls": 1,
+          "transport_seconds": 11.243061712999406,
+          "pacing_seconds": 0,
+          "errors": {
+            "rate_limited": 1
+          }
+        }
+      },
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/resume-primary-A-429c99b.json",
+      "artifact_sha256": "73efc57efe4774bea149eda332fffaa349e927688af07a57fc4280e59f9dba1f",
+      "invalid_source_pins": 0,
+      "non_verbatim_rows": 0
+    },
+    {
+      "label": "coherent-C-answer-conflict-transport",
+      "kind": "human_answer_review",
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/coherent-C-answer-conflict-transport.json",
+      "trace_calls": 1,
+      "returncode": 0,
+      "stages": {
+        "AuthorityDecisionReviewSelection": {
+          "calls": 1,
+          "input_tokens": 1984,
+          "output_tokens": 442,
+          "missing_usage_calls": 0
+        }
+      }
+    },
+    {
+      "label": "owned-C-answer-conflict-transport",
+      "kind": "human_answer_review",
+      "artifact": "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/owned-C-answer-conflict-transport.json",
+      "trace_calls": 1,
+      "returncode": 0,
+      "stages": {
+        "AuthorityDecisionReviewSelection": {
+          "calls": 1,
+          "input_tokens": 1916,
+          "output_tokens": 469,
+          "missing_usage_calls": 0
+        }
+      }
+    }
+  ],
+  "known_totals": {
+    "calls": 390,
+    "input_tokens": 776873,
+    "output_tokens": 166350,
+    "missing_usage_calls": 2
+  }
+}

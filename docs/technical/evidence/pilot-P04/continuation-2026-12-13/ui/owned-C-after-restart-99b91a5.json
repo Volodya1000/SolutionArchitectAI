@@ -1,0 +1,11 @@
+{
+  "application_sha": "99b91a55c688c099fb599ad921f52e02b5d5a501",
+  "run_id": "5a43e141-c9da-49d4-8a83-d9d59c054b9a",
+  "decision_id": "c2c4dd22-590c-431d-bab8-0a6db6f4bf79",
+  "author": "Локальный архитектор",
+  "created_at": "2026-12-13T12:13:26.170186Z",
+  "answer": "Применяем 24 часа с момента подтверждения. Это решение заменяет срок 48 часов",
+  "reload": true,
+  "human_locations": true,
+  "browser": "159.0.8154.6"
+}
