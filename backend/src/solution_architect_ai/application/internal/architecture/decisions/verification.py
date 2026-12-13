@@ -62,7 +62,7 @@ def _verify_record(
     if review is None:
         return None
     decision_id: UUID = uuid5(
-        record.view.task_id, f"component-responsibility/v1/{record.command.requirement_id}"
+        record.view.task_id, f"component-responsibility/v1/{record.scoped_command.requirement_id}"
     )
     if review.id not in checks and decision_id not in decisions:
         return None

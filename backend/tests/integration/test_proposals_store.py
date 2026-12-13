@@ -56,7 +56,7 @@ async def test_concurrent_claim_replays_one_durable_attempt_and_exact_inputs(
     analysis_sessions: async_sessionmaker[AsyncSession], proposal_chat: UUID
 ) -> None:
     record: ProposalRecord = proposal_record(proposal_chat)
-    retry: ProposalRecord = proposal_record(proposal_chat, command=record.command)
+    retry: ProposalRecord = proposal_record(proposal_chat, command=record.scoped_command)
     context: SqlAlchemyStoreContext[SqlAlchemyProposalStore] = proposal_stores(analysis_sessions)
 
     results: Sequence[tuple[ProposalReceipt, bool]] = await asyncio.gather(
@@ -91,7 +91,9 @@ async def test_workspace_operation_namespace_conflicts_across_chats_without_extr
     first: ProposalRecord = proposal_record(proposal_chat)
     second: ProposalRecord = proposal_record(
         other_chat,
-        command=first.command.model_copy(update={"request_text": "Different architecture request"}),
+        command=first.scoped_command.model_copy(
+            update={"request_text": "Different architecture request"}
+        ),
     )
     context: SqlAlchemyStoreContext[SqlAlchemyProposalStore] = proposal_stores(analysis_sessions)
     operations: tuple[Awaitable[tuple[ProposalReceipt, bool]], ...] = (

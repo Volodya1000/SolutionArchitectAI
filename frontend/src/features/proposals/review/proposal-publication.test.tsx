@@ -1,3 +1,4 @@
+import type { ProposalView } from '../../../shared/api/resources/proposals';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -7,7 +8,6 @@ import { webcrypto } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type {
   OperationView,
-  ProposalView,
   PublicationResult,
   TaskArchitectureStatus,
 } from '../../../shared/api/generated/types.gen';

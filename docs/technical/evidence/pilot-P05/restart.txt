@@ -1,0 +1,18 @@
+35 /tmp/real/trace.jsonl
+200 /api/tasks/ee4060d7-320f-4653-941c-f57a0c3c2fd8/proposals/4fb132f7-97cf-444f-8179-bd702b7f4787/accept 0.78
+A5 restart 15 11
+200 /api/tasks/c18b8c3c-5238-4560-9a23-0d7bd47eb2ff/proposals/f00ee1fa-70a4-414b-9b92-7850108849ef/accept 0.05
+B2 restart 8 4
+200 /api/tasks/eafa77b9-5881-4e1e-8e55-601d35ef67b6/proposals/abd1d3a4-9eae-496b-8cbe-a07e38983d45/accept 0.35
+C4 restart 8 6
+156.0.8078.79
+A restart [ 1440, 1440 ]
+A restart-model [ 1440, 1440 ]
+A restart-narrow [ 390, 390 ]
+B restart [ 1440, 1440 ]
+B restart-model [ 1440, 1440 ]
+B restart-narrow [ 390, 390 ]
+C restart [ 1440, 1440 ]
+C restart-model [ 1440, 1440 ]
+C restart-narrow [ 390, 390 ]
+35 /tmp/real/trace.jsonl

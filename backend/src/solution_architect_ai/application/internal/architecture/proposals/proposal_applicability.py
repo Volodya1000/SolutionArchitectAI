@@ -24,7 +24,6 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
 from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
     applicability_revision_digest,
     preview_view,
-    source_view,
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
@@ -43,6 +42,9 @@ from solution_architect_ai.application.internal.architecture.review.validation i
 )
 from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
+)
+from solution_architect_ai.application.internal.architecture.sources.proposal_source import (
+    source_view,
 )
 from solution_architect_ai.application.internal.context.actor_context import ensure_can_write
 from solution_architect_ai.application.internal.context.architecture_task_context import (
@@ -96,14 +98,18 @@ from solution_architect_ai.domain.proposals import ProposalTransition, transitio
 
 
 def _require_pending(record: ProposalRecord) -> None:
-    if not transition_targets(record.view.status, ProposalTransition.APPLICABILITY):
+    if record.view.design_scope == "initial_architecture" or not transition_targets(
+        record.view.status, ProposalTransition.APPLICABILITY
+    ):
         raise ArchitectureFailure(
             "proposal_state_conflict", "Проверка применимости доступна до принятия предложения"
         )
 
 
 def review_available(record: ProposalRecord, model: ArchitectureModel) -> bool:
-    if not transition_targets(record.view.status, ProposalTransition.APPLICABILITY):
+    if record.view.design_scope == "initial_architecture" or not transition_targets(
+        record.view.status, ProposalTransition.APPLICABILITY
+    ):
         return False
     try:
         context: DesignContext = proposal_context(record, model)
@@ -116,6 +122,9 @@ def review_available(record: ProposalRecord, model: ArchitectureModel) -> bool:
 def current_readiness_view(
     record: ProposalRecord, base: VerifiedProposalBase, codec: ArchitectureCodec
 ) -> ProposalView:
+    if record.view.design_scope == "initial_architecture":
+        validated_candidate(record, base, codec)
+        return record.view
     context: DesignContext = proposal_context(record, base.model)
     response: DesignResponse = DesignResponse.model_validate_json(record.response_json or "")
     candidate: DesignPreview = preview(
@@ -207,8 +216,10 @@ class ProposalApplicability:
         return await self.preflight.load(
             record.view.base_version,
             record.view.base_digest,
-            EntityRevision(record.command.requirement_id, record.command.requirement_revision),
-            record.command.view_id,
+            EntityRevision(
+                record.scoped_command.requirement_id, record.scoped_command.requirement_revision
+            ),
+            record.scoped_command.view_id,
         )
 
     async def get(self, proposal_id: UUID) -> ApplicabilityView:

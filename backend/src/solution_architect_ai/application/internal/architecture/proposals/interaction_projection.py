@@ -11,7 +11,7 @@ from solution_architect_ai.application.internal.architecture.proposals.data_proj
     flow_row,
     snapshot_label,
 )
-from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
+from solution_architect_ai.application.internal.architecture.sources.proposal_source import (
     source_view,
 )
 from solution_architect_ai.application.models.inbound.data_models import (

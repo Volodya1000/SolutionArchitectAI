@@ -15,11 +15,11 @@ export function proposalTitle(request: string): string {
 }
 
 export function rationaleText(proposal: ProposalView): string | null {
-  const row = parseCodedRow(proposal.requirement.text);
+  if (!('text' in proposal.requirement)) return proposal.rationale;
+  const original = proposal.requirement.text;
+  const row = parseCodedRow(original);
   if (!row || !proposal.rationale) return proposal.rationale;
   return displaySegments(proposal.rationale)
-    .map((segment) =>
-      segment.code ? segment.text : segment.text.replaceAll(proposal.requirement.text, row.text),
-    )
+    .map((segment) => (segment.code ? segment.text : segment.text.replaceAll(original, row.text)))
     .join('');
 }

@@ -88,13 +88,15 @@ function AcceptedPublication({
         publishedHead={publishedHead}
         version={version}
       />
-      <PinnedDiagramAction
-        taskId={taskId}
-        chatId={proposal.chat_id}
-        viewId={proposal.view_id}
-        source={{ kind: 'git', sha: proposal.observed_head }}
-        label="Показать схему до изменения"
-      />
+      {!proposal.first_design && (
+        <PinnedDiagramAction
+          taskId={taskId}
+          chatId={proposal.chat_id}
+          viewId={proposal.view_id}
+          source={{ kind: 'git', sha: proposal.observed_head }}
+          label="Показать схему до изменения"
+        />
+      )}
       <PinnedDiagramAction
         taskId={taskId}
         chatId={proposal.chat_id}

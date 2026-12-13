@@ -10,6 +10,8 @@ import re
 from dataclasses import dataclass
 from typing import Literal, TypedDict
 
+from tools.fake_llm.initial import initial_answer
+
 
 @dataclass(frozen=True)
 class CatalogFact:
@@ -165,7 +167,8 @@ def request_manifest(body: object) -> dict[str, object] | None:
         except ValueError:
             continue
         candidate: dict[str, object] = record(payload)
-        if candidate.get("context_version") in (
+        if candidate.get("context_version", candidate.get("contract")) in (
+            "initial-design/v1",
             "design-context-1",
             "design-context-revision-1",
             "design-context-data-1",
@@ -462,6 +465,8 @@ def design_answer(body: object) -> str | None:
     payload: dict[str, object] | None = request_manifest(body)
     if payload is None:
         return None
+    if payload.get("contract") == "initial-design/v1":
+        return json.dumps(initial_answer(), ensure_ascii=False)
     manifest: DesignManifest | None = parse_manifest(payload)
     if manifest is None:
         return json.dumps(needs_input(None), ensure_ascii=False)

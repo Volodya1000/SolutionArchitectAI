@@ -132,7 +132,7 @@ def supported_fixture() -> tuple[DesignContext, DesignResponse]:
     context: DesignContext = build_context(
         base.model,
         base.pins.requirement_refs[0],
-        record.command.view_id,
+        record.scoped_command.view_id,
         record.command.request_text,
     )
     return context, DesignResponse.model_validate_json(record.response_json or "")

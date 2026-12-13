@@ -1,0 +1,501 @@
+{
+ "cases": {
+  "A": {
+   "task_id": "ee4060d7-320f-4653-941c-f57a0c3c2fd8",
+   "analysis": "ea09ac67b152fc01fe7b8334f8039e9bacd443d2edb5bb0dc88d6ecbe38f1176",
+   "run_id": "b58c00c7-5395-4dd7-b302-7e2f590db0b4",
+   "cycle": 0,
+   "resume_version": 0,
+   "active_requirements": 48,
+   "pins": 169,
+   "file": "parts-i-ii.pdf",
+   "sha256": "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6",
+   "draft_sha256": "d0de7db1045d96e0359d38111ea90fe0308ebf0299b9625af5c4f244de6dd296"
+  },
+  "B": {
+   "task_id": "c18b8c3c-5238-4560-9a23-0d7bd47eb2ff",
+   "analysis": "f71b07a5309c8f84b8f1eac0da7cfa65c92256de2cca58652fa18d4f7f3be6d4",
+   "run_id": "f2dbec29-38d8-4f74-ab01-88f1d26d9e17",
+   "cycle": 0,
+   "resume_version": 0,
+   "active_requirements": 7,
+   "pins": 16,
+   "file": "rooms.md",
+   "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+   "draft_sha256": "6e6035ac8701ce1950df9b6b94dc4df4d54176f1dbe01e84717d879122b7cca5"
+  },
+  "C": {
+   "task_id": "eafa77b9-5881-4e1e-8e55-601d35ef67b6",
+   "analysis": "e51a47327b59925ad40f2f2834323035fbf4b981a7d8dbcc6d13ae5033e89ee6",
+   "run_id": "7894aa29-c1c3-43e2-b20d-0291cfe605ab",
+   "cycle": 0,
+   "resume_version": 3,
+   "active_requirements": 14,
+   "pins": 19,
+   "file": "equipment.docx",
+   "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+   "draft_sha256": "05be44ca5f7e846728c9530427f48debe485e66782f3eaf86abd17b365c6e7b0"
+  }
+ },
+ "runs": [
+  {
+   "case": "A",
+   "sha": "ec9afbf93254e0a2d645d9db2e9d97a3d83f8790",
+   "proposal_id": "bbaac362-b044-4537-a39a-524b21932ab8",
+   "status": "failed",
+   "diagnostics": [
+    "budget_exhausted"
+   ],
+   "request_count": 2,
+   "tokens": [
+    {
+     "estimated": 13614,
+     "input": 7493,
+     "output": 1768,
+     "status": "stop"
+    },
+    {
+     "estimated": 17229,
+     "input": 9457,
+     "output": 1684,
+     "status": "stop"
+    }
+   ],
+   "rejection": null,
+   "accepted": null,
+   "after_restart": null
+  },
+  {
+   "case": "B",
+   "sha": "ec9afbf93254e0a2d645d9db2e9d97a3d83f8790",
+   "proposal_id": "03534f39-6663-4d6a-90a6-593464777518",
+   "status": "ready",
+   "diagnostics": [],
+   "request_count": 1,
+   "tokens": [
+    {
+     "estimated": 4917,
+     "input": 3045,
+     "output": 1421,
+     "status": "stop"
+    }
+   ],
+   "rejection": "Справочник не возвращает интервалы занятости. Не видны условие остановки новых броней и отдельный поток чтения.",
+   "accepted": null,
+   "after_restart": null
+  },
+  {
+   "case": "C",
+   "sha": "ec9afbf93254e0a2d645d9db2e9d97a3d83f8790",
+   "proposal_id": "d3aeb409-c372-4869-9bfa-7f93cfdba8ec",
+   "status": "ready",
+   "diagnostics": [],
+   "request_count": 2,
+   "tokens": [
+    {
+     "estimated": 6613,
+     "input": 4112,
+     "output": 1438,
+     "status": "stop"
+    },
+    {
+     "estimated": 9648,
+     "input": 5740,
+     "output": 1428,
+     "status": "stop"
+    }
+   ],
+   "rejection": "Нет связей объектов с решениями A1 и A2. Для выдачи передаётся вся заявка вместо номера заявки и инвентарного номера. Не обосновано применение HTTPS ко всем операциям.",
+   "accepted": null,
+   "after_restart": null
+  },
+  {
+   "case": "A2",
+   "sha": "64ac4d99f098516b6d8c649ac3db654e462231ef",
+   "proposal_id": "c1ac7569-ca0d-4ba9-93ef-a2e15856d234",
+   "status": "ready",
+   "diagnostics": [],
+   "request_count": 1,
+   "tokens": [
+    {
+     "estimated": 14658,
+     "input": 8008,
+     "output": 2634,
+     "status": "stop"
+    }
+   ],
+   "rejection": "Не соединены источник, прокси и получатель, не прослеживается путь данных.",
+   "accepted": null,
+   "after_restart": null
+  },
+  {
+   "case": "B2",
+   "sha": "64ac4d99f098516b6d8c649ac3db654e462231ef",
+   "proposal_id": "eb1b5889-a74e-4822-a0a3-db988e31d217",
+   "status": "ready",
+   "diagnostics": [],
+   "request_count": 1,
+   "tokens": [
+    {
+     "estimated": 5961,
+     "input": 3560,
+     "output": 1712,
+     "status": "stop"
+    }
+   ],
+   "rejection": null,
+   "accepted": {
+    "task_id": "c18b8c3c-5238-4560-9a23-0d7bd47eb2ff",
+    "version": 2,
+    "digest": "716fa7274885d3cb19117bdd9ffab17ec4f81bcb1af2da1fe3c9d4f92d3c6fc6",
+    "view_id": "3c89324a-8f04-5efe-9c64-518633797e73",
+    "head": "9601177b8461596253da0464c09867df9021b6b9",
+    "objects": [
+     "10c8ce97-a45e-5765-a0b8-28e3a265be6b",
+     "38d75f47-9cc0-57d7-81e0-e253e5f67fd0",
+     "3f21a806-6902-5a2d-aa63-c56ed4d3b763",
+     "508d1311-9a81-5948-9138-232900b7aeba",
+     "6255fa95-ac74-5d0b-bf28-af048f3c53e8",
+     "743b350d-c840-546e-9be8-a4b398dcb1f4",
+     "755d40a8-96c7-5abb-9e60-35715f476d99",
+     "c463755e-9312-56ad-a5c2-9d73785adaac"
+    ],
+    "relationships": [
+     "5389231c-a296-5a11-ac72-b435bb853356",
+     "66937725-3718-524d-823f-238f1cf976d9",
+     "7a905cd4-9bfa-5688-9e21-f341872c6cc2",
+     "d905e015-5e13-557e-8ca9-e8d1432d7ae8"
+    ],
+    "status": "accepted",
+    "replay_equal": true
+   },
+   "after_restart": {
+    "task_id": "c18b8c3c-5238-4560-9a23-0d7bd47eb2ff",
+    "version": 2,
+    "digest": "716fa7274885d3cb19117bdd9ffab17ec4f81bcb1af2da1fe3c9d4f92d3c6fc6",
+    "view_id": "3c89324a-8f04-5efe-9c64-518633797e73",
+    "head": "9601177b8461596253da0464c09867df9021b6b9",
+    "objects": [
+     "10c8ce97-a45e-5765-a0b8-28e3a265be6b",
+     "38d75f47-9cc0-57d7-81e0-e253e5f67fd0",
+     "3f21a806-6902-5a2d-aa63-c56ed4d3b763",
+     "508d1311-9a81-5948-9138-232900b7aeba",
+     "6255fa95-ac74-5d0b-bf28-af048f3c53e8",
+     "743b350d-c840-546e-9be8-a4b398dcb1f4",
+     "755d40a8-96c7-5abb-9e60-35715f476d99",
+     "c463755e-9312-56ad-a5c2-9d73785adaac"
+    ],
+    "relationships": [
+     "5389231c-a296-5a11-ac72-b435bb853356",
+     "66937725-3718-524d-823f-238f1cf976d9",
+     "7a905cd4-9bfa-5688-9e21-f341872c6cc2",
+     "d905e015-5e13-557e-8ca9-e8d1432d7ae8"
+    ],
+    "status": "accepted",
+    "replay_equal": true
+   }
+  },
+  {
+   "case": "C2",
+   "sha": "64ac4d99f098516b6d8c649ac3db654e462231ef",
+   "proposal_id": "d0110128-aefd-49c0-96f7-48bc0acb0697",
+   "status": "ready",
+   "diagnostics": [],
+   "request_count": 2,
+   "tokens": [
+    {
+     "estimated": 7657,
+     "input": 4628,
+     "output": 1613,
+     "status": "stop"
+    },
+    {
+     "estimated": 10988,
+     "input": 6459,
+     "output": 1734,
+     "status": "stop"
+    }
+   ],
+   "rejection": "Транспорт получения остатков распространён на сообщения и добавлена неподтверждённая политика повторов.",
+   "accepted": null,
+   "after_restart": null
+  },
+  {
+   "case": "A3",
+   "sha": "cc2f83f71b0baca0d43b8db272ce7977b0622ec8",
+   "proposal_id": "9df1e7e0-ba67-47e6-801f-5ff1b4214bf3",
+   "status": "failed",
+   "diagnostics": [
+    "budget_exhausted"
+   ],
+   "request_count": 2,
+   "tokens": [
+    {
+     "estimated": 15344,
+     "input": 8351,
+     "output": 2547,
+     "status": "stop"
+    },
+    {
+     "estimated": 20278,
+     "input": 11092,
+     "output": 2438,
+     "status": "stop"
+    }
+   ],
+   "rejection": null,
+   "accepted": null,
+   "after_restart": null
+  },
+  {
+   "case": "C3",
+   "sha": "cc2f83f71b0baca0d43b8db272ce7977b0622ec8",
+   "proposal_id": "83dd15af-e60a-4f13-8e14-cf67fe8cafd7",
+   "status": "ready",
+   "diagnostics": [],
+   "request_count": 2,
+   "tokens": [
+    {
+     "estimated": 8343,
+     "input": 4971,
+     "output": 1683,
+     "status": "stop"
+    },
+    {
+     "estimated": 11811,
+     "input": 6877,
+     "output": 1726,
+     "status": "stop"
+    }
+   ],
+   "rejection": "Не подтверждена применимость транспорта чтения остатков к сообщениям. Укажите логические обмены и оставьте технический контракт открытым.",
+   "accepted": null,
+   "after_restart": null
+  },
+  {
+   "case": "A4",
+   "sha": "34e55ba8d020ad31517ceb3007f30eac6e861e47",
+   "proposal_id": "42851574-5e00-4318-87ca-f5df06130d25",
+   "status": "failed",
+   "diagnostics": [
+    "budget_exhausted"
+   ],
+   "request_count": 2,
+   "tokens": [
+    {
+     "estimated": 15514,
+     "input": 8424,
+     "output": 2831,
+     "status": "stop"
+    },
+    {
+     "estimated": 21042,
+     "input": 11488,
+     "output": 3218,
+     "status": "stop"
+    }
+   ],
+   "rejection": null,
+   "accepted": null,
+   "after_restart": null
+  },
+  {
+   "case": "C4",
+   "sha": "34e55ba8d020ad31517ceb3007f30eac6e861e47",
+   "proposal_id": "02da05f2-0a75-4ca4-bd5e-9ef843f26abb",
+   "status": "ready",
+   "diagnostics": [],
+   "request_count": 1,
+   "tokens": [
+    {
+     "estimated": 8513,
+     "input": 5044,
+     "output": 2034,
+     "status": "stop"
+    }
+   ],
+   "rejection": null,
+   "accepted": {
+    "task_id": "eafa77b9-5881-4e1e-8e55-601d35ef67b6",
+    "version": 2,
+    "digest": "96e172752d4d1c3f4a507dec72edff7922b90c3b716a79048c4108642e41093d",
+    "view_id": "757fe865-a0f2-5139-8265-2c1288f7c512",
+    "head": "9601177b8461596253da0464c09867df9021b6b9",
+    "objects": [
+     "496e5303-932e-5b1e-be6e-58d86101e77c",
+     "7f6b2689-15f5-55c4-a9e2-97b5b9bd5589",
+     "94a9abe6-6c68-54d8-90b3-9bb95aaac672",
+     "9b418f0c-bb9c-55d5-b7de-23c91b9a0921",
+     "a08bf62b-d666-5008-8f82-0e5856058e01",
+     "d03a388b-0de0-56f5-b80a-5b44d8381974",
+     "e0ae43a4-f357-5666-84a6-8b8e4d6e960f",
+     "f64bdaf7-8432-5111-a027-e462ab8e7611"
+    ],
+    "relationships": [
+     "010b82d7-1d04-5fc6-87cb-a74cac5dce3f",
+     "066b9436-8e01-5c51-afd9-9131799cbe18",
+     "3f447f55-f407-55a1-b9d6-dfbc5e1f0a87",
+     "60dcce5a-0665-5a7d-8896-870c449757b1",
+     "7a3bcd21-2431-59ea-ab77-cb0d4b0fc02b",
+     "857c1b1d-b28e-59d8-b400-5e03f4b48ac4"
+    ],
+    "status": "accepted",
+    "replay_equal": true
+   },
+   "after_restart": {
+    "task_id": "eafa77b9-5881-4e1e-8e55-601d35ef67b6",
+    "version": 2,
+    "digest": "96e172752d4d1c3f4a507dec72edff7922b90c3b716a79048c4108642e41093d",
+    "view_id": "757fe865-a0f2-5139-8265-2c1288f7c512",
+    "head": "9601177b8461596253da0464c09867df9021b6b9",
+    "objects": [
+     "496e5303-932e-5b1e-be6e-58d86101e77c",
+     "7f6b2689-15f5-55c4-a9e2-97b5b9bd5589",
+     "94a9abe6-6c68-54d8-90b3-9bb95aaac672",
+     "9b418f0c-bb9c-55d5-b7de-23c91b9a0921",
+     "a08bf62b-d666-5008-8f82-0e5856058e01",
+     "d03a388b-0de0-56f5-b80a-5b44d8381974",
+     "e0ae43a4-f357-5666-84a6-8b8e4d6e960f",
+     "f64bdaf7-8432-5111-a027-e462ab8e7611"
+    ],
+    "relationships": [
+     "010b82d7-1d04-5fc6-87cb-a74cac5dce3f",
+     "066b9436-8e01-5c51-afd9-9131799cbe18",
+     "3f447f55-f407-55a1-b9d6-dfbc5e1f0a87",
+     "60dcce5a-0665-5a7d-8896-870c449757b1",
+     "7a3bcd21-2431-59ea-ab77-cb0d4b0fc02b",
+     "857c1b1d-b28e-59d8-b400-5e03f4b48ac4"
+    ],
+    "status": "accepted",
+    "replay_equal": true
+   }
+  },
+  {
+   "case": "A5",
+   "sha": "98d5b67662647bc0a7145c7d9f5a0ff1c4acec8b",
+   "proposal_id": "20ae2ae7-7b7b-4613-bf64-bd5f24e760b0",
+   "status": "ready",
+   "diagnostics": [],
+   "request_count": 2,
+   "tokens": [
+    {
+     "estimated": 15729,
+     "input": 8523,
+     "output": 2797,
+     "status": "stop"
+    },
+    {
+     "estimated": 21193,
+     "input": 11551,
+     "output": 2893,
+     "status": "stop"
+    }
+   ],
+   "rejection": null,
+   "accepted": {
+    "task_id": "ee4060d7-320f-4653-941c-f57a0c3c2fd8",
+    "version": 2,
+    "digest": "b5afd4cbebd30395e325d49f3b21c1e10f8cf48e40b73bf3f8c777b10092f566",
+    "view_id": "ad1005c4-855d-5e5d-9cd6-8217107557c8",
+    "head": "9601177b8461596253da0464c09867df9021b6b9",
+    "objects": [
+     "015d5f0a-deba-5f3c-8521-1adfe2b42423",
+     "1167aa8e-3b4c-5d9e-8fbd-ebc2e8c04c2d",
+     "11ec5326-403d-5a2e-9892-2527741c7fc1",
+     "13bb430a-d18f-5d1e-ac10-d023d33c5c98",
+     "2acd432b-51d1-5d78-b99d-7081c4fb9419",
+     "49e329f6-b04e-54dc-84a1-816c6e33493b",
+     "59151876-e676-5674-8465-09ffcb46741e",
+     "8892982a-e8fc-5962-8cb6-ca84dd2303b0",
+     "96300848-097d-5f58-afdb-1bb2ebf3b122",
+     "b400a736-2db9-58a6-b3d8-28f4f8d1f83b",
+     "c3bf87a4-2c5a-52dd-b6d4-8bdc97b6998a",
+     "cd649ab3-be8f-5342-b27f-7785beb28bdf",
+     "e0bc467c-052e-53e5-aa67-37c619f037e0",
+     "e33ae3b1-2790-5d26-8950-f425ad407dc1",
+     "fd37cef1-6c8a-579f-82c2-2b6b37a85d83"
+    ],
+    "relationships": [
+     "07d1255e-3ca8-57a9-b529-5855c402cbc2",
+     "0b85134c-c56b-5db9-a646-4f3050eed2d8",
+     "3c43b233-1f62-50d9-a8fd-754b2df43dda",
+     "4529bec4-f143-5a58-95ea-cf0f946e0812",
+     "4a427607-7d92-53e8-b679-1fe2c6ac94fa",
+     "8d93625a-6ae6-54dd-b426-ba280439822f",
+     "97534925-aac6-51b5-854b-662a65dc47c9",
+     "a0ded6e8-63e6-5f64-bf73-a1baff25cd3b",
+     "e35f6b52-ad75-524e-8aac-0c710ba1bf12",
+     "ef224585-061d-5056-aef6-389e4008b18c",
+     "f7e551a6-c2cd-5dd9-a34c-178bfa4d83eb"
+    ],
+    "status": "accepted",
+    "replay_equal": true
+   },
+   "after_restart": {
+    "task_id": "ee4060d7-320f-4653-941c-f57a0c3c2fd8",
+    "version": 2,
+    "digest": "b5afd4cbebd30395e325d49f3b21c1e10f8cf48e40b73bf3f8c777b10092f566",
+    "view_id": "ad1005c4-855d-5e5d-9cd6-8217107557c8",
+    "head": "9601177b8461596253da0464c09867df9021b6b9",
+    "objects": [
+     "015d5f0a-deba-5f3c-8521-1adfe2b42423",
+     "1167aa8e-3b4c-5d9e-8fbd-ebc2e8c04c2d",
+     "11ec5326-403d-5a2e-9892-2527741c7fc1",
+     "13bb430a-d18f-5d1e-ac10-d023d33c5c98",
+     "2acd432b-51d1-5d78-b99d-7081c4fb9419",
+     "49e329f6-b04e-54dc-84a1-816c6e33493b",
+     "59151876-e676-5674-8465-09ffcb46741e",
+     "8892982a-e8fc-5962-8cb6-ca84dd2303b0",
+     "96300848-097d-5f58-afdb-1bb2ebf3b122",
+     "b400a736-2db9-58a6-b3d8-28f4f8d1f83b",
+     "c3bf87a4-2c5a-52dd-b6d4-8bdc97b6998a",
+     "cd649ab3-be8f-5342-b27f-7785beb28bdf",
+     "e0bc467c-052e-53e5-aa67-37c619f037e0",
+     "e33ae3b1-2790-5d26-8950-f425ad407dc1",
+     "fd37cef1-6c8a-579f-82c2-2b6b37a85d83"
+    ],
+    "relationships": [
+     "07d1255e-3ca8-57a9-b529-5855c402cbc2",
+     "0b85134c-c56b-5db9-a646-4f3050eed2d8",
+     "3c43b233-1f62-50d9-a8fd-754b2df43dda",
+     "4529bec4-f143-5a58-95ea-cf0f946e0812",
+     "4a427607-7d92-53e8-b679-1fe2c6ac94fa",
+     "8d93625a-6ae6-54dd-b426-ba280439822f",
+     "97534925-aac6-51b5-854b-662a65dc47c9",
+     "a0ded6e8-63e6-5f64-bf73-a1baff25cd3b",
+     "e35f6b52-ad75-524e-8aac-0c710ba1bf12",
+     "ef224585-061d-5056-aef6-389e4008b18c",
+     "f7e551a6-c2cd-5dd9-a34c-178bfa4d83eb"
+    ],
+    "status": "accepted",
+    "replay_equal": true
+   }
+  }
+ ],
+ "profile": {
+  "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+  "model": "gemini-3.1-flash-lite",
+  "context_window": 1048576,
+  "output_limit": 16384,
+  "input_limit": 32768,
+  "shared_context": false,
+  "response_expansion": 2.0,
+  "temperature": 0.2,
+  "approximate_chars_per_token": 2.0,
+  "tokenizer_encoding": null,
+  "concurrency": 1,
+  "structured_mode": "json_text",
+  "service_tokens": 512,
+  "retry": {
+   "network_retries": 1,
+   "validation_retries": 2,
+   "max_total_requests": 128,
+   "deadline_seconds": 1800.0,
+   "request_timeout_seconds": 600.0,
+   "backoff_initial": 60.0,
+   "backoff_max": 60.0,
+   "jitter": 0.1
+  }
+ },
+ "per_proposal_request_cap": 2
+}

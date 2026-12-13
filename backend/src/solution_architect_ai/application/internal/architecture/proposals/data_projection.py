@@ -6,7 +6,7 @@ from uuid import UUID
 from solution_architect_ai.application.internal.architecture.data.data_attributes import (
     attribute_text,
 )
-from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
+from solution_architect_ai.application.internal.architecture.sources.proposal_source import (
     source_view,
 )
 from solution_architect_ai.application.models.inbound.data_models import (

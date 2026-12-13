@@ -146,8 +146,10 @@ def archived_review_for_route(
     assert candidate.model is not None
     context: DesignContext = build_context(
         base.model,
-        EntityRevision(record.command.requirement_id, record.command.requirement_revision),
-        record.command.view_id,
+        EntityRevision(
+            record.scoped_command.requirement_id, record.scoped_command.requirement_revision
+        ),
+        record.scoped_command.view_id,
         record.command.request_text,
     )
     old_preview: DesignPreview = describe_candidate(
@@ -677,8 +679,10 @@ def with_architect_scope(
     """Trusted scope fixture; real HTTP scope writes and source I/O have separate coverage."""
     context: DesignContext = build_context(
         base.model,
-        EntityRevision(record.command.requirement_id, record.command.requirement_revision),
-        record.command.view_id,
+        EntityRevision(
+            record.scoped_command.requirement_id, record.scoped_command.requirement_revision
+        ),
+        record.scoped_command.view_id,
         record.command.request_text,
     )
     response: DesignResponse = DesignResponse.model_validate_json(record.response_json or "")

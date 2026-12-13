@@ -18,6 +18,7 @@ class ProposalErrorCode(StrEnum):
     QUESTION_OPEN = "proposal_question_open"
     REASON_REQUIRED = "proposal_reason_required"
     REQUIREMENT_CONFLICT = "proposal_requirement_conflict"
+    INVALID_SELECTION = "proposal_invalid_selection"
     REVIEW_CONFLICT = "proposal_review_conflict"
     REVISION_CONFLICT = "proposal_revision_conflict"
     RULE_CONFLICT = "proposal_rule_conflict"

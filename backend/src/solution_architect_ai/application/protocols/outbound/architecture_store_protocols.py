@@ -88,7 +88,7 @@ class ArchitectureAnalysisStore(DraftWriter, ArchitectureRevisionRegistry, Proto
     def publication(self) -> PublicationReader: ...
 
     async def analysis_input(
-        self, task_id: UUID, workspace_id: UUID, command: ImportAnalysis
+        self, task_id: UUID, workspace_id: UUID, command: ImportAnalysis, *, latest: bool = False
     ) -> AnalysisSnapshotInput: ...
     async def find_analysis_import(
         self, task_id: UUID, workspace_id: UUID, command: ImportAnalysis
@@ -128,7 +128,13 @@ class ArchitecturePublicationStore(
     def publication(self) -> PublicationStore: ...
 
 
-class ArchitectureProposalReader(ArchitectureReadStore, Protocol):
+class CurrentAnalysisReader(Protocol):
+    async def analysis_input(
+        self, task_id: UUID, workspace_id: UUID, command: ImportAnalysis, *, latest: bool = False
+    ) -> AnalysisSnapshotInput: ...
+
+
+class ArchitectureProposalReader(ArchitectureReadStore, CurrentAnalysisReader, Protocol):
     async def analysis_revision(self, task_id: UUID, run_id: UUID, cycle: int) -> DraftRevision: ...
 
     async def validate_registered_revisions(

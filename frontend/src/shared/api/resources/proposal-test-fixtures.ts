@@ -27,7 +27,9 @@ export const proposalChoicesFixture: ProposalChoices = {
   views: [{ id: fixtureId('view'), name: 'Компоненты отчётности' }],
 };
 
-export const proposalFixture: ProposalView = {
+export const proposalFixture: ProposalView & {
+  requirement: ProposalChoices['requirements'][number];
+} = {
   design_scope: 'component_responsibility',
   data_subject_id: null,
   interaction_subject_id: null,

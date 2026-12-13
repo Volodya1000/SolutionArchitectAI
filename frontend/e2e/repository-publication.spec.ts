@@ -85,6 +85,7 @@ async function importCatalog(page: Page, basis: Draft): Promise<Draft> {
       },
     ],
   };
+  await page.getByText('Импортировать готовый каталог JSON').click();
   await page.getByLabel('Файл каталога JSON').setInputFiles({
     name: 'publication-catalog.json',
     mimeType: 'application/json',

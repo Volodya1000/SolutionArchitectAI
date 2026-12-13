@@ -325,7 +325,7 @@ async def test_reject_and_revise_race_commits_one_terminal_outcome(
     await proposal_api.save(parent)
     child: ProposalRecord = proposal_record(
         proposal_api.chat_id,
-        command=parent.command.model_copy(
+        command=parent.scoped_command.model_copy(
             update={
                 "operation_id": uuid4(),
                 "parent_proposal_id": parent.view.proposal_id,
@@ -360,7 +360,7 @@ async def test_reject_and_revise_race_commits_one_terminal_outcome(
             assert persisted.view.status == "superseded"
             assert (
                 await store.get(child.view.proposal_id)
-            ).command.feedback == "Compare independent worker maintenance."
+            ).scoped_command.feedback == "Compare independent worker maintenance."
             assert set(await store.messages(proposal_api.chat_id)) == {
                 parent.view.message_id,
                 child.view.message_id,

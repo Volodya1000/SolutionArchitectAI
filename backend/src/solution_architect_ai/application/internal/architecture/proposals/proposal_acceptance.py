@@ -35,6 +35,7 @@ from solution_architect_ai.application.internal.context.actor_context import (
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
+from solution_architect_ai.application.models.inbound.first_design import StartFirstDesign
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAcceptanceReceipt,
     ProposalAction,
@@ -60,7 +61,6 @@ from solution_architect_ai.application.protocols.outbound.proposal_protocols imp
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
-from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
@@ -104,12 +104,7 @@ class ProposalAcceptance:
         require_review(record, command)
         require_transition(record.view.status, ProposalAction.ACCEPT)
         try:
-            verified: VerifiedProposalBase = await self.preflight.load(
-                record.view.base_version,
-                record.view.base_digest,
-                EntityRevision(record.command.requirement_id, record.command.requirement_revision),
-                record.view.view_id,
-            )
+            verified: VerifiedProposalBase = await self.preflight.current_base(record)
             validated_candidate(record, verified, self.codec)
             return await self._commit(record, command, digest, verified)
         except ArchitectureFailure as error:
@@ -175,6 +170,10 @@ class ProposalAcceptance:
             verified,
             self.codec,
         )
+        if isinstance(current.command, StartFirstDesign):
+            await self.preflight.verify_first_design(
+                store.architecture, base.model, current.command
+            )
         return await self._save(store, current, command, digest, base)
 
     async def _save(

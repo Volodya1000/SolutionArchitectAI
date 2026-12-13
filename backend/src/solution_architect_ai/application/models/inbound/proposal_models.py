@@ -5,6 +5,10 @@ from uuid import UUID
 
 from pydantic import Field, StringConstraints, field_validator, model_validator
 
+from solution_architect_ai.application.models.inbound.first_design import (
+    FirstDesignBasis,
+    FirstReview,
+)
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 from solution_architect_ai.application.models.inbound.task_models import GitSha
 from solution_architect_ai.domain import proposals
@@ -115,7 +119,7 @@ class ProposalIndexItem(ImmutableDTO):
     status: ProposalStatus
     base_version: int
     base_digest: str
-    requirement: ProposalRequirement
+    requirement: ProposalRequirement | FirstDesignBasis
     created_at: datetime
 
 
@@ -180,9 +184,9 @@ class ProposalProgress(ImmutableDTO):
 class ProposalIdentity(ImmutableDTO):
     data_subject_id: UUID | None = None
     interaction_subject_id: UUID | None = None
-    design_scope: Literal["component_responsibility", "data_flows", "interactions"] = (
-        "component_responsibility"
-    )
+    design_scope: Literal[
+        "component_responsibility", "data_flows", "interactions", "initial_architecture"
+    ] = "component_responsibility"
     proposal_id: UUID
     message_id: UUID
     task_id: UUID
@@ -201,7 +205,7 @@ class ProposalBasis(ImmutableDTO):
     base_head: str
     observed_head: str
     input_digest: str | None = None
-    requirement: ProposalRequirement
+    requirement: ProposalRequirement | FirstDesignBasis
     view_id: UUID
 
 
@@ -230,9 +234,9 @@ class ProposalAcceptanceReceipt(ImmutableDTO):
 class ProposalView(ImmutableDTO):
     data_subject_id: UUID | None = None
     interaction_subject_id: UUID | None = None
-    design_scope: Literal["component_responsibility", "data_flows", "interactions"] = (
-        "component_responsibility"
-    )
+    design_scope: Literal[
+        "component_responsibility", "data_flows", "interactions", "initial_architecture"
+    ] = "component_responsibility"
     proposal_id: UUID
     message_id: UUID
     task_id: UUID
@@ -247,8 +251,9 @@ class ProposalView(ImmutableDTO):
     input_digest: str | None = None
     candidate_digest: str | None = None
     review_digest: str | None = None
-    requirement: ProposalRequirement
+    requirement: ProposalRequirement | FirstDesignBasis
     view_id: UUID
+    first_design: FirstReview | None = Field(default=None, exclude_if=lambda value: value is None)
     rationale: str | None = None
     alternative: str | None = None
     question: str | None = None
@@ -297,6 +302,13 @@ class ProposalView(ImmutableDTO):
 
     @model_validator(mode="after")
     def validate_content(self) -> Self:
+        initial: bool = self.design_scope == "initial_architecture"
+        if initial != isinstance(self.requirement, FirstDesignBasis) or (
+            self.first_design and not initial
+        ):
+            raise ValueError("Proposal scope and basis disagree")
+        if initial and self.status == ProposalStatus.READY and self.first_design is None:
+            raise ValueError("Missing initial composition")
         audit: ProposalDecisionAudit | None = self.decision_audit
         receipt: ProposalAcceptanceReceipt | None = self.acceptance_receipt
         validate_decision_content(

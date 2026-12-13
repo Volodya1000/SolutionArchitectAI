@@ -41,8 +41,26 @@ from solution_architect_ai.persistence.extractions.extraction_store import SqlAl
 from solution_architect_ai.persistence.stored_data import read_stored_json
 
 
+async def require_current_versions(
+    documents: SqlAlchemyDocumentStore, extraction: ExtractionView
+) -> None:
+    for version_id in extraction.version_ids:
+        version: DocumentVersionView = await documents.get_version(version_id)
+        revisions: list[DocumentVersionView] = await documents.list_versions(version.file_id)
+        if not revisions or revisions[0].version_id != version_id:
+            raise ArchitectureFailure(
+                "analysis_version_conflict",
+                "Загружена новая версия документа. Повторите анализ и примите новую основу.",
+            )
+
+
 async def read_analysis_input(
-    session: AsyncSession, actor: ActorContext, workspace_id: UUID, command: ImportAnalysis
+    session: AsyncSession,
+    actor: ActorContext,
+    workspace_id: UUID,
+    command: ImportAnalysis,
+    *,
+    latest: bool = False,
 ) -> AnalysisSnapshotInput:
     queries: ClarificationQueries = ClarificationQueries(session, actor)
     await queries.extraction(command.run_id, lock=True)
@@ -52,8 +70,28 @@ async def read_analysis_input(
     clarification: ClarificationView = await queries.get(command.run_id)
     validate_analysis_selection(extraction, clarification, command)
     documents: SqlAlchemyDocumentStore = SqlAlchemyDocumentStore(session, task_id=actor.task_id)
-    pins: list[SourcePin] = []
+    if latest:
+        await require_current_versions(documents, extraction)
     history: tuple[ClarificationQuestion, ...] = await read_question_history(session, clarification)
+    pins: tuple[SourcePin, ...] = await read_pins(documents, workspace_id, clarification, history)
+    selected: AnalysisSnapshotInput = AnalysisSnapshotInput(
+        extraction,
+        clarification,
+        source_catalogue(pins),
+        "",
+        history,
+    )
+    return replace(selected, input_digest=snapshot_input_digest(selected))
+
+
+async def read_pins(
+    documents: SqlAlchemyDocumentStore,
+    workspace_id: UUID,
+    clarification: ClarificationView,
+    history: tuple[ClarificationQuestion, ...],
+) -> tuple[SourcePin, ...]:
+    pins: list[SourcePin] = []
+    versions: dict[UUID, tuple[DocumentVersionView, StoredParse]] = {}
     sources: list[SourceRef] = [
         source for requirement in clarification.requirements for source in requirement.sources
     ]
@@ -62,16 +100,9 @@ async def read_analysis_input(
         sources.extend((*question.sources, *question.previous_sources))
     source: SourceRef
     for source in sources:
-        pin: SourcePin = await read_source_pin(documents, workspace_id, source)
+        pin: SourcePin = await read_source_pin(documents, workspace_id, source, versions)
         pins.append(pin)
-    selected: AnalysisSnapshotInput = AnalysisSnapshotInput(
-        extraction,
-        clarification,
-        source_catalogue(tuple(pins)),
-        "",
-        history,
-    )
-    return replace(selected, input_digest=snapshot_input_digest(selected))
+    return tuple(pins)
 
 
 async def read_question_history(
@@ -105,7 +136,10 @@ async def read_question_history(
 
 
 async def read_source_pin(
-    documents: SqlAlchemyDocumentStore, workspace_id: UUID, source: SourceRef
+    documents: SqlAlchemyDocumentStore,
+    workspace_id: UUID,
+    source: SourceRef,
+    versions: dict[UUID, tuple[DocumentVersionView, StoredParse]],
 ) -> SourcePin:
     if (
         source.version_id is None
@@ -116,16 +150,21 @@ async def read_source_pin(
         raise ArchitectureFailure(
             "source_unresolved", "Analysis evidence needs an immutable source version and locator"
         )
-    version: DocumentVersionView = await documents.get_version_in_workspace(
-        source.version_id, workspace_id
-    )
-    parsed: StoredParse | None = await documents.get_parse_in_workspace(
-        source.version_id, workspace_id
-    )
-    if parsed is None:
-        raise ArchitectureFailure(
-            "source_unresolved", "Analysis source has no immutable saved parse"
+    if source.version_id not in versions:
+        metadata: DocumentVersionView = await documents.get_version_in_workspace(
+            source.version_id, workspace_id
         )
+        saved: StoredParse | None = await documents.get_parse_in_workspace(
+            source.version_id, workspace_id
+        )
+        if saved is None:
+            raise ArchitectureFailure(
+                "source_unresolved", "Analysis source has no immutable saved parse"
+            )
+        versions[source.version_id] = (metadata, saved)
+    version: DocumentVersionView
+    parsed: StoredParse
+    version, parsed = versions[source.version_id]
     try:
         fragment_id: UUID = UUID(source.fragment_id)
         locator: SourceLocator = SourceLocator(

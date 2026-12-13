@@ -32,8 +32,11 @@ from solution_architect_ai.application.internal.architecture.workspace.architect
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
+from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
+from solution_architect_ai.application.models.inbound.first_design import StartFirstDesign
 from solution_architect_ai.application.models.inbound.sketch_models import SketchView
 from solution_architect_ai.application.models.inbound.task_models import TaskArchitectureStatus
+from solution_architect_ai.application.models.outbound.analysis_models import AnalysisSnapshotInput
 from solution_architect_ai.application.models.outbound.architecture_models import (
     DecodedModel,
     DraftRevision,
@@ -48,11 +51,13 @@ from solution_architect_ai.application.protocols.outbound.architecture_protocols
 from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
     ArchitectureProposalReader,
     ArchitectureReadStore,
+    CurrentAnalysisReader,
 )
 from solution_architect_ai.application.protocols.outbound.sketch_store_protocols import SketchStore
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
+from solution_architect_ai.domain.architecture.analysis import AnalysisSnapshot
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -220,7 +225,50 @@ class ProposalPreflight:
             )
         await verify_proposal_sources(model, self._task.scope, self._sources)
 
+    async def verify_first_design(
+        self, store: CurrentAnalysisReader, model: ArchitectureModel, command: StartFirstDesign
+    ) -> None:
+        snapshot: AnalysisSnapshot | None = model.analysis
+        if (
+            snapshot is None
+            or snapshot.digest != command.analysis_digest
+            or any((model.objects, model.views, model.relationships, model.folders))
+        ):
+            raise ProposalBaseChanged()
+        current: AnalysisSnapshotInput = await store.analysis_input(
+            self._task.binding.task_id,
+            model.workspace_id,
+            ImportAnalysis(
+                operation_id=command.operation_id,
+                expected_version=command.expected_version,
+                run_id=snapshot.run_id,
+                expected_cycle=snapshot.cycle,
+                expected_resume_version=snapshot.resume_version,
+            ),
+            latest=True,
+        )
+        if current.input_digest != snapshot.digest:
+            raise ProposalBaseChanged()
+        for ref in snapshot.requirement_refs:
+            validate_selected_requirement_evidence(model, ref)
+
+    async def initial_base(self, command: StartFirstDesign) -> VerifiedProposalBase:
+        current: VerifiedProposalBase = await self.load(
+            command.expected_version, command.expected_digest
+        )
+        if (command.expected_base_head, command.expected_observed_head) != (
+            current.pins.effective_base_head,
+            current.pins.observed_head,
+        ):
+            raise ProposalBaseChanged()
+        store: ArchitectureProposalReader
+        async with self._task.store_context.open() as store:
+            await self.verify_first_design(store, current.model, command)
+        return current
+
     async def current_base(self, record: ProposalRecord) -> VerifiedProposalBase:
+        if isinstance(record.command, StartFirstDesign):
+            return await self.initial_base(record.command)
         current: VerifiedProposalBase = await self.load(
             record.view.base_version,
             record.view.base_digest,

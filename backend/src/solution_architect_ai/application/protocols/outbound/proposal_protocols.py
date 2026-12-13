@@ -17,6 +17,7 @@ from solution_architect_ai.application.models.outbound.proposal_models import (
 )
 from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
     ArchitectureModelRegistry,
+    CurrentAnalysisReader,
     DraftWriter,
 )
 from solution_architect_ai.application.protocols.outbound.publication_protocols import (
@@ -24,7 +25,9 @@ from solution_architect_ai.application.protocols.outbound.publication_protocols 
 )
 
 
-class ProposalArchitectureStore(DraftWriter, ArchitectureModelRegistry, Protocol):
+class ProposalArchitectureStore(
+    DraftWriter, ArchitectureModelRegistry, CurrentAnalysisReader, Protocol
+):
     """Capabilities used inside the proposal acceptance transaction."""
 
     @property

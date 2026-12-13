@@ -34,21 +34,23 @@ def proposal_context(record: ProposalRecord, model: ArchitectureModel) -> Design
     manifest: DesignContextManifest = MANIFEST_ADAPTER.validate_json(record.context_json)
     context: DesignContext = build_context(
         model,
-        EntityRevision(record.command.requirement_id, record.command.requirement_revision),
-        record.command.view_id,
-        record.command.request_text,
-        record.command.feedback,
-        record.command.design_scope,
+        EntityRevision(
+            record.scoped_command.requirement_id, record.scoped_command.requirement_revision
+        ),
+        record.scoped_command.view_id,
+        record.scoped_command.request_text,
+        record.scoped_command.feedback,
+        record.scoped_command.design_scope,
     )
-    context = focus_data_subject(context, record.command.data_subject_id)
-    context = focus_interaction_subject(context, record.command.interaction_subject_id)
+    context = focus_data_subject(context, record.scoped_command.data_subject_id)
+    context = focus_interaction_subject(context, record.scoped_command.interaction_subject_id)
     if manifest.previous_proposal is not None:
         context = attach_previous_proposal(context, manifest.previous_proposal)
     # The proposal journal freezes the task/chat-authorized sketch at admission.
     # Reuse that immutable snapshot rather than resolving a later chat selection.
     if (
-        record.command.source_sketch_id != record.view.source_sketch_id
-        or record.command.source_sketch_id
+        record.scoped_command.source_sketch_id != record.view.source_sketch_id
+        or record.scoped_command.source_sketch_id
         != (manifest.source_sketch.sketch_id if manifest.source_sketch else None)
         or (
             manifest.source_sketch is not None

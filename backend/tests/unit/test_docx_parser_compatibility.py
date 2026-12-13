@@ -312,3 +312,27 @@ def test_docx_parser_version_is_rejected_for_other_authoritative_formats(kind: s
             parser_version=DOCX_PARSER_VERSION,
         )
     assert failure.value.code == DocumentErrorCode.CORRUPT_PARSE
+
+
+@pytest.mark.anyio
+async def test_batch_reproduces_version_once_but_verifies_each_pin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case: DocxCase = await docx_case(tmp_path, monkeypatch, DOCX_PARSER_VERSION)
+    pin: SourcePin = source_pin(case.saved, case.version)
+    reads: list[UUID] = []
+    original = case.service.get_parse_in_workspace
+
+    async def counted(version_id: UUID, workspace_id: UUID) -> StoredParse:
+        reads.append(version_id)
+        return await original(version_id, workspace_id)
+
+    monkeypatch.setattr(case.service, "get_parse_in_workspace", counted)
+    verifier: SourcePinService = SourcePinService(case.service)
+    results = await verifier.verify_source_pins(
+        case.scope, (pin, replace(pin, parse_digest="0" * 64), replace(pin, quote="wrong"), pin)
+    )
+    assert [result.verified for result in results] == [True, False, False, True]
+    assert reads == [pin.version_id]
+    assert (await verifier.verify_source_pin(case.scope, pin)).verified
+    assert reads == [pin.version_id, pin.version_id]

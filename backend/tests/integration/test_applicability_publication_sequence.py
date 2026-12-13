@@ -434,7 +434,8 @@ async def test_changed_material_or_missing_or_forged_earlier_review_cannot_publi
             row
             for row in changed.decisions
             if any(
-                ref.id == accepted_pair.first.command.requirement_id for ref in row.requirement_refs
+                ref.id == accepted_pair.first.scoped_command.requirement_id
+                for ref in row.requirement_refs
             )
         )
         component: UUID = next(
@@ -501,7 +502,8 @@ async def test_explicit_dependency_does_not_qualify_as_an_independent_addition(
         row.provenance.decision_refs
         for row in model.decisions
         if any(
-            ref.id == accepted_pair.second.command.requirement_id for ref in row.requirement_refs
+            ref.id == accepted_pair.second.scoped_command.requirement_id
+            for ref in row.requirement_refs
         )
     )
     await assert_publication_blocked(proposal_api, accepted_pair)

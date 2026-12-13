@@ -128,6 +128,11 @@ async function submitProposal(
   return zProposalView.parse(await finishedResponse.json());
 }
 
+function assertScoped(
+  value: Proposal['requirement'],
+): asserts value is Extract<Proposal['requirement'], { code: unknown }> {
+  if (!('code' in value)) throw new Error('Expected a scoped requirement');
+}
 function checkedPreview(proposal: Proposal, baseline: ArchitectureState) {
   const model = baseline.draft.model;
   if (!model) throw new Error('Prepared demo has no valid architecture model');
@@ -135,6 +140,7 @@ function checkedPreview(proposal: Proposal, baseline: ArchitectureState) {
   expect(proposal.base_version).toBe(baseline.draft.version);
   expect(proposal.base_digest).toBe(baseline.digest);
   expect(proposal.observed_head).toBe(baseline.status.observed_head);
+  assertScoped(proposal.requirement);
   expect(proposal.requirement.code).toBe('R-01');
   expect(proposal.diff.filter((item) => item.path.startsWith('objects/'))).toEqual([]);
   const decisions = proposal.diff.filter((item) => item.path.startsWith('decisions/'));
@@ -188,6 +194,7 @@ async function checkEvidence(page: Page, proposal: Proposal, baseline: Architect
   await keyboardActivate(page, card.getByText(/^Основания утверждений \(/));
   await expect(card.getByText(related.original_text, { exact: true }).first()).toBeVisible();
   await expect(card.getByText(rule.text, { exact: true }).first()).toBeVisible();
+  if (!('sources' in proposal.requirement)) throw new Error('Expected a scoped requirement');
   const source = proposal.requirement.sources[0];
   if (!source) throw new Error('R-01 must retain its historical source quotation');
   await checkHistoricalSource(page, proposal, source);
@@ -203,7 +210,7 @@ async function checkEvidence(page: Page, proposal: Proposal, baseline: Architect
 async function checkHistoricalSource(
   page: Page,
   proposal: Proposal,
-  source: Proposal['requirement']['sources'][number],
+  source: Extract<Proposal['requirement'], { sources: unknown }>['sources'][number],
 ) {
   const card = proposalCard(page, proposal);
   const pinnedSource = `/api/tasks/${proposal.task_id}/architecture-draft/revisions/${String(proposal.base_version)}/sources/${source.id}/parsed`;

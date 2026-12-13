@@ -109,7 +109,7 @@ def test_context_copy_cannot_detach_digest_from_manifest() -> None:
     context: DesignContext = build_context(
         base.model,
         base.pins.requirement_refs[0],
-        record.command.view_id,
+        record.scoped_command.view_id,
         record.command.request_text,
     )
     with pytest.raises(ValueError, match="digest"):
@@ -123,7 +123,7 @@ def test_context_rejects_mutable_aliases_in_a_completed_snapshot() -> None:
     context: DesignContext = build_context(
         base.model,
         base.pins.requirement_refs[0],
-        record.command.view_id,
+        record.scoped_command.view_id,
         record.command.request_text,
     )
     with pytest.raises(ValueError, match="mutable values"):
@@ -138,7 +138,7 @@ def test_context_copy_preserves_the_design_scope(field: str) -> None:
     context: DesignContext = build_context(
         base.model,
         base.pins.requirement_refs[0],
-        record.command.view_id,
+        record.scoped_command.view_id,
         record.command.request_text,
     )
     with pytest.raises(ValueError, match="selection requires"):

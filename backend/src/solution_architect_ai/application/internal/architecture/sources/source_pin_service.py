@@ -163,16 +163,26 @@ class SourcePinService:
         self, scope: RepositoryScope, pins: tuple[SourcePin, ...]
     ) -> tuple[SourceVerification, ...]:
         results: list[SourceVerification] = []
-        pin: SourcePin
+        versions: dict[UUID, DocumentVersionView] = {}
+        parses: dict[UUID, StoredParse | str] = {}
         for pin in pins:
-            results.append(await self.verify_source_pin(scope, pin))
+            if pin.version_id not in versions:
+                versions[pin.version_id] = await self.document_service.get_version_in_workspace(
+                    pin.version_id, scope.workspace_id
+                )
+            results.append(await self._verify(scope, pin, versions[pin.version_id], parses))
         return tuple(results)
 
     async def verify_source_pin(self, scope: RepositoryScope, pin: SourcePin) -> SourceVerification:
-        # Resolve by server-owned IDs and workspace before accessing any storage key.
-        version: DocumentVersionView = await self.document_service.get_version_in_workspace(
-            pin.version_id, scope.workspace_id
-        )
+        return (await self.verify_source_pins(scope, (pin,)))[0]
+
+    async def _verify(
+        self,
+        scope: RepositoryScope,
+        pin: SourcePin,
+        version: DocumentVersionView,
+        parses: dict[UUID, StoredParse | str],
+    ) -> SourceVerification:
         reason: str | None = None
         if not metadata_matches(pin, version):
             reason = "source_metadata_mismatch"
@@ -181,7 +191,7 @@ class SourcePinService:
         ):
             reason = "source_identity_mismatch"
         else:
-            reason = await self.verify_source_parse(scope, pin, version)
+            reason = await self._check_evidence(scope, pin, version, parses)
         return SourceVerification(
             source_id=pin.id,
             version_id=pin.version_id,
@@ -198,11 +208,23 @@ class SourcePinService:
             reason=reason,
         )
 
-    async def verify_source_parse(
-        self, scope: RepositoryScope, pin: SourcePin, version: DocumentVersionView
+    async def _check_evidence(
+        self,
+        scope: RepositoryScope,
+        pin: SourcePin,
+        version: DocumentVersionView,
+        parses: dict[UUID, StoredParse | str],
     ) -> str | None:
+        if pin.version_id not in parses:
+            parses[pin.version_id] = await self._read_parse(scope, pin)
+        saved: StoredParse | str = parses[pin.version_id]
+        if isinstance(saved, str):
+            return saved
+        return None if evidence_matches(pin, saved, version) else "source_evidence_mismatch"
+
+    async def _read_parse(self, scope: RepositoryScope, pin: SourcePin) -> StoredParse | str:
         try:
-            saved: StoredParse = await self.document_service.get_parse_in_workspace(
+            return await self.document_service.get_parse_in_workspace(
                 pin.version_id, scope.workspace_id
             )
         except DocumentFailure as error:
@@ -211,7 +233,6 @@ class SourcePinService:
             return error.code.value
         except Missing:
             return "source_parse_missing"
-        return None if evidence_matches(pin, saved, version) else "source_evidence_mismatch"
 
     async def read_pinned_source(
         self, scope: RepositoryScope, pin: SourcePin, part: SourcePart

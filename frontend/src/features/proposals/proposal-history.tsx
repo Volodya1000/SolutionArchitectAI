@@ -58,7 +58,8 @@ function ProposalList({ items }: { items: ProposalIndexItem[] }) {
               {displayText(item.request_text)}
             </TaskLink>
             <p>
-              {item.requirement.code &&
+              {'code' in item.requirement &&
+              item.requirement.code &&
               !displayTitle(item.requirement.title).startsWith(`${item.requirement.code} · `)
                 ? `${item.requirement.code} · `
                 : ''}

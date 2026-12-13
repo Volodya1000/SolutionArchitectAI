@@ -170,6 +170,7 @@ it('validates an uploaded catalogue and sends only the chosen named objects with
     }),
   );
   show();
+  await userEvent.click(await screen.findByText('Импортировать готовый каталог JSON'));
   const upload = await screen.findByLabelText('Файл каталога JSON');
   expect(screen.getByRole('button', { name: 'Скачать шаблон каталога' })).toBeVisible();
   await userEvent.upload(upload, new File(['{}'], 'broken.json', { type: 'application/json' }));
@@ -231,6 +232,7 @@ it('retains a child revision link when its parent has been superseded', async ()
 it('keeps the latest selected catalogue when an earlier file finishes reading late', async () => {
   server.use(http.get('/api/tasks/:task/architecture-draft', () => HttpResponse.json(basis)));
   show();
+  await userEvent.click(await screen.findByText('Импортировать готовый каталог JSON'));
   const upload = await screen.findByLabelText('Файл каталога JSON');
   const first = JSON.stringify({
     objects: [{ id: fixtureId('slow-catalogue'), name: 'Поздний первый каталог', kind: 'system' }],

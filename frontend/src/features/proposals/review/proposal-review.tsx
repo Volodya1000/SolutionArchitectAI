@@ -40,14 +40,16 @@ export function ProposalReview({ proposal, taskId }: { proposal: ProposalView; t
         <ProposalSketchSource taskId={taskId} sketchId={proposal.source_sketch_id} />
       )}
       <ProposalExplanation proposal={proposal} />
-      <ProposalEvidence
-        requirement={proposal.requirement}
-        taskId={taskId}
-        version={proposal.base_version}
-        compact
-      />
+      {'sources' in proposal.requirement && (
+        <ProposalEvidence
+          requirement={proposal.requirement}
+          taskId={taskId}
+          version={proposal.base_version}
+          compact
+        />
+      )}
       <ProposalUncertainty proposal={proposal} />
-      <ProposalClaims proposal={proposal} taskId={taskId} />
+      {!proposal.first_design && <ProposalClaims proposal={proposal} taskId={taskId} />}
       <ProposalApplicability proposal={proposal} taskId={taskId} />
       <ProposalDiff proposal={proposal} />
       <ProposalStaleComparison proposal={proposal} />

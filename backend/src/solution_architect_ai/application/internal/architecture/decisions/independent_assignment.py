@@ -98,7 +98,7 @@ def _unlinked_component(assignment: AcceptedAssignment) -> bool:
 
 
 def _without_allocated_node(view: View, addition: AcceptedAssignment) -> View:
-    if view.id != addition.record.command.view_id:
+    if view.id != addition.record.scoped_command.view_id:
         return view
     allocated: UUID = uuid5(addition.record.view.proposal_id, "visual/component-responsibility/v1")
     return replace(view, nodes=tuple(node for node in view.nodes if node.id != allocated))

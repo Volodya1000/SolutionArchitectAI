@@ -13,6 +13,12 @@ from solution_architect_ai.application.internal.architecture.design.design_decis
 from solution_architect_ai.application.internal.architecture.design.design_profile import (
     design_profile,
 )
+from solution_architect_ai.application.internal.architecture.initial.context import (
+    FirstDesignContext,
+)
+from solution_architect_ai.application.internal.architecture.initial.validation import (
+    validate_response,
+)
 from solution_architect_ai.application.internal.architecture.review.response_validation import (
     validate_component_response,
     validate_data_response,
@@ -27,7 +33,11 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.models.first_design_models import (
+    FirstDesignResponse,
+)
 from solution_architect_ai.application.internal.prompts.design_prompt import design_messages
+from solution_architect_ai.application.internal.prompts.first_design_prompt import first_messages
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
@@ -38,6 +48,21 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 class ArchitectureDesignAgent:
     def __init__(self, structured_output_generator: StructuredOutputGenerator) -> None:
         self.structured_output_generator: StructuredOutputGenerator = structured_output_generator
+
+    async def first_design(
+        self, context: FirstDesignContext, profile: ModelProfile, budget: ExecutionBudget
+    ) -> FirstDesignResponse:
+        return await self.structured_output_generator.generate(
+            StructuredRequest(
+                first_messages(context),
+                profile,
+                correction_guidance="Return the entire corrected packet. Use participant keys in exchanges. Keep verified decisions in refs. Do not add undocumented capabilities.",
+                retain_last_response=True,
+            ),
+            FirstDesignResponse,
+            budget,
+            validator=partial(validate_response, context=context),
+        )
 
     async def design(
         self,

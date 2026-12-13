@@ -3,6 +3,7 @@
 from dataclasses import dataclass, replace
 from uuid import UUID
 
+from solution_architect_ai.application.models.inbound.first_design import FirstReview
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAcceptanceReceipt,
@@ -27,6 +28,7 @@ from solution_architect_ai.domain.proposals import (
 
 
 class ProposalExplanation(ImmutableDTO):
+    first_design: FirstReview | None = None
     rationale: str | None = None
     alternative: str | None = None
     question: str | None = None

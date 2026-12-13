@@ -219,6 +219,7 @@ async function prepareTask(page: Page) {
       },
     ],
   };
+  await page.getByText('Импортировать готовый каталог JSON').click();
   await page.getByLabel('Файл каталога JSON').setInputFiles({
     name: 'synthetic-catalog.json',
     mimeType: 'application/json',

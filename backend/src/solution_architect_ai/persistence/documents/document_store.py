@@ -224,11 +224,7 @@ class SqlAlchemyDocumentStore:
     async def prepare(
         self, command: UploadDocument, size: int, digest: str, payload_digest: str
     ) -> UploadOperationView:
-        task: TaskRow | None = await self.session.scalar(
-            select(TaskRow).where(TaskRow.id == self.task_id).with_for_update()
-        )
-        if task is None:
-            raise Missing("task")
+        await self._lock_task()
         existing: DocumentUploadRow | None = await self.upload_row(command.operation_id)
         if existing is not None:
             if existing.payload_digest != payload_digest:
@@ -280,7 +276,16 @@ class SqlAlchemyDocumentStore:
         await self.session.flush()
         return upload_view(row)
 
+    async def _lock_task(self) -> None:
+        task: TaskRow | None = await self.session.scalar(
+            select(TaskRow).where(TaskRow.id == self.task_id).with_for_update()
+        )
+        if task is None:
+            raise Missing("task")
+
     async def complete(self, operation_id: UUID) -> DocumentVersionView:
+        # Serialize version visibility with acceptance before taking the upload lock.
+        await self._lock_task()
         row: DocumentUploadRow | None = await self.upload_row(operation_id)
         if row is None:
             raise Missing("document_upload")

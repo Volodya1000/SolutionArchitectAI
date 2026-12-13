@@ -104,7 +104,7 @@ async def read_ready_review(
     root: str = f"/api/tasks/{record.view.task_id}/proposals/{record.view.proposal_id}"
     response: httpx.Response = await client.get(root)
     assert response.status_code == 200, response.text
-    assert response.json()["source_sketch_id"] == str(record.command.source_sketch_id)
+    assert response.json()["source_sketch_id"] == str(record.scoped_command.source_sketch_id)
     if ambiguous:
         assert response.json()["status"] == "needs_input"
         assert response.json()["actions"] == ["revise"]
@@ -136,7 +136,7 @@ async def read_ready_review(
     ready: ProposalView = ProposalView.model_validate_json(response.content)
     assert ready.status == ProposalStatus.READY
     assert ready.actions == ("reject", "revise", "accept")
-    assert ready.source_sketch_id == record.command.source_sketch_id
+    assert ready.source_sketch_id == record.scoped_command.source_sketch_id
     assert ready.input_digest == record.view.input_digest
     refreshed: httpx.Response = await client.get(root)
     assert refreshed.status_code == 200, refreshed.text
@@ -165,7 +165,7 @@ async def accept_exact_review(
     assert response.status_code == 200, response.text
     assert response.json()["status"] == "accepted"
     assert response.json()["actions"] == []
-    assert response.json()["source_sketch_id"] == str(record.command.source_sketch_id)
+    assert response.json()["source_sketch_id"] == str(record.scoped_command.source_sketch_id)
     assert response.json()["accepted_digest"] == ready.candidate_digest
     assert (await case.resources.drafts.get()).canonical_json == before.candidate_json
     async with proposal_stores(case.resources.sessions).open() as store:
