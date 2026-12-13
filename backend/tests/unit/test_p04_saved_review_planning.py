@@ -27,6 +27,7 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
 )
 from solution_architect_ai.application.internal.models.conflict_agent_models import (
     ConflictAssessmentPayload,
+    ConflictAssessmentSelection,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
@@ -167,7 +168,7 @@ class ConfirmSavedConflictModel:
     async def invoke[T: BaseModel](
         self, request: StructuredRequest, schema: type[T]
     ) -> StructuredResponse[T]:
-        assert schema == ConflictAssessmentVerdict
+        assert schema in (ConflictAssessmentVerdict, ConflictAssessmentSelection)
         self.requests.append(request)
         payload: ConflictAssessmentPayload = ConflictAssessmentPayload.model_validate_json(
             request.messages[1].content
@@ -185,6 +186,15 @@ class ConfirmSavedConflictModel:
             else "Недостаточно оснований: контекст фрагмента неполный.",
             evidence=evidence,
         )
+        if schema == ConflictAssessmentSelection:
+            return StructuredResponse(
+                ConflictAssessmentSelection(
+                    status=verdict.status,
+                    reason=verdict.reason,
+                    evidence_fragment_ids=[item.fragment_id for item in evidence],
+                ).model_dump_json(),
+                "stop",
+            )
         return StructuredResponse(verdict.model_dump_json(), "stop")
 
 

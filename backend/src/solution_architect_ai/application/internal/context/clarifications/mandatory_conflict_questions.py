@@ -31,6 +31,7 @@ from solution_architect_ai.domain.requirements import EvidenceStatus
 class ConflictQuestionPolicy:
     text_limit: int = 16000
     require_complete_basis: bool = False
+    source_choice: bool = False
 
 
 def same_source_clause(left: SourceRef, right: SourceRef) -> bool:
@@ -106,13 +107,15 @@ def uncovered_conflicts(
 
 
 def mandatory_conflict_question(
-    requirement: RequirementView, assessment: ConflictAssessment
+    requirement: RequirementView, assessment: ConflictAssessment, *, source_choice: bool = False
 ) -> ClarificationQuestion:
 
     return ClarificationQuestion(
         id=uuid4(),
         gap_key=f"mandatory-conflict:{requirement_fingerprint(requirement)}",
-        text="Как устранить противоречие обязательному правилу?",
+        text="Какое из противоречащих исходных условий нужно применять?"
+        if source_choice
+        else "Как устранить противоречие обязательному правилу?",
         basis=assessment.reason,
         dependent_decision="Результат, зависящий от обязательного правила",
         blocking=True,
@@ -159,7 +162,9 @@ def bind_confirmed_conflicts(
         )
 
         if question is None:
-            question = mandatory_conflict_question(requirement, assessment)
+            question = mandatory_conflict_question(
+                requirement, assessment, source_choice=question_policy.source_choice
+            )
             result.append(question)
 
         else:

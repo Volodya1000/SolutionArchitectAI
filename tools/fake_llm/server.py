@@ -104,6 +104,28 @@ def controlled_conflict_evidence(
     ][:2]
 
 
+def conflict_assessment_answer(body: object) -> str:
+    conflict_evidence: list[dict[str, str]] = controlled_conflict_evidence(document_fragments(body))
+    return json.dumps(
+        {
+            "status": "confirmed" if len(conflict_evidence) == 2 else "candidate",
+            "reason": "Требование противоречит обязательному правилу. Требуется фактическое урегулирование."
+            if len(conflict_evidence) == 2
+            else "Недостаточно исходных утверждений для подтверждения конфликта",
+            **(
+                {
+                    "evidence_fragment_ids": [item["fragment_id"] for item in conflict_evidence]
+                    if len(conflict_evidence) == 2
+                    else []
+                }
+                if schema_property_requested(body, "evidence_fragment_ids")
+                else {"evidence": conflict_evidence if len(conflict_evidence) == 2 else []}
+            ),
+        },
+        ensure_ascii=False,
+    )
+
+
 def extracted_requirements(body: object) -> str:
     if schema_field_requested(body, "source_fragment_ids"):
         return extractive_inventory(body)
@@ -449,19 +471,7 @@ def structured_answer(body: object) -> str:
     if design is not None:
         return design
     if any(payload.get("role") == "conflict_assessment" for payload in request_payloads(body)):
-        conflict_evidence: list[dict[str, str]] = controlled_conflict_evidence(
-            document_fragments(body)
-        )
-        return json.dumps(
-            {
-                "status": "confirmed" if len(conflict_evidence) == 2 else "candidate",
-                "reason": "Требование противоречит обязательному правилу. Требуется фактическое урегулирование."
-                if len(conflict_evidence) == 2
-                else "Недостаточно исходных утверждений для подтверждения конфликта",
-                "evidence": conflict_evidence if len(conflict_evidence) == 2 else [],
-            },
-            ensure_ascii=False,
-        )
+        return conflict_assessment_answer(body)
     if any(payload.get("role") == "clarification_review" for payload in request_payloads(body)):
         review_payload: dict[str, object] = next(
             payload

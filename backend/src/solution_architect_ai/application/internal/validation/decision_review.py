@@ -207,12 +207,13 @@ def coherent_review(context: ClarificationContext) -> bool:
     return (
         context.pipeline_versions is not None
         and context.pipeline_versions.clarification_review_prompt_version
-        in {"clarify-review-15", "clarify-review-16"}
+        in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
     )
 
 
 def decision_diagnostics(context: ClarificationContext) -> bool:
     return (
         context.pipeline_versions is not None
-        and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-16"
+        and context.pipeline_versions.clarification_review_prompt_version
+        in {"clarify-review-16", "clarify-review-17"}
     )

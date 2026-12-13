@@ -56,6 +56,7 @@ def clarification_revision(version: str | None = None) -> PromptRevision:
 
 def source_review_revision(version: str | None = None) -> PromptRevision:
     historical: dict[str, str] = {
+        "clarify-review-16": p04_revisions.SOURCE_REVIEW_16,
         "clarify-review-15": p04_revisions.SOURCE_REVIEW_15,
         "clarify-review-14": p04_revisions.SOURCE_REVIEW_14,
         "clarify-review-13": p04_revisions.SOURCE_REVIEW_13,
@@ -76,6 +77,8 @@ def source_review_revision(version: str | None = None) -> PromptRevision:
 
 
 def conflict_assessment_revision(version: str | None = None) -> PromptRevision:
+    if version == "conflict-assessment-2":
+        return PromptRevision(version, p04_revisions.CONFLICT_ASSESSMENT_2)
     return select_revision(
         version,
         PromptRevision(

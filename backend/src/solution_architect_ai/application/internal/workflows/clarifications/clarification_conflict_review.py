@@ -116,7 +116,7 @@ class ClarificationConflictReview:
         key: str = self.cache.key(
             context,
             self.agent.request(requirement, context),
-            ConflictAssessmentVerdict,
+            self.agent.schema(context),
             requirement,
         )
         saved: ClarificationStepResult | None = await self.cache.load(key)
@@ -141,7 +141,7 @@ class ClarificationConflictReview:
             progress.restore_requests(saved.model_requests)
         if not isinstance(saved, ConflictAssessmentWindowResult):
             raise StoredExtractionCorrupt("stored_extraction_corrupt")
-        validate_conflict_assessment(saved.verdict, context)
+        validate_conflict_assessment(saved.verdict, context, requirement)
         return saved.verdict
 
     async def run(
@@ -167,7 +167,7 @@ class ClarificationConflictReview:
         if (
             context.pipeline_versions is None
             or context.pipeline_versions.clarification_review_prompt_version
-            not in {"clarify-review-15", "clarify-review-16"}
+            not in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
         ):
             return assessments
         return await self.include_proposed(context, proposed or [], assessments, budget, progress)
@@ -213,6 +213,6 @@ class ClarificationConflictReview:
             self.agent.generator,
             budget.correction_retries,
             request_builder=request,
-            response_schema=ConflictAssessmentVerdict,
+            response_schema=self.agent.schema(original),
         ).plan(original, include_requirements=False)
         return [with_question_sources(context, question) for context in windows]

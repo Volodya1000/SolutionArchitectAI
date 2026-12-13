@@ -79,6 +79,7 @@ class ClarificationEvidenceAgent:
             "clarify-review-14",
             "clarify-review-15",
             "clarify-review-16",
+            "clarify-review-17",
         }:
             return (
                 AuthorityDecisionReassessmentSelection
@@ -101,12 +102,12 @@ class ClarificationEvidenceAgent:
         compact: bool = (
             context.pipeline_versions is not None
             and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-14", "clarify-review-15", "clarify-review-16"}
+            in {"clarify-review-14", "clarify-review-15", "clarify-review-16", "clarify-review-17"}
         )
         dense: bool = (
             context.pipeline_versions is not None
             and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-15", "clarify-review-16"}
+            in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
         )
         fragments: list[ContextSource] = review_prompt_fragments(
             context,
@@ -137,6 +138,7 @@ class ClarificationEvidenceAgent:
                     "clarify-review-14",
                     "clarify-review-15",
                     "clarify-review-16",
+                    "clarify-review-17",
                 }
                 else [],
             ),

@@ -131,7 +131,7 @@ class ClarificationReview:
         source_conflicts: bool = (
             original.pipeline_versions is not None
             and original.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-15", "clarify-review-16"}
+            in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
         )
         conflicts: ClarificationConflictReview = ClarificationConflictReview(
             self.clarification_agent.structured_output_generator, self.review_cache
@@ -139,7 +139,9 @@ class ClarificationReview:
         assessments: list[ConflictAssessment] = []
         if source_conflicts:
             assessments = await conflicts.run(original, windows, budget, progress, questions)
-            questions = self.bind_conflicts(original, questions, assessments, decision_review)
+            questions = self.bind_legacy_pre_review_conflicts(
+                original, questions, assessments, decision_review
+            )
         if decision_review:
             questions = await self.review_decisions(original, questions, budget, progress)
         if not source_conflicts:
@@ -172,6 +174,23 @@ class ClarificationReview:
         return ClarificationReviewResult(retained, progress.coverage, assessments)
 
     @staticmethod
+    def bind_legacy_pre_review_conflicts(
+        original: ClarificationContext,
+        questions: list[ClarificationQuestion],
+        assessments: list[ConflictAssessment],
+        decision_review: bool,
+    ) -> list[ClarificationQuestion]:
+        if (
+            original.pipeline_versions is not None
+            and original.pipeline_versions.clarification_review_prompt_version
+            in {"clarify-review-15", "clarify-review-16"}
+        ):
+            return ClarificationReview.bind_conflicts(
+                original, questions, assessments, decision_review
+            )
+        return questions
+
+    @staticmethod
     def bind_conflicts(
         original: ClarificationContext,
         questions: list[ClarificationQuestion],
@@ -191,7 +210,11 @@ class ClarificationReview:
                 original.all_fragments or original.part.fragments
             ),
             question_policy=ConflictQuestionPolicy(
-                max(1, original.profile.input_budget // 2), decision_review
+                max(1, original.profile.input_budget // 2),
+                decision_review,
+                source_choice=original.pipeline_versions is not None
+                and original.pipeline_versions.clarification_review_prompt_version
+                == "clarify-review-17",
             ),
         )
 
@@ -240,6 +263,7 @@ class ClarificationReview:
                 "clarify-review-14",
                 "clarify-review-15",
                 "clarify-review-16",
+                "clarify-review-17",
             }
         )
         return (

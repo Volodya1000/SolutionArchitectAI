@@ -13,6 +13,7 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
 )
 from solution_architect_ai.application.internal.models.conflict_agent_models import (
     ConflictAssessmentPayload,
+    ConflictAssessmentSelection,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.prompts.revisions import (
@@ -20,6 +21,12 @@ from solution_architect_ai.application.internal.prompts.revisions import (
 )
 from solution_architect_ai.application.internal.validation.clarification_validation import (
     resolve_evidence,
+)
+from solution_architect_ai.application.internal.validation.conflict_selection import (
+    bind_conflict_selection,
+    candidate_source_ids,
+    validate_bound_conflict_evidence,
+    validate_conflict_selection,
 )
 from solution_architect_ai.application.internal.validation.evidence import verify_evidence
 from solution_architect_ai.application.internal.validation.validation_errors import (
@@ -45,16 +52,25 @@ from solution_architect_ai.domain.requirements import EvidenceStatus
 
 
 def validate_conflict_assessment(
-    verdict: ConflictAssessmentVerdict, context: ClarificationContext
+    verdict: ConflictAssessmentVerdict,
+    context: ClarificationContext,
+    requirement: RequirementView | None = None,
 ) -> None:
     index: int
     evidence: Evidence
+    sources: list[SourceRef] = []
     for index, evidence in enumerate(verdict.evidence):
         source: SourceRef = verify_evidence(resolve_evidence(evidence, context), context.part)
         if source.status != EvidenceStatus.VERIFIED:
             raise EvidenceValidationFailure(
                 f"evidence.{index}", source.reason or "unverified evidence", source
             )
+        sources.append(source)
+    if (
+        requirement is not None
+        and ConflictAssessmentAgent.schema(context) == ConflictAssessmentSelection
+    ):
+        validate_bound_conflict_evidence(verdict, sources, requirement, context)
 
 
 class ConflictAssessmentAgent:
@@ -62,14 +78,29 @@ class ConflictAssessmentAgent:
         self.generator: StructuredOutputGenerator = generator
 
     @staticmethod
+    def schema(
+        context: ClarificationContext,
+    ) -> type[ConflictAssessmentSelection | ConflictAssessmentVerdict]:
+        return (
+            ConflictAssessmentSelection
+            if context.pipeline_versions is not None
+            and context.pipeline_versions.conflict_assessment_prompt_version
+            == "conflict-assessment-3"
+            else ConflictAssessmentVerdict
+        )
+
+    @staticmethod
     def request(requirement: RequirementView, context: ClarificationContext) -> StructuredRequest:
         current: bool = (
             context.pipeline_versions is not None
             and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-15", "clarify-review-16"}
+            in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
         )
         payload: ConflictAssessmentPayload = ConflictAssessmentPayload(
             candidate_description=requirement.normalized_text,
+            candidate_fragment_ids=candidate_source_ids(requirement, context)
+            if ConflictAssessmentAgent.schema(context) == ConflictAssessmentSelection
+            else [],
             fragments=[
                 ContextSource(
                     fragment_id=alias,
@@ -88,7 +119,7 @@ class ConflictAssessmentAgent:
                     conflict_assessment_revision(
                         context.pipeline_versions.conflict_assessment_prompt_version
                         if context.pipeline_versions
-                        else None
+                        else "conflict-assessment-2"
                     ).text,
                 ),
                 StructuredMessage(MessageRole.USER, payload.model_dump_json()),
@@ -99,16 +130,29 @@ class ConflictAssessmentAgent:
     async def assess(
         self, requirement: RequirementView, context: ClarificationContext, budget: ExecutionBudget
     ) -> ConflictAssessmentVerdict:
-        verdict: ConflictAssessmentVerdict = await self.generator.generate(
-            self.request(requirement, context),
-            ConflictAssessmentVerdict,
-            budget,
-            validator=partial(validate_conflict_assessment, context=context),
-        )
+        verdict: ConflictAssessmentVerdict
+        if self.schema(context) == ConflictAssessmentSelection:
+            selection: ConflictAssessmentSelection = await self.generator.generate(
+                self.request(requirement, context),
+                ConflictAssessmentSelection,
+                budget,
+                validator=partial(
+                    validate_conflict_selection, requirement=requirement, context=context
+                ),
+            )
+            verdict = bind_conflict_selection(selection, requirement, context)
+            validate_conflict_assessment(verdict, context)
+        else:
+            verdict = await self.generator.generate(
+                self.request(requirement, context),
+                ConflictAssessmentVerdict,
+                budget,
+                validator=partial(validate_conflict_assessment, context=context),
+            )
         if (
             context.pipeline_versions is not None
             and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-11", "clarify-review-15", "clarify-review-16"}
+            in {"clarify-review-11", "clarify-review-15", "clarify-review-16", "clarify-review-17"}
         ):
             verdict.reason = humanize_source_labels(verdict.reason, context)
         return verdict

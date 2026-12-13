@@ -78,6 +78,7 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
     )
     previous_metadata: ExtractionPipelineVersions = current.model_copy(
         update={
+            "conflict_assessment_prompt_version": "conflict-assessment-2",
             "extraction_prompt_version": "extract-14",
             "extraction_contract_version": "requirements-5",
             "clarification_prompt_version": "clarify-12",
@@ -86,6 +87,7 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
     )
     previous_authority: ExtractionPipelineVersions = current.model_copy(
         update={
+            "conflict_assessment_prompt_version": "conflict-assessment-2",
             "extraction_prompt_version": "extract-14",
             "extraction_contract_version": "requirements-5",
             "clarification_prompt_version": "clarify-12",
@@ -94,6 +96,7 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
     )
     previous_compact: ExtractionPipelineVersions = current.model_copy(
         update={
+            "conflict_assessment_prompt_version": "conflict-assessment-2",
             "extraction_prompt_version": "extract-14",
             "extraction_contract_version": "requirements-5",
             "clarification_review_prompt_version": "clarify-review-14",
@@ -101,9 +104,16 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
     )
     previous_coherent: ExtractionPipelineVersions = current.model_copy(
         update={
+            "conflict_assessment_prompt_version": "conflict-assessment-2",
             "extraction_prompt_version": "extract-15",
             "extraction_contract_version": "requirements-6",
             "clarification_review_prompt_version": "clarify-review-15",
+        }
+    )
+    previous_prefix: ExtractionPipelineVersions = current.model_copy(
+        update={
+            "clarification_review_prompt_version": "clarify-review-16",
+            "conflict_assessment_prompt_version": "conflict-assessment-2",
         }
     )
     return versions in (
@@ -116,4 +126,5 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
         previous_authority,
         previous_compact,
         previous_coherent,
+        previous_prefix,
     )

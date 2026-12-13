@@ -19,3 +19,9 @@ class DecisionReviewValidationFailure(ValueError):
     def __init__(self, reason: str) -> None:
         super().__init__(reason)
         self.diagnostic: str = "decisions: " + reason
+
+
+class ConflictAssessmentValidationFailure(ValueError):
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.diagnostic: str = "candidate: " + reason
