@@ -206,34 +206,56 @@ class ClarificationReview:
         windows: list[ClarificationContext] = await self.source_review_windows(
             original, question, budget
         )
-        verdicts: list[DecisionReviewVerdict] = []
         frozen_review: bool = (
             original.pipeline_versions is not None
             and original.pipeline_versions.clarification_review_prompt_version
             == "clarify-review-12"
         )
-        if frozen_review:
-            first: SourceReviewVerdict = await self.review_evidence(
-                question, windows[0], budget, progress
-            )
-            if not isinstance(first, DecisionReviewVerdict):
-                raise StoredExtractionCorrupt("stored_extraction_corrupt")
-            verdicts.append(first)
-            if len(windows) == 1 or not retain_necessary_decisions(verdicts):
-                return verdicts
-            windows = await self.source_review_windows(
-                replace(original, review_components=tuple(first.decisions)), question, budget
-            )
+        return (
+            await self.review_frozen_windows(original, question, windows, budget, progress)
+            if frozen_review
+            else [
+                await self.review_decision_window(question, context, budget, progress)
+                for context in windows
+            ]
+        )
+
+    async def review_frozen_windows(
+        self,
+        original: ClarificationContext,
+        question: ClarificationQuestion,
+        windows: list[ClarificationContext],
+        budget: ExecutionBudget,
+        progress: ClarificationReviewProgress,
+    ) -> list[DecisionReviewVerdict]:
+        first: DecisionReviewVerdict = await self.review_decision_window(
+            question, windows[0], budget, progress
+        )
+        verdicts: list[DecisionReviewVerdict] = [first]
+        if len(windows) == 1 or not retain_necessary_decisions(verdicts):
+            return verdicts
+        windows = await self.source_review_windows(
+            replace(original, review_components=tuple(first.decisions)), question, budget
+        )
         for context in windows:
-            verdict: SourceReviewVerdict = await self.review_evidence(
-                question, context, budget, progress
-            )
-            if not isinstance(verdict, DecisionReviewVerdict):
-                raise StoredExtractionCorrupt("stored_extraction_corrupt")
-            verdicts.append(verdict)
-            if frozen_review and not retain_necessary_decisions(verdicts):
+            verdicts.append(await self.review_decision_window(question, context, budget, progress))
+            if not retain_necessary_decisions(verdicts):
                 break
         return verdicts
+
+    async def review_decision_window(
+        self,
+        question: ClarificationQuestion,
+        context: ClarificationContext,
+        budget: ExecutionBudget,
+        progress: ClarificationReviewProgress,
+    ) -> DecisionReviewVerdict:
+        verdict: SourceReviewVerdict = await self.review_evidence(
+            question, context, budget, progress
+        )
+        if not isinstance(verdict, DecisionReviewVerdict):
+            raise StoredExtractionCorrupt("stored_extraction_corrupt")
+        return verdict
 
     async def source_review_windows(
         self,

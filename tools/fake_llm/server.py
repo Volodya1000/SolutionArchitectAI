@@ -319,25 +319,32 @@ def decision_review_answer(body: object, verdict: dict[str, object]) -> str:
     }
     if schema_field_requested(body, "assessments"):
         result.pop("decisions")
-        components: object = payload.get("components", [])
         result["assessments"] = (
             []
-            if resolved or not isinstance(components, list)
-            else [
-                {
-                    "component_index": component["component_index"],
-                    "in_scope": True,
-                    "premise_supported": True,
-                    "answer_present": False,
-                    "design_dependency": "blocking" if blocking else "nonblocking",
-                    "reason": "Требуется то же исходное решение",
-                    "evidence_fragment_ids": identifiers,
-                }
-                for component in components
-                if isinstance(component, dict)
-            ]
+            if resolved
+            else fixed_assessments(payload.get("components", []), identifiers, blocking)
         )
     return json.dumps(result, ensure_ascii=False)
+
+
+def fixed_assessments(
+    components: object, identifiers: list[str], blocking: bool
+) -> list[dict[str, object]]:
+    if not isinstance(components, list):
+        return []
+    return [
+        {
+            "component_index": component["component_index"],
+            "in_scope": True,
+            "premise_supported": True,
+            "answer_present": False,
+            "design_dependency": "blocking" if blocking else "nonblocking",
+            "reason": "Требуется то же исходное решение",
+            "evidence_fragment_ids": identifiers,
+        }
+        for component in components
+        if isinstance(component, dict)
+    ]
 
 
 def request_payloads(body: object) -> list[dict[str, object]]:
