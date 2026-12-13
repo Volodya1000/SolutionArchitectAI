@@ -15,6 +15,9 @@ class SourceReviewSubject(DTO):
     basis: str
     dependent_decision: str
     mandatory_conflict: str | None = None
+    subject_fragment_ids: list[str] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )
 
 
 class SourceReviewComponent(SourceReviewSubject):

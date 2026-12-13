@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_coalesced_requirement_pin_remains_verified_and_selectable_in_question_context _
+
+    def test_coalesced_requirement_pin_remains_verified_and_selectable_in_question_context() -> None:
+        source: ParsedDocument = document(uuid4(), FIRST + SECOND)
+        requirement: RequirementView = referenced_requirement(source, source.fragments[0])
+        legacy: ClarificationContext = ClarificationContextBuilder().build((source,), [requirement], [], [], ModelProfile("test", StructuredMode.JSON_TEXT, 16384, 2048))
+        current: ClarificationContext = ClarificationContextBuilder().build_fragments(legacy.part.fragments, [requirement], [], [], legacy.profile, pipeline_versions=current_extraction_pipeline_versions())
+        evidence = current.payload.requirements[0].evidence
+>       assert [item.fragment_id for item in evidence] == list(current.source_aliases)
+E       AssertionError: assert ['8fe73ef8-aa...3e5fcaf1d14f'] == ['f0:0:39', 'f0:39:91']
+E
+E         At index 0 diff: '8fe73ef8-aa34-453a-a476-3e5fcaf1d14f' != 'f0:0:39'
+E         Right contains one more item: 'f0:39:91'
+E         Use -v to get more diff
+
+backend/tests/unit/test_source_range_selection.py:149: AssertionError
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_source_range_selection.py::test_coalesced_requirement_pin_remains_verified_and_selectable_in_question_context
+1 failed, 18 deselected in 0.22s

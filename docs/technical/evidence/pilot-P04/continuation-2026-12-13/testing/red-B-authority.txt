@@ -1,0 +1,40 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_saved_B_architect_owned_storage_and_arbitration_cannot_become_stakeholder_blockers[0] _
+
+index = 0
+
+    @pytest.mark.parametrize("index", [0, 1])
+    def test_saved_B_architect_owned_storage_and_arbitration_cannot_become_stakeholder_blockers(index: int) -> None:
+        path: Path = RESULTS.parent / "continuation-2026-12-13/results/metadata-primary-B-3b438f4.json"
+        saved: dict[str, object] = json.loads(path.read_text())
+        view: dict[str, object] = TypeAdapter(dict[str, object]).validate_python(saved["clarifications"])
+        questions: list[ClarificationQuestion] = TypeAdapter(list[ClarificationQuestion]).validate_python(view["questions"])
+        review: ReviewedQuestionDecision = assessed(questions[index])
+        review.need = DecisionNeedProof(authority="architect", requires_stakeholder_choice=False, minimum_compliant_behavior=("Own booking persistence; read-only room catalog." if index == 0 else "Confirm one concurrent request; return conflict and current availability to the other."), reason="The stated outcome is complete; choosing an implementation does not require adding a stakeholder rule.")
+>       assert not retain_necessary_decisions([verdict(review)])
+E       AssertionError: assert not [ClarificationQuestion(id=UUID('3a60c97c-aeed-465f-ad07-019666a60c70'), gap_key='1ee1b045-c58b-4faf-a382-282419839bf5:...ts={UUID('c20960cf-aa3e-4b44-9130-7d4a3cf939dd'): '25401761cd63934a6ee4ca8006b9413a688fd77c2609ceba062638d03afd7051'})]
+E        +  where [ClarificationQuestion(id=UUID('3a60c97c-aeed-465f-ad07-019666a60c70'), gap_key='1ee1b045-c58b-4faf-a382-282419839bf5:...ts={UUID('c20960cf-aa3e-4b44-9130-7d4a3cf939dd'): '25401761cd63934a6ee4ca8006b9413a688fd77c2609ceba062638d03afd7051'})] = retain_necessary_decisions([DecisionReviewVerdict(resolved=False, reason='Проверены все независимые решения.', evidence=[], answer_decision_ids=[...', reason='The stated outcome is complete; choosing an implementation does not require adding a stakeholder rule.'))])])
+
+backend/tests/unit/test_p04_decision_regressions.py:162: AssertionError
+_ test_saved_B_architect_owned_storage_and_arbitration_cannot_become_stakeholder_blockers[1] _
+
+index = 1
+
+    @pytest.mark.parametrize("index", [0, 1])
+    def test_saved_B_architect_owned_storage_and_arbitration_cannot_become_stakeholder_blockers(index: int) -> None:
+        path: Path = RESULTS.parent / "continuation-2026-12-13/results/metadata-primary-B-3b438f4.json"
+        saved: dict[str, object] = json.loads(path.read_text())
+        view: dict[str, object] = TypeAdapter(dict[str, object]).validate_python(saved["clarifications"])
+        questions: list[ClarificationQuestion] = TypeAdapter(list[ClarificationQuestion]).validate_python(view["questions"])
+        review: ReviewedQuestionDecision = assessed(questions[index])
+        review.need = DecisionNeedProof(authority="architect", requires_stakeholder_choice=False, minimum_compliant_behavior=("Own booking persistence; read-only room catalog." if index == 0 else "Confirm one concurrent request; return conflict and current availability to the other."), reason="The stated outcome is complete; choosing an implementation does not require adding a stakeholder rule.")
+>       assert not retain_necessary_decisions([verdict(review)])
+E       AssertionError: assert not [ClarificationQuestion(id=UUID('fa94f3a4-b04a-47ab-8500-4262453dce62'), gap_key='1ee1b045-c58b-4faf-a382-282419839bf5:...ts={UUID('34e8cfde-20c4-4413-a7d9-7af2e806a3e9'): '1d8fb3b2a0f47a303422f2dffc8042c87bc82659caffe13204e846bca1a36cee'})]
+E        +  where [ClarificationQuestion(id=UUID('fa94f3a4-b04a-47ab-8500-4262453dce62'), gap_key='1ee1b045-c58b-4faf-a382-282419839bf5:...ts={UUID('34e8cfde-20c4-4413-a7d9-7af2e806a3e9'): '1d8fb3b2a0f47a303422f2dffc8042c87bc82659caffe13204e846bca1a36cee'})] = retain_necessary_decisions([DecisionReviewVerdict(resolved=False, reason='Проверены все независимые решения.', evidence=[], answer_decision_ids=[...', reason='The stated outcome is complete; choosing an implementation does not require adding a stakeholder rule.'))])])
+
+backend/tests/unit/test_p04_decision_regressions.py:162: AssertionError
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_p04_decision_regressions.py::test_saved_B_architect_owned_storage_and_arbitration_cannot_become_stakeholder_blockers[0]
+FAILED backend/tests/unit/test_p04_decision_regressions.py::test_saved_B_architect_owned_storage_and_arbitration_cannot_become_stakeholder_blockers[1]
+2 failed, 6 deselected in 0.68s

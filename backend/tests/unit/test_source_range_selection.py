@@ -20,14 +20,22 @@ from solution_architect_ai.application.internal.context.source_selections import
     source_selection_bindings,
 )
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    QuestionCandidate,
     QuestionSelection,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
+    RequirementEvidenceContext,
+)
+from solution_architect_ai.application.internal.models.extraction_output import (
+    RequirementsInventory,
 )
 from solution_architect_ai.application.internal.models.extractive_inventory import (
     ExtractiveInventory,
     SelectedRequirement,
+)
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    current_extraction_pipeline_versions,
 )
 from solution_architect_ai.application.internal.validation.extractive_inventory import (
     bind_inventory,
@@ -80,7 +88,7 @@ def test_adjacent_norms_in_one_physical_fragment_have_distinct_selectable_ranges
         blocking=True,
         subject_fragment_ids=[aliases[1]],
     )
-    bound = bind_question_selection(candidate, context)
+    bound: QuestionCandidate = bind_question_selection(candidate, context)
     assert bound.requirement_ids == [str(context.requirements[1].id)]
     assert [item.quote for item in bound.evidence] == [SECOND]
     assert (
@@ -134,9 +142,73 @@ def test_extractive_row_uses_one_authentic_contiguous_span_within_one_physical_f
         contradictions=[],
         non_requirement_fragments=[],
     )
-    bound = bind_inventory(selected, context.part)
+    bound: RequirementsInventory = bind_inventory(selected, context.part)
     assert [item.quote for item in bound.requirements[0].evidence] == [FIRST + SECOND]
     assert bound.requirements[0].normalized_text == FIRST + SECOND
+
+
+def test_coalesced_requirement_pin_remains_verified_and_selectable_in_question_context() -> None:
+    source: ParsedDocument = document(uuid4(), FIRST + SECOND)
+    requirement: RequirementView = referenced_requirement(source, source.fragments[0])
+    legacy: ClarificationContext = ClarificationContextBuilder().build(
+        (source,),
+        [requirement],
+        [],
+        [],
+        ModelProfile("test", StructuredMode.JSON_TEXT, 16384, 2048),
+    )
+    current: ClarificationContext = ClarificationContextBuilder().build_fragments(
+        legacy.part.fragments,
+        [requirement],
+        [],
+        [],
+        legacy.profile,
+        pipeline_versions=current_extraction_pipeline_versions(),
+    )
+    evidence: list[RequirementEvidenceContext] = current.payload.requirements[0].evidence
+    assert [item.fragment_id for item in evidence] == list(current.source_aliases)
+    assert [item.candidate_quote for item in evidence] == [FIRST, SECOND]
+    assert all(item.status == "verified" and item.source_available for item in evidence)
+    assert current.payload.requirements[0].fragment_ids == list(current.source_aliases)
+    assert len(legacy.payload.requirements[0].evidence) == 1
+    assert legacy.payload.requirements[0].evidence[0].candidate_quote == FIRST + SECOND
+
+
+@pytest.mark.parametrize("change", ["none", "version", "quote"])
+def test_projection_keeps_exact_partial_bounds_and_never_repairs_an_invalid_source_pin(
+    change: str,
+) -> None:
+    source: ParsedDocument = document(uuid4(), FIRST + SECOND)
+    requirement: RequirementView = referenced_requirement(source, source.fragments[0])
+    requirement.sources[0].quote = FIRST[10:] + SECOND[:-7]
+    if change == "version":
+        requirement.sources[0].version_id = uuid4()
+    elif change == "quote":
+        requirement.sources[0].quote += "invented"
+    legacy: ClarificationContext = ClarificationContextBuilder().build(
+        (source,),
+        [requirement],
+        [],
+        [],
+        ModelProfile("test", StructuredMode.JSON_TEXT, 16384, 2048),
+    )
+    current: ClarificationContext = ClarificationContextBuilder().build_fragments(
+        legacy.part.fragments,
+        [requirement],
+        [],
+        [],
+        legacy.profile,
+        pipeline_versions=current_extraction_pipeline_versions(),
+    )
+    if change == "none":
+        assert [item.candidate_quote for item in current.payload.requirements[0].evidence] == [
+            FIRST[10:],
+            SECOND[:-7],
+        ]
+        assert all(item.status == "verified" for item in current.payload.requirements[0].evidence)
+    else:
+        assert all(item.status == "unverified" for item in current.payload.requirements[0].evidence)
+        assert not current.payload.requirements[0].fragment_ids
 
 
 @pytest.mark.parametrize("changed", ["offset", "version", "sha", "locator", "text"])

@@ -273,11 +273,7 @@ def decision_review_answer(body: object, verdict: dict[str, object]) -> str:
     subject: dict[str, object] = (
         payload["question"] if isinstance(payload["question"], dict) else {}
     )
-    identifiers: list[str] = [
-        fragment["fragment_id"]
-        for fragment in fragments
-        if MANDATORY_CONFLICT_MARKER not in fragment["text"]
-    ][:1]
+    identifiers: list[str] = decision_subject_identifiers(subject, fragments)
     blocking: bool = not any(
         "[clarification:nonblocking]" in fragment["text"] for fragment in fragments
     )
@@ -324,7 +320,47 @@ def decision_review_answer(body: object, verdict: dict[str, object]) -> str:
             if resolved
             else fixed_assessments(payload.get("components", []), identifiers, blocking)
         )
-    return json.dumps(result, ensure_ascii=False)
+    return json.dumps(authority_review_output(body, result), ensure_ascii=False)
+
+
+def authority_review_output(body: object, result: dict[str, object]) -> dict[str, object]:
+    if not schema_field_requested(body, "needs"):
+        return result
+    return {
+        **result,
+        "needs": []
+        if result.get("resolved") is True
+        else fixed_need_proofs(result.get("assessments", result.get("decisions"))),
+    }
+
+
+def decision_subject_identifiers(
+    subject: dict[str, object], fragments: list[dict[str, str]]
+) -> list[str]:
+    supplied: object = subject.get("subject_fragment_ids")
+    if isinstance(supplied, list) and supplied:
+        return [item for item in supplied if isinstance(item, str)]
+    return [
+        fragment["fragment_id"]
+        for fragment in fragments
+        if MANDATORY_CONFLICT_MARKER not in fragment["text"]
+    ][:1]
+
+
+def fixed_need_proofs(components: object) -> list[dict[str, object]]:
+    if not isinstance(components, list):
+        return []
+    return [
+        {
+            "component_index": component["component_index"],
+            "authority": "stakeholder",
+            "requires_stakeholder_choice": True,
+            "minimum_compliant_behavior": "The explicit incomplete rule needs the owner's response policy.",
+            "reason": "The missing response is a business decision in the controlled fixture.",
+        }
+        for component in components
+        if isinstance(component, dict)
+    ]
 
 
 def fixed_assessments(

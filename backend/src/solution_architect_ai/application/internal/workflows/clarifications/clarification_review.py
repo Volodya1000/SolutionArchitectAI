@@ -125,8 +125,8 @@ class ClarificationReview:
         questions: list[ClarificationQuestion] = await self.collect_questions(
             windows, budget, progress
         )
-        decision_review: bool = (
-            self.clarification_evidence_agent.schema(original) is DecisionReviewSelection
+        decision_review: bool = issubclass(
+            self.clarification_evidence_agent.schema(original), DecisionReviewSelection
         )
         if decision_review:
             questions = await self.review_decisions(original, questions, budget, progress)
@@ -209,7 +209,7 @@ class ClarificationReview:
         frozen_review: bool = (
             original.pipeline_versions is not None
             and original.pipeline_versions.clarification_review_prompt_version
-            == "clarify-review-12"
+            in {"clarify-review-12", "clarify-review-13"}
         )
         return (
             await self.review_frozen_windows(original, question, windows, budget, progress)
@@ -268,9 +268,12 @@ class ClarificationReview:
         # Review requests contain sources and history, not the candidate registry.
         # Measure that exact request instead of inheriting its much smaller windows.
         def bind(context: ClarificationContext) -> ClarificationContext:
-            if self.clarification_evidence_agent.schema(original) in (
-                DecisionReviewSelection,
-                DecisionReassessmentSelection,
+            if issubclass(
+                self.clarification_evidence_agent.schema(original),
+                (
+                    DecisionReviewSelection,
+                    DecisionReassessmentSelection,
+                ),
             ):
                 context = with_question_sources(context, question)
                 for component in original.review_components:

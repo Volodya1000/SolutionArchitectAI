@@ -19,6 +19,9 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
     ClarificationContext,
 )
 from solution_architect_ai.application.internal.models.decision_review_selection import (
+    AuthorityDecisionReassessmentSelection,
+    AuthorityDecisionReviewSelection,
+    DecisionNeedAssessment,
     DecisionReassessmentSelection,
     DecisionReviewSelection,
 )
@@ -33,6 +36,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationQuestion,
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    DecisionNeedProof,
     DecisionReviewVerdict,
     ReviewedQuestionDecision,
 )
@@ -78,6 +82,8 @@ def bind_decision_review(
                 ],
             )
         )
+    if isinstance(selection, AuthorityDecisionReviewSelection):
+        bind_need_proofs(reviews, selection.needs)
     verdict: DecisionReviewVerdict = DecisionReviewVerdict(
         resolved=selection.resolved,
         reason=humanize_source_labels(selection.reason, context),
@@ -133,5 +139,23 @@ def bind_decision_reassessment(
             for item in selection.assessments
         ],
     )
+    if isinstance(selection, AuthorityDecisionReassessmentSelection):
+        bind_need_proofs(verdict.decisions, selection.needs)
     validate_source_review(verdict, context, question)
     return verdict
+
+
+def bind_need_proofs(
+    reviews: list[ReviewedQuestionDecision], needs: list[DecisionNeedAssessment]
+) -> None:
+    by_index: dict[int, DecisionNeedAssessment] = {item.component_index: item for item in needs}
+    if len(by_index) != len(needs) or set(by_index) != {item.component_index for item in reviews}:
+        raise ValueError("each decision requires its own authority and necessity proof")
+    for review in reviews:
+        need: DecisionNeedAssessment = by_index[review.component_index]
+        review.need = DecisionNeedProof(
+            authority=need.authority,
+            requires_stakeholder_choice=need.requires_stakeholder_choice,
+            minimum_compliant_behavior=need.minimum_compliant_behavior,
+            reason=need.reason,
+        )

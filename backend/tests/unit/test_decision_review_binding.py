@@ -42,8 +42,11 @@ from solution_architect_ai.application.internal.models.clarification_review_inpu
     SourceReviewPayload,
 )
 from solution_architect_ai.application.internal.models.decision_review_selection import (
+    AuthorityDecisionReassessmentSelection,
+    AuthorityDecisionReviewSelection,
     DecisionAssessmentSelection,
     DecisionEvidenceAssessment,
+    DecisionNeedAssessment,
     DecisionReassessmentSelection,
     DecisionReviewSelection,
 )
@@ -152,8 +155,22 @@ def review_context() -> tuple[ClarificationContext, ClarificationQuestion]:
     return context, question
 
 
+def need_proofs(indices: list[int]) -> list[DecisionNeedAssessment]:
+    return [
+        DecisionNeedAssessment(
+            component_index=index,
+            authority="external_contract",
+            requires_stakeholder_choice=True,
+            minimum_compliant_behavior="Hold the transition unconfirmed until the external acknowledgement.",
+            reason="The external contract must establish commitment and failure outcomes.",
+        )
+        for index in indices
+    ]
+
+
 def review_selection() -> DecisionReviewSelection:
-    return DecisionReviewSelection(
+    return AuthorityDecisionReviewSelection(
+        needs=need_proofs([0]),
         resolved=False,
         reason="The acknowledgement policy is needed.",
         evidence_fragment_ids=[],
@@ -250,6 +267,52 @@ def test_every_review_window_keeps_the_subject_norm_even_when_the_partition_is_e
     assert set(complete.source_aliases) == {"f0", "f1"}
 
 
+def test_review_expands_a_prefix_citation_to_the_complete_governing_norm_without_borrowing_another_norm() -> (
+    None
+):
+    context: ClarificationContext
+    question: ClarificationQuestion
+    context, question = review_context()
+    question.sources = [source.model_copy(deep=True) for source in question.sources]
+    question.sources[0].quote = question.sources[0].quote[:20]
+    partial: ClarificationContext = replace(
+        context,
+        part=replace(
+            context.part,
+            fragments=(
+                replace(context.part.fragments[0], text=context.part.fragments[0].text[:20]),
+            ),
+        ),
+        all_fragments=context.part.fragments,
+    )
+    complete: ClarificationContext = with_question_sources(partial, question)
+    assert complete.part.fragments == (context.part.fragments[0],)
+    assert context.part.fragments[1] not in complete.part.fragments
+
+
+async def test_each_current_review_component_requires_an_authority_proof() -> None:
+    context: ClarificationContext
+    question: ClarificationQuestion
+    context, question = review_context()
+    selection: AuthorityDecisionReviewSelection = AuthorityDecisionReviewSelection.model_validate(
+        review_selection().model_dump() | {"needs": []}
+    )
+    agent: ClarificationEvidenceAgent = ClarificationEvidenceAgent(
+        StructuredOutputGenerator(
+            ClarificationModel(selection.model_dump_json()),
+            GenerationPolicy(1, 10, 0, 1, 0, 12000),
+            LangChainTokenCounter(2, chat_prompt=False),
+            TenacityRetryExecutor(),
+            AsyncioTechnicalExecution(),
+            PydanticResponseDecoder(),
+        )
+    )
+    with pytest.raises(StructuredGenerationFailure, match="schema_invalid"):
+        await agent.review(
+            question, context, ExecutionBudget(1, monotonic() + 10, 10, correction_retries=0)
+        )
+
+
 @pytest.fixture(name="saved_A_reviews")
 def saved_a_reviews_fixture() -> list[DecisionReviewSelection]:
     path: Path = (
@@ -265,6 +328,13 @@ async def test_saved_A_unnecessary_components_stop_review_without_claiming_full_
     context: ClarificationContext
     question: ClarificationQuestion
     context, question = review_context()
+    assert context.pipeline_versions is not None
+    context = replace(
+        context,
+        pipeline_versions=context.pipeline_versions.model_copy(
+            update={"clarification_review_prompt_version": "clarify-review-12"}
+        ),
+    )
     assert [len(item.decisions) for item in saved_A_reviews] == [2, 1, 1, 2, 2]
     first: DecisionReviewSelection = saved_A_reviews[0]
     for item in first.decisions:
@@ -311,8 +381,9 @@ class CanonicalReviewModel(ClarificationModel):
     ) -> StructuredResponse[T]:
         self.payload = (
             review_selection().model_dump_json()
-            if schema is DecisionReviewSelection
-            else DecisionReassessmentSelection(
+            if issubclass(schema, DecisionReviewSelection)
+            else AuthorityDecisionReassessmentSelection(
+                needs=need_proofs([0]),
                 resolved=False,
                 reason="The required external acknowledgement is still undecided.",
                 evidence_fragment_ids=[],
@@ -393,7 +464,8 @@ async def test_reassessment_preserves_the_frozen_decision_and_rejects_missing_or
     context, question = review_context()
     original: DecisionReviewVerdict = bind_decision_review(review_selection(), context, question)
     context = replace(context, review_components=tuple(original.decisions))
-    response: DecisionReassessmentSelection = DecisionReassessmentSelection(
+    response: DecisionReassessmentSelection = AuthorityDecisionReassessmentSelection(
+        needs=need_proofs(indices),
         resolved=False,
         reason="The same commitment policy remains necessary.",
         evidence_fragment_ids=[],

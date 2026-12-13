@@ -5,6 +5,9 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
     canonical_fragments,
     source_pins_match,
 )
+from solution_architect_ai.application.internal.context.clarifications.selected_requirement_evidence import (
+    project_selected_evidence,
+)
 from solution_architect_ai.application.internal.context.clarifications.source_labels import (
     source_location,
 )
@@ -141,6 +144,47 @@ def selected_evidence_alias(source: SourceRef, selections: dict[str, ContextFrag
     )
 
 
+def requirement_context(
+    index: int,
+    requirement: RequirementView,
+    source_keys: dict[str, str],
+    fragments: tuple[ContextFragment, ...],
+    selections: dict[str, ContextFragment] | None,
+) -> RequirementContext:
+    evidence: list[RequirementEvidenceContext] = []
+    for source in requirement.sources:
+        projected: list[RequirementEvidenceContext] | None = (
+            project_selected_evidence(source, fragments, selections)
+            if selections is not None
+            else None
+        )
+        evidence.extend(
+            projected
+            if projected is not None
+            else [requirement_evidence(source, source_keys, fragments, selections)]
+        )
+    return RequirementContext(
+        id=f"r{index}",
+        category=requirement.category,
+        original_text=requirement.original_text,
+        normalized_text=requirement.normalized_text,
+        fragment_ids=(
+            [
+                requirement_evidence(source, source_keys, fragments).fragment_id
+                for source in requirement.sources
+                if source.fragment_id in source_keys
+            ]
+            if selections is None
+            else [
+                item.fragment_id
+                for item in evidence
+                if item.source_available and item.fragment_id in selections
+            ]
+        ),
+        evidence=evidence,
+    )
+
+
 class ClarificationContextBuilder:
     def build(
         self,
@@ -226,21 +270,7 @@ class ClarificationContextBuilder:
                 )
             ],
             requirements=[
-                RequirementContext(
-                    id=f"r{index}",
-                    category=requirement.category,
-                    original_text=requirement.original_text,
-                    normalized_text=requirement.normalized_text,
-                    fragment_ids=[
-                        requirement_evidence(source, source_keys, fragments, selections).fragment_id
-                        for source in requirement.sources
-                        if source.fragment_id in source_keys
-                    ],
-                    evidence=[
-                        requirement_evidence(source, source_keys, fragments, selections)
-                        for source in requirement.sources
-                    ],
-                )
+                requirement_context(index, requirement, source_keys, fragments, selections)
                 for index, requirement in enumerate(requirements)
             ],
             history=[

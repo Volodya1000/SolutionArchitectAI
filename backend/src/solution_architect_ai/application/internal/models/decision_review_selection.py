@@ -9,6 +9,9 @@ from solution_architect_ai.application.internal.models.clarification_agent_model
 from solution_architect_ai.application.internal.models.source_selection import SourceIdentifiers
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.chat_dto import Text
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    DecisionNeedProof,
+)
 
 
 class DecisionEvidenceAssessment(DTO):
@@ -46,3 +49,15 @@ class DecisionReviewSelection(DTO):
     evidence_fragment_ids: list[str] = Field(max_length=20)
     answer_decision_ids: list[UUID] = Field(max_length=20)
     decisions: Annotated[list[DecisionAssessmentSelection], Field(max_length=20)]
+
+
+class DecisionNeedAssessment(DecisionNeedProof):
+    component_index: Annotated[int, Field(ge=0, le=20)]
+
+
+class AuthorityDecisionReviewSelection(DecisionReviewSelection):
+    needs: Annotated[list[DecisionNeedAssessment], Field(max_length=20)]
+
+
+class AuthorityDecisionReassessmentSelection(DecisionReassessmentSelection):
+    needs: Annotated[list[DecisionNeedAssessment], Field(max_length=20)]

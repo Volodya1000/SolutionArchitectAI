@@ -6,6 +6,9 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
 from solution_architect_ai.application.internal.context.clarifications.review_source_bindings import (
     review_source_bindings,
 )
+from solution_architect_ai.application.internal.context.clarifications.selected_requirement_evidence import (
+    source_aliases_for_pins,
+)
 from solution_architect_ai.application.internal.context.clarifications.source_labels import (
     source_location,
 )
@@ -23,6 +26,8 @@ from solution_architect_ai.application.internal.models.clarification_review_inpu
     SourceReviewSubject,
 )
 from solution_architect_ai.application.internal.models.decision_review_selection import (
+    AuthorityDecisionReassessmentSelection,
+    AuthorityDecisionReviewSelection,
     DecisionReassessmentSelection,
     DecisionReviewSelection,
 )
@@ -71,6 +76,12 @@ class ClarificationEvidenceAgent:
             if context.pipeline_versions
             else "clarify-review-10"
         )
+        if version == "clarify-review-13":
+            return (
+                AuthorityDecisionReassessmentSelection
+                if context.review_components
+                else AuthorityDecisionReviewSelection
+            )
         if version == "clarify-review-12" and context.review_components:
             return DecisionReassessmentSelection
         if version in {"clarify-review-11", "clarify-review-12"}:
@@ -93,14 +104,18 @@ class ClarificationEvidenceAgent:
                     fragment_id=alias,
                     text=fragment.text,
                     location=source_location(fragment.locator)
-                    if self.schema(context)
-                    in (DecisionReviewSelection, DecisionReassessmentSelection)
+                    if issubclass(
+                        self.schema(context),
+                        (DecisionReviewSelection, DecisionReassessmentSelection),
+                    )
                     else "",
                 )
                 for alias, fragment in review_source_bindings(context).items()
             ]
-            if self.schema(context)
-            in (QuestionReviewSelection, DecisionReviewSelection, DecisionReassessmentSelection)
+            if issubclass(
+                self.schema(context),
+                (QuestionReviewSelection, DecisionReviewSelection, DecisionReassessmentSelection),
+            )
             else [
                 ContextSource(fragment_id=aliases[str(fragment.fragment_id)], text=fragment.text)
                 for fragment in context.part.fragments
@@ -112,6 +127,13 @@ class ClarificationEvidenceAgent:
                 basis=question.basis,
                 dependent_decision=question.dependent_decision,
                 mandatory_conflict=question.mandatory_conflict,
+                subject_fragment_ids=source_aliases_for_pins(
+                    question.sources, context.part.fragments, review_source_bindings(context)
+                )
+                if context.pipeline_versions is not None
+                and context.pipeline_versions.clarification_review_prompt_version
+                == "clarify-review-13"
+                else [],
             ),
             fragments=fragments,
             history=context.payload.history,
@@ -144,8 +166,10 @@ class ClarificationEvidenceAgent:
                     MessageRole.USER,
                     payload.model_dump_json(
                         exclude={"fragments": compact_source_exclusions(payload.fragments)}
-                        if self.schema(context)
-                        in (DecisionReviewSelection, DecisionReassessmentSelection)
+                        if issubclass(
+                            self.schema(context),
+                            (DecisionReviewSelection, DecisionReassessmentSelection),
+                        )
                         else {"fragments": {"__all__": {"location"}}},
                     ),
                 ),
@@ -159,7 +183,12 @@ class ClarificationEvidenceAgent:
         context: ClarificationContext,
         budget: ExecutionBudget,
     ) -> SourceReviewVerdict:
-        if self.schema(context) is DecisionReassessmentSelection:
+        if issubclass(self.schema(context), DecisionReassessmentSelection):
+            reassessment_schema: type[DecisionReassessmentSelection] = (
+                AuthorityDecisionReassessmentSelection
+                if self.schema(context) is AuthorityDecisionReassessmentSelection
+                else DecisionReassessmentSelection
+            )
 
             def validate_reassessment(selection: DecisionReassessmentSelection) -> None:
                 bind_decision_reassessment(selection, context, question)
@@ -167,20 +196,25 @@ class ClarificationEvidenceAgent:
             reassessed: DecisionReassessmentSelection = (
                 await self.structured_output_generator.generate(
                     self.request(question, context),
-                    DecisionReassessmentSelection,
+                    reassessment_schema,
                     budget,
                     validator=validate_reassessment,
                 )
             )
             return bind_decision_reassessment(reassessed, context, question)
-        if self.schema(context) is DecisionReviewSelection:
+        if issubclass(self.schema(context), DecisionReviewSelection):
+            assessment_schema: type[DecisionReviewSelection] = (
+                AuthorityDecisionReviewSelection
+                if self.schema(context) is AuthorityDecisionReviewSelection
+                else DecisionReviewSelection
+            )
 
             def validate_decisions(selection: DecisionReviewSelection) -> None:
                 bind_decision_review(selection, context, question)
 
             assessed: DecisionReviewSelection = await self.structured_output_generator.generate(
                 self.request(question, context),
-                DecisionReviewSelection,
+                assessment_schema,
                 budget,
                 validator=validate_decisions,
             )

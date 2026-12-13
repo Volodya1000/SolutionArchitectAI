@@ -14,6 +14,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationQuestion,
 )
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    DecisionNeedProof,
     DecisionReviewVerdict,
     QuestionReviewSelection,
     ReviewedQuestionDecision,
@@ -148,3 +149,29 @@ def test_one_answer_in_full_context_removes_the_same_decision_from_all_windows()
         )
         == 0
     )
+
+
+@pytest.mark.parametrize("index", [0, 1])
+def test_saved_B_architect_owned_storage_and_arbitration_cannot_become_stakeholder_blockers(
+    index: int,
+) -> None:
+    path: Path = RESULTS.parent / "continuation-2026-12-13/results/metadata-primary-B-3b438f4.json"
+    saved: dict[str, object] = json.loads(path.read_text())
+    view: dict[str, object] = TypeAdapter(dict[str, object]).validate_python(
+        saved["clarifications"]
+    )
+    questions: list[ClarificationQuestion] = TypeAdapter(
+        list[ClarificationQuestion]
+    ).validate_python(view["questions"])
+    review: ReviewedQuestionDecision = assessed(questions[index])
+    review.need = DecisionNeedProof(
+        authority="architect",
+        requires_stakeholder_choice=False,
+        minimum_compliant_behavior=(
+            "Own booking persistence; read-only room catalog."
+            if index == 0
+            else "Confirm one concurrent request; return conflict and current availability to the other."
+        ),
+        reason="The stated outcome is complete; choosing an implementation does not require adding a stakeholder rule.",
+    )
+    assert not retain_necessary_decisions([verdict(review)])

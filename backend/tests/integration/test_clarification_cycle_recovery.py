@@ -275,7 +275,7 @@ async def test_scheduler_resumes_closed_blockers_without_local_resume_marker(
 
 
 def invalid_review_value[T: BaseModel](schema: type[T]) -> T | None:
-    if schema is DecisionReviewSelection:
+    if issubclass(schema, DecisionReviewSelection):
         selection: T = schema.model_validate(
             {
                 "resolved": True,
@@ -283,6 +283,7 @@ def invalid_review_value[T: BaseModel](schema: type[T]) -> T | None:
                 "evidence_fragment_ids": ["unknown"],
                 "answer_decision_ids": [],
                 "decisions": [],
+                **({"needs": []} if "needs" in schema.model_json_schema()["properties"] else {}),
             }
         )
         return selection

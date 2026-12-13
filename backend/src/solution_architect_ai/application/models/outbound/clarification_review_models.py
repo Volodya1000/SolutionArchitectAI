@@ -80,6 +80,19 @@ class QuestionReviewSelection(DTO):
     answer_decision_ids: list[UUID] = Field(default_factory=list, max_length=20)
 
 
+class DecisionNeedProof(DTO):
+    authority: Literal["stakeholder", "external_contract", "architect", "implementation"]
+    requires_stakeholder_choice: bool
+    minimum_compliant_behavior: Text
+    reason: Text
+
+    @model_validator(mode="after")
+    def require_consistent_authority(self) -> Self:
+        if self.authority in {"architect", "implementation"} and self.requires_stakeholder_choice:
+            raise ValueError("an architect-owned choice cannot require stakeholder input")
+        return self
+
+
 class ReviewedQuestionDecision(DTO):
     component_index: int
     question: ClarificationQuestion
@@ -89,6 +102,7 @@ class ReviewedQuestionDecision(DTO):
     design_dependency: Literal["blocking", "nonblocking", "none"]
     reason: Text
     sources: list[SourceRef]
+    need: DecisionNeedProof | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @property
     def necessary(self) -> bool:
@@ -97,6 +111,13 @@ class ReviewedQuestionDecision(DTO):
             and self.premise_supported
             and not self.answer_present
             and self.design_dependency != "none"
+            and (
+                self.need is None
+                or (
+                    self.need.authority in {"stakeholder", "external_contract"}
+                    and self.need.requires_stakeholder_choice
+                )
+            )
         )
 
 

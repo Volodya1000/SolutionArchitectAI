@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from time import monotonic
 from typing import Final
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from pydantic import TypeAdapter
@@ -29,6 +29,7 @@ from solution_architect_ai.application.internal.context.source_selections import
 )
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
     ClarificationSet,
+    QuestionCandidate,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
@@ -159,10 +160,10 @@ async def test_initial_selection_binds_each_physical_source_separately(label: st
     context: ClarificationContext
     payload: ClarificationSet
     context, payload = saved_failure(label)
-    candidate = payload.questions[0]
+    candidate: QuestionCandidate = payload.questions[0]
     selected: dict[str, object] = candidate.model_dump(exclude={"evidence", "requirement_ids"})
     bindings: dict[str, ContextFragment] = source_selection_bindings(context.part)
-    selected_ids = {item.fragment_id for item in context.part.fragments[5:8]}
+    selected_ids: set[UUID] = {item.fragment_id for item in context.part.fragments[5:8]}
     selected["subject_fragment_ids"] = [
         alias for alias, item in bindings.items() if item.fragment_id in selected_ids
     ]

@@ -94,6 +94,12 @@ def validate_source_review(
 def validate_decision_sources(
     verdict: DecisionReviewVerdict, context: ClarificationContext
 ) -> None:
+    if (
+        context.pipeline_versions is not None
+        and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-13"
+        and any(item.need is None for item in verdict.decisions)
+    ):
+        raise EvidenceValidationFailure("decisions", "decision authority proof missing")
     validate_frozen_components(verdict, context)
     for review in verdict.decisions:
         if set(subject_requirement_ids(review.question.sources, context)) != {

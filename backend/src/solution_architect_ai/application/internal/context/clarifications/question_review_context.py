@@ -5,6 +5,7 @@ from solution_architect_ai.application.internal.context.clarifications.citation_
     cited_fragment_span,
 )
 from solution_architect_ai.application.internal.context.clarifications.clarification_sources import (
+    canonical_fragments,
     source_pins_match,
 )
 from solution_architect_ai.application.internal.context.context_models import (
@@ -20,6 +21,7 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
+from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 
 
 def with_question_sources(
@@ -27,10 +29,21 @@ def with_question_sources(
     question: ClarificationQuestion,
 ) -> ClarificationContext:
     """Every audit window retains the complete norm whose decision is being judged."""
+    sources: list[SourceRef] = [*question.sources]
+    if (
+        context.pipeline_versions is not None
+        and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-13"
+    ):
+        sources.extend(
+            source
+            for requirement in context.requirements
+            if requirement.id in question.requirement_ids
+            for source in requirement.sources
+        )
     mandatory: tuple[ContextFragment, ...] = tuple(
-        cited_fragment_span(fragment, question.sources)
+        cited_fragment_span(fragment, sources)
         for fragment in context.all_fragments or context.part.fragments
-        if any(source_pins_match(source, fragment) for source in question.sources)
+        if any(source_pins_match(source, fragment) for source in sources)
     )
     missing: tuple[ContextFragment, ...] = tuple(
         fragment
@@ -43,6 +56,11 @@ def with_question_sources(
     fragments: tuple[ContextFragment, ...] = tuple(
         dict.fromkeys((*missing, *context.part.fragments))
     )
+    if (
+        context.pipeline_versions is not None
+        and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-13"
+    ):
+        fragments = canonical_fragments(fragments)
     part: ContextPart = replace(context.part, fragments=fragments)
     return replace(
         context,
