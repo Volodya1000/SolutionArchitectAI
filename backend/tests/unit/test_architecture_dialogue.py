@@ -116,10 +116,29 @@ def test_explanation_has_no_candidate_or_write() -> None:
         context.model, context.command.model_copy(update={"intent": "explain"}), None
     )
     response: DialogueResponse = DialogueResponse(
-        result=Explanation(tag="explain", answer="Based on processing", refs=("R1",))
+        result=Explanation(
+            tag="explain",
+            answer="Based on processing",
+            limitation="Requires measurement",
+            refs=("R1",),
+        )
     )
     preview: DesignPreview = dialogue_preview(context, response, uuid4(), JsonArchitectureCodec())
     assert (preview.candidate, preview.diff, preview.candidate_digest) == (None, (), None)
+    with pytest.raises(EvidenceValidationFailure, match="participant names"):
+        dialogue_preview(
+            context,
+            DialogueResponse(
+                result=Explanation(
+                    tag="explain",
+                    answer="Depends on (o1)",
+                    limitation="Needs verification",
+                    refs=("R1",),
+                )
+            ),
+            uuid4(),
+            JsonArchitectureCodec(),
+        )
     with pytest.raises(EvidenceValidationFailure, match="intent"):
         dialogue_preview(
             context, DialogueResponse(result=change(context)), uuid4(), JsonArchitectureCodec()
@@ -190,5 +209,5 @@ def test_rejects_forged_subject_and_invalid_half_of_combined_change() -> None:
 def test_explanation_uses_manifest_keys_instead_of_document_codes() -> None:
     with pytest.raises(ValidationError, match="refs"):
         DialogueResponse.model_validate_json(
-            '{"result":{"tag":"explain","answer":"From the BRD","refs":["ARCH-02"]}}'
+            '{"result":{"tag":"explain","answer":"From the BRD","limitation":"Check","refs":["ARCH-02"]}}'
         )

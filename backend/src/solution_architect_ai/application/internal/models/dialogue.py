@@ -20,6 +20,7 @@ from solution_architect_ai.application.models.inbound.first_design import (
 class Explanation(DesignRecord):
     tag: Literal["explain"]
     answer: Description
+    limitation: Description
     refs: Annotated[
         tuple[Annotated[str, Field(pattern=r"^[RA][1-9][0-9]*$")], ...],
         Field(min_length=1, max_length=12),

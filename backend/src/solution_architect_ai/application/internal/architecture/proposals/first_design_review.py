@@ -203,7 +203,7 @@ def first_view(
             )
         elif isinstance(reply, Explanation):
             fields.update(
-                rationale=reply.answer,
+                rationale=f"{reply.answer}\n\n{reply.limitation}",
                 evidence=tuple(context.grounds[k].evidence for k in reply.refs),
             )
         else:

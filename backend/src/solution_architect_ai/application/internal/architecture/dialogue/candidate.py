@@ -1,5 +1,6 @@
 """Resolve scoped local keys and apply a single validated set of catalogue operations."""
 
+import re
 from dataclasses import dataclass, replace
 from uuid import UUID, uuid5
 
@@ -262,6 +263,12 @@ def validate_reply(response: DialogueResponse, context: DialogueContext) -> None
         "intent",
         "Wrong response for requested intent",
     )
+    if isinstance(result, Explanation):
+        require(
+            not re.search(r"\b[odcfRA][1-9][0-9]*\b", result.answer + " " + result.limitation),
+            "answer",
+            "Use participant names in prose, keep internal keys exclusively in refs.",
+        )
     if isinstance(result, Change):
         check_scope(context, result)
         ops: Operations = operations(context, result, context.command.operation_id)
