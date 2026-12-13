@@ -68,6 +68,8 @@ def main() -> None:
             started: float = time.perf_counter()
             while any(item["status"] == "answered" and item.get("mandatory_conflict")
                       and not item.get("mandatory_conflict_resolved") for item in current["questions"]):
+                if any(item["status"] == "open" and item["blocking"] for item in current["questions"]):
+                    break
                 if time.perf_counter() - started > 1830:
                     raise RuntimeError("Mandatory answer review did not complete; inspect the saved continuation")
                 time.sleep(1)

@@ -142,7 +142,7 @@ async def test_answer_review_contains_current_decision_without_unrelated_open_hi
         )
         assert [item.decision_id for item in payload.decisions] == [decision.decision_id]
         assert applicable_review_decisions(window, question) == [decision]
-    assert model.requests == []
+    assert not model.requests
 
 
 def test_compact_generation_retains_authentic_sources_claims_and_verification_flags() -> None:

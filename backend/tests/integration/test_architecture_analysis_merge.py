@@ -227,7 +227,7 @@ async def test_import_preserves_unrelated_manual_requirement_and_maps_only_selec
     imported: DraftView = DraftView.model_validate_json(response.content)
     assert imported.model is not None
     assert imported.model.analysis is not None
-    assert len(imported.model.requirements) == 12
+    assert len(imported.model.requirements) == 46
     assert tuple(
         requirement for requirement in imported.model.requirements if requirement.id == manual.id
     ) == (manual,)

@@ -120,6 +120,11 @@ def test_wrapped_boundary_has_authentic_neighbor_context_with_unique_primary_cov
         indices: list[int] = [expected_ids.index(str(item.fragment_id)) for item in part.fragments]
         assert indices == sorted(indices)
         payload: dict[str, object] = json.loads(part.messages[-1].content)
+        assert payload["primary_fragment_ids"] == [
+            f"f{index}"
+            for index, item in enumerate(part.fragments)
+            if str(item.fragment_id) in primary_ids(part)
+        ]
         assert payload["fragments"] == [
             {
                 "fragment_id": f"f{index}",

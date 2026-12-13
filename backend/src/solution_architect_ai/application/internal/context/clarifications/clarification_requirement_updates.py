@@ -35,22 +35,26 @@ def requirements_with_decisions(
             and decision.question_revision == revisions.get(decision.question_id)
         ]
         updated.append(
-            requirement.model_copy(
-                update={
-                    "normalized_text": (
-                        "Исходное требование (до решения архитектора):\n"
-                        if label_provenance and requirement.id in resolved_targets
-                        else ""
-                    )
-                    + requirement.normalized_text
-                    + "\n"
-                    + "\n".join(additions)
-                }
+            project_requirement(
+                requirement,
+                additions,
+                historical=label_provenance and requirement.id in resolved_targets,
             )
-            if additions
-            else requirement
         )
     return updated
+
+
+def project_requirement(
+    requirement: RequirementView, additions: list[str], *, historical: bool
+) -> RequirementView:
+    if not additions:
+        return requirement
+    prefix: str = "Исходное требование (до решения архитектора):\n" if historical else ""
+    return requirement.model_copy(
+        update={
+            "normalized_text": prefix + requirement.normalized_text + "\n" + "\n".join(additions)
+        }
+    )
 
 
 def decision_statement(decision: DecisionResult) -> str:

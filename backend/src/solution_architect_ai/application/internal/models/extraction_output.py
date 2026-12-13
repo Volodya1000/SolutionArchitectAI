@@ -110,4 +110,4 @@ class RequirementsInventory(RequirementsExtraction):
 
 
 def extraction_output_schema(prompt_version: str) -> type[RequirementsExtraction]:
-    return RequirementsInventory if prompt_version == "extract-11" else RequirementsExtraction
+    return RequirementsInventory if prompt_version == "extract-12" else RequirementsExtraction

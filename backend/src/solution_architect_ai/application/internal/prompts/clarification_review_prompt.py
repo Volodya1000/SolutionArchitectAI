@@ -1,6 +1,6 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-review-9"
+PROMPT_VERSION: Final[str] = "clarify-review-10"
 
 SOURCE_REVIEW_PROMPT: Final[str] = (
     "Independently judge whether the proposed clarification is needed for initial architectural design. "
@@ -12,6 +12,9 @@ SOURCE_REVIEW_PROMPT: Final[str] = (
     "new features such as optional notifications not requested by the source; omit them. "
     "false_premise: a stated limit/permission already suffices, or the question assumes an unchosen "
     "conflict alternative. Cite the authentic rule supporting any omission. "
+    "A parameter conflict does not unsettle the action, guard or starting event explicitly "
+    "defined by its clauses. A separate question assuming one alternative while asking for that "
+    "already defined behavior has a false premise; cite all conflicting clauses. "
     "business_decision/external_contract: material missing business intent or external knowledge. "
     "A missing API payload/auth detail need not block initial architecture when capability and "
     "integration boundary are known; blocking_justified=false with cited grounds. contradiction: "

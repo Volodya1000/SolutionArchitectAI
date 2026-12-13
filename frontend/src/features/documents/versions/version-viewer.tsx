@@ -105,6 +105,8 @@ function SourceFragments({
   const focused = parsed.fragments.find((fragment) => fragment.fragment_id === fragmentId);
   useEffect(() => {
     if (!fragmentId) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement) return;
     const target = document.getElementById(`source-fragment-${fragmentId}`);
     document.scrollingElement?.scrollTo?.({ top: 0, behavior: 'instant' });
     target?.closest('.workspace-content')?.scrollTo?.({ top: 0, behavior: 'instant' });

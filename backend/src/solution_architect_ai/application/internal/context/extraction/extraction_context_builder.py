@@ -19,6 +19,7 @@ from solution_architect_ai.application.internal.context.context_models import (
 )
 from solution_architect_ai.application.internal.context.context_payload import (
     ContextPayload,
+    InventoryContextPayload,
     PromptFragment,
 )
 from solution_architect_ai.application.internal.context.extraction.response_estimator import (
@@ -108,6 +109,12 @@ class ExtractionContextBuilder:
                 for index, item in enumerate(fragments)
             ],
         )
+        if self.prompt.version == "extract-12":
+            payload = InventoryContextPayload(
+                payload.analysis_scope,
+                payload.fragments,
+                [item.fragment_id for item in payload.fragments if not item.context_only],
+            )
         return (
             StructuredMessage(MessageRole.SYSTEM, self.prompt.text),
             StructuredMessage(MessageRole.USER, json.dumps(asdict(payload), ensure_ascii=False)),
@@ -339,5 +346,5 @@ class ExtractionContextBuilder:
             self.estimate(fragments, scope, primary_fragment_ids),
             structural_ids.intersection(str(fragment.fragment_id) for fragment in fragments),
             primary_fragment_ids,
-            "requirements-4" if self.prompt.version == "extract-11" else "requirements-1",
+            "requirements-4" if self.prompt.version == "extract-12" else "requirements-1",
         )

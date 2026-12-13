@@ -14,3 +14,8 @@ class PromptFragment:
 class ContextPayload:
     analysis_scope: str
     fragments: list[PromptFragment]
+
+
+@dataclass(frozen=True)
+class InventoryContextPayload(ContextPayload):
+    primary_fragment_ids: list[str]

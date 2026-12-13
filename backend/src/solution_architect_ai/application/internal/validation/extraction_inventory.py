@@ -16,6 +16,15 @@ from solution_architect_ai.application.internal.validation.validation_errors imp
 from solution_architect_ai.domain.documents import LocatorKind
 
 
+def contradicts_parser_heading(fragment: ContextFragment) -> bool:
+    section: str = fragment.locator.section
+    if not section or fragment.locator.kind not in {LocatorKind.LINES, LocatorKind.PARAGRAPH}:
+        return False
+    return fragment.text.strip() != section and not re.fullmatch(
+        r"#{1,6}\s+" + re.escape(section) + r"(?:\s+#+)?", fragment.text.strip()
+    )
+
+
 def validate_administrative_headings(result: RequirementsInventory, part: ContextPart) -> None:
     headings: set[str] = {
         part.resolve_source_label(item.fragment_id)
@@ -25,17 +34,10 @@ def validate_administrative_headings(result: RequirementsInventory, part: Contex
     index: int
     fragment: ContextFragment
     for index, fragment in enumerate(part.fragments):
-        section: str = fragment.locator.section
-        if str(fragment.fragment_id) in part.structural_fragment_ids:
-            continue
         if (
-            str(fragment.fragment_id) not in headings
-            or not section
-            or (fragment.locator.kind not in {LocatorKind.LINES, LocatorKind.PARAGRAPH})
-        ):
-            continue
-        if fragment.text.strip() != section and not re.fullmatch(
-            r"#{1,6}\s+" + re.escape(section) + r"(?:\s+#+)?", fragment.text.strip()
+            str(fragment.fragment_id) in headings
+            and str(fragment.fragment_id) not in part.structural_fragment_ids
+            and contradicts_parser_heading(fragment)
         ):
             raise SourceInventoryValidationFailure(f"not a source heading: f{index}")
 

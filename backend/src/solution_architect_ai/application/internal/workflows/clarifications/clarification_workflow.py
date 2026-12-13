@@ -124,20 +124,9 @@ class ClarificationWorkflow:
             verdict: SourceReviewVerdict = SourceReviewVerdict(
                 resolved=False, reason="Нет подтверждения устранения обязательного противоречия"
             )
-            windows: list[ClarificationContext]
-            if original.pipeline_versions is not None and (
-                original.pipeline_versions.clarification_review_prompt_version == "clarify-review-2"
-            ):
-                windows = await ClarificationContextPlanner(
-                    self.clarification_agent.structured_output_generator, budget.correction_retries
-                ).plan(original)
-            else:
-                windows = await review.source_review_windows(
-                    answer_review_context(original, question, decision),
-                    question,
-                    budget,
-                    decision=decision,
-                )
+            windows: list[ClarificationContext] = await self.answer_review_windows(
+                review, original, question, decision, budget
+            )
             window: ClarificationContext
             for window in windows:
                 verdict = await review.review_evidence(question, window, budget, None)
@@ -146,6 +135,24 @@ class ClarificationWorkflow:
             store: ClarificationStore
             async with self.clarification_store_context.open() as store:
                 await store.review_mandatory_answer(run_id, decision, verdict)
+
+    async def answer_review_windows(
+        self,
+        review: ClarificationReview,
+        context: ClarificationContext,
+        question: ClarificationQuestion,
+        decision: DecisionResult,
+        budget: ExecutionBudget,
+    ) -> list[ClarificationContext]:
+        if context.pipeline_versions is not None and (
+            context.pipeline_versions.clarification_review_prompt_version == "clarify-review-2"
+        ):
+            return await ClarificationContextPlanner(
+                self.clarification_agent.structured_output_generator, budget.correction_retries
+            ).plan(context)
+        return await review.source_review_windows(
+            answer_review_context(context, question, decision), question, budget, decision=decision
+        )
 
     async def answer_review_budget(self, run_id: UUID) -> ExecutionBudget:
         extraction_store: ExtractionStore

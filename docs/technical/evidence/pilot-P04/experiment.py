@@ -53,6 +53,10 @@ def main() -> None:
         historical = (
             get(f"{task_api}/extractions/{previous_record['run_id']}") if previous_record else None
         )
+        historical_clarifications = (
+            get(f"{task_api}/extractions/{previous_record['run_id']}/clarifications")
+            if previous_record else None
+        )
         data: bytes = filename.read_bytes()
         upload_path: str = (
             f"{task_api}/documents/{previous_record['version']['file_id']}/versions"
@@ -94,9 +98,17 @@ def main() -> None:
             "clarifications": get(f"{task_api}/extractions/{run['id']}/clarifications"),
             "trace": [json.loads(line) for line in trace_file.read_text(encoding="utf-8").splitlines()[trace_start:]],
         })
+        # Persist a terminal failure before checking cross-version invariants.
+        result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
         if previous_record:
             after = get(f"{task_api}/extractions/{previous_record['run_id']}")
+            after_clarifications = get(f"{task_api}/extractions/{previous_record['run_id']}/clarifications")
+            record.update({"historical_before": historical, "historical_after": after,
+                           "historical_clarifications_before": historical_clarifications,
+                           "historical_clarifications_after": after_clarifications})
+            result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
             assert historical == after, "Historical analysis changed after a new document version"
+            assert historical_clarifications == after_clarifications, "Historical decisions changed"
             assert all(
                 source["version_id"] == version["version_id"] and source["sha256"] == record["sha256"]
                 for item in run["requirements"] for source in item["sources"]

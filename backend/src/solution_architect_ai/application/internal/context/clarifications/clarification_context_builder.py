@@ -44,33 +44,34 @@ from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import EvidenceStatus
 
 
+def compact_candidate_quote(evidence: RequirementEvidenceContext, texts: dict[str, str]) -> None:
+    # References replace only verified exact substrings of supplied text.
+    # Unverified candidate claims remain literal, visibly distinct from source.
+    if evidence.status != EvidenceStatus.VERIFIED or not isinstance(evidence.candidate_quote, str):
+        return
+    text: str = texts.get(evidence.fragment_id, "")
+    start: int = text.find(evidence.candidate_quote)
+    if not evidence.candidate_quote or start < 0:
+        return
+    reference: CandidateQuoteReference = CandidateQuoteReference(
+        fragment_id=evidence.fragment_id, start=start, end=start + len(evidence.candidate_quote)
+    )
+    if len(reference.model_dump_json()) < len(evidence.candidate_quote):
+        evidence.candidate_quote = reference
+
+
 def clarification_payload_json(
     payload: ClarificationPayload, versions: ExtractionPipelineVersions | None
 ) -> str:
     if versions is not None and versions.clarification_prompt_version == "clarify-5":
         return payload.model_dump_json()
-    # References replace only verified exact substrings of supplied text.
-    # Unverified candidate claims remain literal, visibly distinct from source.
     rendered: ClarificationPayload = payload.model_copy(deep=True)
     texts: dict[str, str] = {item.fragment_id: item.text for item in payload.fragments}
     requirement: RequirementContext
     evidence: RequirementEvidenceContext
     for requirement in rendered.requirements:
         for evidence in requirement.evidence:
-            if evidence.status != EvidenceStatus.VERIFIED or not isinstance(
-                evidence.candidate_quote, str
-            ):
-                continue
-            text: str = texts.get(evidence.fragment_id, "")
-            start: int = text.find(evidence.candidate_quote)
-            if evidence.candidate_quote and start >= 0:
-                reference: CandidateQuoteReference = CandidateQuoteReference(
-                    fragment_id=evidence.fragment_id,
-                    start=start,
-                    end=start + len(evidence.candidate_quote),
-                )
-                if len(reference.model_dump_json()) < len(evidence.candidate_quote):
-                    evidence.candidate_quote = reference
+            compact_candidate_quote(evidence, texts)
     return rendered.model_dump_json(
         exclude={
             "requirements": {
