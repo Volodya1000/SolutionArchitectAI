@@ -33,7 +33,9 @@ def bind_inventory(selection: ExtractiveInventory, part: ContextPart) -> Require
     validate_selected_ranges(selection, part, bindings)
     requirements: list[ExtractedRequirement] = []
     for candidate in selection.requirements:
-        evidence: list[Evidence] = bind_source_selection(candidate.source_fragment_ids, part)
+        evidence: list[Evidence] = bind_source_selection(
+            candidate.source_fragment_ids, part, coalesce_adjacent=True
+        )
         text: str = "\n".join(item.quote for item in evidence)
         requirements.append(
             ExtractedRequirement(
@@ -45,7 +47,7 @@ def bind_inventory(selection: ExtractiveInventory, part: ContextPart) -> Require
         )
     contradictions: list[ExtractedContradiction] = []
     for conflict in selection.contradictions:
-        evidence = bind_source_selection(conflict.source_fragment_ids, part)
+        evidence = bind_source_selection(conflict.source_fragment_ids, part, coalesce_adjacent=True)
         contradictions.append(
             ExtractedContradiction(
                 description="\n".join(item.quote for item in evidence),

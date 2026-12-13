@@ -21,6 +21,9 @@ from solution_architect_ai.application.models.inbound.extraction_pipeline_models
     ExtractionPipelineVersions,
 )
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
+from solution_architect_ai.application.models.outbound.clarification_review_models import (
+    ReviewedQuestionDecision,
+)
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 
 
@@ -131,3 +134,4 @@ class ClarificationContext:
     all_fragments: tuple[ContextFragment, ...] = ()
     decisions: tuple[DecisionResult, ...] = ()
     pipeline_versions: ExtractionPipelineVersions | None = None
+    review_components: tuple[ReviewedQuestionDecision, ...] = ()

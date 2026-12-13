@@ -1,0 +1,7 @@
+{
+  "sha": "429c99b7f6f3d03a1dc5cb63862046c536f71fe2",
+  "dirty_tracked": false,
+  "main": "c32778e2c368662e72231d2c4328e954582bc4e3",
+  "baseline": "04d33f1392cd406a60faad0ee1410c3c7ed11487",
+  "result": "1 passed; actual historical process, populated PostgreSQL upgrade and recovery"
+}

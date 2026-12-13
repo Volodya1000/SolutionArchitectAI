@@ -7,6 +7,9 @@ from dishka import AsyncContainer, make_async_container
 
 from backend.test_helpers.clarification_graph import answer
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    current_extraction_pipeline_versions,
+)
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
@@ -52,6 +55,11 @@ async def test_current_selection_answer_and_same_version_history_survive_restart
     )
     assert (await resources.view(run.id)).pipeline_versions is not None
     assert (await resources.view(run.id)).contract_version == "requirements-5"
+    assert before.metadata is not None
+    assert before.metadata.contract_version == "clarification-2"
+    assert (
+        await resources.view(run.id)
+    ).pipeline_versions == current_extraction_pipeline_versions()
     await service.answer(run.id, before.questions[0].id, answer(before.questions[0]))
     await worker.execute(run.id)
     historical: ClarificationView = await service.get(run.id)

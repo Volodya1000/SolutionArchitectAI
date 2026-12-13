@@ -34,6 +34,7 @@ from solution_architect_ai.application.internal.models.clarification_review_mode
     ClarificationReviewResult,
 )
 from solution_architect_ai.application.internal.models.decision_review_selection import (
+    DecisionReassessmentSelection,
     DecisionReviewSelection,
 )
 from solution_architect_ai.application.internal.models.evidence_recovery import (
@@ -206,6 +207,23 @@ class ClarificationReview:
             original, question, budget
         )
         verdicts: list[DecisionReviewVerdict] = []
+        frozen_review: bool = (
+            original.pipeline_versions is not None
+            and original.pipeline_versions.clarification_review_prompt_version
+            == "clarify-review-12"
+        )
+        if frozen_review:
+            first: SourceReviewVerdict = await self.review_evidence(
+                question, windows[0], budget, progress
+            )
+            if not isinstance(first, DecisionReviewVerdict):
+                raise StoredExtractionCorrupt("stored_extraction_corrupt")
+            verdicts.append(first)
+            if len(windows) == 1 or not retain_necessary_decisions(verdicts):
+                return verdicts
+            windows = await self.source_review_windows(
+                replace(original, review_components=tuple(first.decisions)), question, budget
+            )
         for context in windows:
             verdict: SourceReviewVerdict = await self.review_evidence(
                 question, context, budget, progress
@@ -213,6 +231,8 @@ class ClarificationReview:
             if not isinstance(verdict, DecisionReviewVerdict):
                 raise StoredExtractionCorrupt("stored_extraction_corrupt")
             verdicts.append(verdict)
+            if frozen_review and not retain_necessary_decisions(verdicts):
+                break
         return verdicts
 
     async def source_review_windows(
@@ -226,8 +246,14 @@ class ClarificationReview:
         # Review requests contain sources and history, not the candidate registry.
         # Measure that exact request instead of inheriting its much smaller windows.
         def bind(context: ClarificationContext) -> ClarificationContext:
-            if self.clarification_evidence_agent.schema(original) is DecisionReviewSelection:
+            if self.clarification_evidence_agent.schema(original) in (
+                DecisionReviewSelection,
+                DecisionReassessmentSelection,
+            ):
                 context = with_question_sources(context, question)
+                for component in original.review_components:
+                    context = with_question_sources(context, component.question)
+                context = replace(context, review_components=original.review_components)
             return (
                 replace(context, history=(question,), decisions=(decision,))
                 if decision

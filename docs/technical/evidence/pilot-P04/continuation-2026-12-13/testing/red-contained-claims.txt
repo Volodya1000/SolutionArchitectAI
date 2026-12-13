@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_saved_A_contained_prefixes_do_not_survive_beside_their_complete_authentic_norms _
+
+    def test_saved_A_contained_prefixes_do_not_survive_beside_their_complete_authentic_norms() -> None:
+        payload: dict[str, object] = json.loads(SAVED.read_text())["run"]
+        view: ExtractionView = ExtractionView.model_validate({key: value for key, value in payload.items() if key in ExtractionView.model_fields})
+        parts: list[PartResult] = [PartResult(part_id="saved", requirements=view.requirements, fragment_ids=list({source.fragment_id for requirement in view.requirements for source in requirement.sources}))]
+        current: ExtractionView = completed_extraction(view, parts, 1, finalize=False)
+>       assert view.requirements[12] not in current.requirements
+E       AssertionError: assert RequirementView(id=UUID('91ed3b1e-0172-4793-9686-9f113c0274f7'), category=<RequirementCategory.NON_FUNCTIONAL: 'non_fu...ивающих клиентов 24/7, обязателен', status=<EvidenceStatus.VERIFIED: 'verified'>, reason=None)], status='needs_review') not in [RequirementView(id=UUID('922140a6-8bf9-4fc9-b5b2-aadd9f006b16'), category=<RequirementCategory.FUNCTIONAL: 'functiona...руктуры в проект не входят.', status=<EvidenceStatus.VERIFIED: 'verified'>, reason=None)], status='needs_review'), ...]
+E        +  where [RequirementView(id=UUID('922140a6-8bf9-4fc9-b5b2-aadd9f006b16'), category=<RequirementCategory.FUNCTIONAL: 'functiona...руктуры в проект не входят.', status=<EvidenceStatus.VERIFIED: 'verified'>, reason=None)], status='needs_review'), ...] = ExtractionView(id=UUID('074331aa-245e-4765-8fb6-fc84cafc3f0b'), status=<RunStatus.RUNNING: 'running'>, progress=Extrac...e)], status='needs_review')], requests=47, network_failures=1, corrections=2, elapsed_seconds=1, candidates_saved=True).requirements
+
+backend/tests/unit/test_p04_contained_claims.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_p04_contained_claims.py::test_saved_A_contained_prefixes_do_not_survive_beside_their_complete_authentic_norms
+1 failed in 0.12s

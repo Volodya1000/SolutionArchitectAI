@@ -94,6 +94,14 @@ def validate_source_review(
 def validate_decision_sources(
     verdict: DecisionReviewVerdict, context: ClarificationContext
 ) -> None:
+    if context.review_components and not verdict.resolved:
+        expected: dict[int, ClarificationQuestion] = {
+            item.component_index: item.question for item in context.review_components
+        }
+        if len(verdict.decisions) != len(expected) or any(
+            expected.get(item.component_index) != item.question for item in verdict.decisions
+        ):
+            raise EvidenceValidationFailure("decisions", "frozen decision decomposition changed")
     for review in verdict.decisions:
         if set(subject_requirement_ids(review.question.sources, context)) != {
             str(identifier) for identifier in review.question.requirement_ids

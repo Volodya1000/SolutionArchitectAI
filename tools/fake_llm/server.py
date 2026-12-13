@@ -153,6 +153,9 @@ def extracted_requirements(body: object) -> str:
 def extractive_inventory(body: object) -> str:
     fragments: list[dict[str, str]] = document_fragments(body)
     conflicting: list[dict[str, str]] = controlled_conflict_evidence(fragments)
+    grouped: dict[str, list[dict[str, str]]] = {}
+    for fragment in fragments:
+        grouped.setdefault(fragment["fragment_id"].split(":", 1)[0], []).append(fragment)
     return json.dumps(
         {
             "requirements": []
@@ -160,12 +163,14 @@ def extractive_inventory(body: object) -> str:
             else [
                 {
                     "category": "non_functional"
-                    if "NFR" in fragment["text"] or "SLA" in fragment["text"]
+                    if any(
+                        "NFR" in fragment["text"] or "SLA" in fragment["text"] for fragment in group
+                    )
                     else "functional",
-                    "source_fragment_ids": [fragment["fragment_id"]],
+                    "source_fragment_ids": [fragment["fragment_id"] for fragment in group],
                 }
-                for fragment in fragments
-                if MANDATORY_CONFLICT_MARKER not in fragment["text"]
+                for group in grouped.values()
+                if not any(MANDATORY_CONFLICT_MARKER in fragment["text"] for fragment in group)
             ],
             "contradictions": [
                 {"source_fragment_ids": [item["fragment_id"] for item in conflicting]}
@@ -268,7 +273,14 @@ def decision_review_answer(body: object, verdict: dict[str, object]) -> str:
     subject: dict[str, object] = (
         payload["question"] if isinstance(payload["question"], dict) else {}
     )
-    identifiers: list[str] = [fragment["fragment_id"] for fragment in fragments[:1]]
+    identifiers: list[str] = [
+        fragment["fragment_id"]
+        for fragment in fragments
+        if MANDATORY_CONFLICT_MARKER not in fragment["text"]
+    ][:1]
+    blocking: bool = not any(
+        "[clarification:nonblocking]" in fragment["text"] for fragment in fragments
+    )
     evidence: object = verdict.get("evidence", [])
     answer_sources: list[str] = (
         [str(item["fragment_id"]) for item in evidence if isinstance(item, dict)]
@@ -276,40 +288,56 @@ def decision_review_answer(body: object, verdict: dict[str, object]) -> str:
         else []
     )
     resolved: bool = verdict.get("resolved") is True
-    return json.dumps(
-        {
-            "resolved": resolved,
-            "reason": verdict["reason"],
-            "evidence_fragment_ids": answer_sources
-            if resolved and not verdict.get("answer_decision_ids")
-            else [],
-            "answer_decision_ids": verdict.get("answer_decision_ids", []),
-            "decisions": []
-            if resolved
+    result: dict[str, object] = {
+        "resolved": resolved,
+        "reason": verdict["reason"],
+        "evidence_fragment_ids": answer_sources
+        if resolved and not verdict.get("answer_decision_ids")
+        else [],
+        "answer_decision_ids": verdict.get("answer_decision_ids", []),
+        "decisions": []
+        if resolved
+        else [
+            {
+                "component_index": 0,
+                "decision": {
+                    "gap_key": "query:outside-window",
+                    "text": subject.get("text", "Какое правило применяется?"),
+                    "basis": subject.get("basis", "Правило не определено"),
+                    "dependent_decision": subject.get("dependent_decision", "Обработка запроса"),
+                    "blocking": blocking,
+                    "subject_fragment_ids": identifiers,
+                },
+                "in_scope": True,
+                "premise_supported": True,
+                "answer_present": False,
+                "design_dependency": "blocking" if blocking else "nonblocking",
+                "reason": "Требуется исходное решение",
+                "evidence_fragment_ids": identifiers,
+            }
+        ],
+    }
+    if schema_field_requested(body, "assessments"):
+        result.pop("decisions")
+        components: object = payload.get("components", [])
+        result["assessments"] = (
+            []
+            if resolved or not isinstance(components, list)
             else [
                 {
-                    "component_index": 0,
-                    "decision": {
-                        "gap_key": "query:outside-window",
-                        "text": subject.get("text", "Какое правило применяется?"),
-                        "basis": subject.get("basis", "Правило не определено"),
-                        "dependent_decision": subject.get(
-                            "dependent_decision", "Обработка запроса"
-                        ),
-                        "blocking": True,
-                        "subject_fragment_ids": identifiers,
-                    },
+                    "component_index": component["component_index"],
                     "in_scope": True,
                     "premise_supported": True,
                     "answer_present": False,
-                    "design_dependency": "blocking",
-                    "reason": "Требуется исходное решение",
+                    "design_dependency": "blocking" if blocking else "nonblocking",
+                    "reason": "Требуется то же исходное решение",
                     "evidence_fragment_ids": identifiers,
                 }
-            ],
-        },
-        ensure_ascii=False,
-    )
+                for component in components
+                if isinstance(component, dict)
+            ]
+        )
+    return json.dumps(result, ensure_ascii=False)
 
 
 def request_payloads(body: object) -> list[dict[str, object]]:

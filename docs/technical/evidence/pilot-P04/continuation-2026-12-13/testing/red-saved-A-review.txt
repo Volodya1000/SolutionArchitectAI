@@ -1,0 +1,84 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_saved_A_unnecessary_components_stop_review_without_claiming_full_analysis_complete _
+
+    async def test_saved_A_unnecessary_components_stop_review_without_claiming_full_analysis_complete() -> None:
+        context: ClarificationContext
+        question: ClarificationQuestion
+        context, question = review_context()
+        path: Path = Path(__file__).parents[3] / "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/saved-A-decomposition-429c99b.json"
+        saved: list[DecisionReviewSelection] = [DecisionReviewSelection.model_validate(item) for item in json.loads(path.read_text())]
+        assert [len(item.decisions) for item in saved] == [2, 1, 1, 2, 2]
+        first: DecisionReviewSelection = saved[0]
+        for item in first.decisions:
+            item.decision.subject_fragment_ids = ["f0"]
+            item.evidence_fragment_ids = ["f0"]
+        first.evidence_fragment_ids = ["f0"]
+        model: ClarificationModel = ClarificationModel(first.model_dump_json())
+        generator: StructuredOutputGenerator = StructuredOutputGenerator(
+            model, GenerationPolicy(1, 60, 0, 20, 0, 12000), LangChainTokenCounter(2, chat_prompt=False),
+            TenacityRetryExecutor(), AsyncioTechnicalExecution(), PydanticResponseDecoder(),
+        )
+        fragments = tuple(replace(item, text=item.text + " additional source context" * 400) if index else item for index, item in enumerate(context.part.fragments))
+        context = replace(context, all_fragments=fragments, part=replace(context.part, fragments=fragments), profile=replace(context.profile, context_window=6500, output_limit=1000))
+        review: ClarificationReview = ClarificationReview(ClarificationAgent(generator))
+        budget: ExecutionBudget = ExecutionBudget(1, monotonic() + 60, 20, correction_retries=0)
+        windows: list[ClarificationContext] = await review.source_review_windows(context, question, budget)
+        assert len(windows) > 1
+        progress: ClarificationReviewProgress = ClarificationReviewProgress(context, 0, None)
+>       verdicts: list[DecisionReviewVerdict] = await review.decision_verdicts(context, question, budget, progress)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend/tests/unit/test_decision_review_binding.py:260:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend/src/solution_architect_ai/application/internal/workflows/clarifications/clarification_review.py:210: in decision_verdicts
+    verdict: SourceReviewVerdict = await self.review_evidence(
+backend/src/solution_architect_ai/application/internal/workflows/clarifications/clarification_review.py:368: in review_evidence
+    return await self.clarification_evidence_agent.review(question, context, budget)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/src/solution_architect_ai/application/internal/agents/clarification_evidence_agent.py:171: in review
+    assessed: DecisionReviewSelection = await self.structured_output_generator.generate(
+backend/src/solution_architect_ai/application/internal/workflows/structured_output_generator.py:101: in generate
+    return await self.technical_execution.run(
+backend/src/solution_architect_ai/infrastructure/concurrency/execution.py:31: in run
+    return await operation()
+           ^^^^^^^^^^^^^^^^^
+backend/src/solution_architect_ai/infrastructure/resilience/retry.py:49: in run
+    return await retrying(operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/.venv/lib/python3.13/site-packages/tenacity/asyncio/__init__.py:126: in __call__
+    do = await self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/.venv/lib/python3.13/site-packages/tenacity/asyncio/__init__.py:171: in iter
+    result = await action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/.venv/lib/python3.13/site-packages/tenacity/_utils.py:130: in inner
+    return call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+backend/.venv/lib/python3.13/site-packages/tenacity/__init__.py:462: in <lambda>
+    self._add_action_func(lambda rs: rs.outcome.result())
+                                     ^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+backend/.venv/lib/python3.13/site-packages/tenacity/asyncio/__init__.py:130: in __call__
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/src/solution_architect_ai/application/internal/workflows/structured_output_generator.py:134: in _invoke_once
+    await budget.reserve()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ExecutionBudget(max_total_requests=1, deadline=5455.405690064, request_timeout=20, network_retries=1, correction_retries=0, cancellation=None, requests=1, network_failures=0, corrections=0, on_usage=None)
+
+    async def reserve(self) -> None:
+        self.check()
+        if self.requests >= self.max_total_requests:
+>           raise StructuredGenerationFailure(StructuredErrorCode.BUDGET_EXHAUSTED)
+E           solution_architect_ai.application.errors.structured_errors.StructuredGenerationFailure: budget_exhausted
+
+backend/src/solution_architect_ai/application/internal/models/execution_budget.py:35: StructuredGenerationFailure
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_decision_review_binding.py::test_saved_A_unnecessary_components_stop_review_without_claiming_full_analysis_complete
+1 failed, 6 deselected in 0.52s

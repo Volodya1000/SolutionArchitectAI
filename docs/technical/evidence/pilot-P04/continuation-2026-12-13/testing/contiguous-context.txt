@@ -1,0 +1,94 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 744B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 254B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 217B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.13.9-slim@sha256:326df678c20c78d465db501563f3492d17c42a4afe33a1f2bf5406a1d56b0e86
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 28.71kB done
+#6 DONE 0.0s
+
+#7 [2/3] WORKDIR /app
+#7 CACHED
+
+#8 [3/3] COPY --chmod=755 tools/fake_llm ./tools/fake_llm
+#8 DONE 1.9s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.6s done
+#9 writing image sha256:523161f323b97e3aaf28e53c0d0578a7ac95112050202fefbf4cd5365bb9bc3b done
+#9 naming to docker.io/library/saa-quality-6f14aa32a54bf7e4-fake-llm done
+#9 DONE 0.6s
+
+#10 resolving provenance for metadata file
+#10 DONE 0.0s
+ saa-quality-6f14aa32a54bf7e4-fake-llm  Built
+ Network saa-quality-cb6983aa86bb_rendering  Creating
+ Network saa-quality-cb6983aa86bb_rendering  Created
+ Network saa-quality-cb6983aa86bb_default  Creating
+ Network saa-quality-cb6983aa86bb_default  Created
+ Volume saa-quality-cb6983aa86bb_postgres-data  Creating
+ Volume saa-quality-cb6983aa86bb_postgres-data  Created
+ Container saa-quality-cb6983aa86bb-plantuml-1  Creating
+ Container saa-quality-cb6983aa86bb-postgres-1  Creating
+ Container saa-quality-cb6983aa86bb-fake-llm-1  Creating
+ Container saa-quality-cb6983aa86bb-fake-llm-1  Created
+ Container saa-quality-cb6983aa86bb-postgres-1  Created
+ Container saa-quality-cb6983aa86bb-plantuml-1  Created
+ Container saa-quality-cb6983aa86bb-fake-llm-1  Starting
+ Container saa-quality-cb6983aa86bb-postgres-1  Starting
+ Container saa-quality-cb6983aa86bb-plantuml-1  Starting
+ Container saa-quality-cb6983aa86bb-fake-llm-1  Started
+ Container saa-quality-cb6983aa86bb-postgres-1  Started
+ Container saa-quality-cb6983aa86bb-plantuml-1  Started
+ Container saa-quality-cb6983aa86bb-fake-llm-1  Waiting
+ Container saa-quality-cb6983aa86bb-plantuml-1  Waiting
+ Container saa-quality-cb6983aa86bb-postgres-1  Waiting
+ Container saa-quality-cb6983aa86bb-fake-llm-1  Healthy
+ Container saa-quality-cb6983aa86bb-postgres-1  Healthy
+ Container saa-quality-cb6983aa86bb-plantuml-1  Healthy
+NOTICE:  database "solution_architect_test" does not exist, skipping
+Quality: migrate dedicated test database
+Quality: Python tests
+============================= test session starts ==============================
+platform linux -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/SolutionArchitectAI/backend
+configfile: pyproject.toml
+plugins: cov-7.1.0, socket-0.8.1, xdist-3.8.0, anyio-4.16.0, platformdirs-4.14.8, langsmith-0.16.12
+created: 2/2 workers
+2 workers [1 item]
+
+.                                                                        [100%]
+============================== 1 passed in 13.36s ==============================
+ Container saa-quality-cb6983aa86bb-fake-llm-1  Stopping
+ Container saa-quality-cb6983aa86bb-postgres-1  Stopping
+ Container saa-quality-cb6983aa86bb-plantuml-1  Stopping
+ Container saa-quality-cb6983aa86bb-postgres-1  Stopped
+ Container saa-quality-cb6983aa86bb-postgres-1  Removing
+ Container saa-quality-cb6983aa86bb-postgres-1  Removed
+ Container saa-quality-cb6983aa86bb-fake-llm-1  Stopped
+ Container saa-quality-cb6983aa86bb-fake-llm-1  Removing
+ Container saa-quality-cb6983aa86bb-plantuml-1  Stopped
+ Container saa-quality-cb6983aa86bb-plantuml-1  Removing
+ Container saa-quality-cb6983aa86bb-fake-llm-1  Removed
+ Container saa-quality-cb6983aa86bb-plantuml-1  Removed
+ Network saa-quality-cb6983aa86bb_default  Removing
+ Network saa-quality-cb6983aa86bb_rendering  Removing
+ Volume saa-quality-cb6983aa86bb_postgres-data  Removing
+ Volume saa-quality-cb6983aa86bb_postgres-data  Removed
+ Network saa-quality-cb6983aa86bb_rendering  Removed
+ Network saa-quality-cb6983aa86bb_default  Removed
+Quality backend-integration: passed.

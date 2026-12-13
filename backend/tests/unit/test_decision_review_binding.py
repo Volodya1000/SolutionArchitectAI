@@ -1,13 +1,17 @@
+import json
 from dataclasses import replace
+from pathlib import Path
 from time import monotonic
 from typing import Final
 from uuid import uuid4
 
 import pytest
+from pydantic import BaseModel
 
 from backend.test_helpers.clarification_models import ClarificationModel, referenced_requirement
 from backend.test_helpers.document_builders import document
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
+from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
 from solution_architect_ai.application.internal.agents.clarification_evidence_agent import (
     ClarificationEvidenceAgent,
 )
@@ -23,6 +27,7 @@ from solution_architect_ai.application.internal.context.clarifications.decision_
 from solution_architect_ai.application.internal.context.clarifications.question_review_context import (
     with_question_sources,
 )
+from solution_architect_ai.application.internal.context.context_models import ContextFragment
 from solution_architect_ai.application.internal.context.source_fingerprints import (
     fragment_fingerprints,
     requirement_fingerprint,
@@ -33,8 +38,13 @@ from solution_architect_ai.application.internal.models.clarification_agent_model
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
+from solution_architect_ai.application.internal.models.clarification_review_input import (
+    SourceReviewPayload,
+)
 from solution_architect_ai.application.internal.models.decision_review_selection import (
     DecisionAssessmentSelection,
+    DecisionEvidenceAssessment,
+    DecisionReassessmentSelection,
     DecisionReviewSelection,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
@@ -45,8 +55,17 @@ from solution_architect_ai.application.internal.prompts.extraction_pipeline impo
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
     validate_source_review,
 )
+from solution_architect_ai.application.internal.validation.decision_review import (
+    bind_decision_review,
+)
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
+)
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_review import (
+    ClarificationReview,
+)
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_review_progress import (
+    ClarificationReviewProgress,
 )
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
@@ -62,6 +81,10 @@ from solution_architect_ai.application.models.inbound.model_profile import (
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
     DecisionReviewVerdict,
     SourceReviewVerdict,
+)
+from solution_architect_ai.application.models.outbound.structured_models import (
+    StructuredRequest,
+    StructuredResponse,
 )
 from solution_architect_ai.domain.documents import (
     DocumentFragment,
@@ -225,6 +248,191 @@ def test_every_review_window_keeps_the_subject_norm_even_when_the_partition_is_e
     complete: ClarificationContext = with_question_sources(partial, question)
     assert complete.part.fragments == context.part.fragments
     assert set(complete.source_aliases) == {"f0", "f1"}
+
+
+@pytest.fixture(name="saved_A_reviews")
+def saved_a_reviews_fixture() -> list[DecisionReviewSelection]:
+    path: Path = (
+        Path(__file__).parents[3]
+        / "docs/technical/evidence/pilot-P04/continuation-2026-12-13/results/saved-A-decomposition-429c99b.json"
+    )
+    return [DecisionReviewSelection.model_validate(item) for item in json.loads(path.read_text())]
+
+
+async def test_saved_A_unnecessary_components_stop_review_without_claiming_full_analysis_complete(
+    saved_A_reviews: list[DecisionReviewSelection],
+) -> None:
+    context: ClarificationContext
+    question: ClarificationQuestion
+    context, question = review_context()
+    assert [len(item.decisions) for item in saved_A_reviews] == [2, 1, 1, 2, 2]
+    first: DecisionReviewSelection = saved_A_reviews[0]
+    for item in first.decisions:
+        item.decision.subject_fragment_ids = ["f0"]
+        item.evidence_fragment_ids = ["f0"]
+    first.evidence_fragment_ids = ["f0"]
+    model: ClarificationModel = ClarificationModel(first.model_dump_json())
+    generator: StructuredOutputGenerator = StructuredOutputGenerator(
+        model,
+        GenerationPolicy(1, 60, 0, 20, 0, 12000),
+        LangChainTokenCounter(2, chat_prompt=False),
+        TenacityRetryExecutor(),
+        AsyncioTechnicalExecution(),
+        PydanticResponseDecoder(),
+    )
+    fragments: tuple[ContextFragment, ...] = tuple(
+        replace(item, text=item.text + " additional source context" * 400) if index else item
+        for index, item in enumerate(context.part.fragments)
+    )
+    context = replace(
+        context,
+        all_fragments=fragments,
+        part=replace(context.part, fragments=fragments),
+        profile=replace(context.profile, context_window=6500, output_limit=1000),
+    )
+    review: ClarificationReview = ClarificationReview(ClarificationAgent(generator))
+    budget: ExecutionBudget = ExecutionBudget(1, monotonic() + 60, 20, correction_retries=0)
+    windows: list[ClarificationContext] = await review.source_review_windows(
+        context, question, budget
+    )
+    assert len(windows) > 1
+    progress: ClarificationReviewProgress = ClarificationReviewProgress(context, 0, None)
+    verdicts: list[DecisionReviewVerdict] = await review.decision_verdicts(
+        context, question, budget, progress
+    )
+    assert not retain_necessary_decisions(verdicts)
+    assert len(model.requests) == 1
+    assert not progress.coverage.complete
+
+
+class CanonicalReviewModel(ClarificationModel):
+    async def invoke[T: BaseModel](
+        self, request: StructuredRequest, schema: type[T]
+    ) -> StructuredResponse[T]:
+        self.payload = (
+            review_selection().model_dump_json()
+            if schema is DecisionReviewSelection
+            else DecisionReassessmentSelection(
+                resolved=False,
+                reason="The required external acknowledgement is still undecided.",
+                evidence_fragment_ids=[],
+                answer_decision_ids=[],
+                assessments=[
+                    DecisionEvidenceAssessment(
+                        component_index=0,
+                        in_scope=True,
+                        premise_supported=True,
+                        answer_present=False,
+                        design_dependency="blocking",
+                        reason="The transition needs a commitment policy.",
+                        evidence_fragment_ids=["f0"],
+                    )
+                ],
+            ).model_dump_json()
+        )
+        return await super().invoke(request, schema)
+
+
+async def test_unresolved_external_commitment_is_checked_against_the_full_source_and_stays_blocking() -> (
+    None
+):
+    context: ClarificationContext
+    question: ClarificationQuestion
+    context, question = review_context()
+    fragments: tuple[ContextFragment, ...] = tuple(
+        replace(item, text=item.text + " additional source context" * 400) if index else item
+        for index, item in enumerate(context.part.fragments)
+    )
+    context = replace(
+        context,
+        all_fragments=fragments,
+        part=replace(context.part, fragments=fragments),
+        profile=replace(context.profile, context_window=6500, output_limit=1000),
+    )
+    model: CanonicalReviewModel = CanonicalReviewModel("")
+    generator: StructuredOutputGenerator = StructuredOutputGenerator(
+        model,
+        GenerationPolicy(1, 60, 0, 20, 0, 12000),
+        LangChainTokenCounter(2, chat_prompt=False),
+        TenacityRetryExecutor(),
+        AsyncioTechnicalExecution(),
+        PydanticResponseDecoder(),
+    )
+    review: ClarificationReview = ClarificationReview(ClarificationAgent(generator))
+    budget: ExecutionBudget = ExecutionBudget(20, monotonic() + 60, 20, correction_retries=0)
+    progress: ClarificationReviewProgress = ClarificationReviewProgress(context, 0, None)
+    verdicts: list[DecisionReviewVerdict] = await review.decision_verdicts(
+        context, question, budget, progress
+    )
+    kept: list[ClarificationQuestion] = retain_necessary_decisions(verdicts)
+    assert len(kept) == 1
+    assert kept[0].blocking
+    assert len(model.requests) > 2
+    payloads: list[SourceReviewPayload] = [
+        SourceReviewPayload.model_validate_json(request.messages[-1].content)
+        for request in model.requests[1:]
+    ]
+    assert all(
+        len(payload.components) == 1 and payload.components[0].text == kept[0].text
+        for payload in payloads
+    )
+    assert any(
+        fragments[-1].text[-200:] in fragment.text
+        for payload in payloads
+        for fragment in payload.fragments
+    )
+    assert not progress.coverage.complete
+
+
+@pytest.mark.parametrize("indices", [[0], [], [1], [0, 0]])
+async def test_reassessment_preserves_the_frozen_decision_and_rejects_missing_or_replaced_components(
+    indices: list[int],
+) -> None:
+    context: ClarificationContext
+    question: ClarificationQuestion
+    context, question = review_context()
+    original: DecisionReviewVerdict = bind_decision_review(review_selection(), context, question)
+    context = replace(context, review_components=tuple(original.decisions))
+    response: DecisionReassessmentSelection = DecisionReassessmentSelection(
+        resolved=False,
+        reason="The same commitment policy remains necessary.",
+        evidence_fragment_ids=[],
+        answer_decision_ids=[],
+        assessments=[
+            DecisionEvidenceAssessment(
+                component_index=index,
+                in_scope=True,
+                premise_supported=True,
+                answer_present=False,
+                design_dependency="nonblocking",
+                reason="Commit can wait for the owner's decision.",
+                evidence_fragment_ids=["f0"],
+            )
+            for index in indices
+        ],
+    )
+    model: ClarificationModel = ClarificationModel(response.model_dump_json())
+    agent: ClarificationEvidenceAgent = ClarificationEvidenceAgent(
+        StructuredOutputGenerator(
+            model,
+            GenerationPolicy(1, 10, 0, 1, 0, 12000),
+            LangChainTokenCounter(2, chat_prompt=False),
+            TenacityRetryExecutor(),
+            AsyncioTechnicalExecution(),
+            PydanticResponseDecoder(),
+        )
+    )
+    before: str = original.model_dump_json()
+    budget: ExecutionBudget = ExecutionBudget(1, monotonic() + 10, 10, correction_retries=0)
+    if indices == [0]:
+        result: SourceReviewVerdict = await agent.review(question, context, budget)
+        assert isinstance(result, DecisionReviewVerdict)
+        assert result.decisions[0].question == original.decisions[0].question
+        assert not retain_necessary_decisions([original, result])[0].blocking
+    else:
+        with pytest.raises(StructuredGenerationFailure, match="schema_invalid"):
+            await agent.review(question, context, budget)
+    assert original.model_dump_json() == before
 
 
 @pytest.mark.parametrize("change_version", [False, True])

@@ -17,6 +17,7 @@ from backend.test_helpers.conflict_review_model import (
 )
 from backend.test_helpers.document_builders import document
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
+from backend.test_helpers.legacy_extraction_contract import pin_quote_contract
 from backend.test_helpers.sql_store_setup import SqlStoreSetup
 from solution_architect_ai.application.errors.chat_errors import Conflict
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
@@ -164,6 +165,7 @@ async def test_worker_false_question_refuted_by_selected_source_can_complete(
     false_contradiction: bool,
     empty_questions: bool,
 ) -> None:
+    pin_quote_contract(monkeypatch)
     extraction_agent: RequirementsExtractionAgent = await resources.container.get(
         RequirementsExtractionAgent
     )

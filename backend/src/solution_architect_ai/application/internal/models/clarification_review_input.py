@@ -1,5 +1,7 @@
 from typing import Literal
 
+from pydantic import Field
+
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ContextSource,
     DecisionHistoryContext,
@@ -15,9 +17,16 @@ class SourceReviewSubject(DTO):
     mandatory_conflict: str | None = None
 
 
+class SourceReviewComponent(SourceReviewSubject):
+    component_index: int
+
+
 class SourceReviewPayload(DTO):
     role: Literal["clarification_review"] = "clarification_review"
     question: SourceReviewSubject
     fragments: list[ContextSource]
     history: list[QuestionHistoryContext]
     decisions: list[DecisionHistoryContext]
+    components: list[SourceReviewComponent] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )

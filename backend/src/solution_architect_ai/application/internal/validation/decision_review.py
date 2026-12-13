@@ -19,6 +19,7 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
     ClarificationContext,
 )
 from solution_architect_ai.application.internal.models.decision_review_selection import (
+    DecisionReassessmentSelection,
     DecisionReviewSelection,
 )
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
@@ -85,6 +86,52 @@ def bind_decision_review(
         ),
         answer_decision_ids=selection.answer_decision_ids,
         decisions=reviews,
+    )
+    validate_source_review(verdict, context, question)
+    return verdict
+
+
+def bind_decision_reassessment(
+    selection: DecisionReassessmentSelection,
+    context: ClarificationContext,
+    question: ClarificationQuestion,
+) -> DecisionReviewVerdict:
+    expected: dict[int, ReviewedQuestionDecision] = {
+        item.component_index: item for item in context.review_components
+    }
+    received: list[int] = [item.component_index for item in selection.assessments]
+    if not selection.resolved and (
+        set(received) != set(expected) or len(received) != len(expected)
+    ):
+        raise ValueError("assess every frozen decision component exactly once")
+    if selection.resolved and received:
+        raise ValueError("resolved reassessment must not replace frozen components")
+    bindings: dict[str, ContextFragment] = review_source_bindings(context)
+    verdict: DecisionReviewVerdict = DecisionReviewVerdict(
+        resolved=selection.resolved,
+        reason=humanize_source_labels(selection.reason, context),
+        evidence=bind_source_selection(
+            selection.evidence_fragment_ids, context.part, bindings=bindings
+        ),
+        answer_decision_ids=selection.answer_decision_ids,
+        decisions=[
+            ReviewedQuestionDecision(
+                component_index=item.component_index,
+                question=expected[item.component_index].question,
+                in_scope=item.in_scope,
+                premise_supported=item.premise_supported,
+                answer_present=item.answer_present,
+                design_dependency=item.design_dependency,
+                reason=humanize_source_labels(item.reason, context),
+                sources=[
+                    verify_evidence(source, context.part)
+                    for source in bind_source_selection(
+                        item.evidence_fragment_ids, context.part, bindings=bindings
+                    )
+                ],
+            )
+            for item in selection.assessments
+        ],
     )
     validate_source_review(verdict, context, question)
     return verdict

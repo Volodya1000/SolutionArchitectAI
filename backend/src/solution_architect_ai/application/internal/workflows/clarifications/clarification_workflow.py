@@ -174,6 +174,11 @@ class ClarificationWorkflow:
             run_id, extraction, usage
         )
         metadata: ClarificationMetadata = ClarificationMetadata(
+            contract_version=(
+                context.pipeline_versions.clarification_contract_version or "clarification-1"
+                if context.pipeline_versions
+                else "clarification-1"
+            ),
             prompt_version=clarification_revision(
                 context.pipeline_versions.clarification_prompt_version
                 if context.pipeline_versions

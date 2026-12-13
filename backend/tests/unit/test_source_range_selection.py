@@ -122,8 +122,28 @@ def test_reordered_duplicate_selections_keep_each_authentic_range_once_in_source
     ] == [FIRST, SECOND]
 
 
+def test_extractive_row_uses_one_authentic_contiguous_span_within_one_physical_fragment() -> None:
+    context: ClarificationContext = range_context()
+    selected: ExtractiveInventory = ExtractiveInventory(
+        requirements=[
+            SelectedRequirement(
+                category="constraint",
+                source_fragment_ids=list(source_selection_bindings(context.part)),
+            )
+        ],
+        contradictions=[],
+        non_requirement_fragments=[],
+    )
+    bound = bind_inventory(selected, context.part)
+    assert [item.quote for item in bound.requirements[0].evidence] == [FIRST + SECOND]
+    assert bound.requirements[0].normalized_text == FIRST + SECOND
+
+
 @pytest.mark.parametrize("changed", ["offset", "version", "sha", "locator", "text"])
-def test_bound_source_range_revalidates_identity_bounds_and_text(changed: str) -> None:
+@pytest.mark.parametrize("coalesce_adjacent", [False, True])
+def test_bound_source_range_revalidates_identity_bounds_and_text(
+    changed: str, coalesce_adjacent: bool
+) -> None:
     context: ClarificationContext = range_context()
     bindings: dict[str, ContextFragment] = source_selection_bindings(context.part)
     alias: str = next(iter(bindings))
@@ -140,4 +160,6 @@ def test_bound_source_range_revalidates_identity_bounds_and_text(changed: str) -
         case "text":
             selected = replace(selected, text="A different authentic-looking clause.")
     with pytest.raises(EvidenceValidationFailure, match="identity, bounds or text"):
-        bind_source_selection([alias], context.part, bindings={alias: selected})
+        bind_source_selection(
+            [alias], context.part, bindings={alias: selected}, coalesce_adjacent=coalesce_adjacent
+        )

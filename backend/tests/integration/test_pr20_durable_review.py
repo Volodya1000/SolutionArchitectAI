@@ -12,6 +12,7 @@ from backend.test_helpers.clarification_graph import start_fresh
 from backend.test_helpers.clarification_history import seed_analysis
 from backend.test_helpers.clarification_models import ClarificationModel, referenced_requirement
 from backend.test_helpers.extraction_resources import ExtractionResources, upload
+from backend.test_helpers.legacy_extraction_contract import pin_quote_contract
 from backend.test_helpers.sql_store_setup import SqlStoreSetup, clarification_store_setup
 from solution_architect_ai.application.errors.chat_errors import Missing, StorageUnavailable
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
@@ -263,6 +264,7 @@ async def test_completed_window_survives_crash_before_progress_metadata_commit(
 async def test_graph_restarts_clarify_node_without_repeating_completed_window(
     resources: ExtractionResources, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    pin_quote_contract(monkeypatch)
     extraction_agent: RequirementsExtractionAgent = await resources.container.get(
         RequirementsExtractionAgent
     )

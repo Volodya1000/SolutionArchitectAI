@@ -47,6 +47,8 @@ def clarification_revision(version: str | None = None) -> PromptRevision:
 
 
 def source_review_revision(version: str | None = None) -> PromptRevision:
+    if version == "clarify-review-11":
+        return PromptRevision(version, p04_revisions.SOURCE_REVIEW_11)
     if version == "clarify-review-10":
         return PromptRevision(version, p04_revisions.SOURCE_REVIEW_10)
     return select_revision(

@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
@@ -22,6 +24,7 @@ def bind_source_selection(
     part: ContextPart,
     *,
     bindings: dict[str, ContextFragment] | None = None,
+    coalesce_adjacent: bool = False,
 ) -> list[Evidence]:
     """Bind exact offered ranges in source order; never search for similar text."""
     available: dict[str, ContextFragment] = (
@@ -43,11 +46,23 @@ def bind_source_selection(
                 reason="fragment_not_in_context",
             ),
         )
-    return [
-        bind_source_fragment(fragment, part)
-        for alias, fragment in available.items()
-        if alias in identifiers
+    selected: list[ContextFragment] = [
+        fragment for alias, fragment in available.items() if alias in identifiers
     ]
+    verified: list[Evidence] = [bind_source_fragment(fragment, part) for fragment in selected]
+    if not coalesce_adjacent:
+        return verified
+    spans: list[ContextFragment] = []
+    for fragment in selected:
+        if (
+            spans
+            and fragment.offset == spans[-1].offset + len(spans[-1].text)
+            and replace(spans[-1], offset=fragment.offset, text=fragment.text) == fragment
+        ):
+            spans[-1] = replace(spans[-1], text=spans[-1].text + fragment.text)
+        else:
+            spans.append(fragment)
+    return [bind_source_fragment(fragment, part) for fragment in spans]
 
 
 def bind_source_fragment(fragment: ContextFragment, part: ContextPart) -> Evidence:
