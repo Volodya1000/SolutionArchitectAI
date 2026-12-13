@@ -1,0 +1,7 @@
+{
+  "negative": "questions.0.evidence.0: quote_not_in_context",
+  "positive": "same aliases and questions, literal named-fragment evidence accepted",
+  "external_calls": 0,
+  "semantic_acceptance": false,
+  "identity": "synthetic pins; exact observed window text and model response"
+}

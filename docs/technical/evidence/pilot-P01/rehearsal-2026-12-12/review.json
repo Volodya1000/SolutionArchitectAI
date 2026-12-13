@@ -1,0 +1,44 @@
+{
+  "kind": "Independent read-only fresh-context agent review; not human architect approval",
+  "base": "cd23897c36a24f6ee45d1558b620c4bb2d84641a",
+  "reviewed_head": "29aaf41af9e78c5c96a6e50e4f4491476f983ab6",
+  "metadata_followup": "ed3949d74623b8b924cf346ac52143c1829c8195: two PR links only",
+  "critical": 0,
+  "important": 0,
+  "minor": 2,
+  "findings": [
+    {
+      "severity": "Minor",
+      "finding": "C-answers.png did not show the saved 24-hour answer",
+      "fix": "Added C-saved-answer-after-restart.png using read-only capture mode; exact decision text and ID asserted in UI.",
+      "verification": "continue.cjs C capture passed; screenshot inspected by author; provider count remains 60",
+      "status": "fixed"
+    },
+    {
+      "severity": "Minor",
+      "finding": "C stop description omitted the answered mandatory conflict that remains unresolved",
+      "fix": "README table and C diagnosis now explicitly state status=answered and mandatory_conflict_resolved=false, in addition to the two open blocking questions.",
+      "verification": "Matched continuation-C.json and current public clarification view; new screenshot shows answered/blocking and the saved text",
+      "status": "fixed"
+    }
+  ],
+  "independently_checked": [
+    "Input/facts SHA; evidence requirement IDs; 60 HTTP and usage totals",
+    "137 candidates, 3 decisions, 4+4 readbacks, 48 cross-task 404 and equal refs",
+    "Six requested screenshots, source A, prototype #40",
+    "Original Markdown/DOCX and PDF text",
+    "Offline negative/positive replay",
+    "Docker USER/group rights/dependency cache and CI regression scope",
+    "No secrets; harness errors distinguished from product defects"
+  ],
+  "declined_to_judge": [
+    "Merge readiness waits for mandatory verify on the final SHA; author will check it in PR.",
+    "Full K1-K10, design, diagrams, archive and version changes were not reached; remain open.",
+    "First-time human independence, full accessibility and architect semantic acceptance were not observed.",
+    "Provider billing/stability are not established by usage; reviewer made no external model calls.",
+    "Docker red-green and production restart were inspected as saved evidence, not rerun by reviewer."
+  ],
+  "correction_review": "Corrections verified by author after the independent review; reviewer did not rereview the modified files.",
+  "deferred_findings": [],
+  "verdict": "Sufficient evidence for initial P01 measurement with the two corrections; full MVP readiness unconfirmed."
+}

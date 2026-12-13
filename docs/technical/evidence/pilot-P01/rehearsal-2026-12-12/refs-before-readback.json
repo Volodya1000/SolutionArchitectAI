@@ -1,0 +1,16 @@
+[
+  {
+    "repository": "bd11b920-257e-4331-89c1-f47df9ea8ae4.git",
+    "refs": [
+      "refs/heads/main 14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "refs/heads/task/24944472-7ae5-4b84-9777-43031a01c946 14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "refs/heads/task/27414a15-92dc-487d-b4b2-5eec473230b5 14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "refs/heads/task/720a7487-ae09-4efb-9c7e-7c4accec837b 14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "refs/heads/task/b9e69a60-0742-44a2-9896-3f809f2c1136 14fdae22c3fa5f6636b0de012060c382f6b8913f",
+      "refs/operations/38323a9c-2b0a-4e0f-a9f5-57862c752661 ae7f88d23dcac0db906bb50a5bdf914a13e76002",
+      "refs/operations/56a1f8d4-521a-4d95-8ed6-8ace99bcf08c e293eb99cab78f7b68aeec1ae6317b37d0472cf3",
+      "refs/operations/bb57da99-a925-4e8e-99da-8f546d0e35d1 9f37756699117a8c85b53c6f0470e63bcc179789",
+      "refs/operations/eac9471f-7f85-4b37-b412-56022dbaa4f8 fb143b0ab812e52fe5b1a7121bbd8211a3cd1bd4"
+    ]
+  }
+]

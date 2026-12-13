@@ -1,0 +1,203 @@
+{
+  "requestNumber": 17,
+  "context": {
+    "role": "clarification",
+    "fragments": [
+      {
+        "fragment_id": "f0",
+        "text": "При одновременном запросе одного интервала на одну комнату подтверждение",
+        "table_header": "",
+        "context_only": true
+      },
+      {
+        "fragment_id": "f1",
+        "text": "получает только один сотрудник. Второй видит конфликт и обновлённую занятость.",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f2",
+        "text": "## Доступные сведения",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f3",
+        "text": "Единый корпоративный справочник помещений уже работает. Он возвращает код",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f4",
+        "text": "комнаты, название, офис, часовой пояс и вместимость по запросу через HTTPS",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f5",
+        "text": "на порту 443. Справочник доступен только для чтения. Брони в нём не хранятся.",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f6",
+        "text": "Вход сотрудника обеспечивает действующая корпоративная система авторизации.",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f7",
+        "text": "Интеграция с календарями и отправка уведомлений в эту редакцию не входят.",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f8",
+        "text": "## Качество обслуживания",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f9",
+        "text": "При 50 одновременных пользователях список свободных комнат должен открываться",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f10",
+        "text": "не более чем за 2 секунды для 95% запросов. При недоступности справочника",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f11",
+        "text": "создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+        "table_header": "",
+        "context_only": false
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r0",
+        "category": "data",
+        "original_text": "Единый корпоративный справочник помещений уже работает. Он возвращает код комнаты, название, офис, часовой пояс и вместимость по запросу через HTTPS на порту 443.",
+        "normalized_text": "Система должна получать данные о помещениях (код, название, офис, часовой пояс, вместимость) из единого корпоративного справочника через HTTPS на порту 443.",
+        "fragment_ids": [
+          "f3",
+          "f4",
+          "f5"
+        ],
+        "evidence": [
+          {
+            "fragment_id": "f3",
+            "candidate_quote": "Единый корпоративный справочник помещений уже работает. Он возвращает код",
+            "status": "verified",
+            "reason": null,
+            "source_available": true
+          },
+          {
+            "fragment_id": "f4",
+            "candidate_quote": "комнаты, название, офис, часовой пояс и вместимость по запросу через HTTPS",
+            "status": "verified",
+            "reason": null,
+            "source_available": true
+          },
+          {
+            "fragment_id": "f5",
+            "candidate_quote": "на порту 443.",
+            "status": "verified",
+            "reason": null,
+            "source_available": true
+          }
+        ]
+      },
+      {
+        "id": "r1",
+        "category": "non_functional",
+        "original_text": "При 50 одновременных пользователях список свободных комнат должен открываться не более чем за 2 секунды для 95% запросов.",
+        "normalized_text": "При 50 одновременных пользователях список свободных комнат должен открываться не более чем за 2 секунды для 95% запросов.",
+        "fragment_ids": [
+          "f9",
+          "f10"
+        ],
+        "evidence": [
+          {
+            "fragment_id": "f9",
+            "candidate_quote": "При 50 одновременных пользователях список свободных комнат должен открываться",
+            "status": "verified",
+            "reason": null,
+            "source_available": true
+          },
+          {
+            "fragment_id": "f10",
+            "candidate_quote": "не более чем за 2 секунды для 95% запросов.",
+            "status": "verified",
+            "reason": null,
+            "source_available": true
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "category": "functional",
+        "original_text": "При недоступности справочника создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+        "normalized_text": "При недоступности справочника создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+        "fragment_ids": [
+          "f10",
+          "f11"
+        ],
+        "evidence": [
+          {
+            "fragment_id": "f10",
+            "candidate_quote": "При недоступности справочника",
+            "status": "verified",
+            "reason": null,
+            "source_available": true
+          },
+          {
+            "fragment_id": "f11",
+            "candidate_quote": "создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+            "status": "verified",
+            "reason": null,
+            "source_available": true
+          }
+        ]
+      }
+    ],
+    "history": [],
+    "decisions": [],
+    "coverage": {
+      "selected_versions": [
+        "59207f67-66ab-4471-9595-12e22561389b"
+      ],
+      "omitted_fragment_count": 9,
+      "omitted_history_records": 0,
+      "omitted_neighbor_fragments": 0
+    }
+  },
+  "modelResponse": {
+    "questions": [
+      {
+        "gap_key": "booking_conflict_resolution_mechanism",
+        "text": "Каким образом система определяет, какой из двух одновременных запросов на одну комнату получает подтверждение, а какой — отказ?",
+        "basis": "В фрагменте f0 и f1 указано, что подтверждение получает только один сотрудник, а второй видит конфликт, но не описан алгоритм выбора победителя (например, по времени поступления запроса на сервер).",
+        "dependent_decision": "Реализация логики обработки конкурентных запросов на бронирование.",
+        "blocking": true,
+        "requirement_ids": [
+          "r2"
+        ],
+        "evidence": [
+          {
+            "fragment_id": "f0",
+            "quote": "При одновременном запросе одного интервала на одну комнату подтверждение"
+          },
+          {
+            "fragment_id": "f1",
+            "quote": "Второй видит конфликт и обновлённую занятость."
+          }
+        ]
+      }
+    ]
+  },
+  "finding": "Model used r2 (directory outage) for a question about booking concurrency; UUID mapping preserves the wrong semantic dependency."
+}

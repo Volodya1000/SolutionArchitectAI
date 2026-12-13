@@ -1,0 +1,177 @@
+{
+  "http_request_number": 11,
+  "role": "diagnostic replay of the actual first failed clarification window",
+  "context": {
+    "role": "clarification",
+    "fragments": [
+      {
+        "fragment_id": "f0",
+        "text": "R-01                                      Получать новые продажи в течение дня. Целевая задержка появления",
+        "table_header": "",
+        "context_only": true
+      },
+      {
+        "fragment_id": "f1",
+        "text": "                               продажи в отчётности — не более минуты при штатной работе; при сбое",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f2",
+        "text": "                               или паузе по R-06 действует порядок восстановления, а минутная",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f3",
+        "text": "                               задержка временно не применяется",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f4",
+        "text": "R-02                                      Получать полный справочник подразделений каждый день в 06:00;",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f5",
+        "text": "                               закончить обновление до 06:15. Справочник должен быть доступен до",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f6",
+        "text": "                               начала обработки продаж",
+        "table_header": "",
+        "context_only": false
+      },
+      {
+        "fragment_id": "f7",
+        "text": "R-03                                      Хранить продажи за последние 30 календарных дней, включая текущий",
+        "table_header": "",
+        "context_only": true
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r0",
+        "category": "functional",
+        "original_text": "R-02                                      Получать полный справочник подразделений каждый день в 06:00;\n                               закончить обновление до 06:15. Справочник должен быть доступен до\n                               начала обработки продаж",
+        "normalized_text": "Система должна получать полный справочник подразделений каждый день в 06:00 и заканчивать обновление до 06:15. Справочник должен быть доступен до начала обработки продаж.",
+        "fragment_ids": [
+          "f4",
+          "f5",
+          "f6"
+        ],
+        "evidence": [
+          {
+            "fragment_id": "f4",
+            "candidate_quote": "R-02                                      Получать полный справочник подразделений каждый день в 06:00;",
+            "status": "verified",
+            "reason": null,
+            "source_available": true
+          },
+          {
+            "fragment_id": "f5",
+            "candidate_quote": "закончить обновление до 06:15. Справочник должен быть доступен до",
+            "status": "verified",
+            "reason": null,
+            "source_available": true
+          },
+          {
+            "fragment_id": "f6",
+            "candidate_quote": "начала обработки продаж",
+            "status": "verified",
+            "reason": null,
+            "source_available": true
+          }
+        ]
+      },
+      {
+        "id": "r1",
+        "category": "gap",
+        "original_text": "при сбое\n                               или паузе по R-06 действует порядок восстановления",
+        "normalized_text": "Не определен порядок восстановления (процедура) при сбое или паузе, упомянутый в требовании R-01.",
+        "fragment_ids": [
+          "f2"
+        ],
+        "evidence": [
+          {
+            "fragment_id": "f2",
+            "candidate_quote": "при сбое\n                               или паузе по R-06 действует порядок восстановления",
+            "status": "unverified",
+            "reason": "quote_not_in_context",
+            "source_available": true
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "category": "gap",
+        "original_text": "при сбое\n                               или паузе по R-06",
+        "normalized_text": "Не определено требование R-06, на которое ссылается R-01.",
+        "fragment_ids": [
+          "f2"
+        ],
+        "evidence": [
+          {
+            "fragment_id": "f2",
+            "candidate_quote": "при сбое\n                               или паузе по R-06",
+            "status": "unverified",
+            "reason": "quote_not_in_context",
+            "source_available": true
+          }
+        ]
+      }
+    ],
+    "history": [],
+    "decisions": [],
+    "coverage": {
+      "selected_versions": [
+        "2775ad80-bccb-4bab-8e3e-cf51ae164792"
+      ],
+      "omitted_fragment_count": 181,
+      "omitted_history_records": 0,
+      "omitted_neighbor_fragments": 0
+    }
+  },
+  "response": {
+    "questions": [
+      {
+        "gap_key": "recovery_procedure_definition",
+        "text": "Каков конкретный порядок восстановления системы при сбое или паузе, упомянутый в R-01?",
+        "basis": "В фрагменте f2 упоминается, что при сбое или паузе действует некий порядок восстановления, однако его содержание или ссылка на документ с описанием процедуры отсутствуют.",
+        "dependent_decision": "Реализация механизма обработки сбоев и восстановления данных.",
+        "blocking": true,
+        "requirement_ids": [
+          "r1"
+        ],
+        "evidence": [
+          {
+            "fragment_id": "f2",
+            "quote": "при сбое\n                               или паузе по R-06 действует порядок восстановления"
+          }
+        ]
+      },
+      {
+        "gap_key": "missing_requirement_r06",
+        "text": "Каково содержание требования R-06, на которое ссылается R-01 в контексте пауз в работе?",
+        "basis": "Требование R-01 содержит прямую ссылку на R-06, однако в предоставленных фрагментах описание R-06 отсутствует.",
+        "dependent_decision": "Определение условий и регламента возникновения пауз в обработке продаж.",
+        "blocking": true,
+        "requirement_ids": [
+          "r2"
+        ],
+        "evidence": [
+          {
+            "fragment_id": "f2",
+            "quote": "при сбое\n                               или паузе по R-06"
+          }
+        ]
+      }
+    ]
+  },
+  "synthetic_context_identity": true,
+  "external_calls": 0
+}

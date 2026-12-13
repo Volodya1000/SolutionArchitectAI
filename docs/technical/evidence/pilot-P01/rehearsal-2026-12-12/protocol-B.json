@@ -1,0 +1,1557 @@
+{
+  "label": "B",
+  "startedAt": "2026-12-12T22:38:52.610Z",
+  "applicationSha": "f35d11554fb3f12b54b6121354c30fbd9a58d0fc",
+  "profileDigest": "ccea44dc34b2ce843d4637a58612772b9335e07c0775e7ae2815c7ea0aaceb60",
+  "automated": true,
+  "humanAcceptance": false,
+  "input": {
+    "path": "docs/technical/pilot/inputs/rooms.md",
+    "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821"
+  },
+  "events": [
+    {
+      "stage": "independent-empty-task-created",
+      "at": "2026-12-12T22:38:55.195Z",
+      "task": "/tasks/b9e69a60-0742-44a2-9896-3f809f2c1136"
+    },
+    {
+      "stage": "analysis-started",
+      "at": "2026-12-12T22:38:56.953Z",
+      "run": "5dda6446-b203-482e-afed-8531b6989d97",
+      "fragments": 21
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:38:56.993Z",
+      "status": "queued",
+      "parts": 0,
+      "requests": 0,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:38:58.062Z",
+      "status": "running",
+      "parts": 0,
+      "requests": 1,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:01.138Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 1,
+      "error": null
+    },
+    {
+      "stage": "first-verifiable-requirement-api",
+      "at": "2026-12-12T22:39:02.170Z",
+      "seconds": 5.39
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:02.176Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 2,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:04.267Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 3,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:05.306Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 4,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:06.353Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 5,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:07.387Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 6,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:08.425Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 8,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:10.504Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 9,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:11.571Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 11,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:12.602Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 12,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:13.658Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 14,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:39:14.699Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 15,
+      "error": null
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:40:15.231Z",
+      "status": "running",
+      "parts": 1,
+      "requests": 16,
+      "error": null
+    },
+    {
+      "stage": "first-verifiable-requirement-ui",
+      "at": "2026-12-12T22:40:18.463Z",
+      "seconds": 81.549
+    },
+    {
+      "stage": "progress",
+      "at": "2026-12-12T22:40:18.464Z",
+      "status": "waiting_input",
+      "parts": 1,
+      "requests": 16,
+      "error": null
+    },
+    {
+      "stage": "measurement-error",
+      "at": "2026-12-12T22:40:23.559Z",
+      "message": "expect(locator).toContainText(expected) failed\n\nLocator: getByRole('region', { name: 'Состояние извлечения' })\nExpected substring: \"Ожидает ответа архитектора\"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toContainText\" getByRole('region', { name: 'Состояние извлечения' }) with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Состояние извлечения' })\n"
+    },
+    {
+      "stage": "durable-readback",
+      "at": "2026-12-12T22:42:28.303Z",
+      "reload": true,
+      "afterProcessRestart": false,
+      "status": "waiting_input",
+      "requirements": 10,
+      "requests": 16
+    }
+  ],
+  "browser": "156.0.8078.79",
+  "entryAt": "2026-12-12T22:38:53.543Z",
+  "connection": {
+    "config_digest": "d63de52564e800aaf0e3b2b135621b07e0a302d4dee0501a31ab596c7ab98f7a",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "mode": "external",
+    "structured_mode": "json_text"
+  },
+  "taskCreatedAt": "2026-12-12T22:38:55.125Z",
+  "taskPath": "/tasks/b9e69a60-0742-44a2-9896-3f809f2c1136",
+  "taskApi": "/api/tasks/b9e69a60-0742-44a2-9896-3f809f2c1136",
+  "version": {
+    "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+    "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+    "task_id": "b9e69a60-0742-44a2-9896-3f809f2c1136",
+    "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+    "mime_type": "text/markdown",
+    "size": 2392,
+    "original_name": "rooms.md",
+    "uploaded_at": "2026-12-12T22:38:56.459911Z",
+    "storage_key": "b9e69a60-0742-44a2-9896-3f809f2c1136/59207f67-66ab-4471-9595-12e22561389b"
+  },
+  "parsed": {
+    "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+    "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+    "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+    "parser_version": "documents-v1",
+    "text": "# Бронирование переговорных\n\nРедакция 1.0. Синтетические бизнес-требования.\n\nСотрудник выбирает переговорную, видит свободные интервалы и бронирует\nпомещение. Организатор может отменить свою бронь. Другим сотрудникам видна\nзанятость, но не тема встречи и не имя организатора.\n\n## Правила бронирования\n\nБронь начинается в рабочий день между 09:00 и 17:30 по местному времени\nофиса и заканчивается не позднее 18:00. Продолжительность кратна 30 минутам,\nминимум 30 минут, максимум 2 часа. Смежные интервалы разрешены.\nПри одновременном запросе одного интервала на одну комнату подтверждение\nполучает только один сотрудник. Второй видит конфликт и обновлённую занятость.\n\n## Доступные сведения\n\nЕдиный корпоративный справочник помещений уже работает. Он возвращает код\nкомнаты, название, офис, часовой пояс и вместимость по запросу через HTTPS\nна порту 443. Справочник доступен только для чтения. Брони в нём не хранятся.\nВход сотрудника обеспечивает действующая корпоративная система авторизации.\nИнтеграция с календарями и отправка уведомлений в эту редакцию не входят.\n\n## Качество обслуживания\n\nПри 50 одновременных пользователях список свободных комнат должен открываться\nне более чем за 2 секунды для 95% запросов. При недоступности справочника\nсоздание новых броней приостанавливается, уже подтверждённые сохраняются.\n",
+    "fragments": [
+      {
+        "fragment_id": "f1116049-ed92-5b6a-8e1b-dfe05c668bca",
+        "text": "# Бронирование переговорных",
+        "locator": {
+          "kind": "lines",
+          "start": 1,
+          "end": 1,
+          "section": "Бронирование переговорных",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "403df059-508b-51c0-8320-d111fd9ba6c2",
+        "text": "Редакция 1.0. Синтетические бизнес-требования.",
+        "locator": {
+          "kind": "lines",
+          "start": 3,
+          "end": 3,
+          "section": "Бронирование переговорных",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "ae7e312e-b209-5a46-aa55-98d01a7b4c1e",
+        "text": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует",
+        "locator": {
+          "kind": "lines",
+          "start": 5,
+          "end": 5,
+          "section": "Бронирование переговорных",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "cf2eeadc-3eaa-5552-985f-aff01aaf2b04",
+        "text": "помещение. Организатор может отменить свою бронь. Другим сотрудникам видна",
+        "locator": {
+          "kind": "lines",
+          "start": 6,
+          "end": 6,
+          "section": "Бронирование переговорных",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "0a517c3c-50fc-55ec-91f0-edfcb3d6605a",
+        "text": "занятость, но не тема встречи и не имя организатора.",
+        "locator": {
+          "kind": "lines",
+          "start": 7,
+          "end": 7,
+          "section": "Бронирование переговорных",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "1ee93b5a-18cb-5d47-9139-b8e302eaf96a",
+        "text": "## Правила бронирования",
+        "locator": {
+          "kind": "lines",
+          "start": 9,
+          "end": 9,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "1a25d4a1-3691-5898-a62d-2bccafa315b9",
+        "text": "Бронь начинается в рабочий день между 09:00 и 17:30 по местному времени",
+        "locator": {
+          "kind": "lines",
+          "start": 11,
+          "end": 11,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "b981cf85-bdb6-554f-a9e4-2c579bd2124a",
+        "text": "офиса и заканчивается не позднее 18:00. Продолжительность кратна 30 минутам,",
+        "locator": {
+          "kind": "lines",
+          "start": 12,
+          "end": 12,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "4cd1e02c-61a3-5502-8ba7-363a575e2841",
+        "text": "минимум 30 минут, максимум 2 часа. Смежные интервалы разрешены.",
+        "locator": {
+          "kind": "lines",
+          "start": 13,
+          "end": 13,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "cefa2559-7ad1-5ee1-8000-dffa857e554e",
+        "text": "При одновременном запросе одного интервала на одну комнату подтверждение",
+        "locator": {
+          "kind": "lines",
+          "start": 14,
+          "end": 14,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "73919aff-d4be-5916-95c9-af69739f8f01",
+        "text": "получает только один сотрудник. Второй видит конфликт и обновлённую занятость.",
+        "locator": {
+          "kind": "lines",
+          "start": 15,
+          "end": 15,
+          "section": "Правила бронирования",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "afa4f6c0-4873-5bf7-9264-342b2663c5e9",
+        "text": "## Доступные сведения",
+        "locator": {
+          "kind": "lines",
+          "start": 17,
+          "end": 17,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "0450389f-a2fd-52cf-869f-3945a526d370",
+        "text": "Единый корпоративный справочник помещений уже работает. Он возвращает код",
+        "locator": {
+          "kind": "lines",
+          "start": 19,
+          "end": 19,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "8e9262bc-2fbd-5c78-9db3-8bc97b69a832",
+        "text": "комнаты, название, офис, часовой пояс и вместимость по запросу через HTTPS",
+        "locator": {
+          "kind": "lines",
+          "start": 20,
+          "end": 20,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "8d5a231c-a428-5d88-a540-a1b47aff604b",
+        "text": "на порту 443. Справочник доступен только для чтения. Брони в нём не хранятся.",
+        "locator": {
+          "kind": "lines",
+          "start": 21,
+          "end": 21,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "3129f46a-bcc7-5060-9c6f-c8ad832a2b27",
+        "text": "Вход сотрудника обеспечивает действующая корпоративная система авторизации.",
+        "locator": {
+          "kind": "lines",
+          "start": 22,
+          "end": 22,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "724a09c1-3a10-5852-8441-6058811be91c",
+        "text": "Интеграция с календарями и отправка уведомлений в эту редакцию не входят.",
+        "locator": {
+          "kind": "lines",
+          "start": 23,
+          "end": 23,
+          "section": "Доступные сведения",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "475062ac-dfdf-586c-a5d6-fd107be6822a",
+        "text": "## Качество обслуживания",
+        "locator": {
+          "kind": "lines",
+          "start": 25,
+          "end": 25,
+          "section": "Качество обслуживания",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "3cc699ba-ced0-5264-a1ac-cc1c1015920c",
+        "text": "При 50 одновременных пользователях список свободных комнат должен открываться",
+        "locator": {
+          "kind": "lines",
+          "start": 27,
+          "end": 27,
+          "section": "Качество обслуживания",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "5bd4cb14-77d5-58d2-b932-a6bfb81e8909",
+        "text": "не более чем за 2 секунды для 95% запросов. При недоступности справочника",
+        "locator": {
+          "kind": "lines",
+          "start": 28,
+          "end": 28,
+          "section": "Качество обслуживания",
+          "path": ""
+        }
+      },
+      {
+        "fragment_id": "a8f0310b-ea8a-56d8-9007-57629499bdd1",
+        "text": "создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+        "locator": {
+          "kind": "lines",
+          "start": 29,
+          "end": 29,
+          "section": "Качество обслуживания",
+          "path": ""
+        }
+      }
+    ],
+    "warnings": [],
+    "structure": {
+      "tables": []
+    }
+  },
+  "analysisStartedAt": "2026-12-12T22:38:56.780Z",
+  "runId": "5dda6446-b203-482e-afed-8531b6989d97",
+  "firstRequirementApiSeconds": 5.39,
+  "firstRequirement": {
+    "id": "6896d9e3-970f-42ed-bc0d-2c2cf858ddbd",
+    "category": "functional",
+    "original_text": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует помещение.",
+    "normalized_text": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует помещение.",
+    "sources": [
+      {
+        "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+        "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+        "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+        "fragment_id": "ae7e312e-b209-5a46-aa55-98d01a7b4c1e",
+        "locator": {
+          "kind": "lines",
+          "start": 5,
+          "end": 5,
+          "section": "Бронирование переговорных",
+          "path": ""
+        },
+        "quote": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует",
+        "status": "verified",
+        "reason": null
+      },
+      {
+        "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+        "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+        "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+        "fragment_id": "cf2eeadc-3eaa-5552-985f-aff01aaf2b04",
+        "locator": {
+          "kind": "lines",
+          "start": 6,
+          "end": 6,
+          "section": "Бронирование переговорных",
+          "path": ""
+        },
+        "quote": "помещение.",
+        "status": "verified",
+        "reason": null
+      }
+    ],
+    "status": "needs_review"
+  },
+  "firstRequirementUiSeconds": 81.549,
+  "run": {
+    "id": "5dda6446-b203-482e-afed-8531b6989d97",
+    "status": "waiting_input",
+    "progress": {
+      "completed_parts": 1,
+      "total_parts": 1
+    },
+    "error_code": null,
+    "created_at": "2026-12-12T22:38:56.915859Z",
+    "model": "gemini-3.1-flash-lite",
+    "version_ids": [
+      "59207f67-66ab-4471-9595-12e22561389b"
+    ],
+    "analysis_scope": "",
+    "configuration_current": true,
+    "pipeline_versions": {
+      "extraction_prompt_version": "extract-5",
+      "extraction_contract_version": "requirements-1",
+      "clarification_prompt_version": "clarify-5",
+      "clarification_contract_version": "clarification-1",
+      "clarification_review_prompt_version": "clarify-review-2",
+      "conflict_assessment_prompt_version": "conflict-assessment-1",
+      "structured_prompt_version": "structured-4",
+      "extraction_context_contract_version": "adaptive-context-1"
+    },
+    "current_pipeline_versions": {
+      "extraction_prompt_version": "extract-5",
+      "extraction_contract_version": "requirements-1",
+      "clarification_prompt_version": "clarify-5",
+      "clarification_contract_version": "clarification-1",
+      "clarification_review_prompt_version": "clarify-review-2",
+      "conflict_assessment_prompt_version": "conflict-assessment-1",
+      "structured_prompt_version": "structured-4",
+      "extraction_context_contract_version": "adaptive-context-1"
+    },
+    "model_profile": {
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+      "model": "gemini-3.1-flash-lite",
+      "context_window": 12288,
+      "output_limit": 6912,
+      "input_limit": null,
+      "shared_context": true,
+      "response_expansion": 2,
+      "tokenizer_encoding": null,
+      "temperature": 0.2,
+      "approximate_chars_per_token": 2,
+      "concurrency": 1,
+      "structured_mode": "json_text",
+      "service_tokens": 256,
+      "retry": {
+        "network_retries": 1,
+        "validation_retries": 2,
+        "max_total_requests": 128,
+        "deadline_seconds": 1800,
+        "request_timeout_seconds": 600,
+        "backoff_initial": 60,
+        "backoff_max": 60,
+        "jitter": 0.1
+      }
+    },
+    "contract_version": "requirements-1",
+    "prompt_version": "extract-5",
+    "coverage": {
+      "complete": true,
+      "total_fragments": 21,
+      "processed_fragments": 21,
+      "warnings": []
+    },
+    "requirements": [
+      {
+        "id": "6896d9e3-970f-42ed-bc0d-2c2cf858ddbd",
+        "category": "functional",
+        "original_text": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует помещение.",
+        "normalized_text": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует помещение.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "ae7e312e-b209-5a46-aa55-98d01a7b4c1e",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Бронирование переговорных",
+              "path": ""
+            },
+            "quote": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "cf2eeadc-3eaa-5552-985f-aff01aaf2b04",
+            "locator": {
+              "kind": "lines",
+              "start": 6,
+              "end": 6,
+              "section": "Бронирование переговорных",
+              "path": ""
+            },
+            "quote": "помещение.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "6c0f3b19-4204-4d70-b292-0cb6445409ab",
+        "category": "functional",
+        "original_text": "Организатор может отменить свою бронь.",
+        "normalized_text": "Организатор может отменить свою бронь.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "cf2eeadc-3eaa-5552-985f-aff01aaf2b04",
+            "locator": {
+              "kind": "lines",
+              "start": 6,
+              "end": 6,
+              "section": "Бронирование переговорных",
+              "path": ""
+            },
+            "quote": "Организатор может отменить свою бронь.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "6b8b02c2-c5be-47f1-a90e-1313cdcd5f93",
+        "category": "functional",
+        "original_text": "Другим сотрудникам видна занятость, но не тема встречи и не имя организатора.",
+        "normalized_text": "Другим сотрудникам видна занятость, но не тема встречи и не имя организатора.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "cf2eeadc-3eaa-5552-985f-aff01aaf2b04",
+            "locator": {
+              "kind": "lines",
+              "start": 6,
+              "end": 6,
+              "section": "Бронирование переговорных",
+              "path": ""
+            },
+            "quote": "Другим сотрудникам видна",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "0a517c3c-50fc-55ec-91f0-edfcb3d6605a",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Бронирование переговорных",
+              "path": ""
+            },
+            "quote": "занятость, но не тема встречи и не имя организатора.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "25fa4a1d-1efd-4b96-828b-cdb5b8e81f62",
+        "category": "constraint",
+        "original_text": "Бронь начинается в рабочий день между 09:00 и 17:30 по местному времени офиса и заканчивается не позднее 18:00.",
+        "normalized_text": "Бронь начинается в рабочий день между 09:00 и 17:30 по местному времени офиса и заканчивается не позднее 18:00.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "1a25d4a1-3691-5898-a62d-2bccafa315b9",
+            "locator": {
+              "kind": "lines",
+              "start": 11,
+              "end": 11,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "Бронь начинается в рабочий день между 09:00 и 17:30 по местному времени",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "b981cf85-bdb6-554f-a9e4-2c579bd2124a",
+            "locator": {
+              "kind": "lines",
+              "start": 12,
+              "end": 12,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "офиса и заканчивается не позднее 18:00.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "dafe8c1e-4aec-4110-a9a1-8dba925a9b44",
+        "category": "constraint",
+        "original_text": "Продолжительность кратна 30 минутам, минимум 30 минут, максимум 2 часа.",
+        "normalized_text": "Продолжительность бронирования должна быть кратна 30 минутам, составлять минимум 30 минут и максимум 2 часа.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "b981cf85-bdb6-554f-a9e4-2c579bd2124a",
+            "locator": {
+              "kind": "lines",
+              "start": 12,
+              "end": 12,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "Продолжительность кратна 30 минутам,",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "4cd1e02c-61a3-5502-8ba7-363a575e2841",
+            "locator": {
+              "kind": "lines",
+              "start": 13,
+              "end": 13,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "минимум 30 минут, максимум 2 часа.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "b8bc9c72-b59a-4e1c-8d5d-2762ad5dd9d3",
+        "category": "functional",
+        "original_text": "При одновременном запросе одного интервала на одну комнату подтверждение получает только один сотрудник. Второй видит конфликт и обновлённую занятость.",
+        "normalized_text": "При одновременном запросе одного интервала на одну комнату подтверждение получает только один сотрудник. Второй видит конфликт и обновлённую занятость.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "cefa2559-7ad1-5ee1-8000-dffa857e554e",
+            "locator": {
+              "kind": "lines",
+              "start": 14,
+              "end": 14,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "При одновременном запросе одного интервала на одну комнату подтверждение",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "73919aff-d4be-5916-95c9-af69739f8f01",
+            "locator": {
+              "kind": "lines",
+              "start": 15,
+              "end": 15,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "получает только один сотрудник. Второй видит конфликт и обновлённую занятость.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "cfd58d66-6369-40a1-949e-f8c3b64f8cd1",
+        "category": "data",
+        "original_text": "Единый корпоративный справочник помещений уже работает. Он возвращает код комнаты, название, офис, часовой пояс и вместимость по запросу через HTTPS на порту 443.",
+        "normalized_text": "Система должна получать данные о помещениях (код, название, офис, часовой пояс, вместимость) из единого корпоративного справочника через HTTPS на порту 443.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "0450389f-a2fd-52cf-869f-3945a526d370",
+            "locator": {
+              "kind": "lines",
+              "start": 19,
+              "end": 19,
+              "section": "Доступные сведения",
+              "path": ""
+            },
+            "quote": "Единый корпоративный справочник помещений уже работает. Он возвращает код",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "8e9262bc-2fbd-5c78-9db3-8bc97b69a832",
+            "locator": {
+              "kind": "lines",
+              "start": 20,
+              "end": 20,
+              "section": "Доступные сведения",
+              "path": ""
+            },
+            "quote": "комнаты, название, офис, часовой пояс и вместимость по запросу через HTTPS",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "8d5a231c-a428-5d88-a540-a1b47aff604b",
+            "locator": {
+              "kind": "lines",
+              "start": 21,
+              "end": 21,
+              "section": "Доступные сведения",
+              "path": ""
+            },
+            "quote": "на порту 443.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "b2a76708-d356-4dd3-bdfe-628c61e2338e",
+        "category": "non_functional",
+        "original_text": "При 50 одновременных пользователях список свободных комнат должен открываться не более чем за 2 секунды для 95% запросов.",
+        "normalized_text": "При 50 одновременных пользователях список свободных комнат должен открываться не более чем за 2 секунды для 95% запросов.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "3cc699ba-ced0-5264-a1ac-cc1c1015920c",
+            "locator": {
+              "kind": "lines",
+              "start": 27,
+              "end": 27,
+              "section": "Качество обслуживания",
+              "path": ""
+            },
+            "quote": "При 50 одновременных пользователях список свободных комнат должен открываться",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "5bd4cb14-77d5-58d2-b932-a6bfb81e8909",
+            "locator": {
+              "kind": "lines",
+              "start": 28,
+              "end": 28,
+              "section": "Качество обслуживания",
+              "path": ""
+            },
+            "quote": "не более чем за 2 секунды для 95% запросов.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "2ef14a93-2785-4416-a8b7-00fab29f84b8",
+        "category": "functional",
+        "original_text": "При недоступности справочника создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+        "normalized_text": "При недоступности справочника создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "5bd4cb14-77d5-58d2-b932-a6bfb81e8909",
+            "locator": {
+              "kind": "lines",
+              "start": 28,
+              "end": 28,
+              "section": "Качество обслуживания",
+              "path": ""
+            },
+            "quote": "При недоступности справочника",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "a8f0310b-ea8a-56d8-9007-57629499bdd1",
+            "locator": {
+              "kind": "lines",
+              "start": 29,
+              "end": 29,
+              "section": "Качество обслуживания",
+              "path": ""
+            },
+            "quote": "создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "5ef60a24-d619-4e81-ab74-9ab34ab4050f",
+        "category": "gap",
+        "original_text": "Бронь начинается в рабочий день",
+        "normalized_text": "Не определено, что считается «рабочим днем» (дни недели, праздники).",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "1a25d4a1-3691-5898-a62d-2bccafa315b9",
+            "locator": {
+              "kind": "lines",
+              "start": 11,
+              "end": 11,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "Бронь начинается в рабочий день",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      }
+    ],
+    "requests": 16,
+    "network_failures": 1,
+    "corrections": 0,
+    "elapsed_seconds": 80.85548400000003,
+    "candidates_saved": true
+  },
+  "terminalSeconds": 81.684,
+  "clarifications": {
+    "run_id": "5dda6446-b203-482e-afed-8531b6989d97",
+    "history_id": "b9e69a60-0742-44a2-9896-3f809f2c1136",
+    "cycle": 0,
+    "initialized": true,
+    "resume_pending": false,
+    "resume_version": 0,
+    "metadata": {
+      "prompt_version": "clarify-5",
+      "review_prompt_version": "clarify-review-2",
+      "contract_version": "clarification-1",
+      "context_digest": "5ee4d92f0afecd2a07d355ef0c740b1eff0a7a3ce255991af52704184c215b35",
+      "model_profile": {
+        "name": "gemini-3.1-flash-lite",
+        "mode": "json_text",
+        "context_window": 12288,
+        "output_limit": 6912,
+        "service_tokens": 256,
+        "input_limit": null,
+        "shared_context": true
+      },
+      "coverage": {
+        "total_fragments": 21,
+        "reviewed_fragments": 21,
+        "total_history": 0,
+        "reviewed_history": 0,
+        "model_requests": 15,
+        "complete": true,
+        "unreviewed_fragment_ids": [],
+        "unreviewed_question_ids": []
+      },
+      "review_start_requests": 1,
+      "conflict_assessment_prompt_version": "conflict-assessment-1"
+    },
+    "questions": [
+      {
+        "id": "cde3cf46-ad22-4186-8f88-bf8e2b65a4f7",
+        "gap_key": "95340c0f-9ed4-400f-bca3-d754955cb195:booking_conflict_resolution_mechanism",
+        "revision": 1,
+        "text": "Каким образом система определяет, какой из двух одновременных запросов на одну комнату получает подтверждение, а какой — отказ?",
+        "basis": "В фрагменте f0 и f1 указано, что подтверждение получает только один сотрудник, а второй видит конфликт, но не описан алгоритм выбора победителя (например, по времени поступления запроса на сервер).",
+        "dependent_decision": "Реализация логики обработки конкурентных запросов на бронирование.",
+        "blocking": true,
+        "requirement_ids": [
+          "2ef14a93-2785-4416-a8b7-00fab29f84b8"
+        ],
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "73919aff-d4be-5916-95c9-af69739f8f01",
+            "locator": {
+              "kind": "lines",
+              "start": 15,
+              "end": 15,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "Второй видит конфликт и обновлённую занятость.",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "cefa2559-7ad1-5ee1-8000-dffa857e554e",
+            "locator": {
+              "kind": "lines",
+              "start": 14,
+              "end": 14,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "При одновременном запросе одного интервала на одну комнату подтверждение",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "open",
+        "previous_basis": null,
+        "previous_sources": [],
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "source_fingerprints": {
+          "cefa2559-7ad1-5ee1-8000-dffa857e554e": "8dbcbd3b640577941c170c6bfcccec85df69646409e1e0239c10bf79865157fe",
+          "73919aff-d4be-5916-95c9-af69739f8f01": "7cbef2df742abcf5e5b51432881a279c6f436ecdcbdebb8b12c8ac264480c31a"
+        },
+        "requirement_fingerprints": {
+          "2ef14a93-2785-4416-a8b7-00fab29f84b8": "e0cc80664b6688df5b070a25565cd38fb8b24f244541948ee4d80f4c15d2e962"
+        },
+        "requirement_basis_fingerprints": {
+          "2ef14a93-2785-4416-a8b7-00fab29f84b8": "18cdfd9a6bd0bf391984fa2f04efbd3e0aa0224d6be0eea18abb0031852e1bed"
+        }
+      },
+      {
+        "id": "8a568dbe-fd78-45c0-9a0b-ba2efe215ba1",
+        "gap_key": "95340c0f-9ed4-400f-bca3-d754955cb195:cancellation_policy",
+        "revision": 1,
+        "text": "Существуют ли временные ограничения на отмену бронирования (например, запрет на отмену менее чем за 15 минут до начала)?",
+        "basis": "Требование r1 разрешает отмену, но не определяет условия или ограничения для этой операции.",
+        "dependent_decision": "Разработка механизма отмены бронирования.",
+        "blocking": false,
+        "requirement_ids": [
+          "6c0f3b19-4204-4d70-b292-0cb6445409ab"
+        ],
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "cf2eeadc-3eaa-5552-985f-aff01aaf2b04",
+            "locator": {
+              "kind": "lines",
+              "start": 6,
+              "end": 6,
+              "section": "Бронирование переговорных",
+              "path": ""
+            },
+            "quote": "Организатор может отменить свою бронь.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "open",
+        "previous_basis": null,
+        "previous_sources": [],
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "source_fingerprints": {
+          "cf2eeadc-3eaa-5552-985f-aff01aaf2b04": "ce34217d9a9e5c7e24897ae1ba79330ed1ee36a23ed209f502c11a2519c0d7bc"
+        },
+        "requirement_fingerprints": {
+          "6c0f3b19-4204-4d70-b292-0cb6445409ab": "32d5233c91fa3f51488f7f235c6d5435ec6949112423ac9c892c7d29b5f0b789"
+        },
+        "requirement_basis_fingerprints": {
+          "6c0f3b19-4204-4d70-b292-0cb6445409ab": "f6013712880dc997eed4c3d13ce23a0b4e1e8758c7d8af8dc89cda1c1a1202b1"
+        }
+      },
+      {
+        "id": "ca610ac0-b86a-483f-8782-a3978afad421",
+        "gap_key": "95340c0f-9ed4-400f-bca3-d754955cb195:working_day_definition",
+        "revision": 1,
+        "text": "Какие дни недели и праздничные дни считаются рабочими для целей бронирования?",
+        "basis": "В правилах указано, что бронь начинается в рабочий день, но критерии рабочего дня не определены.",
+        "dependent_decision": "Реализация алгоритма проверки доступности переговорной комнаты.",
+        "blocking": true,
+        "requirement_ids": [
+          "25fa4a1d-1efd-4b96-828b-cdb5b8e81f62"
+        ],
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "1a25d4a1-3691-5898-a62d-2bccafa315b9",
+            "locator": {
+              "kind": "lines",
+              "start": 11,
+              "end": 11,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "Бронь начинается в рабочий день",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "open",
+        "previous_basis": null,
+        "previous_sources": [],
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "source_fingerprints": {
+          "1a25d4a1-3691-5898-a62d-2bccafa315b9": "9b18f0c5bf03cecbc883fc1d148f1c628326ba9acc47399a0d1873ba07c84c14"
+        },
+        "requirement_fingerprints": {
+          "25fa4a1d-1efd-4b96-828b-cdb5b8e81f62": "3dcd3dacde53f6ef1cba1688b8d861f07975e1a7c00860bdc694b77b75997fe0"
+        },
+        "requirement_basis_fingerprints": {
+          "25fa4a1d-1efd-4b96-828b-cdb5b8e81f62": "2c255225e64993136d4fc85f2b68fbf08caf8546f93a2168c41cdffe290a2818"
+        }
+      }
+    ],
+    "decisions": [],
+    "risks": [],
+    "requirements": [
+      {
+        "id": "6896d9e3-970f-42ed-bc0d-2c2cf858ddbd",
+        "category": "functional",
+        "original_text": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует помещение.",
+        "normalized_text": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует помещение.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "ae7e312e-b209-5a46-aa55-98d01a7b4c1e",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Бронирование переговорных",
+              "path": ""
+            },
+            "quote": "Сотрудник выбирает переговорную, видит свободные интервалы и бронирует",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "cf2eeadc-3eaa-5552-985f-aff01aaf2b04",
+            "locator": {
+              "kind": "lines",
+              "start": 6,
+              "end": 6,
+              "section": "Бронирование переговорных",
+              "path": ""
+            },
+            "quote": "помещение.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "6c0f3b19-4204-4d70-b292-0cb6445409ab",
+        "category": "functional",
+        "original_text": "Организатор может отменить свою бронь.",
+        "normalized_text": "Организатор может отменить свою бронь.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "cf2eeadc-3eaa-5552-985f-aff01aaf2b04",
+            "locator": {
+              "kind": "lines",
+              "start": 6,
+              "end": 6,
+              "section": "Бронирование переговорных",
+              "path": ""
+            },
+            "quote": "Организатор может отменить свою бронь.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "6b8b02c2-c5be-47f1-a90e-1313cdcd5f93",
+        "category": "functional",
+        "original_text": "Другим сотрудникам видна занятость, но не тема встречи и не имя организатора.",
+        "normalized_text": "Другим сотрудникам видна занятость, но не тема встречи и не имя организатора.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "cf2eeadc-3eaa-5552-985f-aff01aaf2b04",
+            "locator": {
+              "kind": "lines",
+              "start": 6,
+              "end": 6,
+              "section": "Бронирование переговорных",
+              "path": ""
+            },
+            "quote": "Другим сотрудникам видна",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "0a517c3c-50fc-55ec-91f0-edfcb3d6605a",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Бронирование переговорных",
+              "path": ""
+            },
+            "quote": "занятость, но не тема встречи и не имя организатора.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "25fa4a1d-1efd-4b96-828b-cdb5b8e81f62",
+        "category": "constraint",
+        "original_text": "Бронь начинается в рабочий день между 09:00 и 17:30 по местному времени офиса и заканчивается не позднее 18:00.",
+        "normalized_text": "Бронь начинается в рабочий день между 09:00 и 17:30 по местному времени офиса и заканчивается не позднее 18:00.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "1a25d4a1-3691-5898-a62d-2bccafa315b9",
+            "locator": {
+              "kind": "lines",
+              "start": 11,
+              "end": 11,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "Бронь начинается в рабочий день между 09:00 и 17:30 по местному времени",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "b981cf85-bdb6-554f-a9e4-2c579bd2124a",
+            "locator": {
+              "kind": "lines",
+              "start": 12,
+              "end": 12,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "офиса и заканчивается не позднее 18:00.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "dafe8c1e-4aec-4110-a9a1-8dba925a9b44",
+        "category": "constraint",
+        "original_text": "Продолжительность кратна 30 минутам, минимум 30 минут, максимум 2 часа.",
+        "normalized_text": "Продолжительность бронирования должна быть кратна 30 минутам, составлять минимум 30 минут и максимум 2 часа.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "b981cf85-bdb6-554f-a9e4-2c579bd2124a",
+            "locator": {
+              "kind": "lines",
+              "start": 12,
+              "end": 12,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "Продолжительность кратна 30 минутам,",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "4cd1e02c-61a3-5502-8ba7-363a575e2841",
+            "locator": {
+              "kind": "lines",
+              "start": 13,
+              "end": 13,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "минимум 30 минут, максимум 2 часа.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "b8bc9c72-b59a-4e1c-8d5d-2762ad5dd9d3",
+        "category": "functional",
+        "original_text": "При одновременном запросе одного интервала на одну комнату подтверждение получает только один сотрудник. Второй видит конфликт и обновлённую занятость.",
+        "normalized_text": "При одновременном запросе одного интервала на одну комнату подтверждение получает только один сотрудник. Второй видит конфликт и обновлённую занятость.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "cefa2559-7ad1-5ee1-8000-dffa857e554e",
+            "locator": {
+              "kind": "lines",
+              "start": 14,
+              "end": 14,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "При одновременном запросе одного интервала на одну комнату подтверждение",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "73919aff-d4be-5916-95c9-af69739f8f01",
+            "locator": {
+              "kind": "lines",
+              "start": 15,
+              "end": 15,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "получает только один сотрудник. Второй видит конфликт и обновлённую занятость.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "cfd58d66-6369-40a1-949e-f8c3b64f8cd1",
+        "category": "data",
+        "original_text": "Единый корпоративный справочник помещений уже работает. Он возвращает код комнаты, название, офис, часовой пояс и вместимость по запросу через HTTPS на порту 443.",
+        "normalized_text": "Система должна получать данные о помещениях (код, название, офис, часовой пояс, вместимость) из единого корпоративного справочника через HTTPS на порту 443.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "0450389f-a2fd-52cf-869f-3945a526d370",
+            "locator": {
+              "kind": "lines",
+              "start": 19,
+              "end": 19,
+              "section": "Доступные сведения",
+              "path": ""
+            },
+            "quote": "Единый корпоративный справочник помещений уже работает. Он возвращает код",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "8e9262bc-2fbd-5c78-9db3-8bc97b69a832",
+            "locator": {
+              "kind": "lines",
+              "start": 20,
+              "end": 20,
+              "section": "Доступные сведения",
+              "path": ""
+            },
+            "quote": "комнаты, название, офис, часовой пояс и вместимость по запросу через HTTPS",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "8d5a231c-a428-5d88-a540-a1b47aff604b",
+            "locator": {
+              "kind": "lines",
+              "start": 21,
+              "end": 21,
+              "section": "Доступные сведения",
+              "path": ""
+            },
+            "quote": "на порту 443.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "b2a76708-d356-4dd3-bdfe-628c61e2338e",
+        "category": "non_functional",
+        "original_text": "При 50 одновременных пользователях список свободных комнат должен открываться не более чем за 2 секунды для 95% запросов.",
+        "normalized_text": "При 50 одновременных пользователях список свободных комнат должен открываться не более чем за 2 секунды для 95% запросов.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "3cc699ba-ced0-5264-a1ac-cc1c1015920c",
+            "locator": {
+              "kind": "lines",
+              "start": 27,
+              "end": 27,
+              "section": "Качество обслуживания",
+              "path": ""
+            },
+            "quote": "При 50 одновременных пользователях список свободных комнат должен открываться",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "5bd4cb14-77d5-58d2-b932-a6bfb81e8909",
+            "locator": {
+              "kind": "lines",
+              "start": 28,
+              "end": 28,
+              "section": "Качество обслуживания",
+              "path": ""
+            },
+            "quote": "не более чем за 2 секунды для 95% запросов.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "2ef14a93-2785-4416-a8b7-00fab29f84b8",
+        "category": "functional",
+        "original_text": "При недоступности справочника создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+        "normalized_text": "При недоступности справочника создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "5bd4cb14-77d5-58d2-b932-a6bfb81e8909",
+            "locator": {
+              "kind": "lines",
+              "start": 28,
+              "end": 28,
+              "section": "Качество обслуживания",
+              "path": ""
+            },
+            "quote": "При недоступности справочника",
+            "status": "verified",
+            "reason": null
+          },
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "a8f0310b-ea8a-56d8-9007-57629499bdd1",
+            "locator": {
+              "kind": "lines",
+              "start": 29,
+              "end": 29,
+              "section": "Качество обслуживания",
+              "path": ""
+            },
+            "quote": "создание новых броней приостанавливается, уже подтверждённые сохраняются.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "5ef60a24-d619-4e81-ab74-9ab34ab4050f",
+        "category": "gap",
+        "original_text": "Бронь начинается в рабочий день",
+        "normalized_text": "Не определено, что считается «рабочим днем» (дни недели, праздники).",
+        "sources": [
+          {
+            "file_id": "95340c0f-9ed4-400f-bca3-d754955cb195",
+            "version_id": "59207f67-66ab-4471-9595-12e22561389b",
+            "sha256": "6a7ec1a8ad8f5ea97b6380cb031fd62ec69d1e049b0293b124c02bc771371821",
+            "fragment_id": "1a25d4a1-3691-5898-a62d-2bccafa315b9",
+            "locator": {
+              "kind": "lines",
+              "start": 11,
+              "end": 11,
+              "section": "Правила бронирования",
+              "path": ""
+            },
+            "quote": "Бронь начинается в рабочий день",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      }
+    ],
+    "completed_cycles": [],
+    "conflict_assessments": []
+  },
+  "retry": {
+    "eligible": false,
+    "attempts_used": 0,
+    "max_attempts": 2,
+    "expected_requests": 16,
+    "reason": "status_not_retryable",
+    "phase": "clarifications",
+    "saved_requirements": 10,
+    "verified_requirements": 10,
+    "failure": null
+  }
+}
