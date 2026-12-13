@@ -24,7 +24,6 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
 from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
     applicability_revision_digest,
     preview_view,
-    source_view,
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight import (
     ProposalPreflight,
@@ -43,6 +42,9 @@ from solution_architect_ai.application.internal.architecture.review.validation i
 )
 from solution_architect_ai.application.internal.architecture.runtime import (
     PublicationRuntime,
+)
+from solution_architect_ai.application.internal.architecture.sources.proposal_source import (
+    source_view,
 )
 from solution_architect_ai.application.internal.context.actor_context import ensure_can_write
 from solution_architect_ai.application.internal.context.architecture_task_context import (

@@ -15,6 +15,9 @@ from solution_architect_ai.application.internal.architecture.serialization impor
     canonical_payload,
     digest_text,
 )
+from solution_architect_ai.application.internal.architecture.sources.proposal_source import (
+    source_view,
+)
 from solution_architect_ai.application.internal.models.design_agent_models import (
     DesignCitation,
     DesignDataProposal,
@@ -38,21 +41,12 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalDelta,
     ProposalEvidence,
     ProposalRequirement,
-    ProposalSource,
     ProposalStatus,
     ProposalView,
 )
 from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer, AnalysisSnapshot
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
-from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
-from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
-
-_LOCATOR_LABELS: Final[dict[LocatorKind, str]] = {
-    LocatorKind.LINES: "Строки",
-    LocatorKind.PAGE: "Страницы",
-    LocatorKind.PARAGRAPH: "Абзацы",
-    LocatorKind.TABLE_CELL: "Ячейка таблицы",
-}
+from solution_architect_ai.domain.architecture.requirements import Requirement
 
 
 @dataclass(frozen=True)
@@ -264,28 +258,6 @@ def _evidence_view(
         analysis_ref=analysis_ref,
         context_text=alias.text,
     )
-
-
-def source_view(pin: SourcePin) -> ProposalSource:
-    return ProposalSource(
-        id=pin.id,
-        quote=pin.quote or "",
-        locator=_source_locator(pin),
-        view_url=f"/documents?version={pin.version_id}&fragment={pin.fragment_id}"
-        if pin.fragment_id is not None
-        else None,
-    )
-
-
-def _source_locator(pin: SourcePin) -> str:
-    locator: SourceLocator | None = pin.locator
-    if locator is None:
-        return pin.section or "Источник"
-    position: str = (
-        str(locator.start) if locator.start == locator.end else f"{locator.start}-{locator.end}"
-    )
-    section: str = f" · {locator.section}" if locator.section else ""
-    return f"{_LOCATOR_LABELS[locator.kind]} {position}{section}"
 
 
 def _analysis_reference(alias: DesignAlias, context: DesignContext) -> ProposalAnalysisRef | None:

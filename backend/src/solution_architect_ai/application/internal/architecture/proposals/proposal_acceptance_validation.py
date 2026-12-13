@@ -13,7 +13,9 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
     FirstDesignContext,
     first_context,
 )
-from solution_architect_ai.application.internal.architecture.initial.review import first_view
+from solution_architect_ai.application.internal.architecture.proposals.first_design_review import (
+    first_view,
+)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
     preview_view,
 )

@@ -5,6 +5,8 @@ from uuid import UUID
 from backend.test_helpers.proposals import proposal_record
 from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
     preview_view,
+)
+from solution_architect_ai.application.internal.architecture.sources.proposal_source import (
     source_view,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (

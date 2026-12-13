@@ -28,13 +28,13 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
     FirstDesignContext,
     first_context,
 )
-from solution_architect_ai.application.internal.architecture.initial.review import (
+from solution_architect_ai.application.internal.architecture.initial.validation import (
+    selected_design,
+)
+from solution_architect_ai.application.internal.architecture.proposals.first_design_review import (
     child_record,
     first_record,
     first_view,
-)
-from solution_architect_ai.application.internal.architecture.initial.validation import (
-    selected_design,
 )
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     validated_candidate,

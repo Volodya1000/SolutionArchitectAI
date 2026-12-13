@@ -6,12 +6,12 @@ from uuid import UUID
 from pydantic import JsonValue
 
 from solution_architect_ai.application.errors.proposal_errors import ProposalBaseChanged
-from solution_architect_ai.application.internal.architecture.proposals.proposal_mapping import (
-    source_view,
-)
 from solution_architect_ai.application.internal.architecture.serialization import (
     canonical_json,
     digest_text,
+)
+from solution_architect_ai.application.internal.architecture.sources.proposal_source import (
+    source_view,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAnalysisRef,
