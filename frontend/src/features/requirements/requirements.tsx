@@ -21,6 +21,8 @@ import { RunStatus } from './run-status';
 import { RunResult } from './run-result';
 import { ReviewCoverage } from './review-coverage';
 import { ExtractionRetry } from './extraction-retry';
+import { fragmentCoverageReady } from '../../shared/api/resources/analysis-readiness';
+import { ExtractionWarnings } from '../../shared/ui/content/extraction-status-details';
 import { ExtractionCoverageNotice } from './coverage-notice';
 
 export function Requirements({ questionsPage = false }: { questionsPage?: boolean }) {
@@ -214,8 +216,15 @@ function AnalysisStatus({
   return <RunStatus run={status} coverage={run?.coverage} />;
 }
 function CoverageWarning({ run }: { run: Extraction | undefined }) {
-  if (!run || run.coverage.complete) return null;
-  return <ExtractionCoverageNotice coverage={run.coverage} alert />;
+  if (!run) return null;
+  return (
+    <>
+      {!fragmentCoverageReady(run.coverage) && (
+        <ExtractionCoverageNotice coverage={run.coverage} alert />
+      )}
+      <ExtractionWarnings warnings={run.coverage.warnings} />
+    </>
+  );
 }
 function CompletedAnalysis({
   status,

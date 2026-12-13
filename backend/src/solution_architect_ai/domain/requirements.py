@@ -25,4 +25,5 @@ class RequirementStatus(StrEnum):
 
 
 class CoverageWarning(StrEnum):
+    PDF_LAYOUT_REVIEW = "pdf_layout_and_tables_require_manual_review"
     CROSS_PART_REVIEW = "cross_part_semantic_review_required"

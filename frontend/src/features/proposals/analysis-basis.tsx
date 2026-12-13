@@ -6,10 +6,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { type DraftView } from '../../shared/api/resources/architecture-entry';
-import {
-  questionBlocksCompletion,
-  type ClarificationView,
-} from '../../shared/api/resources/clarifications';
+import { processingComplete, readyForDesign } from '../../shared/api/resources/analysis-readiness';
+import { ExtractionWarnings } from '../../shared/ui/content/extraction-status-details';
+import type { ClarificationView } from '../../shared/api/resources/clarifications';
 import { type Extraction, type ExtractionSummary } from '../../shared/api/resources/extractions';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { useClarifications } from '../../shared/api/queries/use-clarifications';
@@ -147,16 +146,6 @@ function SelectedAnalysis({ runId, draft, command }: BasisProps & { runId: strin
     />
   );
 }
-function completeAnalysis(run: Extraction, view: ClarificationView) {
-  return (
-    run.status === 'completed' &&
-    run.coverage.complete &&
-    view.initialized &&
-    !view.resume_pending &&
-    view.completed_cycles.some((cycle) => cycle.cycle === view.cycle) &&
-    !view.questions.some(questionBlocksCompletion)
-  );
-}
 function exactLink(search: URLSearchParams, view: ClarificationView) {
   return (
     (!search.has('cycle') || search.get('cycle') === String(view.cycle)) &&
@@ -179,9 +168,15 @@ function AnalysisImportForm({
 }: BasisProps & { run: Extraction; view: ClarificationView }) {
   const [search] = useSearchParams();
   const [confirmed, setConfirmed] = useState<string | null>(null);
-  const complete = completeAnalysis(run, view);
+  const complete = readyForDesign(run, view);
   const exact = exactLink(search, view);
-  const identity = JSON.stringify([run.id, view.cycle, view.resume_version, draft?.version ?? 0]);
+  const identity = JSON.stringify([
+    run.id,
+    run.version_ids,
+    view.cycle,
+    view.resume_version,
+    draft?.version ?? 0,
+  ]);
   const allowed = complete && exact && !command.blocked;
   const submit = () =>
     command.mutation.mutate({
@@ -215,7 +210,8 @@ function AnalysisImportForm({
         <p>Версия продолжения: {view.resume_version}</p>
         <p>ID анализа: {run.id}</p>
       </details>
-      <AnalysisReadiness complete={complete} exact={exact} />
+      <ExtractionWarnings warnings={run.coverage.warnings} />
+      <AnalysisReadiness run={run} complete={complete} exact={exact} />
       {isImported(draft, run, view) ? (
         <p role="status">Этот цикл принят в основание текущего черновика.</p>
       ) : (
@@ -237,11 +233,23 @@ function AnalysisImportForm({
     </div>
   );
 }
-function AnalysisReadiness({ complete, exact }: { complete: boolean; exact: boolean }) {
+function AnalysisReadiness({
+  run,
+  complete,
+  exact,
+}: {
+  run: Extraction;
+  complete: boolean;
+  exact: boolean;
+}) {
   return (
     <>
       {!complete && (
-        <p role="alert">Анализ ещё не завершён. Разрешите блокирующие вопросы и завершите цикл.</p>
+        <p role="alert">
+          {processingComplete(run)
+            ? 'Анализ ещё не завершён. Разрешите блокирующие вопросы и завершите цикл.'
+            : 'Обработка источников неполная. Проверьте документы и повторите анализ.'}
+        </p>
       )}
       {!exact && (
         <p role="alert">
