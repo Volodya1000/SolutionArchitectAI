@@ -8,14 +8,16 @@ test('a source panel uses the server scope and keeps another requirement assumpt
 }) => {
   test.setTimeout(90000);
   await page.setViewportSize({ width: 1440, height: 900 });
+  const firstCondition = 'Первое условие. [clarification:two]';
   const { run, version } = await uploadTextAndAnalyze(
     page,
-    Buffer.from('Первое условие. [clarification:two]\n\nВторое условие.'),
+    Buffer.from(`${firstCondition}\n\nВторое условие.`),
   );
   const view = await readClarifications(page, run);
   const [selected, unrelated] = view.questions;
   const source = selected?.sources[0];
   if (!selected || !unrelated || !source) throw new Error('Expected two source-bound questions');
+  expect(source.quote).toBe('Первое условие. ');
   expect(unrelated.sources[0]?.fragment_id).not.toBe(source.fragment_id);
   await page.getByRole('tab', { name: /^Уточнения / }).click();
   const card = page.locator(`#question-${unrelated.id}`);
@@ -75,7 +77,13 @@ test('a source panel uses the server scope and keeps another requirement assumpt
   );
   const pinned = panel.locator('.discussion-source').first();
   await pinned.getByText('Оригинал цитаты', { exact: true }).click();
-  await expect(pinned.locator('pre')).toHaveText(source.quote);
+  await expect(pinned.locator('pre')).toHaveText(firstCondition);
+  const address = new URL(
+    (await pinned.getByRole('link', { name: /^Источник ·/ }).getAttribute('href')) ?? '',
+    page.url(),
+  );
+  expect(address.searchParams.get('version')).toBe(version.version_id);
+  expect(address.searchParams.get('fragment')).toBe(source.fragment_id);
   await pinned.getByText('Оригинал цитаты', { exact: true }).click();
   await panel.getByText('Предмет, источники и уточнения', { exact: true }).click();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

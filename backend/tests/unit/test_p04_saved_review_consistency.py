@@ -8,6 +8,10 @@ from uuid import uuid4
 import pytest
 from pydantic import TypeAdapter
 
+from solution_architect_ai.application.errors.structured_errors import (
+    StructuredErrorCode,
+    StructuredGenerationFailure,
+)
 from solution_architect_ai.application.internal.models.clarification_review_input import (
     SourceReviewPayload,
 )
@@ -16,6 +20,9 @@ from solution_architect_ai.application.internal.models.decision_review_selection
     DecisionAssessmentSelection,
 )
 from solution_architect_ai.application.internal.validation.decision_review import bind_need_proofs
+from solution_architect_ai.application.internal.validation.structured_response_validator import (
+    validate_value,
+)
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
@@ -95,3 +102,12 @@ def test_saved_blocking_dependency_requires_a_consistent_authority(
     assert response.needs[0].authority == "architect"
     with pytest.raises(ValueError, match=r"dependency.*authority"):
         bind_need_proofs([review], response.needs)
+    with pytest.raises(StructuredGenerationFailure) as caught:
+        validate_value(response, lambda value: bind_need_proofs([review], value.needs))
+    assert caught.value.reason == StructuredErrorCode.SCHEMA_INVALID
+    assert caught.value.diagnostic is not None
+    assert caught.value.diagnostic.startswith(
+        "decisions: inconsistent design dependency and authority"
+    )
+    assert caught.value.source is None
+    assert caught.value.payload_json == response.model_dump_json()

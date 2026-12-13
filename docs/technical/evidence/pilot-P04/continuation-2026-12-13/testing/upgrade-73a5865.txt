@@ -1,0 +1,56 @@
+ Network saa-quality-1a9f6c7fde5b_default  Creating
+ Network saa-quality-1a9f6c7fde5b_default  Created
+ Network saa-quality-1a9f6c7fde5b_rendering  Creating
+ Network saa-quality-1a9f6c7fde5b_rendering  Created
+ Volume saa-quality-1a9f6c7fde5b_postgres-data  Creating
+ Volume saa-quality-1a9f6c7fde5b_postgres-data  Created
+ Container saa-quality-1a9f6c7fde5b-postgres-1  Creating
+ Container saa-quality-1a9f6c7fde5b-fake-llm-1  Creating
+ Container saa-quality-1a9f6c7fde5b-plantuml-1  Creating
+ Container saa-quality-1a9f6c7fde5b-fake-llm-1  Created
+ Container saa-quality-1a9f6c7fde5b-postgres-1  Created
+ Container saa-quality-1a9f6c7fde5b-plantuml-1  Created
+ Container saa-quality-1a9f6c7fde5b-plantuml-1  Starting
+ Container saa-quality-1a9f6c7fde5b-fake-llm-1  Starting
+ Container saa-quality-1a9f6c7fde5b-postgres-1  Starting
+ Container saa-quality-1a9f6c7fde5b-postgres-1  Started
+ Container saa-quality-1a9f6c7fde5b-fake-llm-1  Started
+ Container saa-quality-1a9f6c7fde5b-plantuml-1  Started
+ Container saa-quality-1a9f6c7fde5b-plantuml-1  Waiting
+ Container saa-quality-1a9f6c7fde5b-postgres-1  Waiting
+ Container saa-quality-1a9f6c7fde5b-fake-llm-1  Waiting
+ Container saa-quality-1a9f6c7fde5b-postgres-1  Healthy
+ Container saa-quality-1a9f6c7fde5b-fake-llm-1  Healthy
+ Container saa-quality-1a9f6c7fde5b-plantuml-1  Healthy
+NOTICE:  database "solution_architect_test" does not exist, skipping
+Quality: migrate dedicated test database
+Quality: Python tests
+============================= test session starts ==============================
+platform linux -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/SolutionArchitectAI/backend
+configfile: pyproject.toml
+plugins: cov-7.1.0, socket-0.8.1, xdist-3.8.0, anyio-4.16.0, platformdirs-4.14.8, langsmith-0.16.12
+created: 2/2 workers
+2 workers [1 item]
+
+.                                                                        [100%]
+============================== 1 passed in 18.37s ==============================
+ Container saa-quality-1a9f6c7fde5b-plantuml-1  Stopping
+ Container saa-quality-1a9f6c7fde5b-fake-llm-1  Stopping
+ Container saa-quality-1a9f6c7fde5b-postgres-1  Stopping
+ Container saa-quality-1a9f6c7fde5b-postgres-1  Stopped
+ Container saa-quality-1a9f6c7fde5b-postgres-1  Removing
+ Container saa-quality-1a9f6c7fde5b-postgres-1  Removed
+ Container saa-quality-1a9f6c7fde5b-fake-llm-1  Stopped
+ Container saa-quality-1a9f6c7fde5b-fake-llm-1  Removing
+ Container saa-quality-1a9f6c7fde5b-plantuml-1  Stopped
+ Container saa-quality-1a9f6c7fde5b-plantuml-1  Removing
+ Container saa-quality-1a9f6c7fde5b-fake-llm-1  Removed
+ Container saa-quality-1a9f6c7fde5b-plantuml-1  Removed
+ Network saa-quality-1a9f6c7fde5b_default  Removing
+ Network saa-quality-1a9f6c7fde5b_rendering  Removing
+ Volume saa-quality-1a9f6c7fde5b_postgres-data  Removing
+ Volume saa-quality-1a9f6c7fde5b_postgres-data  Removed
+ Network saa-quality-1a9f6c7fde5b_default  Removed
+ Network saa-quality-1a9f6c7fde5b_rendering  Removed
+Quality backend-integration: passed.

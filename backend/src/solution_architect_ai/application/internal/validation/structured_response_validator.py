@@ -10,6 +10,7 @@ from solution_architect_ai.application.internal.validation.source_language impor
     SourceLanguageValidationFailure,
 )
 from solution_architect_ai.application.internal.validation.validation_errors import (
+    DecisionReviewValidationFailure,
     EvidenceValidationFailure,
     SourceInventoryValidationFailure,
 )
@@ -35,6 +36,13 @@ def validate_value[T: BaseModel](value: T, validator: Callable[[T], None] | None
             payload_json=value.model_dump_json(),
         ) from None
     except SourceInventoryValidationFailure as error:
+        raise StructuredGenerationFailure(
+            StructuredErrorCode.SCHEMA_INVALID,
+            retryable=True,
+            diagnostic=error.diagnostic[:200],
+            payload_json=value.model_dump_json(),
+        ) from None
+    except DecisionReviewValidationFailure as error:
         raise StructuredGenerationFailure(
             StructuredErrorCode.SCHEMA_INVALID,
             retryable=True,

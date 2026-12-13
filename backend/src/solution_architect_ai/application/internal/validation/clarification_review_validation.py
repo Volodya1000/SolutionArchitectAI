@@ -97,7 +97,7 @@ def validate_decision_sources(
     if (
         context.pipeline_versions is not None
         and context.pipeline_versions.clarification_review_prompt_version
-        in {"clarify-review-13", "clarify-review-14", "clarify-review-15"}
+        in {"clarify-review-13", "clarify-review-14", "clarify-review-15", "clarify-review-16"}
         and any(item.need is None for item in verdict.decisions)
     ):
         raise EvidenceValidationFailure("decisions", "decision authority proof missing")
@@ -120,7 +120,8 @@ def validate_frozen_components(
         not verdict.resolved
         or (
             context.pipeline_versions is not None
-            and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-15"
+            and context.pipeline_versions.clarification_review_prompt_version
+            in {"clarify-review-15", "clarify-review-16"}
         )
     ):
         expected: dict[int, ClarificationQuestion] = {

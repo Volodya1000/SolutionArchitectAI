@@ -83,7 +83,11 @@ class ContextPart:
         labels: dict[str, str] = {
             f"f{index}": str(fragment.fragment_id) for index, fragment in enumerate(self.fragments)
         }
-        if self.extraction_contract_version in {"requirements-5", "requirements-6"}:
+        if self.extraction_contract_version in {
+            "requirements-5",
+            "requirements-6",
+            "requirements-7",
+        }:
             labels = {
                 source_range_alias(index, start, end, len(fragment.text)): str(fragment.fragment_id)
                 for index, fragment in enumerate(self.fragments)

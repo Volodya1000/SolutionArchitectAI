@@ -27,6 +27,8 @@ def select_revision(
 
 
 def extraction_revision(version: str | None = None) -> PromptRevision:
+    if version == "extract-15":
+        return PromptRevision(version, p04_revisions.EXTRACTION_15)
     if version == "extract-14":
         return PromptRevision(version, p04_revisions.EXTRACTION_14)
     if version == "extract-13":
@@ -53,16 +55,16 @@ def clarification_revision(version: str | None = None) -> PromptRevision:
 
 
 def source_review_revision(version: str | None = None) -> PromptRevision:
-    if version == "clarify-review-14":
-        return PromptRevision(version, p04_revisions.SOURCE_REVIEW_14)
-    if version == "clarify-review-13":
-        return PromptRevision(version, p04_revisions.SOURCE_REVIEW_13)
-    if version == "clarify-review-12":
-        return PromptRevision(version, p04_revisions.SOURCE_REVIEW_12)
-    if version == "clarify-review-11":
-        return PromptRevision(version, p04_revisions.SOURCE_REVIEW_11)
-    if version == "clarify-review-10":
-        return PromptRevision(version, p04_revisions.SOURCE_REVIEW_10)
+    historical: dict[str, str] = {
+        "clarify-review-15": p04_revisions.SOURCE_REVIEW_15,
+        "clarify-review-14": p04_revisions.SOURCE_REVIEW_14,
+        "clarify-review-13": p04_revisions.SOURCE_REVIEW_13,
+        "clarify-review-12": p04_revisions.SOURCE_REVIEW_12,
+        "clarify-review-11": p04_revisions.SOURCE_REVIEW_11,
+        "clarify-review-10": p04_revisions.SOURCE_REVIEW_10,
+    }
+    if version is not None and version in historical:
+        return PromptRevision(version, historical[version])
     return select_revision(
         version,
         PromptRevision(

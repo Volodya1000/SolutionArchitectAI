@@ -33,7 +33,7 @@ def with_question_sources(
     if (
         context.pipeline_versions is not None
         and context.pipeline_versions.clarification_review_prompt_version
-        in {"clarify-review-13", "clarify-review-14", "clarify-review-15"}
+        in {"clarify-review-13", "clarify-review-14", "clarify-review-15", "clarify-review-16"}
     ):
         sources.extend(
             source
@@ -60,7 +60,7 @@ def with_question_sources(
     if (
         context.pipeline_versions is not None
         and context.pipeline_versions.clarification_review_prompt_version
-        in {"clarify-review-13", "clarify-review-14", "clarify-review-15"}
+        in {"clarify-review-13", "clarify-review-14", "clarify-review-15", "clarify-review-16"}
     ):
         fragments = canonical_fragments(fragments)
     part: ContextPart = replace(context.part, fragments=fragments)

@@ -13,3 +13,9 @@ class SourceInventoryValidationFailure(ValueError):
     def __init__(self, reason: str) -> None:
         super().__init__(reason)
         self.diagnostic: str = "non_requirement_fragments: " + reason
+
+
+class DecisionReviewValidationFailure(ValueError):
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.diagnostic: str = "decisions: " + reason

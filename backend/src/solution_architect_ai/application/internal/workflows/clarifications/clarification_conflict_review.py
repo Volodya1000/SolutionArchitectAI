@@ -166,7 +166,8 @@ class ClarificationConflictReview:
         ]
         if (
             context.pipeline_versions is None
-            or context.pipeline_versions.clarification_review_prompt_version != "clarify-review-15"
+            or context.pipeline_versions.clarification_review_prompt_version
+            not in {"clarify-review-15", "clarify-review-16"}
         ):
             return assessments
         return await self.include_proposed(context, proposed or [], assessments, budget, progress)

@@ -30,7 +30,11 @@ class RequirementsExtractionAgent:
         self.structured_output_generator: StructuredOutputGenerator = structured_output_generator
 
     async def extract(self, request: AgentRequest, budget: ExecutionBudget) -> AgentResult:
-        if request.part.extraction_contract_version in {"requirements-5", "requirements-6"}:
+        if request.part.extraction_contract_version in {
+            "requirements-5",
+            "requirements-6",
+            "requirements-7",
+        }:
             return await self.extract_selection(request, budget)
         schema: type[RequirementsExtraction] = (
             RequirementsInventory
@@ -54,10 +58,19 @@ class RequirementsExtractionAgent:
     async def extract_selection(
         self, request: AgentRequest, budget: ExecutionBudget
     ) -> AgentResult:
-        strict_metadata: bool = request.part.extraction_contract_version == "requirements-6"
+        strict_metadata: bool = request.part.extraction_contract_version in {
+            "requirements-6",
+            "requirements-7",
+        }
+        allow_leading_metadata: bool = request.part.extraction_contract_version == "requirements-7"
 
         def validate(selection: ExtractiveInventory) -> None:
-            bind_inventory(selection, request.part, strict_metadata=strict_metadata)
+            bind_inventory(
+                selection,
+                request.part,
+                strict_metadata=strict_metadata,
+                allow_leading_metadata=allow_leading_metadata,
+            )
 
         selection: ExtractiveInventory = await self.structured_output_generator.generate(
             StructuredRequest(request.part.messages, request.profile),
@@ -68,5 +81,10 @@ class RequirementsExtractionAgent:
         return AgentResult(
             request.run_id,
             request.attempt_id,
-            bind_inventory(selection, request.part, strict_metadata=strict_metadata),
+            bind_inventory(
+                selection,
+                request.part,
+                strict_metadata=strict_metadata,
+                allow_leading_metadata=allow_leading_metadata,
+            ),
         )

@@ -30,13 +30,19 @@ from solution_architect_ai.application.models.outbound.evidence_models import Ev
 
 
 def bind_inventory(
-    selection: ExtractiveInventory, part: ContextPart, *, strict_metadata: bool = True
+    selection: ExtractiveInventory,
+    part: ContextPart,
+    *,
+    strict_metadata: bool = True,
+    allow_leading_metadata: bool = True,
 ) -> RequirementsInventory:
     bindings: dict[str, ContextFragment] = source_selection_bindings(part)
     validate_selected_ranges(selection, part, bindings)
     validate_selected_metadata(selection, part, bindings)
     if strict_metadata:
-        validate_metadata_continuations(selection, part, bindings)
+        validate_metadata_continuations(
+            selection, part, bindings, allow_leading_metadata=allow_leading_metadata
+        )
     requirements: list[ExtractedRequirement] = []
     for candidate in selection.requirements:
         evidence: list[Evidence] = bind_source_selection(
@@ -78,9 +84,21 @@ def bind_inventory(
 
 
 def validate_metadata_continuations(
-    selection: ExtractiveInventory, part: ContextPart, bindings: dict[str, ContextFragment]
+    selection: ExtractiveInventory,
+    part: ContextPart,
+    bindings: dict[str, ContextFragment],
+    *,
+    allow_leading_metadata: bool,
 ) -> None:
     ignored: set[str] = {item.fragment_id for item in selection.non_requirement_fragments}
+    administrative: set[str] = {
+        item.fragment_id
+        for item in selection.non_requirement_fragments
+        if item.kind == "author_or_revision"
+    }
+    leading_metadata: set[str] = {
+        alias for alias in administrative if allow_leading_metadata and bindings[alias].offset == 0
+    }
     statements: tuple[SelectedRequirement | SelectedContradiction, ...] = (
         *selection.requirements,
         *selection.contradictions,
@@ -97,7 +115,7 @@ def validate_metadata_continuations(
         if part.owns_source(str(bindings[alias].fragment_id))
         and str(bindings[alias].fragment_id) not in part.structural_fragment_ids
         and (
-            str(bindings[alias].fragment_id) in cited_fragments
+            (str(bindings[alias].fragment_id) in cited_fragments and alias not in leading_metadata)
             or (
                 bindings[alias].locator.kind.value == "page"
                 and bool(bindings[alias].text[:1].isspace())

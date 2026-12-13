@@ -85,7 +85,7 @@ class ExtractionContextBuilder:
         )
         self.response_schema: type[RequirementsExtraction | ExtractiveInventory] = (
             ExtractiveInventory
-            if self.prompt.version in {"extract-13", "extract-14", "extract-15"}
+            if self.prompt.version in {"extract-13", "extract-14", "extract-15", "extract-16"}
             else extraction_output_schema(self.prompt.version)
         )
         self.schema: str = json.dumps(
@@ -107,7 +107,7 @@ class ExtractionContextBuilder:
     ) -> tuple[StructuredMessage, ...]:
         bindings: dict[str, ContextFragment] = (
             source_selection_bindings(ContextPart("offered", fragments, (), 0))
-            if self.prompt.version in {"extract-13", "extract-14", "extract-15"}
+            if self.prompt.version in {"extract-13", "extract-14", "extract-15", "extract-16"}
             else {f"f{index}": item for index, item in enumerate(fragments)}
         )
         payload: ContextPayload = ContextPayload(
@@ -117,7 +117,13 @@ class ExtractionContextBuilder:
                 for alias, item in bindings.items()
             ],
         )
-        if self.prompt.version in {"extract-12", "extract-13", "extract-14", "extract-15"}:
+        if self.prompt.version in {
+            "extract-12",
+            "extract-13",
+            "extract-14",
+            "extract-15",
+            "extract-16",
+        }:
             payload = InventoryContextPayload(
                 payload.analysis_scope,
                 payload.fragments,
@@ -140,7 +146,7 @@ class ExtractionContextBuilder:
             fragment.locator.path,
             primary is not None and str(fragment.fragment_id) not in primary,
         )
-        if self.prompt.version not in {"extract-14", "extract-15"}:
+        if self.prompt.version not in {"extract-14", "extract-15", "extract-16"}:
             return PromptFragment(*values)
         heading: bool | None = (
             not contradicts_parser_heading(fragment)
@@ -381,5 +387,6 @@ class ExtractionContextBuilder:
                 "extract-13": "requirements-5",
                 "extract-14": "requirements-5",
                 "extract-15": "requirements-6",
+                "extract-16": "requirements-7",
             }.get(self.prompt.version, "requirements-1"),
         )

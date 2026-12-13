@@ -99,6 +99,13 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
             "clarification_review_prompt_version": "clarify-review-14",
         }
     )
+    previous_coherent: ExtractionPipelineVersions = current.model_copy(
+        update={
+            "extraction_prompt_version": "extract-15",
+            "extraction_contract_version": "requirements-6",
+            "clarification_review_prompt_version": "clarify-review-15",
+        }
+    )
     return versions in (
         current,
         legacy,
@@ -108,4 +115,5 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
         previous_metadata,
         previous_authority,
         previous_compact,
+        previous_coherent,
     )

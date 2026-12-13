@@ -11,6 +11,9 @@ from solution_architect_ai.application.internal.context.context_models import (
 from solution_architect_ai.application.internal.context.extraction.extraction_context_builder import (
     ExtractionContextBuilder,
 )
+from solution_architect_ai.application.internal.models.extraction_output import (
+    RequirementsInventory,
+)
 from solution_architect_ai.application.internal.models.extractive_inventory import (
     ExtractiveInventory,
 )
@@ -109,3 +112,28 @@ def test_saved_A_overlapping_partial_claims_become_one_complete_authentic_clause
         )
         == partials
     )
+
+
+def test_saved_B_leading_revision_metadata_is_not_a_discarded_rule_continuation() -> None:
+    raw: dict[str, object] = TypeAdapter(dict[str, object]).validate_json(
+        (SAVED.parent / "coherent-primary-B-73a5865.json").read_text()
+    )
+    document: ParsedDocument = TypeAdapter(ParsedDocument).validate_python(raw["parsed"])
+    traces: list[dict[str, object]] = TypeAdapter(list[dict[str, object]]).validate_python(
+        raw["trace"]
+    )
+    response: ExtractiveInventory = ExtractiveInventory.model_validate_json(
+        TypeAdapter(str).validate_python(traces[1]["response"])
+    )
+    pack: ContextPack = (
+        ExtractionContextBuilder(
+            LangChainTokenCounter(2, chat_prompt=False), ContextPolicy(12288, 6912, 256)
+        )
+        .for_prompt_version("extract-15")
+        .build((document,), "")
+    )
+    result: RequirementsInventory = bind_inventory(response, pack.parts[0])
+    assert any(item.kind == "author_or_revision" for item in result.non_requirement_fragments)
+    assert all("Версия 1.0." not in item.normalized_text for item in result.requirements)
+    with pytest.raises(SourceInventoryValidationFailure, match="metadata"):
+        bind_inventory(response, pack.parts[0], allow_leading_metadata=False)

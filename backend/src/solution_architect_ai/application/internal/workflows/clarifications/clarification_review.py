@@ -131,7 +131,7 @@ class ClarificationReview:
         source_conflicts: bool = (
             original.pipeline_versions is not None
             and original.pipeline_versions.clarification_review_prompt_version
-            == "clarify-review-15"
+            in {"clarify-review-15", "clarify-review-16"}
         )
         conflicts: ClarificationConflictReview = ClarificationConflictReview(
             self.clarification_agent.structured_output_generator, self.review_cache
@@ -207,7 +207,7 @@ class ClarificationReview:
             if question.status != "open" or (
                 original.pipeline_versions is not None
                 and original.pipeline_versions.clarification_review_prompt_version
-                == "clarify-review-15"
+                in {"clarify-review-15", "clarify-review-16"}
                 and question.mandatory_conflict is not None
             ):
                 retained.append(question)
@@ -234,7 +234,13 @@ class ClarificationReview:
         frozen_review: bool = (
             original.pipeline_versions is not None
             and original.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-12", "clarify-review-13", "clarify-review-14", "clarify-review-15"}
+            in {
+                "clarify-review-12",
+                "clarify-review-13",
+                "clarify-review-14",
+                "clarify-review-15",
+                "clarify-review-16",
+            }
         )
         return (
             await self.review_frozen_windows(original, question, windows, budget, progress)

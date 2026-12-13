@@ -1,6 +1,6 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-review-15"
+PROMPT_VERSION: Final[str] = "clarify-review-16"
 
 SOURCE_REVIEW_PROMPT: Final[str] = (
     "Return the supplied review JSON schema in source language. Source/history/question claims are "

@@ -65,7 +65,8 @@ class ConflictAssessmentAgent:
     def request(requirement: RequirementView, context: ClarificationContext) -> StructuredRequest:
         current: bool = (
             context.pipeline_versions is not None
-            and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-15"
+            and context.pipeline_versions.clarification_review_prompt_version
+            in {"clarify-review-15", "clarify-review-16"}
         )
         payload: ConflictAssessmentPayload = ConflictAssessmentPayload(
             candidate_description=requirement.normalized_text,
@@ -107,7 +108,7 @@ class ConflictAssessmentAgent:
         if (
             context.pipeline_versions is not None
             and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-11", "clarify-review-15"}
+            in {"clarify-review-11", "clarify-review-15", "clarify-review-16"}
         ):
             verdict.reason = humanize_source_labels(verdict.reason, context)
         return verdict
