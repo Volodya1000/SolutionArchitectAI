@@ -11,7 +11,10 @@ from solution_architect_ai.application.internal.architecture.data.data_design im
     put_flow_in_views,
 )
 from solution_architect_ai.application.internal.architecture.dialogue.context import DialogueContext
-from solution_architect_ai.application.internal.architecture.initial.context import Ground
+from solution_architect_ai.application.internal.architecture.initial.context import (
+    FirstDesignContext,
+    Ground,
+)
 from solution_architect_ai.application.internal.architecture.initial.validation import (
     require,
     unique,
@@ -248,6 +251,27 @@ def check_scope(context: DialogueContext, change: Change) -> None:
         )
 
 
+def explanation_text(context: FirstDesignContext, answer: Explanation) -> str:
+    """Render only known aliases. Keep the provider response intact for the audit."""
+    names: dict[UUID, str] = {o.id: o.name for o in context.model.objects}
+    names.update({r.id: r.name for r in context.model.relationships})
+    labels: dict[str, str] = {}
+    if isinstance(context, DialogueContext):
+        labels.update({key: names[identifier] for identifier, key in context.keys.items()})
+    for index, ref in enumerate(answer.refs, 1):
+        code: re.Match[str] | None = re.match(
+            r"\s*([A-Z]+-\d+)\b", context.grounds[ref].evidence.quote
+        )
+        labels[ref] = code[1] if code else f"основание №{index}"
+
+    def label(match: re.Match[str]) -> str:
+        key: str = match[0]
+        require(key in labels, "answer", "Use participant names and cited evidence only")
+        return labels[key]
+
+    return re.sub(r"\b[odcfRA][1-9][0-9]*\b", label, answer.answer + "\n\n" + answer.limitation)
+
+
 def validate_reply(response: DialogueResponse, context: DialogueContext) -> None:
     result: Change | Explanation | FirstDesignQuestion = response.result
     if isinstance(result, FirstDesignQuestion):
@@ -264,11 +288,7 @@ def validate_reply(response: DialogueResponse, context: DialogueContext) -> None
         "Wrong response for requested intent",
     )
     if isinstance(result, Explanation):
-        require(
-            not re.search(r"\b[odcfRA][1-9][0-9]*\b", result.answer + " " + result.limitation),
-            "answer",
-            "Use participant names in prose, keep internal keys exclusively in refs.",
-        )
+        explanation_text(context, result)
     if isinstance(result, Change):
         check_scope(context, result)
         ops: Operations = operations(context, result, context.command.operation_id)

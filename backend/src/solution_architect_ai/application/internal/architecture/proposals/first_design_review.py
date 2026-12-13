@@ -5,6 +5,9 @@ from uuid import UUID, uuid4
 from pydantic import TypeAdapter
 
 from solution_architect_ai.application.errors.proposal_errors import ProposalBaseChanged
+from solution_architect_ai.application.internal.architecture.dialogue.candidate import (
+    explanation_text,
+)
 from solution_architect_ai.application.internal.architecture.dialogue.context import (
     dialogue_context,
 )
@@ -203,7 +206,7 @@ def first_view(
             )
         elif isinstance(reply, Explanation):
             fields.update(
-                rationale=f"{reply.answer}\n\n{reply.limitation}",
+                rationale=explanation_text(context, reply),
                 evidence=tuple(context.grounds[k].evidence for k in reply.refs),
             )
         else:

@@ -9,6 +9,7 @@ from backend.test_helpers.data_flows import DAILY_FLOW, REFERENCE, REFERENCE_FLO
 from solution_architect_ai.application.errors.proposal_errors import ProposalBaseChanged
 from solution_architect_ai.application.internal.architecture.dialogue.candidate import (
     dialogue_preview,
+    explanation_text,
 )
 from solution_architect_ai.application.internal.architecture.dialogue.context import (
     DialogueContext,
@@ -125,13 +126,17 @@ def test_explanation_has_no_candidate_or_write() -> None:
     )
     preview: DesignPreview = dialogue_preview(context, response, uuid4(), JsonArchitectureCodec())
     assert (preview.candidate, preview.diff, preview.candidate_digest) == (None, (), None)
+    grounded: Explanation = Explanation(
+        tag="explain", answer="See R1", limitation="Measure it", refs=("R1",)
+    )
+    assert "R1" not in explanation_text(context, grounded)
     with pytest.raises(EvidenceValidationFailure, match="participant names"):
         dialogue_preview(
             context,
             DialogueResponse(
                 result=Explanation(
                     tag="explain",
-                    answer="Depends on (o1)",
+                    answer="Depends on (o9999)",
                     limitation="Needs verification",
                     refs=("R1",),
                 )
