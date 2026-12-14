@@ -332,3 +332,14 @@ it('shows renderer failure and retries the same pin', async () => {
   expect(calls).toBe(2);
   expect(screen.queryByRole('img')).not.toBeInTheDocument();
 });
+
+it('offers a first-view action when an available revision has no views', async () => {
+  server.use(http.post('/api/tasks/:task/diagram-views', () => HttpResponse.json({ views: [] })));
+  mount();
+  expect(await screen.findByText(/В этой редакции нет представлений/)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Открыть предложения' })).toHaveAttribute(
+    'href',
+    `/tasks/${task}/proposals`,
+  );
+  expect(screen.queryByRole('img')).not.toBeInTheDocument();
+});

@@ -81,7 +81,7 @@ pnpm exec vitest run src/features/model/model-workspace.test.tsx src/features/mo
 pnpm exec playwright test e2e/model-workspace.spec.ts e2e/architecture-dialogue.spec.ts --workers=1
 ```
 
-- **33 компонентных теста**, **2 E2E**, без пропусков. E2E использует
+- **34 компонентных теста**, **2 E2E**, без пропусков. E2E использует
   `STAGE5_DISPOSABLE_RUNTIME=1`, `DESIGN_ENTRY_DISPOSABLE_RUNTIME=1`,
   `SAA_APP_URL`, `SAA_TEST_LLM_URL` и системный Chromium. Для fake LLM
   независимые бюджеты 32768/16384, `shared_context=false`.
@@ -112,7 +112,8 @@ pnpm exec playwright test e2e/model-workspace.spec.ts e2e/architecture-dialogue.
 [Справка в развёрнутом режиме](gallery/help-expanded.png) ·
 [Пустая модель после reload](gallery/empty-reload.png).
 
-Один проход самопроверки выявил потерю циклического Tab в развёрнутой схеме;
+Один проход самопроверки добавил прямой переход к предложениям для пустой
+редакции и выявил потерю циклического Tab в развёрнутой схеме;
 восстановлен переход между последним холстом и кнопкой закрытия. Повторный
 E2E прошёл. Первый P06 прогон остановился на `context_too_large` тестового
 профиля; после настройки бюджета fake-стенда весь сценарий прошёл.

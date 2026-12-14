@@ -55,10 +55,15 @@ export function ModelWorkspace() {
             ))}
           </div>
           {views.data?.views.length === 0 && (
-            <p>
-              В этой редакции нет представлений. Выберите другую редакцию или подготовьте первый вид
-              в предложениях.
-            </p>
+            <div className="model-empty">
+              <p>
+                В этой редакции нет представлений. Выберите другую редакцию или подготовьте первый
+                вид в предложениях.
+              </p>
+              <TaskLink className="button button-outline" to="/proposals">
+                Открыть предложения
+              </TaskLink>
+            </div>
           )}
         </div>
         <QueryNotice query={view} pending="Строим проекцию выбранного снимка…" />
