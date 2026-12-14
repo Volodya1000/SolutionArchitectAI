@@ -158,7 +158,7 @@ it('shows a pinned architecture discussion with a readable historical backlink a
 it('preserves the visible conversation and composer draft when the subject panel collapses', async () => {
   const risk = fixtureId('risk');
   server.use(
-    http.get('/api/extractions/' + discussion.analysis_id + '/clarifications', () =>
+    http.get(`/api/chats/${discussion.chat_id}/discussion/clarifications`, () =>
       HttpResponse.json({
         ...clarification,
         risks: [

@@ -1,3 +1,4 @@
+import type { ClarificationView } from '../../shared/api/resources/clarifications';
 import { useQuery } from '@tanstack/react-query';
 import { discussionOptions } from '../../shared/api/queries/discussion-queries';
 import { taskKeys } from '../../shared/api/queries/query-keys';
@@ -19,7 +20,25 @@ export function ChatContext({
 }) {
   const scope = useTaskScope();
   const binding = useQuery(discussionOptions(scope, chatId));
-  const runId = binding.data?.analysis_id ?? undefined;
+  const runId = binding.data?.analysis_id;
+  const kind = binding.data?.kind;
+  if (kind === 'source' || kind === 'requirement') {
+    return (
+      <DiscussionHeader
+        chatId={chatId}
+        renderSummary={(view) => (
+          <section className="surface-card chat-attention" aria-label="Контекст обсуждения">
+            <h2>Контекст обсуждения</h2>
+            {view && runId ? (
+              <QuestionLinks view={view} runId={runId} />
+            ) : (
+              <TaskLink to="/questions">Все вопросы</TaskLink>
+            )}
+          </section>
+        )}
+      />
+    );
+  }
   return (
     <div className="chat-context">
       <DiscussionHeader chatId={chatId} />
@@ -38,11 +57,9 @@ export function ChatContext({
 
 function AnalysisQuestions({ runId }: { runId: string }) {
   const query = useClarifications(runId);
-  const path = '/questions?run=' + encodeURIComponent(runId);
-  const questions = query.data?.questions.filter((q) => q.status === 'open');
+
   return (
     <>
-      <TaskLink to={path + '&questions=all'}>Все вопросы</TaskLink>
       {query.isPending && <p role="status">Загружаем вопросы и риски…</p>}
       {query.isError && (
         <QueryError
@@ -52,26 +69,34 @@ function AnalysisQuestions({ runId }: { runId: string }) {
           }}
         />
       )}
-      {query.isSuccess && (
-        <>
-          <p>Открытых вопросов · {questions?.length}</p>
-          {questions?.map((q) => (
-            <TaskLink key={q.id} to={path + '&question=' + q.id}>
-              {q.blocking && 'Блокирующий · '}
-              {displayText(q.text)}
-            </TaskLink>
-          ))}
-          {query.data.risks
-            .filter((r) => r.status === 'open')
-            .map((r) => (
-              <TaskLink key={r.id} className="chat-risk" to={path + '&tab=risks&risk=' + r.id}>
-                <strong>Открытый риск допущения</strong>
-                <p>{displayText(r.consequences)}</p>
-                {displayText(r.mitigation)}
-              </TaskLink>
-            ))}
-        </>
-      )}
+      {query.isSuccess && <QuestionLinks view={query.data} runId={runId} />}
+    </>
+  );
+}
+
+function QuestionLinks({ view, runId }: { view: ClarificationView; runId: string }) {
+  const path = '/questions?run=' + encodeURIComponent(runId);
+  const questions = view.questions.filter((q) => q.status === 'open');
+  return (
+    <>
+      <TaskLink to={path + '&questions=all'}>Все вопросы</TaskLink>
+
+      <p>Открытых вопросов · {questions.length}</p>
+      {questions.map((q) => (
+        <TaskLink key={q.id} to={path + '&question=' + q.id}>
+          {q.blocking && 'Блокирующий · '}
+          {displayText(q.text)}
+        </TaskLink>
+      ))}
+      {view.risks
+        .filter((r) => r.status === 'open')
+        .map((r) => (
+          <TaskLink key={r.id} className="chat-risk" to={path + '&tab=risks&risk=' + r.id}>
+            <strong>Открытый риск допущения</strong>
+            <p>{displayText(r.consequences)}</p>
+            {displayText(r.mitigation)}
+          </TaskLink>
+        ))}
     </>
   );
 }

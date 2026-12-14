@@ -509,7 +509,7 @@
   }
 }
 @media (max-width: 1100px) {
-  .discussion-workspace .chat-context:not(:has(.discussion-context)) {
+  .discussion-workspace .chat-context:not(.discussion-context):not(:has(.discussion-context)) {
     order: 2;
   }
 }
