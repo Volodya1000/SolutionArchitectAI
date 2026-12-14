@@ -37,6 +37,20 @@ function commitAction(event, page) {
   go(page);
   toast(event);
 }
+function commitQuestion(event, requirement) {
+  const search = document.querySelector('#req-search');
+  if (!search) return commitAction(event, S.page);
+  const query = search.value;
+  const tableScroll = document.querySelector('#req-rows .tablebox')?.scrollTop;
+  const pageScroll = document.querySelector('#main').scrollTop;
+  commitAction(event, S.page);
+  document.querySelector('#req-search').value = query;
+  document.querySelector('#req-rows').innerHTML = reqTable(query);
+  const table = document.querySelector('#req-rows .tablebox');
+  if (table) table.scrollTop = tableScroll ?? 0;
+  document.querySelector('#main').scrollTop = pageScroll;
+  document.querySelector(`.req-source[data-val="${S.version}|${requirement}"]`)?.focus({ preventScroll: true });
+}
 function newState(n, page) {
   const { theme, guide, demoIntroSeen, sidebarCollapsed } = S;
   S = Object.assign(checkpoint(n), { theme, guide, demoIntroSeen, sidebarCollapsed, page });
@@ -106,7 +120,7 @@ function uploadVersion(v, filename) {
 function guidePanel() {
   showDialog(
     'Маршрут просмотра',
-    `<p class="desc">На обзорном экране уже загружен BRD и извлечены требования. Полный маршрут начинается с открытия проекта.</p><ol class="walk"><li><b>Открыть проект</b><p>Выберите систему формирования отчётности. Откроется обзор проектирования.</p></li><li><b>Разобрать BRD</b><p>Загрузите пример, откройте фрагмент и извлеките требования.</p></li><li><b>Ответить и сравнить</b><p>Уточните R-04, примите допущение по N-01. Сохраните дополнение к BRD. Попросите ассистента показать потоки и взаимодействия. Уточните порядок загрузки, затем подготовьте предложение и сравните изменения.</p></li><li><b>Проверить и согласовать</b><p>Посмотрите оба вида модели, исправьте замечание R-02, подтвердите покрытие и замер. Выберите исправленный черновик, опубликуйте его, согласуйте результат и выполните слияние.</p></li><li><b>Вернуться после перерыва</b><p>Откройте второй чат, сравните версии BRD и внешний снимок, пересогласуйте H2.</p></li></ol><div class="actions">${btn('Начать с открытия проекта', 'jump', '0', 'primary')}${btn(S.guide ? 'Скрыть подсказку на обзоре' : 'Включить подсказку', 'guide')}${btn('Быстрые переходы', 'demo')}</div>`,
+    `<p class="desc">На обзорном экране уже загружен BRD и извлечены требования. Полный маршрут начинается с открытия проекта.</p><ol class="walk"><li><b>Открыть проект</b><p>Выберите систему формирования отчётности. Откроется обзор проектирования.</p></li><li><b>Разобрать BRD</b><p>Загрузите пример, откройте фрагмент и извлеките требования.</p></li><li><b>Ответить и сравнить</b><p>Уточните R-04, примите допущение по N-01. Сохраните дополнение к BRD. Попросите ассистента показать потоки и взаимодействия. Уточните порядок загрузки, затем подготовьте предложение и сравните изменения.</p></li><li><b>Проверить и согласовать</b><p>Посмотрите обе схемы, исправьте замечание R-02, подтвердите покрытие и замер. Выберите исправленный черновик, опубликуйте его, согласуйте результат и выполните слияние.</p></li><li><b>Вернуться после перерыва</b><p>Откройте второй чат, сравните версии BRD и внешний снимок, пересогласуйте H2.</p></li></ol><div class="actions">${btn('Начать с открытия проекта', 'jump', '0', 'primary')}${btn(S.guide ? 'Скрыть подсказку на обзоре' : 'Включить подсказку', 'guide')}${btn('Быстрые переходы', 'demo')}</div>`,
   );
 }
 
@@ -332,9 +346,12 @@ const handlers = {
   dialogback: () => {
     const previous = dialogStack.pop();
     if (previous) {
-      modal.innerHTML = previous[0];
-      modal.className = previous[1];
-      modal.scrollTop = previous[2];
+      modal.replaceChildren(...previous.nodes);
+      modal.className = previous.className;
+      modal.scrollTop = previous.scroll;
+      if (previous.position) modal.querySelector('.canvas').scrollTo(previous.position);
+      const focus = modal.contains(previous.focus) ? previous.focus : modal.querySelector('[data-act="close"]');
+      focus.focus({ preventScroll: true });
     }
   },
   theme: () =>
@@ -454,12 +471,12 @@ const handlers = {
   answer: () => {
     S.logs[0].push(notes.answer);
     S.answer = true;
-    commitAction('Ответ на Q-01 сохранён в реестре уточнений', S.page);
+    commitQuestion('Ответ на Q-01 сохранён в реестре уточнений', 'R-04');
   },
   assume: () => {
     S.logs[0].push(notes.assume);
     S.assume = 'accepted';
-    commitAction('Допущение Q-02 принято. Риск добавлен в журнал решений.', S.page);
+    commitQuestion('Допущение Q-02 принято. Риск добавлен в журнал решений.', 'N-01');
   },
   generate: () => {
     if (!S.extracted || openQuestions() || S.draft) return;
@@ -533,7 +550,7 @@ const handlers = {
   view: (v) => {
     S.view = Number(v);
     S.tab = 'diagram';
-    S.zoom = '1';
+    S.zoom = initialZoom();
     go('model');
   },
   modeltab: (v) => {

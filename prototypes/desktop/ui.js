@@ -75,11 +75,22 @@ const artifactDescriptions = {
   'A-07':
     'Здесь собраны основания решений, альтернативы, риски допущений и результаты автоматических и ручных проверок.',
 };
+const isDiagram = (id) => id === 'A-03' || id === 'A-05';
 function artifactBadge(id) {
-  return btn('О виде артефакта', 'artifactinfo', id, 'link', 'help');
+  return btn(isDiagram(id) ? 'Как читать схему' : 'Об артефакте', 'artifactinfo', id, 'link', 'help');
 }
 function artifactInfo(id) {
   const [, name, file] = REPORT.artifacts.find((a) => a[0] === id);
+  if (isDiagram(id)) {
+    showDialog(
+      name,
+      `<p>${artifactDescriptions[id]}</p>
+       <p><b>ArchiMate</b> — язык описания архитектуры. Он задаёт условные обозначения элементов и связей на этой схеме.</p>
+       <p class="desc tight">Код схемы написан на PlantUML. В итоговом комплекте схема сохранена в формате ${file.split('.').pop().toUpperCase()}.</p>
+       ${modal.open ? '' : btn('Вернуться к схеме', 'close')}`,
+    );
+    return;
+  }
   showDialog(
     name,
     '<p>' +
@@ -100,7 +111,10 @@ const row = (title, desc, act, val = '', sym = 'doc', col = 'violet') =>
 const table = (heads, rows) =>
   `<div class="tablebox"><table><thead><tr>${heads.map((h) => '<th>' + h + '</th>').join('')}</tr></thead><tbody>${rows.map((r) => '<tr>' + r.map((v) => '<td>' + v + '</td>').join('') + '</tr>').join('')}</tbody></table></div>`;
 const diff = (before, after) =>
-  `<div class="diff"><div class="pink"><div class="overline">− Было</div>${before}</div><div class="green"><div class="overline">+ Предлагается</div>${after}</div></div>`;
+  `<div class="diff">
+    <div><div class="overline">− Было</div><div class="pink">${before}</div></div>
+    <div><div class="overline">+ Предлагается</div><div class="green">${after}</div></div>
+  </div>`;
 const details = (title, body) => `<details><summary>${title}</summary><div>${body}</div></details>`;
 const gated = (label, act, ok, reason, val = '') =>
   ok
@@ -109,6 +123,13 @@ const gated = (label, act, ok, reason, val = '') =>
 const obj = (id) => REPORT.objects.find((o) => o.id === id || o.alias === id);
 const objectLink = (id) => btn(obj(id).properties.название, 'object', obj(id).id, 'link');
 const sourceLink = (id, v) => btn(id + ' · BRD v' + v, 'source', v + '|' + id, 'link', 'doc');
+function sourceGroup(ids, version) {
+  if (!ids.length) return '';
+  const label = 'Источники · BRD v' + version;
+  return `<div class="chips" role="group" aria-label="${label}">${tag(label)}${ids
+    .map((id) => btn(id, 'source', version + '|' + id, 'link', 'doc'))
+    .join('')}</div>`;
+}
 const screens = {
   home: ['Обзор проектирования', 'grid'],
   docs: ['Документы', 'doc'],
@@ -125,6 +146,9 @@ const screens = {
   resume: ['Продолжение проекта', 'history'],
 };
 const key = 'solutionarchitect.desktop.v1';
+function initialZoom() {
+  return matchMedia('(min-width: 1100px)').matches ? 'fit' : '1';
+}
 function fresh() {
   return {
     page: 'home',
@@ -162,7 +186,7 @@ function fresh() {
     sketchGuard: false,
     view: 0,
     tab: 'diagram',
-    zoom: '1',
+    zoom: initialZoom(),
     context: null,
     taskOpen: false,
   };
@@ -181,7 +205,7 @@ const notes = {
   },
   accepted: {
     user: true,
-    text: 'M1 · Принимаю D2. Продажи идут через Kafka, полный справочник — по расписанию в 06:00 UTC. Каталог предоставляет справочник к 05:45.',
+    text: 'M1 · Принимаю предложение П-01 целиком. По решению D2 продажи идут через Kafka, полный справочник — по расписанию в 06:00 UTC. Каталог предоставляет справочник к 05:45.',
     link: ['D2 · решение и основание', 'decision', '1'],
   },
 };
@@ -325,34 +349,21 @@ function toast(msg) {
 const modal = document.querySelector('#dialog');
 let dialogStack = [];
 function showDialog(title, html, wide = false, remember = true) {
-  if (remember && modal.open) dialogStack.push([modal.innerHTML, modal.className, modal.scrollTop]);
+  if (remember && modal.open) {
+    const focus = document.activeElement;
+    const canvas = modal.querySelector('.canvas');
+    const position = canvas && { left: canvas.scrollLeft, top: canvas.scrollTop };
+    dialogStack.push({ nodes: [...modal.childNodes], className: modal.className, scroll: modal.scrollTop, focus, position });
+  }
   modal.className = wide ? 'wide' : '';
   modal.innerHTML = `<header class="dhead"><h2 id="dialog-title">${title}</h2>${ib('Закрыть', 'close', 'x')}</header><div class="dbody">${dialogStack.length ? btn('Назад', 'dialogback', '', 'link', 'back') : ''}${html}</div>`;
   if (!modal.open) modal.showModal();
+  else modal.querySelector('[data-act="dialogback"], [data-act="close"]').focus();
   modal.scrollTop = 0;
 }
 function closeDialog() {
   if (modal.open) modal.close();
   dialogStack = [];
-}
-function next() {
-  if (!S.doc) return ['Загрузить BRD', 'docs'];
-  if (!S.extracted) return ['Извлечь требования', 'docs'];
-  if (openQuestions()) return ['Ответить на вопросы', 'questions'];
-  if (S.version === 2 && S.merged !== 2) return ['Продолжить пересмотр', 'resume'];
-  if (S.invalid) return ['Исправить ссылку в предложении', 'proposal'];
-  if (!S.draft)
-    return [
-      S.proposal === 'ready' || S.proposal === 'revised'
-        ? 'Рассмотреть предложение'
-        : 'Подготовить предложение',
-      'proposal',
-    ];
-  if (!S.checked || !S.fixed || !S.manual || S.assume !== 'confirmed')
-    return ['Разобрать проверки', 'checks'];
-  if (S.merged !== S.version)
-    return [S.pub === S.version ? 'Перейти к согласованию' : 'Опубликовать редакцию', 'release'];
-  return ['Открыть итоговые артефакты', 'kit'];
 }
 function demoIntro() {
   closeDialog();
