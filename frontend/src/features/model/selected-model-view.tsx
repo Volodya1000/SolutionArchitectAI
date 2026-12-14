@@ -78,17 +78,12 @@ export function SelectedModelView(props: ViewProps) {
   const content = { ...props, showFlow, showInteraction };
   return (
     <ModelFacts.Provider value={view}>
-      <section className="model-panel" aria-label={view.projection.view_name}>
-        <h2>{view.projection.view_name}</h2>
-        <ArtifactAccess {...props} />
-        {view.source.kind === 'draft' && view.requirements.length > 0 && (
-          <ArchitectureDialogue
-            view={view}
-            calls={showsInteractions(props)}
-            selected={props.search.get('edge') ?? props.search.get('object')}
-          />
-        )}
-        <ViewTabs tab={props.tab} select={select} />
+      <section className="model-selected-view" aria-label={view.projection.view_name}>
+        <h2 className="sr-only">{view.projection.view_name}</h2>
+        <div className="model-content-controls">
+          <ArtifactAccess {...props} />
+          <ViewTabs tab={props.tab} select={select} />
+        </div>
         <CatalogAccess {...props} />
         <ViewContent {...content} />
         {showsInteractions(props) && props.interactions ? (
@@ -96,6 +91,13 @@ export function SelectedModelView(props: ViewProps) {
         ) : !showsInteractions(props) ? (
           props.data && <DataViewActions data={props.data} view={view} />
         ) : null}
+        {view.source.kind === 'draft' && view.requirements.length > 0 && (
+          <ArchitectureDialogue
+            view={view}
+            calls={showsInteractions(props)}
+            selected={props.search.get('edge') ?? props.search.get('object')}
+          />
+        )}
         <ViewReferences view={view} changeView={props.changeView} />
         <ViewProvenance view={view} />
         <ObjectDialog {...props} />
@@ -249,9 +251,8 @@ function CatalogAccess(props: ViewProps) {
 }
 
 function ViewDiagram(props: ContentProps) {
-  const { view, data, interactions, search } = props;
+  const { view, interactions, search } = props;
   const selected = selectedFlowImage(view, search.get('edge'));
-  const flowView = data?.diagram.views.some((item) => item.id === view.projection.view_id);
   const calls = showsInteractions(props);
   if (calls && !interactions?.diagram.views.some((item) => item.id === view.projection.view_id))
     return (
@@ -262,7 +263,6 @@ function ViewDiagram(props: ContentProps) {
     );
   return (
     <>
-      {(calls || flowView) && <DiagramMeaning view={view} calls={calls} />}
       <DiagramSelection {...props} highlighted={selected.highlighted} />
       <DiagramViewer
         title={view.projection.view_name}
@@ -271,6 +271,7 @@ function ViewDiagram(props: ContentProps) {
         svgHref={svgImage(view.svg)}
         pumlHref={`data:text/plain;charset=utf-8,${encodeURIComponent(view.projection.puml)}`}
         focusPoint={selected.focusPoint}
+        help={<DiagramMeaning view={view} calls={calls} />}
       />
     </>
   );
@@ -312,14 +313,23 @@ function DiagramSelection(props: ContentProps & { highlighted: boolean }) {
 function DiagramMeaning({ view, calls }: { view: ModelView; calls: boolean }) {
   const mixed = isMixedView(view);
   return (
-    <div className="data-table-heading">
-      <span className="data-artifact">{mixed ? 'A-03 / A-05' : calls ? 'A-05' : 'A-03'}</span>
+    <div>
       <p>
         {mixed
           ? 'Смешанное представление. Стрелки вызовов направлены от инициатора к получателю; стрелки потоков — по движению данных. Направления могут различаться.'
           : calls
             ? 'Стрелки показывают направление вызова: инициатор → получатель.'
-            : 'Стрелки показывают направление передачи данных.'}
+            : 'Стрелки показывают направление передачи данных: источник → получатель. Вызов за данными может идти в обратную сторону.'}
+      </p>
+      <p>Вызов показывает, кто обращается к системе; поток — откуда и куда передаются данные.</p>
+      <p>
+        PlantUML — средство описания и визуализации. Профиль {view.projection.profile} использует
+        базовые фигуры. Метки N и E соответствуют объектам и связям в каталоге и матрице этой
+        редакции.
+      </p>
+      <p>
+        Ctrl/⌘ + колесо или +/− — масштаб; 0 — 100%; стрелки — прокрутка. «По ширине» автоматически
+        подстраивается под окно.
       </p>
     </div>
   );

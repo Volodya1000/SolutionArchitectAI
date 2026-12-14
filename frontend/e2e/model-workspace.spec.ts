@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { z } from 'zod';
+import { checkDiagramHelpReturn } from './diagram-help-helpers';
 import { zDiagramChoice, zDiagramViews, zModelView } from '../src/shared/api/generated/zod.gen';
 
 const taskId = process.env['STAGE5_TASK_ID'] ?? '10000000-0000-4000-8000-000000000002';
@@ -51,6 +52,7 @@ test('model workspace keeps snapshot identity, readable local canvas and keyboar
   await expect(page.getByRole('region', { name: firstView.name, exact: true })).toBeVisible();
   await checkLayouts(page);
   const canvas = page.getByRole('region', { name: 'Прокрутка увеличенной схемы' });
+  await page.getByRole('button', { name: '100%', exact: true }).click();
   await canvas.focus();
   await page.keyboard.press('+');
   await expect(page.getByRole('status', { name: 'Текущий масштаб' })).toHaveText('125%');
@@ -62,14 +64,19 @@ test('model workspace keeps snapshot identity, readable local canvas and keyboar
   await expect.poll(() => canvas.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   await page.keyboard.press('0');
   await expect(page.getByRole('status', { name: 'Текущий масштаб' })).toHaveText('100%');
+  await checkDiagramHelpReturn(
+    page,
+    page.getByRole('region', { name: firstView.name, exact: true }),
+  );
   await checkDialogKeyboard(page, firstView.name);
-  await page.getByText('Исходник PlantUML', { exact: true }).click();
+  await page.getByRole('button', { name: 'Код PlantUML', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Исходник PlantUML' })).toHaveText(
     current.projection.puml,
   );
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByRole('button', { name: 'Копировать PlantUML' }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(current.projection.puml);
+  await page.getByRole('button', { name: 'Вернуться к схеме', exact: true }).click();
   for (const [label, content] of [
     ['Скачать SVG', current.svg],
     ['Скачать .puml', current.projection.puml],
@@ -143,7 +150,11 @@ async function checkLayouts(page: Page) {
         rendered: element.getBoundingClientRect().width,
         natural: element.naturalWidth,
       }));
-      expect(dimensions.rendered).toBeCloseTo(dimensions.natural, 0);
+      expect(dimensions.rendered).toBeGreaterThan(0);
+      expect(
+        await canvas.evaluate((element) => element.scrollWidth - element.clientWidth),
+      ).toBeLessThanOrEqual(1);
+      await expect(workspace.getByRole('combobox', { name: 'Масштаб схемы' })).toHaveValue('fit');
       const tiles = workspace.locator('.model-view-tile');
       const first = await tiles.nth(0).boundingBox();
       const second = await tiles.nth(1).boundingBox();
@@ -163,6 +174,7 @@ async function checkDialogKeyboard(page: Page, title: string) {
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: `Увеличенная схема: ${title}` });
   await expect(dialog).toBeVisible();
+  await checkDiagramHelpReturn(page, dialog);
   const close = dialog.getByRole('button', { name: 'Закрыть схему' });
   await close.focus();
   await page.keyboard.press('Shift+Tab');

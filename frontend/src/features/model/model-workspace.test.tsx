@@ -228,9 +228,10 @@ it('supports keyboard and modifier wheel zoom, reset, source copy and snapshot d
   expect(screen.getByRole('status', { name: 'Текущий масштаб' })).toHaveTextContent('125%');
   await user.keyboard('0');
   expect(screen.getByRole('status', { name: 'Текущий масштаб' })).toHaveTextContent('100%');
-  await user.click(screen.getByText('Исходник PlantUML', { exact: true }));
+  await user.click(screen.getByRole('button', { name: 'Код PlantUML' }));
   await user.click(screen.getByRole('button', { name: 'Копировать PlantUML' }));
   expect(await navigator.clipboard.readText()).toBe(view(dataView).projection.puml);
+  await user.click(screen.getByRole('button', { name: 'Вернуться к схеме' }));
   expect(screen.getByRole('link', { name: 'Скачать SVG' })).toHaveAttribute(
     'href',
     `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,

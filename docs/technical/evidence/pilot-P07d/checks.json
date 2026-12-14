@@ -1,0 +1,140 @@
+{
+  "browser": "156.0.8078.79",
+  "task": "500bfca2-a702-4fa2-a501-ef2521919308",
+  "sources": [
+    {
+      "source": {
+        "kind": "draft",
+        "version": 2,
+        "digest": "1fd7f086009c8d8a08fdd056424f72eb13e214759a8c306b9fe41b3ca0edc5f5"
+      },
+      "label": "Черновик №2 · 14.12.2026 16:07"
+    },
+    {
+      "source": {
+        "kind": "draft",
+        "version": 1,
+        "digest": "7279c097edc387680ff21b1b187697920a27fce8b46b77c333c17b0c66e4025c"
+      },
+      "label": "Черновик №1 · 14.12.2026 16:07"
+    },
+    {
+      "source": {
+        "kind": "git",
+        "sha": "c20b0cc7b13ba9e4b6fc82dde3c3c91f93dd7037"
+      },
+      "label": "Базовая редакция main · c20b0cc7b13ba9e4b6fc82dde3c3c91f93dd7037"
+    }
+  ],
+  "measurements": {
+    "before": {
+      "top": 726.984375,
+      "width": 1598,
+      "height": 700,
+      "visibleHeight": 353.015625,
+      "overflowX": 0
+    },
+    "after": {
+      "top": 361.53125,
+      "width": 1587,
+      "height": 708,
+      "visibleHeight": 710,
+      "overflowX": 0
+    }
+  },
+  "checks": [
+    {
+      "version": 1,
+      "section": "data",
+      "expanded": false,
+      "position": {
+        "x": 75,
+        "y": 130
+      },
+      "selected": "11ff3819-730d-56ad-baf8-7e4cc5b9463c",
+      "passed": true
+    },
+    {
+      "version": 1,
+      "section": "data",
+      "expanded": true,
+      "position": {
+        "x": 75,
+        "y": 130
+      },
+      "selected": "11ff3819-730d-56ad-baf8-7e4cc5b9463c",
+      "passed": true
+    },
+    {
+      "version": 1,
+      "section": "interactions",
+      "expanded": false,
+      "position": {
+        "x": 75,
+        "y": 0
+      },
+      "selected": "4d49ea97-88cc-535d-8cd2-a166e066cd18",
+      "passed": true
+    },
+    {
+      "version": 1,
+      "section": "interactions",
+      "expanded": true,
+      "position": {
+        "x": 75,
+        "y": 0
+      },
+      "selected": "4d49ea97-88cc-535d-8cd2-a166e066cd18",
+      "passed": true
+    },
+    {
+      "version": 2,
+      "section": "data",
+      "expanded": false,
+      "position": {
+        "x": 75,
+        "y": 130
+      },
+      "selected": "098e220b-e0b8-511f-99fe-2ec914b93323",
+      "passed": true
+    },
+    {
+      "version": 2,
+      "section": "data",
+      "expanded": true,
+      "position": {
+        "x": 19,
+        "y": 130
+      },
+      "selected": "098e220b-e0b8-511f-99fe-2ec914b93323",
+      "passed": true
+    },
+    {
+      "version": 2,
+      "section": "interactions",
+      "expanded": false,
+      "position": {
+        "x": 75,
+        "y": 0
+      },
+      "selected": "2476926c-afe7-5b64-bbbf-c1a643962e57",
+      "passed": true
+    },
+    {
+      "version": 2,
+      "section": "interactions",
+      "expanded": true,
+      "position": {
+        "x": 75,
+        "y": 0
+      },
+      "selected": "2476926c-afe7-5b64-bbbf-c1a643962e57",
+      "passed": true
+    },
+    {
+      "resizeAndMenu": true,
+      "manualWidth": 801,
+      "passed": true
+    }
+  ]
+}

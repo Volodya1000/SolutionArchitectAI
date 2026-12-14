@@ -1,9 +1,12 @@
 import { DiagramSurface } from './diagram-surface';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Maximize2 } from 'lucide-react';
 import { Button } from '../button';
+import { WorkspaceDiagramViewer } from './workspace-diagram-viewer';
+import { DiagramDownloads, DiagramSource } from './diagram-source';
 
 type DiagramViewerProps = {
+  help?: ReactNode;
   title: string;
   src: string;
   puml: string;
@@ -20,6 +23,7 @@ export function DiagramViewer(props: DiagramViewerProps) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const dialogCanvas = useRef<HTMLDivElement>(null);
   const [imageError, setImageError] = useState(false);
+  if (props.help) return <WorkspaceDiagramViewer {...props} help={props.help} />;
   return (
     <>
       {props.compact ? (
@@ -121,49 +125,5 @@ function CompactDiagram({
         </p>
       )}
     </>
-  );
-}
-
-function DiagramDownloads({ pumlHref, svgHref }: { pumlHref: string; svgHref: string }) {
-  return (
-    <>
-      <a className="button button-outline" href={pumlHref} download="view.puml">
-        Скачать .puml
-      </a>
-      <a className="button button-outline" href={svgHref} download="view.svg">
-        Скачать SVG
-      </a>
-    </>
-  );
-}
-
-function DiagramSource({ puml }: { puml: string }) {
-  const [copy, setCopy] = useState('');
-  const copySource = async () => {
-    try {
-      await navigator.clipboard.writeText(puml);
-      setCopy('Исходник скопирован');
-    } catch {
-      setCopy('Копирование недоступно. Выделите исходник или скачайте .puml.');
-    }
-  };
-  return (
-    <details className="diagram-source">
-      <summary>Исходник PlantUML</summary>
-      <Button
-        variant="outline"
-        onClick={() => {
-          void copySource();
-        }}
-      >
-        Копировать PlantUML
-      </Button>
-      <span role="status">{copy}</span>
-      {/* Source is keyboard focusable so its overflow can be scrolled. */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-      <pre role="region" tabIndex={0} aria-label="Исходник PlantUML">
-        <code>{puml}</code>
-      </pre>
-    </details>
   );
 }

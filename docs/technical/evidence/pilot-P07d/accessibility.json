@@ -1,0 +1,26 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "axe": true
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "dark",
+    "axe": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "light",
+    "axe": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "dark",
+    "axe": true
+  }
+]
