@@ -125,6 +125,9 @@ const screens = {
   resume: ['Продолжение проекта', 'history'],
 };
 const key = 'solutionarchitect.desktop.v1';
+function initialZoom() {
+  return matchMedia('(min-width: 1100px)').matches ? 'fit' : '1';
+}
 function fresh() {
   return {
     page: 'home',
@@ -162,7 +165,7 @@ function fresh() {
     sketchGuard: false,
     view: 0,
     tab: 'diagram',
-    zoom: '1',
+    zoom: initialZoom(),
     context: null,
     taskOpen: false,
   };
@@ -181,7 +184,7 @@ const notes = {
   },
   accepted: {
     user: true,
-    text: 'M1 · Принимаю D2. Продажи идут через Kafka, полный справочник — по расписанию в 06:00 UTC. Каталог предоставляет справочник к 05:45.',
+    text: 'M1 · Принимаю предложение П-01 целиком. По решению D2 продажи идут через Kafka, полный справочник — по расписанию в 06:00 UTC. Каталог предоставляет справочник к 05:45.',
     link: ['D2 · решение и основание', 'decision', '1'],
   },
 };
@@ -325,34 +328,19 @@ function toast(msg) {
 const modal = document.querySelector('#dialog');
 let dialogStack = [];
 function showDialog(title, html, wide = false, remember = true) {
-  if (remember && modal.open) dialogStack.push([modal.innerHTML, modal.className, modal.scrollTop]);
+  if (remember && modal.open) {
+    const focus = document.activeElement;
+    dialogStack.push({ nodes: [...modal.childNodes], className: modal.className, scroll: modal.scrollTop, focus });
+  }
   modal.className = wide ? 'wide' : '';
   modal.innerHTML = `<header class="dhead"><h2 id="dialog-title">${title}</h2>${ib('Закрыть', 'close', 'x')}</header><div class="dbody">${dialogStack.length ? btn('Назад', 'dialogback', '', 'link', 'back') : ''}${html}</div>`;
   if (!modal.open) modal.showModal();
+  else modal.querySelector('[data-act="dialogback"], [data-act="close"]').focus();
   modal.scrollTop = 0;
 }
 function closeDialog() {
   if (modal.open) modal.close();
   dialogStack = [];
-}
-function next() {
-  if (!S.doc) return ['Загрузить BRD', 'docs'];
-  if (!S.extracted) return ['Извлечь требования', 'docs'];
-  if (openQuestions()) return ['Ответить на вопросы', 'questions'];
-  if (S.version === 2 && S.merged !== 2) return ['Продолжить пересмотр', 'resume'];
-  if (S.invalid) return ['Исправить ссылку в предложении', 'proposal'];
-  if (!S.draft)
-    return [
-      S.proposal === 'ready' || S.proposal === 'revised'
-        ? 'Рассмотреть предложение'
-        : 'Подготовить предложение',
-      'proposal',
-    ];
-  if (!S.checked || !S.fixed || !S.manual || S.assume !== 'confirmed')
-    return ['Разобрать проверки', 'checks'];
-  if (S.merged !== S.version)
-    return [S.pub === S.version ? 'Перейти к согласованию' : 'Опубликовать редакцию', 'release'];
-  return ['Открыть итоговые артефакты', 'kit'];
 }
 function demoIntro() {
   closeDialog();

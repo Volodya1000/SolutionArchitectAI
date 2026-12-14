@@ -7,7 +7,7 @@
   --panel: #fff;
   --ink: #222333;
   --muted: #616578;
-  --faint: #7a7d90;
+  --faint: #686c7d;
   --border: #dfe1eb;
   --wash: #f7f7fb;
   --brand: #6850cd;
@@ -502,6 +502,11 @@ small {
   color: #d4d0e0;
   max-width: 52ch;
 }
+.metric strong small {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+}
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -656,10 +661,13 @@ small {
   border-color: #7662cc;
   color: white;
 }
+.stage .desc {
+  display: block;
+}
 .stage .right {
   margin-left: auto;
   color: var(--faint);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .stage.active .right {
@@ -791,6 +799,19 @@ small {
   background: var(--lilac);
   border-radius: 0 7px 7px 0;
   padding: 13px 15px;
+}
+.proposal-scope {
+  background: var(--lilac);
+  border-left: 3px solid var(--brand);
+  border-radius: 0 7px 7px 0;
+  padding: 13px 15px;
+}
+.proposal-scope p {
+  margin-top: 5px;
+}
+.proposal-risk {
+  color: var(--brand2);
+  font-weight: 600;
 }
 .callout.warn {
   border-color: #d6a44d;
@@ -1129,9 +1150,6 @@ dialog::backdrop {
   .inner {
     padding: 30px 36px;
   }
-  .hero {
-    min-height: 215px;
-  }
   .card,
   .panel {
     padding: 22px;
@@ -1257,6 +1275,55 @@ dialog::backdrop {
 }
 .artifact-preview {
   line-height: 1.8;
+}
+@media (min-width: 1100px) {
+  .hero {
+    min-height: 152px;
+  }
+  .hero-art {
+    width: min(42%, 470px);
+    right: 3%;
+  }
+  .herotext {
+    padding: 16px 26px;
+  }
+  .herotext h2 {
+    font-size: clamp(25px, 2vw, 30px);
+    margin: 8px 0 5px;
+  }
+  .herotext p {
+    max-width: 85ch;
+    font-size: 14px;
+  }
+  .metric {
+    align-items: center;
+    padding: 12px 15px;
+  }
+  .metric > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .metric strong {
+    font-size: 21px;
+    white-space: nowrap;
+  }
+  .metric span.label {
+    font-size: 13px;
+    margin: 0;
+  }
+  .stage.complete {
+    padding-block: 7px;
+  }
+  .stage.complete b {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .stage.active b,
+  .issue b {
+    font-size: 14px;
+  }
 }
 .hero-art {
   mask-image: linear-gradient(to right, transparent, #000 16%);
@@ -1635,8 +1702,37 @@ dialog::backdrop {
 .filetype {
   color: var(--muted);
 }
+.register-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
 .req-tabs {
-  margin: 2px 0 16px;
+  margin: 0 auto 0 0;
+}
+.req-pending {
+  background: var(--sand);
+  color: var(--amber);
+  border-color: currentColor;
+}
+.register td:nth-child(3) .pill {
+  white-space: normal;
+}
+@media (min-width: 1100px) {
+  .register .tablebox {
+    max-height: calc(100vh - 275px);
+  }
+  .register .desc,
+  .register td {
+    font-size: 14px;
+  }
+  .register th {
+    font-size: 12px;
+  }
+  .register td:nth-child(3) {
+    width: 205px;
+  }
 }
 .req-tabs span {
   opacity: 0.8;
@@ -1887,6 +1983,33 @@ dialog::backdrop {
   color: var(--brand);
   border-radius: 4px;
   padding: 1px 6px;
+}
+.model-selector {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 3fr;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.model-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.model-panel .tile {
+  padding: 10px 12px;
+}
+.model-panel .tabs {
+  margin-bottom: 10px;
+}
+.diagram-tools .badges {
+  margin-right: auto;
+}
+@media (max-width: 1050px) {
+  .model-selector {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .diagram-tools,
 .artifact-toolbar {
