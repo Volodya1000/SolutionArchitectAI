@@ -141,3 +141,19 @@ class SourcePublicationPinRow(Base):
         ForeignKey("parsed_documents.version_id"),
         primary_key=True,
     )
+
+
+class CheckRow(Base):
+    __tablename__: str = "architecture_check_records"
+    __table_args__: tuple[ForeignKeyConstraint, ...] = (
+        ForeignKeyConstraint(
+            ["task_id", "draft_version"],
+            ["architecture_draft_revisions.task_id", "architecture_draft_revisions.version"],
+        ),
+    )
+    task_id: Mapped[UUID] = mapped_column(primary_key=True)
+    operation_id: Mapped[UUID] = mapped_column(primary_key=True)
+    draft_version: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    report_json: Mapped[str] = mapped_column(Text)
+    report_digest: Mapped[str]

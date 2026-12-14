@@ -313,6 +313,36 @@ export const zDataEntity = z.object({
 });
 
 /**
+ * DeadlineRule
+ */
+export const zDeadlineRuleInput = z.object({
+  applies_to: z.enum(['read', 'write', 'read_write']).nullish(),
+  excluded_conditions: z.string().max(600).optional().default(''),
+  flow_id: z.uuid(),
+  kind: z.literal('deadline'),
+  limit: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/),
+  requirement_id: z.uuid(),
+  revision: z.int(),
+  source_id: z.uuid(),
+  zone: z.enum(['UTC', 'Europe/Moscow']),
+});
+
+/**
+ * DeadlineRule
+ */
+export const zDeadlineRuleOutput = z.object({
+  applies_to: z.enum(['read', 'write', 'read_write']).nullable(),
+  excluded_conditions: z.string().max(600).default(''),
+  flow_id: z.uuid(),
+  kind: z.literal('deadline'),
+  limit: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/),
+  requirement_id: z.uuid(),
+  revision: z.int(),
+  source_id: z.uuid(),
+  zone: z.enum(['UTC', 'Europe/Moscow']),
+});
+
+/**
  * DecisionOrigin
  */
 export const zDecisionOrigin = z.object({
@@ -518,6 +548,8 @@ export const zEvidenceFailureStage = z.enum([
  * EvidenceStatus
  */
 export const zEvidenceStatus = z.enum(['verified', 'unverified']);
+
+export const zExplanation = z.string().min(1).max(1500);
 
 /**
  * ExtractionPipelineVersions
@@ -1596,6 +1628,39 @@ export const zQuality = z.object({
 export const zQuestionStatus = z.enum(['open', 'answered', 'assumed']);
 
 /**
+ * ReadConfirmation
+ */
+export const zReadConfirmation = z.object({
+  flow_id: z.uuid(),
+  kind: z.literal('reading'),
+  reason: zExplanation,
+  requirement_id: z.uuid(),
+  revision: z.int(),
+  scope: zExplanation,
+  source_id: z.uuid(),
+});
+
+/**
+ * CheckCommand
+ */
+export const zCheckCommandInput = z.object({
+  declaration: z.discriminatedUnion('kind', [zDeadlineRuleInput, zReadConfirmation]),
+  draft: zDraftDiagramSourceInput,
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * CheckCommand
+ */
+export const zCheckCommandOutput = z.object({
+  declaration: z.discriminatedUnion('kind', [zDeadlineRuleOutput, zReadConfirmation]),
+  draft: zDraftDiagramSourceOutput,
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
  * RecoveryStatus
  */
 export const zRecoveryStatus = z.enum(['ready', 'retryable', 'reconciliation_required']);
@@ -2196,6 +2261,25 @@ export const zArchitectureRule = z.object({
   revision: z.int(),
   summary: z.string(),
   text: z.string(),
+});
+
+/**
+ * CheckRecord
+ */
+export const zCheckRecord = z.object({
+  access: zAccessMode,
+  actor_id: z.uuid(),
+  actual: z.string().nullable(),
+  author: z.string(),
+  command: zCheckCommandOutput,
+  created_at: z.iso.datetime({ offset: true }),
+  dependency_digest: z.string(),
+  flow: z.string(),
+  outcome: zCheckOutcome.nullable(),
+  requirement: z.string(),
+  source: zSourcePin,
+  validator: z.string(),
+  verified: z.boolean(),
 });
 
 /**
@@ -3268,6 +3352,18 @@ export const zValidationIssue = z.object({
 });
 
 /**
+ * CheckJournal
+ */
+export const zCheckJournal = z.object({
+  current_ids: z.array(z.uuid()),
+  draft: zDraftDiagramSourceOutput.nullable(),
+  history: z.array(zCheckRecord),
+  issues: z.array(zValidationIssue),
+  risks: z.array(z.string()),
+  version: z.int().nullable(),
+});
+
+/**
  * OperationFailure
  */
 export const zOperationFailure = z.object({
@@ -4112,6 +4208,26 @@ export const zStatusApiTasksTaskIdArchitectureGetPath = z.object({
  * Successful Response
  */
 export const zStatusApiTasksTaskIdArchitectureGetResponse = zTaskArchitectureStatus;
+
+export const zCheckJournalApiTasksTaskIdArchitectureChecksRunsGetPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCheckJournalApiTasksTaskIdArchitectureChecksRunsGetResponse = zCheckJournal;
+
+export const zRunCheckApiTasksTaskIdArchitectureChecksRunsPostBody = zCheckCommandInput;
+
+export const zRunCheckApiTasksTaskIdArchitectureChecksRunsPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRunCheckApiTasksTaskIdArchitectureChecksRunsPostResponse = zCheckRecord;
 
 export const zGetDraftApiTasksTaskIdArchitectureDraftGetPath = z.object({
   task_id: z.uuid(),

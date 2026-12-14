@@ -70,3 +70,12 @@ export function emptyOverview(taskId: string, title: string) {
     },
   };
 }
+
+export const emptyChecks = {
+  version: null,
+  draft: null,
+  history: [],
+  current_ids: [],
+  issues: [],
+  risks: [],
+};

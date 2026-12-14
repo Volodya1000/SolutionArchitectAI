@@ -31,6 +31,7 @@ from solution_architect_ai.domain.architecture.requirements import ArchitectureR
 from solution_architect_ai.domain.architecture.validation import validate_model
 from solution_architect_ai.persistence.architecture import revision_registry
 from solution_architect_ai.persistence.architecture.analysis_queries import read_analysis_input
+from solution_architect_ai.persistence.architecture.check_journal import SqlAlchemyCheckJournal
 from solution_architect_ai.persistence.architecture.models import (
     AnalysisBindingRow,
     AnalysisImportRow,
@@ -111,6 +112,7 @@ class SqlAlchemyArchitectureStore:
     def __init__(self, session: AsyncSession, *, actor: ActorContext) -> None:
         self.session: AsyncSession = session
         self.actor: ActorContext = actor
+        self.checks: SqlAlchemyCheckJournal = SqlAlchemyCheckJournal(session, actor)
         self.publication: PublicationStore = SqlAlchemyPublicationStore(session, actor)
 
     async def workspace_id(self, task_id: UUID) -> UUID:

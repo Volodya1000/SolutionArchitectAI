@@ -2,6 +2,7 @@ import { TaskPicker } from '../tasks/task-picker';
 import type { TaskSelection } from '../tasks/task-selection';
 import {
   GitBranch,
+  ShieldCheck,
   SlidersHorizontal,
   Files,
   Boxes,
@@ -157,6 +158,14 @@ function WorkspaceLinks({
         onNavigate={onNavigate}
       >
         Модель и схемы
+      </NavigationLink>
+      <NavigationLink
+        to="/checks"
+        icon={ShieldCheck}
+        active={section === 'checks'}
+        onNavigate={onNavigate}
+      >
+        Проверки
       </NavigationLink>
       <NavigationLink
         to={`/repository${query}`}

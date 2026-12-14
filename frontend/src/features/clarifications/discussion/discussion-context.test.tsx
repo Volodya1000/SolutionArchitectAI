@@ -1,5 +1,9 @@
 import { pinnedVersionHandlers } from '../../../shared/api/resources/extraction-test-fixtures';
-import { fixtureHash, fixtureId } from '../../../shared/api/resources/test-network-fixtures';
+import {
+  emptyChecks,
+  fixtureHash,
+  fixtureId,
+} from '../../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -64,6 +68,7 @@ const clarification = {
   completed_cycles: [],
 };
 const server = setupServer(
+  http.get('/api/tasks/:task/architecture-checks/runs', () => HttpResponse.json(emptyChecks)),
   ...pinnedVersionHandlers(),
   http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),

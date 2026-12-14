@@ -7,11 +7,12 @@ import {
   proposalFixture,
   proposalProgressFixture,
 } from '../../../shared/api/resources/proposal-test-fixtures';
-import { fixtureId } from '../../../shared/api/resources/test-network-fixtures';
+import { emptyChecks, fixtureId } from '../../../shared/api/resources/test-network-fixtures';
 import { sessionStore } from '../../../shared/storage/session-storage';
 import { ProposalCard } from './proposal-card';
 
 const server = setupServer(
+  http.get('/api/tasks/:task/architecture-checks/runs', () => HttpResponse.json(emptyChecks)),
   http.get('/api/tasks/:task/architecture', () =>
     HttpResponse.json({
       binding: {

@@ -1,0 +1,31 @@
+.check-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--amber);
+  border-radius: 12px;
+  padding: 14px 18px;
+  gap: 10px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.check-summary > div {
+  flex: 1 1 400px;
+}
+.check-summary p {
+  margin: 4px 0;
+}
+.check-summary p strong {
+  color: var(--amber);
+}
+.check-summary small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.task-overview .check-summary {
+  margin-bottom: 16px;
+}

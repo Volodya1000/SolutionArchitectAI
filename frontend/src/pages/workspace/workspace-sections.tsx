@@ -1,4 +1,5 @@
 import {
+  Checks,
   TaskOverview,
   WorkspaceChat,
   WorkspaceDocuments,
@@ -21,6 +22,7 @@ export const workspaceSections = [
   { path: 'repository', element: <Repository />, handle: { section: 'repository' } },
   { path: 'proposals/:proposalId?', element: <Proposals />, handle: { section: 'proposals' } },
   { path: 'model', element: <ModelWorkspace />, handle: { section: 'model' } },
+  { path: 'checks', element: <Checks />, handle: { section: 'checks' } },
   {
     path: 'decisions/:decisionId?',
     element: <DecisionMemoryPage />,

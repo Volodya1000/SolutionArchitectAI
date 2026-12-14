@@ -14,6 +14,7 @@ export async function refreshArchitecture(
       keys.repositoryHistory(),
       keys.architectureEntry(),
       keys.overview(),
+      keys.checks(),
     ].map((queryKey) => client.invalidateQueries({ queryKey })),
   );
 }

@@ -1,5 +1,9 @@
 import { defaultTaskHandlers } from '../shared/api/resources/task-test-fixtures';
-import { emptyOverview, fixtureId } from '../shared/api/resources/test-network-fixtures';
+import {
+  emptyChecks,
+  emptyOverview,
+  fixtureId,
+} from '../shared/api/resources/test-network-fixtures';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -17,6 +21,7 @@ const original = {
 };
 const created = { ...original, id: fixtureId('new-chat'), title: 'Новый чат' };
 const server = setupServer(
+  http.get('/api/tasks/:task/architecture-checks/runs', () => HttpResponse.json(emptyChecks)),
   ...defaultTaskHandlers(),
   http.get('/api/tasks/:task/overview', ({ params }) =>
     HttpResponse.json(emptyOverview(String(params.task), 'Задача')),
