@@ -883,7 +883,9 @@ it('associates each claim with its exact rule or related requirement evidence an
   expect(within(rule).getByText('Правило · редакция №2')).toBeVisible();
   await userEvent.click(within(rule).getByText('Предметная ссылка'));
   expect(within(rule).getByText('Ссылка в контексте: RULE1')).toBeVisible();
-  expect(within(rule).getByRole('link', { name: 'Каталог и правила § ARCH-02' })).toHaveAttribute(
+  expect(
+    within(rule).getByRole('link', { name: 'Открыть цитату · Каталог и правила § ARCH-02' }),
+  ).toHaveAttribute(
     'href',
     `/api/tasks/task/architecture-draft/revisions/7/sources/${fixtureId('rules-source')}/parsed`,
   );
@@ -892,7 +894,9 @@ it('associates each claim with its exact rule or related requirement evidence an
     name: 'Минутная цель не действует при восстановлении.',
   });
   expect(within(related).getByText('R-06: исключение при восстановлении.')).toBeVisible();
-  expect(within(related).getByRole('link', { name: 'BRD § R-06' })).toHaveAttribute(
+  expect(
+    within(related).getByRole('link', { name: 'Открыть цитату · BRD § R-06' }),
+  ).toHaveAttribute(
     'href',
     `/api/tasks/task/architecture-draft/revisions/7/sources/${fixtureId('exception-source')}/parsed`,
   );
