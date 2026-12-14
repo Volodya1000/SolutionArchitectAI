@@ -1,10 +1,15 @@
 import { type ProposalView } from '../../../shared/api/resources/proposals';
 import { useSavedSketch } from '../../../shared/api/queries/sketch-queries';
 import { Button } from '../../../shared/ui/button';
-import { displayText, distinctDisplayTexts } from '../../../shared/ui/content/display-text';
+import {
+  displayText,
+  displaySegments,
+  distinctDisplayTexts,
+  sameDisplayText,
+} from '../../../shared/ui/content/display-text';
 import { ReadableContent } from '../../../shared/ui/content/readable-content';
 import { ProposalApplicability } from '../applicability/proposal-applicability';
-import { ProposalClaims, ProposalEvidence } from '../evidence/proposal-evidence';
+import { ProposalClaims, ProposalEvidence, ProposalSources } from '../evidence/proposal-evidence';
 import { ProposalDecisionAudit, ProposalTechnical } from './proposal-decision-details';
 import { DialogueFollowup } from '../architecture-dialogue';
 import { ProposalDiff, ProposalStaleComparison } from './proposal-diff';
@@ -24,7 +29,9 @@ export function ProposalReview({
       <ReviewHistory proposal={proposal} taskId={taskId} />
       <DialogueFollowup proposal={proposal} />
       <ProposalExplanation proposal={proposal} />
+      <ProposalSources proposal={proposal} taskId={taskId} />
       <ProposalUncertainty proposal={proposal} />
+      <DialogueAssumptions proposal={proposal} />
 
       {'sources' in proposal.requirement && (
         <ProposalEvidence
@@ -49,12 +56,6 @@ export function ProposalReview({
             ))}
           </ul>
         </section>
-      )}
-      {proposal.reason && proposal.design_scope !== 'architecture_dialogue' && (
-        <>
-          <h4>Причина решения</h4>
-          <ReadableContent className="proposal-text" text={proposal.reason} />
-        </>
       )}
       <ProposalDecisionAudit proposal={proposal} />
       <ProposalTechnical proposal={proposal} />
@@ -89,24 +90,44 @@ function ProposalSketchSource({ taskId, sketchId }: { taskId: string; sketchId: 
   );
 }
 
+function explanationParts(proposal: ProposalView) {
+  const rationale = rationaleText(proposal);
+  const split =
+    rationale && !displaySegments(rationale).some((segment) => segment.code)
+      ? (rationale.match(/^(.{1,220}?[.!?])\s+([\s\S]+)$/u) ??
+        rationale.match(/^(.{150,220})\s+([\s\S]+)$/u))
+      : null;
+  const alternative =
+    proposal.alternative && !sameDisplayText(proposal.alternative, rationale ?? '')
+      ? proposal.alternative
+      : null;
+  return { rationale, split, alternative };
+}
+
 function ProposalExplanation({ proposal }: { proposal: ProposalView }) {
+  const { rationale, split, alternative } = explanationParts(proposal);
   return (
     <>
-      {proposal.rationale && (
-        <>
-          <h4>Обоснование</h4>
-          <ReadableContent
-            className="proposal-text"
-            text={rationaleText(proposal) ?? proposal.rationale}
-          />
-        </>
-      )}
-      {proposal.alternative && (
-        <>
-          <h4>Альтернатива и последствия</h4>
-          <ReadableContent className="proposal-text" text={proposal.alternative} />
-        </>
-      )}
+      <section aria-label="Обоснование предложения">
+        {rationale && (
+          <>
+            <h4>Обоснование</h4>
+            <ReadableContent className="proposal-text" text={split?.[1] ?? rationale} />
+          </>
+        )}
+        {(split || alternative) && (
+          <details>
+            <summary>Аргументы и альтернатива</summary>
+            {split && <ReadableContent className="proposal-text" text={split[2]!} />}
+            {alternative && (
+              <>
+                <h4>Альтернатива и последствия</h4>
+                <ReadableContent className="proposal-text" text={alternative} />
+              </>
+            )}
+          </details>
+        )}
+      </section>
       {proposal.question && (
         <>
           <h4>Вопрос архитектору</h4>
@@ -115,6 +136,19 @@ function ProposalExplanation({ proposal }: { proposal: ProposalView }) {
       )}
     </>
   );
+}
+
+function DialogueAssumptions({ proposal }: { proposal: ProposalView }) {
+  const assumptions = proposal.dialogue_plan?.assumptions ?? [];
+  return distinctDisplayTexts(assumptions)
+    .filter(
+      (text) => !proposal.unknown_conditions.some((condition) => sameDisplayText(condition, text)),
+    )
+    .map((text) => (
+      <p key={text} className="evidence-warning">
+        Допущение · {text}
+      </p>
+    ));
 }
 
 function ProposalUncertainty({ proposal }: { proposal: ProposalView }) {
@@ -169,12 +203,6 @@ function ProposalCoverage({ proposal }: { proposal: ProposalView }) {
 function ReviewHistory({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
   return (
     <>
-      <p className="proposal-author">
-        Автор запроса: {proposal.author_name} ·{' '}
-        <time dateTime={proposal.created_at}>
-          {new Date(proposal.created_at).toLocaleString('ru-RU')}
-        </time>
-      </p>
       <details>
         <summary>Запрос архитектора</summary>
         <ReadableContent className="proposal-text" text={proposal.request_text} />

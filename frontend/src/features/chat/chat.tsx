@@ -6,7 +6,6 @@ import {
   useExternalStoreRuntime,
 } from '@assistant-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
 import { type Message, type Snapshot } from '../../shared/api/contracts/chat-contracts';
 import { diagramMessages } from '../../shared/api/resources/diagrams';
@@ -15,7 +14,7 @@ import { taskKeys } from '../../shared/api/queries/query-keys';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
 import { QueryStatus } from '../../shared/ui/feedback/query-status';
-import { DiscussionHeader } from '../clarifications';
+import { ChatContext } from './chat-context';
 import { TaskMemoryLink } from '../decision-memory';
 import { DiagramPicker } from '../diagrams';
 import { ProposalPicker } from '../proposals';
@@ -121,27 +120,6 @@ export function Chat({ chatId }: { chatId: string }) {
   );
 }
 
-function Welcome() {
-  return (
-    <div className="welcome">
-      <div className="welcome-icon">
-        <Sparkles size={26} />
-      </div>
-      <span className="eyebrow">ОТ ТРЕБОВАНИЙ К РЕШЕНИЯМ</span>
-      <h2>Обсудим вашу архитектуру</h2>
-      <p>
-        Опишите задачу, исследуйте варианты и уточните границы системы. История этого диалога
-        сохранится.
-      </p>
-      <div className="suggestions">
-        <span>Границы компонентов</span>
-        <span>Потоки данных</span>
-        <span>Компромиссы решений</span>
-      </div>
-    </div>
-  );
-}
-
 function Conversation({
   state,
   chatId,
@@ -156,11 +134,15 @@ function Conversation({
   sketchIndex: ReturnType<typeof useSketchIndex>;
 }) {
   const data = state.query.data;
-  const anchored = useLocation().hash.startsWith('#proposal-');
+  const hash = useLocation().hash;
+  const anchored = hash.startsWith('#proposal-');
+  const proposalId = data?.messages.findLast(
+    (m) => proposalIndex.data?.includes(m.id) && (!anchored || hash === '#proposal-' + m.id),
+  )?.id;
   const closed = data?.chat.state === 'closed';
   return (
     <div className="discussion-workspace" data-empty={data?.messages.length === 0}>
-      <DiscussionHeader chatId={chatId} />
+      <ChatContext chatId={chatId} proposalId={proposalId} />
       <div className="chat-column">
         <div className="conversation-toolbar">
           {data && <DiscussionLifecycle chat={data.chat} running={Boolean(state.run)} />}
@@ -183,7 +165,7 @@ function Conversation({
           failure="Не удалось открыть сохранённые эскизы."
           retryLabel="Повторить загрузку эскизов"
         />
-        <ChatTools data={data} chatId={chatId} />
+
         <ThreadPrimitive.Root className="thread">
           {state.query.isError && (
             <div className="notice error-text" role="alert">
@@ -208,9 +190,10 @@ function Conversation({
             tabIndex={0}
           >
             <h2 className="sr-only">История сообщений</h2>
-            {data?.messages.length === 0 && <Welcome />}
+
             <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
           </ThreadPrimitive.Viewport>
+          <ChatTools data={data} chatId={chatId} />
           {!closed && <Composer state={state} chatId={chatId} />}
         </ThreadPrimitive.Root>
       </div>

@@ -266,6 +266,16 @@ test('P06 · от объяснения на схеме до ручной пра�
   expect(delta(child, 'data')?.after).toContain(manual);
   expect(delta(child, 'interactions')).toEqual(delta(next, 'interactions'));
   await expect(page.getByRole('region', { name: 'Предложенные изменения' })).toContainText(manual);
+  const comparison = page
+    .getByRole('region', { name: 'Предложенные изменения' })
+    .locator('.subject-diff');
+  await expect(comparison.getByText('− Было', { exact: true })).toHaveCount(2);
+  await expect(comparison.getByText('+ Предлагается', { exact: true })).toHaveCount(2);
+  await expect(comparison.getByText(/Уточнено вручную/)).toBeVisible();
+  await expect(comparison.getByText(/Предложено ИИ/)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Последствия изменения' })).toContainText(
+    'Связи (2)',
+  );
   await expect(page.getByRole('region', { name: 'Предмет и решение' })).toContainText(
     'Содержит ручные уточнения',
   );
@@ -286,9 +296,20 @@ test('P06 · от объяснения на схеме до ручной пра�
     page.getByRole('link', { name: 'Открыть обе схемы · №' + after.version }),
   ).toBeVisible();
   await page.screenshot({ path: info.outputPath('reload.png') });
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.getByRole('link', { name: 'Исходное обсуждение' }).click();
   const article = (id: string) => page.locator('#proposal-' + id);
   await expect(article(child.proposal_id)).toBeFocused();
+  const commands = page.getByRole('group', { name: 'Действия с моделью' }).getByRole('button');
+  await expect(commands).toHaveCount(4);
+  const tops = await commands.evaluateAll((buttons) =>
+    buttons.map((button) => button.getBoundingClientRect().top),
+  );
+  expect(new Set(tops).size).toBe(1);
+  await expect(page.getByRole('textbox', { name: 'Сообщение', exact: true })).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(button(page, 'Отправить сообщение')).toBeInViewport({ ratio: 1 });
   await expect(article(child.proposal_id).getByRole('heading', { level: 3 })).toBeInViewport();
   await expect(article(first.proposal_id)).toContainText(reason);
   await expect(

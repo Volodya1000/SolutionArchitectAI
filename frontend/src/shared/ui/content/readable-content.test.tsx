@@ -66,3 +66,15 @@ it.each(['    | SEC-01 | literal |', '\t| SEC-01 | literal |'])(
     expect(screen.getByText(raw, { normalizer: (text) => text, selector: 'pre' })).toBeVisible();
   },
 );
+
+it('reflows PDF columns in requirements but preserves literal indented source', () => {
+  const text = 'F-12             Проверить дату\n                 перед загрузкой.';
+  render(
+    <>
+      <ReadableContent text={text} pdfRequirement />
+      <ReadableContent text={text} />
+    </>,
+  );
+  expect(screen.getByText('F-12 Проверить дату перед загрузкой.', { selector: 'p' })).toBeVisible();
+  expect(screen.getByText('перед загрузкой.', { selector: 'pre' })).toBeVisible();
+});

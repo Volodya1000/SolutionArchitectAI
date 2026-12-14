@@ -75,7 +75,7 @@
 .discussion-workspace > .thread {
   min-width: 0;
 }
-.discussion-context {
+.chat-context {
   order: 2;
   flex: 0 0 clamp(19rem, 38%, 30rem);
   min-width: 0;
@@ -87,9 +87,6 @@
 }
 .discussion-subject {
   padding: 1rem;
-  position: sticky;
-  top: 0;
-  z-index: 1;
 }
 .discussion-version-links {
   display: grid;
@@ -120,7 +117,7 @@
   .discussion-workspace {
     flex-direction: column;
   }
-  .discussion-context {
+  .chat-context {
     order: 0;
     flex: 0 0 auto;
     width: 100%;
@@ -133,7 +130,7 @@
   }
 }
 @media (max-width: 700px) {
-  .discussion-context {
+  .chat-context {
     padding: 0.75rem;
   }
 }
@@ -173,4 +170,9 @@
   .question-context {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.conflict-original {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

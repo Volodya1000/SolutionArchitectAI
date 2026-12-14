@@ -10,7 +10,7 @@ import {
 import { Button } from '../../../shared/ui/button';
 import { useProposalQueries } from '../hooks/use-proposal-queries';
 import { ProposalActions } from './proposal-actions';
-import { proposalTitle } from './proposal-format';
+
 import { ProposalReview } from './proposal-review';
 const statuses: Readonly<Record<ProposalView['status'], string>> = {
   running: 'Готовим предложение…',
@@ -86,6 +86,12 @@ export function ProposalCard({
   );
 }
 
+function proposalStatus(proposal: ProposalView | undefined, progress: ProposalProgress) {
+  if (proposal?.design_scope === 'architecture_dialogue' && proposal.status === 'already_accounted')
+    return 'Объяснение · модель без изменений';
+  return statuses[proposal?.status ?? progress.status];
+}
+
 function ProposalHeading({
   proposal,
   progress,
@@ -99,7 +105,7 @@ function ProposalHeading({
 }) {
   return (
     <header className="proposal-heading">
-      <h3>{proposal ? proposalTitle(proposal.request_text) : 'Предложение изменения'}</h3>
+      {!proposal && <h3>Предложение изменения</h3>}
       <p>
         {standalone ? (
           <a href={`/tasks/${taskId}/chats/${progress.chat_id}#proposal-${progress.proposal_id}`}>
@@ -110,17 +116,14 @@ function ProposalHeading({
         )}
       </p>
       <p className="proposal-status">
-        <span role="status">
-          {proposal?.design_scope === 'architecture_dialogue' &&
-          proposal.status === 'already_accounted'
-            ? 'Объяснение · модель без изменений'
-            : statuses[proposal?.status ?? progress.status]}
-        </span>
-        <small>
-          {' '}
-          · {proposal?.accepted_version ? `черновик №${proposal.accepted_version} · ` : ''}
-          основание №{progress.base_version}
-        </small>
+        <span role="status">{proposalStatus(proposal, progress)}</span>
+        {(!proposal || proposal.accepted_version) && (
+          <small>
+            {' '}
+            · {proposal?.accepted_version ? `черновик №${proposal.accepted_version} · ` : ''}
+            основание №{progress.base_version}
+          </small>
+        )}
       </p>
     </header>
   );
@@ -147,10 +150,9 @@ function ReviewActions({
   const compact = dialogue && !standalone;
   return (
     <>
-      {dialogue && <DecisionSummary proposal={proposal}>{actions}</DecisionSummary>}
+      <DecisionSummary proposal={proposal}>{actions}</DecisionSummary>
       {compact && <NextVariants proposal={proposal} taskId={taskId} />}
       {proposal && <ReviewContent {...{ proposal, taskId, compact, editing, edit }} />}
-      {!dialogue && actions}
     </>
   );
 }

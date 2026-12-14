@@ -1,3 +1,4 @@
+import { defaultTaskId } from '../../../shared/api/scope/task-address';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -59,6 +60,8 @@ it('preserves unknown conditions as visible conditions of the proposed choice', 
   expect(
     within(conditions).getByText('Нужна оценка стоимости отдельного обработчика.'),
   ).toBeVisible();
+  expect(screen.getByText(proposalFixture.alternative!)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Аргументы и альтернатива'));
   expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
 });
 
@@ -254,6 +257,9 @@ it('marks an unverified assumption and preserves its full context, author, time 
 
 it('opens server-provided immutable document and fragment URLs for requirement and claim sources', async () => {
   const documentUrl = `/documents?version=${fixtureId('parsed-version')}&fragment=${fixtureId('parsed-fragment')}`;
+  server.use(
+    http.get('/api/document-versions/:version', () => new HttpResponse(null, { status: 404 })),
+  );
   const claimUrl = `/documents?version=${fixtureId('catalogue-version')}&fragment=${fixtureId('catalogue-fragment')}`;
   server.use(
     http.get('/api/tasks/:task/proposals/:proposal', () =>
@@ -292,4 +298,50 @@ it('opens server-provided immutable document and fragment URLs for requirement a
   show();
   expect(await screen.findByRole('link', { name: 'BRD § 2' })).toHaveAttribute('href', documentUrl);
   expect(screen.getByRole('link', { name: 'Каталог § 3' })).toHaveAttribute('href', claimUrl);
+});
+
+it('groups four fragments of one version and separates same-name documents and versions', async () => {
+  const versions = ['one', 'two', 'other'].map((key, index) => ({
+    task_id: defaultTaskId,
+    file_id: fixtureId(index === 2 ? 'other-file' : 'file'),
+    version_id: fixtureId(key),
+    original_name: 'BRD.pdf',
+    mime_type: 'application/pdf',
+    size: 100,
+    sha256: fixtureHash(key),
+    storage_key: key,
+    uploaded_at: '2026-12-10T12:00:00Z',
+  }));
+  const sources = [0, 0, 0, 0, 1, 2].map((v, index) => ({
+    id: fixtureId('pin' + index),
+    quote: 'Условие ' + index,
+    locator: 'Страницы 1',
+    view_url:
+      '/documents?version=' +
+      versions[v]!.version_id +
+      '&fragment=' +
+      fixtureId('fragment' + index),
+  }));
+  server.use(
+    http.get('/api/document-versions/:version', ({ params }) =>
+      HttpResponse.json(versions.find((v) => v.version_id === params.version)),
+    ),
+    http.get('/api/documents/:file/versions', ({ params }) =>
+      HttpResponse.json(versions.filter((v) => v.file_id === params.file).reverse()),
+    ),
+    http.get('/api/tasks/:task/proposals/:proposal', () =>
+      HttpResponse.json({
+        ...proposalFixture,
+        requirement: { ...proposalFixture.requirement, sources },
+      }),
+    ),
+  );
+  show();
+  expect(await screen.findByText('Источники · №1 · BRD.pdf · v1')).toBeVisible();
+  expect(await screen.findByText('Источники · №2 · BRD.pdf · v2')).toBeVisible();
+  expect(await screen.findByText('Источники · №3 · BRD.pdf · v1')).toBeVisible();
+  const links = screen.getAllByRole('link', { name: /Страницы 1/ });
+  expect(links.map((link) => link.getAttribute('href'))).toEqual(
+    sources.map((source) => source.view_url),
+  );
 });

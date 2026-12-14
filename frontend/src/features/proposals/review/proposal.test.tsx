@@ -392,6 +392,8 @@ it('shows the frozen source, alternative, complete before/after and only server-
   expect(screen.getByText(proposalFixture.request_text, { selector: 'p' })).not.toBeVisible();
   await userEvent.click(screen.getByText('Запрос архитектора'));
   expect(screen.getByText(proposalFixture.request_text, { selector: 'p' })).toBeVisible();
+  expect(screen.getByText(proposalFixture.alternative!)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Аргументы и альтернатива'));
   expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
   expect(screen.getByRole('link', { name: 'BRD § 2' })).toHaveAttribute(
     'href',
@@ -520,6 +522,8 @@ it('creates a separate revision linked to its parent with feedback and fresh evi
       confirm_evidence: true,
     }),
   ]);
+  expect(screen.getByText(proposalFixture.alternative!)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Аргументы и альтернатива'));
   expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
 });
 
@@ -720,7 +724,8 @@ it.each([403, 503])(
       http.get('/api/tasks/:task/proposals/:proposal', () => HttpResponse.json(proposalFixture)),
     );
     show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
-    expect(await screen.findByText(proposalFixture.alternative!)).toBeVisible();
+    await userEvent.click(await screen.findByText('Аргументы и альтернатива'));
+    expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
     await userEvent.click(screen.getByText('Изменения модели (2)'));
     expect(screen.getByText('Загрузчик отвечает за R-01.')).toBeVisible();
     server.use(

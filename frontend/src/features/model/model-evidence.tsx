@@ -4,7 +4,7 @@ import { Button } from '../../shared/ui/button';
 import { formatValue } from './model-format';
 import { ModelFacts } from './model-facts';
 import type { ModelData } from '../../shared/api/resources/model-data';
-import { useTaskScope } from '../../shared/api/scope/task-context';
+import { ArchitectureSources } from '../../shared/ui/labels/architecture-sources';
 import { displayText } from '../../shared/ui/content/display-text';
 import { ReadableContent } from '../../shared/ui/content/readable-content';
 import { isTechnicalBasis } from './data-context';
@@ -27,7 +27,6 @@ export function ModelEvidence({
   data: Pick<ModelData, 'sources'>;
   row: Pick<ModelData['flows'][number], 'provenance' | 'id'>;
 }) {
-  const scope = useTaskScope();
   const view = useContext(ModelFacts);
   const requirements = view?.requirements.filter((r) =>
     row.provenance.requirement_refs?.some((ref) => ref.id === r.id && ref.revision === r.revision),
@@ -50,20 +49,7 @@ export function ModelEvidence({
         .map((basis, index) => (
           <ReadableContent key={index} text={basis} />
         ))}
-      {sources.map((source) => (
-        <div key={source.id}>
-          {source.quote && (
-            <blockquote>
-              <ReadableContent text={source.quote} />
-            </blockquote>
-          )}
-          {source.view_url && (
-            <a href={scope.href(source.view_url)} target="_blank" rel="noreferrer">
-              Открыть источник · {displayText(source.locator)}
-            </a>
-          )}
-        </div>
-      ))}
+      <ArchitectureSources sources={sources} showQuotes />
       {sources.length === 0 && (
         <p className="data-muted">
           Источник прямо не связан с этим объектом. Основание изменения нужно проверить в

@@ -1,4 +1,4 @@
-import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
+import { emptyOverview, fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -71,6 +71,9 @@ function acceptQuestion() {
 }
 
 const server = setupServer(
+  http.get('/api/tasks/:task/overview', ({ params }) =>
+    HttpResponse.json(emptyOverview(String(params.task), 'Отчётность')),
+  ),
   http.get(`/api/chats/${fixtureId('a')}`, () => HttpResponse.json(snapshot)),
   http.get('/api/chats/:id/discussion', () => HttpResponse.json(null)),
   http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),

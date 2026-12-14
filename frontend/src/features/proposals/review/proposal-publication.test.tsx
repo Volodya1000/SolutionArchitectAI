@@ -375,6 +375,8 @@ it('does not offer publication when the server refuses a stale acceptance', asyn
   expect(
     screen.queryByRole('button', { name: 'Опубликовать черновик №8' }),
   ).not.toBeInTheDocument();
+  expect(screen.getByText(proposalFixture.alternative!)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Аргументы и альтернатива'));
   expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
 });
 

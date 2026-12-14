@@ -45,3 +45,28 @@ export const clarificationModelProfileFixture = {
   service_tokens: 256,
   shared_context: true,
 };
+
+export function emptyOverview(taskId: string, title: string) {
+  return {
+    project: { id: fixtureId('project'), title: 'Проект' },
+    task: { id: taskId, title },
+    documents_count: 0,
+    analyses: { items: [], has_more: false },
+    selected_analysis: null,
+    architecture: null,
+    questions: [],
+    metrics: [],
+    next_action: {
+      kind: 'upload_documents',
+      href: '/documents',
+      question_id: null,
+      question: null,
+    },
+    links: {
+      analysis: null,
+      architecture: '/model',
+      documents: '/documents',
+      questions: '/questions',
+    },
+  };
+}

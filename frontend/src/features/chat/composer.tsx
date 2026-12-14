@@ -91,7 +91,7 @@ export function Composer({ state, chatId }: { state: ChatState; chatId: string }
           ) : (
             <ComposerPrimitive.Send asChild disabled={state.send.isPending || tooLong}>
               <Button className="composer-send" aria-label="Отправить сообщение">
-                <ArrowUp size={19} />
+                <ArrowUp size={16} /> Отправить
               </Button>
             </ComposerPrimitive.Send>
           )}

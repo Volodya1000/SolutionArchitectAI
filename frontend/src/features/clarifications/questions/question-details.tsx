@@ -31,26 +31,34 @@ export function QuestionDetails({
         <span>{questionStatuses[question.status]}</span> ·{' '}
         <span>{question.blocking ? 'Блокирующий' : 'Неблокирующий'}</span>
       </p>
-      <div className="question-context">
-        <section>
-          <QuestionRequirementLinks requirements={requirements} question={question} runId={runId} />
-          <strong>Что известно из основания</strong>
-          <ReadableContent text={question.basis} />
-        </section>
-        <section>
-          <strong>Что нужно уточнить</strong>
-          <Heading>{displayText(question.text)}</Heading>
-          <strong>Риск и зависимое решение</strong>
-          <p>{displayText(question.dependent_decision)}</p>
-          <p className="notice">
-            Решение принимает архитектор. Сохранённый ответ не подтверждает факт или замер.
-          </p>
-        </section>
-      </div>
-      {unresolvedMandatoryConflict(question) && (
-        <p className="notice error-text" role="alert">
-          {question.mandatory_conflict}
-        </p>
+      {unresolvedMandatoryConflict(question) ? (
+        <ConflictDetails
+          question={question}
+          runId={runId}
+          headingLevel={headingLevel}
+          requirements={requirements}
+        />
+      ) : (
+        <div className="question-context">
+          <section>
+            <QuestionRequirementLinks
+              requirements={requirements}
+              question={question}
+              runId={runId}
+            />
+            <strong>Что известно из основания</strong>
+            <ReadableContent text={question.basis} />
+          </section>
+          <section>
+            <strong>Что нужно уточнить</strong>
+            <Heading>{displayText(question.text)}</Heading>
+            <strong>Риск и зависимое решение</strong>
+            <p>{displayText(question.dependent_decision)}</p>
+            <p className="notice">
+              Решение принимает архитектор. Сохранённый ответ не подтверждает факт или замер.
+            </p>
+          </section>
+        </div>
       )}
       <QuestionBasisHistory question={question} />
       <details>
@@ -132,4 +140,72 @@ function QuestionRequirementLinks({
       </p>
     );
   });
+}
+
+function conflictPrompt(text: string) {
+  const first = text.trim().split('\n')[0]!.trim();
+  return first.match(/(?:^|\. )([^.?]+\?)$/u)?.[1] ?? first;
+}
+
+function ConflictDetails({
+  question,
+  runId,
+  requirements,
+  headingLevel,
+}: {
+  question: Question;
+  runId: string;
+  requirements: Requirement[];
+  headingLevel: 2 | 3;
+}) {
+  const Heading = headingTags[headingLevel];
+  const prompt = conflictPrompt(question.text);
+  const longConflict = (question.mandatory_conflict?.length ?? 0) > 180;
+  const cited =
+    question.sources.length > 1 &&
+    question.sources.every(
+      (source) => source.status === 'verified' && question.text.includes(source.quote.trim()),
+    );
+  return (
+    <>
+      <Heading>{displayText(prompt)}</Heading>
+      <div className="question-context">
+        <section>
+          <strong>Конфликтующие условия</strong>
+          {cited ? (
+            question.sources.map((source, index) => (
+              <blockquote key={index} className="question-requirement">
+                {source.quote}
+              </blockquote>
+            ))
+          ) : (
+            <p role="alert">{question.mandatory_conflict}</p>
+          )}
+        </section>
+        <section>
+          <strong>Решение архитектора</strong>
+          <p>{displayText(question.dependent_decision)}</p>
+          {cited && (
+            <p role="alert" className="error-text">
+              {longConflict
+                ? 'Конфликт требует фактического решения.'
+                : question.mandatory_conflict}
+            </p>
+          )}
+          <QuestionRequirementLinks requirements={[]} question={question} runId={runId} />
+        </section>
+      </div>
+      <details>
+        <summary>Полный вопрос и основание</summary>
+        <p className="conflict-original">{question.text}</p>
+        <p className="conflict-original">{question.basis}</p>
+        {cited && longConflict && <p>{question.mandatory_conflict}</p>}
+        {requirements
+          .filter((r) => question.requirement_ids.includes(r.id))
+          .map((r) => (
+            <ReadableContent key={r.id} text={r.normalized_text} />
+          ))}
+      </details>
+    </>
+  );
 }

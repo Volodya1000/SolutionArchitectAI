@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { snapshotSchema } from '../src/shared/api/contracts/chat-contracts';
 import { zProjectSummary, zTaskSummary } from '../src/shared/api/generated/zod.gen';
 import { defaultTaskId } from '../src/shared/api/scope/task-address';
-import { fixtureId } from '../src/shared/api/resources/test-network-fixtures';
+import { emptyOverview, fixtureId } from '../src/shared/api/resources/test-network-fixtures';
 
 const text =
   '| Требование | Время загрузки | Готовность | Источник | Формат |\n' +
@@ -87,6 +87,7 @@ for (const width of [1440, 390, 360]) {
         structured_mode: 'native_json_schema',
         config_digest: 'fixture',
       },
+      [`/api/tasks/${defaultTaskId}/overview`]: emptyOverview(defaultTaskId, task.title),
       '/api/chats': [snapshot.chat],
       [`/api/chats/${chatId}`]: snapshot,
       [`/api/chats/${chatId}/discussion`]: null,

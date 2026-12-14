@@ -322,7 +322,7 @@ test('own uploaded BRD reaches a first diff, rejection and child acceptance with
   expect(first.proposal.diff).toHaveLength(2);
   await page.getByText(/^Изменения модели \(/).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'До', exact: true })).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: '− Было', exact: true })).toHaveCount(2);
   const rejection = await rejectProposal(page, root, first.proposal);
   expect(await architectureState(page, root)).toEqual(baseline);
   const parent = await startIndependent(page, root, first.proposal.chat_id, first.command);

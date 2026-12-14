@@ -5,7 +5,7 @@ export function ProposalDiff({ proposal, compact }: { proposal: ProposalView; co
   return (
     <section aria-label="Предложенные изменения">
       <h4>Предложенные изменения</h4>
-      {proposal.design_scope === 'architecture_dialogue' &&
+      {proposal.diff.some((change) => change.subject) &&
         (compact ? (
           <details>
             <summary>Сравнить по схемам</summary>
@@ -22,7 +22,13 @@ export function ProposalDiff({ proposal, compact }: { proposal: ProposalView; co
   );
 }
 
-function ProposalChanges({ changes }: { changes: ProposalView['diff'] }) {
+function ProposalChanges({
+  changes,
+  current,
+}: {
+  changes: ProposalView['diff'];
+  current?: number;
+}) {
   return (
     <>
       {changes.map((change, index) => (
@@ -30,12 +36,13 @@ function ProposalChanges({ changes }: { changes: ProposalView['diff'] }) {
           <h4>{change.path}</h4>
           <div className="proposal-diff-columns">
             <div>
-              <h5>До</h5>
-              <pre>{change.before ?? 'Отсутствует'}</pre>
+              <h5>− Было</h5>
+              <pre>{change.before ?? 'Отсутствует в базовой редакции'}</pre>
             </div>
             <div>
-              <h5>После</h5>
-              <pre>{change.after ?? 'Отсутствует'}</pre>
+              <h5>{current === undefined ? '+ Предлагается' : 'Текущая база №' + current}</h5>
+              <ChangeAuthor origin={changeOrigin(change.after)} />
+              <pre>{change.after ?? 'Удалено из модели'}</pre>
             </div>
           </div>
         </section>
@@ -81,7 +88,7 @@ function StaleChanges({ comparison }: { comparison: NonNullable<ProposalView['st
     return (
       <details className="proposal-diff">
         <summary>Изменения базы ({comparison.diff.length})</summary>
-        <ProposalChanges changes={comparison.diff} />
+        <ProposalChanges changes={comparison.diff} current={comparison.version} />
       </details>
     );
   return comparison.diagnostic ? null : <p>Содержимое модели не изменилось.</p>;
@@ -111,13 +118,12 @@ export function SubjectDiff({ changes }: { changes: ProposalView['diff'] }) {
             {rows.map(({ before, after, origin }, index) => (
               <div key={index} className="subject-pair">
                 <div>
-                  <strong>Было</strong>
-                  <p>{before ?? 'Нет в модели'}</p>
+                  <strong>− Было</strong>
+                  <p>{before ?? 'Отсутствует в базовой редакции'}</p>
                 </div>
                 <div>
-                  <strong>Станет</strong>
-                  {origin === 'manual' && ' · Уточнено вручную'}
-                  {origin === 'ai' && ' · Предложено ИИ'}
+                  <strong>+ Предлагается</strong>
+                  <ChangeAuthor origin={origin} />
                   <p>{after}</p>
                 </div>
               </div>
@@ -127,4 +133,10 @@ export function SubjectDiff({ changes }: { changes: ProposalView['diff'] }) {
       })}
     </div>
   );
+}
+
+function ChangeAuthor({ origin }: { origin: ReturnType<typeof changeOrigin> }) {
+  if (origin === 'manual') return <small> · Уточнено вручную</small>;
+  if (origin === 'ai') return <small> · Предложено ИИ</small>;
+  return null;
 }

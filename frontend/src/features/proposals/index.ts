@@ -4,3 +4,4 @@ export { proposalCommandKey } from './hooks/use-proposal-command';
 export { Proposals } from './proposals';
 export { ProposalCard } from './review/proposal-card';
 export { ArchitectureDialogue } from './architecture-dialogue';
+export { ProposalContext } from './review/proposal-context';
