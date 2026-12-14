@@ -88,7 +88,7 @@
   Проверка архитектором открыта.
 - [x] [P07b. Требования и вопросы](pilot/07-desktop.md#p07b-требования-и-вопросы).
   [Компактный реестр, вопросы и возврат из цитат](evidence/pilot-P07b/README.md).
-  Подтверждение замеров относится к P08; проверка архитектором открыта.
+  P08 сохраняет риск без замера. Протокол замера остаётся в 13a.
 - [x] [P07c. Обсуждения и предложения](pilot/07-desktop.md#p07c-обсуждения-и-предложения).
   [Контекст, сравнение, сгруппированные источники и исправления A/C](evidence/pilot-P07c/README.md).
   Реализация готова. Независимая приёмка архитектором открыта.
@@ -96,7 +96,9 @@
   [Компактная панель, вписывание и возврат из справки](evidence/pilot-P07d/README.md) ·
   [PR #93](https://github.com/Volodya1000/SolutionArchitectAI/pull/93).
   Реализация готова; проверка архитектором открыта.
-- [ ] [P08. Объяснить нарушение, повторить проверку и показать риски](pilot/08-checks.md).
+- [x] [P08. Объяснить нарушение, повторить проверку и показать риски](pilot/08-checks.md).
+  [Журнал, исправление срока и ручное покрытие](evidence/pilot-P08/README.md).
+  Проверка архитектором открыта.
 - [ ] [P09. Скачать черновой комплект A-01–A-07](pilot/09-export.md).
 - [ ] [P10. Повторить установку, принять поставку и остановиться](pilot/10-handoff.md).
 
@@ -168,7 +170,7 @@ BRD; #58 и #65 — данные и взаимодействия; #61 — чит
 | 10 | Реализован | [#55](https://github.com/Volodya1000/SolutionArchitectAI/pull/55), [#66](https://github.com/Volodya1000/SolutionArchitectAI/pull/66) · [Протокол](evidence/chat-sketches/README.md) | Оба эскиза, родитель/правка/сравнение и предложение; fake отдельно от реальной LLM. |
 | 11 | Реализован | [#58](https://github.com/Volodya1000/SolutionArchitectAI/pull/58) · [Протокол](evidence/data-flows-stage11/README.md) | A-02/A-03, ID/направление и принятие; галерея синтетическая, не AC-14/15. |
 | 12 | Реализован | [#65](https://github.com/Volodya1000/SolutionArchitectAI/pull/65) · [Протокол](evidence/interactions-stage12/README.md) | A-04/A-05, инициатор, интерфейс, порт, обратный поток; независимая семантика впереди. |
-| 13a | Частично | [#22](https://github.com/Volodya1000/SolutionArchitectAI/pull/22), [#24](https://github.com/Volodya1000/SolutionArchitectAI/pull/24), [#58](https://github.com/Volodya1000/SolutionArchitectAI/pull/58), [#65](https://github.com/Volodya1000/SolutionArchitectAI/pull/65) | Есть структура, CheckResult и версии; нет полного исполняемого каталога правил, журнала и ручного покрытия. [Часть для испытания](pilot/08-checks.md). |
+| 13a | Частично | [#22](https://github.com/Volodya1000/SolutionArchitectAI/pull/22), [#24](https://github.com/Volodya1000/SolutionArchitectAI/pull/24), [#58](https://github.com/Volodya1000/SolutionArchitectAI/pull/58), [#65](https://github.com/Volodya1000/SolutionArchitectAI/pull/65) | Есть структурная диагностика, журнал срока черновика и частичное подтверждение чтения. Остаются полный каталог и проверка замеров. [Часть для испытания](pilot/08-checks.md). |
 | 13b | Предстоит | — | Независимый ArchitectureReviewAgent и размеченная оценка AC-14/15 не поставлены. |
 | 14a | Частично | [#54](https://github.com/Volodya1000/SolutionArchitectAI/pull/54), [#56](https://github.com/Volodya1000/SolutionArchitectAI/pull/56) · [Протокол](evidence/decision-memory/README.md) | Есть версии источника, применимость и сигнал пересмотра; нет полного diff требований и выборочной инвалидации H1/H2. |
 | 14b | Частично | [#50](https://github.com/Volodya1000/SolutionArchitectAI/pull/50), [#51](https://github.com/Volodya1000/SolutionArchitectAI/pull/51), [#61](https://github.com/Volodya1000/SolutionArchitectAI/pull/61) · [Протокол](evidence/repository-readable-base/README.md) | Есть безопасное чтение/diff разрешённых SHA; нет полного разбора внешнего изменения с SEC-01 и исправлением. |
