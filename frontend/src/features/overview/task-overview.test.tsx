@@ -126,22 +126,24 @@ it('shows the actual task, a concrete requirement, and four links to its saved d
     'href',
     question.href,
   );
+  expect(screen.getAllByText(question.text)).toHaveLength(1);
+  expect(screen.getByText('Нужен ответ архитектора')).toBeVisible();
   const metrics = within(screen.getByRole('navigation', { name: 'Показатели задачи' }));
   expect(metrics.getAllByRole('link')).toHaveLength(4);
-  expect(metrics.getByRole('link', { name: /8\s*Требований в реестре/ })).toHaveAttribute(
+  expect(metrics.getByRole('link', { name: /8\s*требований в реестре/ })).toHaveAttribute(
     'href',
     `/requirements?run=${runId}`,
   );
-  expect(metrics.getByRole('link', { name: /1\s*Открытых вопросов/ })).toHaveAttribute(
+  expect(metrics.getByRole('link', { name: /1\s*открытый вопрос/ })).toHaveAttribute(
     'href',
     `/requirements?run=${runId}&tab=clarifications&questions=open`,
   );
-  expect(metrics.getByRole('link', { name: /0\s*Видов архитектуры/ })).toHaveAttribute(
+  expect(metrics.getByRole('link', { name: /0\s*схем в модели/ })).toHaveAttribute(
     'href',
     `/model?run=${runId}`,
   );
   expect(
-    metrics.getByRole('link', { name: /0\s*из 7\s*Готовых итоговых артефактов/ }),
+    metrics.getByRole('link', { name: /0\s*из 7\s*согласованных артефактов/ }),
   ).toHaveAttribute('href', `/?run=${runId}#overview-artifacts`);
   expect(screen.getByRole('link', { name: 'Все вопросы (4)' })).toHaveAttribute(
     'href',
@@ -163,7 +165,7 @@ it('loads the requested analysis and keeps the selected run in navigation after 
   expect(picker).toHaveValue(runId);
   await userEvent.selectOptions(picker, secondRunId);
   await waitFor(() => expect(requested).toEqual([runId, secondRunId]));
-  expect(await screen.findByRole('link', { name: /8\s*Требований в реестре/ })).toHaveAttribute(
+  expect(await screen.findByRole('link', { name: /8\s*требований в реестре/ })).toHaveAttribute(
     'href',
     `/requirements?run=${secondRunId}`,
   );
@@ -384,7 +386,7 @@ it('separates saved intermediate projections from the seven unfinished final art
     within(screen.getByRole('list', { name: 'Состав итогового комплекта' })).getAllByRole('link'),
   ).toHaveLength(1);
   expect(screen.getByText('Черновик №5 · цикл анализа 3')).toBeVisible();
-  expect(screen.getByText('0 из 7 готово')).toBeVisible();
+  expect(screen.getByText('0 из 7 согласовано')).toBeVisible();
 });
 
 it('distinguishes unavailable overview data from empty results and recovers with retry', async () => {
@@ -401,12 +403,12 @@ it('distinguishes unavailable overview data from empty results and recovers with
   ).not.toBeInTheDocument();
   server.use(http.get('/api/tasks/:id/overview', () => HttpResponse.json(overviewFixture())));
   await userEvent.click(screen.getByRole('button', { name: 'Повторить' }));
-  expect(await screen.findByRole('link', { name: /1\s*Открытых вопросов/ })).toBeVisible();
+  expect(await screen.findByRole('link', { name: /1\s*открытый вопрос/ })).toBeVisible();
 });
 
 it('retains the last successful overview when a background refresh fails', async () => {
   const client = show();
-  expect(await screen.findByRole('link', { name: /1\s*Открытых вопросов/ })).toBeVisible();
+  expect(await screen.findByRole('link', { name: /1\s*открытый вопрос/ })).toBeVisible();
   server.use(
     http.get('/api/tasks/:id/overview', () =>
       HttpResponse.json({ code: 'database_unavailable' }, { status: 503 }),
@@ -418,13 +420,13 @@ it('retains the last successful overview when a background refresh fails', async
   expect(
     await screen.findByText('Не удалось обновить обзор. Показаны прежние данные.'),
   ).toBeVisible();
-  expect(screen.getByRole('link', { name: /1\s*Открытых вопросов/ })).toBeVisible();
+  expect(screen.getByRole('link', { name: /1\s*открытый вопрос/ })).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Архитектура хранения отчётов' })).toBeVisible();
 });
 
 it('refreshes the next question and metrics after the task cache is invalidated', async () => {
   const client = show();
-  expect(await screen.findByRole('link', { name: /1\s*Открытых вопросов/ })).toBeVisible();
+  expect(await screen.findByRole('link', { name: /1\s*открытый вопрос/ })).toBeVisible();
   const data = overviewFixture();
   if (!data.selected_analysis) throw new Error('Fixture must have an analysis');
   data.selected_analysis.open_questions_count = 0;
@@ -443,7 +445,7 @@ it('refreshes the next question and metrics after the task cache is invalidated'
   await act(async () => {
     await client.invalidateQueries({ queryKey: overviewKey });
   });
-  expect(await screen.findByRole('link', { name: /0\s*Открытых вопросов/ })).toBeVisible();
+  expect(await screen.findByRole('link', { name: /0\s*открытых вопросов/ })).toBeVisible();
   const nextStep = screen.getByRole('region', { name: 'Проверьте выбранный анализ' });
   expect(within(nextStep).getByRole('link', { name: 'Открыть анализ' })).toBeVisible();
   expect(screen.queryByRole('link', { name: 'Ответить на вопрос' })).not.toBeInTheDocument();
@@ -505,4 +507,48 @@ it('keeps the blocking question visible while the run is waiting with a pending 
   show();
   expect(await screen.findByRole('link', { name: 'Ответить на вопрос' })).toBeVisible();
   expect(screen.getByText(/Ожидает решения · цикл 4/)).toBeVisible();
+});
+
+it('links an open risk to its basis even with no open questions', async () => {
+  const data = overviewFixture();
+  const risk = fixtureId('open-risk');
+  if (!data.selected_analysis) throw new Error('Missing analysis');
+  data.selected_analysis.open_risks_count = 1;
+  data.selected_analysis.open_questions_count = 0;
+  data.questions = [];
+  data.next_action = {
+    kind: 'view_analysis',
+    href: data.selected_analysis.href,
+    question_id: null,
+    question: null,
+  };
+  server.use(
+    http.get('/api/tasks/:task/overview', () => HttpResponse.json(data)),
+    http.get('/api/extractions/' + runId + '/clarifications', () =>
+      HttpResponse.json({
+        run_id: runId,
+        history_id: taskId,
+        metadata: null,
+        questions: [],
+        decisions: [],
+        requirements: [],
+        completed_cycles: [],
+        conflict_assessments: [],
+        risks: [
+          {
+            id: risk,
+            decision_id: fixtureId('decision'),
+            consequences: 'Переполнение',
+            mitigation: 'Квоты',
+            status: 'open',
+            resolution_reason: null,
+          },
+        ],
+      }),
+    ),
+  );
+  show();
+  const link = await screen.findByRole('link', { name: /Переполнение/ });
+  expect(within(link).getByText('Квоты')).toBeVisible();
+  expect(link).toHaveAttribute('href', '/questions?run=' + runId + '&tab=risks&risk=' + risk);
 });

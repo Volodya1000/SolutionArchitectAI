@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { matchRoutes, useLocation, useParams } from 'react-router';
 import { chatSchema } from '../../shared/api/contracts/chat-contracts';
 import { taskKeys } from '../../shared/api/queries/query-keys';
@@ -10,7 +10,7 @@ import { chatListOptions } from '../../shared/api/queries/workspace-queries';
 import { useTaskSelection, type TaskSelection } from '../tasks/task-selection';
 import { useWorkspaceContext } from './workspace-overview-cache';
 import { workspaceSections } from './workspace-sections';
-export function useWorkspaceData() {
+export function useWorkspaceData(settings: boolean) {
   const scope = useTaskScope();
   const { key: scopeKey, request } = scope;
   const { chatId } = useParams();
@@ -31,6 +31,7 @@ export function useWorkspaceData() {
   });
   useEffect(() => {
     if (
+      !settings &&
       !scope.explicit &&
       location.pathname === '/' &&
       selection.ready &&
@@ -39,7 +40,7 @@ export function useWorkspaceData() {
     ) {
       void navigate(`/tasks/${selection.allTasks[0]?.binding.task_id}`, { replace: true });
     }
-  }, [scope.explicit, location.pathname, selection.ready, selection.allTasks, navigate]);
+  }, [settings, scope.explicit, location.pathname, selection.ready, selection.allTasks, navigate]);
   const chats = useQuery({
     ...chatListOptions(scope),
     enabled: section === 'chat' && (!scope.explicit || binding.isSuccess),
@@ -48,15 +49,23 @@ export function useWorkspaceData() {
         ? 1000
         : false,
   });
+  const generation = useRef(0);
+  useLayoutEffect(
+    () => () => {
+      generation.current++;
+    },
+    [location, settings],
+  );
   const create = useMutation({
+    onMutate: () => generation.current,
     mutationFn: (title?: string) =>
       request('/chats', chatSchema, {
         method: 'POST',
         body: JSON.stringify(title ? { title } : {}),
       }),
-    onSuccess: async (chat) => {
+    onSuccess: async (chat, _variables, started) => {
       await client.invalidateQueries({ queryKey: taskKeys(scopeKey).chats() });
-      await navigate(`/chats/${chat.id}`);
+      if (started === generation.current) await navigate(`/chats/${chat.id}`);
     },
   });
   useEffect(() => {

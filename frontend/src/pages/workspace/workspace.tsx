@@ -1,6 +1,7 @@
 import { TaskTitle } from '../../shared/api/scope/task-context';
 import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { useState } from 'react';
+import { Activity, useState } from 'react';
+import { ModelSettings } from './model-connection';
 import { Outlet } from 'react-router';
 import { WorkspaceHeading } from './workspace-heading';
 import type { WorkspaceChatContext } from './workspace-types';
@@ -8,10 +9,10 @@ import { useWorkspaceData } from './workspace-data';
 import { MobileNavigation, WorkspaceNavigation } from './workspace-navigation';
 import { useMobileNavigation } from './workspace-navigation-state';
 import { ModelIndicator, ProjectHeading, ThemeSelect, WorkspaceGate } from './workspace-shell';
-export function Workspace() {
+export function Workspace({ settings, canReturn }: { settings: boolean; canReturn: boolean }) {
   const {
     scope,
-    section,
+    section: current,
     selection,
     projectName,
     taskTitle,
@@ -21,7 +22,8 @@ export function Workspace() {
     create,
     selected,
     choose,
-  } = useWorkspaceData();
+  } = useWorkspaceData(settings);
+  const section = settings ? 'settings' : current;
   const mobile = useMobileNavigation();
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,62 +48,84 @@ export function Workspace() {
       )}
       <main id="conversation" tabIndex={-1}>
         <header className="topbar">
-          {mobile ? (
-            <button
-              type="button"
-              className="shell-menu-button"
-              aria-haspopup="dialog"
-              aria-expanded={menuOpen}
-              aria-controls="workspace-menu"
-              onClick={() => setMenuOpen(true)}
-            >
-              <Menu size={18} aria-hidden="true" />
-              Меню
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="shell-icon-button"
-              aria-controls="workspace-sidebar"
-              aria-expanded={!collapsed}
-              aria-label={collapsed ? 'Развернуть боковое меню' : 'Свернуть боковое меню'}
-              onClick={() => setCollapsed(!collapsed)}
-            >
-              {collapsed ? (
-                <PanelLeftOpen size={18} aria-hidden="true" />
-              ) : (
-                <PanelLeftClose size={18} aria-hidden="true" />
-              )}
-            </button>
-          )}
+          <MenuToggle
+            mobile={mobile}
+            collapsed={collapsed}
+            menuOpen={menuOpen}
+            toggle={() => (mobile ? setMenuOpen(true) : setCollapsed(!collapsed))}
+          />
           <ProjectHeading mobile={mobile} selection={selection} projectName={projectName}>
             <WorkspaceHeading section={section} title={selected?.title} />
           </ProjectHeading>
           <div className="topbar-actions">
-            <ModelIndicator />
+            <ModelIndicator active={settings} />
             <ThemeSelect />
           </div>
         </header>
-        <WorkspaceGate
-          choose={choose}
-          explicit={scope.explicit}
-          status={binding.status}
-          empty={selection.ready && selection.allTasks.length === 0}
-        >
-          <TaskTitle.Provider value={taskTitle}>
-            <Outlet
-              context={
-                {
-                  chats,
-                  pending: create.isPending,
-                  create: (title) => create.mutate(title),
-                  error: create.error,
-                } satisfies WorkspaceChatContext
-              }
-            />
-          </TaskTitle.Provider>
-        </WorkspaceGate>
+        {settings && <ModelSettings canReturn={canReturn} />}
+        <Activity mode={settings ? 'hidden' : 'visible'}>
+          <WorkspaceGate
+            choose={choose}
+            explicit={scope.explicit}
+            status={binding.status}
+            empty={selection.ready && selection.allTasks.length === 0}
+          >
+            <TaskTitle.Provider value={taskTitle}>
+              <Outlet
+                context={
+                  {
+                    chats,
+                    pending: create.isPending,
+                    create: (title) => create.mutate(title),
+                    error: create.error,
+                  } satisfies WorkspaceChatContext
+                }
+              />
+            </TaskTitle.Provider>
+          </WorkspaceGate>
+        </Activity>
       </main>
     </div>
+  );
+}
+
+function MenuToggle({
+  mobile,
+  collapsed,
+  menuOpen,
+  toggle,
+}: {
+  mobile: boolean;
+  collapsed: boolean;
+  menuOpen: boolean;
+  toggle: () => void;
+}) {
+  return mobile ? (
+    <button
+      type="button"
+      className="shell-menu-button"
+      aria-haspopup="dialog"
+      aria-expanded={menuOpen}
+      aria-controls="workspace-menu"
+      onClick={toggle}
+    >
+      <Menu size={18} aria-hidden="true" />
+      Меню
+    </button>
+  ) : (
+    <button
+      type="button"
+      className="shell-icon-button"
+      aria-controls="workspace-sidebar"
+      aria-expanded={!collapsed}
+      aria-label={collapsed ? 'Развернуть боковое меню' : 'Свернуть боковое меню'}
+      onClick={toggle}
+    >
+      {collapsed ? (
+        <PanelLeftOpen size={18} aria-hidden="true" />
+      ) : (
+        <PanelLeftClose size={18} aria-hidden="true" />
+      )}
+    </button>
   );
 }

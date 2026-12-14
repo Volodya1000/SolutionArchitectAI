@@ -2,6 +2,7 @@ import { TaskPicker } from '../tasks/task-picker';
 import type { TaskSelection } from '../tasks/task-selection';
 import {
   GitBranch,
+  SlidersHorizontal,
   Files,
   Boxes,
   Package,
@@ -35,6 +36,7 @@ export function WorkspaceNavigation({
   onNavigate,
   selection,
 }: NavigationProps) {
+  const location = useLocation();
   const query = runId ? `?run=${encodeURIComponent(runId)}` : '';
   return (
     <>
@@ -55,8 +57,19 @@ export function WorkspaceNavigation({
       ) : null}
       <WorkspaceLinks section={section} query={query} onNavigate={onNavigate} />
       <div className="sidebar-footer">
-        <span className="project-avatar">SA</span>
-        <span>Рабочее место архитектора</span>
+        <Link
+          className="workspace-link"
+          to="/model-settings"
+          state={location.key}
+          aria-current={section === 'settings' ? 'page' : undefined}
+          onClick={(event) => {
+            if (section === 'settings') event.preventDefault();
+            onNavigate?.();
+          }}
+        >
+          <SlidersHorizontal size={17} aria-hidden="true" />
+          Настройки моделей
+        </Link>
       </div>
     </>
   );
@@ -82,7 +95,7 @@ function WorkspaceLinks({
       <NavigationLink
         to={`/${query}`}
         icon={LayoutGrid}
-        active={section === 'overview' && !hash}
+        active={section === 'overview' && hash !== '#overview-artifacts'}
         onNavigate={onNavigate}
       >
         Обзор проектирования

@@ -20,7 +20,7 @@ test('the task overview opens its blocking question and keeps the answered analy
   ).toBeVisible();
   const analysis = page.getByRole('combobox', { name: 'Выбранный анализ', exact: true });
   await expect(analysis).toHaveValue(run);
-  await expect(page.getByRole('link', { name: '1 Открытых вопросов', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '1 открытый вопрос', exact: true })).toBeVisible();
   const answer = page.getByRole('link', { name: 'Ответить на вопрос', exact: true });
   const destination = await answer.getAttribute('href');
   if (!destination) throw new Error('The next action must link to the selected question');
@@ -29,6 +29,10 @@ test('the task overview opens its blocking question and keeps the answered analy
   expect(questionUrl.searchParams.get('run')).toBe(run);
   expect(questionUrl.searchParams.get('question')).toBe(question.id);
 
+  await expect(page.getByText('Нужен ответ архитектора', { exact: true })).toHaveCount(1);
+  await expect(page.getByRole('region', { name: 'Требует внимания' })).not.toContainText(
+    question.text,
+  );
   await captureOverviewLayouts(page, testInfo);
   await reachWithTab(page, answer);
   await expect(answer).toBeFocused();
@@ -57,13 +61,18 @@ test('the task overview opens its blocking question and keeps the answered analy
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new URL(`/?run=${run}`, page.url()).href);
   await expect(analysis).toHaveValue(run);
-  await expect(page.getByRole('link', { name: '0 Открытых вопросов', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '0 открытых вопросов', exact: true })).toBeVisible();
   await expect(answer).toHaveCount(0);
   await assertNoHorizontalOverflow(page);
 
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.reload();
+  const stages = page.getByRole('region', { name: 'Ход проектирования' }).getByRole('listitem');
+  await expect(stages).toHaveCount(8);
+  await expect(stages.last()).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(analysis).toHaveValue(run);
-  await expect(page.getByRole('link', { name: '0 Открытых вопросов', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '0 открытых вопросов', exact: true })).toBeVisible();
   await expect(answer).toHaveCount(0);
   await assertNoHorizontalOverflow(page);
   await page.screenshot({

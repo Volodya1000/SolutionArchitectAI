@@ -3,20 +3,40 @@ import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
 import type { TaskOverviewData } from '../../shared/api/resources/overview';
 
 type Metric = TaskOverviewData['metrics'][number];
-const presentation: Readonly<
-  Record<Metric['kind'], { label: string; icon: LucideIcon; tone: string }>
-> = {
-  requirements: { label: 'Требований в реестре', icon: ListChecks, tone: 'violet' },
-  questions: { label: 'Открытых вопросов', icon: MessageCircle, tone: 'orange' },
-  views: { label: 'Видов архитектуры', icon: Network, tone: 'blue' },
-  artifacts: { label: 'Готовых итоговых артефактов', icon: Boxes, tone: 'green' },
-};
+const plural = new Intl.PluralRules('ru');
+const presentation = {
+  requirements: {
+    forms: ['требование в реестре', 'требования в реестре', 'требований в реестре'],
+    icon: ListChecks,
+    tone: 'violet',
+  },
+  questions: {
+    forms: ['открытый вопрос', 'открытых вопроса', 'открытых вопросов'],
+    icon: MessageCircle,
+    tone: 'orange',
+  },
+  views: {
+    forms: ['схема в модели', 'схемы в модели', 'схем в модели'],
+    icon: Network,
+    tone: 'blue',
+  },
+  artifacts: {
+    forms: ['согласованного артефакта', 'согласованных артефактов', 'согласованных артефактов'],
+    icon: Boxes,
+    tone: 'green',
+  },
+} satisfies Record<
+  Metric['kind'],
+  { forms: [string, string, string]; icon: LucideIcon; tone: string }
+>;
 
 export function OverviewMetrics({ metrics }: { metrics: Metric[] }) {
   return (
     <nav className="overview-metrics" aria-label="Показатели задачи">
       {metrics.map((metric) => {
-        const { label, icon: Icon, tone } = presentation[metric.kind];
+        const { forms, icon: Icon, tone } = presentation[metric.kind];
+        const form = plural.select(metric.expected_count ?? metric.count);
+        const label = forms[form === 'one' ? 0 : form === 'few' ? 1 : 2];
         return (
           <Link key={metric.kind} to={metric.href} className="overview-metric">
             <span>

@@ -246,3 +246,45 @@ it('shows only the current project in the header of a section with its own headi
   expect(main.getAllByText('Обсуждения')).toHaveLength(1);
   expect(main.getByRole('heading', { name: 'Обсуждения', level: 1 })).toBeVisible();
 });
+
+it('opens settings with no tasks and returns to the empty workspace', async () => {
+  server.use(http.get('/api/projects', () => HttpResponse.json([])));
+  showWorkspace('/');
+  expect(await screen.findByText('Нет доступных задач')).toBeVisible();
+  const settings = screen.getByRole('link', { name: 'Настройки моделей' });
+  await userEvent.click(settings);
+  expect(await screen.findByRole('heading', { name: 'Настройки моделей' })).toBeVisible();
+  expect(settings).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('link', { name: 'Обзор проектирования' })).not.toHaveAttribute(
+    'aria-current',
+  );
+  expect(
+    await within(screen.getByRole('region', { name: 'Текущий профиль' })).findByText('fake-chat'),
+  ).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Назад' }));
+  expect(await screen.findByText('Нет доступных задач')).toBeVisible();
+  expect(settings).toHaveFocus();
+});
+
+it('keeps settings open if the previous page finishes creating a chat', async () => {
+  const client = new QueryClient();
+  let release = () => {};
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http.post('/api/chats', async () => {
+      await pending;
+      return HttpResponse.json(savedChat);
+    }),
+  );
+  showWorkspace('/chats', client);
+  await userEvent.click(await screen.findByRole('button', { name: 'Новый чат' }));
+  await waitFor(() => expect(client.isMutating()).toBe(1));
+  await userEvent.click(screen.getByRole('link', { name: 'Настройки моделей' }));
+  release();
+  await waitFor(() => expect(client.isMutating()).toBe(0));
+  expect(screen.getByRole('heading', { name: 'Настройки моделей' })).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Назад' }));
+  expect(await screen.findByRole('heading', { name: 'Обсуждения', level: 1 })).toBeVisible();
+});

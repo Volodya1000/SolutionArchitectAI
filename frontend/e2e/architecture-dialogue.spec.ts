@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  zTaskOverview,
   zModelView,
   zModelData,
   zModelInteractions,
@@ -225,6 +226,7 @@ test('P06 · от объяснения на схеме до ручной пра�
   const edge = await openSubject(page);
   await explain(page, root, edge, state);
   const first = await change(page, root);
+  await checkOverview(page, path, state.version, view, first.proposal_id);
   expect(delta(first, 'data')?.before).toContain('Исходные реквизиты сохраняются вместе.');
   expect(delta(first, 'interactions')?.after).toContain('Запрос подтверждения. При передаче');
   await rejectProposal(page, root, first, reason);
@@ -267,6 +269,7 @@ test('P06 · от объяснения на схеме до ручной пра�
   const after = await architectureState(page, root);
   expect(after).toEqual({ ...state, version: state.version + 1, digest: child.candidate_digest });
   expect(accepted.receipt.accepted_digest).toBe(after.digest);
+  await checkOverview(page, path, after.version, view);
   await page.reload();
   await expect(page.getByText('Принято в черновик', { exact: true })).toBeVisible();
   const decision = page.getByRole('region', { name: 'Предмет и решение' });
@@ -318,3 +321,43 @@ test('P06 · от объяснения на схеме до ручной пра�
   });
   expect(await architectureState(page, root)).toEqual(after);
 });
+
+async function checkOverview(
+  page: Page,
+  path: string,
+  version: number,
+  view: string,
+  proposal?: string,
+) {
+  const overview = await page.context().newPage();
+  try {
+    const read = overview.waitForResponse((r) => r.url().endsWith(path + '/overview'));
+    await overview.goto(path);
+    const snapshot = zTaskOverview.parse(await (await read).json());
+    expect(snapshot.architecture?.views.map((item) => item.id)).toEqual([view]);
+    expect(snapshot.architecture?.views_count).toBe(1);
+    const metrics = overview.getByRole('navigation', { name: 'Показатели задачи' });
+    const diagram = metrics.getByRole('link', { name: '1 схема в модели' });
+    await expect(diagram).toHaveAttribute(
+      'href',
+      path + '/model?draft=' + version + '&run=' + snapshot.selected_analysis?.id,
+    );
+    await expect(
+      metrics.getByRole('link', { name: '0 из 7 согласованных артефактов' }),
+    ).toBeVisible();
+    if (proposal) {
+      await overview.getByRole('link', { name: 'Сравнить изменения', exact: true }).click();
+      await expect(overview).toHaveURL(new RegExp(path + '/proposals/' + proposal + '$'));
+    } else {
+      const readModel = overview.waitForResponse((r) => r.url().endsWith('/model-view'));
+      await diagram.click();
+      await expect(overview.getByRole('region', { name: 'Модель и схемы' })).toBeVisible();
+      expect(zModelView.parse(await (await readModel).json()).source).toMatchObject({
+        kind: 'draft',
+        version,
+      });
+    }
+  } finally {
+    await overview.close();
+  }
+}

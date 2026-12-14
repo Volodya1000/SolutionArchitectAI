@@ -41,6 +41,16 @@ test('the real register exposes search and scoped actions on the first desktop a
       await expect(page.getByRole('table', { name: 'Кандидаты требований' })).toContainText(
         'NFR-отклик',
       );
+      await expect(page).toHaveURL(/[?&]q=/);
+      const address = page.url();
+      await page.getByRole('link', { name: /^Подключение модели:/ }).click();
+      await page.getByRole('button', { name: 'Назад', exact: true }).click();
+      await expect(page).toHaveURL(address);
+      await expect(search).toHaveValue('20 пользователей');
+      await expect(page.getByRole('button', { name: 'Нефункциональные 1' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
       const source = page.getByRole('link', { name: /^Источник ·/ });
       await expect(source).toHaveAttribute(
         'href',

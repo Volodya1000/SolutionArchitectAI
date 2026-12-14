@@ -1,8 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { proposalIndexOptions } from '../../shared/api/queries/workspace-queries';
-import { useTaskScope } from '../../shared/api/scope/task-context';
 import { displayText, sameDisplayText } from '../../shared/ui/content/display-text';
 import { ReadableContent } from '../../shared/ui/content/readable-content';
+import type { useReadyProposal } from './use-ready-proposal';
 import { MessageCircle, Route } from 'lucide-react';
 import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
 import type { TaskOverviewData } from '../../shared/api/resources/overview';
@@ -34,15 +32,20 @@ const actions: Readonly<Record<Exclude<ActionKind, 'answer_question'>, ActionCon
   },
   view_architecture: {
     title: 'Проверьте состояние архитектуры',
-    summary: 'Откройте сохранённые виды и материалы выбранной редакции.',
+    summary: 'Откройте сохранённые схемы и материалы выбранной редакции.',
     label: 'К архитектуре',
   },
 };
 
-export function NextAction({ overview }: { overview: TaskOverviewData }) {
+export function NextAction({
+  overview,
+  pending,
+}: {
+  overview: TaskOverviewData;
+  pending: ReturnType<typeof useReadyProposal>;
+}) {
   const action = overview.next_action;
   const question = action.question;
-  const pending = useReadyProposal(overview);
   const content = pending
     ? {
         title: 'Проверьте предложение к черновику №' + pending.base_version,
@@ -59,8 +62,8 @@ export function NextAction({ overview }: { overview: TaskOverviewData }) {
         <Icon size={18} />
       </span>
       <div className="overview-step-copy">
-        <span className="overview-step-role">
-          {question ? 'Вопрос к архитектору' : 'Ваш следующий шаг'}
+        <span className={question ? 'overview-pill overview-tone-orange' : 'overview-step-role'}>
+          {question ? 'Нужен ответ архитектора' : 'Ваш следующий шаг'}
         </span>
         <h2 id="overview-step-title">{displayText(content.title)}</h2>
         {!sameDisplayText(content.title, content.summary) && (
@@ -123,25 +126,5 @@ function RelatedRequirements({
         </details>
       )}
     </>
-  );
-}
-
-function useReadyProposal(overview: TaskOverviewData) {
-  const scope = useTaskScope();
-  const model = overview.architecture;
-  const reviewable =
-    overview.next_action.kind === 'view_architecture' &&
-    model?.selected_analysis_matches &&
-    model.valid;
-  const proposals = useQuery({
-    ...proposalIndexOptions(scope.key, scope.taskId),
-    enabled: !!reviewable,
-  });
-  return (
-    reviewable &&
-    proposals.isSuccess &&
-    proposals.data.find(
-      (item) => item.status === 'ready' && item.base_version === model.draft_version,
-    )
   );
 }
