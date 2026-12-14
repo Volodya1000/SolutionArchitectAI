@@ -1,11 +1,11 @@
 """Shared deterministic catalog, matrix and directed graph projections."""
 
-from html import escape
 from uuid import UUID
 
 from solution_architect_ai.application.internal.architecture.data.data_attributes import (
     attribute_text,
 )
+from solution_architect_ai.application.internal.architecture.export.catalogs import data_page
 from solution_architect_ai.application.internal.architecture.sources.proposal_source import (
     source_view,
 )
@@ -21,7 +21,6 @@ from solution_architect_ai.application.models.inbound.data_models import (
 from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramSource,
     DiagramViewChoice,
-    DraftDiagramSource,
     ModelObjectUsage,
 )
 from solution_architect_ai.domain.architecture.model import (
@@ -157,62 +156,4 @@ def model_data(
 
 
 def data_html(data: ModelData) -> str:
-    data_rows: str = "".join(
-        "<tr>"
-        + "".join(
-            f"<td>{escape(value)}</td>"
-            for value in (
-                row.name,
-                row.owner.name if row.owner else "Не задан",
-                row.storage.name if row.storage else row.storage_description or "Не задан",
-                row.periodicity or "Не задана",
-                row.readiness or "Не задана",
-                row.classification or "Не задана",
-                row.retention_period or "Не задан",
-                row.composition or "Не задан",
-            )
-        )
-        + "</tr>"
-        for row in data.data_sets
-    )
-    flow_rows: str = "".join(
-        f'<tr data-relation-id="{row.id}" data-source-id="{row.source.id}" data-target-id="{row.target.id}">'
-        + "".join(
-            f"<td>{escape(value)}</td>"
-            for value in (
-                row.name,
-                row.source.name,
-                row.target.name,
-                ", ".join(item.name for item in row.data_sets),
-                row.access_mode.value,
-                row.periodicity or "Не задана",
-                row.transfer_window or "Не задано",
-                row.readiness or "Не задана",
-                row.interface.name if row.interface else "Не задан",
-            )
-        )
-        + "</tr>"
-        for row in data.flows
-    )
-    return (
-        '<!doctype html><html lang="ru"><meta charset="utf-8"><title>A-02 · Данные и потоки</title>'
-        "<h1>A-02 · Данные и потоки</h1><p>" + escape(snapshot_label(data.source)) + "</p>"
-        "<h2>Каталог данных</h2><table><thead><tr><th>Данные</th><th>Владелец</th><th>Хранилище</th>"
-        "<th>Периодичность</th><th>Готовность</th><th>Классификация</th><th>Срок хранения</th><th>Состав</th></tr></thead><tbody>"
-        + data_rows
-        + "</tbody></table>"
-        "<h2>Матрица потоков</h2><table><thead><tr><th>Поток</th><th>Источник</th><th>Получатель</th>"
-        "<th>Данные</th><th>Доступ</th><th>Периодичность</th><th>Окно передачи</th><th>Условие готовности</th><th>Интерфейс вызова</th></tr></thead><tbody>"
-        + flow_rows
-        + "</tbody></table><details><summary>Технические сведения</summary><p>"
-        + escape(data.model_digest)
-        + "</p></details></html>"
-    )
-
-
-def snapshot_label(source: DiagramSource) -> str:
-    return (
-        f"Черновик №{source.version}"
-        if isinstance(source, DraftDiagramSource)
-        else "Git-редакция модели"
-    )
+    return data_page(data).decode()

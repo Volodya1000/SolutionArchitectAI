@@ -215,6 +215,17 @@ async def test_other_workspace_is_hidden_and_readonly_actor_cannot_prepare(
         await engine.dispose()
     assert (await client.get(f"/api/tasks/{foreign_task}/architecture-draft")).status_code == 404
     assert (await client.get(f"/api/tasks/{foreign_task}/decision-memory")).status_code == 404
+    for file in ("draft.zip", "A-01.html"):
+        assert (
+            await client.post(
+                f"/api/tasks/{foreign_task}/draft-export/{file}",
+                json={
+                    "task_id": str(foreign_task),
+                    "draft": {"kind": "draft", "version": 1, "digest": "a" * 64},
+                    "journal_digest": "b" * 64,
+                },
+            )
+        ).status_code == 404
     assert (
         await client.post(
             f"/api/projects/{project}/tasks",

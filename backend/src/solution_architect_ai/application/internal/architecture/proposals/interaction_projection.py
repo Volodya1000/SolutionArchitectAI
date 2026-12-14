@@ -1,15 +1,14 @@
 """Deterministic calls and interfaces, distinct from the direction of returned data."""
 
-from html import escape
 from uuid import UUID
 
 from solution_architect_ai.application.internal.architecture.data.data_attributes import (
     attribute_text,
 )
+from solution_architect_ai.application.internal.architecture.export.catalogs import systems_page
 from solution_architect_ai.application.internal.architecture.proposals.data_projection import (
     entity,
     flow_row,
-    snapshot_label,
 )
 from solution_architect_ai.application.internal.architecture.sources.proposal_source import (
     source_view,
@@ -163,16 +162,4 @@ def model_interactions(
 
 
 def interactions_html(data: ModelInteractions) -> str:
-    systems: str = "".join(f"<li>{escape(item.name)}</li>" for item in data.systems)
-    interfaces: str = "".join(
-        f"<tr><td>{escape(item.name)}</td><td>{escape(item.owner.name if item.owner else '—')}</td><td>{escape(item.protocol or '—')}</td><td>{escape(item.port or '—')}</td><td>{escape(item.security or '—')}</td></tr>"
-        for item in data.interfaces
-    )
-    rows: str = "".join(
-        f'<tr id="interaction-{item.id}"><td>{escape(item.name)}</td><td>{escape(item.initiator.name)}</td><td>{escape(item.receiver.name)}</td><td>{escape(item.interface.name if item.interface else "—")}</td><td>{escape(item.protocol or "—")}</td><td>{escape(item.port or "—")}</td><td>{escape(item.security or "—")}</td><td>{escape(item.mode or "—")}</td><td>{"; ".join(escape(flow.name + ": " + flow.source.name + " → " + flow.target.name) for flow in item.flows) or "—"}</td></tr>'
-        for item in data.interactions
-    )
-    return (
-        '<!doctype html><html lang="ru"><meta charset="utf-8"><title>A-04 · Взаимодействия</title><body>'
-        + f"<h1>A-04 · Системы, интерфейсы и матрица вызовов</h1><p>{escape(snapshot_label(data.source))}</p><h2>Системы</h2><ul>{systems}</ul><h2>Интерфейсы</h2><table><thead><tr><th>Интерфейс</th><th>Владелец</th><th>Протокол</th><th>Порт</th><th>Защита</th></tr></thead><tbody>{interfaces}</tbody></table><h2>Вызовы A-05</h2><table><thead><tr><th>Вызов</th><th>Инициатор</th><th>Получатель</th><th>Интерфейс</th><th>Протокол</th><th>Порт</th><th>Защита</th><th>Режим</th><th>Потоки данных</th></tr></thead><tbody>{rows}</tbody></table><details><summary>Технические сведения</summary><p>{escape(data.model_digest)}</p></details></body></html>"
-    )
+    return systems_page(data).decode()

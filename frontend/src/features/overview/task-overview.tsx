@@ -69,6 +69,7 @@ function activeAnalysis(run: TaskOverviewData['selected_analysis'] | undefined):
 
 function OverviewContent({ overview }: { overview: TaskOverviewData }) {
   const pending = useReadyProposal(overview);
+  const { search } = useLocation();
   return (
     <>
       <section className="overview-hero" aria-labelledby="overview-task-title">
@@ -88,6 +89,14 @@ function OverviewContent({ overview }: { overview: TaskOverviewData }) {
                   ? 'Просмотрите доступные исходные документы задачи.'
                   : 'Добавьте исходные бизнес-требования и выберите документы для анализа.')}
           </p>
+          {overview.architecture && (
+            <Link
+              className="button button-outline export-entry"
+              to={`/${search}#overview-artifacts`}
+            >
+              Скачать черновик
+            </Link>
+          )}
         </div>
       </section>
       <NextAction overview={overview} pending={pending} />
