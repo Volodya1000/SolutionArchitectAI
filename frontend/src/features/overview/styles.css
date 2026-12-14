@@ -548,3 +548,9 @@
     padding: 0;
   }
 }
+
+.overview-hero-copy .overview-stage-label {
+  color: white;
+  font-weight: 600;
+  margin-bottom: 8px;
+}

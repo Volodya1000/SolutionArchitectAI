@@ -1,10 +1,19 @@
+import { changeOrigin } from './proposal-authorship';
 import { type ProposalView } from '../../../shared/api/resources/proposals';
-export function ProposalDiff({ proposal }: { proposal: ProposalView }) {
+export function ProposalDiff({ proposal, compact }: { proposal: ProposalView; compact?: boolean }) {
   if (proposal.diff.length === 0) return null;
   return (
     <section aria-label="Предложенные изменения">
       <h4>Предложенные изменения</h4>
-      {proposal.design_scope === 'architecture_dialogue' && <SubjectDiff changes={proposal.diff} />}
+      {proposal.design_scope === 'architecture_dialogue' &&
+        (compact ? (
+          <details>
+            <summary>Сравнить по схемам</summary>
+            <SubjectDiff changes={proposal.diff} />
+          </details>
+        ) : (
+          <SubjectDiff changes={proposal.diff} />
+        ))}
       <details className="proposal-diff">
         <summary>Изменения модели ({proposal.diff.length})</summary>
         <ProposalChanges changes={proposal.diff} />
@@ -79,7 +88,9 @@ function StaleChanges({ comparison }: { comparison: NonNullable<ProposalView['st
 }
 
 export function SubjectDiff({ changes }: { changes: ProposalView['diff'] }) {
-  const subjects = changes.flatMap((d) => (d.subject ? [d.subject] : []));
+  const subjects = changes.flatMap((d) =>
+    d.subject ? [{ ...d.subject, origin: changeOrigin(d.after) }] : [],
+  );
   return (
     <div className="subject-diff">
       {(['data', 'interactions', 'both'] as const).map((kind) => {
@@ -97,7 +108,7 @@ export function SubjectDiff({ changes }: { changes: ProposalView['diff'] }) {
               }
             </h5>
             {!rows.length && <p>Прямых изменений нет.</p>}
-            {rows.map(({ before, after }, index) => (
+            {rows.map(({ before, after, origin }, index) => (
               <div key={index} className="subject-pair">
                 <div>
                   <strong>Было</strong>
@@ -105,6 +116,8 @@ export function SubjectDiff({ changes }: { changes: ProposalView['diff'] }) {
                 </div>
                 <div>
                   <strong>Станет</strong>
+                  {origin === 'manual' && ' · Уточнено вручную'}
+                  {origin === 'ai' && ' · Предложено ИИ'}
                   <p>{after}</p>
                 </div>
               </div>

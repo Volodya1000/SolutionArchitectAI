@@ -1,3 +1,4 @@
+import { TaskTitle } from '../../shared/api/scope/task-context';
 import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useState } from 'react';
 import { Outlet } from 'react-router';
@@ -13,6 +14,7 @@ export function Workspace() {
     section,
     selection,
     projectName,
+    taskTitle,
     runId,
     binding,
     chats,
@@ -86,16 +88,18 @@ export function Workspace() {
           status={binding.status}
           empty={selection.ready && selection.allTasks.length === 0}
         >
-          <Outlet
-            context={
-              {
-                chats,
-                pending: create.isPending,
-                create: (title) => create.mutate(title),
-                error: create.error,
-              } satisfies WorkspaceChatContext
-            }
-          />
+          <TaskTitle.Provider value={taskTitle}>
+            <Outlet
+              context={
+                {
+                  chats,
+                  pending: create.isPending,
+                  create: (title) => create.mutate(title),
+                  error: create.error,
+                } satisfies WorkspaceChatContext
+              }
+            />
+          </TaskTitle.Provider>
         </WorkspaceGate>
       </main>
     </div>

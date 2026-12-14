@@ -7,7 +7,7 @@ import { defaultTaskId } from '../../shared/api/scope/task-address';
 import { useTaskNavigate, useTaskScope } from '../../shared/api/scope/task-context';
 import { readTaskBinding } from '../../shared/api/resources/tasks';
 import { chatListOptions } from '../../shared/api/queries/workspace-queries';
-import { useTaskSelection } from '../tasks/task-selection';
+import { useTaskSelection, type TaskSelection } from '../tasks/task-selection';
 import { useWorkspaceContext } from './workspace-overview-cache';
 import { workspaceSections } from './workspace-sections';
 export function useWorkspaceData() {
@@ -21,7 +21,7 @@ export function useWorkspaceData() {
   const client = useQueryClient();
   const selection = useTaskSelection();
   const context = useWorkspaceContext();
-  const projectName = selection.project?.title ?? context.projectName;
+  const titles = workspaceTitles(selection, context.projectName);
   const runId = context.runId;
   const binding = useQuery({
     queryKey: [...scopeKey, 'binding'],
@@ -73,7 +73,7 @@ export function useWorkspaceData() {
     section,
     chatId,
     selection,
-    projectName,
+    ...titles,
     runId,
     binding,
     chats,
@@ -90,4 +90,11 @@ export function useWorkspaceData() {
 
 function needsSelection(explicit: boolean, path: string, ready: boolean, known: boolean) {
   return !explicit && path === '/' && ready && !known;
+}
+
+function workspaceTitles(
+  selection: TaskSelection,
+  fallback: ReturnType<typeof useWorkspaceContext>['projectName'],
+) {
+  return { projectName: selection.project?.title ?? fallback, taskTitle: selection.current?.title };
 }

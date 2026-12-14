@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router';
 import { discussionOptions } from '../../shared/api/queries/discussion-queries';
 import {
   AssistantRuntimeProvider,
@@ -155,6 +156,7 @@ function Conversation({
   sketchIndex: ReturnType<typeof useSketchIndex>;
 }) {
   const data = state.query.data;
+  const anchored = useLocation().hash.startsWith('#proposal-');
   const closed = data?.chat.state === 'closed';
   return (
     <div className="discussion-workspace" data-empty={data?.messages.length === 0}>
@@ -198,6 +200,9 @@ function Conversation({
           )}
           <ThreadPrimitive.Viewport
             className="thread-viewport"
+            autoScroll={!anchored}
+            scrollToBottomOnInitialize={!anchored}
+            scrollToBottomOnThreadSwitch={!anchored}
             role="region"
             aria-label="История сообщений"
             tabIndex={0}

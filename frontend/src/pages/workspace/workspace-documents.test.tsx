@@ -1,3 +1,4 @@
+import { defaultTaskHandlers } from '../../shared/api/resources/task-test-fixtures';
 import {
   fixtureHash,
   fixtureId,
@@ -48,6 +49,7 @@ const parsed = {
   warnings: [],
 };
 const server = setupServer(
+  ...defaultTaskHandlers(),
   http.get('/api/chats', () => HttpResponse.json([])),
   http.get('/api/model/connection', () =>
     HttpResponse.json({

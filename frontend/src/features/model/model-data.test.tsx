@@ -3,7 +3,12 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { MemoryRouter } from 'react-router';
+import { ArchitectureDialogue } from '../proposals';
+import {
+  proposalChoicesFixture,
+  proposalFixture,
+} from '../../shared/api/resources/proposal-test-fixtures';
+import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { createTaskScope, TaskContext } from '../../shared/api/scope/task-context';
 import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
@@ -21,6 +26,7 @@ import {
 import { ModelWorkspace } from './model-workspace';
 import { modelInteractions } from './model-interaction-test-fixtures';
 
+const observedSources: unknown[] = [];
 const server = setupServer(
   http.post('/api/tasks/:task/model-interactions', () =>
     HttpResponse.json({
@@ -47,7 +53,7 @@ const server = setupServer(
   ),
   http.post('/api/tasks/:task/model-view', () => HttpResponse.json(dataModelView)),
   http.post('/api/tasks/:task/model-data', async ({ request }) => {
-    expect(await request.json()).toEqual(modelSource);
+    observedSources.push(await request.json());
     return HttpResponse.json(modelData);
   }),
 );
@@ -70,6 +76,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   server.resetHandlers();
+  for (const source of observedSources.splice(0)) expect(source).toEqual(modelSource);
   sessionStore.clear();
 });
 afterAll(() => {
@@ -89,7 +96,11 @@ function mount(tab: string) {
     >
       <TaskContext value={createTaskScope(modelData.task_id)}>
         <MemoryRouter initialEntries={[`/model?${query.toString()}`]}>
-          <ModelWorkspace />
+          <Routes>
+            <Route path="/model" element={<ModelWorkspace />} />
+            <Route path="/tasks/:task/chats/:chat" element={<p>Обсуждение</p>} />
+          </Routes>
+          <Address />
         </MemoryRouter>
       </TaskContext>
     </QueryClientProvider>,
@@ -285,7 +296,13 @@ it('starts a persisted discussion with the exact historical dataset source inste
   await userEvent.click(within(catalog).getByRole('button', { name: 'Справочник подразделений' }));
   const dialog = screen.getByRole('dialog', { name: 'Справочник подразделений' });
   await userEvent.click(within(dialog).getByRole('button', { name: 'Обсудить' }));
-  await waitFor(() => expect(commands).toHaveLength(1));
+  await waitFor(() =>
+    expect(screen.getByLabelText('Адрес').textContent).toBe(
+      `/tasks/${modelData.task_id}/chats/10000000-0000-4000-8000-000000000004`,
+    ),
+  );
+  expect(screen.queryByRole('heading', { name: 'Модель и схемы' })).not.toBeInTheDocument();
+  expect(commands).toHaveLength(1);
   expect(commands).toEqual([
     expect.objectContaining({
       subject: {
@@ -298,3 +315,92 @@ it('starts a persisted discussion with the exact historical dataset source inste
     }),
   ]);
 });
+
+function Address() {
+  const location = useLocation();
+  return <output aria-label="Адрес">{location.pathname + location.search}</output>;
+}
+it.each(['stay', 'switch', 'leave'])(
+  'respects navigation during the post-create refresh: %s',
+  async (action) => {
+    const scope = createTaskScope(modelData.task_id);
+    const chat = {
+      id: proposalFixture.chat_id,
+      task_id: scope.taskId,
+      created_at: proposalFixture.created_at,
+      title: 'Новый чат',
+      state: 'open',
+    };
+    const url = '/api/tasks/:task/chats';
+    let posted = false;
+    let refreshing = false;
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
+        HttpResponse.json({
+          ...proposalChoicesFixture,
+          base_version: modelSource.version,
+          base_digest: modelSource.digest,
+          analysis_digest: 'c'.repeat(64),
+        }),
+      ),
+      http.get(url, async () => {
+        if (!posted) return HttpResponse.json([]);
+        refreshing = true;
+        await gate;
+        return HttpResponse.json([chat]);
+      }),
+      http.post(url, () => {
+        posted = true;
+        return HttpResponse.json(chat, { status: 201 });
+      }),
+    );
+    const client = new QueryClient();
+    render(
+      <MemoryRouter initialEntries={['/model?talk=' + firstFlowId]}>
+        <TaskContext value={scope}>
+          <QueryClientProvider client={client}>
+            <Routes>
+              <Route
+                path="/model"
+                element={
+                  <ArchitectureDialogue view={dataModelView} calls={false} selected={null} />
+                }
+              />
+              <Route path="/away" element={<p>Обзор</p>} />
+            </Routes>
+            <Link to="/away">Выйти</Link>
+            <Address />
+          </QueryClientProvider>
+        </TaskContext>
+      </MemoryRouter>,
+    );
+    const user = userEvent.setup();
+    const create = screen.getByRole('button', { name: 'Создать обсуждение проекта' });
+    await user.click(create);
+    await waitFor(() => expect(refreshing).toBe(true));
+    expect(create).toBeDisabled();
+    if (action === 'switch')
+      await user.selectOptions(screen.getByLabelText('Предмет обсуждения'), secondFlowId);
+    if (action === 'leave') await user.click(screen.getByText('Выйти'));
+    release();
+    await waitFor(() => expect(client.isMutating()).toBe(0));
+    const address = screen.getByLabelText('Адрес');
+    if (action === 'leave') {
+      expect(address).toHaveTextContent('/away');
+      return;
+    }
+    const stay = action === 'stay';
+    expect(screen.getByLabelText('Предмет обсуждения')).toHaveValue(
+      stay ? firstFlowId : secondFlowId,
+    );
+    expect(screen.getByLabelText('Обсуждение проекта')).toHaveValue(stay ? chat.id : '');
+    expect(address.textContent).toBe(
+      '/model?talk=' + (stay ? firstFlowId + '&discussion=' + chat.id : secondFlowId),
+    );
+    expect(screen.getByRole('option', { name: chat.title })).toBeInTheDocument();
+  },
+);

@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { chatSchema } from '../../shared/api/contracts/chat-contracts';
-import { taskKeys } from '../../shared/api/queries/query-keys';
+import { useCreateDiscussion } from './hooks/use-create-discussion';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { chatListOptions } from '../../shared/api/queries/workspace-queries';
 import { Button } from '../../shared/ui/button';
@@ -14,27 +14,22 @@ import type { DraftView } from '../../shared/api/resources/architecture-entry';
 import { FirstLaunch } from './first-launch';
 export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
   const scope = useTaskScope();
-  const client = useQueryClient();
   const [search, setSearch] = useSearchParams();
   const [chatId, setChatId] = useState(search.get('chat') ?? '');
   const chats = useQuery({
     ...chatListOptions(scope),
     retry: false,
   });
-  const create = useMutation({
-    mutationFn: () =>
-      scope.request('/chats', chatSchema, {
-        method: 'POST',
-        body: JSON.stringify({ title: 'Проектирование архитектуры' }),
-      }),
-    onSuccess: async (chat) => {
-      setChatId(chat.id);
+  const create = useCreateDiscussion(
+    'Проектирование архитектуры',
+    (id) => {
+      setChatId(id);
       const next = new URLSearchParams(search);
-      next.set('chat', chat.id);
+      next.set('chat', id);
       void setSearch(next);
-      await client.invalidateQueries({ queryKey: taskKeys(scope.key).chats() });
     },
-  });
+    chatId,
+  );
   return (
     <section className="entry-panel">
       <h2>{initial ? 'Первый проект по принятому анализу' : 'Подбор архитектурного решения'}</h2>

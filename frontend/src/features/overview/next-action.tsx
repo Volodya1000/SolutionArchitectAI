@@ -1,3 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
+import { proposalIndexOptions } from '../../shared/api/queries/workspace-queries';
+import { useTaskScope } from '../../shared/api/scope/task-context';
 import { displayText, sameDisplayText } from '../../shared/ui/content/display-text';
 import { ReadableContent } from '../../shared/ui/content/readable-content';
 import { MessageCircle, Route } from 'lucide-react';
@@ -39,7 +42,16 @@ const actions: Readonly<Record<Exclude<ActionKind, 'answer_question'>, ActionCon
 export function NextAction({ overview }: { overview: TaskOverviewData }) {
   const action = overview.next_action;
   const question = action.question;
-  const content = nextActionContent(overview);
+  const pending = useReadyProposal(overview);
+  const content = pending
+    ? {
+        title: 'Проверьте предложение к черновику №' + pending.base_version,
+        summary:
+          pending.requirement.title +
+          ' · Сравните изменения с основанием и примите решение. Просмотр не меняет черновик.',
+        label: 'Сравнить изменения',
+      }
+    : nextActionContent(overview);
   const Icon = question ? MessageCircle : Route;
   return (
     <section className="overview-next-action" aria-labelledby="overview-step-title">
@@ -57,7 +69,9 @@ export function NextAction({ overview }: { overview: TaskOverviewData }) {
         {question && <RelatedRequirements requirements={question.requirements} />}
       </div>
       <Button asChild>
-        <Link to={action.href}>{content.label}</Link>
+        <Link to={pending ? '/proposals/' + pending.proposal_id : action.href}>
+          {content.label}
+        </Link>
       </Button>
     </section>
   );
@@ -109,5 +123,25 @@ function RelatedRequirements({
         </details>
       )}
     </>
+  );
+}
+
+function useReadyProposal(overview: TaskOverviewData) {
+  const scope = useTaskScope();
+  const model = overview.architecture;
+  const reviewable =
+    overview.next_action.kind === 'view_architecture' &&
+    model?.selected_analysis_matches &&
+    model.valid;
+  const proposals = useQuery({
+    ...proposalIndexOptions(scope.key, scope.taskId),
+    enabled: !!reviewable,
+  });
+  return (
+    reviewable &&
+    proposals.isSuccess &&
+    proposals.data.find(
+      (item) => item.status === 'ready' && item.base_version === model.draft_version,
+    )
   );
 }

@@ -1,3 +1,4 @@
+import type { Requirement } from '../../../shared/api/resources/extractions';
 import { displayText, sameDisplayText } from '../../../shared/ui/content/display-text';
 import { ReadableContent } from '../../../shared/ui/content/readable-content';
 import { type Question } from '../../../shared/api/resources/clarifications';
@@ -12,11 +13,13 @@ export function QuestionDetails({
   question,
   runId,
   headingLevel = 3,
+  requirements = [],
 }: {
   question: Question;
   runId: string;
   compactSources?: boolean;
   headingLevel?: 2 | 3;
+  requirements?: Requirement[];
 }) {
   const Heading = headingTags[headingLevel];
   return (
@@ -31,7 +34,7 @@ export function QuestionDetails({
           <p className="question-dependent">{displayText(question.dependent_decision)}</p>
         )}
       {!sameDisplayText(question.text, question.basis) && <ReadableContent text={question.basis} />}
-      <QuestionRequirementLinks question={question} runId={runId} />
+      <QuestionRequirementLinks requirements={requirements} question={question} runId={runId} />
       {unresolvedMandatoryConflict(question) && (
         <p className="notice error-text" role="alert">
           {question.mandatory_conflict}
@@ -45,8 +48,14 @@ export function QuestionDetails({
       {question.sources.length > 0 && (
         <details>
           <summary>Источники вопроса: {question.sources.length}</summary>
+          <p>Чтобы вернуться к вопросу, нажмите «Назад» в браузере.</p>
           {question.sources.map((source, index) => (
-            <PinnedSource key={`${source.fragment_id}:${index}`} source={source} runId={runId} />
+            <PinnedSource
+              returnId={question.id + ':' + question.revision + ':' + index}
+              key={`${source.fragment_id}:${index}`}
+              source={source}
+              runId={runId}
+            />
           ))}
         </details>
       )}
@@ -72,34 +81,35 @@ function unresolvedMandatoryConflict(question: Question) {
   return question.mandatory_conflict_resolved ? null : question.mandatory_conflict;
 }
 
-function QuestionRequirementLinks({ question, runId }: { question: Question; runId: string }) {
+function QuestionRequirementLinks({
+  question,
+  runId,
+  requirements,
+}: {
+  question: Question;
+  runId: string;
+  requirements: Requirement[];
+}) {
   const [search] = useSearchParams();
   const selectedRequirement = search.get('requirement');
-  return (
-    <>
-      {' '}
-      {selectedRequirement && question.requirement_ids.includes(selectedRequirement) && (
-        <p>
-          <Link
-            className="text-link"
-            to={`/requirements?run=${encodeURIComponent(runId)}&tab=requirements&requirement=${encodeURIComponent(selectedRequirement)}`}
-          >
-            Вернуться к выбранному требованию
-          </Link>
-        </p>
-      )}
-      {question.requirement_ids
-        .filter((id) => id !== selectedRequirement)
-        .map((id, index) => (
-          <p key={id}>
-            <Link
-              className="text-link"
-              to={`/requirements?run=${encodeURIComponent(runId)}&tab=requirements&requirement=${encodeURIComponent(id)}`}
-            >
-              К связанному требованию {index + 1}
-            </Link>
-          </p>
-        ))}
-    </>
-  );
+  return question.requirement_ids.map((id, index) => {
+    const item = requirements.find((r) => r.id === id);
+    return (
+      <p key={id} className="question-requirement">
+        {item && (
+          <>
+            <strong>Связанное требование</strong> · {displayText(item.normalized_text)}{' '}
+          </>
+        )}
+        <Link
+          className="text-link"
+          to={`/requirements?run=${encodeURIComponent(runId)}&tab=requirements&requirement=${encodeURIComponent(id)}`}
+        >
+          {id === selectedRequirement
+            ? 'Вернуться к выбранному требованию'
+            : 'К связанному требованию ' + (index + 1)}
+        </Link>
+      </p>
+    );
+  });
 }

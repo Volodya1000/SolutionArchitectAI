@@ -342,3 +342,49 @@ for (const outcome of ['cancelled', 'failed'] as const) {
     await expect(page.getByText('Добавил архитектор', { exact: true })).toBeVisible();
   });
 }
+
+test('обзор → вопрос → закреплённая цитата → назад с ответом и фокусом', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { run, version } = await uploadAndAnalyze(page, 'incomplete');
+  const [question] = (await readClarifications(page, run)).questions;
+  if (!question?.sources[0]) throw new Error('Expected an open question with a pinned source');
+  const source = question.sources[0];
+  await page.goto('/?run=' + run);
+  await page.getByRole('link', { name: 'Ответить на вопрос' }).press('Enter');
+  await expect(page).toHaveURL(new RegExp('question=' + question.id));
+  await page.getByRole('button', { name: 'Блокирующие 1' }).click();
+  const card = page.getByRole('region', { name: question.text, exact: true });
+  const answer = card.getByRole('textbox', { name: 'Ответ архитектора' });
+  const basis = card.getByRole('textbox', { name: 'Основание ответа' });
+  await answer.fill('Отклонить запрос вне окна');
+  await basis.fill('Согласование с владельцем');
+  await card.getByText(/^Источники вопроса/).press('Enter');
+  const link = card.getByRole('link', { name: /Источник ·/ }).first();
+  await link.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await link.focus();
+  const top = () => link.evaluate((el) => el.getBoundingClientRect().top);
+  const y = await top();
+  const address = page.url();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/documents\?/);
+  const pin = new URL(page.url()).searchParams;
+  expect(pin.get('version')).toBe(version.version_id);
+  expect(pin.get('fragment')).toBe(source.fragment_id);
+  const article = page.locator('#source-fragment-' + source.fragment_id);
+  await expect(article).toBeFocused();
+  await expect(article).toContainText(
+    'Аналитик выбирает день в пределах 30-дневного окна хранения',
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(address);
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Блокирующие 1' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect.poll(async () => Math.abs((await top()) - y)).toBeLessThan(2);
+  await expect(answer).toHaveValue('Отклонить запрос вне окна');
+  await expect(basis).toHaveValue('Согласование с владельцем');
+});

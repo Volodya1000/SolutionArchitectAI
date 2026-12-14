@@ -10,39 +10,22 @@ import { DialogueFollowup } from '../architecture-dialogue';
 import { ProposalDiff, ProposalStaleComparison } from './proposal-diff';
 import { rationaleText } from './proposal-format';
 import { ProposalPublication } from './proposal-publication';
-export function ProposalReview({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
+export function ProposalReview({
+  proposal,
+  taskId,
+  compact = false,
+}: {
+  proposal: ProposalView;
+  taskId: string;
+  compact?: boolean;
+}) {
   return (
     <>
-      <p className="proposal-author">
-        Автор запроса: {proposal.author_name} ·{' '}
-        <time dateTime={proposal.created_at}>
-          {new Date(proposal.created_at).toLocaleString('ru-RU')}
-        </time>
-      </p>
-      <details>
-        <summary>Запрос архитектора</summary>
-        <ReadableContent className="proposal-text" text={proposal.request_text} />
-      </details>
-      {proposal.parent_proposal_id && (
-        <p>
-          Исправляет{' '}
-          <a href={`/tasks/${taskId}/proposals/${proposal.parent_proposal_id}`}>
-            предыдущее предложение
-          </a>
-        </p>
-      )}
-      {proposal.feedback && (
-        <>
-          <h4>Что исправить</h4>
-          <ReadableContent className="proposal-text" text={proposal.feedback} />
-        </>
-      )}
-      {proposal.source_sketch_id && (
-        <ProposalSketchSource taskId={taskId} sketchId={proposal.source_sketch_id} />
-      )}
+      <ReviewHistory proposal={proposal} taskId={taskId} />
       <DialogueFollowup proposal={proposal} />
       <ProposalExplanation proposal={proposal} />
-      {proposal.design_scope === 'architecture_dialogue' && <ProposalDiff proposal={proposal} />}
+      <ProposalUncertainty proposal={proposal} />
+
       {'sources' in proposal.requirement && (
         <ProposalEvidence
           requirement={proposal.requirement}
@@ -51,10 +34,10 @@ export function ProposalReview({ proposal, taskId }: { proposal: ProposalView; t
           compact
         />
       )}
-      <ProposalUncertainty proposal={proposal} />
+
       {!proposal.first_design && <ProposalClaims proposal={proposal} taskId={taskId} />}
       <ProposalApplicability proposal={proposal} taskId={taskId} />
-      {proposal.design_scope !== 'architecture_dialogue' && <ProposalDiff proposal={proposal} />}
+      <ProposalDiff proposal={proposal} compact={compact} />
       <ProposalStaleComparison proposal={proposal} />
       <ProposalCoverage proposal={proposal} />
       {proposal.diagnostics.length > 0 && (
@@ -67,7 +50,7 @@ export function ProposalReview({ proposal, taskId }: { proposal: ProposalView; t
           </ul>
         </section>
       )}
-      {proposal.reason && (
+      {proposal.reason && proposal.design_scope !== 'architecture_dialogue' && (
         <>
           <h4>Причина решения</h4>
           <ReadableContent className="proposal-text" text={proposal.reason} />
@@ -180,5 +163,45 @@ function ProposalCoverage({ proposal }: { proposal: ProposalView }) {
         </ul>
       </details>
     </section>
+  );
+}
+
+function ReviewHistory({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
+  return (
+    <>
+      <p className="proposal-author">
+        Автор запроса: {proposal.author_name} ·{' '}
+        <time dateTime={proposal.created_at}>
+          {new Date(proposal.created_at).toLocaleString('ru-RU')}
+        </time>
+      </p>
+      <details>
+        <summary>Запрос архитектора</summary>
+        <ReadableContent className="proposal-text" text={proposal.request_text} />
+      </details>
+      {proposal.parent_proposal_id && (
+        <p>
+          Исправляет{' '}
+          <a href={`/tasks/${taskId}/proposals/${proposal.parent_proposal_id}`}>
+            предыдущее предложение
+          </a>
+        </p>
+      )}
+      {proposal.feedback && proposal.design_scope !== 'architecture_dialogue' && (
+        <>
+          <h4>Что исправить</h4>
+          <ReadableContent className="proposal-text" text={proposal.feedback} />
+        </>
+      )}
+      {proposal.source_sketch_id && (
+        <ProposalSketchSource taskId={taskId} sketchId={proposal.source_sketch_id} />
+      )}
+      {proposal.design_scope === 'architecture_dialogue' && proposal.feedback && (
+        <details>
+          <summary>История уточнения</summary>
+          <ReadableContent text={proposal.feedback} />
+        </details>
+      )}
+    </>
   );
 }

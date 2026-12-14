@@ -5,11 +5,11 @@ export function useMobileNavigation() {
 }
 
 function subscribeToViewport(listener: () => void) {
-  const viewport = window.matchMedia('(max-width: 680px)');
+  const viewport = window.matchMedia('(max-width: 800px)');
   viewport.addEventListener('change', listener);
   return () => viewport.removeEventListener('change', listener);
 }
 
 function isMobile() {
-  return window.matchMedia('(max-width: 680px)').matches;
+  return window.matchMedia('(max-width: 800px)').matches;
 }

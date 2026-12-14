@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { TaskTitle } from '../../shared/api/scope/task-context';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
@@ -20,7 +22,9 @@ export function Proposals() {
         <div>
           <p className="eyebrow">Архитектура</p>
           <h1 id="proposals-title">Предложения</h1>
-          <p>Основание, варианты решений и изменения текущего черновика.</p>
+          <p>
+            {useContext(TaskTitle) ?? 'Основание, варианты решений и изменения текущего черновика.'}
+          </p>
         </div>
         <Button
           variant="outline"

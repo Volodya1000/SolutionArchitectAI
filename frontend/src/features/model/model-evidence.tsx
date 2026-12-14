@@ -91,6 +91,7 @@ function DiscussSubject({ id }: { id: string }) {
         for (const key of ['object', 'data', 'relation', 'system', 'interaction', 'interface'])
           next.delete(key);
         next.set('talk', id);
+        next.delete('proposal');
         setParams(next);
       }}
     >

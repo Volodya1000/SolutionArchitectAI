@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { MemoryRouter, useLocation } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { TaskContext, createTaskScope } from '../../shared/api/scope/task-context';
 import { sessionStore } from '../../shared/storage/session-storage';
@@ -31,6 +31,7 @@ import {
   secondInteractionId,
 } from './model-interaction-test-fixtures';
 
+const observedSources: unknown[] = [];
 const server = setupServer(
   http.get('/api/tasks/:task/diagram-sources', () =>
     HttpResponse.json([
@@ -41,17 +42,17 @@ const server = setupServer(
   http.post('/api/tasks/:task/diagram-views', () => HttpResponse.json({ views: modelViews })),
   http.post('/api/tasks/:task/model-view', async ({ request }) => {
     const body = (await request.json()) as { source: unknown; view_id: string };
-    expect(body.source).toEqual(modelSource);
+    observedSources.push(body.source);
     return HttpResponse.json(
       body.view_id === interactionViewId ? interactionModelView : dataModelView,
     );
   }),
   http.post('/api/tasks/:task/model-data', async ({ request }) => {
-    expect(await request.json()).toEqual(modelSource);
+    observedSources.push(await request.json());
     return HttpResponse.json(linkedModelData);
   }),
   http.post('/api/tasks/:task/model-interactions', async ({ request }) => {
-    expect(await request.json()).toEqual(modelSource);
+    observedSources.push(await request.json());
     return HttpResponse.json(modelInteractions);
   }),
   http.get(
@@ -78,6 +79,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   server.resetHandlers();
+  for (const source of observedSources.splice(0)) expect(source).toEqual(modelSource);
   sessionStore.clear();
 });
 afterAll(() => {
@@ -87,7 +89,7 @@ afterAll(() => {
 
 function Address() {
   const location = useLocation();
-  return <output aria-label="Адрес">{location.search}</output>;
+  return <output aria-label="Адрес">{location.search || location.pathname}</output>;
 }
 
 function mount(tab: string, extra: Record<string, string> = {}) {
@@ -103,7 +105,10 @@ function mount(tab: string, extra: Record<string, string> = {}) {
     >
       <TaskContext value={createTaskScope(modelData.task_id)}>
         <MemoryRouter initialEntries={[`/model?${query.toString()}`]}>
-          <ModelWorkspace />
+          <Routes>
+            <Route path="/model" element={<ModelWorkspace />} />
+            <Route path="/tasks/:task/chats/:chat" element={<p>Обсуждение</p>} />
+          </Routes>
           <Address />
         </MemoryRouter>
       </TaskContext>
@@ -204,7 +209,12 @@ it('shows systems and interface properties with identifiers collapsed and pins a
   expect(within(dialog).getByText('443')).toBeVisible();
   expect(within(dialog).getByText(`Предметный ID: ${interfaceId}`)).not.toBeVisible();
   await userEvent.click(within(dialog).getByRole('button', { name: 'Обсудить' }));
-  await waitFor(() => expect(commands).toHaveLength(1));
+  await waitFor(() =>
+    expect(screen.getByLabelText('Адрес').textContent).toBe(
+      `/tasks/${modelData.task_id}/chats/10000000-0000-4000-8000-000000000004`,
+    ),
+  );
+  expect(commands).toHaveLength(1);
   expect(commands).toEqual([
     expect.objectContaining({
       subject: {
@@ -272,7 +282,7 @@ it('retries the unavailable historical interaction snapshot without substituting
   let attempts = 0;
   server.use(
     http.post('/api/tasks/:task/model-interactions', async ({ request }) => {
-      expect(await request.json()).toEqual(modelSource);
+      observedSources.push(await request.json());
       attempts += 1;
       return attempts === 1
         ? HttpResponse.json({ code: 'not_found' }, { status: 404 })

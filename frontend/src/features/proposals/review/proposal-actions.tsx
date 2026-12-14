@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   proposalError,
   startProposalSchema,
@@ -33,6 +33,7 @@ export function ProposalActions({
   const decision = useProposalDecision(progress, taskId);
   const blocked = decision.mutation.isPending || Boolean(decision.pending);
   const actions = decisionActions(proposal);
+  const showingReason = rejecting && actions.includes('reject');
   const canCancel =
     progress.actions.includes('cancel') && (proposal ?? progress).status === 'running';
   const decide = (action: PendingProposalDecision['action'], reason: string | null) => {
@@ -47,16 +48,16 @@ export function ProposalActions({
     });
   };
   return (
-    <div className="proposal-actions">
+    <div className="proposal-actions" data-rejecting={showingReason}>
       <DecisionButtons
-        actions={actions}
+        actions={showingReason ? actions.filter((a) => a !== 'accept') : actions}
         canCancel={canCancel}
         blocked={blocked}
         reject={() => setRejecting(!rejecting)}
         revise={() => setRevising(!revising)}
         decide={decide}
       />
-      {rejecting && actions.includes('reject') && (
+      {showingReason && (
         <ProposalRejection
           dialogue={proposal?.design_scope === 'architecture_dialogue'}
           storageKey={`proposal-reject-reason:${taskId}:${progress.proposal_id}`}
@@ -81,12 +82,17 @@ function ProposalRejection({
   blocked: boolean;
   onReject: (reason: string) => void;
 }) {
+  const input = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    input.current?.focus();
+  }, []);
   const [reason, setReason] = useState(() => sessionStore.get(storageKey) ?? '');
   return (
     <div className="proposal-form">
       <label>
         Причина отклонения
         <textarea
+          ref={input}
           value={reason}
           disabled={blocked}
           onChange={(event) => {

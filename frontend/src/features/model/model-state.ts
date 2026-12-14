@@ -75,7 +75,10 @@ export function useModelWorkspace() {
   const select = (values: Record<string, string | undefined>) => {
     const next = new URLSearchParams(search);
     next.delete('draft');
-    if ('section' in values || 'view' in values) next.delete('talk');
+    if ('section' in values || 'view' in values || 'edge' in values) {
+      next.delete('talk');
+      next.delete('proposal');
+    }
     if (source) next.set('snapshot', JSON.stringify(source));
     Object.entries(values).forEach(([key, value]) => {
       if (value === undefined) next.delete(key);
@@ -113,7 +116,7 @@ export function useModelWorkspace() {
     pin,
     requested,
     viewId,
-    search,
+    search: withSelectedLink(search, view.data),
     select,
     changeView,
   };
@@ -129,4 +132,15 @@ function projectionKind(
     data?.diagram.views.some((item) => item.id === viewId) &&
     interactions?.diagram.views.some((item) => item.id === viewId);
   return mixed ? (section === 'interactions' ? 'interactions' : 'data') : undefined;
+}
+
+function withSelectedLink(
+  search: URLSearchParams,
+  view?: Awaited<ReturnType<typeof readModelView>>,
+) {
+  const subject = search.get('talk');
+  if (!subject || !view?.projection.edges.some((edge) => edge.entity_id === subject)) return search;
+  const next = new URLSearchParams(search);
+  next.set('edge', subject);
+  return next;
 }
