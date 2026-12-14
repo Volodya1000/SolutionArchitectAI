@@ -77,7 +77,7 @@ pnpm typecheck
 pnpm lint
 pnpm format:check
 pnpm build
-pnpm exec playwright test e2e/requirements-register.spec.ts e2e/mandatory-conflict.spec.ts e2e/clarifications.spec.ts:346 --workers=1
+pnpm exec playwright test e2e/requirements-register.spec.ts e2e/mandatory-conflict.spec.ts e2e/clarifications.spec.ts:346 e2e/documents.spec.ts:5 e2e/review-mobile-layout.spec.ts:118 --workers=1
 ```
 
 Самопроверка diff и кадров выполнена один раз. Исправлены мобильная высота
@@ -85,10 +85,14 @@ pnpm exec playwright test e2e/requirements-register.spec.ts e2e/mandatory-confli
 Предупреждение о неподтверждённых цитатах видно до раскрытия списка;
 его регрессия воспроизведена падающим тестом и исправлена.
 Адресный Vitest: проверены 107 сценариев; после исправлений последний
-повтор — 15/15. Playwright — 3/3. TypeScript, ESLint, Prettier, сборка,
+повтор — 15/15. Playwright — 5/5. TypeScript, ESLint, Prettier, сборка,
 Markdownlint и локальные ссылки проверены. Статус обязательного GitHub CI указан в PR. Независимое ревью кода
 и приёмка архитектором не заменяются автоматическими тестами.
 
 P07c/P07d и P08 не реализованы. Механизма актуального подтверждения замеров
 ещё нет; сохранённый ответ или подтверждённое допущение его не заменяют.
 Откат — предыдущая сборка frontend; изменения формата данных отсутствуют.
+
+Первый CI выявил два старых селектора «Источник» в сценариях версий BRD
+и мобильной клавиатуры. Они обновлены на «Открыть цитату»; проверки адреса,
+версии, фокуса и axe сохранены. Адресный повтор обоих сценариев — 2/2.
