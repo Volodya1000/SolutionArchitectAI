@@ -42,6 +42,7 @@ test('a provisioned project creates independent tasks and retains BRD and chat a
   const chat = await createChat(page);
   await input(page).fill('Непереданное сообщение первой задачи');
   await page.getByRole('link', { name: 'Настройки моделей', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Настройки моделей' })).toBeFocused();
   await page.goBack();
   await expect(page).toHaveURL(chat);
   await expect(input(page)).toHaveValue('Непереданное сообщение первой задачи');
@@ -69,7 +70,11 @@ async function verifySettings(page: Page) {
   await page.reload();
   await expect(settings).toHaveAttribute('aria-current', 'page');
   await page.getByRole('link', { name: 'В рабочую область' }).click();
+  const overview = page.getByRole('link', { name: 'Обзор проектирования', exact: true });
+  await expect(overview).toHaveAttribute('aria-current', 'page');
+  await expect(settings).not.toHaveAttribute('aria-current', 'page');
   await settings.press('Enter');
+  await expect(settings).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'Настройки моделей' })).toBeFocused();
   const refreshed = page.waitForResponse(
     (r) => r.url().endsWith('/api/model/connection') && r.request().method() === 'GET',
@@ -84,5 +89,6 @@ async function verifySettings(page: Page) {
   await expect(result).toContainText('Структурированный ответ: успешно');
   expect(probes).toEqual(['POST']);
   await page.getByRole('button', { name: 'Назад', exact: true }).click();
+  await expect(overview).toHaveAttribute('aria-current', 'page');
   await expect(settings).toBeFocused();
 }
