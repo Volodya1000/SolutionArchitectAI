@@ -10,6 +10,7 @@ import { ArchitectureSummary, ExpectedArtifacts } from './architecture-summary';
 import { Attention } from './attention';
 import blueprint from './blueprint.svg';
 import { DesignProgress } from './design-progress';
+import { useReadyProposal } from './use-ready-proposal';
 import { NextAction } from './next-action';
 import { OverviewMetrics } from './overview-metrics';
 
@@ -34,7 +35,10 @@ export function TaskOverview() {
   }, [location.hash, query.data]);
   return (
     <div className="workspace-content task-overview">
-      <h1>Обзор проектирования</h1>
+      <div className="overview-heading">
+        <h1>Обзор проектирования</h1>
+        {query.data && <AnalysisPicker overview={query.data} />}
+      </div>
       {query.isPending && <p role="status">Загружаем обзор задачи…</p>}
       {query.isError && (
         <>
@@ -63,6 +67,7 @@ function activeAnalysis(run: TaskOverviewData['selected_analysis'] | undefined):
 }
 
 function OverviewContent({ overview }: { overview: TaskOverviewData }) {
+  const pending = useReadyProposal(overview);
   return (
     <>
       <section className="overview-hero" aria-labelledby="overview-task-title">
@@ -84,11 +89,10 @@ function OverviewContent({ overview }: { overview: TaskOverviewData }) {
           </p>
         </div>
       </section>
-      <NextAction overview={overview} />
+      <NextAction overview={overview} pending={pending} />
       <OverviewMetrics metrics={overview.metrics} />
-      <AnalysisPicker overview={overview} />
       <div className="overview-columns">
-        <DesignProgress overview={overview} />
+        <DesignProgress overview={overview} proposal={pending ? pending.proposal_id : undefined} />
         <div className="overview-stack">
           <Attention overview={overview} />
           <ArchitectureSummary overview={overview} />

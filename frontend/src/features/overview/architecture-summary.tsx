@@ -32,11 +32,13 @@ export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }
             {architecture.cycle !== null && ` · цикл анализа ${architecture.cycle + 1}`}
           </p>
           {!architecture.valid && (
-            <p className="overview-warning">Структура рабочего черновика не прошла проверку.</p>
+            <p className="overview-warning">
+              Схемы недоступны. Структура рабочего черновика не прошла проверку.
+            </p>
           )}
           {!architecture.selected_analysis_matches && (
             <p className="overview-warning">
-              Модель основана на другом анализе или цикле. Её виды не подтверждают результат
+              Модель основана на другом анализе или цикле. Её схемы не подтверждают результат
               выбранного анализа.
             </p>
           )}
@@ -55,12 +57,12 @@ export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="overview-description">В сохранённой модели пока нет видов.</p>
-          )}
+          ) : architecture.valid ? (
+            <p className="overview-description">В сохранённой модели пока нет схем.</p>
+          ) : null}
           {architecture.has_more_views && (
             <p className="overview-description">
-              Показаны первые {architecture.views.length} из {architecture.views_count} видов.
+              Показаны первые {architecture.views.length} из {architecture.views_count} схем.
             </p>
           )}
         </>
@@ -89,9 +91,13 @@ export function ExpectedArtifacts({ overview }: { overview: TaskOverviewData }) 
       <div className="overview-card-heading">
         <h2 id="overview-artifacts-title">Результаты проектирования</h2>
         <span className="overview-count">
-          {architecture?.ready_artifacts_count ?? 0} из 7 готово
+          {architecture?.ready_artifacts_count ?? 0} из 7 согласовано
         </span>
       </div>
+      <p className="overview-description">
+        Считаются только согласованные артефакты. Наличие рабочего черновика не означает
+        согласования комплекта.
+      </p>
       {drafts.size > 0 && (
         <p className="overview-description">Для просмотра доступны файлы рабочего черновика.</p>
       )}

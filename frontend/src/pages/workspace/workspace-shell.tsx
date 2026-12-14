@@ -53,8 +53,8 @@ export function ThemeSelect() {
   );
 }
 
-export function ModelIndicator() {
-  return <ModelConnectionIndicator />;
+export function ModelIndicator({ active }: { active: boolean }) {
+  return <ModelConnectionIndicator active={active} />;
 }
 
 export function WorkspaceGate({

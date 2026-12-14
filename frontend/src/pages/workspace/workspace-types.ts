@@ -1,5 +1,6 @@
 import type { ChatListQuery } from '../discussions/chat-navigation';
 export type WorkspaceSection =
+  | 'settings'
   | 'overview'
   | 'chat'
   | 'documents'

@@ -3,66 +3,179 @@
 @import '../styles/discussions.css';
 @import '../styles/tasks.css';
 
-.model-connection {
-  position: relative;
-}
-.model-connection .model-connection-compact {
-  display: none;
-}
-.model-connection summary {
-  cursor: pointer;
+.model-indicator {
   display: flex;
-  max-width: 12rem;
-  white-space: normal;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  max-width: min(21vw, 19rem);
+  min-height: 36px;
+}
+.model-indicator small {
+  font-size: inherit;
+  white-space: nowrap;
+}
+.model-indicator small::before {
+  content: '· ';
+}
+.model-indicator:hover {
+  color: var(--brand);
+}
+.model-indicator span:not(.sr-only) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.model-settings {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  line-height: 1.5;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
-.model-connection-panel {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  z-index: 50;
-  width: min(25rem, calc(100vw - 2rem));
-  padding: 1rem;
+.settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.model-settings :is(h1, h2, h3, p, dl, dd) {
+  margin: 0;
+}
+.model-settings :is(h1, h2, h3) {
+  font-weight: 700;
+}
+.model-settings h1 {
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+.model-settings h2 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.model-settings h3 {
+  margin-top: 24px;
+  font-size: 15px;
+}
+.model-settings p {
+  color: var(--muted);
+  margin-top: 8px;
+}
+.model-settings [role='alert'] {
+  color: var(--amber);
+}
+.model-settings .button,
+.settings-results p {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.model-settings svg {
+  flex: none;
+}
+.settings-columns {
+  display: grid;
+  grid-template-columns: minmax(290px, 1fr) minmax(0, 2.1fr);
+  gap: 18px;
+  margin-top: 22px;
+  align-items: start;
+}
+.settings-columns section {
+  background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--surface);
+  box-shadow: var(--shadow);
+  border-radius: 12px;
+  padding: 22px;
+}
+.settings-columns .button {
+  margin-top: 18px;
+}
+.settings-model,
+.model-settings dl {
+  padding: 16px;
+  background: var(--wash);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-top: 18px;
+  display: flex;
+  gap: 14px;
+}
+.settings-model {
+  color: var(--brand);
+  background: var(--lilac);
+  border-color: var(--brand);
+  align-items: center;
+}
+.settings-model p {
+  margin: 0;
+  font-size: 13px;
+}
+.model-settings dl {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.model-settings dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.model-settings dd {
+  font-family: monospace;
+  margin-top: 4px;
+}
+.settings-state {
+  color: var(--muted);
+  background: var(--wash);
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.settings-results {
+  display: grid;
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 6px;
+}
+.settings-results p {
   color: var(--ink);
-  box-shadow: 0 8px 24px #0003;
-  overflow-wrap: anywhere;
-  max-height: 75vh;
-  overflow-y: auto;
 }
-.model-connection-panel p {
-  margin: 0.65rem 0;
+@media (max-width: 1040px) {
+  .settings-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
-.model-connection-panel button {
-  white-space: normal;
-}
-
 @media (max-width: 680px) {
   .topbar-actions {
     flex-shrink: 0;
+    gap: 6px;
   }
-  .model-connection .model-connection-label {
+  .model-indicator {
+    max-width: 24vw;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    font-size: 11px;
+  }
+  .model-indicator svg {
     display: none;
   }
-  .model-connection .model-connection-compact {
-    display: inline;
+  .model-indicator span {
+    max-width: 100%;
   }
-  .model-connection summary {
-    max-width: 7rem;
+  .model-indicator small::before {
+    content: none;
+  }
+  .model-indicator small {
+    display: block;
     font-size: 10px;
   }
-  .model-connection-panel {
-    position: fixed;
-    right: 1rem;
-    top: 5rem;
+  .model-settings h1 {
+    font-size: 24px;
   }
-}
-
-.model-connection summary > span {
-  width: auto;
-  height: auto;
-  border-radius: 0;
-  background: none;
+  .settings-columns section {
+    padding: 16px;
+  }
 }

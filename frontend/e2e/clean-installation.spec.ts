@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createChat, send, waitForCompletedResponse } from './chat-helpers';
+import { createChat, input, send, waitForCompletedResponse } from './chat-helpers';
 
 async function newTask(page: Page, name: string) {
   await page.getByRole('button', { name: /^Выбрать проект и задачу:/ }).click();
@@ -14,7 +14,8 @@ test('a provisioned project creates independent tasks and retains BRD and chat a
   page,
 }, info) => {
   test.setTimeout(60000);
-  await page.goto('/');
+  await verifySettings(page);
+
   const first = await newTask(page, `Первая задача ${crypto.randomUUID()}`);
   await page.getByRole('link', { name: 'Документы', exact: true }).click();
   await page.getByLabel('Новый документ', { exact: true }).setInputFiles({
@@ -32,13 +33,19 @@ test('a provisioned project creates independent tasks and retains BRD and chat a
   await expect(page.getByRole('button', { name: 'История версий rooms.md' })).toHaveCount(0);
   await page.goto(`${first}/documents`);
   await expect(page.getByRole('button', { name: 'История версий rooms.md' })).toBeVisible();
-  await page.locator('summary').filter({ hasText: 'fake-chat' }).click();
-  const connection = page.getByRole('region', { name: 'Подключение модели' });
-  await expect(connection).toContainText('Fake');
-  await connection.getByRole('button', { name: 'Проверить подключение' }).click();
-  await expect(connection.getByRole('status')).toContainText('Чат: успешно. JSON: успешно.');
-  await page.locator('summary').filter({ hasText: 'fake-chat' }).click();
+  const indicator = page.getByRole('link', { name: /Подключение модели: fake-chat/ });
+  await indicator.click();
+  await expect(page).toHaveURL(new RegExp(first + '/model-settings$'));
+  await page.getByRole('button', { name: 'Назад', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(first + '/documents$'));
+  await expect(indicator).toBeFocused();
   const chat = await createChat(page);
+  await input(page).fill('Непереданное сообщение первой задачи');
+  await page.getByRole('link', { name: 'Настройки моделей', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Настройки моделей' })).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(chat);
+  await expect(input(page)).toHaveValue('Непереданное сообщение первой задачи');
   await send(page, 'История первой задачи после установки');
   await waitForCompletedResponse(page);
   await page.reload();
@@ -50,3 +57,38 @@ test('a provisioned project creates independent tasks and retains BRD and chat a
     contentType: 'application/json',
   });
 });
+
+async function verifySettings(page: Page) {
+  const probes: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/model/check')) probes.push(request.method());
+  });
+  await page.goto('/model-settings');
+  const settings = page.getByRole('link', { name: 'Настройки моделей', exact: true });
+  const connection = page.getByRole('region', { name: 'Подключение модели' });
+  await expect(connection).toContainText('Тестовая модель');
+  await page.reload();
+  await expect(settings).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('link', { name: 'В рабочую область' }).click();
+  const overview = page.getByRole('link', { name: 'Обзор проектирования', exact: true });
+  await expect(overview).toHaveAttribute('aria-current', 'page');
+  await expect(settings).not.toHaveAttribute('aria-current', 'page');
+  await settings.press('Enter');
+  await expect(settings).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { name: 'Настройки моделей' })).toBeFocused();
+  const refreshed = page.waitForResponse(
+    (r) => r.url().endsWith('/api/model/connection') && r.request().method() === 'GET',
+  );
+  await page.getByRole('button', { name: 'Обновить профиль' }).click();
+  expect((await refreshed).ok()).toBe(true);
+  await expect(connection).toContainText('Не проверено');
+  expect(probes).toEqual([]);
+  await connection.getByRole('button', { name: 'Проверить подключение' }).click();
+  const result = connection.getByRole('status');
+  await expect(result).toContainText('Чат: успешно');
+  await expect(result).toContainText('Структурированный ответ: успешно');
+  expect(probes).toEqual(['POST']);
+  await page.getByRole('button', { name: 'Назад', exact: true }).click();
+  await expect(overview).toHaveAttribute('aria-current', 'page');
+  await expect(settings).toBeFocused();
+}

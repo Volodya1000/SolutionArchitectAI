@@ -86,23 +86,6 @@
   color: var(--accent);
 }
 
-.local-badge {
-  font-size: 11px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-
-.local-badge > span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  display: inline-block;
-}
-
 .theme-control {
   display: flex;
   align-items: center;
@@ -157,10 +140,6 @@
 }
 
 @media (max-width: 1000px) {
-  .local-badge {
-    display: none;
-  }
-
   .topbar {
     padding-inline: 20px;
   }

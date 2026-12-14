@@ -36,11 +36,25 @@ test('the real register exposes search and scoped actions on the first desktop a
       await page.getByRole('heading', { level: 1 }).click();
       await page.keyboard.press('/');
       await expect(search).toBeFocused();
-      await page.getByRole('button', { name: 'Нефункциональные 1', exact: true }).click();
+      const category = page.getByRole('button', { name: 'Нефункциональные 1', exact: true });
+      await category.click();
+      await expect(category).toHaveAttribute('aria-pressed', 'true');
       await search.fill('20 пользователей');
       await expect(page.getByRole('table', { name: 'Кандидаты требований' })).toContainText(
         'NFR-отклик',
       );
+      await expect(page).toHaveURL(
+        (url) =>
+          url.searchParams.get('category') === 'non_functional' &&
+          url.searchParams.get('q') === '20 пользователей',
+      );
+      await expect(category).toHaveAttribute('aria-pressed', 'true');
+      const address = page.url();
+      await page.getByRole('link', { name: /^Подключение модели:/ }).click();
+      await page.getByRole('button', { name: 'Назад', exact: true }).click();
+      await expect(page).toHaveURL(address);
+      await expect(search).toHaveValue('20 пользователей');
+      await expect(category).toHaveAttribute('aria-pressed', 'true');
       const source = page.getByRole('link', { name: /^Источник ·/ });
       await expect(source).toHaveAttribute(
         'href',

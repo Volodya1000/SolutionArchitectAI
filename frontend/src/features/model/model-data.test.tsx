@@ -394,13 +394,16 @@ it.each(['stay', 'switch', 'leave'])(
       return;
     }
     const stay = action === 'stay';
+    // Mutation completion precedes the router transition and the refreshed options.
+    expect(await screen.findByRole('option', { name: chat.title })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(address.textContent).toBe(
+        '/model?talk=' + (stay ? firstFlowId + '&discussion=' + chat.id : secondFlowId),
+      ),
+    );
     expect(screen.getByLabelText('Предмет обсуждения')).toHaveValue(
       stay ? firstFlowId : secondFlowId,
     );
     expect(screen.getByLabelText('Обсуждение проекта')).toHaveValue(stay ? chat.id : '');
-    expect(address.textContent).toBe(
-      '/model?talk=' + (stay ? firstFlowId + '&discussion=' + chat.id : secondFlowId),
-    );
-    expect(screen.getByRole('option', { name: chat.title })).toBeInTheDocument();
   },
 );

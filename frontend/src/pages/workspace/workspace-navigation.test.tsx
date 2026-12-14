@@ -177,3 +177,12 @@ it('marks the model workspace as a separate page with the same analysis context'
     'aria-current',
   );
 });
+
+it('opens model settings from the menu without a selected task', () => {
+  showNavigation('/', 'overview');
+  expect(screen.getByRole('link', { name: 'Настройки моделей' })).toHaveAttribute(
+    'href',
+    '/model-settings',
+  );
+  expect(screen.queryByText('Рабочее место архитектора')).not.toBeInTheDocument();
+});

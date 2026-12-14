@@ -1,10 +1,23 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { setupServer } from 'msw/node';
-import { ModelConnectionIndicator } from './model-connection';
+import { MemoryRouter } from 'react-router';
+import { ModelSettings } from './model-connection';
+
+function showSettings() {
+  const client = new QueryClient();
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <ModelSettings canReturn={false} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  return client;
+}
 
 const server = setupServer();
 beforeAll(() => server.listen());
@@ -34,23 +47,22 @@ it('shows the destination and checks the displayed profile on demand without bud
       return HttpResponse.json({ chat_ok: true, structured_ok: true, error: null });
     }),
   );
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <ModelConnectionIndicator />
-    </QueryClientProvider>,
-  );
-  await userEvent.click(await screen.findByText('local-model · Локальная'));
+  showSettings();
+  expect(await screen.findByText('local-model')).toBeVisible();
+  expect(screen.getByText('Локальная')).toBeVisible();
   expect(screen.getByText(/http:\/\/gpu-box:1234\/v1/)).toBeVisible();
   expect(checks).toBe(0);
   await userEvent.click(screen.getByRole('button', { name: 'Проверить подключение' }));
-  expect(await screen.findByRole('status')).toHaveTextContent('Чат: успешно. JSON: успешно.');
+  expect(await screen.findByText('Чат: успешно')).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent('Структурированный ответ: успешно');
   profile = 'changed';
   await userEvent.click(screen.getByRole('button', { name: 'Обновить профиль' }));
   expect(await screen.findByText(/http:\/\/gpu-box:4321\/v1/)).toBeVisible();
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
   expect(checks).toBe(1);
   await userEvent.click(screen.getByRole('button', { name: 'Проверить подключение' }));
-  expect(await screen.findByRole('status')).toHaveTextContent('Чат: успешно. JSON: успешно.');
+  expect(await screen.findByText('Чат: успешно')).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent('Структурированный ответ: успешно');
   expect(checks).toBe(2);
 });
 
@@ -69,12 +81,61 @@ it('explains a provider outage after a successful chat probe', async () => {
       HttpResponse.json({ chat_ok: true, structured_ok: false, error: 'unavailable' }),
     ),
   );
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <ModelConnectionIndicator />
-    </QueryClientProvider>,
-  );
-  await userEvent.click(await screen.findByText('gemini-model · Внешняя'));
+  showSettings();
+  expect(await screen.findByText('gemini-model')).toBeVisible();
+  expect(screen.getByText('Внешняя')).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Проверить подключение' }));
   expect(await screen.findByRole('status')).toHaveTextContent('Провайдер недоступен');
+});
+
+const local = {
+  config_digest: 'one',
+  model: 'Модель 1',
+  endpoint: 'http://localhost:3001/v1',
+  mode: 'local',
+  structured_mode: 'json_text',
+};
+it('allows recovery from an unavailable profile and distinguishes a skipped JSON probe', async () => {
+  server.use(
+    http.get('/api/model/connection', () => new HttpResponse(null, { status: 503 }), {
+      once: true,
+    }),
+    http.get('/api/model/connection', () => HttpResponse.json(local)),
+    http.post('/api/model/check', () =>
+      HttpResponse.json({ chat_ok: false, structured_ok: false, error: 'connection' }),
+    ),
+  );
+  showSettings();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Профиль недоступен');
+  expect(screen.queryByRole('button', { name: 'Проверить подключение' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'Обновить профиль' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Проверить подключение' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('Нет соединения');
+  expect(screen.getByText(/не проверялся из-за ошибки чата/)).toBeVisible();
+});
+
+it('ignores a late success for the previous profile while the next one is unverified', async () => {
+  let release = () => {};
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http.get('/api/model/connection', () => HttpResponse.json(local), { once: true }),
+    http.get('/api/model/connection', () =>
+      HttpResponse.json({ ...local, config_digest: 'two', model: 'Модель 2' }),
+    ),
+    http.post('/api/model/check', async () => {
+      await pending;
+      return HttpResponse.json({ chat_ok: true, structured_ok: true, error: null });
+    }),
+  );
+  const client = showSettings();
+  await userEvent.click(await screen.findByRole('button', { name: 'Проверить подключение' }));
+  expect(screen.getByText('Идёт проверка')).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Обновить профиль' }));
+  expect(await screen.findByText('Модель 2')).toBeVisible();
+  release();
+  await waitFor(() => expect(client.isMutating()).toBe(0));
+  expect(screen.getByText('Не проверено')).toBeVisible();
+  expect(screen.queryByText(/успешно/)).toBeNull();
 });
