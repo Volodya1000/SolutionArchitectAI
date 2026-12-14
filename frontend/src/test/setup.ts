@@ -15,6 +15,7 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 Element.prototype.scrollIntoView = vi.fn();
+Element.prototype.scrollTo = vi.fn();
 globalThis.ResizeObserver = class {
   observe() {}
   unobserve() {}
