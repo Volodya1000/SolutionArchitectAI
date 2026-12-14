@@ -303,9 +303,13 @@ it('uploads a document and retries a lost response with the same operation', asy
     type: 'text/plain',
   });
   await userEvent.upload(screen.getByLabelText('Новый документ'), file);
-  await userEvent.click(screen.getByRole('button', { name: 'Загрузить документ' }));
+  const submit = screen.getByRole('button', { name: 'Загрузить документ' });
+  await waitFor(() => expect(submit).toBeEnabled());
+  await userEvent.click(submit);
   expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось соединиться');
-  await userEvent.click(screen.getByRole('button', { name: 'Повторить загрузку' }));
+  const retry = screen.getByRole('button', { name: 'Повторить загрузку' });
+  await waitFor(() => expect(retry).toBeEnabled());
+  await userEvent.click(retry);
   expect(
     await screen.findByText('Версия сохранена. Ранее загруженные версии доступны в истории.'),
   ).toBeVisible();
@@ -344,7 +348,9 @@ it('shows version history, opens an immutable source and uploads an explicit rev
     screen.getByLabelText('Новая редакция BRD.md'),
     new File(['Новые требования'], 'BRD-2.md', { type: 'text/markdown' }),
   );
-  await userEvent.click(screen.getByRole('button', { name: 'Загрузить редакцию' }));
+  const submit = screen.getByRole('button', { name: 'Загрузить редакцию' });
+  await waitFor(() => expect(submit).toBeEnabled());
+  await userEvent.click(submit);
   expect(
     await screen.findByText('Версия сохранена. Ранее загруженные версии доступны в истории.'),
   ).toBeVisible();
