@@ -106,7 +106,7 @@ export function AnswerForm({
 }
 
 function requiresFactualResolution(question: Question) {
-  return question.status === 'assumed' && Boolean(question.mandatory_conflict);
+  return Boolean(question.mandatory_conflict) && !question.mandatory_conflict_resolved;
 }
 
 function AnswerStatus({

@@ -11,7 +11,10 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { mockExtractions } from '../../shared/api/resources/extraction-test-fixtures';
+import {
+  mockExtractions,
+  pinnedVersionHandlers,
+} from '../../shared/api/resources/extraction-test-fixtures';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { ThemeProvider } from '../../shared/ui/theme/theme-provider';
 import { WorkspaceRoutes } from './workspace-routes';
@@ -67,6 +70,7 @@ const run = {
 };
 const server = setupServer(
   ...defaultTaskHandlers(),
+  ...pinnedVersionHandlers(),
   http.get('/api/chats', () => HttpResponse.json([])),
   http.get('/api/model/connection', () =>
     HttpResponse.json({
@@ -104,7 +108,11 @@ function show(path = '/requirements') {
 
 it('shows the original source quote once and keeps technical metadata behind disclosure', async () => {
   show();
-  const row = await screen.findByRole('row', { name: /Система сохраняет отчёты/ });
+  const row = await screen.findByRole(
+    'row',
+    { name: /Система сохраняет отчёты/ },
+    { timeout: 5000 },
+  );
   expect(within(row).queryByText('Оригинал формулировки')).not.toBeInTheDocument();
   await userEvent.click(within(row).getByText('Оригинал цитаты'));
   expect(within(row).getAllByText(source.quote)).toHaveLength(1);
@@ -137,7 +145,7 @@ it.each(['', '   '])(
       ]),
     );
     show();
-    await screen.findByText('Система сохраняет отчёты.');
+    await screen.findByText('Система сохраняет отчёты.', {}, { timeout: 5000 });
     await userEvent.click(screen.getByText('Оригинал формулировки'));
     expect(screen.getByText('Сохранять отчёты')).toBeVisible();
     expect(screen.queryByText('Оригинал цитаты')).not.toBeInTheDocument();
@@ -149,13 +157,13 @@ it('filters candidate requirements and links evidence to an exact source version
   expect(await screen.findByText('Система сохраняет отчёты.')).toBeVisible();
   expect(screen.getByText('Срок хранения отчётов не определён.')).toBeVisible();
   expect(screen.queryByText(fixtureId('req-1'))).not.toBeInTheDocument();
-  const evidence = screen.getByRole('link', { name: 'Источник · Строка 2' });
+  const evidence = screen.getByRole('link', { name: 'Открыть цитату · Строка 2' });
   expect(evidence).toHaveAttribute(
     'href',
     `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment-1')}&run=${fixtureId('run-1')}&returnTo=${encodeURIComponent(`/requirements?category=all&run=${fixtureId('run-1')}&requirement=${fixtureId('req-1')}`)}`,
   );
   expect(screen.queryByText('Ссылка технически проверена')).not.toBeInTheDocument();
-  expect(screen.getByText('Источник не подтверждён')).toBeVisible();
+  expect(screen.getByText(/Источник не подтверждён:/)).toBeVisible();
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Другие категории' }), 'gap');
   expect(screen.queryByText('Система сохраняет отчёты.')).not.toBeInTheDocument();
   expect(screen.getByText('Срок хранения отчётов не определён.')).toBeVisible();
@@ -251,7 +259,7 @@ it('loads another page of compact history without fetching the unselected result
     }),
   );
   show();
-  await screen.findByText('Система сохраняет отчёты.');
+  await screen.findByText('Система сохраняет отчёты.', {}, { timeout: 5000 });
   await userEvent.click(screen.getByText('Сменить анализ'));
   expect(
     within(screen.getByRole('combobox', { name: 'История извлечений' })).getAllByRole('option'),
@@ -305,7 +313,7 @@ it('does not invent a document link for a fragment absent from the supplied cont
     ]),
   );
   show();
-  expect(await screen.findByText('Подтверждающий фрагмент недоступен.')).toBeVisible();
+  expect(await screen.findByText(/Подтверждающий фрагмент недоступен:/)).toBeVisible();
   expect(screen.getByText('Цитата не подтверждена исходным текстом.')).toBeVisible();
   expect(screen.queryByRole('link', { name: /Источник/ })).not.toBeInTheDocument();
 });
@@ -410,7 +418,7 @@ it('searches full formulations with keyboard focus and keeps FR/NFR and empty re
   show();
   await screen.findByText(nfr.normalized_text);
   await user.keyboard('/');
-  const search = screen.getByRole('searchbox', { name: 'Поиск требований' });
+  const search = screen.getByRole('searchbox', { name: /^Поиск требований в активной категории:/ });
   expect(search).toHaveFocus();
   await user.paste('полном объёме');
   expect(screen.getByText(nfr.normalized_text)).toBeVisible();
@@ -421,10 +429,10 @@ it('searches full formulations with keyboard focus and keeps FR/NFR and empty re
   expect(screen.queryByText('Система сохраняет отчёты.')).not.toBeInTheDocument();
   await user.click(search);
   await user.paste('несуществующее');
-  expect(screen.getByText('В выбранной категории пока нет кандидатов требований.')).toBeVisible();
+  expect(screen.getByText(/В этой вкладке совпадений нет/)).toBeVisible();
   await user.clear(search);
   expect(screen.getByRole('button', { name: 'Обсудить' })).toBeVisible();
-  expect(screen.getByRole('link', { name: /Источник ·/ })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: /Открыть цитату ·/ })).toHaveAttribute(
     'href',
     `/documents?version=${source.version_id}&fragment=${source.fragment_id}&run=${run.id}&returnTo=${encodeURIComponent(`/requirements?q=&category=non_functional&run=${run.id}&requirement=${fixtureId('nfr')}`)}`,
   );

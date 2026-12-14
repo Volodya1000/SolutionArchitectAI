@@ -46,7 +46,7 @@ test('immutable BRD versions produce a persisted A-01 registry with exact source
   await expect(registry.getByRole('row')).not.toHaveCount(1);
   await expect(page.getByText('Весь текст документа обработан.')).toBeVisible();
   const registryUrl = page.url();
-  const evidence = registry.getByRole('link', { name: /Источник/ }).first();
+  const evidence = registry.getByRole('link', { name: /^Открыть цитату ·/ }).first();
   await expect(evidence).toHaveAttribute('href', new RegExp(`version=${versionId}&fragment=`));
   await evidence.click();
   await expect(page.getByRole('region', { name: `${name} · v1` })).toBeVisible();
@@ -55,7 +55,7 @@ test('immutable BRD versions produce a persisted A-01 registry with exact source
   );
   await page.goto(registryUrl);
   await openAnalysisDetails(page, 'Извлечение завершено');
-  await expect(registry.getByRole('link', { name: /Источник/ }).first()).toBeVisible();
+  await expect(registry.getByRole('link', { name: /^Открыть цитату ·/ }).first()).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 

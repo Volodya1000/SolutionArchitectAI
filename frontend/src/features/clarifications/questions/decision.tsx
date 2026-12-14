@@ -23,11 +23,8 @@ export function HumanDecision({
 }) {
   return (
     <article className="human-decision" id={`decision-${decision.decision_id}`} tabIndex={-1}>
-      <strong>
-        {decision.kind === 'assumption'
-          ? assumptionHeadline[decision.resolution]
-          : 'Добавил архитектор'}
-      </strong>
+      <DecisionHeading decision={decision} />
+      <p className="notice">Решение архитектора не подтверждает замер или факт автоматически.</p>
       <p>{displayText(decision.text)}</p>
       <dl className="metadata-grid">
         <dt>Автор</dt>
@@ -187,5 +184,18 @@ function ResolveDecision({ decision }: { decision: Decision }) {
         </Button>
       )}
     </form>
+  );
+}
+
+function DecisionHeading({ decision }: { decision: Decision }) {
+  return (
+    <>
+      <strong>
+        {decision.kind === 'assumption'
+          ? assumptionHeadline[decision.resolution]
+          : 'Ответ сохранён'}
+      </strong>
+      {decision.kind === 'answer' && <p>Добавил архитектор</p>}
+    </>
   );
 }

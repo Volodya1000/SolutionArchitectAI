@@ -1,5 +1,8 @@
+import { SourceGroupLabel } from '../../../shared/ui/labels/source-group-label';
+import { groupSources } from '../../../shared/ui/labels/group-sources';
+import { displayTitle, sourceLabel } from '../../../shared/ui/content/display-text';
 import type { Requirement } from '../../../shared/api/resources/extractions';
-import { displayText, sameDisplayText } from '../../../shared/ui/content/display-text';
+import { displayText } from '../../../shared/ui/content/display-text';
 import { ReadableContent } from '../../../shared/ui/content/readable-content';
 import { type Question } from '../../../shared/api/resources/clarifications';
 import { PinnedSource } from '../discussion/discussion-subject';
@@ -24,17 +27,26 @@ export function QuestionDetails({
   const Heading = headingTags[headingLevel];
   return (
     <>
-      <Heading>{displayText(question.text)}</Heading>
       <p className="notice question-metadata">
         <span>{questionStatuses[question.status]}</span> ·{' '}
         <span>{question.blocking ? 'Блокирующий' : 'Неблокирующий'}</span>
       </p>
-      {!sameDisplayText(question.text, question.dependent_decision) &&
-        !sameDisplayText(question.basis, question.dependent_decision) && (
-          <p className="question-dependent">{displayText(question.dependent_decision)}</p>
-        )}
-      {!sameDisplayText(question.text, question.basis) && <ReadableContent text={question.basis} />}
-      <QuestionRequirementLinks requirements={requirements} question={question} runId={runId} />
+      <div className="question-context">
+        <section>
+          <QuestionRequirementLinks requirements={requirements} question={question} runId={runId} />
+          <strong>Что известно из основания</strong>
+          <ReadableContent text={question.basis} />
+        </section>
+        <section>
+          <strong>Что нужно уточнить</strong>
+          <Heading>{displayText(question.text)}</Heading>
+          <strong>Риск и зависимое решение</strong>
+          <p>{displayText(question.dependent_decision)}</p>
+          <p className="notice">
+            Решение принимает архитектор. Сохранённый ответ не подтверждает факт или замер.
+          </p>
+        </section>
+      </div>
       {unresolvedMandatoryConflict(question) && (
         <p className="notice error-text" role="alert">
           {question.mandatory_conflict}
@@ -49,13 +61,21 @@ export function QuestionDetails({
         <details>
           <summary>Источники вопроса: {question.sources.length}</summary>
           <p>Чтобы вернуться к вопросу, нажмите «Назад» в браузере.</p>
-          {question.sources.map((source, index) => (
-            <PinnedSource
-              returnId={question.id + ':' + question.revision + ':' + index}
-              key={`${source.fragment_id}:${index}`}
-              source={source}
-              runId={runId}
-            />
+          {groupSources(question.sources).map(([key, entries], groupIndex) => (
+            <div key={key}>
+              <p className="notice">
+                Источники · {groupIndex + 1} · <SourceGroupLabel source={entries[0]!.source} />
+              </p>
+              {entries.map(({ source, index }) => (
+                <PinnedSource
+                  returnId={question.id + ':' + question.revision + ':' + index}
+                  key={`${source.fragment_id}:${index}`}
+                  source={source}
+                  runId={runId}
+                  linkLabel={`Источник · ${sourceLabel(source)} · ${displayTitle(source.quote, 'Фрагмент', 80)}`}
+                />
+              ))}
+            </div>
           ))}
         </details>
       )}

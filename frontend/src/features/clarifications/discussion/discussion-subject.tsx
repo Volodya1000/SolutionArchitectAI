@@ -104,11 +104,13 @@ export function PinnedSource({
   runId,
   displayedText,
   returnId,
+  linkLabel,
 }: {
   source: SourceRef;
   runId: string | null;
   displayedText?: string;
   returnId?: string;
+  linkLabel?: string;
 }) {
   const query = new URLSearchParams({
     version: source.version_id ?? '',
@@ -129,7 +131,7 @@ export function PinnedSource({
           onClick={returnId ? remember : undefined}
           to={`/documents?${query.toString()}`}
         >
-          Источник · {sourceLabel(source)}
+          {linkLabel ?? `Источник · ${sourceLabel(source)}`}
         </Link>
       ) : (
         <p className="notice">Адресуемый источник недоступен.</p>

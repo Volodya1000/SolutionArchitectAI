@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fixtureId, fixtureHash } from '../../../shared/api/resources/test-network-fixtures';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -45,13 +46,15 @@ it('keeps old and new source wording comparable without binding an old version t
     ],
   });
   render(
-    <MemoryRouter>
-      <QuestionDetails
-        question={question}
-        runId={fixtureId('current-run')}
-        compactSources={false}
-      />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <QuestionDetails
+          question={question}
+          runId={fixtureId('current-run')}
+          compactSources={false}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
   expect(screen.getByText('Хранить отчёты 30 дней.')).not.toBeVisible();
   await userEvent.click(screen.getByText('Изменение основания'));
@@ -71,4 +74,48 @@ it('keeps old and new source wording comparable without binding an old version t
     'href',
     `/documents?version=${fixtureId('v2')}&fragment=${fixtureId('fragment-v2')}&run=${fixtureId('current-run')}`,
   );
+});
+
+it('keeps the performance target separate from missing measurements', () => {
+  const requirementId = fixtureId('n01');
+  const question = questionSchema.parse({
+    id: fixtureId('measurement-question'),
+    gap_key: 'measurement',
+    revision: 1,
+    text: 'Подтверждено ли время ответа?',
+    basis: 'Замера для 10 одновременных аналитиков пока нет.',
+    dependent_decision: 'Риск задержки свыше 5 секунд; нужен контрольный прогон.',
+    blocking: true,
+    requirement_ids: [requirementId],
+    sources: [],
+    status: 'open',
+    previous_basis: null,
+    previous_sources: [],
+    mandatory_conflict: null,
+    source_fingerprints: {},
+    requirement_fingerprints: {},
+    requirement_basis_fingerprints: {},
+  });
+  render(
+    <MemoryRouter>
+      <QuestionDetails
+        question={question}
+        runId={fixtureId('run')}
+        requirements={[
+          {
+            id: requirementId,
+            category: 'non_functional',
+            status: 'needs_review',
+            sources: [],
+            original_text: 'N-01: до 5 секунд при 10 одновременных аналитиках.',
+            normalized_text: 'Цель: до 5 секунд при 10 одновременных аналитиках.',
+          },
+        ]}
+      />
+    </MemoryRouter>,
+  );
+  expect(screen.getByText(/Цель: до 5 секунд при 10 одновременных аналитиках/)).toBeVisible();
+  expect(screen.getByText('Замера для 10 одновременных аналитиков пока нет.')).toBeVisible();
+  expect(screen.getByText(/Решение принимает архитектор/)).toBeVisible();
+  expect(screen.queryByText('Замер подтверждён')).not.toBeInTheDocument();
 });
