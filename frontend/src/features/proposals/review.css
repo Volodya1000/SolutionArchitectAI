@@ -360,14 +360,24 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.proposals-page {
+/* Keep the inset on the heading so scrolled text cannot peek above the sticky decision. */
+.workspace-content.proposals-page {
+  padding-top: 0;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
+}
+.proposals-page .proposals-heading {
+  padding-top: 25px;
+}
+@media (max-width: 800px) {
+  .proposals-page .proposals-heading {
+    padding-top: 20px;
+  }
 }
 .proposals-page .proposal-card :is(button, summary, a, input, textarea, select) {
   scroll-margin-block: 12px;
 }
-@media (min-height: 620px) {
+@media (min-height: 620px), (min-width: 680px) and (min-height: 420px) {
   .proposals-page
     .dialogue-summary:has(.proposal-action-buttons button):not(
       :has([data-rejecting='true'], [role='alert'], .notice)
