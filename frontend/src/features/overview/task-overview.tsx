@@ -1,3 +1,4 @@
+import { CheckSummary } from '../../shared/ui/labels/check-summary';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
@@ -91,6 +92,7 @@ function OverviewContent({ overview }: { overview: TaskOverviewData }) {
       </section>
       <NextAction overview={overview} pending={pending} />
       <OverviewMetrics metrics={overview.metrics} />
+      {overview.architecture && <CheckSummary />}
       <div className="overview-columns">
         <DesignProgress overview={overview} proposal={pending ? pending.proposal_id : undefined} />
         <div className="overview-stack">

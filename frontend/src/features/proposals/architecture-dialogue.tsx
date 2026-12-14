@@ -1,3 +1,4 @@
+import { useChecks, correction } from '../../shared/api/queries/checks';
 import { z } from 'zod';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { useReturnPoint } from '../../shared/ui/navigation/use-return-point';
@@ -164,8 +165,18 @@ function DialogueSelection({ view, calls, selected }: DialogueProps) {
   );
 }
 
-function initialRequest(parent?: ProposalView) {
-  return parent?.request_text ?? '';
+function useCheckRequest(focus: Focus) {
+  const [params] = useSearchParams();
+  const id = params.get('check');
+  const { data } = useChecks(Boolean(id));
+  const entry = data?.history.find((r) => r.command.operation_id === id);
+  if (!entry || !id || !data?.current_ids.includes(id) || entry.outcome !== 'violation') return '';
+  const { declaration, draft } = entry.command;
+  return declaration.flow_id === focus.subject_id &&
+    draft.digest === focus.expected_digest &&
+    draft.version === focus.expected_version
+    ? correction(entry).slice(0, 1800)
+    : '';
 }
 export function DialogueRequest({
   chatId,
@@ -178,7 +189,7 @@ export function DialogueRequest({
 }) {
   const scope = useTaskScope();
   const draftKey = requestKey(scope.taskId, chatId, focus, parent);
-  const [text, setText] = useState(() => sessionStore.get(draftKey) ?? initialRequest(parent));
+  const { text, setText } = useRequestText(draftKey, focus, parent);
   const { ref, remember } = useReturnPoint<HTMLTextAreaElement>(draftKey);
   const [confirmed, confirm] = useState(false);
   const { mutation, pending } = useDialogueCommand(chatId, parent?.proposal_id, (sent) => {
@@ -385,4 +396,11 @@ function BackToProposal({ draftKey }: { draftKey: string }) {
       Вернуться к предложению
     </TaskLink>
   ) : null;
+}
+
+function useRequestText(draftKey: string, focus: Focus, parent?: ProposalView) {
+  const suggestion = useCheckRequest(focus);
+  const [edited, setText] = useState(() => sessionStore.get(draftKey));
+  const text = edited ?? parent?.request_text ?? suggestion;
+  return { text, setText };
 }

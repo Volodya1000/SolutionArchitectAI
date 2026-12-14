@@ -22,11 +22,16 @@ async def test_retry_journal_migration_downgrades_and_returns_to_actual_head(
         config.set_main_option("path_separator", "os")
         config.attributes["connection"] = connection
         command.downgrade(config, "0026_chat_sketches")
+        assert connection.scalar(text("SELECT to_regclass('architecture_check_records')")) is None
         assert connection.scalar(text("SELECT to_regclass('extraction_retry_operations')")) is None
         command.upgrade(config, "head")
         assert (
+            connection.scalar(text("SELECT to_regclass('architecture_check_records')"))
+            == "architecture_check_records"
+        )
+        assert (
             connection.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0028_evidence_recovery"
+            == "0029_architecture_checks"
         )
         assert (
             connection.scalar(text("SELECT to_regclass('extraction_retry_operations')"))

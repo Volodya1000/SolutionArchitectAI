@@ -1,3 +1,4 @@
+import { CheckSummary } from '../../shared/ui/labels/check-summary';
 import type { ClarificationView } from '../../shared/api/resources/clarifications';
 import { useQuery } from '@tanstack/react-query';
 import { discussionOptions } from '../../shared/api/queries/discussion-queries';
@@ -29,6 +30,7 @@ export function ChatContext({
         renderSummary={(view) => (
           <section className="surface-card chat-attention" aria-label="Контекст обсуждения">
             <h2>Контекст обсуждения</h2>
+            <CheckSummary />
             {view && runId ? (
               <QuestionLinks view={view} runId={runId} />
             ) : (
@@ -48,6 +50,7 @@ export function ChatContext({
       {binding.isSuccess && (
         <section className="surface-card chat-attention" aria-label="Контекст задачи">
           <h2>Контекст задачи</h2>
+          <CheckSummary />
           {runId ? <AnalysisQuestions runId={runId} /> : <CurrentTask />}
         </section>
       )}

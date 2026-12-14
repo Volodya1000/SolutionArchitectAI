@@ -148,7 +148,8 @@ function designStages(overview: TaskOverviewData, proposal: string | undefined):
       title: 'Проверить решение',
       icon: ShieldCheck,
       state: 'unknown',
-      label: 'Нет сводки',
+      label: 'К проверкам',
+      href: '/checks',
     },
     {
       title: 'Опубликовать редакцию',

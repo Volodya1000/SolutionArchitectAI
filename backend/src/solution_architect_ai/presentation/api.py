@@ -14,6 +14,7 @@ from solution_architect_ai.presentation.routers.architecture_publication import 
 )
 from solution_architect_ai.presentation.routers.chat import router
 from solution_architect_ai.presentation.routers.chat import scoped_router as scoped_chat_router
+from solution_architect_ai.presentation.routers.checks import router as check_router
 from solution_architect_ai.presentation.routers.clarification import router as clarification_router
 from solution_architect_ai.presentation.routers.clarification import (
     scoped_router as scoped_clarification_router,
@@ -63,6 +64,7 @@ def create_http_app(*, lifespan: Lifespan[FastAPI] | None = None) -> FastAPI:
     app.include_router(scoped_clarification_router)
     app.include_router(scoped_discussion_router)
     app.include_router(architecture_router)
+    app.include_router(check_router)
     app.include_router(publication_router)
     app.include_router(architecture_analysis_router)
     app.include_router(task_router)

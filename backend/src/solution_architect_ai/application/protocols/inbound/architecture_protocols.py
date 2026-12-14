@@ -12,6 +12,7 @@ if TYPE_CHECKING:
         ArchitecturePublicationService,
     )
     from solution_architect_ai.application.services.architecture_service import ArchitectureService
+    from solution_architect_ai.application.services.check_service import CheckService
     from solution_architect_ai.application.services.decision_memory_service import (
         DecisionMemoryService,
     )
@@ -38,3 +39,7 @@ class TaskArchitectureAnalysisFactory(Protocol):
 
 class TaskDecisionMemoryFactory(Protocol):
     async def memory_for_task(self, task_id: UUID) -> "DecisionMemoryService": ...
+
+
+class TaskCheckFactory(Protocol):
+    async def checks_for_task(self, task_id: UUID, *, write: bool = False) -> "CheckService": ...

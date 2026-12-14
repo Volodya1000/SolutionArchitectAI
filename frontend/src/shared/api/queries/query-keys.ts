@@ -14,6 +14,7 @@ export const taskKeys = (scope: readonly unknown[] = scopeKey) => ({
   chats: () => [...scope, 'chats'] as const,
   chat: (id: string) => [...scope, 'chat', id] as const,
   overview: () => [...scope, 'overview'] as const,
+  checks: () => [...scope, 'architecture-checks'] as const,
   architectureEntry: () => [...scope, 'architecture-entry'] as const,
   architectureStatus: (taskId: string) => [...scope, 'architecture-status', taskId] as const,
   repositoryHistory: () => [...scope, 'repository-history'] as const,

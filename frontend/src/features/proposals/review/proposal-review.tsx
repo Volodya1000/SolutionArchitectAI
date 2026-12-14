@@ -1,3 +1,4 @@
+import { CheckSummary } from '../../../shared/ui/labels/check-summary';
 import { type ProposalView } from '../../../shared/api/resources/proposals';
 import { useSavedSketch } from '../../../shared/api/queries/sketch-queries';
 import { Button } from '../../../shared/ui/button';
@@ -30,6 +31,9 @@ export function ProposalReview({
       <DialogueFollowup proposal={proposal} />
       <ProposalExplanation proposal={proposal} />
       <ProposalSources proposal={proposal} taskId={taskId} />
+      {(proposal.actions.includes('accept') || proposal.accepted_version) && (
+        <CheckSummary base={proposal.base_version} />
+      )}
       <ProposalUncertainty proposal={proposal} />
       <DialogueAssumptions proposal={proposal} />
 

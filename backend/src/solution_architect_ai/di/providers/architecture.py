@@ -30,6 +30,7 @@ from solution_architect_ai.application.protocols.inbound.architecture_protocols 
     TaskArchitectureAnalysisFactory,
     TaskArchitectureFactory,
     TaskArchitecturePublicationFactory,
+    TaskCheckFactory,
     TaskDecisionMemoryFactory,
 )
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
@@ -62,6 +63,7 @@ from solution_architect_ai.application.services.architecture_publication_service
     ArchitecturePublicationService,
 )
 from solution_architect_ai.application.services.architecture_service import ArchitectureService
+from solution_architect_ai.application.services.check_service import CheckService
 from solution_architect_ai.application.services.decision_memory_service import DecisionMemoryService
 from solution_architect_ai.application.services.draft_base_service import DraftBaseService
 from solution_architect_ai.application.services.task_service import TaskAccess, TaskService
@@ -180,6 +182,12 @@ class ScopedArchitectureFactory:
         )
         return DraftBaseService(context, self._codec, self._runtime.repository, self._runtime.lock)
 
+    async def checks_for_task(self, task_id: UUID, *, write: bool = False) -> CheckService:
+        context: ArchitectureTaskContext[ArchitectureStore] = await self._resolver.resolve(
+            task_id, TaskAccess.DRAFT_WRITE if write else TaskAccess.READ
+        )
+        return CheckService(context, self._codec, self._runtime.sources)
+
     async def analysis_for_task(
         self, task_id: UUID, *, write: bool = False
     ) -> ArchitectureAnalysisService:
@@ -197,6 +205,9 @@ class ArchitectureProvider(Provider):
     scoped_architecture_factory: CompositeDependencySource = provide(ScopedArchitectureFactory)
     draft_factory: CompositeDependencySource = alias(
         ScopedArchitectureFactory, provides=TaskArchitectureFactory
+    )
+    check_factory: CompositeDependencySource = alias(
+        ScopedArchitectureFactory, provides=TaskCheckFactory
     )
     analysis_factory: CompositeDependencySource = alias(
         ScopedArchitectureFactory, provides=TaskArchitectureAnalysisFactory

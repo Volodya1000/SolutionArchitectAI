@@ -9,6 +9,7 @@ from solution_architect_ai.application.protocols.outbound.architecture_repositor
 from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
     ArchitectureAnalysisStore,
     ArchitectureCatalogStore,
+    CheckJournalStore,
 )
 from solution_architect_ai.application.protocols.outbound.publication_protocols import (
     PublicationStore,
@@ -21,6 +22,9 @@ class ArchitectureStore(
     Protocol,
 ):
     """Complete adapter contract, used only at composition and implementation boundaries."""
+
+    @property
+    def checks(self) -> CheckJournalStore: ...
 
     @property
     def publication(self) -> PublicationStore: ...

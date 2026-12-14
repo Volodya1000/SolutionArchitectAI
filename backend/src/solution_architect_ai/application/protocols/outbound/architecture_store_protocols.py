@@ -2,6 +2,7 @@ from typing import Protocol
 from uuid import UUID
 
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
+from solution_architect_ai.application.models.inbound.check_models import CheckRecord
 from solution_architect_ai.application.models.outbound.analysis_models import (
     AnalysisSnapshotInput,
     RequirementInput,
@@ -26,6 +27,18 @@ from solution_architect_ai.domain.architecture.requirements import ArchitectureR
 class DraftReader(Protocol):
     async def current(self, task_id: UUID, *, lock: bool = False) -> DraftRevision | None: ...
     async def revision(self, task_id: UUID, version: int) -> DraftRevision: ...
+
+
+class CheckStore(DraftReader, Protocol):
+    async def analysis_revision(self, task_id: UUID, run_id: UUID, cycle: int) -> DraftRevision: ...
+    @property
+    def checks(self) -> "CheckJournalStore": ...
+
+
+class CheckJournalStore(Protocol):
+    async def find_check(self, operation_id: UUID) -> CheckRecord | None: ...
+    async def check_history(self) -> tuple[CheckRecord, ...]: ...
+    async def save_check(self, record: CheckRecord) -> None: ...
 
 
 class DraftWriter(DraftReader, Protocol):
