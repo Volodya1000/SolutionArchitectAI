@@ -1,3 +1,4 @@
+import { defaultTaskHandlers } from '../shared/api/resources/task-test-fixtures';
 import { fixtureId } from '../shared/api/resources/test-network-fixtures';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -16,6 +17,10 @@ const original = {
 };
 const created = { ...original, id: fixtureId('new-chat'), title: 'Новый чат' };
 const server = setupServer(
+  ...defaultTaskHandlers(),
+  http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
+  http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),
+  http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([])),
   http.get('/api/preferences', () => HttpResponse.json({ theme: 'system' })),
   http.get('/api/model/connection', () =>
     HttpResponse.json({

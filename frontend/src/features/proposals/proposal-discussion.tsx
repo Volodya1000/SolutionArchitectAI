@@ -20,12 +20,16 @@ export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
     ...chatListOptions(scope),
     retry: false,
   });
-  const create = useCreateDiscussion('Проектирование архитектуры', (id) => {
-    setChatId(id);
-    const next = new URLSearchParams(search);
-    next.set('chat', id);
-    void setSearch(next);
-  });
+  const create = useCreateDiscussion(
+    'Проектирование архитектуры',
+    (id) => {
+      setChatId(id);
+      const next = new URLSearchParams(search);
+      next.set('chat', id);
+      void setSearch(next);
+    },
+    chatId,
+  );
   return (
     <section className="entry-panel">
       <h2>{initial ? 'Первый проект по принятому анализу' : 'Подбор архитектурного решения'}</h2>

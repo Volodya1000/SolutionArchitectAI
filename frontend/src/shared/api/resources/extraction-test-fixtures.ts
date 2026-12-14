@@ -1,4 +1,4 @@
-import { fixtureId } from './test-network-fixtures';
+import { fixtureHash, fixtureId } from './test-network-fixtures';
 import { http, HttpResponse } from 'msw';
 import { extractionSchema, extractionSummarySchema } from './extractions';
 import type { ExtractionRetryAvailability } from './extraction-retry';
@@ -67,5 +67,23 @@ export function mockExtractions(
       const run = runs.find((run) => run.id === params.id);
       return run ? HttpResponse.json(run) : new HttpResponse(null, { status: 404 });
     }),
+  ];
+}
+
+export function pinnedVersionHandlers() {
+  const version = {
+    file_id: fixtureId('file'),
+    task_id: fixtureId('task'),
+    version_id: fixtureId('v1'),
+    sha256: fixtureHash('abc'),
+    mime_type: 'text/markdown',
+    size: 100,
+    storage_key: 'fixture-key',
+    original_name: 'BRD.md',
+    uploaded_at: '2026-11-26T12:00:00Z',
+  };
+  return [
+    http.get('/api/document-versions/' + version.version_id, () => HttpResponse.json(version)),
+    http.get('/api/documents/' + version.file_id + '/versions', () => HttpResponse.json([version])),
   ];
 }

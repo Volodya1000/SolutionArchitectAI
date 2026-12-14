@@ -260,7 +260,7 @@ test('P06 · от объяснения на схеме до ручной пра�
   expect(delta(child, 'interactions')).toEqual(delta(next, 'interactions'));
   await expect(page.getByRole('region', { name: 'Предложенные изменения' })).toContainText(manual);
   await expect(page.getByRole('region', { name: 'Предмет и решение' })).toContainText(
-    'Уточнил вручную',
+    'Содержит ручные уточнения',
   );
   expect(await architectureState(page, root)).toEqual(state);
   const accepted = await acceptChild(page, root, child);
@@ -270,7 +270,9 @@ test('P06 · от объяснения на схеме до ручной пра�
   await page.reload();
   await expect(page.getByText('Принято в черновик', { exact: true })).toBeVisible();
   const decision = page.getByRole('region', { name: 'Предмет и решение' });
-  await expect(decision).toContainText('Уточнил вручную · ' + child.author_name);
+  await expect(decision).toContainText('Содержит ручные уточнения');
+  await expect(decision).toContainText('Запрос · ' + child.author_name);
+  await expect(decision).not.toContainText('Уточнил вручную · ' + child.author_name);
   await expect(decision).toContainText('Решение · ' + accepted.receipt.decision_actor_name);
   await expect(
     page.getByRole('link', { name: 'Открыть обе схемы · №' + after.version }),
@@ -301,7 +303,7 @@ test('P06 · от объяснения на схеме до ручной пра�
   expect(current.flow).toMatchObject({
     id: edge,
     revision: previous.flow.revision + 1,
-    provenance: { kind: 'manual' },
+    provenance: { kind: 'manual', author: accepted.receipt.decision_actor_id },
     readiness: reason,
   });
   expect(current.flow.attributes).toContainEqual({ name: 'purpose', value: manual });

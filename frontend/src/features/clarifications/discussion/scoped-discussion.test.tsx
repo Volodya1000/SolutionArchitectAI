@@ -1,3 +1,4 @@
+import { pinnedVersionHandlers } from '../../../shared/api/resources/extraction-test-fixtures';
 import { fixtureId, fixtureHash } from '../../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
@@ -71,6 +72,7 @@ const binding = {
 };
 let fullAnalysisReads = 0;
 const server = setupServer(
+  ...pinnedVersionHandlers(),
   http.get(`/api/chats/${fixtureId('chat')}/discussion`, () => HttpResponse.json(binding)),
   http.get(`/api/chats/${fixtureId('chat')}/discussion/clarifications`, () =>
     HttpResponse.json(scoped),
@@ -149,6 +151,10 @@ it('renders the server-selected source scope without fetching unrelated analysis
   expect(screen.queryByText('Посторонний вопрос')).not.toBeInTheDocument();
   expect(screen.queryByText('Посторонний риск')).not.toBeInTheDocument();
   expect(screen.getAllByLabelText('Ответ архитектора')).toHaveLength(1);
+  expect(await screen.findByRole('link', { name: /BRD v1/ })).toHaveAttribute(
+    'href',
+    binding.backlink,
+  );
   expect(fullAnalysisReads).toBe(0);
 });
 

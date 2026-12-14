@@ -15,6 +15,7 @@ export function DecisionSummary({
   children: ReactNode;
 }) {
   const rows = p.diff.filter((row) => row.subject);
+  const author = reviewAuthor(p);
   const ready = p.status === 'ready';
   return (
     <>
@@ -22,7 +23,7 @@ export function DecisionSummary({
         <div>
           <strong>{p.requirement.title}</strong>
           <p>
-            {reviewAuthor(p)} · Основа №{p.base_version}
+            {author && <>{author} · </>}Запрос · {p.author_name} · Основа №{p.base_version}
           </p>
         </div>
         {p.decision_actor_name && <span>Решение · {p.decision_actor_name}</span>}

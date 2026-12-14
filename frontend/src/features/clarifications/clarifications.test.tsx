@@ -1,3 +1,4 @@
+import { pinnedVersionHandlers } from '../../shared/api/resources/extraction-test-fixtures';
 import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -69,6 +70,7 @@ it('keeps a serialized draft current when generated schemas reorder source prope
   ).toBe(false);
 });
 const server = setupServer(
+  ...pinnedVersionHandlers(),
   http.get('/api/clarification-operations/:id', () => new HttpResponse(null, { status: 404 })),
   http.get(`/api/extractions/${fixtureId('run')}/clarifications`, () => HttpResponse.json(current)),
 );

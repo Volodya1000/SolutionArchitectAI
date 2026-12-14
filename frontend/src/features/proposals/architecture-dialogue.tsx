@@ -71,7 +71,7 @@ export function ArchitectureDialogue({ view, calls, selected }: DialogueProps) {
   );
 }
 
-function useDiscussion() {
+function useDiscussion(selected: string | null) {
   const [params, setParams] = useSearchParams();
   const scope = useTaskScope();
 
@@ -82,9 +82,9 @@ function useDiscussion() {
     setParams(next, { replace: true });
   };
   const chatId = params.get('discussion') ?? '';
-  const create = useCreateDiscussion('Обсуждение архитектуры', choose);
+  const target = pickTarget(params.get('talk'), selected);
+  const create = useCreateDiscussion('Обсуждение архитектуры', choose, target);
   const chats = useQuery(chatListOptions(scope));
-  const target = params.get('talk');
   const pick = (id: string) => {
     const next = new URLSearchParams(params);
     next.set('talk', id);
@@ -107,8 +107,7 @@ function pickTarget(chosen: string | null, selected: string | null) {
   return chosen ?? selected ?? '';
 }
 function DialogueSelection({ view, calls, selected }: DialogueProps) {
-  const { target: chosen, chatId, choose, create, available, failed, pick } = useDiscussion();
-  const target = pickTarget(chosen, selected);
+  const { target, chatId, choose, create, available, failed, pick } = useDiscussion(selected);
   const options = targets(view, calls);
   if (view.source.kind !== 'draft') return null;
   const subject = options.find((o) => o.id === target);

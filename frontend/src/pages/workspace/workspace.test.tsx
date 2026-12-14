@@ -1,3 +1,4 @@
+import { defaultTaskHandlers } from '../../shared/api/resources/task-test-fixtures';
 import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -17,6 +18,7 @@ const savedChat = {
   created_at: '2026-11-26T00:00:00Z',
 };
 const server = setupServer(
+  ...defaultTaskHandlers(),
   http.get('/api/chats', () => HttpResponse.json([savedChat])),
   http.get('/api/model/connection', () =>
     HttpResponse.json({

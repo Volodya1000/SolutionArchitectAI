@@ -13,7 +13,10 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { Documents } from '../features/documents';
 import { Requirements } from '../features/requirements';
-import { mockExtractions } from '../shared/api/resources/extraction-test-fixtures';
+import {
+  mockExtractions,
+  pinnedVersionHandlers,
+} from '../shared/api/resources/extraction-test-fixtures';
 import { sessionStore } from '../shared/storage/session-storage';
 import { WorkspaceHeading } from './workspace/workspace-heading';
 
@@ -111,6 +114,7 @@ const version = {
 const commands: unknown[] = [];
 const matching: URLSearchParams[] = [];
 const server = setupServer(
+  ...pinnedVersionHandlers(),
   http.get(`/api/extractions/${fixtureId('selected-run')}/clarifications`, () =>
     HttpResponse.json(view),
   ),
