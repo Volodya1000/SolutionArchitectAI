@@ -59,14 +59,28 @@ export function WorkspaceDiagramViewer(props: Props) {
 }
 
 function WorkspaceSurface({ children, ...props }: Props & { children?: ReactNode }) {
+  const localCanvas = useRef<HTMLDivElement>(null);
+  const canvas = props.canvasRef ?? localCanvas;
+  const scroll = useRef({ left: 0, top: 0 });
+  const rememberScroll = () => {
+    const element = canvas.current;
+    if (!element) return;
+    scroll.current = { left: element.scrollLeft, top: element.scrollTop };
+    element.scrollTo({ ...scroll.current, behavior: 'instant' });
+  };
+  const restoreScroll = () => canvas.current?.scrollTo({ ...scroll.current, behavior: 'instant' });
   return (
     <DiagramSurface
-      canvasRef={props.canvasRef}
+      canvasRef={canvas}
       src={props.src}
       title={props.title}
       focusPoint={props.focusPoint}
       fitWidth
-      leadingTools={<DiagramHelp>{props.help}</DiagramHelp>}
+      leadingTools={
+        <DiagramHelp onOpen={rememberScroll} onReturn={restoreScroll}>
+          {props.help}
+        </DiagramHelp>
+      }
       trailingTools={
         <>
           <DiagramCode {...props} />

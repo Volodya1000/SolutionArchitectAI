@@ -5,7 +5,9 @@ export async function checkDiagramHelpReturn(page: Page, scope: Locator) {
   const image = canvas.getByRole('img');
   const scale = scope.getByRole('combobox', { name: 'Масштаб схемы' });
   await scale.selectOption('150');
-  await canvas.evaluate((element) => element.scrollTo(85, 120));
+  const width = await image.evaluate((element: HTMLImageElement) => element.naturalWidth * 1.5);
+  await expect(image).toHaveCSS('width', `${width}px`);
+  await canvas.evaluate((element) => element.scrollTo({ left: 85, top: 120, behavior: 'instant' }));
   const position = await canvas.evaluate((element) => ({
     x: element.scrollLeft,
     y: element.scrollTop,

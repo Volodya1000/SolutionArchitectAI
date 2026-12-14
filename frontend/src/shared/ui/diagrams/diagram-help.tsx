@@ -3,7 +3,15 @@ import { CircleHelp, Code } from 'lucide-react';
 import { Button } from '../button';
 import { DiagramDownloads, DiagramSource } from './diagram-source';
 
-export function DiagramHelp({ children }: { children: ReactNode }) {
+export function DiagramHelp({
+  children,
+  onOpen,
+  onReturn,
+}: {
+  children: ReactNode;
+  onOpen: () => void;
+  onReturn: () => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
@@ -12,7 +20,10 @@ export function DiagramHelp({ children }: { children: ReactNode }) {
         ref={trigger}
         className="diagram-help-trigger"
         variant="ghost"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          onOpen();
+          dialog.current?.showModal();
+        }}
       >
         <CircleHelp size={16} aria-hidden="true" /> Как читать схему
       </Button>
@@ -20,7 +31,10 @@ export function DiagramHelp({ children }: { children: ReactNode }) {
         ref={dialog}
         className="diagram-help-dialog"
         aria-label="Как читать схему"
-        onClose={() => trigger.current?.focus({ preventScroll: true })}
+        onClose={() => {
+          trigger.current?.focus({ preventScroll: true });
+          onReturn();
+        }}
       >
         <h2>Как читать схему</h2>
         {children}

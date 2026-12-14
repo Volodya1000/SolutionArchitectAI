@@ -106,6 +106,7 @@
 .diagram-zoom-canvas {
   max-width: 100%;
   overscroll-behavior: contain;
+  overflow-anchor: none;
 }
 .diagram-dialog {
   padding: 18px;

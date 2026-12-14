@@ -343,3 +343,24 @@ it('offers a first-view action when an available revision has no views', async (
   );
   expect(screen.queryByRole('img')).not.toBeInTheDocument();
 });
+
+it('restores the exact canvas position when the browser shifts it while help is open', async () => {
+  mount();
+  await screen.findByRole('region', { name: 'Потоки данных' });
+  const canvas = screen.getByRole('region', { name: 'Прокрутка увеличенной схемы' });
+  Object.defineProperty(canvas, 'scrollTo', {
+    value: (options: ScrollToOptions) =>
+      Object.assign(canvas, { scrollLeft: options.left, scrollTop: options.top }),
+  });
+  Object.assign(canvas, { scrollLeft: 85, scrollTop: 120 });
+  const scale = screen.getByRole('combobox', { name: 'Масштаб схемы' });
+  fireEvent.change(scale, { target: { value: '150' } });
+  const help = screen.getByRole('button', { name: 'Как читать схему' });
+  await userEvent.click(help);
+  Object.assign(canvas, { scrollLeft: 86, scrollTop: 121 });
+  await userEvent.click(screen.getByRole('button', { name: 'Вернуться к схеме' }));
+  expect(canvas.scrollLeft).toBe(85);
+  expect(canvas.scrollTop).toBe(120);
+  expect(scale).toHaveValue('150');
+  expect(help).toHaveFocus();
+});

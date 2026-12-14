@@ -81,7 +81,7 @@ pnpm exec vitest run src/features/model/model-workspace.test.tsx src/features/mo
 pnpm exec playwright test e2e/model-workspace.spec.ts e2e/architecture-dialogue.spec.ts --workers=1
 ```
 
-- **34 компонентных теста**, **2 E2E**, без пропусков. E2E использует
+- **35 компонентных тестов**, **2 E2E**, без пропусков. E2E использует
   `STAGE5_DISPOSABLE_RUNTIME=1`, `DESIGN_ENTRY_DISPOSABLE_RUNTIME=1`,
   `SAA_APP_URL`, `SAA_TEST_LLM_URL` и системный Chromium. Для fake LLM
   независимые бюджеты 32768/16384, `shared_context=false`.
@@ -117,6 +117,10 @@ pnpm exec playwright test e2e/model-workspace.spec.ts e2e/architecture-dialogue.
 восстановлен переход между последним холстом и кнопкой закрытия. Повторный
 E2E прошёл. Первый P06 прогон остановился на `context_too_large` тестового
 профиля; после настройки бюджета fake-стенда весь сценарий прошёл.
+В первом CI возврат из справки сдвинул scrollLeft на 1 px. Добавлены явное
+запоминание и восстановление позиции, остановка незавершённой прокрутки
+и отключение scroll anchoring холста. E2E ждёт применения масштаба
+перед замером; точное сравнение координат сохранено.
 
 Независимая приёмка архитектором, P07b/P07c и P08–P10 остаются открытыми.
 Нет миграций, новой библиотеки визуализации или изменений семантики связей.
