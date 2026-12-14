@@ -364,3 +364,53 @@ it('restores the exact canvas position when the browser shifts it while help is 
   expect(scale).toHaveValue('150');
   expect(help).toHaveFocus();
 });
+
+it.each<{
+  kinds: ModelView['projection']['edges'][number]['kind'][];
+  explanation: string;
+}>([
+  { kinds: [], explanation: 'В этом представлении связи не показаны.' },
+  {
+    kinds: ['association'],
+    explanation:
+      'Ассоциации показывают связи между объектами и сами по себе не означают вызов или передачу данных.',
+  },
+  {
+    kinds: ['data_flow'],
+    explanation: 'Стрелки потоков показывают направление передачи данных: источник → получатель.',
+  },
+  {
+    kinds: ['association', 'data_flow'],
+    explanation: 'Стрелки потоков показывают направление передачи данных: источник → получатель.',
+  },
+  {
+    kinds: ['association', 'interaction'],
+    explanation: 'Стрелки вызовов показывают направление вызова: инициатор → получатель.',
+  },
+])(
+  'explains actual relationship kinds $kinds in an arbitrary view',
+  async ({ kinds, explanation }) => {
+    const modelView = view(dataView);
+    modelView.projection.view_name = 'Архитектурное представление';
+    modelView.projection.edges = kinds.map((kind, index) => ({
+      kind,
+      entity_id: `20000000-0000-4000-8000-00000000000${index}`,
+      instance_id: `30000000-0000-4000-8000-00000000000${index}`,
+      marker: `E${index + 1}`,
+      name: 'Связь объектов',
+      label: 'Связь объектов',
+      source_id: loader,
+      target_id: loader,
+      source_node_id: dataNode,
+      target_node_id: dataNode,
+    }));
+    server.use(http.post('/api/tasks/:task/model-view', () => HttpResponse.json(modelView)));
+    mount('/model?section=data');
+    await userEvent.click(await screen.findByRole('button', { name: 'Как читать схему' }));
+    const help = within(screen.getByRole('dialog', { name: 'Как читать схему' }));
+    expect(help.getByText(explanation, { exact: false })).toBeVisible();
+    expect(
+      help.queryByText(/^Стрелки показывают направление передачи данных/),
+    ).not.toBeInTheDocument();
+  },
+);

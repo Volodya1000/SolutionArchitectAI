@@ -271,7 +271,7 @@ function ViewDiagram(props: ContentProps) {
         svgHref={svgImage(view.svg)}
         pumlHref={`data:text/plain;charset=utf-8,${encodeURIComponent(view.projection.puml)}`}
         focusPoint={selected.focusPoint}
-        help={<DiagramMeaning view={view} calls={calls} />}
+        help={<DiagramMeaning view={view} />}
       />
     </>
   );
@@ -310,18 +310,35 @@ function DiagramSelection(props: ContentProps & { highlighted: boolean }) {
   );
 }
 
-function DiagramMeaning({ view, calls }: { view: ModelView; calls: boolean }) {
-  const mixed = isMixedView(view);
+function DiagramMeaning({ view }: { view: ModelView }) {
+  const kinds = new Set(view.projection.edges.map((edge) => edge.kind));
+  const calls = kinds.has('interaction');
+  const flows = kinds.has('data_flow');
   return (
     <div>
-      <p>
-        {mixed
-          ? 'Смешанное представление. Стрелки вызовов направлены от инициатора к получателю; стрелки потоков — по движению данных. Направления могут различаться.'
-          : calls
-            ? 'Стрелки показывают направление вызова: инициатор → получатель.'
-            : 'Стрелки показывают направление передачи данных: источник → получатель. Вызов за данными может идти в обратную сторону.'}
-      </p>
-      <p>Вызов показывает, кто обращается к системе; поток — откуда и куда передаются данные.</p>
+      {calls && flows ? (
+        <p>
+          Смешанное представление. Стрелки вызовов направлены от инициатора к получателю; стрелки
+          потоков — по движению данных. Направления могут различаться.
+        </p>
+      ) : calls ? (
+        <p>Стрелки вызовов показывают направление вызова: инициатор → получатель.</p>
+      ) : flows ? (
+        <p>
+          Стрелки потоков показывают направление передачи данных: источник → получатель. Вызов за
+          данными может идти в обратную сторону.
+        </p>
+      ) : null}
+      {kinds.has('association') && (
+        <p>
+          Ассоциации показывают связи между объектами и сами по себе не означают вызов или передачу
+          данных. Типы связей указаны в матрице.
+        </p>
+      )}
+      {kinds.size === 0 && <p>В этом представлении связи не показаны.</p>}
+      {(calls || flows) && (
+        <p>Вызов показывает, кто обращается к системе; поток — откуда и куда передаются данные.</p>
+      )}
       <p>
         PlantUML — средство описания и визуализации. Профиль {view.projection.profile} использует
         базовые фигуры. Метки N и E соответствуют объектам и связям в каталоге и матрице этой
@@ -332,13 +349,6 @@ function DiagramMeaning({ view, calls }: { view: ModelView; calls: boolean }) {
         подстраивается под окно.
       </p>
     </div>
-  );
-}
-
-function isMixedView(view: ModelView): boolean {
-  return (
-    view.projection.edges.some((edge) => edge.kind === 'interaction') &&
-    view.projection.edges.some((edge) => edge.kind === 'data_flow')
   );
 }
 
