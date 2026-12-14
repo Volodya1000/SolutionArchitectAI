@@ -6,6 +6,7 @@ from uuid import UUID
 import pytest
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
     evidence_matches,
@@ -210,3 +211,17 @@ async def test_bulk_pinned_reads_verify_each_claim_and_parse_each_version_once(
         assert failure.value.code == "source_pin_unverifiable"
     documents.get_version_in_workspace.assert_awaited_once_with(pin.version_id, scope.workspace_id)
     documents.get_parse_in_workspace.assert_awaited_once_with(pin.version_id, scope.workspace_id)
+
+
+@pytest.mark.anyio
+async def test_pinned_export_rejects_another_tasks_document_before_reading_its_text(
+    source: tuple[SourcePin, DocumentVersionView, StoredParse],
+) -> None:
+    documents: Mock = Mock(spec=DocumentService)
+    documents.get_version_in_workspace.return_value = source[1]
+    scope: RepositoryScope = RepositoryScope(UUID(int=5), UUID(int=6))
+    with pytest.raises(Missing):
+        await SourcePinService(documents).read_pinned_parses(
+            scope, (source[0],), task_id=UUID(int=7)
+        )
+    documents.get_parse_in_workspace.assert_not_awaited()
