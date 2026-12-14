@@ -26,6 +26,7 @@ import {
 import { ModelWorkspace } from './model-workspace';
 import { modelInteractions } from './model-interaction-test-fixtures';
 
+const observedSources: unknown[] = [];
 const server = setupServer(
   http.post('/api/tasks/:task/model-interactions', () =>
     HttpResponse.json({
@@ -52,7 +53,7 @@ const server = setupServer(
   ),
   http.post('/api/tasks/:task/model-view', () => HttpResponse.json(dataModelView)),
   http.post('/api/tasks/:task/model-data', async ({ request }) => {
-    expect(await request.json()).toEqual(modelSource);
+    observedSources.push(await request.json());
     return HttpResponse.json(modelData);
   }),
 );
@@ -75,6 +76,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   server.resetHandlers();
+  for (const source of observedSources.splice(0)) expect(source).toEqual(modelSource);
   sessionStore.clear();
 });
 afterAll(() => {
@@ -94,7 +96,11 @@ function mount(tab: string) {
     >
       <TaskContext value={createTaskScope(modelData.task_id)}>
         <MemoryRouter initialEntries={[`/model?${query.toString()}`]}>
-          <ModelWorkspace />
+          <Routes>
+            <Route path="/model" element={<ModelWorkspace />} />
+            <Route path="/tasks/:task/chats/:chat" element={<p>Обсуждение</p>} />
+          </Routes>
+          <Address />
         </MemoryRouter>
       </TaskContext>
     </QueryClientProvider>,
@@ -290,7 +296,13 @@ it('starts a persisted discussion with the exact historical dataset source inste
   await userEvent.click(within(catalog).getByRole('button', { name: 'Справочник подразделений' }));
   const dialog = screen.getByRole('dialog', { name: 'Справочник подразделений' });
   await userEvent.click(within(dialog).getByRole('button', { name: 'Обсудить' }));
-  await waitFor(() => expect(commands).toHaveLength(1));
+  await waitFor(() =>
+    expect(screen.getByLabelText('Адрес').textContent).toBe(
+      `/tasks/${modelData.task_id}/chats/10000000-0000-4000-8000-000000000004`,
+    ),
+  );
+  expect(screen.queryByRole('heading', { name: 'Модель и схемы' })).not.toBeInTheDocument();
+  expect(commands).toHaveLength(1);
   expect(commands).toEqual([
     expect.objectContaining({
       subject: {

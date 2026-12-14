@@ -60,4 +60,10 @@ pnpm --dir frontend exec playwright test --workers=1 \
   e2e/architecture-dialogue.spec.ts e2e/clarifications.spec.ts e2e/design-entry.spec.ts
 ```
 
+В [журнале frontend на 6cd903a](https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49273165267/job/151596386503)
+при 554 успешных тестах нашёлся ещё один запоздалый запрос №3 из
+`model-data.test.tsx`. До исправления проверка размонтирования и две проверки
+редакции упали. После установки границы маршрута в тесте набора данных обе
+группы модели прошли 21 из 21. Код приложения и сценарии E2E не менялись.
+
 Независимая приёмка Сергеем остаётся открытой.
