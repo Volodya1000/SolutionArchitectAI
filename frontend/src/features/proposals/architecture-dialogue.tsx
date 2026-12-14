@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { useReturnPoint } from '../../shared/ui/navigation/use-return-point';
-import { type UseQueryResult, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type UseQueryResult, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { chatSchema } from '../../shared/api/contracts/chat-contracts';
+import { useCreateDiscussion } from './hooks/use-create-discussion';
 import { taskKeys } from '../../shared/api/queries/query-keys';
 import { chatListOptions } from '../../shared/api/queries/workspace-queries';
 import type { ModelView } from '../../shared/api/resources/diagrams';
@@ -74,7 +74,6 @@ export function ArchitectureDialogue({ view, calls, selected }: DialogueProps) {
 function useDiscussion() {
   const [params, setParams] = useSearchParams();
   const scope = useTaskScope();
-  const client = useQueryClient();
 
   const choose = (value: string) => {
     const next = new URLSearchParams(params);
@@ -83,17 +82,7 @@ function useDiscussion() {
     setParams(next, { replace: true });
   };
   const chatId = params.get('discussion') ?? '';
-  const create = useMutation({
-    mutationFn: () =>
-      scope.request('/chats', chatSchema, {
-        method: 'POST',
-        body: JSON.stringify({ title: 'Обсуждение архитектуры' }),
-      }),
-    onSuccess: async (chat) => {
-      choose(chat.id);
-      await client.invalidateQueries({ queryKey: taskKeys(scope.key).chats() });
-    },
-  });
+  const create = useCreateDiscussion('Обсуждение архитектуры', choose);
   const chats = useQuery(chatListOptions(scope));
   const target = params.get('talk');
   const pick = (id: string) => {

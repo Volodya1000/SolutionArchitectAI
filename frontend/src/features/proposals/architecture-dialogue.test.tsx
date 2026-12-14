@@ -15,6 +15,7 @@ import {
 import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { createTaskScope, TaskContext } from '../../shared/api/scope/task-context';
 import { DialogueRequest } from './architecture-dialogue';
+import { ProposalDiscussion } from './proposal-discussion';
 import { DialogueAdjustment } from './review/dialogue-adjustment';
 import { FirstComposition } from './review/first-composition';
 import { ProposalActions } from './review/proposal-actions';
@@ -290,4 +291,43 @@ it('restores only the unsent text of this discussion, subject and pinned revisio
   mount();
   expect(screen.getByRole('textbox')).toHaveValue('Сверить окно');
   expect(screen.getByRole('checkbox')).not.toBeChecked();
+});
+
+it('selects a created discussion even when the initial empty list is still loading', async () => {
+  const chat = {
+    id: proposalFixture.chat_id,
+    task_id: scope.taskId,
+    created_at: proposalFixture.created_at,
+    title: 'Проверка потока',
+  };
+  const url = '/api/tasks/:task/chats';
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let reads = 0;
+  server.use(
+    http.get(url, async () => {
+      if (++reads > 1) return HttpResponse.json([chat]);
+      await gate;
+      return HttpResponse.json([]);
+    }),
+    http.post(url, () => HttpResponse.json(chat, { status: 201 })),
+  );
+  const user = userEvent.setup();
+  mount(<ProposalDiscussion />);
+  const create = screen.getByRole('button', { name: 'Новое обсуждение проектирования' });
+  try {
+    await waitFor(() => expect(reads).toBe(1));
+    await user.click(create);
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Обсуждение для предложения' })).toHaveValue(
+        chat.id,
+      ),
+    );
+  } finally {
+    release();
+  }
+  await waitFor(() => expect(create).toBeEnabled());
+  expect(screen.getByRole('combobox', { name: 'Обсуждение для предложения' })).toHaveValue(chat.id);
 });
