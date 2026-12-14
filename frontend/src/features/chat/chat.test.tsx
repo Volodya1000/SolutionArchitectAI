@@ -1,4 +1,8 @@
-import { emptyOverview, fixtureId } from '../../shared/api/resources/test-network-fixtures';
+import {
+  emptyChecks,
+  emptyOverview,
+  fixtureId,
+} from '../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -71,6 +75,7 @@ function acceptQuestion() {
 }
 
 const server = setupServer(
+  http.get('/api/tasks/:task/architecture-checks/runs', () => HttpResponse.json(emptyChecks)),
   http.get('/api/tasks/:task/overview', ({ params }) =>
     HttpResponse.json(emptyOverview(String(params.task), 'Отчётность')),
   ),

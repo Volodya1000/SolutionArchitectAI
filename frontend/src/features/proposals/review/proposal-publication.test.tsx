@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router';
 import type { ProposalView } from '../../../shared/api/resources/proposals';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -16,7 +17,7 @@ import {
   proposalFixture,
   proposalProgressFixture,
 } from '../../../shared/api/resources/proposal-test-fixtures';
-import { fixtureId } from '../../../shared/api/resources/test-network-fixtures';
+import { emptyChecks, fixtureId } from '../../../shared/api/resources/test-network-fixtures';
 import { sessionStore } from '../../../shared/storage/session-storage';
 import { ProposalCard } from './proposal-card';
 import { ProposalPublication } from './proposal-publication';
@@ -81,6 +82,7 @@ function operation(operationId: string, completed = true): OperationView {
   };
 }
 const server = setupServer(
+  http.get('/api/tasks/:task/architecture-checks/runs', () => HttpResponse.json(emptyChecks)),
   http.get('/api/tasks/:task/proposals/:proposal/status', () =>
     HttpResponse.json(proposalProgressFixture()),
   ),
@@ -117,7 +119,7 @@ function show(content = <ProposalPublication taskId={taskId} proposal={accepted}
         })
       }
     >
-      {content}
+      <MemoryRouter>{content}</MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -131,6 +133,14 @@ it('accepts only the reviewed proposal and requires a separate reasoned command 
   const publications: unknown[] = [];
   let saved: ProposalView = { ...proposalFixture, actions: ['accept'] };
   server.use(
+    http.get('/api/tasks/:task/architecture-checks/runs', () =>
+      HttpResponse.json({
+        ...emptyChecks,
+        version: 7,
+        draft: { kind: 'draft', version: 7, digest: 'a'.repeat(64) },
+        risks: ['Нет замера времени ответа'],
+      }),
+    ),
     http.get('/api/tasks/:task/proposals/:proposal/status', () =>
       HttpResponse.json(proposalProgressFixture(saved.status)),
     ),
@@ -147,6 +157,9 @@ it('accepts only the reviewed proposal and requires a separate reasoned command 
     }),
   );
   show(<ProposalCard taskId={taskId} messageId={proposalFixture.proposal_id} />);
+  expect(await screen.findByRole('region', { name: 'Сводка проверок' })).toHaveTextContent(
+    'Нет замера времени ответа',
+  );
   await userEvent.click(await screen.findByRole('button', { name: 'Принять в черновик' }));
   expect(await screen.findByText('черновик №8 · основание №7', { exact: false })).toBeVisible();
   expect(publications).toHaveLength(0);
