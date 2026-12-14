@@ -6,6 +6,7 @@ import { ReadableContent } from '../../../shared/ui/content/readable-content';
 import { ProposalApplicability } from '../applicability/proposal-applicability';
 import { ProposalClaims, ProposalEvidence } from '../evidence/proposal-evidence';
 import { ProposalDecisionAudit, ProposalTechnical } from './proposal-decision-details';
+import { DialogueFollowup } from '../architecture-dialogue';
 import { ProposalDiff, ProposalStaleComparison } from './proposal-diff';
 import { rationaleText } from './proposal-format';
 import { ProposalPublication } from './proposal-publication';
@@ -39,7 +40,9 @@ export function ProposalReview({ proposal, taskId }: { proposal: ProposalView; t
       {proposal.source_sketch_id && (
         <ProposalSketchSource taskId={taskId} sketchId={proposal.source_sketch_id} />
       )}
+      <DialogueFollowup proposal={proposal} />
       <ProposalExplanation proposal={proposal} />
+      {proposal.design_scope === 'architecture_dialogue' && <ProposalDiff proposal={proposal} />}
       {'sources' in proposal.requirement && (
         <ProposalEvidence
           requirement={proposal.requirement}
@@ -51,7 +54,7 @@ export function ProposalReview({ proposal, taskId }: { proposal: ProposalView; t
       <ProposalUncertainty proposal={proposal} />
       {!proposal.first_design && <ProposalClaims proposal={proposal} taskId={taskId} />}
       <ProposalApplicability proposal={proposal} taskId={taskId} />
-      <ProposalDiff proposal={proposal} />
+      {proposal.design_scope !== 'architecture_dialogue' && <ProposalDiff proposal={proposal} />}
       <ProposalStaleComparison proposal={proposal} />
       <ProposalCoverage proposal={proposal} />
       {proposal.diagnostics.length > 0 && (

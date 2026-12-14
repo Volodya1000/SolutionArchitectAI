@@ -28,6 +28,11 @@ export function formatValue(value: string | number | boolean | string[] | null):
 
 export function attributeName(name: string): string {
   const names: Readonly<Record<string, string>> = {
+    purpose: 'Назначение',
+    design_origin: 'Происхождение',
+    constraints: 'Ограничения',
+    unknowns: 'Открытые вопросы',
+    exclusions: 'Исключения',
     responsibility: 'Ответственность',
     schedule: 'Расписание',
     role: 'Роль',

@@ -143,6 +143,7 @@ const endpoints = `data-entity-1="n_${sourceNode.replaceAll('-', '')}" data-enti
 export const dataSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><g class="entity"><rect x="10" y="10" width="210" height="60" fill="#b9e5ee"/><text x="15" y="40">Система учёта подразделений</text></g><g class="entity"><rect x="620" y="10" width="210" height="60" fill="#b9e5ee"/><text x="625" y="40">Сервис загрузки данных</text></g><g class="link" ${endpoints}><path d="M220,50 L620,50" stroke="black"/><polygon points="620,50 610,45 610,55"/><text x="250" y="45">E1: Получение справочника</text></g><g class="link" ${endpoints}><path d="M220,180 L620,180" stroke="black"/><polygon points="620,180 610,175 610,185"/><text x="250" y="175">E2: История изменений</text></g></svg>`;
 
 export const dataModelView: ModelView = {
+  requirements: [],
   source: modelSource,
   revision_label: 'Черновик №2',
   model_digest: modelSource.digest,

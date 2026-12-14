@@ -17,10 +17,15 @@ export const diagramViews = (taskId: string, source: DiagramSource) =>
     method: 'POST',
     body: JSON.stringify(source),
   });
-export const readModelView = (taskId: string, source: DiagramSource, viewId: string) =>
+export const readModelView = (
+  taskId: string,
+  source: DiagramSource,
+  viewId: string,
+  projection?: 'data' | 'interactions',
+) =>
   request(`${diagramRoot(taskId)}/model-view`, zModelView, {
     method: 'POST',
-    body: JSON.stringify({ source, view_id: viewId }),
+    body: JSON.stringify({ source, view_id: viewId, projection }),
   });
 export const createDiagram = (taskId: string, chatId: string, command: DiagramCommand) =>
   request(`${diagramRoot(taskId)}/chats/${chatId}/diagrams`, zDiagramView, {

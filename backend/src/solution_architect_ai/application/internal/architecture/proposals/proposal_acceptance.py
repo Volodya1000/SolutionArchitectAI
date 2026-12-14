@@ -35,7 +35,10 @@ from solution_architect_ai.application.internal.context.actor_context import (
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
-from solution_architect_ai.application.models.inbound.first_design import StartFirstDesign
+from solution_architect_ai.application.models.inbound.first_design import (
+    StartDialogue,
+    StartFirstDesign,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAcceptanceReceipt,
     ProposalAction,
@@ -170,7 +173,7 @@ class ProposalAcceptance:
             verified,
             self.codec,
         )
-        if isinstance(current.command, StartFirstDesign):
+        if isinstance(current.command, StartFirstDesign | StartDialogue):
             await self.preflight.verify_first_design(
                 store.architecture, base.model, current.command
             )

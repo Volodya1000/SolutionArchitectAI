@@ -235,3 +235,86 @@
 .first-item textarea {
   min-height: 90px;
 }
+
+.architecture-dialogue {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 0;
+  background: var(--surface);
+}
+.architecture-dialogue summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.architecture-dialogue :is(label, select, textarea),
+.dialogue-followup textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+.architecture-dialogue :is(select, textarea),
+.dialogue-followup textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.architecture-dialogue .proposal-form,
+.dialogue-followup .proposal-form {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.dialogue-followup {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+}
+.subject-diff h5 {
+  font-size: 1rem;
+  margin: 1.25rem 0 0.75rem;
+}
+.subject-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  line-height: 1.5;
+}
+.subject-pair > div {
+  padding: 12px;
+}
+.subject-pair > div + div {
+  background: color-mix(in srgb, #13836c 10%, var(--surface));
+}
+.subject-pair p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin: 4px 0;
+}
+.dialogue-editor fieldset:not([hidden]) {
+  display: grid;
+  gap: 14px;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+.dialogue-editor :is(textarea, input:not([type='checkbox'])) {
+  display: block;
+  width: 100%;
+  color: var(--text);
+  background: var(--surface);
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+.dialogue-editor summary {
+  cursor: pointer;
+  padding-block: 8px;
+}
+.dialogue-editor .proposal-confirm {
+  margin-block: 8px;
+  overflow-wrap: anywhere;
+}

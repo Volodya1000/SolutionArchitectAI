@@ -98,18 +98,20 @@ from solution_architect_ai.domain.proposals import ProposalTransition, transitio
 
 
 def _require_pending(record: ProposalRecord) -> None:
-    if record.view.design_scope == "initial_architecture" or not transition_targets(
-        record.view.status, ProposalTransition.APPLICABILITY
-    ):
+    if record.view.design_scope in {
+        "initial_architecture",
+        "architecture_dialogue",
+    } or not transition_targets(record.view.status, ProposalTransition.APPLICABILITY):
         raise ArchitectureFailure(
             "proposal_state_conflict", "Проверка применимости доступна до принятия предложения"
         )
 
 
 def review_available(record: ProposalRecord, model: ArchitectureModel) -> bool:
-    if record.view.design_scope == "initial_architecture" or not transition_targets(
-        record.view.status, ProposalTransition.APPLICABILITY
-    ):
+    if record.view.design_scope in {
+        "initial_architecture",
+        "architecture_dialogue",
+    } or not transition_targets(record.view.status, ProposalTransition.APPLICABILITY):
         return False
     try:
         context: DesignContext = proposal_context(record, model)
@@ -122,7 +124,7 @@ def review_available(record: ProposalRecord, model: ArchitectureModel) -> bool:
 def current_readiness_view(
     record: ProposalRecord, base: VerifiedProposalBase, codec: ArchitectureCodec
 ) -> ProposalView:
-    if record.view.design_scope == "initial_architecture":
+    if record.view.design_scope in {"initial_architecture", "architecture_dialogue"}:
         validated_candidate(record, base, codec)
         return record.view
     context: DesignContext = proposal_context(record, base.model)

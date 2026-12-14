@@ -3940,28 +3940,6 @@
         "title": "DiagramNode",
         "type": "object"
       },
-      "DiagramSelection": {
-        "additionalProperties": false,
-        "properties": {
-          "profile": {
-            "const": "light-v1",
-            "default": "light-v1",
-            "title": "Profile",
-            "type": "string"
-          },
-          "source": {
-            "$ref": "#/components/schemas/DiagramSource-Input"
-          },
-          "view_id": {
-            "format": "uuid",
-            "title": "View Id",
-            "type": "string"
-          }
-        },
-        "required": ["source", "view_id"],
-        "title": "DiagramSelection",
-        "type": "object"
-      },
       "DiagramSource-Input": {
         "discriminator": {
           "mapping": {
@@ -4070,6 +4048,232 @@
         },
         "required": ["views"],
         "title": "DiagramViews",
+        "type": "object"
+      },
+      "DialogueAdjustment": {
+        "additionalProperties": false,
+        "properties": {
+          "alternative": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            },
+            "maxItems": 8,
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "consequences": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/DialogueEdit"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Edits",
+            "type": "array"
+          },
+          "rationale": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "review_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "unknowns": {
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            },
+            "maxItems": 12,
+            "title": "Unknowns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rationale",
+          "alternative",
+          "consequences",
+          "unknowns",
+          "assumptions",
+          "review_digest",
+          "edits"
+        ],
+        "title": "DialogueAdjustment",
+        "type": "object"
+      },
+      "DialogueEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "extra_data": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LocalKey"
+            },
+            "title": "Extra Data",
+            "type": "array"
+          },
+          "key": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "refs": {
+            "items": {
+              "pattern": "^[RA][1-9][0-9]*$",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          },
+          "transient": {
+            "default": false,
+            "title": "Transient",
+            "type": "boolean"
+          }
+        },
+        "required": ["key", "purpose", "refs"],
+        "title": "DialogueEdit",
+        "type": "object"
+      },
+      "DialogueLine": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "included": {
+            "title": "Included",
+            "type": "boolean"
+          },
+          "key": {
+            "$ref": "#/components/schemas/LocalKey"
+          },
+          "kind": {
+            "enum": ["flow", "call", "dataset", "participant"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "refs": {
+            "items": {
+              "pattern": "^[RA][1-9][0-9]*$",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          },
+          "transient": {
+            "title": "Transient",
+            "type": "boolean"
+          }
+        },
+        "required": ["key", "name", "purpose", "refs", "included", "kind", "transient", "data"],
+        "title": "DialogueLine",
+        "type": "object"
+      },
+      "DialogueOption": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": ["key", "label"],
+        "title": "DialogueOption",
+        "type": "object"
+      },
+      "DialoguePlan": {
+        "additionalProperties": false,
+        "properties": {
+          "alternative": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            },
+            "maxItems": 8,
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "consequences": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "datasets": {
+            "items": {
+              "$ref": "#/components/schemas/DialogueOption"
+            },
+            "title": "Datasets",
+            "type": "array"
+          },
+          "grounds": {
+            "items": {
+              "$ref": "#/components/schemas/DialogueOption"
+            },
+            "title": "Grounds",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DialogueLine"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "rationale": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "unknowns": {
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            },
+            "maxItems": 12,
+            "title": "Unknowns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rationale",
+          "alternative",
+          "consequences",
+          "unknowns",
+          "assumptions",
+          "items",
+          "grounds",
+          "datasets"
+        ],
+        "title": "DialoguePlan",
         "type": "object"
       },
       "Digest": {
@@ -6770,6 +6974,40 @@
         "title": "ModelProfile",
         "type": "object"
       },
+      "ModelSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "const": "light-v1",
+            "default": "light-v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "projection": {
+            "anyOf": [
+              {
+                "enum": ["data", "interactions"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Projection"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DiagramSource-Input"
+          },
+          "view_id": {
+            "format": "uuid",
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": ["source", "view_id"],
+        "title": "ModelSelection",
+        "type": "object"
+      },
       "ModelStatus": {
         "additionalProperties": false,
         "properties": {
@@ -6808,6 +7046,14 @@
               "$ref": "#/components/schemas/ModelViewReference"
             },
             "title": "References",
+            "type": "array"
+          },
+          "requirements": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RequirementLabel"
+            },
+            "title": "Requirements",
             "type": "array"
           },
           "revision_label": {
@@ -7946,6 +8192,17 @@
       "ProposalChoices": {
         "additionalProperties": false,
         "properties": {
+          "analysis_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis Digest"
+          },
           "base_digest": {
             "title": "Base Digest",
             "type": "string"
@@ -8054,6 +8311,16 @@
           "path": {
             "title": "Path",
             "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubjectChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": ["path", "before", "after"],
@@ -8599,7 +8866,8 @@
               "component_responsibility",
               "data_flows",
               "interactions",
-              "initial_architecture"
+              "initial_architecture",
+              "architecture_dialogue"
             ],
             "title": "Design Scope",
             "type": "string"
@@ -8611,6 +8879,16 @@
             },
             "title": "Diagnostics",
             "type": "array"
+          },
+          "dialogue_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DialoguePlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "diff": {
             "default": [],
@@ -9794,6 +10072,27 @@
           "subject_ids"
         ],
         "title": "RequirementCoverage",
+        "type": "object"
+      },
+      "RequirementLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": ["id", "revision", "name"],
+        "title": "RequirementLabel",
         "type": "object"
       },
       "RequirementSubject": {
@@ -11245,6 +11544,105 @@
         "title": "SourceVersion",
         "type": "object"
       },
+      "StartDialogue": {
+        "additionalProperties": false,
+        "properties": {
+          "adjustment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DialogueAdjustment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "analysis_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "confirm_evidence": {
+            "const": true,
+            "title": "Confirm Evidence",
+            "type": "boolean"
+          },
+          "design_scope": {
+            "const": "architecture_dialogue",
+            "title": "Design Scope",
+            "type": "string"
+          },
+          "expected_base_head": {
+            "$ref": "#/components/schemas/GitSha"
+          },
+          "expected_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "expected_observed_head": {
+            "$ref": "#/components/schemas/GitSha"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "intent": {
+            "enum": ["explain", "change"],
+            "title": "Intent",
+            "type": "string"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "parent_proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Proposal Id"
+          },
+          "projection": {
+            "enum": ["data", "interactions"],
+            "title": "Projection",
+            "type": "string"
+          },
+          "request_text": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "subject_id": {
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "view_id": {
+            "format": "uuid",
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "design_scope",
+          "operation_id",
+          "expected_version",
+          "expected_digest",
+          "expected_base_head",
+          "expected_observed_head",
+          "analysis_digest",
+          "view_id",
+          "subject_id",
+          "projection",
+          "intent",
+          "request_text",
+          "confirm_evidence"
+        ],
+        "title": "StartDialogue",
+        "type": "object"
+      },
       "StartFirstDesign": {
         "additionalProperties": false,
         "properties": {
@@ -11623,6 +12021,34 @@
         "enum": ["native_json_schema", "json_text"],
         "title": "StructuredMode",
         "type": "string"
+      },
+      "SubjectChange": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "projection": {
+            "enum": ["data", "interactions", "both"],
+            "title": "Projection",
+            "type": "string"
+          }
+        },
+        "required": ["projection", "before", "after"],
+        "title": "SubjectChange",
+        "type": "object"
       },
       "SubjectKind": {
         "enum": [
@@ -47838,6 +48264,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/StartFirstDesign"
+                  },
+                  {
+                    "$ref": "#/components/schemas/StartDialogue"
                   }
                 ],
                 "title": "Body"
@@ -66637,7 +67066,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DiagramSelection"
+                "$ref": "#/components/schemas/ModelSelection"
               }
             }
           },

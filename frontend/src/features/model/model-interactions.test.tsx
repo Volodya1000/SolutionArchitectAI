@@ -161,11 +161,15 @@ it('follows call → response arrow → source → call on the same historical s
   expect(screen.getByRole('status', { name: 'Адрес' })).toHaveTextContent(`view=${dataViewId}`);
   await userEvent.click(within(selected).getByRole('button', { name: 'Свойства и основание' }));
   const dialog = screen.getByRole('dialog', { name: 'Получение справочника' });
+  expect(within(dialog).getByText('Готовность данных')).toBeVisible();
   expect(
     within(dialog).getByRole('link', { name: 'Открыть источник · BRD · раздел I · версия 1' }),
   ).toHaveAttribute('href', `/tasks/${modelData.task_id}/documents?version=source-v1`);
   await userEvent.click(within(dialog).getByRole('button', { name: /Открыть связанный вызов/ }));
-  expect(screen.getByRole('dialog', { name: 'Запрос справочника' })).toHaveTextContent('HTTPS');
+  const call = screen.getByRole('dialog', { name: 'Запрос справочника' });
+  expect(call).toHaveTextContent('HTTPS');
+  expect(within(call).getByText('Обновить состав подразделений')).toBeVisible();
+  expect(within(call).getByText('Справочник подразделений')).toBeVisible();
   expect(
     JSON.parse(
       new URLSearchParams(screen.getByRole('status', { name: 'Адрес' }).textContent).get(

@@ -533,7 +533,9 @@ test('P05 · свой BRD без каталога, отказ, выбор сос
   const archive = page.getByLabel('Включить Архив поручений');
   await archive.uncheck();
   await page.getByRole('button', { name: 'Проверить выбранный состав' }).click();
-  await expect(page.getByRole('alert').filter({ hasText: 'Проверьте состав' })).toBeVisible();
+  await expect(
+    page.getByRole('alert').filter({ hasText: '«Передача поручения» требует «Архив поручений»' }),
+  ).toBeVisible();
   await page.screenshot({ path: info.outputPath('incomplete.png') });
   expect(await architectureState(page, root)).toEqual(baseline);
   await archive.check();

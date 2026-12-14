@@ -317,3 +317,16 @@ def test_rendered_order_uses_numeric_document_position_without_renumbering() -> 
     assert body.index('"R2"') < body.index('"R1"')
     assert basis.grounds["R1"].evidence.quote == "Retain sales"
     assert basis.grounds["R2"].evidence.quote == "Producer"
+
+
+def test_selection_names_both_ends_of_broken_dependency() -> None:
+    design: FirstDesign = proposal()
+    selection: FirstSelection = FirstSelection(
+        parent_id=uuid4(),
+        review_digest="c" * 64,
+        keep=tuple(i.key for i in design.items() if i.key != "archive"),
+        edits=(),
+        consent=(True,),
+    )
+    with pytest.raises(ProposalFailure, match=r"Передача поручения.*Архив поручений"):
+        selected_design(design, selection, context())

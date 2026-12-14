@@ -4,6 +4,7 @@ export function ProposalDiff({ proposal }: { proposal: ProposalView }) {
   return (
     <section aria-label="Предложенные изменения">
       <h4>Предложенные изменения</h4>
+      {proposal.design_scope === 'architecture_dialogue' && <SubjectDiff changes={proposal.diff} />}
       <details className="proposal-diff">
         <summary>Изменения модели ({proposal.diff.length})</summary>
         <ProposalChanges changes={proposal.diff} />
@@ -75,4 +76,42 @@ function StaleChanges({ comparison }: { comparison: NonNullable<ProposalView['st
       </details>
     );
   return comparison.diagnostic ? null : <p>Содержимое модели не изменилось.</p>;
+}
+
+export function SubjectDiff({ changes }: { changes: ProposalView['diff'] }) {
+  const subjects = changes.flatMap((d) => (d.subject ? [d.subject] : []));
+  return (
+    <div className="subject-diff">
+      {(['data', 'interactions', 'both'] as const).map((kind) => {
+        const rows = subjects.filter((s) => s.projection === kind);
+        if (kind === 'both' && !rows.length) return null;
+        return (
+          <section key={kind}>
+            <h5>
+              {
+                {
+                  data: 'Данные и потоки · A-02/A-03',
+                  interactions: 'Системы и вызовы · A-04/A-05',
+                  both: 'Общие объекты',
+                }[kind]
+              }
+            </h5>
+            {!rows.length && <p>Прямых изменений нет.</p>}
+            {rows.map(({ before, after }, index) => (
+              <div key={index} className="subject-pair">
+                <div>
+                  <strong>Было</strong>
+                  <p>{before ?? 'Нет в модели'}</p>
+                </div>
+                <div>
+                  <strong>Станет</strong>
+                  <p>{after}</p>
+                </div>
+              </div>
+            ))}
+          </section>
+        );
+      })}
+    </div>
+  );
 }

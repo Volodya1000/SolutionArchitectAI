@@ -184,6 +184,21 @@ def _selected(design: FirstDesign, selection: FirstSelection) -> FirstDesign:
         "Выберите систему и только элементы этого предложения",
     )
 
+    names: dict[str, str] = {item.key: item.name for item in design.items()}
+    dependencies: dict[str, tuple[str | None, ...]] = {
+        **{f.key: (f.source, f.target, f.call, *f.data) for f in design.flows},
+        **{c.key: (c.caller, c.target) for c in design.calls},
+        **{d.key: (d.owner, d.storage) for d in design.datasets},
+    }
+    missing: list[str] = [
+        f"«{names[key]}» требует «{names[dependency]}»"
+        for key, targets in dependencies.items()
+        if key in selection.keep
+        for dependency in dict.fromkeys(targets)
+        if dependency and dependency not in selection.keep
+    ]
+    require(not missing, "keep", ". ".join(missing))
+
     def edited[T: DesignItem](item: T) -> T:
         edit: ItemEdit | None = edits.get(item.key)
         if not edit:

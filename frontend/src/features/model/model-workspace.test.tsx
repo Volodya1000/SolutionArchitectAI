@@ -21,6 +21,7 @@ const svg =
 
 function view(id: string): ModelView {
   return {
+    requirements: [],
     source,
     revision_label: 'Черновик №1',
     model_digest: source.digest,

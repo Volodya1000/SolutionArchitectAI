@@ -64,15 +64,18 @@ export function useModelWorkspace() {
     retry: false,
   });
   const viewId = search.get('view') ?? views.data?.views[0]?.id;
+  const projection = projectionKind(search.get('section'), viewId, data.data, interactions.data);
   const view = useQuery({
-    queryKey: [...scope.key, 'model-view', source, viewId],
-    queryFn: () => readModelView(scope.taskId, source!, viewId!),
-    enabled: source !== undefined && viewId !== undefined,
+    queryKey: [...scope.key, 'model-view', source, viewId, projection],
+    queryFn: () => readModelView(scope.taskId, source!, viewId!, projection),
+    enabled:
+      source !== undefined && viewId !== undefined && !data.isLoading && !interactions.isLoading,
     retry: false,
   });
   const select = (values: Record<string, string | undefined>) => {
     const next = new URLSearchParams(search);
     next.delete('draft');
+    if ('section' in values || 'view' in values) next.delete('talk');
     if (source) next.set('snapshot', JSON.stringify(source));
     Object.entries(values).forEach(([key, value]) => {
       if (value === undefined) next.delete(key);
@@ -114,4 +117,16 @@ export function useModelWorkspace() {
     select,
     changeView,
   };
+}
+
+function projectionKind(
+  section: string | null,
+  viewId: string | undefined,
+  data: Awaited<ReturnType<typeof readModelData>> | undefined,
+  interactions: Awaited<ReturnType<typeof readModelInteractions>> | undefined,
+) {
+  const mixed =
+    data?.diagram.views.some((item) => item.id === viewId) &&
+    interactions?.diagram.views.some((item) => item.id === viewId);
+  return mixed ? (section === 'interactions' ? 'interactions' : 'data') : undefined;
 }

@@ -168,6 +168,7 @@ def request_manifest(body: object) -> dict[str, object] | None:
             continue
         candidate: dict[str, object] = record(payload)
         if candidate.get("context_version", candidate.get("contract")) in (
+            "architecture-dialogue/v3",
             "initial-design/v1",
             "design-context-1",
             "design-context-revision-1",
@@ -465,8 +466,14 @@ def design_answer(body: object) -> str | None:
     payload: dict[str, object] | None = request_manifest(body)
     if payload is None:
         return None
+    if payload.get("contract") == "architecture-dialogue/v3":
+        return json.dumps({"result": dialogue_answer(payload)}, ensure_ascii=False)
     if payload.get("contract") == "initial-design/v1":
         return json.dumps(initial_answer(), ensure_ascii=False)
+    return design_from_manifest(payload)
+
+
+def design_from_manifest(payload: dict[str, object]) -> str:
     manifest: DesignManifest | None = parse_manifest(payload)
     if manifest is None:
         return json.dumps(needs_input(None), ensure_ascii=False)
@@ -662,7 +669,9 @@ def flow_periodicity(flow: dict[str, object]) -> str:
     )
 
 
-def flow_access(value: object) -> Literal["not_applicable", "read", "write", "read_write"]:
+def flow_access(
+    value: object,
+) -> Literal["not_applicable", "read", "write", "read_write"]:
     if value == "read":
         return "read"
     if value == "write":
@@ -670,3 +679,62 @@ def flow_access(value: object) -> Literal["not_applicable", "read", "write", "re
     if value == "read_write":
         return "read_write"
     return "not_applicable"
+
+
+def dialogue_answer(payload: dict[str, object]) -> dict[str, object]:
+    """Exercise a linked flow from an actual manifest, including a rejected attempt."""
+    links: dict[str, object] = record(payload.get("links"))
+    subject: str = str(payload.get("subject"))
+    flow: dict[str, object] = record(links.get(subject))
+    call_key: str = str(flow.get("call"))
+    call: dict[str, object] = record(links.get(call_key))
+    if not call or flow.get("kind") != "data_flow":
+        return {
+            "tag": "needs_input",
+            "gap": "Нет связанного вызова",
+            "question": "Какой поток нужно уточнить?",
+            "dependent_decision": "Подтверждение передачи",
+        }
+    if payload.get("intent") == "explain":
+        return {
+            "tag": "explain",
+            "answer": f"Поток «{flow['name']}» относится к вызову «{call['name']}».",
+            "limitation": "Синтетический пример для проверки маршрута.",
+            "refs": ["R1"],
+        }
+    feedback: str = str(payload.get("previous") or "").rsplit("Замечание — ", maxsplit=1)[-1]
+    timing: str = feedback or "При передаче"
+    return {
+        "tag": "change",
+        "rationale": "Уточняем подтверждение передачи.",
+        "alternative": "Проверка отдельным сообщением.",
+        "consequences": "Потребуется контроль результата.",
+        "unknowns": [],
+        "assumptions": [],
+        "datasets": [],
+        "participants": [],
+        "calls": [
+            {
+                "key": call_key,
+                "name": call["name"],
+                "caller": call["source"],
+                "target": call["target"],
+                "purpose": f"Запрос подтверждения. {timing}",
+                "refs": ["R1"],
+            }
+        ],
+        "flows": [
+            {
+                "key": subject,
+                "name": flow["name"],
+                "source": flow["source"],
+                "target": flow["target"],
+                "data": flow["data"],
+                "access": flow["access"],
+                "call": call_key,
+                "readiness": timing,
+                "purpose": "Передача для проверки",
+                "refs": ["R1"],
+            }
+        ],
+    }

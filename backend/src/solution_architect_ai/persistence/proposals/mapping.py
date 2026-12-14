@@ -4,6 +4,7 @@ from solution_architect_ai.application.errors.chat_errors import StoredDataCorru
 from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.first_design import (
     FirstDesignBasis,
+    StartDialogue,
     StartFirstDesign,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
@@ -22,8 +23,10 @@ from solution_architect_ai.persistence.stored_data import read_stored_json, read
 def proposal_record(row: ProposalRow) -> ProposalRecord:
     failure: StoredDataCorrupt = StoredDataCorrupt("proposal_snapshot_corrupt")
     view: ProposalView = read_stored_json(ProposalView, row.view_json, failure=failure)
-    command: StartProposal | StartFirstDesign = read_stored_json_value(
-        TypeAdapter(StartProposal | StartFirstDesign), row.command_json, failure=failure
+    command: StartProposal | StartFirstDesign | StartDialogue = read_stored_json_value(
+        TypeAdapter(StartProposal | StartFirstDesign | StartDialogue),
+        row.command_json,
+        failure=failure,
     )
     if (
         view.proposal_id,
@@ -62,7 +65,21 @@ def proposal_record(row: ProposalRow) -> ProposalRecord:
     )
 
 
-def _matches_basis(view: ProposalView, command: StartProposal | StartFirstDesign) -> bool:
+def _matches_basis(
+    view: ProposalView, command: StartProposal | StartFirstDesign | StartDialogue
+) -> bool:
+    if isinstance(command, StartDialogue):
+        return (
+            isinstance(view.requirement, FirstDesignBasis)
+            and view.requirement.digest == command.analysis_digest
+            and view.view_id == command.view_id
+            and (view.data_subject_id, view.interaction_subject_id)
+            == (
+                (command.subject_id, None)
+                if command.projection == "data"
+                else (None, command.subject_id)
+            )
+        )
     if isinstance(command, StartFirstDesign):
         return (
             isinstance(view.requirement, FirstDesignBasis)

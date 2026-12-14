@@ -20,6 +20,7 @@ from solution_architect_ai.application.internal.context.actor_context import (
     ActorContext,
     ensure_can_write,
 )
+from solution_architect_ai.application.models.inbound.first_design import StartDialogue
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalIndexItem,
@@ -54,6 +55,22 @@ def compatible(parent: ProposalRecord, record: ProposalRecord) -> bool:
         or parent.view.design_scope != record.view.design_scope
     ):
         return False
+    if (
+        isinstance(record.command, StartDialogue)
+        and record.command.adjustment
+        and (
+            parent.view.status != ProposalStatus.READY
+            or parent.view.review_digest != record.command.adjustment.review_digest
+        )
+    ):
+        return False
+    if parent.view.design_scope == "architecture_dialogue":
+        return (
+            parent.view.base_digest == record.view.base_digest
+            and parent.view.view_id == record.view.view_id
+            and parent.view.data_subject_id == record.view.data_subject_id
+            and parent.view.interaction_subject_id == record.view.interaction_subject_id
+        )
     if parent.view.design_scope == "initial_architecture":
         return parent.view.requirement == record.view.requirement
     return parent.scoped_command.requirement_id == record.scoped_command.requirement_id
@@ -196,8 +213,15 @@ class SqlAlchemyProposalStore:
             parent: ProposalRecord = await self.get(record.command.parent_proposal_id, lock=True)
             if not compatible(parent, record):
                 raise Missing("parent_proposal")
-            state: ProposalStatus = require_transition(parent.view.status, ProposalAction.REVISE)
-            await self._update_view(parent.view.with_status(state))
+            # A rejected decision is terminal. A follow-up can cite it without replacing the audit.
+            if not (
+                record.view.design_scope == "architecture_dialogue"
+                and parent.view.status == ProposalStatus.REJECTED
+            ):
+                state: ProposalStatus = require_transition(
+                    parent.view.status, ProposalAction.REVISE
+                )
+                await self._update_view(parent.view.with_status(state))
         last: int | None = await self.session.scalar(
             select(func.max(MessageRow.position)).where(MessageRow.chat_id == record.view.chat_id)
         )
@@ -239,10 +263,15 @@ class SqlAlchemyProposalStore:
         # acknowledgement, even when a later decision supersedes the review.
         receipt: ProposalReceipt = proposal_receipt(record.view)
         action: str = "start"
-        if record.view.design_scope == "initial_architecture":
+        if record.view.design_scope in {"initial_architecture", "architecture_dialogue"}:
             action = "first_design"
-            if record.view.parent_proposal_id:
-                # Selection and validated candidate commit in this transaction.
+            if (
+                record.view.design_scope == "initial_architecture"
+                and record.view.parent_proposal_id
+            ) or (
+                isinstance(record.command, StartDialogue) and record.command.adjustment is not None
+            ):
+                # Manual selection or adjustment and validated candidate commit in this transaction.
                 receipt = receipt.model_copy(update={"status": ProposalStatus.READY})
         await self._receipt(receipt, record.command.operation_id, digest, action)
         return receipt

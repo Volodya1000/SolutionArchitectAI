@@ -1,3 +1,4 @@
+import { DialogueAdjustment } from './dialogue-adjustment';
 import { FirstComposition } from './first-composition';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -107,7 +108,12 @@ function ProposalHeading({
         )}
       </p>
       <p className="proposal-status">
-        <span role="status">{statuses[proposal?.status ?? progress.status]}</span>
+        <span role="status">
+          {proposal?.design_scope === 'architecture_dialogue' &&
+          proposal.status === 'already_accounted'
+            ? 'Объяснение · модель без изменений'
+            : statuses[proposal?.status ?? progress.status]}
+        </span>
         <small>
           {' '}
           · {proposal?.accepted_version ? `черновик №${proposal.accepted_version} · ` : ''}
@@ -134,6 +140,14 @@ function ReviewActions({
         <FirstComposition
           proposal={proposal}
           review={proposal.first_design}
+          editing={editing}
+          edit={edit}
+        />
+      )}
+      {proposal?.dialogue_plan && proposal.actions.includes('revise') && (
+        <DialogueAdjustment
+          proposal={proposal}
+          plan={proposal.dialogue_plan}
           editing={editing}
           edit={edit}
         />

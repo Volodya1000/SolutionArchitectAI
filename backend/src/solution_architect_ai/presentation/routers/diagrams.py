@@ -8,10 +8,10 @@ from solution_architect_ai.application.models.inbound.data_models import ModelDa
 from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramChoice,
     DiagramCommand,
-    DiagramSelection,
     DiagramSource,
     DiagramView,
     DiagramViews,
+    ModelSelection,
     ModelView,
 )
 from solution_architect_ai.application.models.inbound.interaction_models import ModelInteractions
@@ -84,7 +84,7 @@ async def export_interactions(body: DiagramSource, service: ReadDiagram) -> Resp
 
 
 @router.post("/model-view")
-async def model_view(body: DiagramSelection, service: ReadDiagram) -> ModelView:
+async def model_view(body: ModelSelection, service: ReadDiagram) -> ModelView:
     """Render an authorized immutable snapshot without saving a chat artifact."""
     return await service.read_view(body)
 

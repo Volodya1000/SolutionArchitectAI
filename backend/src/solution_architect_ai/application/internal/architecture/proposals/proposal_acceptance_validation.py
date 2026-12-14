@@ -5,6 +5,13 @@ from hashlib import sha256
 from pydantic import TypeAdapter
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.dialogue.candidate import (
+    dialogue_preview,
+)
+from solution_architect_ai.application.internal.architecture.dialogue.context import (
+    DialogueContext,
+    dialogue_context,
+)
 from solution_architect_ai.application.internal.architecture.initial.candidate import (
     allocate,
     initial_preview,
@@ -36,10 +43,12 @@ from solution_architect_ai.application.internal.architecture.review.preview impo
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
+from solution_architect_ai.application.internal.models.dialogue import DialogueReview
 from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.first_design import (
     FirstDesignBasis,
     FirstReview,
+    StartDialogue,
     StartFirstDesign,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
@@ -102,6 +111,18 @@ def reproduce_first(
 def reproduce(
     record: ProposalRecord, base: VerifiedProposalBase, codec: ArchitectureCodec
 ) -> tuple[DesignContext | FirstDesignContext, DesignPreview, ProposalView]:
+    if isinstance(record.command, StartDialogue):
+        context_dialogue: DialogueContext = dialogue_context(
+            base.model, record.command, record.view.feedback
+        )
+        reply: DialogueReview = DialogueReview.model_validate_json(record.response_json or "")
+        previewed: DesignPreview = dialogue_preview(
+            context_dialogue, reply, record.view.proposal_id, codec
+        )
+        reviewed: ProposalView = first_view(record, context_dialogue, reply, previewed)
+        if record.state.generation != ProposalState.from_view(reviewed).generation:
+            raise ValueError("Dialogue review changed")
+        return context_dialogue, previewed, reviewed
     if isinstance(record.command, StartFirstDesign):
         return reproduce_first(record, base, codec)
     response: DesignResponse = DesignResponse.model_validate_json(record.response_json or "")

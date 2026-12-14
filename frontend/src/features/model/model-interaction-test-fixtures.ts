@@ -60,7 +60,7 @@ export const modelInteractions: ModelInteractions = {
       port: '443',
       security: directoryInterface.security,
       mode: 'Синхронный запрос',
-      attributes: [],
+      attributes: [{ name: 'purpose', value: 'Обновить состав подразделений' }],
       provenance,
       flows: [linkedModelData.flows[0]!],
       usages: [

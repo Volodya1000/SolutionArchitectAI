@@ -33,7 +33,10 @@ from solution_architect_ai.application.internal.context.architecture_task_contex
     ArchitectureTaskContext,
 )
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
-from solution_architect_ai.application.models.inbound.first_design import StartFirstDesign
+from solution_architect_ai.application.models.inbound.first_design import (
+    StartDialogue,
+    StartFirstDesign,
+)
 from solution_architect_ai.application.models.inbound.sketch_models import SketchView
 from solution_architect_ai.application.models.inbound.task_models import TaskArchitectureStatus
 from solution_architect_ai.application.models.outbound.analysis_models import AnalysisSnapshotInput
@@ -226,13 +229,19 @@ class ProposalPreflight:
         await verify_proposal_sources(model, self._task.scope, self._sources)
 
     async def verify_first_design(
-        self, store: CurrentAnalysisReader, model: ArchitectureModel, command: StartFirstDesign
+        self,
+        store: CurrentAnalysisReader,
+        model: ArchitectureModel,
+        command: StartFirstDesign | StartDialogue,
     ) -> None:
         snapshot: AnalysisSnapshot | None = model.analysis
         if (
             snapshot is None
             or snapshot.digest != command.analysis_digest
-            or any((model.objects, model.views, model.relationships, model.folders))
+            or (
+                isinstance(command, StartFirstDesign)
+                and any((model.objects, model.views, model.relationships, model.folders))
+            )
         ):
             raise ProposalBaseChanged()
         current: AnalysisSnapshotInput = await store.analysis_input(
@@ -252,7 +261,7 @@ class ProposalPreflight:
         for ref in snapshot.requirement_refs:
             validate_selected_requirement_evidence(model, ref)
 
-    async def initial_base(self, command: StartFirstDesign) -> VerifiedProposalBase:
+    async def initial_base(self, command: StartFirstDesign | StartDialogue) -> VerifiedProposalBase:
         current: VerifiedProposalBase = await self.load(
             command.expected_version, command.expected_digest
         )
@@ -267,7 +276,7 @@ class ProposalPreflight:
         return current
 
     async def current_base(self, record: ProposalRecord) -> VerifiedProposalBase:
-        if isinstance(record.command, StartFirstDesign):
+        if isinstance(record.command, StartFirstDesign | StartDialogue):
             return await self.initial_base(record.command)
         current: VerifiedProposalBase = await self.load(
             record.view.base_version,

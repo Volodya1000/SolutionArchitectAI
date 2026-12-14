@@ -143,7 +143,12 @@ export function ProposalClaims({ proposal, taskId }: { proposal: ProposalView; t
   const groups = evidenceGroups(proposal.evidence);
   return (
     <section aria-label="Основания утверждений" className="proposal-claims">
-      <details>
+      <details
+        open={
+          proposal.design_scope === 'architecture_dialogue' &&
+          proposal.status === 'already_accounted'
+        }
+      >
         <summary>Основания утверждений ({groups.length})</summary>
         {groups.map((group, index) => {
           const factIndex = groups.findIndex(

@@ -4,6 +4,8 @@ import type {
   InteractionRow,
   ModelInteractions,
 } from '../../shared/api/resources/model-interactions';
+import { ModelFacts } from './model-facts';
+import { ArchitectureDialogue } from '../proposals';
 import { Button } from '../../shared/ui/button';
 import { DiagramViewer } from '../../shared/ui/diagrams/diagram-viewer';
 import { ObjectDetails } from './object-details';
@@ -75,23 +77,32 @@ export function SelectedModelView(props: ViewProps) {
   };
   const content = { ...props, showFlow, showInteraction };
   return (
-    <section className="model-panel" aria-label={view.projection.view_name}>
-      <h2>{view.projection.view_name}</h2>
-      <ArtifactAccess {...props} />
-      <ViewTabs tab={props.tab} select={select} />
-      <CatalogAccess {...props} />
-      <ViewContent {...content} />
-      {showsInteractions(props) && props.interactions ? (
-        <InteractionViewActions interactions={props.interactions} view={view} />
-      ) : !showsInteractions(props) ? (
-        props.data && <DataViewActions data={props.data} view={view} />
-      ) : null}
-      <ViewReferences view={view} changeView={props.changeView} />
-      <ViewProvenance view={view} />
-      <ObjectDialog {...props} />
-      {data && <DataDialog {...content} data={data} />}
-      {props.interactions && <InteractionDialog {...content} interactions={props.interactions} />}
-    </section>
+    <ModelFacts.Provider value={view}>
+      <section className="model-panel" aria-label={view.projection.view_name}>
+        <h2>{view.projection.view_name}</h2>
+        <ArtifactAccess {...props} />
+        {view.source.kind === 'draft' && view.requirements.length > 0 && (
+          <ArchitectureDialogue
+            view={view}
+            calls={showsInteractions(props)}
+            selected={props.search.get('edge') ?? props.search.get('object')}
+          />
+        )}
+        <ViewTabs tab={props.tab} select={select} />
+        <CatalogAccess {...props} />
+        <ViewContent {...content} />
+        {showsInteractions(props) && props.interactions ? (
+          <InteractionViewActions interactions={props.interactions} view={view} />
+        ) : !showsInteractions(props) ? (
+          props.data && <DataViewActions data={props.data} view={view} />
+        ) : null}
+        <ViewReferences view={view} changeView={props.changeView} />
+        <ViewProvenance view={view} />
+        <ObjectDialog {...props} />
+        {data && <DataDialog {...content} data={data} />}
+        {props.interactions && <InteractionDialog {...content} interactions={props.interactions} />}
+      </section>
+    </ModelFacts.Provider>
   );
 }
 
@@ -185,7 +196,8 @@ function ArtifactAccess(props: ViewProps) {
   const separateViews = props.data?.diagram.views.some((dataView) =>
     callViews.some((callView) => callView.id !== dataView.id),
   );
-  if (separateViews && !isMixedView(props.view)) return null;
+  if (separateViews && !callViews.some((c) => props.data?.diagram.views.some((d) => d.id === c.id)))
+    return null;
   const selected = showsInteractions(props);
   const choose = (section: 'data' | 'interactions') => {
     const views =
@@ -324,7 +336,7 @@ function svgImage(svg: string) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-function ObjectDialog({ view, search, select, changeView }: ViewProps) {
+function ObjectDialog({ view, search, select, changeView, data }: ViewProps) {
   const id = search.get('object');
   if (!id) return null;
   const object = view.objects.find((item) => item.object.id === id);
@@ -332,6 +344,7 @@ function ObjectDialog({ view, search, select, changeView }: ViewProps) {
   return (
     <ObjectDetails
       entry={object}
+      data={data}
       close={() => select({ object: undefined })}
       changeView={changeView}
       objectName={(id) =>

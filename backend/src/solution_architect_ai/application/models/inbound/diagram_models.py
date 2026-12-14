@@ -32,6 +32,10 @@ class DiagramSelection(DTO):
     profile: Literal["light-v1"] = "light-v1"
 
 
+class ModelSelection(DiagramSelection):
+    projection: Literal["data", "interactions"] | None = None
+
+
 class DiagramCommand(DiagramSelection):
     operation_id: UUID
 
@@ -111,7 +115,14 @@ class ModelViewReference(DTO):
     direction: Literal["include", "included_by"]
 
 
+class RequirementLabel(DTO):
+    id: UUID
+    revision: int
+    name: str
+
+
 class ModelView(DTO):
+    requirements: tuple[RequirementLabel, ...] = Field(default=(), exclude_if=lambda v: not v)
     source: DiagramSource
     revision_label: str
     model_digest: str

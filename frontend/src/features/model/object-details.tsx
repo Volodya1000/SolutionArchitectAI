@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ModelView } from '../../shared/api/resources/diagrams';
+import type { ModelData } from '../../shared/api/resources/model-data';
+import { ModelEvidence } from './model-evidence';
 import { Button } from '../../shared/ui/button';
 import {
   displayText,
@@ -11,10 +13,12 @@ import { approvalName, attributeName, formatValue, kindName, qualityName } from 
 
 export function ObjectDetails({
   entry,
+  data,
   close,
   changeView,
   objectName,
 }: {
+  data: ModelData | undefined;
   entry: ModelView['objects'][number];
   close: () => void;
   changeView: (id: string, object?: string) => void;
@@ -75,6 +79,25 @@ export function ObjectDetails({
           ))}
       </dl>
       <ObjectProvenance object={object} />
+      {data && (
+        <>
+          <h3>Связанные потоки</h3>
+          {data.flows
+            .filter(
+              (f) =>
+                f.source.id === object.id ||
+                f.target.id === object.id ||
+                f.data_sets.some((d) => d.id === object.id),
+            )
+            .map((f) => (
+              <p key={f.id}>
+                {f.name} · {f.source.name} → {f.target.name} ·{' '}
+                {f.data_sets.map((d) => d.name).join(', ')}
+              </p>
+            ))}
+          <ModelEvidence data={data} row={object} />
+        </>
+      )}
       <details>
         <summary>Технические сведения объекта</summary>
         <p>

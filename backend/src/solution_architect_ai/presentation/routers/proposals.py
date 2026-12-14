@@ -7,7 +7,10 @@ from solution_architect_ai.application.models.inbound.applicability_models impor
     ApplicabilityView,
     ConfirmApplicability,
 )
-from solution_architect_ai.application.models.inbound.first_design import StartFirstDesign
+from solution_architect_ai.application.models.inbound.first_design import (
+    StartDialogue,
+    StartFirstDesign,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalChoices,
@@ -42,7 +45,7 @@ async def messages(chat_id: UUID, service: ReadProposal) -> tuple[UUID, ...]:
 
 @router.post("/chats/{chat_id}/proposals", status_code=202)
 async def start(
-    chat_id: UUID, body: StartProposal | StartFirstDesign, service: WriteProposal
+    chat_id: UUID, body: StartProposal | StartFirstDesign | StartDialogue, service: WriteProposal
 ) -> ProposalReceipt:
     return await service.start(chat_id, body)
 

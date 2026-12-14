@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ProposalView, StartFirstDesign } from '../../../shared/api/resources/proposals';
 import { Button } from '../../../shared/ui/button';
 import { TaskLink } from '../../../shared/ui/navigation/task-link';
@@ -234,11 +235,32 @@ function Assumptions({ review, editing }: { review: Review; editing: boolean }) 
   );
 }
 
+function missingDependencies(design: Design, keep: string[]) {
+  const { name } = rows(design);
+  const required = [
+    ...design.flows.map((f) => ({ key: f.key, refs: [f.source, f.target, f.call, ...f.data] })),
+    ...design.calls.map((c) => ({ key: c.key, refs: [c.caller, c.target] })),
+    ...design.datasets.map((d) => ({ key: d.key, refs: [d.owner, d.storage] })),
+  ];
+  return required
+    .filter((item) => keep.includes(item.key))
+    .flatMap((item) =>
+      [...new Set(item.refs)].flatMap((k) =>
+        k && !keep.includes(k) ? [`«${name(item.key)}» требует «${name(k)}»`] : [],
+      ),
+    );
+}
+
 export function FirstComposition({ proposal, review, editing, edit }: Props) {
   const { design } = review;
   const command = useFirstCommand(proposal.chat_id, proposal.proposal_id);
+  const [missing, setMissing] = useState<string[]>([]);
   const submit = (form: FormData) => {
     if (!('digest' in proposal.requirement)) return;
+    const selected = selection(form, proposal, design);
+    const problems = missingDependencies(design, selected.keep);
+    setMissing(problems);
+    if (problems.length) return;
     command.mutation.mutate({
       operation_id: crypto.randomUUID(),
       design_scope: 'initial_architecture',
@@ -248,7 +270,7 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
       expected_observed_head: proposal.observed_head,
       analysis_digest: proposal.requirement.digest,
       confirm_evidence: true,
-      selection: selection(form, proposal, design),
+      selection: selected,
     });
   };
   const blocked = command.mutation.isPending || !!command.pending;
@@ -256,6 +278,7 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
     <div className="first-review">
       <FirstHeader {...{ proposal, review, editing, edit }} />
       <form
+        onChange={() => setMissing([])}
         onSubmit={(event) => {
           event.preventDefault();
           submit(new FormData(event.currentTarget));
@@ -292,6 +315,16 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
           )}
         </fieldset>
       </form>
+      {editing && missing.length > 0 && (
+        <div role="alert">
+          Проверьте состав
+          <ul>
+            {missing.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <FirstOutcome command={command} />
     </div>
   );

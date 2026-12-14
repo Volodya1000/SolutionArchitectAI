@@ -13,6 +13,10 @@ from solution_architect_ai.application.internal.architecture.design.design_decis
 from solution_architect_ai.application.internal.architecture.design.design_profile import (
     design_profile,
 )
+from solution_architect_ai.application.internal.architecture.dialogue.candidate import (
+    validate_reply,
+)
+from solution_architect_ai.application.internal.architecture.dialogue.context import DialogueContext
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
 )
@@ -32,11 +36,13 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     InteractionDesignResponse,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
+from solution_architect_ai.application.internal.models.dialogue import DialogueResponse
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.models.first_design_models import (
     FirstDesignResponse,
 )
 from solution_architect_ai.application.internal.prompts.design_prompt import design_messages
+from solution_architect_ai.application.internal.prompts.dialogue_prompt import dialogue_messages
 from solution_architect_ai.application.internal.prompts.first_design_prompt import first_messages
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
@@ -48,6 +54,21 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 class ArchitectureDesignAgent:
     def __init__(self, structured_output_generator: StructuredOutputGenerator) -> None:
         self.structured_output_generator: StructuredOutputGenerator = structured_output_generator
+
+    async def dialogue(
+        self, context: DialogueContext, profile: ModelProfile, budget: ExecutionBudget
+    ) -> DialogueResponse:
+        return await self.structured_output_generator.generate(
+            StructuredRequest(
+                dialogue_messages(context),
+                profile,
+                correction_guidance="Return the complete corrected result. Use exact keys from this snapshot.",
+                retain_last_response=True,
+            ),
+            DialogueResponse,
+            budget,
+            validator=partial(validate_reply, context=context),
+        )
 
     async def first_design(
         self, context: FirstDesignContext, profile: ModelProfile, budget: ExecutionBudget

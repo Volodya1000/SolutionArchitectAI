@@ -12,6 +12,7 @@ from pydantic import BaseModel, JsonValue
 from solution_architect_ai.application.internal.architecture.design.design_profile import (
     design_profile,
 )
+from solution_architect_ai.application.internal.architecture.dialogue.context import DialogueContext
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
 )
@@ -26,6 +27,7 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     InteractionDesignResponse,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
+from solution_architect_ai.application.internal.models.dialogue import DialogueResponse
 from solution_architect_ai.application.internal.models.first_design_models import (
     FirstDesignResponse,
 )
@@ -33,6 +35,10 @@ from solution_architect_ai.application.internal.prompts.design_prompt import (
     CONTRACT_VERSION,
     PROMPT_VERSION,
     design_messages,
+)
+from solution_architect_ai.application.internal.prompts.dialogue_prompt import (
+    DIALOGUE_VERSION,
+    dialogue_messages,
 )
 from solution_architect_ai.application.internal.prompts.first_design_prompt import (
     FIRST_PROMPT_VERSION,
@@ -67,32 +73,29 @@ def generation_snapshot(
         "model_profile": model_profile,
         "profile_json": profile_json,
     }
-    schema: type[BaseModel] = (
-        FirstDesignResponse
-        if isinstance(context, FirstDesignContext)
-        else InteractionDesignResponse
-        if context.design_scope == "interactions"
-        else DataDesignResponse
-        if context.design_scope == "data_flows"
-        else ComponentDesignResponse
-    )
+    schema: type[BaseModel]
+    inputs: tuple[StructuredMessage, ...]
+    prompt: str
+    contract: str
+    if isinstance(context, DialogueContext):
+        schema, inputs = DialogueResponse, dialogue_messages(context)
+        prompt, contract = DIALOGUE_VERSION, "architecture-dialogue/v3"
+    elif isinstance(context, FirstDesignContext):
+        schema, inputs = FirstDesignResponse, first_messages(context)
+        prompt, contract = FIRST_PROMPT_VERSION, "initial-design/v1"
+    else:
+        schema = {"interactions": InteractionDesignResponse, "data_flows": DataDesignResponse}.get(
+            context.design_scope, ComponentDesignResponse
+        )
+        inputs = design_messages(context)
+        prompt, contract = PROMPT_VERSION, CONTRACT_VERSION
     messages: tuple[StructuredMessage, ...] = render_messages(
-        StructuredRequest(
-            first_messages(context)
-            if isinstance(context, FirstDesignContext)
-            else design_messages(context),
-            profile,
-        ),
-        schema,
+        StructuredRequest(inputs, profile), schema
     )
     snapshot: dict[str, JsonValue] = {
         "version": SNAPSHOT_VERSION,
-        "prompt_version": FIRST_PROMPT_VERSION
-        if isinstance(context, FirstDesignContext)
-        else PROMPT_VERSION,
-        "contract_version": "initial-design/v1"
-        if isinstance(context, FirstDesignContext)
-        else CONTRACT_VERSION,
+        "prompt_version": prompt,
+        "contract_version": contract,
         "structured_prompt_version": STRUCTURED_PROMPT_VERSION,
         "input_digest": context.input_digest,
         "mode": profile.mode.value,

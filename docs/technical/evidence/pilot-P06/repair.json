@@ -1,0 +1,73 @@
+{
+  "code_sha": "bf08d01d864b568dd604440de48938b0e3ce68ca",
+  "A5": {
+    "task": "a454b2fb-3594-425d-8172-de8820f76895",
+    "call": 16,
+    "editor": "10000000-0000-4000-8000-000000000087",
+    "accepted_by": "10000000-0000-4000-8000-000000000088",
+    "operation_id": "d2fb3f08-86ad-4e55-9251-4fd447fbd624",
+    "start": {
+      "proposal_id": "32b149c9-b1ce-4265-98e9-df40bba48f9e",
+      "chat_id": "586298e9-37ae-44fa-8fcc-7ed1a9166e07",
+      "parent_proposal_id": "bbecbe80-3aac-49dc-ac14-098bbbfbeb02",
+      "status": "ready"
+    },
+    "stored": {
+      "proposal_id": "32b149c9-b1ce-4265-98e9-df40bba48f9e",
+      "chat_id": "586298e9-37ae-44fa-8fcc-7ed1a9166e07",
+      "parent_proposal_id": "bbecbe80-3aac-49dc-ac14-098bbbfbeb02",
+      "status": "ready"
+    },
+    "replay": {
+      "proposal_id": "32b149c9-b1ce-4265-98e9-df40bba48f9e",
+      "chat_id": "586298e9-37ae-44fa-8fcc-7ed1a9166e07",
+      "parent_proposal_id": "bbecbe80-3aac-49dc-ac14-098bbbfbeb02",
+      "status": "ready"
+    },
+    "after_restart": {
+      "proposal_id": "32b149c9-b1ce-4265-98e9-df40bba48f9e",
+      "chat_id": "586298e9-37ae-44fa-8fcc-7ed1a9166e07",
+      "parent_proposal_id": "bbecbe80-3aac-49dc-ac14-098bbbfbeb02",
+      "status": "ready"
+    },
+    "conflict": 409,
+    "v2": "5e09bbe3f422bf7a7feb02aa038ed85a31d5a5d52b7383eb2c6aff9e3148300b",
+    "candidate": "42aee471a6163e0ee3d2cd7bf95fbe8e4f5c849d18f5dec54d0e2da8ee18b2ce",
+    "v3": "42aee471a6163e0ee3d2cd7bf95fbe8e4f5c849d18f5dec54d0e2da8ee18b2ce"
+  },
+  "C4": {
+    "task": "833679b0-c6ab-4e0b-bb18-afc92bf7bd98",
+    "call": 15,
+    "editor": "10000000-0000-4000-8000-000000000087",
+    "accepted_by": "10000000-0000-4000-8000-000000000088",
+    "operation_id": "418c5a59-9ff9-40ce-8a0c-aba25126029a",
+    "start": {
+      "proposal_id": "9322f02d-a925-4560-96b0-e376a29690d3",
+      "chat_id": "e67d7c8a-67c1-4cbb-9dce-1a6f669870f4",
+      "parent_proposal_id": "e6f8aa8f-4f01-4e3a-bba3-cc9a12d38209",
+      "status": "ready"
+    },
+    "stored": {
+      "proposal_id": "9322f02d-a925-4560-96b0-e376a29690d3",
+      "chat_id": "e67d7c8a-67c1-4cbb-9dce-1a6f669870f4",
+      "parent_proposal_id": "e6f8aa8f-4f01-4e3a-bba3-cc9a12d38209",
+      "status": "ready"
+    },
+    "replay": {
+      "proposal_id": "9322f02d-a925-4560-96b0-e376a29690d3",
+      "chat_id": "e67d7c8a-67c1-4cbb-9dce-1a6f669870f4",
+      "parent_proposal_id": "e6f8aa8f-4f01-4e3a-bba3-cc9a12d38209",
+      "status": "ready"
+    },
+    "after_restart": {
+      "proposal_id": "9322f02d-a925-4560-96b0-e376a29690d3",
+      "chat_id": "e67d7c8a-67c1-4cbb-9dce-1a6f669870f4",
+      "parent_proposal_id": "e6f8aa8f-4f01-4e3a-bba3-cc9a12d38209",
+      "status": "ready"
+    },
+    "conflict": 409,
+    "v2": "56cb3cca9b7af58e59fab58178503cf26749e5cdd014d1b5ba141907829ec5ed",
+    "candidate": "684b1cbc9ba17f493deb992b90f4204d3674730667c0539709e0ee8694616a0d",
+    "v3": "684b1cbc9ba17f493deb992b90f4204d3674730667c0539709e0ee8694616a0d"
+  }
+}
