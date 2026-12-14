@@ -83,7 +83,8 @@
   [PR #88](https://github.com/Volodya1000/SolutionArchitectAI/pull/88).
   Независимая проверка архитектором открыта.
 - [x] [P07a. Обзор и настройки моделей](pilot/07-desktop.md#p07a-обзор-и-настройки-моделей).
-  [Настройки, переходы и сравнения обзора A/B/C](evidence/pilot-P07a/README.md).
+  [Настройки, переходы и сравнения обзора A/B/C](evidence/pilot-P07a/README.md) ·
+  [PR #91](https://github.com/Volodya1000/SolutionArchitectAI/pull/91).
   Проверка архитектором открыта.
 - [ ] [P07b. Требования и вопросы](pilot/07-desktop.md#p07b-требования-и-вопросы).
   Найти строку, сверить цитату и ответить без потери контекста.

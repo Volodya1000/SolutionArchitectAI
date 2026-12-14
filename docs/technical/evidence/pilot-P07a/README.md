@@ -90,6 +90,42 @@ Gemini и подмены бизнес-ответов API не было.
 Enter переводит фокус на заголовок настроек. При возврате с индикатора
 восстанавливается фокус инициатора.
 
+## Протокол адресного прогона
+
+[Сборка после изменений](https://github.com/Volodya1000/SolutionArchitectAI/commit/d0b067809f2a34b45420789858a26f58004845b7)
+и [PR #91](https://github.com/Volodya1000/SolutionArchitectAI/pull/91).
+Профиль `fake-chat`, режим `fake`, формат `native_json_schema`. В A после
+переходов повторно прочитаны представление `6a2e23b5-46e9-5ea0-bd46-de21947a7d8d`
+и предложение `606b00e3-4310-434f-9cfd-294c686ed715` для редакции №2.
+Digest снимка этой редакции —
+`2ae6eebfddd747c36099120c3f27200187b93fa887a4779913b370f14ff34871`.
+
+| Кейс | Задача на стенде | Анализ |
+| --- | --- | --- |
+| A | `d69c4ae0-e487-4fa1-ac35-d528f833f7f0` | `c6db6aa8-da52-4e9b-a4b8-2d091d0c5235` |
+| B | `396b1788-c800-4b8b-803b-5f44d3359e95` | `33442e38-a294-4cb8-8114-7f1f12100fda` |
+| C | `cb9876ae-0cce-4e7e-a28a-bce29540e19e` | `f04661c3-63ee-485b-805d-578112693c5d` |
+
+Команды из корня проекта с pnpm 12.21.0. Для Playwright предварительно
+поднять [одноразовый стенд](../../../../tools/quality_runtime.py) с тестовой
+LLM и указать `SAA_APP_URL` и `SAA_TEST_LLM_URL`. Для чистой установки начать
+с новой базы после миграций без подготовки демонстрационного проекта.
+
+```sh
+pnpm --dir frontend install --frozen-lockfile
+pnpm --dir frontend build
+pnpm --dir frontend exec vitest run src/features/overview src/pages/workspace src/pages/tasks --maxWorkers=1
+DESIGN_ENTRY_DISPOSABLE_RUNTIME=1 pnpm --dir frontend exec playwright test --workers=1 e2e/clean-installation.spec.ts e2e/requirements-register.spec.ts e2e/task-overview.spec.ts e2e/architecture-dialogue.spec.ts e2e/clarifications.spec.ts:346
+```
+
+При самопроверке исправлены пересечение значка и подписи на 390 px
+и доступное имя индикатора. Проверка axe на 1440 и 390 px прошла для
+обоих экранов в обеих темах. Системная тема сохранилась после reload.
+На телефоне фокус при возврате перешёл к кнопке меню, прокрутка осталась
+на 451 px. В первом прогоне CI проверка возврата в реестр не подтвердила
+активную категорию. Теперь сценарий проверяет применение категории до ввода
+поиска, наличие обоих фильтров в URL перед переходом и их состояние после него.
+
 ## Регрессии и границы
 
 - Vitest — обзор, оболочка, навигация, настройки и задачи.
