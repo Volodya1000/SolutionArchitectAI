@@ -35,9 +35,12 @@ it('keeps local candidate labels stable through filtering and preserves source l
     </QueryClientProvider>,
   );
   expect(screen.getByText('Кандидат №1')).toBeVisible();
-  await userEvent.type(screen.getByRole('searchbox', { name: 'Поиск требований' }), 'Справочник');
+  await userEvent.type(
+    screen.getByRole('searchbox', { name: /^Поиск требований в активной категории:/ }),
+    'Справочник',
+  );
   const row = screen.getByRole('row', { name: /Кандидат №2/ });
-  expect(within(row).getByRole('link', { name: 'Источник · Строка 2' })).toHaveAttribute(
+  expect(within(row).getByRole('link', { name: 'Открыть цитату · Строка 2' })).toHaveAttribute(
     'href',
     `/documents?version=${fixtureId('old-version')}&fragment=${fixtureId('old-fragment')}&run=${fixtureId('old-run')}`,
   );
@@ -72,6 +75,46 @@ it('finds a code retained in verified table evidence', async () => {
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  await userEvent.type(screen.getByRole('searchbox', { name: 'Поиск требований' }), 'R-02');
+  await userEvent.type(
+    screen.getByRole('searchbox', { name: /^Поиск требований в активной категории:/ }),
+    'R-02',
+  );
   expect(screen.getByRole('row', { name: /R-02/ })).toBeVisible();
+});
+
+it('searches ID, original and normalized wording within the category and resets a missed search', async () => {
+  const candidate: Requirement = {
+    id: fixtureId('search'),
+    category: 'non_functional',
+    status: 'needs_review',
+    original_text: 'Исходное условие на десять аналитиков',
+    normalized_text: 'Сводка готова за пять секунд',
+    sources: [],
+  };
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <ExtractionResult candidates={[candidate]} runId={fixtureId('run')} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: 'Нефункциональные 1' }));
+  const search = screen.getByRole('searchbox', { name: /активной категории: Нефункциональные/ });
+  for (const text of [candidate.id, 'десять аналитиков', 'пять секунд', 'Кандидат №1']) {
+    await user.clear(search);
+    await user.type(search, text);
+    expect(screen.getByRole('row', { name: /Сводка готова/ })).toBeVisible();
+  }
+  await user.clear(search);
+  await user.type(search, 'нет такого');
+  expect(screen.getByText('Кандидатов: 0')).toBeVisible();
+  expect(screen.getByText(/В этой вкладке совпадений нет/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Сбросить поиск' }));
+  expect(search).toHaveValue('');
+  expect(screen.getByRole('button', { name: 'Нефункциональные 1' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(screen.getByRole('row', { name: /Сводка готова/ })).toBeVisible();
 });

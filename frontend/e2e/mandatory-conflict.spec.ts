@@ -33,16 +33,37 @@ test('mandatory conflict survives assumption confirmation and accepts factual re
   const requests = (await runStatus(page, run)).requests;
   const card = await fillAnswer(page, question, 'Временно принять удаление через 7 дней');
   await expect(card.getByRole('alert')).toContainText(question.mandatory_conflict);
-  await card.getByLabel('Принять как допущение', { exact: true }).check();
-  await card.getByLabel('Ответственный', { exact: true }).fill('Архитектор');
-  await card.getByLabel('Условие проверки', { exact: true }).fill('Проверить обязательный срок');
-  await card
-    .getByLabel('Последствия', { exact: true })
-    .fill('Нарушение обязательного срока хранения');
-  await card
-    .getByLabel('Способ снижения риска', { exact: true })
-    .fill('Получить фактическое урегулирование');
-  await card.getByRole('button', { name: 'Принять допущение', exact: true }).click();
+  await expect(card.getByLabel('Принять как допущение', { exact: true })).toHaveCount(0);
+  // Historical API clients can leave an assumption behind. It must still block work.
+  const historical = await page.request.post(
+    `/api/extractions/${run}/questions/${question.id}/answers`,
+    {
+      data: {
+        operation_id: crypto.randomUUID(),
+        expected_question_revision: question.revision,
+        source_versions: [
+          ...new Map(
+            question.sources.map((source) => [
+              source.version_id,
+              { version_id: source.version_id, sha256: source.sha256 },
+            ]),
+          ).values(),
+        ],
+        kind: 'assumption',
+        text: 'Временно принять удаление через 7 дней',
+        basis: 'Решение архитектора по результатам обсуждения',
+        assumption: {
+          responsible: 'Архитектор',
+          verification_condition: 'Проверить обязательный срок',
+          consequences: 'Нарушение обязательного срока хранения',
+          mitigation: 'Получить фактическое урегулирование',
+        },
+      },
+    },
+  );
+  expect(historical.ok()).toBe(true);
+  await page.reload();
+  await openAllQuestions(page);
   await expect
     .poll(async () => (await readClarifications(page, run)).questions[0]?.status)
     .toBe('assumed');
@@ -79,6 +100,9 @@ test('mandatory conflict survives assumption confirmation and accepts factual re
   await risks.getByRole('link', { name: 'Допущение A-01', exact: true }).click();
   const revised = (await readClarifications(page, run)).questions[0];
   if (!revised) throw new Error('Expected the reopened mandatory conflict');
+  await assumed
+    .getByRole('button', { name: 'Перенести черновик в текущую ревизию', exact: true })
+    .click();
   const factual = await fillAnswer(
     page,
     revised,

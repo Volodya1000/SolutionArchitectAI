@@ -18,7 +18,9 @@ test('the real register exposes search and scoped actions on the first desktop a
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`/requirements?run=${run}`);
       await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(theme);
-      const search = page.getByRole('searchbox', { name: 'Поиск требований' });
+      const search = page.getByRole('searchbox', {
+        name: /^Поиск требований в активной категории:/,
+      });
       await expect(search).toBeVisible();
       const box = await search.boundingBox();
       expect(box).not.toBeNull();
@@ -55,7 +57,7 @@ test('the real register exposes search and scoped actions on the first desktop a
       await expect(page).toHaveURL(address);
       await expect(search).toHaveValue('20 пользователей');
       await expect(category).toHaveAttribute('aria-pressed', 'true');
-      const source = page.getByRole('link', { name: /^Источник ·/ });
+      const source = page.getByRole('link', { name: /^Открыть цитату ·/ });
       await expect(source).toHaveAttribute(
         'href',
         new RegExp(`version=${version.version_id}.*run=${run}`),

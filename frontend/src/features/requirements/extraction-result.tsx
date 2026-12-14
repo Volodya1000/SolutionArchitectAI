@@ -1,3 +1,5 @@
+import { SourceGroupLabel } from '../../shared/ui/labels/source-group-label';
+import { groupSources } from '../../shared/ui/labels/group-sources';
 import { requirementLabel } from '../../shared/ui/labels/resource-labels';
 import { useEffect, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
@@ -26,31 +28,33 @@ export function ExtractionResult({
     useRegisterFilter(candidates);
   return (
     <section className="surface-card requirement-register" aria-label="Реестр требований">
-      <h2>Реестр требований</h2>
       <p className="notice">Формулировки модели требуют проверки по исходным цитатам.</p>
-      <div className="register-kinds" aria-label="Вид требований">
-        {(['all', 'functional', 'non_functional'] as const).map((kind) => (
-          <button
-            key={kind}
-            type="button"
-            aria-pressed={category === kind}
-            onClick={() => update('category', kind)}
-          >
-            {kind === 'all' ? 'Все' : categories[kind]}{' '}
-            <span>
-              {candidates.filter((item) => kind === 'all' || item.category === kind).length}
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="section-heading">
+      <div className="register-toolbar">
+        <div className="register-kinds" aria-label="Вид требований">
+          {(['all', 'functional', 'non_functional'] as const).map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              aria-pressed={category === kind}
+              onClick={() => update('category', kind)}
+            >
+              {kind === 'all' ? 'Все' : categories[kind]}{' '}
+              <span>
+                {candidates.filter((item) => kind === 'all' || item.category === kind).length}
+              </span>
+            </button>
+          ))}
+        </div>
         <label className="register-search">
-          <span className="sr-only">Поиск требований</span>
+          <span className="sr-only">
+            Поиск требований в активной категории:{' '}
+            {category === 'all' ? 'Все' : categories[category]}
+          </span>
           <input
             ref={input}
             type="search"
             value={query}
-            placeholder="Поиск в этой вкладке"
+            placeholder="Поиск по ID, названию или тексту"
             onChange={(event) => update('q', event.target.value)}
           />
         </label>
@@ -72,6 +76,7 @@ export function ExtractionResult({
               ))}
           </select>
         </label>
+        <RegisterSources candidates={candidates} />
         <span className="notice" role="status">
           Кандидатов: {requirements.length}
         </span>
@@ -89,13 +94,22 @@ export function ExtractionResult({
           </button>
         </p>
       )}
-      <RequirementTable
-        requirements={requirements}
-        allRequirements={candidates}
-        runId={runId}
-        questions={questions}
-        decisions={decisions}
-      />
+      {requirements.length === 0 && query.trim() ? (
+        <p role="status" className="notice">
+          В этой вкладке совпадений нет.{' '}
+          <button type="button" onClick={() => update('q', '')}>
+            Сбросить поиск
+          </button>
+        </p>
+      ) : (
+        <RequirementTable
+          requirements={requirements}
+          allRequirements={candidates}
+          runId={runId}
+          questions={questions}
+          decisions={decisions}
+        />
+      )}
     </section>
   );
 }
@@ -151,4 +165,26 @@ function useRegisterFilter(candidates: Requirement[]) {
 
 function otherCategory(category: Category | 'all') {
   return ['all', 'functional', 'non_functional'].includes(category) ? '' : category;
+}
+
+function RegisterSources({ candidates }: { candidates: Requirement[] }) {
+  const sourceGroups = groupSources(candidates.flatMap((item) => item.sources));
+  return (
+    <>
+      {sourceGroups.length === 1 ? (
+        <span className="register-sources">
+          Источники · <SourceGroupLabel source={sourceGroups[0]![1][0]!.source} />
+        </span>
+      ) : (
+        <details className="register-sources">
+          <summary>Источники ({sourceGroups.length})</summary>
+          {sourceGroups.map(([key, entries], groupIndex) => (
+            <p key={key}>
+              {groupIndex + 1} · <SourceGroupLabel source={entries[0]!.source} />
+            </p>
+          ))}
+        </details>
+      )}
+    </>
+  );
 }

@@ -141,3 +141,16 @@ it('also requires transfer when pinned sources change without a revision increme
     screen.getByRole('button', { name: 'Перенести черновик в текущую ревизию' }),
   ).toBeVisible();
 });
+
+it('requires a factual answer for an open unresolved mandatory conflict', () => {
+  render(
+    content({
+      ...question,
+      mandatory_conflict: 'Требования 24 и 48 часов противоречат друг другу',
+    }),
+  );
+  expect(screen.queryByRole('checkbox', { name: 'Принять как допущение' })).not.toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: 'Ответ архитектора' })).toBeEnabled();
+  expect(screen.getByRole('textbox', { name: 'Основание ответа' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Сохранить ответ' })).toBeEnabled();
+});

@@ -1,3 +1,4 @@
+import { groupSources } from '../../shared/ui/labels/group-sources';
 import { parseCodedRow } from '../../shared/ui/content/display-text';
 import { ReadableContent } from '../../shared/ui/content/readable-content';
 import { requirementLabel } from '../../shared/ui/labels/resource-labels';
@@ -30,6 +31,7 @@ export function RequirementTable({
   decisions?: Decision[];
 }) {
   const [search] = useSearchParams();
+  const showGroupLabel = groupSources(allRequirements.flatMap((item) => item.sources)).length !== 1;
   const location = useLocation();
   const saved = useMemo(
     () => readSourceReturn(location.pathname + location.search),
@@ -102,6 +104,11 @@ export function RequirementTable({
                     )
                   }
                 />
+              </td>
+              <td>
+                <span className="register-status">
+                  {requirementState(requirement.id, requirement.category, questions, decisions)}
+                </span>
                 <RequirementClarifications
                   runId={runId}
                   requirementId={requirement.id}
@@ -110,12 +117,8 @@ export function RequirementTable({
                 />
               </td>
               <td>
-                <span className="register-status">
-                  {requirementState(requirement.id, requirement.category, questions, decisions)}
-                </span>
-              </td>
-              <td>
                 <Evidence
+                  showGroupLabel={showGroupLabel}
                   sources={requirement.sources}
                   originalText={requirement.original_text}
                   runId={runId}
