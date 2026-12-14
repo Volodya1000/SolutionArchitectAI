@@ -1033,13 +1033,22 @@ dialog::backdrop {
   margin: 12px 0;
 }
 .diff > div {
-  padding: 13px;
-  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .diff .overline {
+  color: var(--muted);
   margin-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+}
+.diff .pink,
+.diff .green {
+  flex: 1;
+  padding: 13px;
+  border-radius: 7px;
 }
 .canvas {
   max-height: 58vh;
@@ -2315,17 +2324,16 @@ dialog::backdrop {
 }
 .req-actions {
   display: inline-flex;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel);
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .req-actions button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel);
   padding: 7px 9px;
   min-height: 34px;
   white-space: nowrap;
@@ -2344,18 +2352,10 @@ dialog::backdrop {
   flex: none;
 }
 .req-source {
-  background: var(--lilac);
   color: var(--brand2);
-  border-radius: 7px 0 0 7px;
 }
-.req-source span {
-  font-weight: 500;
-}
-.req-actions .req-discuss {
-  background: transparent;
-  border-left: 1px solid var(--border);
+.req-discuss {
   color: var(--ink);
-  border-radius: 0 7px 7px 0;
 }
 .req-discuss .ico {
   color: var(--muted);
@@ -2366,6 +2366,12 @@ dialog::backdrop {
 }
 .register td:last-child {
   width: 1%;
+  white-space: nowrap;
+}
+@media (min-width: 681px) {
+  .req-actions {
+    flex-wrap: nowrap;
+  }
 }
 .provider-layout {
   display: grid;

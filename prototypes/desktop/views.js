@@ -32,7 +32,7 @@ function home() {
       : 'Открытых вопросов по требованиям нет.'}</p>`;
   const total = REPORT.artifacts.length;
   return `<section class="hero"><img class="hero-art" src="assets/blueprint.svg" alt=""><div class="herotext"><div class="badges">${pill('<i class="dot"></i> ' + (S.merged === S.version ? 'Согласована' : 'В работе'))}</div><h2>Система формирования отчётности</h2><p>Архитектура загрузки продаж, формирования сводки и передачи отчёта внешнему получателю.</p></div></section>
- <section class="now-step" aria-labelledby="step-title"><span class="iconbox violet">${icon(action === 'question' ? 'chat' : 'route')}</span><div class="step-copy"><small class="step-role">${action === 'question' ? 'Вопрос к архитектору' : 'Ваш следующий шаг'}</small><h2 id="step-title">${actionTitle}</h2><p>${actionSummary}</p></div>${btn(actionLabel, action, value, 'primary')}</section><div class="metrics">${metric(S.extracted ? reqs().length : 0, 'Требований в реестре', 'list', 'violet', 'req')}${metric(openQuestions(), 'Открытых вопросов', 'chat', 'orange', 'questions')}${metric(S.draft ? REPORT.views.length : 0, 'Видов в модели', 'split', 'blue', 'model')}${metric((S.merged ? total : 0) + '<small> из ' + total + '</small>', S.merged ? 'Артефактов в H' + S.merged : 'Согласованных артефактов', 'box', 'green', 'kit')}</div>
+ <section class="now-step" aria-labelledby="step-title"><span class="iconbox violet">${icon(action === 'question' ? 'chat' : 'route')}</span><div class="step-copy">${action === 'question' ? pill('Нужен ответ архитектора', 'orange') : '<small class="step-role">Ваш следующий шаг</small>'}<h2 id="step-title">${actionTitle}</h2><p>${actionSummary}</p></div>${btn(actionLabel, action, value, 'primary')}</section><div class="metrics">${metric(S.extracted ? reqs().length : 0, 'Требований в реестре', 'list', 'violet', 'req')}${metric(openQuestions(), 'Открытых вопросов', 'chat', 'orange', 'questions')}${metric(S.draft ? REPORT.views.length : 0, 'Схем в модели', 'split', 'blue', 'model')}${metric((S.merged ? total : 0) + '<small> из ' + total + '</small>', S.merged ? 'Артефактов в H' + S.merged : 'Согласованных артефактов', 'box', 'green', 'kit')}</div>
  <div class="columns"><section class="card"><div class="headrow"><h2>Ход проектирования</h2><span class="count">${done} из ${stages.length}</span></div><div class="progress">${stages.map((s, i) => `<i class="${s[3] ? 'done' : i === first ? 'current' : ''}"></i>`).join('')}</div>${stages.map(([t, d, pg, fin, sym], i) => `<button class="stage ${fin ? 'complete' : i === first ? 'active' : ''}" data-act="go" data-val="${pg}"><span class="stateicon">${icon(fin ? 'check' : sym)}</span><span><b>${t}</b>${fin ? '' : '<span class="desc">' + d + '</span>'}</span><span class="right">${fin ? 'Готово' : i === first ? 'В работе' : icon('right')}</span></button>`).join('')}</section>
  <div class="stack"><section class="card"><div class="headrow"><h2>${pending.length ? 'Требует внимания' : 'Состояние проекта'}</h2>${icon('activity')}</div>${attention}${S.extracted ? '<div class="attention-more">' + btn('Все вопросы (' + taskQuestions().length + ')', 'questionlist', 'all', 'link') + '</div>' : ''}</section>
  <section class="card"><div class="headrow"><h2>Обсуждения проекта</h2>${icon('chat')}</div>${row('Проектирование отчётности', 'Основной чат · требования и решения', 'chat', '1', 'chat')}${row('Продолжение работы', 'Контекст проекта и пересмотр редакции', 'chat', '2', 'history', 'blue')}</section></div></div>
@@ -159,7 +159,7 @@ function requirements() {
   return `<section class="panel" aria-label="Реестр требований">
     <div class="register-tools">
       <div class="tabs req-tabs" aria-label="Вид требований">${tabs}</div>
-      <input class="search" id="req-search" type="search" aria-label="Поиск требований" placeholder="Поиск в этой вкладке">
+      <input class="search" id="req-search" type="search" aria-label="Поиск по ID, названию или тексту требования в текущей вкладке" placeholder="Поиск по ID, названию или тексту">
       ${tag('BRD v' + S.version)}
       ${S.version === 2 ? btn('Сравнить версии BRD', 'go', 'resume') : ''}
     </div>
@@ -177,9 +177,9 @@ function requirementState(id) {
   return pill('Подтверждено человеком', 'green');
 }
 function reqTable(query) {
+  const term = query.trim().toLowerCase();
   const req = reqs().filter(
-    (r) =>
-      r.kind === S.reqKind && (r.id + r.title + r.text).toLowerCase().includes(query.toLowerCase()),
+    (r) => r.kind === S.reqKind && [r.id, r.title, r.text].some((field) => field.toLowerCase().includes(term)),
   );
   return req.length
     ? table(
@@ -188,10 +188,10 @@ function reqTable(query) {
           tag(r.id),
           `<b>${r.title}</b><div class="desc">${esc(r.text)}</div>`,
           requirementState(r.id),
-          `<div class="req-actions"><button type="button" class="req-source" data-act="source" data-val="${S.version}|${esc(r.id)}" aria-label="Открыть источник ${esc(r.id)} в BRD версии ${S.version}" title="Открыть исходную формулировку">${icon('doc')}<b>BRD</b><span>v${S.version}</span></button><button type="button" class="req-discuss" data-act="discuss" data-val="source|${S.version}|${esc(r.id)}" aria-label="Обсудить требование ${esc(r.id)}">${icon('chat')}Обсудить</button></div>`,
+          `<div class="req-actions"><button type="button" class="req-source" data-act="source" data-val="${S.version}|${esc(r.id)}" aria-label="Открыть цитату ${esc(r.id)} из BRD версии ${S.version}">${icon('doc')}Открыть цитату</button><button type="button" class="req-discuss" data-act="discuss" data-val="source|${S.version}|${esc(r.id)}" aria-label="Обсудить требование ${esc(r.id)}">${icon('chat')}Обсудить</button></div>`,
         ]),
       )
-    : '<p class="desc">Совпадений нет.</p>';
+    : '<p class="desc">В этой вкладке совпадений нет.</p>';
 }
 function questions() {
   const list = taskQuestions();
@@ -487,12 +487,12 @@ function proposal() {
   const scope = accepted
     ? `Решения сохранены в черновике №1. ${S.pub || S.early ? 'Публикация выполняется отдельно.' : 'Публикаций пока нет.'}`
     : 'В черновик войдут два сервиса, рабочая база данных и связи на обеих схемах. Публикация выполняется отдельно.';
-  return `<div class="flow">${panel('Загрузка продаж и справочника', `<div class="badges">${tag('П-01' + (S.revised ? ' · редакция 2' : ' · редакция 1'))}${pill(accepted ? 'Принято в черновик' : rejected ? 'Отклонено' : 'Предложение ИИ', accepted ? 'green' : rejected ? 'pink' : 'violet')}${tag('Исходная модель · BRD v1')}</div><p class="tight">Получать события продаж через корпоративный Kafka. Полный справочник запрашивать из системы учёта подразделений по расписанию.</p>${details('Основание и альтернатива', `<p>${REPORT.decisions[1].basis}. Система продаж публикует каждую завершённую продажу. Справочник доступен к 05:45 по HTTPS.</p><p>Альтернатива — опрашивать продажи по HTTP. В каталоге такой интерфейс отсутствует, а интервал опроса может нарушить минутную задержку. Kafka уже хранит события для повторного получения.</p>`)}<div class="chips">${sourceLink('R-01', 1)}${sourceLink('R-02', 1)}${sourceLink('ARCH-01', 1)}${sourceLink('Корпоративный контекст', 1)}</div>`)}
+  return `<div class="flow">${panel('Загрузка продаж и справочника', `<div class="badges">${tag('П-01' + (S.revised ? ' · редакция 2' : ' · редакция 1'))}${pill(accepted ? 'Принято в черновик' : rejected ? 'Отклонено' : 'Предложение ИИ', accepted ? 'green' : rejected ? 'pink' : 'violet')}${tag('Исходная модель')}</div><p class="tight">Получать события продаж через корпоративный Kafka. Полный справочник запрашивать из системы учёта подразделений по расписанию.</p>${details('Основание и альтернатива', `<p>${REPORT.decisions[1].basis}. Система продаж публикует каждую завершённую продажу. Справочник доступен к 05:45 по HTTPS.</p><p>Альтернатива — опрашивать продажи по HTTP. В каталоге такой интерфейс отсутствует, а интервал опроса может нарушить минутную задержку. Kafka уже хранит события для повторного получения.</p>`)}${sourceGroup(['R-01', 'R-02', 'ARCH-01', 'Корпоративный контекст'], 1)}`)}
  ${panel(
    'Загрузка справочника и продаж · решение D2',
    `${diff('Нет потока в загрузчик. Режим чтения справочника не задан.', 'Kafka → Сервис загрузки данных. Полный справочник ежедневно в 06:00 UTC по HTTPS/443.' + (S.revised ? ' Обработку продаж начать после готовности справочника.' : ''))}
  ${sketches ? '<div class="actions">' + sketches + '</div>' : ''}
- ${details('Операции, представления и проверка кандидата', `<dl><dt>Добавить</dt><dd>Сервис загрузки данных, Сервис формирования отчётности и рабочую БД</dd><dt>Связи</dt><dd>Получение продаж, получение справочника и запрос справочника</dd><dt>Виды</dt><dd>Потоки данных и межсистемные взаимодействия</dd><dt>Проверка Domain</dt><dd>Пройдена. ID уникальны, концы связей доступны, обязательные свойства заданы.</dd></dl>`)}
+ ${details('Операции, представления и проверка кандидата', `<dl><dt>Добавить</dt><dd>Сервис загрузки данных, Сервис формирования отчётности и рабочую БД</dd><dt>Связи</dt><dd>Получение продаж, получение справочника и запрос справочника</dd><dt>Схемы</dt><dd>Потоки данных и межсистемные взаимодействия</dd><dt>Проверка Domain</dt><dd>Пройдена. ID уникальны, концы связей доступны, обязательные свойства заданы.</dd></dl>`)}
  ${accepted ? '' : details('Все решения и их основания', choices)}
  ${rejected ? '' : `<div class="proposal-scope"><h3>${accepted ? 'Предложение принято' : 'Что войдёт в черновик'}</h3>
  <p>${scope}</p>${S.assume === 'accepted' ? '<p class="proposal-risk">Открытый риск · N-01. Замер должен подтвердить, что отчёт формируется за 5 секунд.</p>' : ''}</div>`}
@@ -516,7 +516,7 @@ function diagramViewer(i, scale, modelView = false, large = false) {
     )
     .join('');
   const info = modelView
-    ? `<div class="badges">${tag('ArchiMate')}${artifactBadge(i === 0 ? 'A-03' : 'A-05')}</div>`
+    ? `<div class="badges">${artifactBadge(i === 0 ? 'A-03' : 'A-05')}</div>`
     : '';
   const expand = modelView && !large ? ib('Развернуть схему', 'expand', 'expand') : '';
   return `<section class="diagram-viewer" data-model-view="${modelView}"><div class="diagram-tools">${info}<label>Масштаб <select data-zoom>${options}</select></label><small>Ctrl или ⌘ + колесо мыши</small>${btn('Код PlantUML', 'diagramcode', i, '', 'code')}${expand}</div><div class="canvas" tabindex="0" aria-label="Область просмотра схемы"><img draggable="false" alt="${name}" src="${file}.svg" style="width:${scale === 'fit' ? '100%' : Number(scale) * width + 'px'}"></div></section>`;
@@ -683,7 +683,13 @@ function objectView(id) {
     if (S.revised || S.fixed) attrs.условие_старта = 'После готовности справочника';
   }
   if (o.alias === 'сводный_отчет' && S.repair === 'accepted') attrs.кодировка_CSV = 'UTF-8';
-  const refs = o.provenance.основания || [];
+  const version = S.repair === 'accepted' ? 2 : 1;
+  const sources = [], otherRefs = [];
+  for (const id of o.provenance.основания || []) {
+    const code = id === 'R-05' && version === 2 ? 'R-08' : id;
+    if (reqs(version).some((r) => r.id === code) || REPORT.rules[code]) sources.push(code);
+    else otherRefs.push(tag(code));
+  }
   showDialog(
     o.properties.название,
     `<div class="badges">${artifactBadge('A-06')}${tag(current())}</div><dl>${Object.entries(attrs)
@@ -697,15 +703,7 @@ function objectView(id) {
       )
       .join('')}</dl>${details(
       'Идентификатор и происхождение',
-      `<pre>${o.id}</pre><p>Контроль · ${S.version === 2 && !S.review2 && ['загрузчик', 'сводный_отчет'].includes(o.alias) ? 'Требует проверки' : o.alias === 'загрузчик' && S.checked && !S.fixed ? 'Нарушение' : S.checked && S.fixed ? 'Подтверждено' : 'Требует проверки'}</p><p class="desc">${esc(o.provenance.тип)} · ${esc(o.provenance.фрагмент || 'Основания в закреплённом контексте')}</p><div class="chips">${refs
-        .map((id) => {
-          const v = S.repair === 'accepted' ? 2 : 1;
-          const code = id === 'R-05' && v === 2 ? 'R-08' : id;
-          return reqs(v).some((r) => r.id === code) || REPORT.rules[code]
-            ? sourceLink(code, v)
-            : tag(code);
-        })
-        .join('')}</div>`,
+      `<pre>${o.id}</pre><p>Контроль · ${S.version === 2 && !S.review2 && ['загрузчик', 'сводный_отчет'].includes(o.alias) ? 'Требует проверки' : o.alias === 'загрузчик' && S.checked && !S.fixed ? 'Нарушение' : S.checked && S.fixed ? 'Подтверждено' : 'Требует проверки'}</p><p class="desc">${esc(o.provenance.тип)} · ${esc(o.provenance.фрагмент || 'Основания в закреплённом контексте')}</p>${sourceGroup(sources, version)}${otherRefs.length ? '<div class="chips">' + otherRefs.join('') + '</div>' : ''}`,
     )}<h3 class="tight">Используется в представлениях</h3>${uses.map(([v, i]) => row(viewName(i), 'Общий объект модели', 'view', i, 'split')).join('') || '<p class="desc">Объект доступен в каталоге этой редакции.</p>'}<div class="actions">${btn('Обсудить объект', 'discuss', 'object|' + o.id, '', 'chat')}</div>`,
   );
 }
