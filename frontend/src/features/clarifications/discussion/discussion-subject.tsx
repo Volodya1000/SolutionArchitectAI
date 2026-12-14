@@ -1,3 +1,4 @@
+import { useReturnPoint } from '../../../shared/ui/navigation/use-return-point';
 import { parsedDocumentOptions } from '../../../shared/api/queries/document-queries';
 import { sameDisplayText, sourceLabel } from '../../../shared/ui/content/display-text';
 import { OriginalText, ReadableContent } from '../../../shared/ui/content/readable-content';
@@ -102,16 +103,19 @@ export function PinnedSource({
   source,
   runId,
   displayedText,
+  returnId,
 }: {
   source: SourceRef;
   runId: string | null;
   displayedText?: string;
+  returnId?: string;
 }) {
   const query = new URLSearchParams({
     version: source.version_id ?? '',
     fragment: source.fragment_id,
   });
   if (runId) query.set('run', runId);
+  const { ref, remember } = useReturnPoint<HTMLAnchorElement>(returnId + query.toString());
   return (
     <article className="discussion-source">
       {(!displayedText || !sameDisplayText(source.quote, displayedText)) && (
@@ -119,7 +123,12 @@ export function PinnedSource({
       )}
       <OriginalText text={source.quote} label="Оригинал цитаты" />
       {source.version_id && source.locator ? (
-        <Link className="text-link" to={`/documents?${query.toString()}`}>
+        <Link
+          className="text-link"
+          ref={ref}
+          onClick={returnId ? remember : undefined}
+          to={`/documents?${query.toString()}`}
+        >
           Источник · {sourceLabel(source)}
         </Link>
       ) : (

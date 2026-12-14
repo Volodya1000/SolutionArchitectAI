@@ -26,6 +26,7 @@ export const legacyTaskScope: TaskScope = {
   url: (path) => `/api${path}`,
   href: (path) => path,
 };
+export const TaskTitle = createContext<string | undefined>(undefined);
 export const TaskContext = createContext<TaskScope>(legacyTaskScope);
 
 export const useTaskScope = () => useContext(TaskContext);

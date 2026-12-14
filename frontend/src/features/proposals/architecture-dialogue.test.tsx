@@ -272,3 +272,22 @@ it('keeps edited fields across exclusion and submits only enabled lines', async 
     },
   });
 });
+
+it('restores only the unsent text of this discussion, subject and pinned revision', async () => {
+  const user = userEvent.setup();
+  const page = mount();
+  await user.type(screen.getByRole('textbox'), 'Сверить окно');
+  await user.click(screen.getByRole('checkbox'));
+  page.unmount();
+  const other = mount(
+    <DialogueRequest
+      focus={{ ...focus, expected_digest: 'a'.repeat(64) }}
+      chatId={proposalFixture.chat_id}
+    />,
+  );
+  expect(screen.getByRole('textbox')).toHaveValue('');
+  other.unmount();
+  mount();
+  expect(screen.getByRole('textbox')).toHaveValue('Сверить окно');
+  expect(screen.getByRole('checkbox')).not.toBeChecked();
+});

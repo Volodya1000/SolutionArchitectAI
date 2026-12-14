@@ -1,3 +1,6 @@
+import { z } from 'zod';
+import { sessionStore } from '../../shared/storage/session-storage';
+import { useReturnPoint } from '../../shared/ui/navigation/use-return-point';
 import { type UseQueryResult, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -76,6 +79,7 @@ function useDiscussion() {
   const choose = (value: string) => {
     const next = new URLSearchParams(params);
     next.set('discussion', value);
+    next.delete('proposal');
     setParams(next, { replace: true });
   };
   const chatId = params.get('discussion') ?? '';
@@ -95,6 +99,8 @@ function useDiscussion() {
   const pick = (id: string) => {
     const next = new URLSearchParams(params);
     next.set('talk', id);
+    next.delete('edge');
+    next.delete('proposal');
     setParams(next, { replace: true });
   };
   return {
@@ -148,7 +154,14 @@ function DialogueSelection({ view, calls, selected }: DialogueProps) {
       {failed && <p role="alert">Не удалось открыть обсуждение.</p>}
       {subject && available.some((c) => c.id === chatId) && (
         <DialogueRequest
-          key={chatId + target}
+          key={[
+            chatId,
+            target,
+            view.source.version,
+            view.source.digest,
+            view.projection.view_id,
+            calls,
+          ].join(':')}
           chatId={chatId}
           focus={{
             projection: calls ? 'interactions' : 'data',
@@ -176,9 +189,15 @@ export function DialogueRequest({
   parent?: ProposalView;
 }) {
   const scope = useTaskScope();
-  const [text, setText] = useState(initialRequest(parent));
+  const draftKey = requestKey(scope.taskId, chatId, focus, parent);
+  const [text, setText] = useState(() => sessionStore.get(draftKey) ?? initialRequest(parent));
+  const { ref, remember } = useReturnPoint<HTMLTextAreaElement>(draftKey);
   const [confirmed, confirm] = useState(false);
-  const { mutation, pending } = useDialogueCommand(chatId, parent?.proposal_id);
+  const { mutation, pending } = useDialogueCommand(chatId, parent?.proposal_id, (sent) => {
+    if (matchesSubject(sent, focus) && sessionStore.get(draftKey)?.trim() === sent.request_text)
+      sessionStore.remove(draftKey);
+  });
+  const replay = replayFor(pending, focus);
   const choices = useQuery({
     queryKey: taskKeys(scope.key).proposalChoices('dialogue:' + chatId + focus.expected_digest),
     queryFn: () => proposalChoices(scope.taskId, chatId),
@@ -191,6 +210,7 @@ export function DialogueRequest({
   );
   const send = (intent: StartDialogue['intent']) => {
     if (!pins?.analysis_digest || blocked) return;
+    remember();
     mutation.mutate({
       ...focus,
       operation_id: crypto.randomUUID(),
@@ -210,11 +230,13 @@ export function DialogueRequest({
       <label>
         Вопрос или правка
         <textarea
+          ref={ref}
           maxLength={1800}
           rows={4}
-          value={pending?.request_text ?? text}
+          value={replay?.request_text ?? text}
           disabled={!!pending}
           onChange={(event) => {
+            sessionStore.set(draftKey, event.target.value);
             setText(event.target.value);
             confirm(false);
           }}
@@ -226,6 +248,7 @@ export function DialogueRequest({
         сохранятся в обсуждении. Модель изменится только после принятия.
       </p>
       <BasisStatus choices={choices} current={current} />
+      {!parent && <BackToProposal draftKey={draftKey} />}
       {parent?.status !== 'rejected' && (
         <Button disabled={blocked} variant="outline" onClick={() => send('explain')}>
           Объяснить без изменений
@@ -238,7 +261,7 @@ export function DialogueRequest({
       <Button disabled={blocked || !confirmed} onClick={() => send('change')}>
         Подготовить правку
       </Button>
-      <Submission {...{ mutation, pending }} />
+      <Submission {...{ mutation, pending, replay }} />
     </div>
   );
 }
@@ -253,10 +276,10 @@ export function DialogueFollowup({ proposal: p }: { proposal: ProposalView }) {
     section: projection,
     talk: subject,
     discussion: p.chat_id,
+    proposal: p.proposal_id,
   });
   return (
     <div className="dialogue-followup">
-      <p>{p.requirement.title}</p>
       <TaskLink to={'/model?' + params.toString()}>
         К предмету обсуждения · №{p.base_version}
       </TaskLink>
@@ -267,6 +290,7 @@ export function DialogueFollowup({ proposal: p }: { proposal: ProposalView }) {
       )}
       {(p.status === 'rejected' || p.status === 'needs_input') && (
         <DialogueRequest
+          key={p.proposal_id + p.base_digest + p.review_digest}
           chatId={p.chat_id}
           parent={p}
           focus={{
@@ -282,6 +306,15 @@ export function DialogueFollowup({ proposal: p }: { proposal: ProposalView }) {
   );
 }
 
+function matchesSubject(command: StartDialogue, focus: Focus) {
+  return (
+    command.expected_digest === focus.expected_digest &&
+    command.expected_version === focus.expected_version &&
+    command.subject_id === focus.subject_id &&
+    command.view_id === focus.view_id &&
+    command.projection === focus.projection
+  );
+}
 function isCurrent(pins: ProposalChoices | undefined, focus: Focus) {
   return (
     pins?.base_version === focus.expected_version &&
@@ -312,9 +345,18 @@ function BasisStatus({
 function Submission({
   mutation,
   pending,
-}: Pick<ReturnType<typeof useDialogueCommand>, 'mutation' | 'pending'>) {
+  replay,
+}: Pick<ReturnType<typeof useDialogueCommand>, 'mutation' | 'pending'> & {
+  replay: StartDialogue | null;
+}) {
   return (
     <>
+      {pending && !replay && (
+        <p role="alert">
+          Сначала проверьте исход запроса по другому предмету или редакции №
+          {pending.expected_version}. Повтор отправит именно тот запрос.
+        </p>
+      )}
       {mutation.isPending && <p role="status">Закрепляем редакцию и запрос…</p>}
       {mutation.isError && <p role="alert">{proposalError(mutation.error)}</p>}
       {pending && !mutation.isPending && (
@@ -322,4 +364,37 @@ function Submission({
       )}
     </>
   );
+}
+
+function requestKey(taskId: string, chatId: string, focus: Focus, parent?: ProposalView) {
+  return [
+    'dialogue-text',
+    taskId,
+    chatId,
+    focus.view_id,
+    focus.projection,
+    focus.subject_id,
+    focus.expected_version,
+    focus.expected_digest,
+    parent?.proposal_id,
+    parent?.review_digest,
+  ].join(':');
+}
+function replayFor(pending: StartDialogue | null, focus: Focus) {
+  return pending && matchesSubject(pending, focus) ? pending : null;
+}
+function BackToProposal({ draftKey }: { draftKey: string }) {
+  const { ref, remember } = useReturnPoint<HTMLAnchorElement>('review-' + draftKey);
+  const [search] = useSearchParams();
+  const proposal = z.uuid().safeParse(search.get('proposal')).data;
+  return proposal ? (
+    <TaskLink
+      ref={ref}
+      onClick={remember}
+      className="text-link"
+      to={'/proposals/' + encodeURIComponent(proposal)}
+    >
+      Вернуться к предложению
+    </TaskLink>
+  ) : null;
 }

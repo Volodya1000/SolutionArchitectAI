@@ -1,3 +1,4 @@
+import { useReviewDraft } from './use-review-draft';
 import { useState } from 'react';
 import {
   proposalError,
@@ -51,14 +52,15 @@ function adjustment(form: FormData, plan: Plan, review: string): Adjustment {
   };
 }
 
-function LineEditor({ item, plan }: { item: Line; plan: Plan }) {
-  const [active, toggle] = useState(item.included);
+function LineEditor({ item, plan, saved }: { item: Line; plan: Plan; saved: unknown }) {
+  const [active, toggle] = useState(typeof saved === 'boolean' ? saved : item.included);
   return (
     <section className="first-item">
       <label className="proposal-confirm">
         <input
           type="checkbox"
           name={'keep-' + item.key}
+          value="include"
           checked={active}
           onChange={(event) => toggle(event.target.checked)}
         />
@@ -190,6 +192,7 @@ export function DialogueAdjustment({
   edit: (editing: boolean) => void;
 }) {
   const { pending, mutation } = useDialogueCommand(p.chat_id, p.proposal_id);
+  const { form: formRef, key, save, cancel, saved } = useReviewDraft(p, editing);
   const [error, setError] = useState('');
   const submit = (form: FormData) => {
     const subject = p.data_subject_id ?? p.interaction_subject_id;
@@ -228,9 +231,13 @@ export function DialogueAdjustment({
     );
   return (
     <form
-      key={[p.proposal_id, p.base_version, p.base_digest, p.review_digest].join(':')}
+      ref={formRef}
+      key={key}
       className="dialogue-editor"
-      onChange={() => setError('')}
+      onChange={(e) => {
+        save(e);
+        setError('');
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         submit(new FormData(event.currentTarget));
@@ -245,10 +252,21 @@ export function DialogueAdjustment({
       <fieldset disabled={mutation.isPending}>
         <Reasoning plan={plan} />
         {plan.items.map((item) => (
-          <LineEditor item={item} plan={plan} key={item.key} />
+          <LineEditor
+            saved={saved['keep-' + item.key + ':include']}
+            item={item}
+            plan={plan}
+            key={item.key}
+          />
         ))}
         <Button type="submit">Проверить мой вариант</Button>
-        <Button type="button" variant="outline" onClick={() => edit(false)}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            if (cancel()) edit(false);
+          }}
+        >
           Отменить правки
         </Button>
       </fieldset>

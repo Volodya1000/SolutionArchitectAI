@@ -1,3 +1,4 @@
+import { DecisionSummary, NextVariants } from './dialogue-summary';
 import { DialogueAdjustment } from './dialogue-adjustment';
 import { FirstComposition } from './first-composition';
 import { useEffect, useRef, useState } from 'react';
@@ -38,11 +39,11 @@ export function ProposalCard({
   const { progress, review, refresh } = useProposalQueries(taskId, messageId);
   const article = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (window.location.hash === `#proposal-${messageId}` && article.current) {
-      article.current.scrollIntoView?.({ block: 'center' });
-      article.current.focus();
+    if (window.location.hash === `#proposal-${messageId}` && article.current && review.isSuccess) {
+      article.current.focus({ preventScroll: true });
+      article.current.scrollIntoView?.({ block: 'start' });
     }
-  }, [messageId, progress.isSuccess]);
+  }, [messageId, review.isSuccess]);
   const proposal = review.isSuccess ? review.data : undefined;
   if (progress.isPending) return <p role="status">Открываем сохранённое предложение…</p>;
   return (
@@ -64,6 +65,7 @@ export function ProposalCard({
           />
           {review.isError && <div role="alert">{proposalError(review.error)}</div>}
           <ReviewActions
+            standalone={standalone}
             key={messageId}
             proposal={proposal}
             progress={progress.data}
@@ -125,6 +127,7 @@ function ProposalHeading({
 }
 
 function ReviewActions({
+  standalone,
   proposal,
   progress,
   taskId,
@@ -132,11 +135,42 @@ function ReviewActions({
   proposal: ProposalView | undefined;
   progress: ProposalProgress;
   taskId: string;
+  standalone: boolean;
 }) {
   const [editing, edit] = useState(false);
+
+  const actions = !editing && (
+    <ProposalActions progress={progress} proposal={proposal} taskId={taskId} />
+  );
+
+  const dialogue = proposal?.design_scope === 'architecture_dialogue';
+  const compact = dialogue && !standalone;
   return (
     <>
-      {proposal?.first_design && (
+      {dialogue && <DecisionSummary proposal={proposal}>{actions}</DecisionSummary>}
+      {compact && <NextVariants proposal={proposal} taskId={taskId} />}
+      {proposal && <ReviewContent {...{ proposal, taskId, compact, editing, edit }} />}
+      {!dialogue && actions}
+    </>
+  );
+}
+
+function ReviewContent({
+  proposal,
+  taskId,
+  compact,
+  editing,
+  edit,
+}: {
+  proposal: ProposalView;
+  taskId: string;
+  compact: boolean;
+  editing: boolean;
+  edit: (value: boolean) => void;
+}) {
+  return (
+    <>
+      {proposal.first_design && (
         <FirstComposition
           proposal={proposal}
           review={proposal.first_design}
@@ -144,7 +178,7 @@ function ReviewActions({
           edit={edit}
         />
       )}
-      {proposal?.dialogue_plan && proposal.actions.includes('revise') && (
+      {proposal.dialogue_plan && proposal.actions.includes('revise') && (
         <DialogueAdjustment
           proposal={proposal}
           plan={proposal.dialogue_plan}
@@ -152,8 +186,7 @@ function ReviewActions({
           edit={edit}
         />
       )}
-      {proposal && <ProposalReview proposal={proposal} taskId={taskId} />}
-      {!editing && <ProposalActions progress={progress} proposal={proposal} taskId={taskId} />}
+      <ProposalReview compact={compact} proposal={proposal} taskId={taskId} />
     </>
   );
 }

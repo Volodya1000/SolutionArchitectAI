@@ -496,3 +496,13 @@ it('keeps the outstanding assumption risk actionable after all questions are ans
   const risk = await screen.findByRole('link', { name: /Открытых рисков допущений: 1/ });
   expect(risk).toHaveAttribute('href', `/questions?run=${runId}&tab=risks`);
 });
+
+it('keeps the blocking question visible while the run is waiting with a pending resume', async () => {
+  const data = overviewFixture();
+  if (!data.selected_analysis) throw new Error('Expected analysis');
+  data.selected_analysis.resume_pending = true;
+  server.use(http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)));
+  show();
+  expect(await screen.findByRole('link', { name: 'Ответить на вопрос' })).toBeVisible();
+  expect(screen.getByText(/Ожидает решения · цикл 4/)).toBeVisible();
+});

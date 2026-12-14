@@ -68,6 +68,11 @@ function OverviewContent({ overview }: { overview: TaskOverviewData }) {
       <section className="overview-hero" aria-labelledby="overview-task-title">
         <img src={blueprint} alt="" className="overview-hero-art" />
         <div className="overview-hero-copy">
+          <p className="overview-stage-label">
+            {overview.architecture
+              ? `Рабочий черновик №${overview.architecture.draft_version}`
+              : 'Подготовка требований · без черновика'}
+          </p>
           <h2 id="overview-task-title">{overview.task.title}</h2>
           <p>
             {overview.selected_analysis?.analysis_scope ||
@@ -121,7 +126,11 @@ function AnalysisPicker({ overview }: { overview: TaskOverviewData }) {
       </label>
       <div className="overview-analysis-state">
         <span>
-          {analysisStatus(selected.status, selected.resume_pending)} · цикл {selected.cycle + 1}
+          {analysisStatus(
+            selected.status,
+            selected.resume_pending && selected.blocking_questions_count === 0,
+          )}{' '}
+          · цикл {selected.cycle + 1}
         </span>
         {overview.links.analysis && (
           <Link className="text-link" to={overview.links.analysis}>

@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { TaskTitle } from '../../shared/api/scope/task-context';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type { ModelView } from '../../shared/api/resources/diagrams';
 import type { ModelData } from '../../shared/api/resources/model-data';
 import { Button } from '../../shared/ui/button';
@@ -20,12 +22,15 @@ export function SelectedFlow({
   clear: () => void;
   open: () => void;
 }) {
+  const title = useContext(TaskTitle);
+  const [params] = useSearchParams();
+  const discussing = params.get('talk') === edgeId;
   const region = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!edgeId) return;
+    if (!edgeId || discussing) return;
     region.current?.focus({ preventScroll: true });
     region.current?.scrollIntoView({ block: 'start' });
-  }, [edgeId]);
+  }, [edgeId, discussing]);
   if (!edgeId) return null;
   const flow = data.flows.find((item) => item.id === edgeId);
   if (!flow) return <p role="alert">Поток отсутствует в выбранной редакции.</p>;
@@ -38,9 +43,14 @@ export function SelectedFlow({
       aria-label="Выбранный поток"
     >
       <div>
+        <small>
+          {title && title + ' · '}
+          {data.source.kind === 'draft' ? 'Черновик №' + data.source.version : data.revision_label}
+        </small>
+        <br />
         <strong>{modelName(flow.name)}</strong>
         <p>
-          {displayText(flow.source.name)} → {displayText(flow.target.name)}
+          Данные · {displayText(flow.source.name)} → {displayText(flow.target.name)}
         </p>
         <p className="data-muted">
           {flow.data_sets.map((item) => displayText(item.name)).join(', ')}

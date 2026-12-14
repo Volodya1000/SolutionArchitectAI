@@ -198,7 +198,7 @@
   font-size: 10px;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 800px) {
   .workspace,
   .workspace.sidebar-collapsed {
     grid-template-columns: minmax(0, 1fr);

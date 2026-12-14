@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { TaskTitle } from '../../shared/api/scope/task-context';
 import { Boxes, Check, Layers3, Network } from 'lucide-react';
 import { diagramError } from '../../shared/api/resources/diagrams';
 import { SelectedModelView } from './selected-model-view';
@@ -15,6 +17,7 @@ export function ModelWorkspace() {
       <header className="model-heading">
         <div>
           <h1 id="model-title">Модель и схемы</h1>
+          <p className="notice">{useContext(TaskTitle)}</p>
         </div>
       </header>
       <section className="model-panel model-controls" aria-label="Редакция и представление модели">

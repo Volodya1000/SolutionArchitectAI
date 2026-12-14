@@ -73,7 +73,9 @@ export function ClarificationQuestions({
           Блокирующих вопросов: {blockers}
         </span>
       </div>
-      {view.resume_pending && <p className="notice">Продолжение поставлено в очередь</p>}
+      {view.resume_pending && !blockers && (
+        <p className="notice">Продолжение поставлено в очередь</p>
+      )}
       {questions.length === 0 && (
         <p className="notice">{emptyQuestionsMessage(view.questions.length, filter)}</p>
       )}
@@ -86,7 +88,12 @@ export function ClarificationQuestions({
           tabIndex={-1}
           key={question.id}
         >
-          <QuestionDetails question={question} runId={view.run_id} headingLevel={tabbed ? 2 : 3} />
+          <QuestionDetails
+            requirements={view.requirements}
+            question={question}
+            runId={view.run_id}
+            headingLevel={tabbed ? 2 : 3}
+          />
           {view.decisions
             .filter((decision) => decision.question_id === question.id)
             .map((decision) => (

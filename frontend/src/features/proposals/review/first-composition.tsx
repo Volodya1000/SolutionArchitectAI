@@ -1,3 +1,4 @@
+import { useReviewDraft } from './use-review-draft';
 import { useState } from 'react';
 import type { ProposalView, StartFirstDesign } from '../../../shared/api/resources/proposals';
 import { Button } from '../../../shared/ui/button';
@@ -253,6 +254,7 @@ function missingDependencies(design: Design, keep: string[]) {
 
 export function FirstComposition({ proposal, review, editing, edit }: Props) {
   const { design } = review;
+  const { form: formRef, key, save, cancel } = useReviewDraft(proposal, editing);
   const command = useFirstCommand(proposal.chat_id, proposal.proposal_id);
   const [missing, setMissing] = useState<string[]>([]);
   const submit = (form: FormData) => {
@@ -278,7 +280,12 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
     <div className="first-review">
       <FirstHeader {...{ proposal, review, editing, edit }} />
       <form
-        onChange={() => setMissing([])}
+        ref={formRef}
+        key={key}
+        onChange={(e) => {
+          save(e);
+          setMissing([]);
+        }}
         onSubmit={(event) => {
           event.preventDefault();
           submit(new FormData(event.currentTarget));
@@ -308,7 +315,13 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
           {editing && (
             <div className="proposal-action-buttons">
               <Button type="submit">Проверить выбранный состав</Button>
-              <Button type="button" variant="ghost" onClick={() => edit(false)}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  if (cancel()) edit(false);
+                }}
+              >
                 Отменить правки
               </Button>
             </div>

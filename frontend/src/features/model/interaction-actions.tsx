@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { TaskTitle } from '../../shared/api/scope/task-context';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type { ModelView } from '../../shared/api/resources/diagrams';
 import type {
   ModelInteractions,
@@ -27,12 +29,15 @@ export function SelectedInteraction({
   open: (row: InteractionRow) => void;
   showFlow: (row: DataFlowRow) => void;
 }) {
+  const title = useContext(TaskTitle);
+  const [params] = useSearchParams();
+  const discussing = params.get('talk') === edgeId;
   const region = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!edgeId) return;
+    if (!edgeId || discussing) return;
     region.current?.focus({ preventScroll: true });
     region.current?.scrollIntoView({ block: 'start' });
-  }, [edgeId]);
+  }, [edgeId, discussing]);
   if (!edgeId) return null;
   const row = interactions.interactions.find((item) => item.id === edgeId);
   if (!row) return <p role="alert">Взаимодействие отсутствует в выбранной редакции.</p>;
@@ -45,9 +50,16 @@ export function SelectedInteraction({
       aria-label="Выбранный вызов"
     >
       <div>
+        <small>
+          {title && title + ' · '}
+          {interactions.source.kind === 'draft'
+            ? 'Черновик №' + interactions.source.version
+            : interactions.revision_label}
+        </small>
+        <br />
         <strong>{modelName(row.name)}</strong>
         <p>
-          {displayText(row.initiator.name)} → {displayText(row.receiver.name)}
+          Вызов · {displayText(row.initiator.name)} → {displayText(row.receiver.name)}
         </p>
         <p>
           {displayText(row.interface?.name ?? 'Интерфейс не задан')} ·{' '}

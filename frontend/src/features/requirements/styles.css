@@ -381,3 +381,10 @@
     display: inline;
   }
 }
+
+.clarification-card .question-requirement {
+  border-inline-start: 3px solid var(--brand);
+  padding: 8px 12px;
+  background: var(--wash);
+  overflow-wrap: anywhere;
+}

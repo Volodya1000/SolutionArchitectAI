@@ -91,7 +91,11 @@ function initialStages(overview: TaskOverviewData): Stage[] {
       description: 'Проверьте результат анализа и формулировки по источникам.',
       icon: ListChecks,
       state: analysisComplete ? 'done' : 'pending',
-      label: analysisComplete ? 'Анализ выполнен' : 'Не завершено',
+      label: analysisComplete
+        ? 'Анализ выполнен'
+        : run?.status === 'completed'
+          ? 'Проверьте полноту'
+          : 'Не завершено',
       href: overview.links.analysis ?? overview.links.documents,
     },
     clarificationStage(overview),
@@ -126,7 +130,9 @@ function designStages(overview: TaskOverviewData): Stage[] {
       description: 'Проверьте сохранённые виды и основание рабочей модели.',
       icon: Layers,
       state: 'pending',
-      label: 'Состояние модели',
+      label: overview.architecture?.valid
+        ? 'Черновик №' + overview.architecture.draft_version
+        : 'Состояние модели',
       href: overview.links.architecture,
     },
     {

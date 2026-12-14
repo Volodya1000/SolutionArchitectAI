@@ -93,14 +93,22 @@ export function useProposalDecision(progress: ProposalProgress, taskId: string) 
   });
 }
 
-export function useDialogueCommand(chatId: string, parent?: string) {
+export function useDialogueCommand(
+  chatId: string,
+  parent?: string,
+  sent?: (command: StartDialogue) => void,
+) {
   const { taskId } = useTaskScope();
   const refresh = useProposalRefresh(taskId);
   const navigate = useTaskNavigate();
   return useCommandMutation({
     key: proposalCommandKey(taskId, chatId, parent) + ':dialogue',
     schema: dialogueSchema,
-    execute: (command: StartDialogue) => startProposal(taskId, chatId, command),
+    execute: async (command: StartDialogue) => {
+      const result = await startProposal(taskId, chatId, command);
+      sent?.(command);
+      return result;
+    },
     outcomeUnknown: commandOutcomeUnknown,
     onSuccess: async (receipt) => {
       await Promise.all([navigate('/proposals/' + receipt.proposal_id), refresh(receipt)]);
