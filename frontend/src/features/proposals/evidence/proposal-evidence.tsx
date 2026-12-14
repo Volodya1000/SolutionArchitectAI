@@ -1,3 +1,4 @@
+import { ArchitectureSources } from '../../../shared/ui/labels/architecture-sources';
 import { proposalSource, type ProposalView } from '../../../shared/api/resources/proposals';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
 import {
@@ -44,6 +45,13 @@ export function ProposalEvidence({
             Основание: {requirement.code ? `требование ${requirement.code}` : 'требование'}
           </summary>
           <RequirementContent requirement={requirement} title={title} />
+          {requirement.sources
+            .filter((s) => !sameDisplayText(s.quote, requirement.text))
+            .map((source) => (
+              <blockquote key={source.id}>
+                <ReadableContent text={source.quote} />
+              </blockquote>
+            ))}
         </details>
       ) : (
         <>
@@ -53,23 +61,24 @@ export function ProposalEvidence({
           <RequirementContent requirement={requirement} title={title} />
         </>
       )}
-      {requirement.sources.map((source) => (
-        <div key={source.id}>
-          {!sameDisplayText(source.quote, requirement.text) && (
-            <blockquote>
-              <ReadableContent text={source.quote} />
-            </blockquote>
-          )}
-          <a
-            href={scope.href(source.view_url ?? proposalSource(taskId, version, source.id))}
-            target="_blank"
-            rel="noreferrer"
-            title={source.locator}
-          >
-            {compact ? source.locator.split(' · ')[0] : source.locator}
-          </a>
-        </div>
-      ))}
+      {!compact &&
+        requirement.sources.map((source) => (
+          <div key={source.id}>
+            {!sameDisplayText(source.quote, requirement.text) && (
+              <blockquote>
+                <ReadableContent text={source.quote} />
+              </blockquote>
+            )}
+            <a
+              href={scope.href(source.view_url ?? proposalSource(taskId, version, source.id))}
+              target="_blank"
+              rel="noreferrer"
+              title={source.locator}
+            >
+              {source.locator}
+            </a>
+          </div>
+        ))}
       {requirement.sources.length === 0 && <p>У требования нет доступных цитат.</p>}
     </section>
   );
@@ -222,7 +231,7 @@ function ClaimEvidence({
             target="_blank"
             rel="noreferrer"
           >
-            {source.locator}
+            Открыть цитату · {source.locator}
           </a>
           {source.quote !== displayText(source.quote) && (
             <OriginalText text={source.quote} label="Исходная цитата" />
@@ -373,5 +382,22 @@ function AnalysisAnswerMetadata({ reference }: { reference: AnalysisRef }) {
         </p>
       )}
     </>
+  );
+}
+
+export function ProposalSources({ proposal, taskId }: { proposal: ProposalView; taskId: string }) {
+  const requirement = 'sources' in proposal.requirement ? proposal.requirement.sources : [];
+  const sources = [...requirement, ...proposal.evidence.flatMap((e) => e.sources)];
+  const unique = new Map(
+    sources.map((source) => [JSON.stringify([source.id, source.view_url]), source]),
+  );
+  if (!unique.size) return null;
+  return (
+    <ArchitectureSources
+      sources={[...unique.values()].map((source) => ({
+        ...source,
+        view_url: source.view_url ?? proposalSource(taskId, proposal.base_version, source.id),
+      }))}
+    />
   );
 }

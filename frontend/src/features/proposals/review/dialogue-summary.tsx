@@ -5,47 +5,59 @@ import { useTaskScope } from '../../../shared/api/scope/task-context';
 import type { ProposalView } from '../../../shared/api/resources/proposals';
 import { ProposalOrigin } from '../proposal-history';
 import { ReadableContent } from '../../../shared/ui/content/readable-content';
+import { proposalTitle } from './proposal-format';
+import { ProposalImpact } from './proposal-impact';
 import { reviewAuthor } from './proposal-authorship';
 
 export function DecisionSummary({
   proposal: p,
   children,
 }: {
-  proposal: ProposalView;
+  proposal: ProposalView | undefined;
   children: ReactNode;
 }) {
-  const rows = p.diff.filter((row) => row.subject);
-  const author = reviewAuthor(p);
-  const ready = p.status === 'ready';
   return (
     <>
       <section className="dialogue-summary" aria-label="Предмет и решение">
-        <div>
-          <strong>{p.requirement.title}</strong>
-          <p>
-            {author && <>{author} · </>}Запрос · {p.author_name} · Основа №{p.base_version}
-          </p>
-        </div>
-        {p.decision_actor_name && <span>Решение · {p.decision_actor_name}</span>}
+        {p && <DecisionSubject proposal={p} />}
         {children}
       </section>
-      {rows.length > 0 && (
-        <p className="dialogue-impact">
-          Изменения по схемам · Данные и потоки —{' '}
-          {rows.filter((row) => row.subject?.projection === 'data').length} · Вызовы —{' '}
-          {rows.filter((row) => row.subject?.projection === 'interactions').length} · Общие объекты
-          — {rows.filter((row) => row.subject?.projection === 'both').length}
+      {p && <DecisionOutcome proposal={p} />}
+    </>
+  );
+}
+
+function DecisionSubject({ proposal: p }: { proposal: ProposalView }) {
+  const subject =
+    p.first_design?.design.system.name ??
+    (p.design_scope === 'architecture_dialogue'
+      ? p.requirement.title
+      : proposalTitle(p.request_text));
+  const author = reviewAuthor(p);
+  return (
+    <>
+      <div>
+        <h3>{subject}</h3>
+        <p>
+          {author && <>{author} · </>}Запрос · {p.author_name} · Базовая редакция №{p.base_version}{' '}
+          · <time dateTime={p.created_at}>{new Date(p.created_at).toLocaleString('ru-RU')}</time>
         </p>
-      )}
+      </div>
+      {p.decision_actor_name && <span>Решение · {p.decision_actor_name}</span>}
+    </>
+  );
+}
+function DecisionOutcome({ proposal: p }: { proposal: ProposalView }) {
+  const ready = p.status === 'ready';
+  return (
+    <>
+      <ProposalImpact proposal={p} />
       {ready && p.actions.includes('accept') && (
         <p>
-          Принятие создаст черновик №{p.base_version + 1} без публикации. Отказ сохранит причину и
-          оставит №{p.base_version} без изменений.
-        </p>
-      )}
-      {p.unknown_conditions.length > 0 && (
-        <p className="evidence-warning">
-          Проверьте допущения и открытые условия · {p.unknown_conditions.length}
+          Принятие создаст черновик №{p.base_version + 1} без публикации.{' '}
+          {p.actions.includes('reject') && (
+            <>Отказ сохранит причину и оставит №{p.base_version} без изменений.</>
+          )}
         </p>
       )}
       {p.reason && (

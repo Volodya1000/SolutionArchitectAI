@@ -156,7 +156,34 @@ it('shows a pinned architecture discussion with a readable historical backlink a
 });
 
 it('preserves the visible conversation and composer draft when the subject panel collapses', async () => {
+  const risk = fixtureId('risk');
+  server.use(
+    http.get(`/api/chats/${discussion.chat_id}/discussion/clarifications`, () =>
+      HttpResponse.json({
+        ...clarification,
+        risks: [
+          {
+            id: risk,
+            decision_id: fixtureId('decision'),
+            consequences: 'Потеря архива',
+            mitigation: 'Резервное копирование',
+            status: 'open',
+            resolution_reason: null,
+          },
+        ],
+      }),
+    ),
+  );
   show(<Chat chatId={fixtureId('chat')} />);
+  expect(await screen.findByRole('link', { name: /Потеря архива/ })).toHaveAttribute(
+    'href',
+    '/questions?run=' + discussion.analysis_id + '&tab=risks&risk=' + risk,
+  );
+  expect(screen.getByText('Открытых вопросов · 0')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Все вопросы' })).toHaveAttribute(
+    'href',
+    '/questions?run=' + discussion.analysis_id + '&questions=all',
+  );
   await screen.findByText(requirement.normalized_text);
   await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
   const input = screen.getByRole('textbox', { name: 'Сообщение' });

@@ -51,7 +51,11 @@ export function DiscussionLifecycle({ chat, running }: { chat: Chat; running: bo
   return (
     <section className="discussion-lifecycle" aria-label="Состояние темы">
       <div>
-        <strong>{closed ? 'Тема завершена' : 'Открытая тема'}</strong>
+        {closed ? (
+          <strong>Тема завершена</strong>
+        ) : (
+          <span>Эскиз можно обсудить до принятия предложения.</span>
+        )}
         {closed && <p>Возобновите тему, чтобы продолжить переписку.</p>}
         {running && <p>Перед завершением дождитесь ответа или остановите генерацию.</p>}
       </div>

@@ -19,15 +19,26 @@ export function OriginalText({ text, label = 'Оригинал' }: { text: strin
   );
 }
 
+// A PDF table can indent every continuation under its text column.
+// Keep Markdown indentation intact outside this specific layout.
+function reflowRequirement(text: string) {
+  if (!/^[A-ZА-ЯЁ][A-ZА-ЯЁ0-9]*-\d+ {4,}\S/u.test(text) || /[`~]|@startuml/u.test(text))
+    return text;
+  return text.replace(/ {4,}|\r?\n {4,}/gu, ' ');
+}
+
 export function ReadableContent({
-  text,
+  text: raw,
+  pdfRequirement = false,
   className,
   showCode = true,
 }: {
   text: string;
   className?: string;
   showCode?: boolean;
+  pdfRequirement?: boolean;
 }) {
+  const text = pdfRequirement ? reflowRequirement(raw) : raw;
   if (isMarkdownSeparator(text)) return null;
   const lines = text.split('\n');
   const tableStart = tableStartLine(lines);

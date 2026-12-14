@@ -1,3 +1,4 @@
+import { displayText } from '../src/shared/ui/content/display-text';
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
@@ -47,6 +48,7 @@ async function architectureState(page: Page, root: string) {
 type ArchitectureState = Awaited<ReturnType<typeof architectureState>>;
 
 async function keyboardActivate(page: Page, button: Locator) {
+  await expect(button).toBeEnabled();
   await button.focus();
   await expect(button).toBeFocused();
   await page.keyboard.press('Enter');
@@ -91,7 +93,9 @@ async function submitProposal(
   await expect(
     basis.getByRole('heading', { name: `Требование ${requirement.code}`, exact: true }),
   ).toBeVisible();
-  await expect(basis.getByText(requirement.text, { exact: true })).toBeVisible();
+  await expect(
+    basis.getByText(displayText(requirement.text, { omitCode: true }), { exact: true }),
+  ).toBeVisible();
   await expect(
     basis.getByText(`Редакция требования №${requirement.revision}`, { exact: true }),
   ).toBeVisible();
@@ -188,12 +192,17 @@ async function checkEvidence(page: Page, proposal: Proposal, baseline: Architect
   );
   const card = proposalCard(page, proposal);
   await expect(card.getByRole('heading', { name: 'Обоснование', exact: true })).toBeVisible();
-  await expect(card.getByText(proposal.rationale ?? '', { exact: true }).first()).toBeVisible();
+  await keyboardActivate(page, card.getByText('Аргументы и альтернатива'));
+  await expectRationale(card, proposal);
   await expect(card.getByRole('heading', { name: 'Альтернатива и последствия' })).toBeVisible();
   await expect(card.getByText(proposal.alternative ?? '', { exact: true })).toBeVisible();
   await keyboardActivate(page, card.getByText(/^Основания утверждений \(/));
-  await expect(card.getByText(related.original_text, { exact: true }).first()).toBeVisible();
-  await expect(card.getByText(rule.text, { exact: true }).first()).toBeVisible();
+  await expect(
+    card.getByText(displayText(related.original_text, { omitCode: true }), { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    card.getByText(displayText(rule.text, { omitCode: true }), { exact: true }).first(),
+  ).toBeVisible();
   if (!('sources' in proposal.requirement)) throw new Error('Expected a scoped requirement');
   const source = proposal.requirement.sources[0];
   if (!source) throw new Error('R-01 must retain its historical source quotation');
@@ -201,9 +210,13 @@ async function checkEvidence(page: Page, proposal: Proposal, baseline: Architect
   await keyboardActivate(page, card.getByText(/^Изменения модели \(/));
   for (const delta of proposal.diff) {
     const change = card.getByRole('region', { name: delta.path, exact: true });
-    await expect(change.getByRole('heading', { name: 'До', exact: true })).toBeVisible();
-    await expect(change.getByRole('heading', { name: 'После', exact: true })).toBeVisible();
-    await expect(change.getByText(delta.after ?? 'Отсутствует', { exact: true })).toBeVisible();
+    await expect(change.getByRole('heading', { name: '− Было', exact: true })).toBeVisible();
+    await expect(
+      change.getByRole('heading', { name: '+ Предлагается', exact: true }),
+    ).toBeVisible();
+    await expect(
+      change.getByText(delta.after ?? 'Удалено из модели', { exact: true }),
+    ).toBeVisible();
   }
 }
 
@@ -214,7 +227,9 @@ async function checkHistoricalSource(
 ) {
   const card = proposalCard(page, proposal);
   const pinnedSource = `/api/tasks/${proposal.task_id}/architecture-draft/revisions/${String(proposal.base_version)}/sources/${source.id}/parsed`;
-  const href = source.view_url ?? pinnedSource;
+  const href = source.view_url?.startsWith('/documents')
+    ? `/tasks/${proposal.task_id}${source.view_url}`
+    : (source.view_url ?? pinnedSource);
   const link = card.getByRole('link', { name: source.locator }).first();
   await expect(link).toHaveAttribute('href', href);
   const openedSource = page.waitForEvent('popup');
@@ -225,8 +240,9 @@ async function checkHistoricalSource(
   if (source.view_url) {
     const selected = sourcePage.locator('.selected-fragment').first();
     await expect(selected).toBeVisible();
-    await expect(selected).toContainText(source.quote);
     await expect(selected).toBeFocused();
+    await selected.getByText('Оригинал фрагмента', { exact: true }).press('Enter');
+    await expect(selected.locator('pre').filter({ hasText: source.quote })).toBeVisible();
   }
   await sourcePage.close();
   const parsedResponse = await page.request.get(pinnedSource);
@@ -272,7 +288,7 @@ test('real chat proposals retain rejection and independent revisions across relo
   expect(createdResponse.status()).toBe(201);
   const chat = zChatView.parse(await createdResponse.json());
   expect(chat.task_id).toBe(prepared.task_id);
-  await page.goto(`/chats/${chat.id}`);
+  await page.goto(`/tasks/${chat.task_id}/chats/${chat.id}`);
   await expect(page.getByRole('textbox', { name: 'Сообщение', exact: true })).toBeVisible();
   await keyboardActivate(page, page.getByRole('button', { name: 'Предложить изменение' }));
   const form = page.getByRole('group', { name: 'Основание и запрос изменения' });
@@ -317,13 +333,14 @@ test('real chat proposals retain rejection and independent revisions across relo
   await expectStatus(parentCard, 'Заменено исправленным предложением');
   await page.reload();
   await expectStatus(parentCard, 'Заменено исправленным предложением');
-  await expect(parentCard.getByText(parent.rationale ?? '', { exact: true }).first()).toBeVisible();
+  await keyboardActivate(page, parentCard.getByText('Аргументы и альтернатива'));
+  await expectRationale(parentCard, parent);
   const childCard = proposalCard(page, child);
   await expectStatus(childCard, 'Готово к рассмотрению');
   await expect(childCard.getByText(feedback, { exact: true })).toBeVisible();
   await expect(childCard.getByRole('link', { name: 'предыдущее предложение' })).toHaveAttribute(
     'href',
-    `#proposal-${parent.proposal_id}`,
+    `/tasks/${parent.task_id}/proposals/${parent.proposal_id}`,
   );
   await checkEvidence(page, child, baseline);
   await attachEvidence(page, child, 'proposal-revised', info);
@@ -342,3 +359,10 @@ test('real chat proposals retain rejection and independent revisions across relo
     after: await architectureState(page, root),
   });
 });
+
+async function expectRationale(card: Locator, proposal: Proposal) {
+  const wording = await card.getByRole('region', { name: 'Обоснование предложения' }).innerText();
+  expect(wording.replace('Аргументы и альтернатива', '').replace(/\s+/gu, ' ')).toContain(
+    proposal.rationale?.replace(/\s+/gu, ' '),
+  );
+}

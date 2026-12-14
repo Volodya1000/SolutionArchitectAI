@@ -392,6 +392,8 @@ it('shows the frozen source, alternative, complete before/after and only server-
   expect(screen.getByText(proposalFixture.request_text, { selector: 'p' })).not.toBeVisible();
   await userEvent.click(screen.getByText('Запрос архитектора'));
   expect(screen.getByText(proposalFixture.request_text, { selector: 'p' })).toBeVisible();
+  expect(screen.getByText(proposalFixture.alternative!)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Аргументы и альтернатива'));
   expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
   expect(screen.getByRole('link', { name: 'BRD § 2' })).toHaveAttribute(
     'href',
@@ -520,6 +522,8 @@ it('creates a separate revision linked to its parent with feedback and fresh evi
       confirm_evidence: true,
     }),
   ]);
+  expect(screen.getByText(proposalFixture.alternative!)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Аргументы и альтернатива'));
   expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
 });
 
@@ -720,7 +724,8 @@ it.each([403, 503])(
       http.get('/api/tasks/:task/proposals/:proposal', () => HttpResponse.json(proposalFixture)),
     );
     show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
-    expect(await screen.findByText(proposalFixture.alternative!)).toBeVisible();
+    await userEvent.click(await screen.findByText('Аргументы и альтернатива'));
+    expect(screen.getByText(proposalFixture.alternative!)).toBeVisible();
     await userEvent.click(screen.getByText('Изменения модели (2)'));
     expect(screen.getByText('Загрузчик отвечает за R-01.')).toBeVisible();
     server.use(
@@ -878,7 +883,9 @@ it('associates each claim with its exact rule or related requirement evidence an
   expect(within(rule).getByText('Правило · редакция №2')).toBeVisible();
   await userEvent.click(within(rule).getByText('Предметная ссылка'));
   expect(within(rule).getByText('Ссылка в контексте: RULE1')).toBeVisible();
-  expect(within(rule).getByRole('link', { name: 'Каталог и правила § ARCH-02' })).toHaveAttribute(
+  expect(
+    within(rule).getByRole('link', { name: 'Открыть цитату · Каталог и правила § ARCH-02' }),
+  ).toHaveAttribute(
     'href',
     `/api/tasks/task/architecture-draft/revisions/7/sources/${fixtureId('rules-source')}/parsed`,
   );
@@ -887,7 +894,9 @@ it('associates each claim with its exact rule or related requirement evidence an
     name: 'Минутная цель не действует при восстановлении.',
   });
   expect(within(related).getByText('R-06: исключение при восстановлении.')).toBeVisible();
-  expect(within(related).getByRole('link', { name: 'BRD § R-06' })).toHaveAttribute(
+  expect(
+    within(related).getByRole('link', { name: 'Открыть цитату · BRD § R-06' }),
+  ).toHaveAttribute(
     'href',
     `/api/tasks/task/architecture-draft/revisions/7/sources/${fixtureId('exception-source')}/parsed`,
   );

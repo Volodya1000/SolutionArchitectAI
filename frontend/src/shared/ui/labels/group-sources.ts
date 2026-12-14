@@ -1,7 +1,7 @@
 import type { SourceRef } from '../../api/resources/extractions';
 
-export function groupSources(sources: SourceRef[]) {
-  const groups = new Map<string, { source: SourceRef; index: number }[]>();
+export function groupSources<T extends Pick<SourceRef, 'file_id' | 'version_id'>>(sources: T[]) {
+  const groups = new Map<string, { source: T; index: number }[]>();
   sources.forEach((source, index) => {
     // Missing identity must not combine unrelated sources under a guessed BRD label.
     const key =

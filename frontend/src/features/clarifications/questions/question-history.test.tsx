@@ -119,3 +119,36 @@ it('keeps the performance target separate from missing measurements', () => {
   expect(screen.getByText(/Решение принимает архитектор/)).toBeVisible();
   expect(screen.queryByText('Замер подтверждён')).not.toBeInTheDocument();
 });
+
+it('separates the decision from the complete wording of a mandatory conflict', async () => {
+  const text = 'Сроки расходятся. Какой срок действует?\nРаздел 2: «24 часа»';
+  const question = questionSchema.parse({
+    id: fixtureId('conflict'),
+    gap_key: 'period',
+    revision: 1,
+    text,
+    basis: 'В договоре и регламенте разные сроки.',
+    dependent_decision: 'Снятие резерва',
+    mandatory_conflict: 'Договор требует 24 часа, регламент — 48 часов.',
+    blocking: true,
+    status: 'open',
+    sources: [],
+    requirement_ids: [fixtureId('period')],
+    previous_basis: null,
+    previous_sources: [],
+    source_fingerprints: {},
+    requirement_fingerprints: {},
+    requirement_basis_fingerprints: {},
+  });
+  render(
+    <MemoryRouter>
+      <QuestionDetails question={question} runId={fixtureId('run')} />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole('heading', { name: 'Какой срок действует?' })).toBeVisible();
+  expect(screen.getByRole('alert')).toHaveTextContent('24 часа, регламент — 48 часов');
+  expect(screen.getByText(question.basis)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Полный вопрос и основание'));
+  expect(screen.getByText(text, { normalizer: (value) => value })).toBeVisible();
+  expect(screen.getByText(question.basis)).toBeVisible();
+});

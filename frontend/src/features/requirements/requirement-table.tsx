@@ -96,6 +96,9 @@ export function RequirementTable({
                 <ReadableContent
                   className="requirement-text readable-content"
                   text={requirement.normalized_text}
+                  pdfRequirement={requirement.sources.some(
+                    (source) => source.locator?.kind === 'page',
+                  )}
                   showCode={
                     parseCodedRow(requirement.normalized_text)?.code !==
                     requirementLabel(

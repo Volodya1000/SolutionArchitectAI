@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { discussionOptions } from '../../../shared/api/queries/discussion-queries';
 import { sameSourceAddress, sourceAddress } from './discussion-source-address';
 import { useQuery } from '@tanstack/react-query';
@@ -14,7 +15,8 @@ import { RequirementSubject, SourceSubject } from './discussion-subject';
 import { DiscussionVersion } from './discussion-version';
 import { displayText } from '../../../shared/ui/content/display-text';
 
-export function DiscussionHeader({ chatId }: { chatId: string }) {
+type Summary = { renderSummary?: (view: ClarificationView | null) => ReactNode };
+export function DiscussionHeader({ chatId, ...summary }: { chatId: string } & Summary) {
   const scope = useTaskScope();
   const { href } = scope;
   const query = useQuery({
@@ -35,7 +37,7 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
   if (subject.kind === 'model_data') return <ModelDataDiscussion subject={subject} />;
   const singleSource = duplicatedSourceBacklink(subject, href);
   return (
-    <aside className="discussion-context" aria-label="Предмет и источники обсуждения">
+    <aside className="chat-context discussion-context" aria-label="Предмет и источники обсуждения">
       <header className="surface-card discussion-subject">
         <strong>
           {subject.kind === 'requirement' ? 'Обсуждение требования' : 'Обсуждение источника'}
@@ -73,12 +75,7 @@ export function DiscussionHeader({ chatId }: { chatId: string }) {
           </Link>
         )}
       </header>
-      <details className="discussion-details">
-        <summary>Предмет, источники и уточнения</summary>
-        <div className="discussion-details-content">
-          <ScopedDiscussion subject={subject} />
-        </div>
-      </details>
+      <ScopedDiscussion subject={subject} {...summary} />
     </aside>
   );
 }
@@ -135,7 +132,11 @@ function DecisionDiscussion({ subject }: { subject: DiscussionBinding }) {
   );
 }
 
-function ScopedDiscussion({ subject }: { subject: DiscussionBinding }) {
+function hasClarifications(view: ClarificationView | null | undefined): view is ClarificationView {
+  return Boolean(view && (view.questions.length > 0 || view.risks.length > 0));
+}
+
+function ScopedDiscussion({ subject, renderSummary }: { subject: DiscussionBinding } & Summary) {
   const { key: scopeKey } = useTaskScope();
   const { readDiscussionClarifications } = useDiscussionApi();
   const query = useQuery({
@@ -146,21 +147,25 @@ function ScopedDiscussion({ subject }: { subject: DiscussionBinding }) {
   });
   return (
     <>
-      {query.isPending && <p role="status">Загружаем контекст обсуждения…</p>}
-      {query.isError && (
-        <QueryError
-          error={query.error}
-          retry={() => {
-            void query.refetch();
-          }}
-        />
-      )}
-      {(subject.kind === 'source' || query.isSuccess) && (
-        <BoundSubject subject={subject} view={query.data ?? null} />
-      )}
-      {query.data && (query.data.questions.length > 0 || query.data.risks.length > 0) && (
-        <ClarificationContent view={query.data} />
-      )}
+      <details className="discussion-details">
+        <summary>Предмет, источники и уточнения</summary>
+        <div className="discussion-details-content">
+          {query.isPending && <p role="status">Загружаем контекст обсуждения…</p>}
+          {query.isError && (
+            <QueryError
+              error={query.error}
+              retry={() => {
+                void query.refetch();
+              }}
+            />
+          )}
+          {(subject.kind === 'source' || query.isSuccess) && (
+            <BoundSubject subject={subject} view={query.data ?? null} />
+          )}
+          {hasClarifications(query.data) && <ClarificationContent view={query.data} />}
+        </div>
+      </details>
+      {query.isSuccess && renderSummary?.(query.data)}
     </>
   );
 }

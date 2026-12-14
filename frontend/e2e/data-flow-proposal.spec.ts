@@ -65,6 +65,7 @@ test('synthetic fake-LLM workflow creates the first dataset and flow, preserves 
   const receipt = zProposalReceipt.parse(await response.json());
   await page.getByRole('link', { name: 'Открыть предложение', exact: true }).click();
   const first = await ready(page, api, receipt.proposal_id);
+  await page.getByText('Аргументы и альтернатива').press('Enter');
   await expect(
     page.getByRole('heading', { name: 'Альтернатива и последствия', exact: true }),
   ).toBeVisible();
@@ -90,6 +91,7 @@ test('synthetic fake-LLM workflow creates the first dataset and flow, preserves 
   await page.goto(`${root}/proposals/${proposal.proposal_id}`);
   await expect(page.getByRole('button', { name: 'Принять в черновик', exact: true })).toBeVisible();
   await mkdir(output, { recursive: true });
+  await page.getByText('Аргументы и альтернатива').press('Enter');
   await captureProposal(page, proposal);
   const beforeStatus = (await (await page.request.get(api + '/architecture')).json()) as Record<
     string,

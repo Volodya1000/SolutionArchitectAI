@@ -104,7 +104,7 @@
 
 .proposal-card summary {
   cursor: pointer;
-  padding: 8px 0;
+  padding: 5px 0;
 }
 
 .proposal-diff-columns {
@@ -267,7 +267,7 @@
 .dialogue-followup {
   display: grid;
   gap: 8px;
-  margin-block: 16px;
+  margin-block: 6px;
 }
 .subject-diff h5 {
   font-size: 1rem;
@@ -278,15 +278,8 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   margin-bottom: 12px;
   border-radius: 8px;
-  border: 1px solid var(--border);
-  overflow: hidden;
+  gap: 12px;
   line-height: 1.5;
-}
-.subject-pair > div {
-  padding: 12px;
-}
-.subject-pair > div + div {
-  background: color-mix(in srgb, #13836c 10%, var(--surface));
 }
 .subject-pair p {
   white-space: pre-line;
@@ -378,15 +371,15 @@
   scroll-margin-block: 12px;
 }
 @media (min-height: 620px), (min-width: 680px) and (min-height: 420px) {
-  .proposals-page
+  :is(.proposals-page, .thread-viewport)
     .dialogue-summary:has(.proposal-action-buttons button):not(
-      :has([data-rejecting='true'], [role='alert'], .notice)
+      :has([data-rejecting='true'], [role='alert'], .notice, .proposal-form)
     ) {
     position: sticky;
     top: 0;
     z-index: 1;
   }
-  .proposals-page:has(.dialogue-summary) {
+  :is(.proposals-page, .thread-viewport):has(.dialogue-summary) {
     scroll-padding-top: 11rem;
   }
 }
@@ -407,4 +400,52 @@
   .proposals-page .proposal-card {
     padding: 12px;
   }
+}
+
+.proposal-heading,
+.architecture-sources,
+.dialogue-impact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.proposal-heading {
+  justify-content: space-between;
+}
+.proposal-card :is(.proposal-heading, .dialogue-impact) p {
+  margin: 0;
+}
+.proposal-card .dialogue-impact {
+  background: var(--wash);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.architecture-sources {
+  font-size: 14px;
+  margin-block: 10px;
+}
+.data-evidence .architecture-sources {
+  display: grid;
+}
+.proposal-card .subject-pair p,
+.proposal-diff pre {
+  padding: 12px;
+  margin-block: 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #d74150 10%, var(--surface));
+}
+.proposal-card .subject-pair > div + div p,
+.proposal-diff-columns > div + div pre {
+  background: color-mix(in srgb, #13836c 12%, var(--surface));
+}
+
+.proposal-card :is(h3, h4, h5) {
+  font-weight: 650;
+}
+.proposal-card .dialogue-summary h3 {
+  font-size: 18px;
 }
