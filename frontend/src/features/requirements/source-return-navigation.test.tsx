@@ -1,3 +1,4 @@
+import { http, HttpResponse } from 'msw';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, it, expect, vi } from 'vitest';
@@ -61,7 +62,13 @@ const latest = {
     },
   ],
 };
-const server = setupServer(...mockExtractions([run]));
+const server = setupServer(
+  ...mockExtractions([run]),
+  http.get(
+    '/api/document-versions/' + fixtureId('version'),
+    () => new HttpResponse(null, { status: 404 }),
+  ),
+);
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterAll(() => server.close());
 afterEach(() => {
@@ -88,7 +95,7 @@ it('restores saved register positions without a second centering of the selected
   register.scrollTop = 250;
   register.scrollLeft = 20;
   content.scrollTop = 50;
-  await userEvent.click(within(row).getByRole('link', { name: 'Источник · Строка 1' }));
+  await userEvent.click(within(row).getByRole('link', { name: 'Открыть цитату · Строка 1' }));
   center.mockClear();
   await userEvent.click(screen.getByRole('link', { name: 'Вернуться к требованию' }));
   const returned = await screen.findByRole('row', { name: /Исходный выбранный анализ/ });
@@ -112,7 +119,7 @@ it('returns to the originating analysis when history changes while the source is
     </QueryClientProvider>,
   );
   await screen.findByText('Исходный выбранный анализ');
-  await userEvent.click(screen.getByRole('link', { name: 'Источник · Строка 1' }));
+  await userEvent.click(screen.getByRole('link', { name: 'Открыть цитату · Строка 1' }));
   expect(screen.getByText(/Проверяем требование: Исходный выбранный анализ/)).toBeVisible();
   server.use(...mockExtractions([latest, run]));
   client.clear();
@@ -141,7 +148,7 @@ it('returns to the row whose source was opened even when the register had anothe
     </QueryClientProvider>,
   );
   const row = await screen.findByRole('row', { name: /Вторая выбранная строка/ });
-  const source = within(row).getByRole('link', { name: 'Источник · Строка 1' });
+  const source = within(row).getByRole('link', { name: 'Открыть цитату · Строка 1' });
   await userEvent.click(source);
   await userEvent.click(screen.getByRole('link', { name: 'Вернуться к требованию' }));
   const returned = await screen.findByRole('row', { name: /Вторая выбранная строка/ });
