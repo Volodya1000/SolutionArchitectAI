@@ -21,61 +21,67 @@ export function ModelWorkspace() {
         </div>
       </header>
       <section className="model-panel model-controls" aria-label="Редакция и представление модели">
-        <h2>Представления модели</h2>
-        <SourcePicker state={state} />
-        <QueryNotice query={views} pending="Загружаем виды…" />
-        <div className="model-view-tiles" role="group" aria-label="Представление модели">
-          {views.data?.views.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="model-view-tile"
-              aria-pressed={item.id === viewId}
-              onClick={() => changeView(item.id)}
-            >
-              <span className="model-view-icon">
-                {data.data?.diagram.views.some((entry) => entry.id === item.id) ? (
-                  <Layers3 size={20} aria-hidden="true" />
-                ) : (
-                  <Network size={20} aria-hidden="true" />
-                )}
-              </span>
-              <span>
-                <strong>{displayText(item.name)}</strong>{' '}
-                <small>
-                  {data.data?.diagram.views.some((entry) => entry.id === item.id)
-                    ? 'Каталог данных и направления потоков'
-                    : interactions.data?.diagram.views.some((entry) => entry.id === item.id)
-                      ? 'Каталог систем и технические вызовы'
-                      : 'Общие объекты и связи представления'}
-                </small>
-              </span>
-              {item.id === viewId && <Check size={18} aria-hidden="true" />}
-            </button>
-          ))}
+        <div className="model-selectors">
+          <SourcePicker state={state} />
+          <QueryNotice query={views} pending="Загружаем виды…" />
+          <div className="model-view-tiles" role="group" aria-label="Представление модели">
+            {views.data?.views.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="model-view-tile"
+                aria-pressed={item.id === viewId}
+                onClick={() => changeView(item.id)}
+              >
+                <span className="model-view-icon">
+                  {data.data?.diagram.views.some((entry) => entry.id === item.id) ? (
+                    <Layers3 size={20} aria-hidden="true" />
+                  ) : (
+                    <Network size={20} aria-hidden="true" />
+                  )}
+                </span>
+                <span>
+                  <strong>{displayText(item.name)}</strong>{' '}
+                  <small>
+                    {data.data?.diagram.views.some((entry) => entry.id === item.id)
+                      ? 'Каталог данных и направления потоков'
+                      : interactions.data?.diagram.views.some((entry) => entry.id === item.id)
+                        ? 'Каталог систем и технические вызовы'
+                        : 'Общие объекты и связи представления'}
+                  </small>
+                </span>
+                {item.id === viewId && <Check size={18} aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+          {views.data?.views.length === 0 && (
+            <div className="model-empty">
+              <p>
+                В этой редакции нет представлений. Выберите другую редакцию или подготовьте первый
+                вид в предложениях.
+              </p>
+              <TaskLink className="button button-outline" to="/proposals">
+                Открыть предложения
+              </TaskLink>
+            </div>
+          )}
         </div>
-        {views.data?.views.length === 0 && (
-          <p>
-            В этой редакции нет представлений. Выберите другую редакцию или подготовьте первый вид в
-            предложениях.
-          </p>
+        <QueryNotice query={view} pending="Строим проекцию выбранного снимка…" />
+        <QueryNotice query={data} pending="Загружаем данные выбранной редакции…" />
+        <QueryNotice query={interactions} pending="Загружаем взаимодействия выбранной редакции…" />
+        {view.data && (
+          <SelectedModelView
+            key={`${JSON.stringify(source)}:${viewId}`}
+            view={view.data}
+            tab={search.get('tab') ?? 'diagram'}
+            select={select}
+            changeView={changeView}
+            data={data.data}
+            interactions={interactions.data}
+            search={search}
+          />
         )}
       </section>
-      <QueryNotice query={view} pending="Строим проекцию выбранного снимка…" />
-      <QueryNotice query={data} pending="Загружаем данные выбранной редакции…" />
-      <QueryNotice query={interactions} pending="Загружаем взаимодействия выбранной редакции…" />
-      {view.data && (
-        <SelectedModelView
-          key={`${JSON.stringify(source)}:${viewId}`}
-          view={view.data}
-          tab={search.get('tab') ?? 'diagram'}
-          select={select}
-          changeView={changeView}
-          data={data.data}
-          interactions={interactions.data}
-          search={search}
-        />
-      )}
     </section>
   );
 }

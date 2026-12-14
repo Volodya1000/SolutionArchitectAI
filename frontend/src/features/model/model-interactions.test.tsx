@@ -333,12 +333,16 @@ it('labels an imported mixed view without treating reverse data arrows as calls'
     ),
   );
   mount('diagram', { section: 'interactions', edge: interactionId });
-  expect(await screen.findByText(/Смешанное представление/)).toHaveTextContent(
-    'стрелки потоков — по движению данных',
-  );
+  await userEvent.click(await screen.findByRole('button', { name: 'Как читать схему' }));
+  expect(
+    within(screen.getByRole('dialog', { name: 'Как читать схему' })).getByText(
+      /Смешанное представление/,
+    ),
+  ).toHaveTextContent('стрелки потоков — по движению данных');
   expect(screen.getByRole('region', { name: 'Выбранный вызов' })).toHaveTextContent(
     'Сервис загрузки данных → Система учёта подразделений',
   );
+  await userEvent.click(screen.getByRole('button', { name: 'Вернуться к схеме' }));
   const svg = decodeURIComponent(
     screen.getByRole('img', { name: 'Взаимодействия' }).getAttribute('src')!.split(',')[1]!,
   );

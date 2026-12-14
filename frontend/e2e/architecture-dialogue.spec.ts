@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { checkDiagramHelpReturn } from './diagram-help-helpers';
 import {
   zTaskOverview,
   zModelView,
@@ -91,6 +92,10 @@ async function openSubject(page: Page) {
   await button(page, 'На схеме: ' + flowName).click();
   const selected = page.getByRole('region', { name: 'Выбранный поток' });
   await expect(selected).toContainText(flowName);
+  await checkDiagramHelpReturn(
+    page,
+    page.getByRole('region', { name: 'Модель и схемы', exact: true }),
+  );
   const edge = new URL(page.url()).searchParams.get('edge');
   await button(page, 'Свойства и основание').press('Enter');
   await expect(page.getByRole('dialog')).toContainText('Исходные реквизиты сохраняются вместе.');

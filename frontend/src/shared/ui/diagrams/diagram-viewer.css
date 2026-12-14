@@ -106,6 +106,7 @@
 .diagram-zoom-canvas {
   max-width: 100%;
   overscroll-behavior: contain;
+  overflow-anchor: none;
 }
 .diagram-dialog {
   padding: 18px;
@@ -194,4 +195,41 @@
   .comparison-pair {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.diagram-toolbar select {
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--input);
+  color: var(--text);
+  padding: 6px;
+}
+.diagram-help-trigger {
+  margin-right: auto;
+}
+.diagram-help-dialog {
+  margin: auto;
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 22px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  line-height: 1.6;
+}
+.diagram-help-dialog::backdrop {
+  background: #0007;
+}
+.diagram-help-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 19px;
+}
+.diagram-help-dialog p {
+  margin: 0 0 12px;
+}
+.diagram-code-dialog {
+  width: min(1000px, calc(100vw - 32px));
 }

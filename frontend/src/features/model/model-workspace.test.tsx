@@ -228,9 +228,10 @@ it('supports keyboard and modifier wheel zoom, reset, source copy and snapshot d
   expect(screen.getByRole('status', { name: 'Текущий масштаб' })).toHaveTextContent('125%');
   await user.keyboard('0');
   expect(screen.getByRole('status', { name: 'Текущий масштаб' })).toHaveTextContent('100%');
-  await user.click(screen.getByText('Исходник PlantUML', { exact: true }));
+  await user.click(screen.getByRole('button', { name: 'Код PlantUML' }));
   await user.click(screen.getByRole('button', { name: 'Копировать PlantUML' }));
   expect(await navigator.clipboard.readText()).toBe(view(dataView).projection.puml);
+  await user.click(screen.getByRole('button', { name: 'Вернуться к схеме' }));
   expect(screen.getByRole('link', { name: 'Скачать SVG' })).toHaveAttribute(
     'href',
     `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
@@ -331,3 +332,85 @@ it('shows renderer failure and retries the same pin', async () => {
   expect(calls).toBe(2);
   expect(screen.queryByRole('img')).not.toBeInTheDocument();
 });
+
+it('offers a first-view action when an available revision has no views', async () => {
+  server.use(http.post('/api/tasks/:task/diagram-views', () => HttpResponse.json({ views: [] })));
+  mount();
+  expect(await screen.findByText(/В этой редакции нет представлений/)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Открыть предложения' })).toHaveAttribute(
+    'href',
+    `/tasks/${task}/proposals`,
+  );
+  expect(screen.queryByRole('img')).not.toBeInTheDocument();
+});
+
+it('restores the exact canvas position when the browser shifts it while help is open', async () => {
+  mount();
+  await screen.findByRole('region', { name: 'Потоки данных' });
+  const canvas = screen.getByRole('region', { name: 'Прокрутка увеличенной схемы' });
+  Object.defineProperty(canvas, 'scrollTo', {
+    value: (options: ScrollToOptions) =>
+      Object.assign(canvas, { scrollLeft: options.left, scrollTop: options.top }),
+  });
+  Object.assign(canvas, { scrollLeft: 85, scrollTop: 120 });
+  const scale = screen.getByRole('combobox', { name: 'Масштаб схемы' });
+  fireEvent.change(scale, { target: { value: '150' } });
+  const help = screen.getByRole('button', { name: 'Как читать схему' });
+  await userEvent.click(help);
+  Object.assign(canvas, { scrollLeft: 86, scrollTop: 121 });
+  await userEvent.click(screen.getByRole('button', { name: 'Вернуться к схеме' }));
+  expect(canvas.scrollLeft).toBe(85);
+  expect(canvas.scrollTop).toBe(120);
+  expect(scale).toHaveValue('150');
+  expect(help).toHaveFocus();
+});
+
+it.each<{
+  kinds: ModelView['projection']['edges'][number]['kind'][];
+  explanation: string;
+}>([
+  { kinds: [], explanation: 'В этом представлении связи не показаны.' },
+  {
+    kinds: ['association'],
+    explanation:
+      'Ассоциации показывают связи между объектами и сами по себе не означают вызов или передачу данных.',
+  },
+  {
+    kinds: ['data_flow'],
+    explanation: 'Стрелки потоков показывают направление передачи данных: источник → получатель.',
+  },
+  {
+    kinds: ['association', 'data_flow'],
+    explanation: 'Стрелки потоков показывают направление передачи данных: источник → получатель.',
+  },
+  {
+    kinds: ['association', 'interaction'],
+    explanation: 'Стрелки вызовов показывают направление вызова: инициатор → получатель.',
+  },
+])(
+  'explains actual relationship kinds $kinds in an arbitrary view',
+  async ({ kinds, explanation }) => {
+    const modelView = view(dataView);
+    modelView.projection.view_name = 'Архитектурное представление';
+    modelView.projection.edges = kinds.map((kind, index) => ({
+      kind,
+      entity_id: `20000000-0000-4000-8000-00000000000${index}`,
+      instance_id: `30000000-0000-4000-8000-00000000000${index}`,
+      marker: `E${index + 1}`,
+      name: 'Связь объектов',
+      label: 'Связь объектов',
+      source_id: loader,
+      target_id: loader,
+      source_node_id: dataNode,
+      target_node_id: dataNode,
+    }));
+    server.use(http.post('/api/tasks/:task/model-view', () => HttpResponse.json(modelView)));
+    mount('/model?section=data');
+    await userEvent.click(await screen.findByRole('button', { name: 'Как читать схему' }));
+    const help = within(screen.getByRole('dialog', { name: 'Как читать схему' }));
+    expect(help.getByText(explanation, { exact: false })).toBeVisible();
+    expect(
+      help.queryByText(/^Стрелки показывают направление передачи данных/),
+    ).not.toBeInTheDocument();
+  },
+);
