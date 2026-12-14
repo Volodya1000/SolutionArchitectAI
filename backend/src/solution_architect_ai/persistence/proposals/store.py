@@ -266,10 +266,12 @@ class SqlAlchemyProposalStore:
         if record.view.design_scope in {"initial_architecture", "architecture_dialogue"}:
             action = "first_design"
             if (
-                record.view.parent_proposal_id
-                and record.view.design_scope == "initial_architecture"
+                record.view.design_scope == "initial_architecture"
+                and record.view.parent_proposal_id
+            ) or (
+                isinstance(record.command, StartDialogue) and record.command.adjustment is not None
             ):
-                # Selection and validated candidate commit in this transaction.
+                # Manual selection or adjustment and validated candidate commit in this transaction.
                 receipt = receipt.model_copy(update={"status": ProposalStatus.READY})
         await self._receipt(receipt, record.command.operation_id, digest, action)
         return receipt

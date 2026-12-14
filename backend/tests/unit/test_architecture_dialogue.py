@@ -12,6 +12,7 @@ from solution_architect_ai.application.errors.proposal_errors import (
 )
 from solution_architect_ai.application.internal.architecture.dialogue.amend import (
     amend,
+    amended_review,
     review_plan,
 )
 from solution_architect_ai.application.internal.architecture.dialogue.candidate import (
@@ -30,6 +31,7 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
 from solution_architect_ai.application.internal.models.dialogue import (
     Change,
     DialogueResponse,
+    DialogueReview,
     Explanation,
     FlowEdit,
 )
@@ -42,6 +44,7 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
 )
 from solution_architect_ai.application.models.inbound.first_design import (
     DesignCall,
+    DesignItem,
     DialogueAdjustment,
     DialogueEdit,
     DialoguePlan,
@@ -267,3 +270,61 @@ def test_architect_amends_one_review_without_merging_other_variants() -> None:
                 update={"edits": (chosen.edits[0].model_copy(update={"key": "fake"}),)}
             ),
         )
+
+
+def test_manual_authorship_survives_review_with_unchanged_ai_call() -> None:
+    context: DialogueContext = basis()
+    patch: Change = change(context)
+    flow: FlowEdit = patch.flows[0]
+    participant: DesignItem = DesignItem(
+        key=flow.source,
+        name=next(o.name for o in context.model.objects if context.keys[o.id] == flow.source),
+        purpose="Provide records",
+        refs=("R1",),
+    )
+    original: Change = patch.model_copy(update={"participants": (participant,)})
+    form: DialogueAdjustment = DialogueAdjustment(
+        review_digest="f" * 64,
+        rationale="Check delivery",
+        alternative="Separate validation",
+        consequences=original.consequences,
+        assumptions=original.assumptions,
+        unknowns=original.unknowns,
+        edits=tuple(
+            DialogueEdit(
+                key=i.key,
+                refs=i.refs,
+                purpose="Provide verified records" if i == participant else i.purpose,
+                message="Verified reply" if i == flow else None,
+            )
+            for i in original.items()
+        ),
+    )
+    author: UUID = uuid4()
+    review: DialogueReview = amended_review(context, DialogueReview(result=original), form, author)
+    reply: DialogueReview = DialogueReview.model_validate_json(review.model_dump_json())
+    assert isinstance(reply.result, Change)
+    unchanged: tuple[DialogueEdit, ...] = tuple(
+        DialogueEdit(key=i.key, purpose=i.purpose, refs=i.refs) for i in reply.result.items()
+    )
+    repeat: DialogueAdjustment = form.model_copy(update={"edits": unchanged})
+    assert amended_review(context, reply, repeat, uuid4()) == reply
+    model: ArchitectureModel | None = dialogue_preview(
+        context, reply, uuid4(), JsonArchitectureCodec()
+    ).candidate
+    assert model
+    link: Relationship = next(r for r in model.relationships if r.id == REFERENCE_FLOW)
+    call: Relationship = next(
+        r for r in model.relationships if r.id == link.semantics.interaction_id
+    )
+    assert (call.provenance.kind, call.provenance.author) == ("ai", "ArchitectureDesignAgent")
+    assert link.semantics.data_ids != (REFERENCE,)
+    for provenance in (
+        next(o.provenance for o in model.objects if o.id == link.source_id),
+        next(o.provenance for o in model.objects if o.id == link.semantics.data_ids[0]),
+        link.provenance,
+        model.decisions[-1].provenance,
+    ):
+        assert (provenance.kind, provenance.author) == ("manual", str(author))
+        assert provenance.requirement_refs == call.provenance.requirement_refs != ()
+        assert provenance.source_ids == call.provenance.source_ids

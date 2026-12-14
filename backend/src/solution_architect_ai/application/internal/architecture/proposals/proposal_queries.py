@@ -22,7 +22,7 @@ from solution_architect_ai.application.internal.architecture.proposals.proposal_
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
 )
-from solution_architect_ai.application.internal.models.dialogue import Change, DialogueResponse
+from solution_architect_ai.application.internal.models.dialogue import Change, DialogueReview
 from solution_architect_ai.application.models.inbound.first_design import StartDialogue
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalChoices,
@@ -114,9 +114,7 @@ class ProposalQueries:
                     ProposalStatus.STALE, diagnostics=(*view.diagnostics, error.code)
                 )
         if isinstance(record.command, StartDialogue) and view.status == ProposalStatus.READY:
-            reply: DialogueResponse = DialogueResponse.model_validate_json(
-                record.response_json or ""
-            )
+            reply: DialogueReview = DialogueReview.model_validate_json(record.response_json or "")
             if isinstance(reply.result, Change):
                 view = view.model_copy(
                     update={

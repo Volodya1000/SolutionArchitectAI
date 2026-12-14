@@ -170,7 +170,7 @@ it('identifies the broken flow and its excluded endpoint before submission', asy
   expect(screen.getByRole('alert')).toHaveTextContent('«Запись» требует «Архив»');
 });
 
-it('checks the grounds and submits a manual child of the reviewed proposal', async () => {
+function mountAdjustment() {
   const requests: unknown[] = [];
   server.use(
     http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
@@ -209,9 +209,12 @@ it('checks the grounds and submits a manual child of the reviewed proposal', asy
         },
       }}
       plan={{
-        items: [item],
+        items: [item, { ...item, key: 'skip', name: 'Черновик', included: false }],
         datasets: [{ key: 'booking', label: 'Бронь' }],
-        grounds: [{ key: 'R1', label: 'Правило обмена' }],
+        grounds: [
+          { key: 'R1', label: 'Правило обмена' },
+          { key: 'R2', label: 'Срок передачи' },
+        ],
         rationale: 'Выбор',
         alternative: 'Второй вариант',
         consequences: 'Стоимость',
@@ -220,8 +223,13 @@ it('checks the grounds and submits a manual child of the reviewed proposal', asy
       }}
     />,
   );
+  return { user, requests, item, digest };
+}
+
+it('checks the grounds and submits a manual child of the reviewed proposal', async () => {
+  const { user, requests, item, digest } = mountAdjustment();
   await user.click(screen.getByText('Связанные основания · Передача'));
-  const rule = screen.getByLabelText('Правило обмена');
+  const rule = screen.getByRole('checkbox', { name: 'Правило обмена' });
   await user.click(rule);
   const check = screen.getByRole('button', { name: 'Проверить мой вариант' });
   await user.click(check);
@@ -238,6 +246,29 @@ it('checks the grounds and submits a manual child of the reviewed proposal', asy
     adjustment: {
       review_digest: digest,
       edits: [{ key: item.key, refs: ['R1'], message: 'Резерв' }],
+    },
+  });
+});
+
+it('keeps edited fields across exclusion and submits only enabled lines', async () => {
+  const { user, requests } = mountAdjustment();
+  const include = screen.getByRole('checkbox', { name: 'Поток · Передача' });
+  const purpose = () => screen.getByLabelText('Назначение · Передача');
+  await user.clear(purpose());
+  await user.type(purpose(), 'Выдача');
+  await user.click(screen.getByText('Связанные основания · Передача'));
+  await user.click(screen.getByRole('checkbox', { name: 'Срок передачи' }));
+  await user.click(screen.getByText('Передаваемые данные · Передача'));
+  await user.type(screen.getByLabelText('Отдельное сообщение · Передача'), 'Ответ');
+  await user.click(include);
+  expect(screen.queryByRole('textbox', { name: 'Назначение · Передача' })).toBeNull();
+  await user.click(include);
+  expect(purpose()).toHaveValue('Выдача');
+  await user.click(screen.getByRole('button', { name: 'Проверить мой вариант' }));
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(requests[0]).toMatchObject({
+    adjustment: {
+      edits: [{ key: 'flow', purpose: 'Выдача', refs: ['R1', 'R2'], message: 'Ответ' }],
     },
   });
 });

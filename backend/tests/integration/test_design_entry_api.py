@@ -1,4 +1,5 @@
 import asyncio
+import json
 from hashlib import sha256
 from typing import Final
 from uuid import UUID, uuid4
@@ -18,7 +19,9 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalChoices,
     ProposalView,
 )
+from solution_architect_ai.domain.architecture.model import Decision
 from solution_architect_ai.persistence.architecture.models import CatalogImportRow
+from solution_architect_ai.persistence.proposals.models import ProposalCommandRow, ProposalRow
 from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 
@@ -330,6 +333,7 @@ async def dialogue_card(
 ) -> ProposalView:
     response: httpx.Response = await client.post(path, json=body)
     assert response.status_code == 202, response.text
+    assert response.json()["status"] == "running"
     assert (await client.post(path, json=body)).json() == response.json()
     url: str = f"{task}/proposals/{response.json()['proposal_id']}"
     return await reviewed_card(client, url)
@@ -421,3 +425,90 @@ async def test_dialogue_review_and_atomic_race(analysis_client: httpx.AsyncClien
     ] == "stale"
     assert (await analysis_client.get(draft)).json()["version"] == 3
     assert (await analysis_client.get(f"{draft}/revisions/2")).json() == before.json()
+
+
+async def manual_dialogue_request(
+    client: httpx.AsyncClient, task: str, operation: UUID
+) -> tuple[str, dict[str, object]]:
+    path: str
+    body: dict[str, object]
+    path, body = await dialogue_request(client, task)
+    body["intent"] = "change"
+    parent: ProposalView = await dialogue_card(client, path, task, body)
+    assert parent.dialogue_plan
+    command: dict[str, object] = body | {
+        "parent_proposal_id": str(parent.proposal_id),
+        "operation_id": str(operation),
+        "adjustment": {
+            "review_digest": parent.review_digest,
+            "edits": [
+                {"key": item.key, "refs": item.refs, "purpose": item.purpose}
+                for item in parent.dialogue_plan.items
+                if item.included
+            ],
+            "rationale": "Сверка до загрузки",
+            "alternative": "Отложенная проверка",
+            "consequences": "Дополнительная задержка",
+            "assumptions": [],
+            "unknowns": [],
+        },
+    }
+    return path, command
+
+
+@pytest.mark.parametrize("decision", ["accept", "reject"])
+async def test_manual_dialogue_replays_stored_start_after_decision(
+    analysis_client: httpx.AsyncClient,
+    analysis_sessions: async_sessionmaker[AsyncSession],
+    decision: str,
+) -> None:
+    task: str = await new_task(analysis_client)
+    operation: UUID = uuid4()
+    path: str
+    command: dict[str, object]
+    path, command = await manual_dialogue_request(analysis_client, task, operation)
+    start: httpx.Response = await analysis_client.post(path, json=command)
+    assert start.status_code == 202, start.text
+    assert start.json()["status"] == "ready"
+    async with analysis_sessions() as session:
+        stored: str = (
+            await session.scalars(
+                select(ProposalCommandRow.receipt_json).where(
+                    ProposalCommandRow.operation_id == operation
+                )
+            )
+        ).one()
+    assert json.loads(stored) == start.json()
+    assert (await analysis_client.post(path, json=command)).json() == start.json()
+    url: str = f"{task}/proposals/{start.json()['proposal_id']}"
+    child: ProposalView = await reviewed_card(analysis_client, url)
+    assert child.status == "ready"
+    assert str(child.parent_proposal_id) == command["parent_proposal_id"]
+    payload: dict[str, object] = accept_payload(child)
+    if decision == "reject":
+        payload["reason"] = "Нужна другая проверка"
+    assert (await analysis_client.post(f"{url}/{decision}", json=payload)).status_code == 200
+    assert (await analysis_client.post(path, json=command)).json() == start.json()
+    assert (
+        await analysis_client.post(path, json=command | {"request_text": "Иначе"})
+    ).status_code == 409
+    async with analysis_sessions() as session:
+        assert (
+            await session.scalars(
+                select(ProposalRow.id).where(ProposalRow.parent_id == child.parent_proposal_id)
+            )
+        ).one() == child.proposal_id
+    draft: DraftView = DraftView.model_validate_json(
+        (await analysis_client.get(f"{task}/architecture-draft")).content
+    )
+    assert draft.version == (3 if decision == "accept" else 2)
+    assert draft.model
+    reviewed: list[Decision] = [
+        d for d in draft.model.decisions if d.proposal == "Сверка до загрузки"
+    ]
+    if decision == "accept":
+        assert len(reviewed) == 1
+        assert reviewed[0].provenance.kind == "manual"
+        assert reviewed[0].provenance.author == "10000000-0000-4000-8000-000000000003"
+    else:
+        assert not reviewed

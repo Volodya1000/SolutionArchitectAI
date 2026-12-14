@@ -64,45 +64,39 @@ function LineEditor({ item, plan }: { item: Line; plan: Plan }) {
         />
         {kinds[item.kind]} · {item.name}
       </label>
-      {active && (
-        <>
-          <label>
-            Назначение · {item.name}
-            <textarea
-              required
-              maxLength={1800}
-              rows={3}
-              name={'purpose-' + item.key}
-              defaultValue={item.purpose}
-            />
+      <fieldset disabled={!active} hidden={!active}>
+        <label>
+          Назначение · {item.name}
+          <textarea
+            required
+            maxLength={1800}
+            rows={3}
+            name={'purpose-' + item.key}
+            defaultValue={item.purpose}
+          />
+        </label>
+        {item.kind === 'dataset' && (
+          <label className="proposal-confirm">
+            <input name={'transient-' + item.key} type="checkbox" defaultChecked={item.transient} />
+            Без сохранения · {item.name}
           </label>
-          {item.kind === 'dataset' && (
-            <label className="proposal-confirm">
+        )}
+        {item.kind === 'flow' && <Payload item={item} plan={plan} />}
+        <details>
+          <summary>Связанные основания · {item.name}</summary>
+          {plan.grounds.map((g) => (
+            <label className="proposal-confirm" key={g.key}>
               <input
-                name={'transient-' + item.key}
                 type="checkbox"
-                defaultChecked={item.transient}
+                name={'refs-' + item.key}
+                value={g.key}
+                defaultChecked={item.refs.includes(g.key)}
               />
-              Без сохранения · {item.name}
+              {g.label}
             </label>
-          )}
-          {item.kind === 'flow' && <Payload item={item} plan={plan} />}
-          <details>
-            <summary>Связанные основания · {item.name}</summary>
-            {plan.grounds.map((g) => (
-              <label className="proposal-confirm" key={g.key}>
-                <input
-                  type="checkbox"
-                  name={'refs-' + item.key}
-                  value={g.key}
-                  defaultChecked={item.refs.includes(g.key)}
-                />
-                {g.label}
-              </label>
-            ))}
-          </details>
-        </>
-      )}
+          ))}
+        </details>
+      </fieldset>
     </section>
   );
 }
@@ -234,6 +228,7 @@ export function DialogueAdjustment({
     );
   return (
     <form
+      key={[p.proposal_id, p.base_version, p.base_digest, p.review_digest].join(':')}
       className="dialogue-editor"
       onChange={() => setError('')}
       onSubmit={(event) => {

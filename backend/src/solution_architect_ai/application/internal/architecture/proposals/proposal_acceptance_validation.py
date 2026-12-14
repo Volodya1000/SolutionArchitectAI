@@ -43,7 +43,7 @@ from solution_architect_ai.application.internal.architecture.review.preview impo
 from solution_architect_ai.application.internal.models.design_agent_models import DesignResponse
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
-from solution_architect_ai.application.internal.models.dialogue import DialogueResponse
+from solution_architect_ai.application.internal.models.dialogue import DialogueReview
 from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.first_design import (
     FirstDesignBasis,
@@ -115,7 +115,7 @@ def reproduce(
         context_dialogue: DialogueContext = dialogue_context(
             base.model, record.command, record.view.feedback
         )
-        reply: DialogueResponse = DialogueResponse.model_validate_json(record.response_json or "")
+        reply: DialogueReview = DialogueReview.model_validate_json(record.response_json or "")
         previewed: DesignPreview = dialogue_preview(
             context_dialogue, reply, record.view.proposal_id, codec
         )

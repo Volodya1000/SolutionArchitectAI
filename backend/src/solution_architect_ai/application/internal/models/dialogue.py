@@ -1,6 +1,7 @@
 """The model can name local keys, never IDs, patches or source links."""
 
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import Field
 
@@ -55,3 +56,10 @@ class Change(DesignRecord):
 
 class DialogueResponse(DesignRecord):
     result: Annotated[Explanation | Change | FirstDesignQuestion, Field(discriminator="tag")]
+
+
+class DialogueReview(DialogueResponse):
+    """Server-only attribution. Omit absent metadata to reproduce earlier review digests."""
+
+    authors: dict[str, UUID] = Field(default_factory=dict, exclude_if=lambda authors: not authors)
+    decision_author: UUID | None = Field(default=None, exclude_if=lambda author: author is None)

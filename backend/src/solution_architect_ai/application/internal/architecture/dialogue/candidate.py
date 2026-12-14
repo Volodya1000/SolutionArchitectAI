@@ -29,6 +29,7 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
 from solution_architect_ai.application.internal.models.dialogue import (
     Change,
     DialogueResponse,
+    DialogueReview,
     Explanation,
     FlowEdit,
 )
@@ -70,11 +71,13 @@ class Operations:
     datasets: set[str]
     calls: dict[str, set[str]]
 
-    def provenance(self, refs: tuple[str, ...], purpose: str) -> Provenance:
+    def provenance(
+        self, refs: tuple[str, ...], purpose: str, author: UUID | None = None
+    ) -> Provenance:
         grounds: tuple[Ground, ...] = tuple(self.context.grounds[k] for k in refs)
         return Provenance(
-            "ai",
-            "ArchitectureDesignAgent",
+            "manual" if author else "ai",
+            str(author) if author else "ArchitectureDesignAgent",
             source_ids=tuple(dict.fromkeys(s.id for g in grounds for s in g.evidence.sources)),
             requirement_refs=tuple(dict.fromkeys(r for g in grounds for r in g.requirements)),
             basis=(purpose, *(g.evidence.quote for g in grounds if g.evidence.analysis_ref)),
@@ -298,7 +301,9 @@ def validate_reply(response: DialogueResponse, context: DialogueContext) -> None
             ops.link(link)
 
 
-def candidate(context: DialogueContext, change: Change, namespace: UUID) -> ArchitectureModel:
+def candidate(
+    context: DialogueContext, change: Change, namespace: UUID, review: DialogueReview
+) -> ArchitectureModel:
     ops: Operations = operations(context, change, namespace)
     model: ArchitectureModel = context.model
     subjects: list[SubjectRef] = []
@@ -313,7 +318,8 @@ def candidate(context: DialogueContext, change: Change, namespace: UUID) -> Arch
     # PutObject/PutRelationship protect original provenance from client edits. Only the
     # server can bind a new revision to verified active citations, never a model-provided ID.
     citations: dict[UUID, Provenance] = {
-        ops.ids[item.key]: ops.provenance(item.refs, item.purpose) for item in change.items()
+        ops.ids[item.key]: ops.provenance(item.refs, item.purpose, review.authors.get(item.key))
+        for item in change.items()
     }
     model = replace(
         model,
@@ -326,7 +332,9 @@ def candidate(context: DialogueContext, change: Change, namespace: UUID) -> Arch
             for r in model.relationships
         ),
     )
-    provenance: Provenance = ops.provenance(change.references(), change.rationale)
+    provenance: Provenance = ops.provenance(
+        change.references(), change.rationale, review.decision_author
+    )
     return insert_decision(
         model,
         Decision(
@@ -355,6 +363,9 @@ def dialogue_preview(
         return DesignPreview(DesignPreviewStatus.NEEDS_INPUT)
     if isinstance(response.result, Explanation):
         return DesignPreview(DesignPreviewStatus.ALREADY_ACCOUNTED)
+    review: DialogueReview = (
+        response if isinstance(response, DialogueReview) else DialogueReview(result=response.result)
+    )
     return describe_candidate(
-        context, candidate(context, response.result, namespace), namespace, codec, ()
+        context, candidate(context, response.result, namespace, review), namespace, codec, ()
     )

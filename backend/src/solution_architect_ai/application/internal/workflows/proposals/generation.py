@@ -21,7 +21,10 @@ from solution_architect_ai.application.internal.architecture.design.design_selec
     focus_data_subject,
     focus_interaction_subject,
 )
-from solution_architect_ai.application.internal.architecture.dialogue.amend import amend, invalid
+from solution_architect_ai.application.internal.architecture.dialogue.amend import (
+    amended_review,
+    invalid,
+)
 from solution_architect_ai.application.internal.architecture.dialogue.candidate import (
     dialogue_preview,
 )
@@ -88,7 +91,10 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
     DesignPreview,
     DesignPreviewStatus,
 )
-from solution_architect_ai.application.internal.models.dialogue import Change, DialogueResponse
+from solution_architect_ai.application.internal.models.dialogue import (
+    DialogueResponse,
+    DialogueReview,
+)
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.models.first_design_models import (
     FirstDesignQuestion,
@@ -231,10 +237,8 @@ class ProposalGenerationWorkflow:
             await self.preflight.verify_admission(store.architecture, base.pins)
             await self.preflight.verify_first_design(store.architecture, base.model, command)
             receipt, created = await store.claim(record, digest)
-            if created and selected is not None:
-                if not await store.finish(selected):
-                    raise ProposalBaseChanged()
-                return receipt.model_copy(update={"status": selected.view.status})
+            if created and selected is not None and not await store.finish(selected):
+                raise ProposalBaseChanged()
         if created and selected is None:
             self.runtime.executor.submit(
                 record.view.proposal_id, partial(self._generate, record, context)
@@ -296,14 +300,8 @@ class ProposalGenerationWorkflow:
             parent: ProposalRecord = await store.get(command.parent_proposal_id)
         validate_parent(parent, command, record.view.chat_id)
         validated_candidate(parent, base, self.codec)
-        previous: DialogueResponse = DialogueResponse.model_validate_json(
-            parent.response_json or ""
-        )
-        if not isinstance(previous.result, Change):
-            raise ProposalBaseChanged()
-        reply: DialogueResponse = DialogueResponse(
-            result=amend(context, previous.result, command.adjustment)
-        )
+        previous: DialogueReview = DialogueReview.model_validate_json(parent.response_json or "")
+        reply: DialogueReview = amended_review(context, previous, command.adjustment, self.actor.id)
         selected: ProposalRecord = await self._first_result(record, context, reply)
         if selected.view.status != ProposalStatus.READY:
             raise invalid(

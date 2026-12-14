@@ -19,6 +19,7 @@ from solution_architect_ai.application.internal.architecture.dialogue.context im
 from solution_architect_ai.application.internal.models.dialogue import (
     Change,
     DialogueResponse,
+    DialogueReview,
     FlowEdit,
 )
 from solution_architect_ai.application.internal.validation.validation_errors import (
@@ -33,6 +34,7 @@ from solution_architect_ai.application.models.inbound.first_design import (
     DialogueLine,
     DialogueOption,
     DialoguePlan,
+    DialogueReasoning,
 )
 from solution_architect_ai.domain.architecture.model import (
     ObjectKind,
@@ -128,7 +130,9 @@ def updated[T: DesignItem](item: T, edit: DialogueEdit) -> T:
         (edit.message or edit.extra_data) and not isinstance(item, FlowEdit)
     ):
         raise invalid("Параметры не соответствуют типу элемента")
-    return item.model_copy(update={"purpose": edit.purpose, "refs": edit.refs})
+    # Checkboxes submit in display order, which need not match the model response.
+    refs: tuple[str, ...] = item.refs if sorted(item.refs) == sorted(edit.refs) else edit.refs
+    return item.model_copy(update={"purpose": edit.purpose, "refs": refs})
 
 
 def edited_flow(
@@ -212,3 +216,26 @@ def check_dependencies(result: Change, change: Change) -> None:
     for flow in result.flows:
         for key in missing.keys() & {*flow.data, flow.call}:
             raise invalid(f"«{flow.name}» требует «{missing[key]}»")
+
+
+def amended_review(
+    context: DialogueContext, parent: DialogueReview, adjustment: DialogueAdjustment, author: UUID
+) -> DialogueReview:
+    if not isinstance(parent.result, Change):
+        raise invalid("Уточнить можно только предложение изменения")
+    result: Change = amend(context, parent.result, adjustment)
+    original: dict[str, DesignItem] = {i.key: i for i in parent.result.items()}
+    authors: dict[str, UUID] = {}
+    for item in result.items():
+        if item != original.get(item.key):
+            authors[item.key] = author
+        elif item.key in parent.authors:
+            authors[item.key] = parent.authors[item.key]
+    changed: bool = DialogueReasoning.model_validate(result) != DialogueReasoning.model_validate(
+        parent.result
+    )
+    return DialogueReview(
+        result=result,
+        authors=authors,
+        decision_author=author if changed else parent.decision_author,
+    )
