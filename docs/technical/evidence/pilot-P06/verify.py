@@ -128,12 +128,48 @@ def paired(edges, call, response):
     assert flow["target_id"] == request["source_id"]
 
 
+def check_repairs():
+    report = json.loads((ROOT / "repair.json").read_bytes())
+    models = json.loads(gzip.decompress((ROOT / "repair-v3.json.gz").read_bytes()))
+    for key, manual, ai in (
+        ("A5", ("Данные о продажах", "Чтение справочника"), "Чтение данных для сводки"),
+        ("C4", ("Сообщение о резерве", "Вызов резервирования"), "Складская система"),
+    ):
+        case = report[key]
+        assert case["start"]["status"] == "ready"
+        assert (
+            case["start"] == case["stored"] == case["replay"] == case["after_restart"]
+        )
+        assert (
+            sha256(models[key].encode()).hexdigest() == case["candidate"] == case["v3"]
+        )
+        model = json.loads(models[key])
+        items = {i["name"]: i for i in model["objects"] + model["relationships"]}
+        adjustment = workflow[key[0].lower() + "Edit-start-command"]["adjustment"]
+        (decision,) = (
+            d
+            for d in model["decisions"]
+            if d["proposal"].startswith(adjustment["rationale"])
+        )
+        assert decision["alternative"].startswith(adjustment["alternative"])
+        assert case["editor"] != case["accepted_by"]
+        for item in (decision, *(items[name] for name in manual)):
+            origin = item["provenance"]
+            assert (origin["kind"], origin["author"]) == ("manual", case["editor"])
+        original = items[ai]["provenance"]
+        assert (original["kind"], original["author"]) == (
+            "ai",
+            "ArchitectureDesignAgent",
+        )
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O")
     workflow = load("workflow.json.gz")
     snapshots = load("snapshots.json.gz")
     check_attempts()
+    check_repairs()
     a = check_case("A5", REPORT["accepted"]["A5"])
     c = check_case("C4", REPORT["accepted"]["C4"])
     paired(a, "Запрос справочника", "Чтение справочника")
