@@ -270,8 +270,17 @@ it.each(['failed', 'queued', 'waiting_input'] as const)(
       question_id: null,
       question: null,
     };
-    server.use(http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)));
+    server.use(
+      http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)),
+      http.get('/api/extractions/' + runId, () => new HttpResponse(null, { status: 503 })),
+    );
     show();
+    if (status === 'failed') {
+      const recovery = await screen.findByRole('link', {
+        name: /Не удалось обновить сведения об анализе/,
+      });
+      expect(recovery).toHaveAttribute('href', data.selected_analysis.href);
+    }
     const progress = await screen.findByRole('region', { name: 'Ход проектирования' });
     const clarification = within(progress).getByRole('link', { name: /Уточнить требования/ });
     expect(within(clarification).getByText('Не завершено')).toBeVisible();
@@ -493,8 +502,15 @@ it('keeps the outstanding assumption risk actionable after all questions are ans
   overview.selected_analysis.open_risks_count = 1;
   overview.selected_analysis.open_questions_count = 0;
   overview.questions = [];
-  server.use(http.get('/api/tasks/:task/overview', () => HttpResponse.json(overview)));
+  server.use(
+    http.get('/api/tasks/:task/overview', () => HttpResponse.json(overview)),
+    http.get(
+      '/api/extractions/' + runId + '/clarifications',
+      () => new HttpResponse(null, { status: 503 }),
+    ),
+  );
   show();
+  expect(await screen.findByText('Сверьте актуальный список рисков в вопросах.')).toBeVisible();
   const risk = await screen.findByRole('link', { name: /Открытых рисков допущений: 1/ });
   expect(risk).toHaveAttribute('href', `/questions?run=${runId}&tab=risks`);
 });
