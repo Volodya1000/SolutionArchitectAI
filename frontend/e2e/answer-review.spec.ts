@@ -82,3 +82,81 @@ test('answer a pinned question through chat and restore the exact receipt', asyn
   expect(await review(page, chat)).toEqual(saved);
   expect((await readClarifications(page, run)).decisions).toEqual(decisions);
 });
+
+test('keeps an editor draft through a real two-tab revision conflict without extra writes', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120000);
+  const { run } = await uploadAndAnalyze(page, 'incomplete');
+  const before = await readClarifications(page, run);
+  const question = before.questions[0]!;
+  await page.goto('/questions?run=' + run + '&question=' + question.id);
+  await page
+    .locator('#question-' + question.id)
+    .getByRole('button', { name: 'Обсудить', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/chats\//);
+  const chat = new URL(page.url()).pathname;
+  await send(page, 'Резерв действует 24 часа от создания, повторный запрос не продлевает его.');
+  await waitForCompletedResponse(page);
+  const panel = page.getByRole('region', { name: 'Рассмотрение ответа' });
+  await panel.getByRole('button', { name: 'Подготовить ответ' }).click();
+  await expect(panel.getByText('Предложение ответа · редакция 1')).toBeVisible();
+  const original = await review(page, chat);
+  const peer = await context.newPage();
+  await peer.goto(chat);
+  const peerPanel = peer.getByRole('region', { name: 'Рассмотрение ответа' });
+  await peerPanel.getByRole('button', { name: 'Исправить' }).click();
+  await peerPanel.getByLabel('Ответ со всеми условиями').fill('Редакция другой вкладки');
+  await panel.getByRole('button', { name: 'Исправить' }).click();
+  const text = 'Мой резерв: 24 часа, от создания, без продления';
+  const basis = 'Моё основание и исключения';
+  await panel.getByLabel('Ответ со всеми условиями').fill(text);
+  await panel.getByLabel('Основание', { exact: true }).fill(basis);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let arrived = () => {};
+  const intercepted = new Promise<void>((resolve) => {
+    arrived = resolve;
+  });
+  await page.route('**/answer-review', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    arrived();
+    await held;
+    return route.continue();
+  });
+  await panel.getByRole('button', { name: 'Создать новую редакцию' }).click();
+  await intercepted;
+  try {
+    await peerPanel.getByRole('button', { name: 'Создать новую редакцию' }).click();
+    await expect(peerPanel.getByText('Предложение ответа · редакция 2')).toBeVisible();
+  } finally {
+    release();
+  }
+  await expect(panel.getByText(/Команда не выполнена/)).toBeVisible();
+  await expect(panel.getByText(/Появилась новая редакция/)).toBeVisible();
+  await expect(panel.getByLabel('Ответ со всеми условиями')).toHaveValue(text);
+  await expect(panel.getByLabel('Основание', { exact: true })).toHaveValue(basis);
+  await expect(panel.getByRole('button', { name: 'Создать новую редакцию' })).toBeDisabled();
+  await panel.getByRole('button', { name: 'Показать новую редакцию' }).click();
+  await expect(panel.getByText('Редакция другой вкладки', { exact: true })).toBeVisible();
+  await expect(panel.getByLabel('Ответ со всеми условиями')).toHaveValue(text);
+  const updated = await review(page, chat);
+  expect(updated.events).toHaveLength(2);
+  expect(updated.events[0]).toEqual(original.events[0]);
+  expect(updated.events[1]).toMatchObject({
+    kind: 'answer',
+    answer: { text: 'Редакция другой вкладки' },
+  });
+  await page.reload();
+  await expect(panel.getByLabel('Ответ со всеми условиями')).toHaveValue(text);
+  await expect(panel.getByLabel('Основание', { exact: true })).toHaveValue(basis);
+  expect(await review(page, chat)).toEqual(updated);
+  const after = await readClarifications(page, run);
+  expect(after.decisions).toEqual(before.decisions);
+  expect(after.resume_version).toBe(before.resume_version);
+  await peer.close();
+});

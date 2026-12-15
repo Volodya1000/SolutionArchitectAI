@@ -49,7 +49,7 @@ from solution_architect_ai.persistence.documents.document_models import (
     DocumentRow,
     DocumentVersionRow,
 )
-from solution_architect_ai.persistence.models import ChatRow, MessageRow, RunRow
+from solution_architect_ai.persistence.models import ChatRow, MessageRow, RunRow, TaskRow
 from solution_architect_ai.persistence.operation_scope import guard_operation_scope
 from solution_architect_ai.persistence.stored_data import read_stored_json_value
 
@@ -121,6 +121,11 @@ class SqlAnswerReviewStore:
             raise Missing("question_discussion")
         pinned: ClarificationView = binding.pinned
         if lock:
+            # Document completion takes the task FOR UPDATE before publishing a version.
+            # Hold SHARE before run/question/document locks and later task FK checks.
+            await self.session.scalar(
+                select(TaskRow).where(TaskRow.id == self.actor.task_id).with_for_update(read=True)
+            )
             await self.clarifications.run(pinned.run_id, lock=True)
 
         current: bool = await self._current(binding, pinned, lock=lock)
@@ -145,8 +150,14 @@ class SqlAnswerReviewStore:
     ) -> bool:
         if binding.view.question is None:
             return False
-        identity: QuestionRow | None = await self.session.get(
-            QuestionRow, binding.view.question.question_id, with_for_update=lock
+        # SHARE protects the current revision against updates while remaining compatible
+        # with the manual answer's FK KEY SHARE on the question identity.
+        identity: QuestionRow | None = await self.session.scalar(
+            select(QuestionRow)
+            .where(QuestionRow.id == binding.view.question.question_id)
+            .with_for_update(read=True)
+            if lock
+            else select(QuestionRow).where(QuestionRow.id == binding.view.question.question_id)
         )
         if identity is None or (identity.task_id, identity.history_id, identity.revision) != (
             self.actor.task_id,

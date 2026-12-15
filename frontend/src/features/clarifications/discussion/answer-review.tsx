@@ -17,6 +17,8 @@ import {
 import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { Button } from '../../../shared/ui/button';
 import { TaskLink } from '../../../shared/ui/navigation/task-link';
+import { ReviewActions } from './review-actions';
+import { useClarificationSync } from '../../../shared/api/queries/clarification-sync';
 import { usePersistedCommand } from '../commands/use-persisted-command';
 
 type Props = { chatId: string; lastMessage: string | undefined; closed: boolean; running: boolean };
@@ -26,7 +28,9 @@ type Submit = (command: ReviewCommand) => void;
 export function AnswerReviewCard(props: Props) {
   const scope = useTaskScope();
   const { data } = useQuery(discussionOptions(scope, props.chatId));
-  return data?.question ? <ChatReview {...props} subject={data} /> : null;
+  return data?.question ? (
+    <ChatReview key={scope.key.join(':') + props.chatId} {...props} subject={data} />
+  ) : null;
 }
 
 function ChatReview({
@@ -36,6 +40,7 @@ function ChatReview({
   closed,
   running,
 }: Props & { subject: DiscussionBinding }) {
+  useClarificationSync();
   const api = useReviewApi();
   const scope = useTaskScope();
   const invalidate = useInvalidateClarifications();
@@ -43,7 +48,8 @@ function ChatReview({
     queryKey: [...scope.key, 'answer-review', chatId, lastMessage, running],
     queryFn: () => api.read(chatId),
     retry: false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: 'always',
+    placeholderData: (previous) => previous,
   });
   const state = usePersistedCommand({
     key: 'review:' + chatId,
@@ -71,6 +77,7 @@ function ChatReview({
       )}
       {review && (
         <ReviewBody
+          chatId={chatId}
           subject={subject}
           review={review}
           ownOperation={state.mutation.variables?.operation_id}
@@ -85,6 +92,7 @@ function ChatReview({
 }
 
 function ReviewBody({
+  chatId,
   ownOperation,
   review,
   subject,
@@ -92,6 +100,7 @@ function ReviewBody({
   submit,
   latest,
 }: {
+  chatId: string;
   ownOperation: string | undefined;
   review: Review;
   subject: DiscussionBinding;
@@ -101,12 +110,8 @@ function ReviewBody({
 }) {
   const last = review.events.at(-1);
   const [visible, setVisible] = useState(last?.operation_id);
-  if (
-    last?.kind === 'answer' &&
-    last.operation_id !== visible &&
-    last.operation_id !== ownOperation
-  )
-    return <Button onClick={() => setVisible(last.operation_id)}>Показать новую редакцию</Button>;
+  const remote = isRemoteProposal(last, visible, ownOperation);
+  const shown = remote ? review.events.find((event) => event.operation_id === visible) : last;
   const previous = review.events.slice(0, -1);
   return (
     <>
@@ -118,18 +123,55 @@ function ReviewBody({
           ))}
         </details>
       )}
-      {last && (
+      {remote && (
+        <div role="alert">
+          <p>Появилась новая редакция. Ваш черновик сохранён и относится к прежнему предложению.</p>
+          <Button onClick={() => setVisible(last.operation_id)}>Показать новую редакцию</Button>
+        </div>
+      )}
+      {shown && (
         <>
           <strong>{subject.title}</strong>
-          <EventDetails event={last} />
+          <EventDetails event={shown} />
         </>
       )}
+      {review.events
+        .filter((event): event is Variant => event.kind === 'answer')
+        .map((proposal) => (
+          <ReviewActions
+            key={proposal.proposal_id}
+            chatId={chatId}
+            proposal={proposal}
+            selected={shown?.kind === 'answer' && shown.proposal_id === proposal.proposal_id}
+            current={
+              last?.kind === 'answer' &&
+              last.proposal_id === proposal.proposal_id &&
+              review.current_basis &&
+              latest === review.last_message_id &&
+              latest === proposal.message_ids.at(-1)
+            }
+            canSubmit={canEdit}
+            submit={submit}
+          />
+        ))}
       {last?.kind === 'applied' ? (
         <Receipt event={last} backlink={subject.backlink} />
       ) : (
         <NextAction review={review} latest={latest} canEdit={canEdit} submit={submit} />
       )}
     </>
+  );
+}
+
+function isRemoteProposal(
+  event: ReviewEvent | undefined,
+  visible: string | undefined,
+  ownOperation: string | undefined,
+): event is Variant {
+  return (
+    event?.kind === 'answer' &&
+    event.operation_id !== visible &&
+    event.operation_id !== ownOperation
   );
 }
 
@@ -190,78 +232,6 @@ function Receipt({
       <TaskLink className="text-link" to={backlink + '#decision-' + receipt.decision_id}>
         К сохранённому ответу
       </TaskLink>
-    </div>
-  );
-}
-
-function ReviewActions({ proposal, submit }: { proposal: Variant; submit: Submit }) {
-  const [mode, setMode] = useState<'view' | 'edit' | 'reject'>('view');
-  const [text, setText] = useState(proposal.answer.text);
-  const [basis, setBasis] = useState(proposal.answer.basis);
-  const [reason, setReason] = useState('');
-  const target = () => ({
-    proposal_id: proposal.proposal_id,
-    expected_version: proposal.version,
-    operation_id: crypto.randomUUID(),
-  });
-  if (mode === 'view')
-    return (
-      <>
-        <p className="notice">
-          Проверьте условия в тексте. Ответ будет записан от вашего имени. Другие вопросы останутся
-          без изменений. Проверка конфликта и завершение анализа выполняются отдельно.
-        </p>
-        <div className="review-actions">
-          <Button onClick={() => submit({ ...target(), action: 'apply' })}>Сохранить ответ</Button>
-          <Button variant="outline" onClick={() => setMode('edit')}>
-            Исправить
-          </Button>
-          <Button variant="ghost" onClick={() => setMode('reject')}>
-            Отклонить предложение
-          </Button>
-        </div>
-      </>
-    );
-  return (
-    <div className="clarification-form">
-      {mode === 'edit' ? (
-        <>
-          <label>
-            Ответ со всеми условиями
-            <textarea maxLength={16000} value={text} onChange={(e) => setText(e.target.value)} />
-          </label>
-          <label>
-            Основание
-            <textarea maxLength={16000} value={basis} onChange={(e) => setBasis(e.target.value)} />
-          </label>
-          <Button
-            disabled={!text.trim() || !basis.trim()}
-            onClick={() => submit({ ...target(), action: 'refine', answer: { text, basis } })}
-          >
-            Создать новую редакцию
-          </Button>
-        </>
-      ) : (
-        <>
-          <label>
-            Причина отказа
-            <textarea
-              maxLength={16000}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-            />
-          </label>
-          <Button
-            disabled={!reason.trim()}
-            onClick={() => submit({ ...target(), action: 'reject', reason })}
-          >
-            Подтвердить отказ
-          </Button>
-        </>
-      )}
-      <Button variant="ghost" onClick={() => setMode('view')}>
-        Отмена
-      </Button>
     </div>
   );
 }
@@ -334,8 +304,7 @@ function ReadyAction({
   const last = review.events.at(-1);
   if (last?.kind === 'clarify' && last.message_ids.at(-1) === latest)
     return <p>Дополните ответ в переписке.</p>;
-  if (last?.kind === 'answer' && last.message_ids.at(-1) === latest)
-    return <ReviewActions key={last.proposal_id} proposal={last} submit={submit} />;
+  if (last?.kind === 'answer' && last.message_ids.at(-1) === latest) return null;
   return (
     <>
       {last?.kind === 'answer' && <p>Есть новые реплики. Подготовьте ответ заново.</p>}
