@@ -62,6 +62,7 @@ def build_question(
     question: ClarificationQuestion = ClarificationQuestion(
         id=previous.id if previous else uuid4(),
         gap_key=key,
+        parent_question_id=previous.parent_question_id if previous else None,
         text=humanize_source_labels(candidate.text, context),
         basis=humanize_source_labels(candidate.basis, context),
         dependent_decision=humanize_source_labels(candidate.dependent_decision, context),

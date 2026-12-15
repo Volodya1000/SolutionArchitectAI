@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Event
 from typing import Final, Literal, TypedDict
 
+from tools.fake_llm.assumptions import assumption_candidate
 from tools.fake_llm.design import design_answer
 from tools.fake_llm.sketches import sketch_answer
 from tools.fake_llm.titles import TITLE_CONTROLS, title_answer, title_request
@@ -726,6 +727,8 @@ def task_answer(body: dict[str, object], prompt: str) -> str:
     for payload in request_payloads(body):
         conversation: object = payload.get("conversation")
         if "previous_reviews" in payload and isinstance(conversation, list):
+            if "purpose" in payload:
+                return assumption_candidate(payload, conversation)
             return answer_candidate(conversation)
         sketch: str | None = sketch_answer(payload)
         if sketch is not None:

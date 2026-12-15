@@ -18,17 +18,18 @@ import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { Button } from '../../../shared/ui/button';
 import { TaskLink } from '../../../shared/ui/navigation/task-link';
 import { ReviewActions } from './review-actions';
+import { AssumptionActions, AssumptionDetails } from './assumption-review';
 import { useClarificationSync } from '../../../shared/api/queries/clarification-sync';
 import { usePersistedCommand } from '../commands/use-persisted-command';
 
 type Props = { chatId: string; lastMessage: string | undefined; closed: boolean; running: boolean };
-type Variant = Extract<ReviewEvent, { kind: 'answer' }>;
+type Variant = Extract<ReviewEvent, { kind: 'answer' | 'assumption' | 'verification' }>;
 type Submit = (command: ReviewCommand) => void;
 
 export function AnswerReviewCard(props: Props) {
   const scope = useTaskScope();
   const { data } = useQuery(discussionOptions(scope, props.chatId));
-  return data?.question ? (
+  return data?.question || data?.assumption ? (
     <ChatReview key={scope.key.join(':') + props.chatId} {...props} subject={data} />
   ) : null;
 }
@@ -137,7 +138,9 @@ function ReviewBody({
         </>
       )}
       {review.events
-        .filter((event): event is Variant => event.kind === 'answer')
+        .filter(
+          (event): event is Extract<ReviewEvent, { kind: 'answer' }> => event.kind === 'answer',
+        )
         .map((proposal) => (
           <ReviewActions
             key={proposal.proposal_id}
@@ -155,10 +158,37 @@ function ReviewBody({
             submit={submit}
           />
         ))}
+      {review.events
+        .filter(
+          (event): event is Extract<ReviewEvent, { kind: 'assumption' | 'verification' }> =>
+            event.kind === 'assumption' || event.kind === 'verification',
+        )
+        .map((proposal) => (
+          <AssumptionActions
+            key={proposal.proposal_id}
+            chatId={chatId}
+            proposal={proposal}
+            selected={shown?.operation_id === proposal.operation_id}
+            current={
+              last?.operation_id === proposal.operation_id &&
+              review.current_basis &&
+              latest === proposal.message_ids.at(-1) &&
+              latest === review.last_message_id
+            }
+            canSubmit={canEdit}
+            submit={submit}
+          />
+        ))}
       {last?.kind === 'applied' ? (
         <Receipt event={last} backlink={subject.backlink} />
       ) : (
-        <NextAction review={review} latest={latest} canEdit={canEdit} submit={submit} />
+        <NextAction
+          assumption={!!subject.assumption}
+          review={review}
+          latest={latest}
+          canEdit={canEdit}
+          submit={submit}
+        />
       )}
     </>
   );
@@ -178,10 +208,15 @@ function isRemoteProposal(
   event: ReviewEvent | undefined,
   visible: string | undefined,
 ): event is Variant {
-  return event?.kind === 'answer' && event.operation_id !== visible;
+  return (
+    (event?.kind === 'answer' || event?.kind === 'assumption' || event?.kind === 'verification') &&
+    event.operation_id !== visible
+  );
 }
 
 function EventDetails({ event }: { event: ReviewEvent }) {
+  if (event.kind === 'assumption' || event.kind === 'verification')
+    return <AssumptionDetails proposal={event} />;
   if (event.kind === 'clarify') return <p>Нужно уточнить · {event.question}</p>;
   if (event.kind === 'rejected')
     return (
@@ -216,7 +251,7 @@ function Receipt({
   );
   return (
     <div role="status">
-      <strong>Ответ сохранён · {receipt.author}</strong>
+      <ReceiptScope receipt={receipt} />
       <p>
         {new Date(receipt.created_at).toLocaleString('ru-RU')} · редакция вопроса{' '}
         {receipt.question_revision}
@@ -239,6 +274,28 @@ function Receipt({
         К сохранённому ответу
       </TaskLink>
     </div>
+  );
+}
+
+function ReceiptScope({
+  receipt,
+}: {
+  receipt: Extract<ReviewEvent, { kind: 'applied' }>['receipt'];
+}) {
+  return (
+    <>
+      {' '}
+      <strong>
+        {receipt.kind === 'assumption' ? 'Допущение сохранено' : 'Ответ сохранён'} ·{' '}
+        {receipt.revision_author ?? receipt.resolved_author ?? receipt.author}
+      </strong>
+      {receipt.scope && <p>Область применимости · {receipt.scope}</p>}
+      {receipt.residual_question_id && (
+        <TaskLink to={`/questions?run=${receipt.run_id}&question=${receipt.residual_question_id}`}>
+          Открытый остаток
+        </TaskLink>
+      )}
+    </>
   );
 }
 
@@ -280,11 +337,13 @@ function ReviewStatus({
   );
 }
 function NextAction({
+  assumption,
   review,
   latest,
   canEdit,
   submit,
 }: {
+  assumption: boolean;
   review: Review;
   latest: string | undefined;
   canEdit: boolean;
@@ -295,14 +354,16 @@ function NextAction({
       <p role="alert">Основание изменилось. Откройте актуальный вопрос для нового обсуждения.</p>
     );
   if (!canEdit || !latest || latest !== review.last_message_id) return null;
-  return <ReadyAction review={review} latest={latest} submit={submit} />;
+  return <ReadyAction assumption={assumption} review={review} latest={latest} submit={submit} />;
 }
 
 function ReadyAction({
+  assumption,
   review,
   latest,
   submit,
 }: {
+  assumption: boolean;
   review: Review;
   latest: string;
   submit: Submit;
@@ -310,22 +371,72 @@ function ReadyAction({
   const last = review.events.at(-1);
   if (last?.kind === 'clarify' && last.message_ids.at(-1) === latest)
     return <p>Дополните ответ в переписке.</p>;
-  if (last?.kind === 'answer' && last.message_ids.at(-1) === latest) return null;
+  if (isProposal(last) && last.message_ids.at(-1) === latest) return null;
   return (
     <>
       {last?.kind === 'answer' && <p>Есть новые реплики. Подготовьте ответ заново.</p>}
-      <Button
-        onClick={() =>
-          submit({
-            operation_id: crypto.randomUUID(),
-            action: 'prepare',
-            expected_version: review.events.length,
-            last_message_id: latest,
-          })
-        }
-      >
-        Подготовить ответ
-      </Button>
+      {!assumption && (
+        <Button
+          onClick={() =>
+            submit({
+              operation_id: crypto.randomUUID(),
+              action: 'prepare',
+              expected_version: review.events.length,
+              last_message_id: latest,
+            })
+          }
+        >
+          Подготовить ответ
+        </Button>
+      )}
+      <AssumptionPrepareButtons
+        assumption={assumption}
+        review={review}
+        latest={latest}
+        submit={submit}
+      />
+    </>
+  );
+}
+
+function AssumptionPrepareButtons({
+  assumption,
+  review,
+  latest,
+  submit,
+}: {
+  assumption: boolean;
+  review: Review;
+  latest: string;
+  submit: Submit;
+}) {
+  return (
+    <>
+      {' '}
+      {(assumption
+        ? ([
+            ['replace', 'Подготовить пересмотр'],
+            ['confirm', 'Рассмотреть подтверждение проверки'],
+            ['refute', 'Рассмотреть опровержение'],
+          ] as const)
+        : ([['accept', 'Подготовить допущение']] as const)
+      ).map(([purpose, label]) => (
+        <Button
+          key={purpose}
+          variant="outline"
+          onClick={() =>
+            submit({
+              operation_id: crypto.randomUUID(),
+              action: 'prepare_assumption',
+              purpose,
+              expected_version: review.events.length,
+              last_message_id: latest,
+            })
+          }
+        >
+          {label}
+        </Button>
+      ))}
     </>
   );
 }
@@ -336,4 +447,8 @@ function analysisNotice(data: ClarificationView) {
   return data.resume_pending
     ? 'Продолжение анализа в очереди.'
     : 'Статус анализа проверяется отдельно.';
+}
+
+function isProposal(event: ReviewEvent | undefined): event is Variant {
+  return event?.kind === 'answer' || event?.kind === 'assumption' || event?.kind === 'verification';
 }

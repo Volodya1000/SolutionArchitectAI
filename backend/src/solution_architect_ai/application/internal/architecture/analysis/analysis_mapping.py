@@ -168,6 +168,7 @@ def _analysis_question(question: ClarificationQuestion) -> AnalysisQuestion:
         tuple(
             sorted(question.requirement_basis_fingerprints.items(), key=lambda item: str(item[0]))
         ),
+        question.parent_question_id,
     )
 
 

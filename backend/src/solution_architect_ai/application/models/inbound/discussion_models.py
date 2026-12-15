@@ -15,6 +15,13 @@ class QuestionSubject(DTO):
     revision: Annotated[int, Field(ge=1)]
 
 
+class AssumptionSubject(DTO):
+    kind: Literal["assumption"]
+    run_id: UUID
+    decision_id: UUID
+    revision: Annotated[int, Field(ge=1)]
+
+
 class RequirementSubject(DTO):
     kind: Literal["requirement"]
     run_id: UUID
@@ -43,7 +50,12 @@ class ModelDataSubject(DTO):
 
 
 type DiscussionSubject = Annotated[
-    QuestionSubject | RequirementSubject | SourceSubject | DecisionSubject | ModelDataSubject,
+    QuestionSubject
+    | AssumptionSubject
+    | RequirementSubject
+    | SourceSubject
+    | DecisionSubject
+    | ModelDataSubject,
     Field(discriminator="kind"),
 ]
 
@@ -55,7 +67,7 @@ class CreateDiscussion(DTO):
 
 class DiscussionView(ImmutableDTO):
     chat_id: UUID
-    kind: Literal["question", "requirement", "source", "decision", "model_data"]
+    kind: Literal["question", "assumption", "requirement", "source", "decision", "model_data"]
     title: str
     analysis_id: UUID | None
     requirement_id: UUID | None
@@ -66,6 +78,9 @@ class DiscussionView(ImmutableDTO):
     backlink: str
 
     question: QuestionSubject | None = None
+    assumption: AssumptionSubject | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     decision_id: UUID | None = None
     draft_version: int | None = None
     model_source: DiagramSource | None = None
@@ -78,6 +93,10 @@ class DiscussionView(ImmutableDTO):
         if self.kind != "question" and self.question is not None:
             raise ValueError("Unexpected question")
         match self.kind:
+            case "assumption":
+                if self.assumption is None or self.analysis_id != self.assumption.run_id:
+                    raise ValueError("Missing pinned assumption")
+                return self.assumption
             case "question":
                 return self._question_subject()
             case "requirement":
@@ -141,7 +160,9 @@ class DiscussionView(ImmutableDTO):
     @model_validator(mode="after")
     def validate_subject(self) -> Self:
         _subject: DiscussionSubject = self.subject
-        if self.kind not in {"question", "requirement", "source"} and any(
+        if (self.kind == "assumption") != (self.assumption is not None):
+            raise ValueError("Unexpected assumption subject")
+        if self.kind not in {"question", "assumption", "requirement", "source"} and any(
             value is not None
             for value in (
                 self.analysis_id,

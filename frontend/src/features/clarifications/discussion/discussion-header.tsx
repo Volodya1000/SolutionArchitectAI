@@ -35,6 +35,8 @@ export function DiscussionHeader({ chatId, ...summary }: { chatId: string } & Su
   const subject = query.data;
   if (!subject) return null;
   if (subject.question) return <QuestionContext subject={subject} question={subject.question} />;
+  if (subject.assumption)
+    return <QuestionContext subject={subject} question={subject.assumption} />;
   if (subject.kind === 'decision') return <DecisionDiscussion subject={subject} />;
   if (subject.kind === 'model_data') return <ModelDataDiscussion subject={subject} />;
   return <EvidenceDiscussion subject={subject} {...summary} />;

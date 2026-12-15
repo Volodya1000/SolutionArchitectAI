@@ -471,6 +471,18 @@
             "title": "Mandatory Conflict Resolved",
             "type": "boolean"
           },
+          "parent_question_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Question Id"
+          },
           "previous_basis": {
             "anyOf": [
               {
@@ -800,10 +812,30 @@
             "title": "Kind",
             "type": "string"
           },
+          "open_remainder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "operation_id": {
             "format": "uuid",
             "title": "Operation Id",
             "type": "string"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "source_versions": {
             "items": {
@@ -847,8 +879,10 @@
           "mapping": {
             "answer": "#/components/schemas/AnswerProposal",
             "applied": "#/components/schemas/AppliedAnswer",
+            "assumption": "#/components/schemas/AssumptionProposal",
             "clarify": "#/components/schemas/MoreInformation",
-            "rejected": "#/components/schemas/RejectedAnswer"
+            "rejected": "#/components/schemas/RejectedAnswer",
+            "verification": "#/components/schemas/VerificationProposal"
           },
           "propertyName": "kind"
         },
@@ -864,6 +898,12 @@
           },
           {
             "$ref": "#/components/schemas/AppliedAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/AssumptionProposal"
+          },
+          {
+            "$ref": "#/components/schemas/VerificationProposal"
           }
         ]
       },
@@ -1840,6 +1880,66 @@
         "enum": ["A-01", "A-06", "A-07"],
         "type": "string"
       },
+      "AssumptionContent-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "assumption": {
+            "$ref": "#/components/schemas/AssumptionDetails"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "open_remainder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "text": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": ["text", "basis", "assumption", "scope"],
+        "title": "AssumptionContent",
+        "type": "object"
+      },
+      "AssumptionContent-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "assumption": {
+            "$ref": "#/components/schemas/AssumptionDetails"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "open_remainder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "text": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": ["text", "basis", "assumption", "scope", "open_remainder"],
+        "title": "AssumptionContent",
+        "type": "object"
+      },
       "AssumptionDetails": {
         "additionalProperties": false,
         "properties": {
@@ -1858,6 +1958,232 @@
         },
         "required": ["responsible", "verification_condition", "consequences", "mitigation"],
         "title": "AssumptionDetails",
+        "type": "object"
+      },
+      "AssumptionProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "author_id": {
+            "format": "uuid",
+            "title": "Author Id",
+            "type": "string"
+          },
+          "content": {
+            "$ref": "#/components/schemas/AssumptionContent-Output"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "kind": {
+            "const": "assumption",
+            "default": "assumption",
+            "title": "Kind",
+            "type": "string"
+          },
+          "message_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Message Ids",
+            "type": "array"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "origin": {
+            "enum": ["model", "architect"],
+            "title": "Origin",
+            "type": "string"
+          },
+          "previous_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Id"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": ["accept", "replace"],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "operation_id",
+          "version",
+          "author_id",
+          "author",
+          "created_at",
+          "kind",
+          "proposal_id",
+          "previous_id",
+          "message_ids",
+          "origin",
+          "model",
+          "purpose",
+          "content",
+          "reason",
+          "decision_id",
+          "expected_revision"
+        ],
+        "title": "AssumptionProposal",
+        "type": "object"
+      },
+      "AssumptionRevision": {
+        "additionalProperties": false,
+        "properties": {
+          "assumption": {
+            "$ref": "#/components/schemas/AssumptionDetails"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "author_id": {
+            "format": "uuid",
+            "title": "Author Id",
+            "type": "string"
+          },
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "text",
+          "basis",
+          "assumption",
+          "scope",
+          "author_id",
+          "author",
+          "created_at",
+          "reason"
+        ],
+        "title": "AssumptionRevision",
+        "type": "object"
+      },
+      "AssumptionSubject": {
+        "additionalProperties": false,
+        "properties": {
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "assumption",
+            "title": "Kind",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "run_id", "decision_id", "revision"],
+        "title": "AssumptionSubject",
         "type": "object"
       },
       "AttachDocument": {
@@ -2779,6 +3105,18 @@
             "default": false,
             "title": "Mandatory Conflict Resolved",
             "type": "boolean"
+          },
+          "parent_question_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Question Id"
           },
           "previous_basis": {
             "anyOf": [
@@ -4075,6 +4413,14 @@
             "title": "Operation Id",
             "type": "string"
           },
+          "previous_revisions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AssumptionRevision"
+            },
+            "title": "Previous Revisions",
+            "type": "array"
+          },
           "question_id": {
             "format": "uuid",
             "title": "Question Id",
@@ -4091,6 +4437,18 @@
             },
             "title": "Requirement Ids",
             "type": "array"
+          },
+          "residual_question_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Question Id"
           },
           "resolution": {
             "default": "pending",
@@ -4144,10 +4502,56 @@
             ],
             "title": "Resolved By"
           },
+          "revised_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revised At"
+          },
           "revision": {
             "default": 1,
             "title": "Revision",
             "type": "integer"
+          },
+          "revision_author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Author"
+          },
+          "revision_author_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Author Id"
+          },
+          "revision_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Reason"
           },
           "risk_id": {
             "anyOf": [
@@ -4165,6 +4569,17 @@
             "format": "uuid",
             "title": "Run Id",
             "type": "string"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
           },
           "source_versions": {
             "items": {
@@ -4912,6 +5327,7 @@
       "DiscussionSubject": {
         "discriminator": {
           "mapping": {
+            "assumption": "#/components/schemas/AssumptionSubject",
             "decision": "#/components/schemas/DecisionSubject",
             "model_data": "#/components/schemas/ModelDataSubject",
             "question": "#/components/schemas/QuestionSubject",
@@ -4923,6 +5339,9 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/QuestionSubject"
+          },
+          {
+            "$ref": "#/components/schemas/AssumptionSubject"
           },
           {
             "$ref": "#/components/schemas/RequirementSubject"
@@ -4952,6 +5371,16 @@
               }
             ],
             "title": "Analysis Id"
+          },
+          "assumption": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssumptionSubject"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "backlink": {
             "title": "Backlink",
@@ -5010,7 +5439,7 @@
             "title": "History Id"
           },
           "kind": {
-            "enum": ["question", "requirement", "source", "decision", "model_data"],
+            "enum": ["question", "assumption", "requirement", "source", "decision", "model_data"],
             "title": "Kind",
             "type": "string"
           },
@@ -8697,6 +9126,39 @@
         "title": "PrepareAnswer",
         "type": "object"
       },
+      "PrepareAssumption": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "prepare_assumption",
+            "title": "Action",
+            "type": "string"
+          },
+          "expected_version": {
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "last_message_id": {
+            "format": "uuid",
+            "title": "Last Message Id",
+            "type": "string"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": ["accept", "replace", "confirm", "refute"],
+            "title": "Purpose",
+            "type": "string"
+          }
+        },
+        "required": ["operation_id", "expected_version", "action", "last_message_id", "purpose"],
+        "title": "PrepareAssumption",
+        "type": "object"
+      },
       "PrepareBrdAddendum": {
         "additionalProperties": false,
         "properties": {
@@ -10361,6 +10823,78 @@
         },
         "required": ["operation_id", "expected_version", "proposal_id", "action", "answer"],
         "title": "RefineAnswer",
+        "type": "object"
+      },
+      "RefineAssumption": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "refine_assumption",
+            "title": "Action",
+            "type": "string"
+          },
+          "content": {
+            "$ref": "#/components/schemas/AssumptionContent-Input"
+          },
+          "expected_version": {
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "operation_id",
+          "expected_version",
+          "proposal_id",
+          "action",
+          "content",
+          "reason"
+        ],
+        "title": "RefineAssumption",
+        "type": "object"
+      },
+      "RefineVerification": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "refine_verification",
+            "title": "Action",
+            "type": "string"
+          },
+          "content": {
+            "$ref": "#/components/schemas/VerificationContent"
+          },
+          "expected_version": {
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          }
+        },
+        "required": ["operation_id", "expected_version", "proposal_id", "action", "content"],
+        "title": "RefineVerification",
         "type": "object"
       },
       "RejectAnswer": {
@@ -13510,6 +14044,127 @@
         "title": "ValidationView",
         "type": "object"
       },
+      "VerificationContent": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "resolution": {
+            "enum": ["confirm", "reject"],
+            "title": "Resolution",
+            "type": "string"
+          }
+        },
+        "required": ["resolution", "evidence"],
+        "title": "VerificationContent",
+        "type": "object"
+      },
+      "VerificationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "author_id": {
+            "format": "uuid",
+            "title": "Author Id",
+            "type": "string"
+          },
+          "content": {
+            "$ref": "#/components/schemas/VerificationContent"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "expected_revision": {
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "verification",
+            "default": "verification",
+            "title": "Kind",
+            "type": "string"
+          },
+          "message_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Message Ids",
+            "type": "array"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "origin": {
+            "enum": ["model", "architect"],
+            "title": "Origin",
+            "type": "string"
+          },
+          "previous_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Id"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "operation_id",
+          "version",
+          "author_id",
+          "author",
+          "created_at",
+          "kind",
+          "proposal_id",
+          "previous_id",
+          "message_ids",
+          "origin",
+          "model",
+          "content",
+          "decision_id",
+          "expected_revision"
+        ],
+        "title": "VerificationProposal",
+        "type": "object"
+      },
       "View-Input": {
         "additionalProperties": false,
         "properties": {
@@ -16577,7 +17232,10 @@
                   "mapping": {
                     "apply": "#/components/schemas/ApplyAnswer",
                     "prepare": "#/components/schemas/PrepareAnswer",
+                    "prepare_assumption": "#/components/schemas/PrepareAssumption",
                     "refine": "#/components/schemas/RefineAnswer",
+                    "refine_assumption": "#/components/schemas/RefineAssumption",
+                    "refine_verification": "#/components/schemas/RefineVerification",
                     "reject": "#/components/schemas/RejectAnswer"
                   },
                   "propertyName": "action"
@@ -16594,6 +17252,15 @@
                   },
                   {
                     "$ref": "#/components/schemas/ApplyAnswer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PrepareAssumption"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RefineAssumption"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RefineVerification"
                   }
                 ],
                 "title": "Body"
@@ -48815,7 +49482,10 @@
                   "mapping": {
                     "apply": "#/components/schemas/ApplyAnswer",
                     "prepare": "#/components/schemas/PrepareAnswer",
+                    "prepare_assumption": "#/components/schemas/PrepareAssumption",
                     "refine": "#/components/schemas/RefineAnswer",
+                    "refine_assumption": "#/components/schemas/RefineAssumption",
+                    "refine_verification": "#/components/schemas/RefineVerification",
                     "reject": "#/components/schemas/RejectAnswer"
                   },
                   "propertyName": "action"
@@ -48832,6 +49502,15 @@
                   },
                   {
                     "$ref": "#/components/schemas/ApplyAnswer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PrepareAssumption"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RefineAssumption"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RefineVerification"
                   }
                 ],
                 "title": "Body"

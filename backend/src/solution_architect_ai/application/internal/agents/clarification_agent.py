@@ -111,7 +111,9 @@ def map_clarification_questions(
     emitted: set[UUID] = {question.id for question in questions}
     previous_question: ClarificationQuestion
     for previous_question in context.history:
-        if previous_question.id in emitted or previous_question.status == "open":
+        if previous_question.id in emitted or (
+            previous_question.status == "open" and previous_question.parent_question_id is None
+        ):
             continue
         carried: ClarificationQuestion | None = matcher.rebind(previous_question)
         if carried is not None:

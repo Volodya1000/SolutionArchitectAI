@@ -273,6 +273,10 @@ export type AnalysisQuestion = {
    */
   mandatory_conflict_resolved?: boolean;
   /**
+   * Parent Question Id
+   */
+  parent_question_id?: string | null;
+  /**
    * Previous Basis
    */
   previous_basis?: string | null;
@@ -430,10 +434,12 @@ export type AnswerClarification = {
    * Kind
    */
   kind: 'answer' | 'assumption';
+  open_remainder?: Text | null;
   /**
    * Operation Id
    */
   operation_id: string;
+  scope?: Text | null;
   /**
    * Source Versions
    */
@@ -461,7 +467,13 @@ export type AnswerEvent =
     } & RejectedAnswer)
   | ({
       kind: 'applied';
-    } & AppliedAnswer);
+    } & AppliedAnswer)
+  | ({
+      kind: 'assumption';
+    } & AssumptionProposal)
+  | ({
+      kind: 'verification';
+    } & VerificationProposal);
 
 /**
  * AnswerProposal
@@ -994,6 +1006,28 @@ export type ArchitectureRule = {
 export type ArtifactKind = 'A-01' | 'A-06' | 'A-07';
 
 /**
+ * AssumptionContent
+ */
+export type AssumptionContentInput = {
+  assumption: AssumptionDetails;
+  basis: Text;
+  open_remainder?: Text | null;
+  scope: Text;
+  text: Text;
+};
+
+/**
+ * AssumptionContent
+ */
+export type AssumptionContentOutput = {
+  assumption: AssumptionDetails;
+  basis: Text;
+  open_remainder: Text | null;
+  scope: Text;
+  text: Text;
+};
+
+/**
  * AssumptionDetails
  */
 export type AssumptionDetails = {
@@ -1001,6 +1035,131 @@ export type AssumptionDetails = {
   mitigation: Text;
   responsible: Text;
   verification_condition: Text;
+};
+
+/**
+ * AssumptionProposal
+ */
+export type AssumptionProposal = {
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  content: AssumptionContentOutput;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Decision Id
+   */
+  decision_id: string | null;
+  /**
+   * Expected Revision
+   */
+  expected_revision: number | null;
+  /**
+   * Kind
+   */
+  kind: 'assumption';
+  /**
+   * Message Ids
+   */
+  message_ids: Array<string>;
+  /**
+   * Model
+   */
+  model: string | null;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Origin
+   */
+  origin: 'model' | 'architect';
+  /**
+   * Previous Id
+   */
+  previous_id: string | null;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  /**
+   * Purpose
+   */
+  purpose: 'accept' | 'replace';
+  reason: Text;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * AssumptionRevision
+ */
+export type AssumptionRevision = {
+  assumption: AssumptionDetails;
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Reason
+   */
+  reason: string | null;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Scope
+   */
+  scope: string | null;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
+ * AssumptionSubject
+ */
+export type AssumptionSubject = {
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Kind
+   */
+  kind: 'assumption';
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Run Id
+   */
+  run_id: string;
 };
 
 /**
@@ -1512,6 +1671,10 @@ export type ClarificationQuestion = {
    * Mandatory Conflict Resolved
    */
   mandatory_conflict_resolved: boolean;
+  /**
+   * Parent Question Id
+   */
+  parent_question_id?: string | null;
   /**
    * Previous Basis
    */
@@ -2239,6 +2402,10 @@ export type DecisionResult = {
    */
   operation_id: string;
   /**
+   * Previous Revisions
+   */
+  previous_revisions?: Array<AssumptionRevision>;
+  /**
    * Question Id
    */
   question_id: string;
@@ -2250,6 +2417,10 @@ export type DecisionResult = {
    * Requirement Ids
    */
   requirement_ids: Array<string>;
+  /**
+   * Residual Question Id
+   */
+  residual_question_id?: string | null;
   /**
    * Resolution
    */
@@ -2271,9 +2442,25 @@ export type DecisionResult = {
    */
   resolved_by: string | null;
   /**
+   * Revised At
+   */
+  revised_at?: string | null;
+  /**
    * Revision
    */
   revision: number;
+  /**
+   * Revision Author
+   */
+  revision_author?: string | null;
+  /**
+   * Revision Author Id
+   */
+  revision_author_id?: string | null;
+  /**
+   * Revision Reason
+   */
+  revision_reason?: string | null;
   /**
    * Risk Id
    */
@@ -2282,6 +2469,10 @@ export type DecisionResult = {
    * Run Id
    */
   run_id: string;
+  /**
+   * Scope
+   */
+  scope?: string | null;
   /**
    * Source Versions
    */
@@ -2694,6 +2885,9 @@ export type DiscussionSubject =
       kind: 'question';
     } & QuestionSubject)
   | ({
+      kind: 'assumption';
+    } & AssumptionSubject)
+  | ({
       kind: 'requirement';
     } & RequirementSubject)
   | ({
@@ -2714,6 +2908,7 @@ export type DiscussionView = {
    * Analysis Id
    */
   analysis_id: string | null;
+  assumption?: AssumptionSubject | null;
   /**
    * Backlink
    */
@@ -2741,7 +2936,7 @@ export type DiscussionView = {
   /**
    * Kind
    */
-  kind: 'question' | 'requirement' | 'source' | 'decision' | 'model_data';
+  kind: 'question' | 'assumption' | 'requirement' | 'source' | 'decision' | 'model_data';
   /**
    * Model Design Scope
    */
@@ -4923,6 +5118,32 @@ export type PrepareAnswer = {
 };
 
 /**
+ * PrepareAssumption
+ */
+export type PrepareAssumption = {
+  /**
+   * Action
+   */
+  action: 'prepare_assumption';
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Last Message Id
+   */
+  last_message_id: string;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Purpose
+   */
+  purpose: 'accept' | 'replace' | 'confirm' | 'refute';
+};
+
+/**
  * PrepareBrdAddendum
  */
 export type PrepareBrdAddendum = {
@@ -5826,6 +6047,53 @@ export type RefineAnswer = {
    */
   action: 'refine';
   answer: AnswerContent;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+};
+
+/**
+ * RefineAssumption
+ */
+export type RefineAssumption = {
+  /**
+   * Action
+   */
+  action: 'refine_assumption';
+  content: AssumptionContentInput;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  reason: Text;
+};
+
+/**
+ * RefineVerification
+ */
+export type RefineVerification = {
+  /**
+   * Action
+   */
+  action: 'refine_verification';
+  content: VerificationContent;
   /**
    * Expected Version
    */
@@ -7636,6 +7904,76 @@ export type ValidationView = {
 };
 
 /**
+ * VerificationContent
+ */
+export type VerificationContent = {
+  evidence: Text;
+  /**
+   * Resolution
+   */
+  resolution: 'confirm' | 'reject';
+};
+
+/**
+ * VerificationProposal
+ */
+export type VerificationProposal = {
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  content: VerificationContent;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Expected Revision
+   */
+  expected_revision: number;
+  /**
+   * Kind
+   */
+  kind: 'verification';
+  /**
+   * Message Ids
+   */
+  message_ids: Array<string>;
+  /**
+   * Model
+   */
+  model: string | null;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Origin
+   */
+  origin: 'model' | 'architect';
+  /**
+   * Previous Id
+   */
+  previous_id: string | null;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
  * View
  */
 export type ViewInput = {
@@ -8552,7 +8890,16 @@ export type ReviewActionApiChatsChatIdAnswerReviewPostData = {
       } & RejectAnswer)
     | ({
         action: 'apply';
-      } & ApplyAnswer);
+      } & ApplyAnswer)
+    | ({
+        action: 'prepare_assumption';
+      } & PrepareAssumption)
+    | ({
+        action: 'refine_assumption';
+      } & RefineAssumption)
+    | ({
+        action: 'refine_verification';
+      } & RefineVerification);
   path: {
     /**
      * Chat Id
@@ -15640,7 +15987,16 @@ export type ReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostData = {
       } & RejectAnswer)
     | ({
         action: 'apply';
-      } & ApplyAnswer);
+      } & ApplyAnswer)
+    | ({
+        action: 'prepare_assumption';
+      } & PrepareAssumption)
+    | ({
+        action: 'refine_assumption';
+      } & RefineAssumption)
+    | ({
+        action: 'refine_verification';
+      } & RefineVerification);
   path: {
     /**
      * Chat Id

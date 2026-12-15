@@ -44,6 +44,7 @@ it('shows only the current question revision as an active requirement condition'
     resolution_reason: 'Проверено',
     revision: 1,
     resolved_by: null,
+    previous_revisions: [],
     resolved_author: null,
     resolved_at: null,
   };

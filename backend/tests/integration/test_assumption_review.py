@@ -1,0 +1,384 @@
+import asyncio
+from collections.abc import AsyncGenerator
+from dataclasses import dataclass
+from functools import partial
+from typing import Final
+from uuid import UUID, uuid4
+
+import pytest
+from fastapi import FastAPI
+
+from backend.test_helpers.discussion_resources import Resources, seed_analysis, upload
+from backend.test_helpers.sql_store_setup import chat_store_setup
+from solution_architect_ai.application.errors.chat_errors import Conflict
+from solution_architect_ai.application.internal.agents.answer_agent import AnswerAgent
+from solution_architect_ai.application.models.inbound.answer_review import (
+    AnswerEvent,
+    AppliedAnswer,
+    ApplyAnswer,
+    AssumptionProposal,
+    PrepareAssumption,
+    RefineAssumption,
+    RejectAnswer,
+    RejectedAnswer,
+    VerificationProposal,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import ChatView, RunView, StartRun
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    ClarificationQuestion,
+    ClarificationView,
+    DecisionResult,
+)
+from solution_architect_ai.application.models.inbound.discussion_models import (
+    AssumptionSubject,
+    CreateDiscussion,
+    QuestionSubject,
+)
+from solution_architect_ai.application.services.answer_review_service import AnswerReviewService
+from solution_architect_ai.application.services.clarification_service import ClarificationService
+from solution_architect_ai.di.main import create_app
+from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.persistence.clarifications.clarification_store import (
+    SqlAlchemyClarificationStore,
+)
+from solution_architect_ai.persistence.discussions.answer_reviews import SqlAnswerReviewStore
+from solution_architect_ai.persistence.store import SqlAlchemyStore
+from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
+
+pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
+STATEMENT: Final[str] = (
+    "AD подходит только для локального развёртывания. Для облака способ аутентификации ещё не выбран. Ответственный Иван, проверка пилота до запуска. Риск задержки, снижение: пилот."
+)
+
+
+@dataclass(frozen=True)
+class Case:
+    resources: Resources
+    service: AnswerReviewService
+    chat_id: UUID
+    subject: QuestionSubject
+    proposal: AssumptionProposal
+
+    async def state(self) -> ClarificationView:
+        return await self.service.clarifications.get(self.subject.run_id)
+
+    async def apply(
+        self, chat_id: UUID, proposal: AssumptionProposal | VerificationProposal
+    ) -> AppliedAnswer:
+        result: AnswerEvent = await self.service.execute(chat_id, apply_command(proposal))
+        assert isinstance(result, AppliedAnswer)
+        return result
+
+    async def accepted(self) -> DecisionResult:
+        return (await self.apply(self.chat_id, self.proposal)).receipt
+
+    async def discuss(
+        self, decision: DecisionResult, purpose: str
+    ) -> tuple[UUID, AssumptionProposal | VerificationProposal]:
+        chat: ChatView = await self.resources.discussions.create(
+            CreateDiscussion(
+                operation_id=uuid4(),
+                subject=AssumptionSubject(
+                    kind="assumption",
+                    run_id=decision.run_id,
+                    decision_id=decision.decision_id,
+                    revision=decision.revision,
+                ),
+            )
+        )
+        last: UUID = await conversation(
+            self.resources,
+            chat.id,
+            "Иван проверил пилот: вход в локальном AD успешен."
+            if purpose == "confirm"
+            else "Иван проверил пилот: вход не работает."
+            if purpose == "refute"
+            else "Иван предлагает ограничить AD офисной сетью, проверка пилотом до запуска.",
+        )
+        event: AnswerEvent = await self.service.execute(
+            chat.id,
+            PrepareAssumption.model_validate(
+                {
+                    "action": "prepare_assumption",
+                    "purpose": purpose,
+                    "last_message_id": last,
+                    "operation_id": uuid4(),
+                    "expected_version": 0,
+                }
+            ),
+        )
+        assert isinstance(event, (AssumptionProposal, VerificationProposal))
+        return chat.id, event
+
+
+def apply_command(proposal: AssumptionProposal | VerificationProposal) -> ApplyAnswer:
+    return ApplyAnswer(
+        action="apply",
+        operation_id=uuid4(),
+        proposal_id=proposal.proposal_id,
+        expected_version=proposal.version,
+    )
+
+
+async def conversation(resources: Resources, chat_id: UUID, content: str) -> UUID:
+    store: SqlAlchemyStore
+    async with chat_store_setup(resources.stores.sessions).open() as store:
+        run: RunView = await store.start(
+            chat_id, StartRun(command_id=uuid4(), content=content), "fake-chat", "test"
+        )
+        await store.set_status(run.id, RunStatus.RUNNING)
+        await store.append(run.id, "Обсудим точную область и открытый остаток.")
+        await store.set_status(run.id, RunStatus.COMPLETED)
+        return run.assistant_message_id
+
+
+@pytest.fixture(name="case")
+async def assumption_case(
+    discussion_resources: Resources, monkeypatch: pytest.MonkeyPatch
+) -> AsyncGenerator[Case]:
+    resources: Resources = discussion_resources
+    run_id: UUID
+    requirement_id: UUID
+    run_id, requirement_id = await seed_analysis(resources, await upload(resources), None)
+    store: SqlAlchemyClarificationStore
+    async with resources.clarifications.open() as store:
+        view: ClarificationView = await store.get(run_id)
+        question: ClarificationQuestion = ClarificationQuestion(
+            id=uuid4(),
+            gap_key="authentication",
+            text="Как аутентифицировать пользователей?",
+            basis="Не выбран способ",
+            dependent_decision="Вход пользователей",
+            blocking=True,
+            requirement_ids=[requirement_id],
+            sources=view.requirements[0].sources,
+            mandatory_conflict="Требуется проверка обязательного правила",
+        )
+        await store.save_questions(run_id, [question])
+    subject: QuestionSubject = QuestionSubject(
+        kind="question", run_id=run_id, question_id=question.id, revision=1
+    )
+    chat: ChatView = await resources.discussions.create(
+        CreateDiscussion(operation_id=uuid4(), subject=subject)
+    )
+    last: UUID = await conversation(resources, chat.id, STATEMENT)
+    monkeypatch.setenv("SAA_LLM__CONTEXT_WINDOW", "32768")
+    app: FastAPI = create_app()
+    async with app.state.dishka_container:
+        agent: AnswerAgent = await app.state.dishka_container.get(AnswerAgent)
+        review: AnswerReviewService = AnswerReviewService(
+            SqlAlchemyStoreContext(
+                resources.stores.sessions,
+                partial(SqlAnswerReviewStore, actor=resources.stores.actor),
+            ),
+            ClarificationService(resources.clarifications, resources.documents),
+            resources.stores.actor,
+            agent,
+        )
+        event: AnswerEvent = await review.execute(
+            chat.id,
+            PrepareAssumption(
+                action="prepare_assumption",
+                purpose="accept",
+                operation_id=uuid4(),
+                expected_version=0,
+                last_message_id=last,
+            ),
+        )
+        assert isinstance(event, AssumptionProposal)
+        yield Case(resources, review, chat.id, subject, event)
+
+
+async def test_initial_refusal_keeps_question_conflict_and_allows_alternative(case: Case) -> None:
+    before: ClarificationView = await case.state()
+    event: AnswerEvent = await case.service.execute(
+        case.chat_id,
+        RejectAnswer(
+            action="reject",
+            operation_id=uuid4(),
+            expected_version=1,
+            proposal_id=case.proposal.proposal_id,
+            reason="AD неприменим в облаке, нужен отдельный вариант",
+        ),
+    )
+    assert isinstance(event, RejectedAnswer)
+    assert event.author_id == case.resources.stores.actor.id
+    assert event.reason == "AD неприменим в облаке, нужен отдельный вариант"
+    assert await case.state() == before
+    assert before.decisions == []
+    assert before.risks == []
+    assert before.questions[0].blocks_completion
+    last: UUID = await conversation(
+        case.resources, case.chat_id, STATEMENT + " Сначала только локальный пилот."
+    )
+    alternative: AnswerEvent = await case.service.execute(
+        case.chat_id,
+        PrepareAssumption(
+            action="prepare_assumption",
+            purpose="accept",
+            operation_id=uuid4(),
+            expected_version=2,
+            last_message_id=last,
+        ),
+    )
+    assert isinstance(alternative, AssumptionProposal)
+    assert alternative.previous_id == case.proposal.proposal_id
+    assert (await case.state()).decisions == []
+
+
+async def test_partial_acceptance_is_durable_and_replay_is_immutable(case: Case) -> None:
+    command: ApplyAnswer = apply_command(case.proposal)
+    events: list[AnswerEvent] = list(
+        await asyncio.gather(
+            case.service.execute(case.chat_id, command), case.service.execute(case.chat_id, command)
+        )
+    )
+    assert events[0] == events[1]
+    event: AnswerEvent = events[0]
+    assert isinstance(event, AppliedAnswer)
+    state: ClarificationView = await case.state()
+    assert state.decisions == [event.receipt]
+    assert len(state.risks) == 1
+    assert state.risks[0].status == "open"
+    assert state.risks[0].decision_id == event.receipt.decision_id
+    residual: ClarificationQuestion = next(
+        q for q in state.questions if q.id == event.receipt.residual_question_id
+    )
+    assert residual.text == "Как аутентифицировать облачное развёртывание?"
+    assert residual.status == "open"
+    assert residual.blocks_completion
+    assert residual.parent_question_id == case.subject.question_id
+    parent: ClarificationQuestion = next(
+        q for q in state.questions if q.id == case.subject.question_id
+    )
+    assert residual.sources == parent.sources
+    assert residual.requirement_ids == parent.requirement_ids
+    assert not parent.mandatory_conflict_resolved
+    assert parent.blocks_completion
+    assert event.receipt.scope == "Только локальное развёртывание"
+    assert event.receipt.resolution == "pending"
+    restarted: AnswerReviewService = AnswerReviewService(
+        case.service.reviews, case.service.clarifications, case.service.actor, case.service.agent
+    )
+    assert await restarted.execute(case.chat_id, command) == event
+    assert (await restarted.get(case.chat_id)).events[-1] == event
+    with pytest.raises(Conflict, match="operation_payload_changed"):
+        await restarted.execute(case.chat_id, command.model_copy(update={"expected_version": 0}))
+
+
+async def test_revision_preserves_owner_history_receipt_and_open_risk(case: Case) -> None:
+    original: DecisionResult = await case.accepted()
+    chat_id: UUID
+    proposal: AssumptionProposal | VerificationProposal
+    chat_id, proposal = await case.discuss(original, "replace")
+    assert isinstance(proposal, AssumptionProposal)
+    refined: AnswerEvent = await case.service.execute(
+        chat_id,
+        RefineAssumption(
+            action="refine_assumption",
+            operation_id=uuid4(),
+            expected_version=1,
+            proposal_id=proposal.proposal_id,
+            reason="Область ограничена офисом без доказанного опровержения",
+            content=proposal.content.model_copy(
+                update={
+                    "text": "AD используется только в офисной сети",
+                    "scope": "Офисная локальная сеть",
+                }
+            ),
+        ),
+    )
+    assert isinstance(refined, AssumptionProposal)
+    revised: DecisionResult = (await case.apply(chat_id, refined)).receipt
+    state: ClarificationView = await case.state()
+    assert len(state.decisions) == 1
+    assert len(state.risks) == 1
+    assert revised.decision_id == original.decision_id
+    assert revised.risk_id == original.risk_id
+    assert revised.author_id == original.author_id
+    assert revised.revision == 2
+    assert revised.resolution == "pending"
+    assert revised.previous_revisions[0].text == original.text
+    assert revised.previous_revisions[0].author_id == original.author_id
+    assert state.risks[0].status == "open"
+    assert revised.residual_question_id == original.residual_question_id
+    assert (await case.service.get(case.chat_id)).events[-1].model_dump()[
+        "receipt"
+    ] == original.model_dump()
+
+
+@pytest.mark.parametrize(
+    ("purpose", "resolution", "risk"),
+    [("confirm", "confirmed", "closed"), ("refute", "rejected", "realized")],
+)
+async def test_verified_outcome_changes_state_and_keeps_remainder(
+    case: Case, purpose: str, resolution: str, risk: str
+) -> None:
+    original: DecisionResult = await case.accepted()
+    chat_id: UUID
+    proposal: AssumptionProposal | VerificationProposal
+    chat_id, proposal = await case.discuss(original, purpose)
+    assert isinstance(proposal, VerificationProposal)
+    before: ClarificationView = await case.state()
+    assert before.decisions[0].resolution == "pending"
+    assert before.risks[0].status == "open"
+    result: DecisionResult = (await case.apply(chat_id, proposal)).receipt
+    after: ClarificationView = await case.state()
+    assert result.resolution == resolution
+    assert after.decisions[0].resolution == resolution
+    assert after.risks[0].status == risk
+    assert result.resolution_reason == proposal.content.evidence
+    assert result.resolved_by == case.service.actor.id
+    assert next(
+        q for q in after.questions if q.id == original.residual_question_id
+    ).blocks_completion
+    assert next(q for q in after.questions if q.id == original.question_id).status == "open"
+
+
+async def test_cancel_verification_does_not_resolve_assumption(case: Case) -> None:
+    original: DecisionResult = await case.accepted()
+    chat_id: UUID
+    proposal: AssumptionProposal | VerificationProposal
+    chat_id, proposal = await case.discuss(original, "refute")
+    before: ClarificationView = await case.state()
+    await case.service.execute(
+        chat_id,
+        RejectAnswer(
+            action="reject",
+            operation_id=uuid4(),
+            expected_version=1,
+            proposal_id=proposal.proposal_id,
+            reason="Результат пилота требует повторной проверки",
+        ),
+    )
+    assert await case.state() == before
+
+
+async def test_concurrent_revision_and_verification_have_one_winner(case: Case) -> None:
+    original: DecisionResult = await case.accepted()
+    revision_chat: UUID
+    verification_chat: UUID
+    replacement: AssumptionProposal | VerificationProposal
+    verification: AssumptionProposal | VerificationProposal
+    revision_chat, replacement = await case.discuss(original, "replace")
+    verification_chat, verification = await case.discuss(original, "confirm")
+    outcomes: list[AnswerEvent | BaseException] = list(
+        await asyncio.wait_for(
+            asyncio.gather(
+                case.service.execute(revision_chat, apply_command(replacement)),
+                case.service.execute(verification_chat, apply_command(verification)),
+                return_exceptions=True,
+            ),
+            timeout=10,
+        )
+    )
+    assert sum(isinstance(o, AppliedAnswer) for o in outcomes) == 1
+    assert sum(isinstance(o, Conflict) for o in outcomes) == 1
+    state: ClarificationView = await case.state()
+    assert len(state.decisions) == 1
+    assert len(state.risks) == 1
+    assert state.decisions[0].revision == 2
+    histories = await asyncio.gather(
+        case.service.get(revision_chat), case.service.get(verification_chat)
+    )
+    assert sorted(len(review.events) for review in histories) == [1, 2]

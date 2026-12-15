@@ -6,9 +6,17 @@ from solution_architect_ai.application.internal.agents.answer_agent import (
     AnswerAgent,
     AnswerCandidate,
 )
+from solution_architect_ai.application.internal.agents.assumption_agent import (
+    AssumptionCandidate,
+    prepare_assumption,
+)
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.clarifications.answer_validation import (
     require_clarification_writer,
+)
+from solution_architect_ai.application.internal.context.discussion.assumption_review import (
+    apply_assumption,
+    propose_assumption,
 )
 from solution_architect_ai.application.internal.context.discussion.question_scope import (
     source_versions,
@@ -19,12 +27,17 @@ from solution_architect_ai.application.models.inbound.answer_review import (
     AnswerProposal,
     AnswerReview,
     AppliedAnswer,
+    AssumptionProposal,
     MoreInformation,
     PrepareAnswer,
+    PrepareAssumption,
     RefineAnswer,
+    RefineAssumption,
+    RefineVerification,
     RejectAnswer,
     RejectedAnswer,
     ReviewEvent,
+    VerificationProposal,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
@@ -42,33 +55,64 @@ from solution_architect_ai.application.services.clarification_service import Cla
 
 
 def check_conversation(context: ReviewContext, last: AnswerEvent | None, message: UUID) -> None:
-    if isinstance(last, (MoreInformation, AnswerProposal)) and last.message_ids[-1] == message:
+    if (
+        isinstance(
+            last, (MoreInformation, AnswerProposal, AssumptionProposal, VerificationProposal)
+        )
+        and last.message_ids[-1] == message
+    ):
         raise Conflict("new_message_required")
     if not context.messages or message != context.messages[-1].id:
         raise Conflict("discussion_changed")
 
 
-def check_messages(context: ReviewContext, proposal: AnswerProposal) -> None:
+def check_messages(
+    context: ReviewContext, proposal: AnswerProposal | AssumptionProposal | VerificationProposal
+) -> None:
     if tuple(m.id for m in context.messages) != proposal.message_ids:
         raise Conflict("discussion_changed")
 
 
-def selected_proposal(last: AnswerEvent | None, proposal_id: UUID) -> AnswerProposal:
-    if not isinstance(last, AnswerProposal) or last.proposal_id != proposal_id:
+def selected_proposal(
+    last: AnswerEvent | None, proposal_id: UUID
+) -> AnswerProposal | AssumptionProposal | VerificationProposal:
+    if (
+        not isinstance(last, (AnswerProposal, AssumptionProposal, VerificationProposal))
+        or last.proposal_id != proposal_id
+    ):
         raise Conflict("answer_review_changed")
     return last
+
+
+def check_variant(
+    command: AnswerAction, proposal: AnswerProposal | AssumptionProposal | VerificationProposal
+) -> None:
+    valid: bool = (
+        not isinstance(command, (RefineAnswer, RefineAssumption, RefineVerification))
+        or (isinstance(command, RefineAnswer) and isinstance(proposal, AnswerProposal))
+        or (isinstance(command, RefineAssumption) and isinstance(proposal, AssumptionProposal))
+        or (isinstance(command, RefineVerification) and isinstance(proposal, VerificationProposal))
+    )
+    if not valid:
+        raise Conflict("answer_review_changed")
 
 
 def check_review(context: ReviewContext, command: AnswerAction) -> None:
     last: AnswerEvent | None = context.events[-1] if context.events else None
     if command.expected_version != len(context.events) or isinstance(last, AppliedAnswer):
         raise Conflict("answer_review_changed")
-    if isinstance(command, PrepareAnswer):
+    if isinstance(command, (PrepareAnswer, PrepareAssumption)):
         check_conversation(context, last, command.last_message_id)
+        if isinstance(command, PrepareAssumption):
+            if (command.purpose == "accept") != (context.pinned.questions[0].status == "open"):
+                raise Conflict("assumption_operation_unavailable")
+        elif context.pinned.questions[0].status != "open":
+            raise Conflict("assumption_operation_unavailable")
     else:
-        proposal: AnswerProposal = selected_proposal(last, command.proposal_id)
+        proposal = selected_proposal(last, command.proposal_id)
         if isinstance(command, RejectAnswer):
             return
+        check_variant(command, proposal)
         check_messages(context, proposal)
     if not context.current:
         raise Conflict("stale_question_revision")
@@ -103,9 +147,13 @@ class AnswerReviewService:
             check_review(initial, command)
         if not isinstance(command, RejectAnswer):
             await self.clarifications.verify_versions(source_versions(initial.sources))
-        candidate: AnswerCandidate | None = (
-            await self.agent.prepare(initial) if isinstance(command, PrepareAnswer) else None
-        )
+        candidate: AnswerCandidate | AssumptionCandidate | None = None
+        if isinstance(command, PrepareAnswer):
+            candidate = await self.agent.prepare(initial)
+        elif isinstance(command, PrepareAssumption):
+            candidate = await prepare_assumption(
+                self.agent.generator, self.agent.policy, self.agent.capacity, initial, command
+            )
         async with self.reviews.open() as store:
             previous = await store.replay(chat_id, command)
             if previous is not None:
@@ -123,7 +171,7 @@ class AnswerReviewService:
         store: AnswerReviewStore,
         context: ReviewContext,
         command: AnswerAction,
-        candidate: AnswerCandidate | None,
+        candidate: AnswerCandidate | AssumptionCandidate | None,
     ) -> AnswerEvent:
         audit: ReviewEvent = ReviewEvent(
             operation_id=command.operation_id,
@@ -136,11 +184,31 @@ class AnswerReviewService:
             return RejectedAnswer(
                 **audit.model_dump(), proposal_id=command.proposal_id, reason=command.reason
             )
+        if isinstance(command, (PrepareAssumption, RefineAssumption, RefineVerification)):
+            return propose_assumption(
+                context,
+                command,
+                audit,
+                candidate if isinstance(candidate, AssumptionCandidate) else None,
+                self.agent.policy.profile.name,
+            )
         if isinstance(command, (PrepareAnswer, RefineAnswer)):
-            return self._propose(context, command, audit, candidate)
-        proposal: AnswerProposal = selected_proposal(context.events[-1], command.proposal_id)
+            return self._propose(
+                context,
+                command,
+                audit,
+                candidate if isinstance(candidate, AnswerCandidate) else None,
+            )
+        proposal = selected_proposal(context.events[-1], command.proposal_id)
+        if isinstance(proposal, (AssumptionProposal, VerificationProposal)):
+            receipt: DecisionResult = await apply_assumption(
+                store, context, proposal, command.operation_id
+            )
+            return AppliedAnswer(
+                **audit.model_dump(), proposal_id=proposal.proposal_id, receipt=receipt
+            )
         question: ClarificationQuestion = context.pinned.questions[0]
-        receipt: DecisionResult = await store.answer(
+        receipt = await store.answer(
             context.pinned.run_id,
             question.id,
             AnswerClarification(

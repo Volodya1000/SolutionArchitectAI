@@ -61,6 +61,7 @@ export const zAnalysisQuestion = z.object({
   id: z.uuid(),
   mandatory_conflict: z.string().nullish(),
   mandatory_conflict_resolved: z.boolean().optional().default(false),
+  parent_question_id: z.uuid().nullish(),
   previous_basis: z.string().nullish(),
   previous_sources: z.array(zAnalysisEvidence).optional().default([]),
   requirement_basis_fingerprints: z
@@ -198,6 +199,16 @@ export const zApproval = z.object({
 });
 
 export const zArtifactKind = z.enum(['A-01', 'A-06', 'A-07']);
+
+/**
+ * AssumptionSubject
+ */
+export const zAssumptionSubject = z.object({
+  decision_id: z.uuid(),
+  kind: z.literal('assumption'),
+  revision: z.int().gte(1),
+  run_id: z.uuid(),
+});
 
 /**
  * AttachDocument
@@ -1368,6 +1379,17 @@ export const zPrepareAnswer = z.object({
 });
 
 /**
+ * PrepareAssumption
+ */
+export const zPrepareAssumption = z.object({
+  action: z.literal('prepare_assumption'),
+  expected_version: z.int().gte(0),
+  last_message_id: z.uuid(),
+  operation_id: z.uuid(),
+  purpose: z.enum(['accept', 'replace', 'confirm', 'refute']),
+});
+
+/**
  * PrepareBrdAddendum
  */
 export const zPrepareBrdAddendum = z.object({
@@ -1684,13 +1706,14 @@ export const zQuestionSubject = z.object({
  */
 export const zDiscussionView = z.object({
   analysis_id: z.uuid().nullable(),
+  assumption: zAssumptionSubject.nullish(),
   backlink: z.string(),
   chat_id: z.uuid(),
   decision_id: z.uuid().nullable(),
   draft_version: z.int().nullable(),
   fragment_id: z.uuid().nullable(),
   history_id: z.uuid().nullable(),
-  kind: z.enum(['question', 'requirement', 'source', 'decision', 'model_data']),
+  kind: z.enum(['question', 'assumption', 'requirement', 'source', 'decision', 'model_data']),
   model_design_scope: z.enum(['data_flows', 'interactions']).nullable(),
   model_source: zDiagramSourceOutput.nullable(),
   model_subject_id: z.uuid().nullable(),
@@ -2447,6 +2470,7 @@ export const zSourceSubject = z.object({
 
 export const zDiscussionSubject = z.discriminatedUnion('kind', [
   zQuestionSubject,
+  zAssumptionSubject,
   zRequirementSubject,
   zSourceSubject,
   zDecisionSubject,
@@ -3254,9 +3278,70 @@ export const zAnswerClarification = z.object({
   basis: zText,
   expected_question_revision: z.int().gte(1),
   kind: z.enum(['answer', 'assumption']),
+  open_remainder: zText.nullish(),
   operation_id: z.uuid(),
+  scope: zText.nullish(),
   source_versions: z.array(zSourceVersion).max(20),
   text: zText,
+});
+
+/**
+ * AssumptionContent
+ */
+export const zAssumptionContentInput = z.object({
+  assumption: zAssumptionDetails,
+  basis: zText,
+  open_remainder: zText.nullish(),
+  scope: zText,
+  text: zText,
+});
+
+/**
+ * AssumptionContent
+ */
+export const zAssumptionContentOutput = z.object({
+  assumption: zAssumptionDetails,
+  basis: zText,
+  open_remainder: zText.nullable(),
+  scope: zText,
+  text: zText,
+});
+
+/**
+ * AssumptionProposal
+ */
+export const zAssumptionProposal = z.object({
+  author: z.string(),
+  author_id: z.uuid(),
+  content: zAssumptionContentOutput,
+  created_at: z.iso.datetime({ offset: true }),
+  decision_id: z.uuid().nullable(),
+  expected_revision: z.int().nullable(),
+  kind: z.literal('assumption').default('assumption'),
+  message_ids: z.array(z.uuid()),
+  model: z.string().nullable(),
+  operation_id: z.uuid(),
+  origin: z.enum(['model', 'architect']),
+  previous_id: z.uuid().nullable(),
+  proposal_id: z.uuid(),
+  purpose: z.enum(['accept', 'replace']),
+  reason: zText,
+  version: z.int(),
+});
+
+/**
+ * AssumptionRevision
+ */
+export const zAssumptionRevision = z.object({
+  assumption: zAssumptionDetails,
+  author: z.string(),
+  author_id: z.uuid(),
+  basis: z.string(),
+  created_at: z.iso.datetime({ offset: true }),
+  reason: z.string().nullable(),
+  revision: z.int(),
+  scope: z.string().nullable(),
+  text: z.string(),
 });
 
 /**
@@ -3270,6 +3355,7 @@ export const zClarificationQuestion = z.object({
   id: z.uuid(),
   mandatory_conflict: z.string().nullable(),
   mandatory_conflict_resolved: z.boolean().default(false),
+  parent_question_id: z.uuid().nullish(),
   previous_basis: z.string().nullable(),
   previous_sources: z.array(zSourceRef),
   requirement_basis_fingerprints: z.record(z.string(), z.string()),
@@ -3312,17 +3398,24 @@ export const zDecisionResult = z.object({
   decision_id: z.uuid(),
   kind: z.enum(['answer', 'assumption']),
   operation_id: z.uuid(),
+  previous_revisions: z.array(zAssumptionRevision).optional().default([]),
   question_id: z.uuid(),
   question_revision: z.int(),
   requirement_ids: z.array(z.uuid()),
+  residual_question_id: z.uuid().nullish(),
   resolution: z.enum(['pending', 'confirmed', 'rejected']).default('pending'),
   resolution_reason: z.string().nullable(),
   resolved_at: z.iso.datetime({ offset: true }).nullable(),
   resolved_author: z.string().nullable(),
   resolved_by: z.uuid().nullable(),
+  revised_at: z.iso.datetime({ offset: true }).nullish(),
   revision: z.int().default(1),
+  revision_author: z.string().nullish(),
+  revision_author_id: z.uuid().nullish(),
+  revision_reason: z.string().nullish(),
   risk_id: z.uuid().nullable(),
   run_id: z.uuid(),
+  scope: z.string().nullish(),
   source_versions: z.array(zSourceVersion),
   text: z.string(),
 });
@@ -3433,6 +3526,18 @@ export const zRefineAnswer = z.object({
 });
 
 /**
+ * RefineAssumption
+ */
+export const zRefineAssumption = z.object({
+  action: z.literal('refine_assumption'),
+  content: zAssumptionContentInput,
+  expected_version: z.int().gte(0),
+  operation_id: z.uuid(),
+  proposal_id: z.uuid(),
+  reason: zText,
+});
+
+/**
  * RejectAnswer
  */
 export const zRejectAnswer = z.object({
@@ -3455,23 +3560,6 @@ export const zRejectedAnswer = z.object({
   proposal_id: z.uuid(),
   reason: zText,
   version: z.int(),
-});
-
-export const zAnswerEvent = z.discriminatedUnion('kind', [
-  zAnswerProposal,
-  zMoreInformation,
-  zRejectedAnswer,
-  zAppliedAnswer,
-]);
-
-/**
- * AnswerReview
- */
-export const zAnswerReview = z.object({
-  chat_id: z.uuid(),
-  current_basis: z.boolean(),
-  events: z.array(zAnswerEvent),
-  last_message_id: z.uuid().nullable(),
 });
 
 /**
@@ -3565,6 +3653,64 @@ export const zValidationView = z.object({
   issues: z.array(zValidationIssue),
   scope: z.literal('structure').default('structure'),
   valid: z.boolean(),
+});
+
+/**
+ * VerificationContent
+ */
+export const zVerificationContent = z.object({
+  evidence: zText,
+  resolution: z.enum(['confirm', 'reject']),
+});
+
+/**
+ * RefineVerification
+ */
+export const zRefineVerification = z.object({
+  action: z.literal('refine_verification'),
+  content: zVerificationContent,
+  expected_version: z.int().gte(0),
+  operation_id: z.uuid(),
+  proposal_id: z.uuid(),
+});
+
+/**
+ * VerificationProposal
+ */
+export const zVerificationProposal = z.object({
+  author: z.string(),
+  author_id: z.uuid(),
+  content: zVerificationContent,
+  created_at: z.iso.datetime({ offset: true }),
+  decision_id: z.uuid(),
+  expected_revision: z.int(),
+  kind: z.literal('verification').default('verification'),
+  message_ids: z.array(z.uuid()),
+  model: z.string().nullable(),
+  operation_id: z.uuid(),
+  origin: z.enum(['model', 'architect']),
+  previous_id: z.uuid().nullable(),
+  proposal_id: z.uuid(),
+  version: z.int(),
+});
+
+export const zAnswerEvent = z.discriminatedUnion('kind', [
+  zAnswerProposal,
+  zMoreInformation,
+  zRejectedAnswer,
+  zAppliedAnswer,
+  zAssumptionProposal,
+  zVerificationProposal,
+]);
+
+/**
+ * AnswerReview
+ */
+export const zAnswerReview = z.object({
+  chat_id: z.uuid(),
+  current_basis: z.boolean(),
+  events: z.array(zAnswerEvent),
+  last_message_id: z.uuid().nullable(),
 });
 
 /**
@@ -3937,6 +4083,9 @@ export const zReviewActionApiChatsChatIdAnswerReviewPostBody = z.discriminatedUn
   zRefineAnswer,
   zRejectAnswer,
   zApplyAnswer,
+  zPrepareAssumption,
+  zRefineAssumption,
+  zRefineVerification,
 ]);
 
 export const zReviewActionApiChatsChatIdAnswerReviewPostPath = z.object({
@@ -4779,7 +4928,15 @@ export const zReviewApiTasksTaskIdChatsChatIdAnswerReviewGetResponse = zAnswerRe
  */
 export const zReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostBody = z.discriminatedUnion(
   'action',
-  [zPrepareAnswer, zRefineAnswer, zRejectAnswer, zApplyAnswer],
+  [
+    zPrepareAnswer,
+    zRefineAnswer,
+    zRejectAnswer,
+    zApplyAnswer,
+    zPrepareAssumption,
+    zRefineAssumption,
+    zRefineVerification,
+  ],
 );
 
 export const zReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostPath = z.object({

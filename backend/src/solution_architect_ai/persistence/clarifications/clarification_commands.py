@@ -19,6 +19,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationView,
     CommandResult,
     DecisionResult,
+    ReplaceAssumption,
     ResolveAssumption,
     ResumeRun,
     RiskView,
@@ -32,6 +33,10 @@ from solution_architect_ai.application.models.outbound.clarification_review_mode
 )
 from solution_architect_ai.domain.architecture.analysis import ResolutionAudit
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.persistence.clarifications.assumption_commands import (
+    replace_assumption,
+    save_remainder,
+)
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,
     DecisionRow,
@@ -64,7 +69,9 @@ class ClarificationCommands:
         )
         if decision_row is None:
             raise Missing("decision")
-        extractions: list[ExtractionRow] = await self._lock_resolution_runs(decision_row, run_id)
+        extractions: list[ExtractionRow] = await self.lock_question_runs(
+            decision_row.question_id, decision_row.question_revision, run_id
+        )
         revision: QuestionRevisionRow = await self.clarification_queries.question(
             run_id, decision.question_id, lock=True
         )
@@ -105,6 +112,11 @@ class ClarificationCommands:
                 previous,
                 failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
             )
+        extractions: list[ExtractionRow] = []
+        if command.open_remainder is not None:
+            extractions = await self.lock_question_runs(
+                question_id, command.expected_question_revision, run_id
+            )
         state: ClarificationRunRow = await self.clarification_queries.run(run_id, lock=True)
         revision: QuestionRevisionRow = await self.clarification_queries.question(
             run_id, question_id, lock=True
@@ -125,6 +137,15 @@ class ClarificationCommands:
             revision.snapshot_json,
             failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
         )
+        residual_id: UUID | None = None
+        if command.open_remainder is not None:
+            residual_id = await save_remainder(
+                self.clarification_queries,
+                bound_question,
+                command.open_remainder,
+                run_id,
+                extractions,
+            )
         decision: DecisionResult = DecisionResult(
             operation_id=command.operation_id,
             run_id=run_id,
@@ -140,6 +161,8 @@ class ClarificationCommands:
             requirement_ids=bound_question.requirement_ids,
             source_versions=command.source_versions,
             assumption=command.assumption,
+            scope=command.scope,
+            residual_question_id=residual_id,
             risk_id=uuid4() if command.assumption is not None else None,
         )
         self.clarification_queries.session.add(
@@ -276,8 +299,8 @@ class ClarificationCommands:
                 previous,
                 failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
             )
-        extractions: list[ExtractionRow] = await self._lock_resolution_runs(
-            decision_row, decision_row.run_id
+        extractions: list[ExtractionRow] = await self.lock_question_runs(
+            decision_row.question_id, decision_row.question_revision, decision_row.run_id
         )
         await self.clarification_queries.run(decision_row.run_id, lock=True)
         await self.clarification_queries.session.refresh(decision_row, with_for_update=True)
@@ -323,12 +346,43 @@ class ClarificationCommands:
         self._operations.record("resolve", decision_id, command, result)
         return result
 
-    async def _lock_resolution_runs(
-        self, decision: DecisionRow, run_id: UUID
+    async def replace(self, decision_id: UUID, command: ReplaceAssumption) -> DecisionResult:
+        row: DecisionRow | None = await self.clarification_queries.session.get(
+            DecisionRow, decision_id
+        )
+        if row is None:
+            raise Missing("assumption")
+        await self.clarification_queries.extraction(row.run_id)
+        previous: str | None = await self._operations.replay(
+            command.operation_id, "replace", decision_id, command
+        )
+        if previous is not None:
+            return read_stored_json(
+                DecisionResult,
+                previous,
+                failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
+            )
+        extractions: list[ExtractionRow] = await self.lock_question_runs(
+            row.question_id, row.question_revision, row.run_id
+        )
+        await self.clarification_queries.run(row.run_id, lock=True)
+        result: DecisionResult = await replace_assumption(
+            self.clarification_queries, decision_id, command
+        )
+        for extraction in extractions:
+            state: ClarificationRunRow = await self.clarification_queries.run(
+                extraction.id, lock=True
+            )
+            state.resume_pending = True
+            state.resume_version += 1
+        return result
+
+    async def lock_question_runs(
+        self, question_id: UUID, revision: int, run_id: UUID
     ) -> list[ExtractionRow]:
         linked: Select[UUID] = select(QuestionLinkRow.run_id).where(
-            QuestionLinkRow.question_id == decision.question_id,
-            QuestionLinkRow.revision == decision.question_revision,
+            QuestionLinkRow.question_id == question_id,
+            QuestionLinkRow.revision == revision,
         )
         # Lock every affected run before taking state/decision/question locks. An answer
         # can hold its own run while waiting for the shared question revision.

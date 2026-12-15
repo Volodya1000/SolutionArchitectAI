@@ -14,7 +14,7 @@ export function QuestionContext({
   question,
 }: {
   subject: DiscussionBinding;
-  question: NonNullable<DiscussionBinding['question']>;
+  question: NonNullable<DiscussionBinding['question'] | DiscussionBinding['assumption']>;
 }) {
   const { key } = useTaskScope();
   const { readDiscussionClarifications } = useDiscussionApi();
@@ -28,7 +28,9 @@ export function QuestionContext({
   return (
     <aside className="chat-context discussion-context" aria-label="Контекст вопроса">
       <header className="surface-card discussion-subject">
-        <strong>Вопрос · редакция {question.revision}</strong>
+        <strong>
+          {subject.assumption ? 'Допущение' : 'Вопрос'} · редакция {question.revision}
+        </strong>
         <p>{subject.title}</p>
         <TaskLink className="text-link" to={subject.backlink}>
           Вернуться к вопросу
@@ -50,7 +52,12 @@ export function QuestionContext({
         {target?.sources.map((s, i) => (
           <PinnedSource key={i} source={s} runId={question.run_id} />
         ))}
-        {view && <Dependencies view={view} id={question.question_id} />}{' '}
+        {view && (
+          <Dependencies
+            view={view}
+            id={'question_id' in question ? question.question_id : (target?.id ?? '')}
+          />
+        )}{' '}
       </section>
     </aside>
   );

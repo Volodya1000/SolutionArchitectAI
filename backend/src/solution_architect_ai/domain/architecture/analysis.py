@@ -49,6 +49,7 @@ class AnalysisQuestion:  # pylint: disable=too-many-instance-attributes
     source_fingerprints: tuple[tuple[str, str], ...] = ()
     requirement_fingerprints: tuple[tuple[UUID, str], ...] = ()
     requirement_basis_fingerprints: tuple[tuple[UUID, str], ...] = ()
+    parent_question_id: UUID | None = None
 
     def validate_local(self) -> None:
         PositiveRevision(self.revision)
@@ -150,6 +151,8 @@ class AnalysisAnswer:  # pylint: disable=too-many-instance-attributes
     resolved_by: UUID | None = None
     resolved_author: str | None = None
     resolved_at: datetime | None = None
+    scope: str | None = None
+    residual_question_id: UUID | None = None
 
     @property
     def content(self) -> AnswerContent | AssumptionContent:

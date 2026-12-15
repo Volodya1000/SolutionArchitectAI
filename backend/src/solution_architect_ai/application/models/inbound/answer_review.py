@@ -6,7 +6,10 @@ from pydantic import Field
 
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.chat_dto import Text
-from solution_architect_ai.application.models.inbound.clarification_models import DecisionResult
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    AssumptionDetails,
+    DecisionResult,
+)
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 
 
@@ -43,8 +46,43 @@ class ApplyAnswer(ReviewVariant):
     action: Literal["apply"]
 
 
+class AssumptionContent(AnswerContent):
+    assumption: AssumptionDetails
+    scope: Text
+    open_remainder: Text | None = None
+
+
+class VerificationContent(ImmutableDTO):
+    resolution: Literal["confirm", "reject"]
+    evidence: Text
+
+
+class PrepareAssumption(ReviewCommand):
+    action: Literal["prepare_assumption"]
+    last_message_id: UUID
+    purpose: Literal["accept", "replace", "confirm", "refute"]
+
+
+class RefineAssumption(ReviewVariant):
+    action: Literal["refine_assumption"]
+    content: AssumptionContent
+    reason: Text
+
+
+class RefineVerification(ReviewVariant):
+    action: Literal["refine_verification"]
+    content: VerificationContent
+
+
 type AnswerAction = Annotated[
-    PrepareAnswer | RefineAnswer | RejectAnswer | ApplyAnswer, Field(discriminator="action")
+    PrepareAnswer
+    | RefineAnswer
+    | RejectAnswer
+    | ApplyAnswer
+    | PrepareAssumption
+    | RefineAssumption
+    | RefineVerification,
+    Field(discriminator="action"),
 ]
 
 
@@ -84,8 +122,40 @@ class AppliedAnswer(ReviewEvent):
     receipt: DecisionResult
 
 
+class AssumptionProposal(ReviewEvent):
+    kind: Literal["assumption"] = "assumption"
+    proposal_id: UUID
+    previous_id: UUID | None
+    message_ids: tuple[UUID, ...]
+    origin: Literal["model", "architect"]
+    model: str | None
+    purpose: Literal["accept", "replace"]
+    content: AssumptionContent
+    reason: Text
+    decision_id: UUID | None = None
+    expected_revision: int | None = None
+
+
+class VerificationProposal(ReviewEvent):
+    kind: Literal["verification"] = "verification"
+    proposal_id: UUID
+    previous_id: UUID | None
+    message_ids: tuple[UUID, ...]
+    origin: Literal["model", "architect"]
+    model: str | None
+    content: VerificationContent
+    decision_id: UUID
+    expected_revision: int
+
+
 type AnswerEvent = Annotated[
-    AnswerProposal | MoreInformation | RejectedAnswer | AppliedAnswer, Field(discriminator="kind")
+    AnswerProposal
+    | MoreInformation
+    | RejectedAnswer
+    | AppliedAnswer
+    | AssumptionProposal
+    | VerificationProposal,
+    Field(discriminator="kind"),
 ]
 
 

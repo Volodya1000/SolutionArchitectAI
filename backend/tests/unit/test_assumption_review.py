@@ -1,0 +1,201 @@
+from datetime import UTC, datetime
+from uuid import uuid4
+
+import pytest
+
+from backend.test_helpers.clarification_models import referenced_requirement
+from backend.test_helpers.document_builders import document
+from solution_architect_ai.application.errors.chat_errors import Conflict
+from solution_architect_ai.application.internal.agents.assumption_agent import AssumptionCandidate
+from solution_architect_ai.application.internal.agents.clarification_agent import (
+    map_clarification_questions,
+)
+from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
+    ClarificationContextBuilder,
+)
+from solution_architect_ai.application.internal.context.source_fingerprints import (
+    fragment_fingerprints,
+    requirement_fingerprint,
+)
+from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    ClarificationSet,
+)
+from solution_architect_ai.application.internal.models.clarification_context_models import (
+    ClarificationContext,
+)
+from solution_architect_ai.application.models.inbound.answer_review import (
+    AssumptionContent,
+    PrepareAssumption,
+    VerificationContent,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    AssumptionDetails,
+    ClarificationQuestion,
+    ClarificationView,
+    DecisionResult,
+)
+from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
+    StructuredMode,
+)
+from solution_architect_ai.application.models.outbound.answer_review import ReviewContext
+from solution_architect_ai.domain.documents import ParsedDocument
+from solution_architect_ai.domain.messages import MessageRole
+
+
+def context(statement: str) -> ReviewContext:
+    return ReviewContext(
+        uuid4(),
+        ClarificationView(run_id=uuid4(), history_id=uuid4()),
+        [],
+        True,
+        [
+            MessageView(
+                id=uuid4(), role=MessageRole.USER, content=statement, position=0, incomplete=False
+            )
+        ],
+        (),
+    )
+
+
+def candidate() -> AssumptionCandidate:
+    return AssumptionCandidate(
+        kind="assumption",
+        assumption=AssumptionContent(
+            text="AD только локально",
+            basis="Предложение",
+            scope="Локально",
+            assumption=AssumptionDetails(
+                responsible="Иван",
+                verification_condition="Пилот",
+                consequences="Задержка",
+                mitigation="Проверка",
+            ),
+        ),
+        verification=None,
+        question=None,
+        reason="Выбрана область",
+        support="Иван проверит локальный пилот",
+    )
+
+
+@pytest.mark.parametrize(
+    "statement", ["Да", "Ассистент назвал владельцем Ивана", "Пётр проверит локальный пилот"]
+)
+def test_model_cannot_supply_an_unquoted_owner_or_consent(statement: str) -> None:
+    with pytest.raises(Conflict, match="assumption_support_missing"):
+        candidate().grounded(
+            context(statement),
+            PrepareAssumption(
+                action="prepare_assumption",
+                operation_id=uuid4(),
+                expected_version=0,
+                last_message_id=uuid4(),
+                purpose="accept",
+            ),
+        )
+
+
+def test_exact_user_quote_and_named_owner_allow_a_proposal_not_a_decision() -> None:
+    proposal: AssumptionCandidate = candidate()
+    assert (
+        proposal.grounded(
+            context("Иван проверит локальный пилот"),
+            PrepareAssumption(
+                action="prepare_assumption",
+                operation_id=uuid4(),
+                expected_version=0,
+                last_message_id=uuid4(),
+                purpose="accept",
+            ),
+        )
+        == proposal
+    )
+
+
+def test_verification_requires_literal_user_evidence_and_requested_outcome() -> None:
+    proposal: AssumptionCandidate = AssumptionCandidate(
+        kind="verification",
+        assumption=None,
+        verification=VerificationContent(resolution="confirm", evidence="Пилот успешен"),
+        question=None,
+        reason="Проверка",
+        support="Иван проверил локальный пилот",
+    )
+    command: PrepareAssumption = PrepareAssumption(
+        action="prepare_assumption",
+        operation_id=uuid4(),
+        expected_version=0,
+        last_message_id=uuid4(),
+        purpose="confirm",
+    )
+    with pytest.raises(Conflict, match="verification_evidence_missing"):
+        proposal.grounded(context("Иван проверил локальный пилот"), command)
+    assert (
+        proposal.grounded(context("Иван проверил локальный пилот. Пилот успешен"), command)
+        == proposal
+    )
+    with pytest.raises(Conflict, match="verification_evidence_missing"):
+        proposal.grounded(
+            context("Иван проверил локальный пилот. Пилот успешен"),
+            command.model_copy(update={"purpose": "refute"}),
+        )
+
+
+def test_open_residual_survives_a_new_analysis_when_model_omits_it() -> None:
+    source: ParsedDocument = document(
+        uuid4(), "Authentication applies to local and cloud deployments."
+    )
+    requirement: RequirementView = referenced_requirement(source, source.fragments[0])
+    profile: ModelProfile = ModelProfile("test", StructuredMode.JSON_TEXT, 16000, 2048)
+    initial: ClarificationContext = ClarificationContextBuilder().build(
+        (source,), [requirement], [], [], profile
+    )
+    residual: ClarificationQuestion = ClarificationQuestion(
+        id=uuid4(),
+        gap_key="remainder:auth",
+        text="Как входить в облаке?",
+        basis="Архитектор оставил облако открытым",
+        dependent_decision="Облачный вход",
+        blocking=True,
+        requirement_ids=[requirement.id],
+        sources=requirement.sources,
+        parent_question_id=uuid4(),
+        source_fingerprints=fragment_fingerprints(initial.part.fragments),
+        requirement_fingerprints={requirement.id: requirement_fingerprint(requirement)},
+    )
+    followup: ClarificationContext = ClarificationContextBuilder().build(
+        (source,), [requirement], [residual], [], profile
+    )
+    questions: list[ClarificationQuestion] = map_clarification_questions(
+        ClarificationSet(questions=[]), followup
+    )
+    assert len(questions) == 1
+    assert questions[0].id == residual.id
+    assert questions[0].parent_question_id == residual.parent_question_id
+    assert questions[0].status == "open"
+    assert questions[0].blocks_completion
+    assert questions[0].sources == residual.sources
+
+
+def test_legacy_decision_round_trip_keeps_its_old_receipt_shape() -> None:
+    original: DecisionResult = DecisionResult(
+        operation_id=uuid4(),
+        run_id=uuid4(),
+        question_id=uuid4(),
+        question_revision=1,
+        decision_id=uuid4(),
+        kind="answer",
+        text="Ответ",
+        basis="Основание",
+        author_id=uuid4(),
+        author="Автор",
+        created_at=datetime.now(UTC),
+        requirement_ids=(uuid4(),),
+    )
+    snapshot: dict[str, object] = original.model_dump()
+    assert "scope" not in snapshot
+    assert "previous_revisions" not in snapshot
+    assert DecisionResult.model_validate(snapshot).model_dump() == snapshot
