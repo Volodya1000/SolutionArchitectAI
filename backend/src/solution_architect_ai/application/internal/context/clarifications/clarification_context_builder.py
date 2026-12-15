@@ -64,6 +64,21 @@ from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import EvidenceStatus
 
 
+def grouped_row(requirement: RequirementView) -> bool:
+    # Use the parser's row identity. A three-column table need not describe an operation.
+    cells: set[str] = set()
+    rows: set[tuple[UUID | None, str]] = set()
+    for source in requirement.sources:
+        if not source.locator or source.locator.kind != "table_cell":
+            return False
+        row, separator, column = source.locator.path.partition("/cell/")
+        if not separator:
+            return False
+        rows.add((source.version_id, row))
+        cells.add(column.split("/", 1)[0])
+    return len(rows) == 1 and len(cells) >= 3
+
+
 def compact_candidate_quote(evidence: RequirementEvidenceContext, texts: dict[str, str]) -> None:
     # References replace only verified exact substrings of supplied text.
     # Unverified candidate claims remain literal, visibly distinct from source.
@@ -291,6 +306,11 @@ class ClarificationContextBuilder:
                 )
                 for index, requirement in enumerate(requirements)
             ],
+            review_rows=[
+                f"r{index}" for index, item in enumerate(requirements) if grouped_row(item)
+            ]
+            if questions_contract(pipeline_versions).check_rows
+            else [],
             history=[
                 QuestionHistoryContext(
                     id=question.id,

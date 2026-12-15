@@ -5,9 +5,12 @@ from solution_architect_ai.application.internal.prompts.review_evidence_prompt i
 )
 from solution_architect_ai.application.models.inbound.answer_review import AssumptionPurpose
 
-PROMPT_VERSION: Final = "assumption-review-3"
+PROMPT_VERSION: Final = "assumption-review-4"
 INSTRUCTIONS: Final = (
     (
+        "First set output_language to the language name of the LAST USER message in conversation. "
+        "Then compose candidate from scratch in output_language, including every nested field and "
+        "the retained question text. Preserve original names, IDs and exact quotes. "
         "Draft only the selected purpose. Set question and unused outcomes to null. Acceptance is "
         "provisional. For accept or replace return kind=assumption with the agreed text, basis, "
         "narrow scope, responsible person named verbatim in a user quote, verification condition, "

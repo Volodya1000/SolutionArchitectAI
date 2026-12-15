@@ -18,6 +18,7 @@ from solution_architect_ai.application.internal.context.clarifications.selected_
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
     ClarificationSelection,
     ClarificationSet,
+    RowSelection,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
@@ -71,7 +72,11 @@ class ClarificationAgent:
         return map_clarification_questions(payload, context)
 
     @staticmethod
-    def schema(context: ClarificationContext) -> type[ClarificationSet | ClarificationSelection]:
+    def schema(
+        context: ClarificationContext,
+    ) -> type[ClarificationSet | ClarificationSelection | RowSelection]:
+        if context.payload.review_rows:
+            return RowSelection
         return ClarificationSelection if uses_question_selection(context) else ClarificationSet
 
     async def clarify_selection(
@@ -81,12 +86,14 @@ class ClarificationAgent:
             context, requirement_ids=frozenset(str(item.id) for item in context.requirements)
         )
 
-        def validate(selection: ClarificationSelection) -> None:
+        def validate(selection: ClarificationSelection | RowSelection) -> None:
             validate_clarifications(bind_clarification_selection(selection, context), context)
 
-        selection: ClarificationSelection = await self.structured_output_generator.generate(
+        selection: (
+            ClarificationSelection | RowSelection
+        ) = await self.structured_output_generator.generate(
             context.part.request(context.profile),
-            ClarificationSelection,
+            RowSelection if context.payload.review_rows else ClarificationSelection,
             budget,
             validator=validate,
         )

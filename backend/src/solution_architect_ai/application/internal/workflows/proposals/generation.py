@@ -91,6 +91,7 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
     DesignPreview,
     DesignPreviewStatus,
 )
+from solution_architect_ai.application.internal.models.design_routes import RoutedResponse
 from solution_architect_ai.application.internal.models.dialogue import (
     DialogueResponse,
     DialogueReview,
@@ -98,7 +99,6 @@ from solution_architect_ai.application.internal.models.dialogue import (
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.models.first_design_models import (
     FirstDesignQuestion,
-    FirstDesignResponse,
 )
 from solution_architect_ai.application.internal.models.proposal_state import ProposalState
 from solution_architect_ai.application.models.inbound.first_design import (
@@ -479,7 +479,7 @@ class ProposalGenerationWorkflow:
         elif isinstance(context, FirstDesignContext):
             async with self.runtime.capacity.hold():
                 budget.check()
-                response: FirstDesignResponse = await self.runtime.agent.first_design(
+                response: RoutedResponse = await self.runtime.agent.first_design(
                     context, self.runtime.profile, budget
                 )
             parsed: FirstDesign | FirstDesignQuestion = response.unpack()

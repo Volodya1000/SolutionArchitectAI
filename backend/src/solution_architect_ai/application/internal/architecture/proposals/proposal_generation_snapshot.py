@@ -27,9 +27,7 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     InteractionDesignResponse,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
-from solution_architect_ai.application.internal.models.first_design_models import (
-    FirstDesignResponse,
-)
+from solution_architect_ai.application.internal.models.design_routes import RoutedResponse
 from solution_architect_ai.application.internal.prompts.correction import (
     CORRECTION_HASH,
     DESIGN_GUIDANCE,
@@ -87,8 +85,8 @@ def generation_snapshot(
         schema, inputs = dialogue_schema(context.command.intent), dialogue_messages(context)
         prompt, contract = DIALOGUE_VERSION, "architecture-dialogue/v3"
     elif isinstance(context, FirstDesignContext):
-        schema, inputs = FirstDesignResponse, first_messages(context)
-        prompt, contract = FIRST_PROMPT_VERSION, "initial-design/v1"
+        schema, inputs = RoutedResponse, first_messages(context)
+        prompt, contract = FIRST_PROMPT_VERSION, "initial-design/v2"
     else:
         schema = {"interactions": InteractionDesignResponse, "data_flows": DataDesignResponse}.get(
             context.design_scope, ComponentDesignResponse

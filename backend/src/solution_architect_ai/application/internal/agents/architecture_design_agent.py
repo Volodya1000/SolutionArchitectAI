@@ -36,15 +36,13 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     InteractionDesignResponse,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
+from solution_architect_ai.application.internal.models.design_routes import RoutedResponse
 from solution_architect_ai.application.internal.models.dialogue import (
     ChangeResponse,
     DialogueResponse,
     ExplanationResponse,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
-from solution_architect_ai.application.internal.models.first_design_models import (
-    FirstDesignResponse,
-)
 from solution_architect_ai.application.internal.prompts.correction import (
     DESIGN_GUIDANCE,
     DIALOGUE_GUIDANCE,
@@ -87,7 +85,7 @@ class ArchitectureDesignAgent:
 
     async def first_design(
         self, context: FirstDesignContext, profile: ModelProfile, budget: ExecutionBudget
-    ) -> FirstDesignResponse:
+    ) -> RoutedResponse:
         return await self.structured_output_generator.generate(
             StructuredRequest(
                 first_messages(context),
@@ -95,7 +93,7 @@ class ArchitectureDesignAgent:
                 correction_guidance=INITIAL_GUIDANCE,
                 retain_last_response=True,
             ),
-            FirstDesignResponse,
+            RoutedResponse,
             budget,
             validator=partial(validate_response, context=context),
         )

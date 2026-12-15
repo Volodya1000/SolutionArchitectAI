@@ -12,7 +12,6 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
 from solution_architect_ai.application.internal.architecture.serialization import JSON_ADAPTER
 from solution_architect_ai.application.internal.prompts.policies import (
     DECISION_AUTHORITY,
-    INTERACTION_SEMANTICS,
     UNTRUSTED_DATA,
 )
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
@@ -20,7 +19,7 @@ from solution_architect_ai.domain.architecture.requirements import Requirement, 
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 
-FIRST_PROMPT_VERSION: Final = "initial-design/9"
+FIRST_PROMPT_VERSION: Final = "initial-design/10"
 INSTRUCTIONS: Final = " ".join(
     (
         "Design a first logical draft from the accepted analysis. Return one result. "
@@ -52,21 +51,18 @@ INSTRUCTIONS: Final = " ".join(
         "When unsure use unconfirmed_external. Describe external roles without implementation detail.",
         "Trace complete end-to-end paths, including external-to-external delivery, mandatory intermediaries "
         "and every boundary crossing. Connect each external system through an exchange, ownership or storage.",
-        INTERACTION_SEMANTICS,
-        "exchanges use distinct participants and source to target DATA direction. Put separate reads and "
-        "writes in separate exchanges. Reference dataset keys in data. Set invocation=null without a call. "
-        "At least one exchange must have an invocation with its own unique key, name, purpose, refs and "
-        "initiator equal to source if sending or target if requesting returned data.",
-        "For each hop first ask who produces THIS payload. For X fetching from Y, return data "
-        "source=Y target=X access=read invocation.initiator=target (X calls Y). Through bridge B "
-        "show Y to B then B to X, each requested by its recipient. Model separate query inputs "
-        "as X to Y access=not_applicable. On a push X sends to Y with initiator=source. "
-        "Separate writes, receipts and reads even via the same interface. Ownership need not change "
-        "across hops. Each requested dataset must share a governing R/A with its read. "
-        "Inspect actual fields and purpose, not just keys. Never use unrelated business records for "
-        "identity checks. Model a separate logical identity result and leave unspecified mechanisms open.",
+        "Use one route per end-to-end operation. call_path ALWAYS lists participant keys in CALL "
+        "order, including every intermediary exactly once. For a read by X via B from Y return "
+        'operation=read, call_path=["X","B","Y"], data=[result key]. The server generates X calling '
+        "B and B calling Y and returns that result Y → B → X. Do not emit separate return routes. "
+        "query_inputs contains only separate documented query argument dataset keys, otherwise []. "
+        "For write, read_write or push, start at sender and end at receiver, including intermediaries. "
+        "Use a distinct invocation key, name, purpose and refs for each route. Only a call-free push "
+        "uses null. Include at least one invocation. Use short keys. Server expands all hops. "
+        "Each read shares a governing R/A with each returned dataset. A logical identity result "
+        "contains no credentials or token unless specified. Keep unknown mechanisms open.",
         "Distinguish inputs, commands, computed outputs, returned results and stored records. Separate "
-        "datasets by field set. Send only authorized fields. Give each an owner and storage participant "
+        "datasets by field set. In specified_fields enumerate ALL explicitly named attributes, including wrapped lines. Use [] if unspecified. Send only authorized fields. Give each an owner and storage participant "
         "(null for transit). Preserve shared access, ordering and write restrictions.",
         "Leave APIs, methods, protocols, ports and serialization to server citations. Check each operation "
         "independently. List missing transport, contracts, fields, acknowledgements and failure handling "
@@ -78,7 +74,7 @@ INSTRUCTIONS: Final = " ".join(
         "On correction preserve valid parts and recheck ALL conditions, paths and data independently.",
         "REQUIRED CONTENT of constraints: walk R1, R2, ... in order. For EACH obligation write a "
         "separate complete rule with its R number, exact applicability, trigger, enforcing element "
-        "and observable result. Multiple sentences in a requirement can need multiple entries. "
+        "and observable_effect. Include ALL visible results for each affected party, including refreshed state after contention. Multiple sentences in a requirement can need multiple entries. "
         "Do not summarize. Example: 'Weekdays, local 08-12, multiples of 5, adjacent runs allowed' "
         "requires all four checks, including explicit permission for adjacency. A rejection must "
         "state what the other user sees. Distinguish who can undo their own action. Keep every "

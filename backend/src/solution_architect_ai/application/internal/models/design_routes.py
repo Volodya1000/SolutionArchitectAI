@@ -1,0 +1,162 @@
+"""One operation in call order. Derive the payload direction on every leg."""
+
+from itertools import pairwise
+from typing import Annotated, Literal, Self
+
+from pydantic import Field, model_validator
+
+from solution_architect_ai.application.internal.models.first_design_models import (
+    FirstDesignQuestion,
+)
+from solution_architect_ai.application.models.inbound.first_design import (
+    Description,
+    DesignCall,
+    DesignData,
+    DesignFlow,
+    DesignItem,
+    DesignRecord,
+    FirstDesign,
+    LocalKey,
+    Name,
+    Participant,
+    ProjectAssumption,
+)
+
+
+class Route(DesignItem):
+    call_path: Annotated[tuple[LocalKey, ...], Field(min_length=2, max_length=40)]
+    operation: Literal["read", "write", "read_write", "push"]
+    data: Annotated[tuple[LocalKey, ...], Field(min_length=1, max_length=40)]
+    query_inputs: Annotated[tuple[LocalKey, ...], Field(max_length=40)]
+    invocation: DesignItem | None
+
+    @model_validator(mode="after")
+    def check_operation(self) -> Self:
+        if self.invocation is None and self.operation != "push":
+            raise ValueError("Only a push may omit its call")
+        if self.query_inputs and (
+            self.operation != "read" or set(self.query_inputs) & set(self.data)
+        ):
+            raise ValueError("Query inputs must be separate from returned data")
+        if len(set(self.call_path)) != len(self.call_path):
+            raise ValueError("Repeated participant in call path")
+        return self
+
+    def expand(self, calls: list[DesignCall], flows: list[DesignFlow]) -> None:
+        read: bool = self.operation == "read"
+        caller: str
+        provider: str
+        for index, (caller, provider) in enumerate(pairwise(self.call_path), 1):
+            suffix: str = f"_{index}" if index > 1 else ""
+            label: str = f" ({index})" if len(self.call_path) > 2 else ""
+            call: str | None = None
+            if self.invocation:
+                call = self.invocation.key + suffix
+                calls.append(
+                    DesignCall(
+                        key=call,
+                        name=self.invocation.name + label,
+                        purpose=self.invocation.purpose,
+                        refs=self.invocation.refs,
+                        caller=caller,
+                        target=provider,
+                    )
+                )
+            if self.query_inputs:
+                flows.append(
+                    DesignFlow(
+                        key=self.key + "_in" + suffix,
+                        name=f"{self.name} →{label}",
+                        purpose=self.purpose,
+                        refs=self.refs,
+                        source=caller,
+                        target=provider,
+                        data=self.query_inputs,
+                        access="not_applicable",
+                        call=call,
+                    )
+                )
+            flows.append(
+                DesignFlow(
+                    key=self.key + suffix,
+                    name=self.name + label,
+                    purpose=self.purpose,
+                    refs=self.refs,
+                    source=provider if read else caller,
+                    target=caller if read else provider,
+                    data=self.data,
+                    access="not_applicable" if self.operation == "push" else self.operation,
+                    call=call,
+                )
+            )
+
+
+class LogicalData(DesignData):
+    specified_fields: Annotated[tuple[Name, ...], Field(max_length=60)]
+
+    def dataset(self) -> DesignData:
+        fields: str = ", ".join(self.specified_fields)
+        return DesignData(
+            key=self.key,
+            name=self.name,
+            refs=self.refs,
+            owner=self.owner,
+            storage=self.storage,
+            purpose=f"{self.purpose} ({fields})" if fields else self.purpose,
+        )
+
+
+class Enforcement(DesignRecord):
+    rule: Description
+    observable_effect: Description
+
+
+class RoutedPacket(DesignRecord):
+    tag: Literal["propose_initial_architecture"]
+    system: DesignItem
+    exclusions: Description
+    rationale: Description
+    alternative: Description
+    consequences: Description
+    constraints: Annotated[tuple[Enforcement, ...], Field(min_length=1, max_length=60)]
+    unknowns: Annotated[tuple[Description, ...], Field(max_length=30)]
+    participants: Annotated[tuple[Participant, ...], Field(min_length=2, max_length=40)]
+    datasets: Annotated[tuple[LogicalData, ...], Field(min_length=1, max_length=40)]
+    routes: Annotated[tuple[Route, ...], Field(min_length=1, max_length=40)]
+    assumptions: Annotated[tuple[ProjectAssumption, ...], Field(max_length=12)]
+
+    def design(self) -> FirstDesign:
+        calls: list[DesignCall] = []
+        flows: list[DesignFlow] = []
+        for route in self.routes:
+            route.expand(calls, flows)
+        return FirstDesign(
+            tag=self.tag,
+            system=self.system,
+            exclusions=self.exclusions,
+            rationale=self.rationale,
+            alternative=self.alternative,
+            consequences=self.consequences,
+            constraints=tuple(
+                f"{entry.rule} — {entry.observable_effect}" for entry in self.constraints
+            ),
+            unknowns=self.unknowns,
+            participants=self.participants,
+            datasets=tuple(item.dataset() for item in self.datasets),
+            calls=tuple(calls),
+            flows=tuple(flows),
+            assumptions=self.assumptions,
+        )
+
+    @model_validator(mode="after")
+    def check_expanded_limits(self) -> Self:
+        # Generated suffixes, combined descriptions and hop counts share public DTO bounds.
+        self.design()
+        return self
+
+
+class RoutedResponse(DesignRecord):
+    result: RoutedPacket | FirstDesignQuestion
+
+    def unpack(self) -> FirstDesign | FirstDesignQuestion:
+        return self.result.design() if isinstance(self.result, RoutedPacket) else self.result

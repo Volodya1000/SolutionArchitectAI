@@ -7,6 +7,7 @@ from solution_architect_ai.application.errors.proposal_errors import (
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
 )
+from solution_architect_ai.application.internal.models.design_routes import RoutedResponse
 from solution_architect_ai.application.internal.models.first_design_models import (
     FirstDesignResponse,
 )
@@ -208,7 +209,9 @@ def _validate_requested_data(design: FirstDesign) -> None:
             )
 
 
-def validate_response(response: FirstDesignResponse, context: FirstDesignContext) -> None:
+def validate_response(
+    response: FirstDesignResponse | RoutedResponse, context: FirstDesignContext
+) -> None:
     if isinstance(design := response.unpack(), FirstDesign):
         validate_design(design, context, exact_quotes=True)
         _validate_requested_data(design)

@@ -116,6 +116,7 @@ class ConflictFormat(StrEnum):
 @dataclass(frozen=True)
 class QuestionRevision(PromptRevision):
     inputs: QuestionFormat
+    check_rows: bool = False
 
 
 @dataclass(frozen=True)
@@ -164,10 +165,12 @@ QUESTIONS: Final = (
     QuestionRevision("clarify-15", release_revisions.CLARIFICATION_15, QuestionFormat.VERBATIM),
     QuestionRevision("clarify-16", release_revisions.CLARIFICATION_16, QuestionFormat.VERBATIM),
     QuestionRevision("clarify-17", release_revisions.CLARIFICATION_17, QuestionFormat.VERBATIM),
+    QuestionRevision("clarify-18", release_revisions.CLARIFICATION_18, QuestionFormat.VERBATIM),
     QuestionRevision(
         clarification_prompt.PROMPT_VERSION,
         clarification_prompt.SYSTEM_PROMPT,
         QuestionFormat.VERBATIM,
+        check_rows=True,
     ),
 )
 REVIEWS: Final = (

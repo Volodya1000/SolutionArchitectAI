@@ -2,13 +2,14 @@ import gzip
 import json
 from dataclasses import replace
 from datetime import UTC, datetime
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 from typing import Final
 from uuid import UUID, uuid4
 
 import pytest
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from backend.test_helpers.architecture_pin_boundaries import pinned_boundary_model
 from backend.test_helpers.clarification_models import referenced_requirement
@@ -37,12 +38,19 @@ from solution_architect_ai.application.internal.context.clarifications.answer_va
 from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
+from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
+    check_row_outcomes,
+)
+from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    RowSelection,
+)
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
 from solution_architect_ai.application.internal.models.clarification_review_models import (
     ClarificationReviewResult,
 )
+from solution_architect_ai.application.internal.models.design_routes import Route, RoutedResponse
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.models.first_design_models import (
     DesignPacket,
@@ -54,6 +62,7 @@ from solution_architect_ai.application.internal.prompts.extraction_pipeline impo
     HISTORICAL,
     current_extraction_pipeline_versions,
 )
+from solution_architect_ai.application.internal.prompts.first_design_prompt import first_messages
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
 )
@@ -67,6 +76,11 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     SourceVersion,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.first_design import (
+    DesignCall,
+    DesignFlow,
+    FirstDesign,
+)
 from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
@@ -219,6 +233,15 @@ async def test_required_external_result_survives_review() -> None:
 
 
 async def test_p04_actor_confirmation_is_separate_from_issue_and_duration() -> None:
+    context: ClarificationContext = saved_conflict_context()
+    original: ClarificationContext = ClarificationContextBuilder().build_fragments(
+        context.part.fragments,
+        list(context.requirements),
+        [],
+        [],
+        PROFILE,
+        pipeline_versions=next(r for r in HISTORICAL if r.questions == "clarify-18").versions(),
+    )
     model: Replay = Replay(
         recorded("subject-H"),
         recorded("check_subject1-H"),
@@ -229,7 +252,7 @@ async def test_p04_actor_confirmation_is_separate_from_issue_and_duration() -> N
     )
     result: ClarificationReviewResult = await ClarificationReview(
         ClarificationAgent(conflict_generator(model))
-    ).run(replace(saved_conflict_context(), profile=PROFILE), conflict_budget())
+    ).run(original, conflict_budget())
     assert [(q.gap_key.split(":", 1)[1], q.blocks_completion) for q in result.questions] == [
         ("issue_confirmation_failure", True),
         ("reserve_duration_conflict", True),
@@ -242,6 +265,10 @@ def room_context() -> FirstDesignContext:
             "initial_retry-L"
         ]["messages"][1]["content"]
     )
+    return design_context(manifest)
+
+
+def design_context(manifest: str) -> FirstDesignContext:
     requirements: dict[str, dict[str, object]] = json.loads(manifest)["requirements"]
     model: ArchitectureModel = pinned_boundary_model(uuid4())
     assert model.analysis
@@ -317,8 +344,11 @@ async def test_correction_cannot_pass_the_archived_errors_or_drop_the_call() -> 
     budget.correction_retries = 1
     model: Replay = Replay(recorded("initial-L"), recorded("initial_retry-L"))
     with pytest.raises(StructuredGenerationFailure) as failure:
-        await ArchitectureDesignAgent(conflict_generator(model)).first_design(
-            basis, PROFILE, budget
+        await conflict_generator(model).generate(
+            StructuredRequest(first_messages(basis), PROFILE, retain_last_response=True),
+            FirstDesignResponse,
+            budget,
+            validator=partial(validate_response, context=basis),
         )
     assert failure.value.diagnostic
     assert "auth_check" in failure.value.diagnostic
@@ -335,3 +365,191 @@ async def test_inconclusive_reassessment_preserves_business_blocker_and_budget()
     assert len(result.questions) == 1
     assert result.questions[0].blocks_completion
     assert budget.requests == 3
+
+
+async def test_incomplete_table_scan_cannot_skip_the_other_operations() -> None:
+    source: ClarificationContext = replace(saved_conflict_context(), profile=PROFILE)
+    old: str = acceptance_event("receive", 28)
+    budget: ExecutionBudget = conflict_budget()
+    budget.correction_retries = 0
+    with pytest.raises(StructuredGenerationFailure) as failure:
+        await ClarificationAgent(conflict_generator(Replay(old))).clarify(source, budget)
+    assert "outcomes" in str(failure.value.diagnostic)
+    assert budget.requests == 1
+
+
+def acceptance_event(event: str, number: int) -> str:
+    return TypeAdapter(str).validate_python(
+        next(
+            e["text"] if event == "receive" else e["messages"][1]["content"]
+            for e in json.loads(gzip.decompress((ROOT / "acceptance.json.gz").read_bytes()))[
+                "events"
+            ]
+            if e["event"] == event and e["id"] == number
+        )
+    )
+
+
+def test_pending_choice_requires_exact_coverage_and_its_own_question() -> None:
+    context: ClarificationContext = saved_conflict_context()
+    assert context.payload.review_rows == ["r6", "r7", "r8"]
+    outcomes: list[dict[str, str | None]] = [
+        {
+            "requirement_id": key,
+            "operation": action,
+            "completion": result,
+            "reason": reason,
+            "status": "receipt_pending" if key == "r7" else "settled",
+            "gap_key": "issue_confirmation_failure" if key == "r7" else None,
+        }
+        for key, action, result, reason in [
+            ("r6", "Reserve", "Actor confirms", "Notification only"),
+            ("r7", "Issue", "Recipient gets both IDs", "No receipt rule"),
+            ("r8", "Cancel", "Release", "Repeat is idempotent"),
+        ]
+    ]
+    selection: RowSelection = RowSelection.model_validate(
+        {"outcomes": outcomes, **json.loads(recorded("subject-H"))}
+    )
+    check_row_outcomes(selection, context)
+    selection.questions.pop(1)
+    with pytest.raises(EvidenceValidationFailure, match="blocking question"):
+        check_row_outcomes(selection, context)
+    selection.outcomes[1] = selection.outcomes[0]
+    with pytest.raises(EvidenceValidationFailure, match="exactly once"):
+        check_row_outcomes(selection, context)
+
+
+@pytest.mark.parametrize(("number", "field"), [(31, "participants"), (32, "fetch_lab_result_req")])
+def test_original_bridge_responses_fail_for_different_reasons(number: int, field: str) -> None:
+    basis: FirstDesignContext = design_context(acceptance_event("send", 31))
+    response: FirstDesignResponse = FirstDesignResponse.model_validate_json(
+        acceptance_event("receive", number)
+    )
+    with pytest.raises(EvidenceValidationFailure) as failure:
+        validate_response(response, basis)
+    assert failure.value.field_path == field
+
+
+def routed_answer(*, bridge: bool) -> str:
+    old: DesignPacket = DesignPacket.model_validate(
+        json.loads(acceptance_event("receive", 31))["result"]
+    )
+    middle: list[str] = ["bridge"] if bridge else []
+    routes: list[dict[str, object]] = []
+    for exchange in old.exchanges:
+        assert exchange.invocation
+        routes.append(
+            {
+                **exchange.model_dump(include={"key", "name", "purpose", "refs", "data"}),
+                "operation": exchange.access,
+                "query_inputs": [],
+                "call_path": [
+                    "controller",
+                    *middle,
+                    "laboratory" if exchange.access == "read" else "journal",
+                ],
+                "invocation": exchange.invocation.model_dump(exclude={"initiator"}),
+            }
+        )
+    return json.dumps(
+        {
+            "result": {
+                **old.model_dump(exclude={"exchanges", "datasets", "constraints"}),
+                "datasets": [{**d.model_dump(), "specified_fields": []} for d in old.datasets],
+                "constraints": [
+                    {"rule": rule, "observable_effect": "Контроллер проверяет условие"}
+                    for rule in old.constraints
+                ],
+                "routes": routes,
+            }
+        }
+    )
+
+
+async def test_corrected_path_keeps_read_and_write_distinct_after_unpack() -> None:
+    basis: FirstDesignContext = design_context(acceptance_event("send", 31))
+    budget: ExecutionBudget = conflict_budget()
+    budget.correction_retries = 1
+    model: Replay = Replay(routed_answer(bridge=False), routed_answer(bridge=True))
+    response: RoutedResponse = await ArchitectureDesignAgent(
+        conflict_generator(model)
+    ).first_design(basis, PROFILE, budget)
+    assert (budget.requests, budget.corrections) == (2, 1)
+    design: FirstDesign | FirstDesignQuestion = response.unpack()
+    assert isinstance(design, FirstDesign)
+    assert [(call.key, call.caller, call.target) for call in design.calls] == [
+        ("invoke_fetch", "controller", "bridge"),
+        ("invoke_fetch_2", "bridge", "laboratory"),
+        ("invoke_send", "controller", "bridge"),
+        ("invoke_send_2", "bridge", "journal"),
+    ]
+    assert [(f.call, f.source, f.target, f.access, f.data) for f in design.flows] == [
+        ("invoke_fetch", "bridge", "controller", "read", ("test_result",)),
+        ("invoke_fetch_2", "laboratory", "bridge", "read", ("test_result",)),
+        ("invoke_send", "controller", "bridge", "write", ("release_act",)),
+        ("invoke_send_2", "bridge", "journal", "write", ("release_act",)),
+    ]
+
+
+def test_query_arguments_share_calls_across_two_intermediaries_and_push_has_no_return() -> None:
+    route: Route = Route.model_validate(
+        {
+            "key": "lookup",
+            "name": "Measurement",
+            "purpose": "Check value",
+            "refs": ["R1"],
+            "call_path": ["user", "proxy", "relay", "sensor"],
+            "operation": "read",
+            "data": ["value"],
+            "query_inputs": ["id"],
+            "invocation": {"key": "ask", "name": "Lookup", "purpose": "Fetch", "refs": ["R1"]},
+        }
+    )
+    calls: list[DesignCall] = []
+    flows: list[DesignFlow] = []
+    route.expand(calls, flows)
+    route.model_copy(
+        update={
+            "operation": "push",
+            "query_inputs": [],
+            "call_path": ["sensor", "log"],
+            "invocation": None,
+            "key": "note",
+        }
+    ).expand(calls, flows)
+    assert [(c.caller, c.target) for c in calls] == [
+        ("user", "proxy"),
+        ("proxy", "relay"),
+        ("relay", "sensor"),
+    ]
+    assert [(f.source, f.target, f.call, f.data) for f in flows] == [
+        ("user", "proxy", "ask", ("id",)),
+        ("proxy", "user", "ask", ("value",)),
+        ("proxy", "relay", "ask_2", ("id",)),
+        ("relay", "proxy", "ask_2", ("value",)),
+        ("relay", "sensor", "ask_3", ("id",)),
+        ("sensor", "relay", "ask_3", ("value",)),
+        ("sensor", "log", None, ("value",)),
+    ]
+    with pytest.raises(ValidationError, match="separate"):
+        route.model_copy(update={"query_inputs": ["value"]})
+    with pytest.raises(ValidationError, match="omit"):
+        route.model_copy(update={"invocation": None})
+
+
+async def test_wrong_returned_dataset_after_routing_still_fails_validation() -> None:
+    basis: FirstDesignContext = design_context(acceptance_event("send", 31))
+    invalid: str = routed_answer(bridge=True).replace(
+        '"data": ["test_result"]', '"data": ["release_act"]'
+    )
+    budget: ExecutionBudget = conflict_budget()
+    budget.correction_retries = 1
+    model: Replay = Replay(routed_answer(bridge=False), invalid)
+    with pytest.raises(StructuredGenerationFailure) as failure:
+        await ArchitectureDesignAgent(conflict_generator(model)).first_design(
+            basis, PROFILE, budget
+        )
+    assert "fetch_result" in str(failure.value.diagnostic)
+    assert "release_act" in str(failure.value.diagnostic)
+    assert (budget.requests, budget.corrections) == (2, 1)

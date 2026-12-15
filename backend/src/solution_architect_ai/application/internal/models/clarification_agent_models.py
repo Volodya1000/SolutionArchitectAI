@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 
@@ -34,4 +34,18 @@ class QuestionSelection(DTO):
 
 
 class ClarificationSelection(DTO):
+    questions: Annotated[list[QuestionSelection], Field(max_length=100)]
+
+
+class RowOutcome(DTO):
+    requirement_id: Text
+    operation: Text
+    completion: Text
+    status: Literal["settled", "lookup", "receipt_pending", "registration_pending", "other"]
+    reason: Text
+    gap_key: Text | None
+
+
+class RowSelection(DTO):
+    outcomes: list[RowOutcome]
     questions: Annotated[list[QuestionSelection], Field(max_length=100)]

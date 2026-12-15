@@ -7,6 +7,7 @@ from solution_architect_ai.application.internal.models.clarification_agent_model
     ClarificationSet,
     QuestionCandidate,
     QuestionSelection,
+    RowSelection,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
@@ -67,9 +68,34 @@ def subject_requirement_ids(sources: list[SourceRef], context: ClarificationCont
     ]
 
 
+def check_row_outcomes(selection: RowSelection, context: ClarificationContext) -> None:
+    expected: set[str] = set(context.payload.review_rows)
+    actual: list[str] = [item.requirement_id for item in selection.outcomes]
+    if set(actual) != expected or len(actual) != len(expected):
+        raise EvidenceValidationFailure("outcomes", "Cover each review_rows ID exactly once.")
+    rows: dict[str, list[str]] = {r.id: r.fragment_ids for r in context.payload.requirements}
+    questions: dict[str, QuestionSelection] = {q.gap_key: q for q in selection.questions}
+    for item in selection.outcomes:
+        if item.status not in {"receipt_pending", "registration_pending"}:
+            if item.gap_key is not None:
+                raise EvidenceValidationFailure("outcomes", "Only pending outcomes link a gap.")
+            continue
+        question: QuestionSelection | None = questions.get(item.gap_key or "")
+        if (
+            not question
+            or not question.blocking
+            or not set(rows[item.requirement_id]).issubset(question.subject_fragment_ids)
+        ):
+            raise EvidenceValidationFailure(
+                "outcomes", "Link pending outcomes to a blocking question citing the whole row."
+            )
+
+
 def bind_clarification_selection(
-    selection: ClarificationSelection, context: ClarificationContext
+    selection: ClarificationSelection | RowSelection, context: ClarificationContext
 ) -> ClarificationSet:
+    if isinstance(selection, RowSelection):
+        check_row_outcomes(selection, context)
     return ClarificationSet(
         questions=[bind_question_selection(candidate, context) for candidate in selection.questions]
     )
