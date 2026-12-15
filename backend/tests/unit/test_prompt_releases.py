@@ -26,6 +26,8 @@ from solution_architect_ai.application.models.inbound.extraction_pipeline_models
 
 # Captured from d1b1a42f. These hashes pin recovery inputs, not wording quality.
 BASELINE: Final[set[str]] = {
+    # 46f5fee3
+    "48cf5431d0837aba13025605d70c8267471bbf48ca852f45404293494311ed86",
     # c86fd4cd
     "9f9d83ef50fbfcb49b486d3a2ef943e36b6448f6607ff501d79b7aa36ca9508a",
     # 6ca43603
@@ -80,11 +82,17 @@ def test_all_baseline_releases_are_recoverable_with_the_original_text() -> None:
         )
         assert questions_contract(restored).check_rows == (
             restored.clarification_contract_version
-            in {"clarification-3", "clarification-4", "clarification-5"}
+            in {"clarification-3", "clarification-4", "clarification-5", "clarification-6"}
         )
         assert questions_contract(restored).inputs.selection == (
             restored.clarification_contract_version
-            in {"clarification-2", "clarification-3", "clarification-4", "clarification-5"}
+            in {
+                "clarification-2",
+                "clarification-3",
+                "clarification-4",
+                "clarification-5",
+                "clarification-6",
+            }
         )
 
 

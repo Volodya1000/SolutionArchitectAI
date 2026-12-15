@@ -120,6 +120,7 @@ class QuestionRevision(PromptRevision):
     check_rows: bool = False
     separate_conflicts: bool = False
     classify_result: bool = False
+    bind_result: bool = False
 
 
 @dataclass(frozen=True)
@@ -180,12 +181,20 @@ QUESTIONS: Final = (
         separate_conflicts=True,
     ),
     QuestionRevision(
+        "clarify-21",
+        release_revisions.CLARIFICATION_21,
+        QuestionFormat.VERBATIM,
+        check_rows=True,
+        separate_conflicts=True,
+        classify_result=True,
+    ),
+    QuestionRevision(
         clarification_prompt.PROMPT_VERSION,
         clarification_prompt.SYSTEM_PROMPT,
         QuestionFormat.VERBATIM,
         check_rows=True,
         separate_conflicts=True,
-        classify_result=True,
+        bind_result=True,
     ),
 )
 REVIEWS: Final = (
@@ -266,6 +275,14 @@ REVIEWS: Final = (
         ReviewInput.DENSE,
         ReviewOutput.CHECKS,
         reassess_uncertain=True,
+    ),
+    ReviewRevision(
+        "clarify-review-21",
+        release_revisions.SOURCE_REVIEW_21,
+        ReviewInput.DENSE,
+        ReviewOutput.CHECKS,
+        reassess_uncertain=True,
+        include_choice=True,
     ),
     ReviewRevision(
         clarification_review_prompt.PROMPT_VERSION,

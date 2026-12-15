@@ -129,6 +129,20 @@ class NoAlternative(DesignRecord):
     reason_no_compliant_option: Description
 
 
+def expand_dependencies(
+    item: ProjectAssumption, expansions: dict[str, tuple[str, ...]]
+) -> ProjectAssumption:
+    # A route and its invocation may explicitly support the same assumption.
+    if len(set(item.depends_on)) != len(item.depends_on):
+        raise ValueError("Duplicate assumption dependency")
+    keys: tuple[str, ...] = tuple(
+        dict.fromkeys(
+            key for source in item.depends_on for key in expansions.get(source, (source,))
+        )
+    )
+    return item.model_copy(update={"depends_on": keys})
+
+
 class RoutedPacket(DesignRecord):
     tag: Literal["propose_initial_architecture"]
     system: DesignItem
@@ -146,8 +160,14 @@ class RoutedPacket(DesignRecord):
     def design(self) -> FirstDesign:
         calls: list[DesignCall] = []
         flows: list[DesignFlow] = []
+        expansions: dict[str, tuple[str, ...]] = {}
         for route in self.routes:
+            call_start, flow_start = len(calls), len(flows)
             route.expand(calls, flows)
+            invoked: tuple[str, ...] = tuple(c.key for c in calls[call_start:])
+            expansions[route.key] = (*[f.key for f in flows[flow_start:]], *invoked)
+            if route.invocation:
+                expansions[route.invocation.key] = invoked
         return FirstDesign(
             tag=self.tag,
             system=self.system,
@@ -167,7 +187,7 @@ class RoutedPacket(DesignRecord):
             datasets=tuple(item.dataset() for item in self.datasets),
             calls=tuple(calls),
             flows=tuple(flows),
-            assumptions=self.assumptions,
+            assumptions=tuple(expand_dependencies(item, expansions) for item in self.assumptions),
         )
 
     @model_validator(mode="after")

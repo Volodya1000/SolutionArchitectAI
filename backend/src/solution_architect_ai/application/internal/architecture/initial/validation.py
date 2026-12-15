@@ -95,9 +95,8 @@ def _check_participation(design: FirstDesign) -> None:
     require(
         not missing,
         "participants",
-        "Обнаружены системы без связей. Покажите путь через всех посредников и получателей: "
-        + ", ".join(missing),
-        feedback="Connect all intermediaries and recipients. Missing: " + ", ".join(missing),
+        "Обнаружены системы без связей. Укажите операции этих участников: " + ", ".join(missing),
+        feedback="Missing operation or data role for: " + ", ".join(missing),
     )
 
 

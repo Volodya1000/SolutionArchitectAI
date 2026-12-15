@@ -19,7 +19,7 @@ from solution_architect_ai.domain.architecture.requirements import Requirement, 
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 
-FIRST_PROMPT_VERSION: Final = "initial-design/11"
+FIRST_PROMPT_VERSION: Final = "initial-design/12"
 INSTRUCTIONS: Final = " ".join(
     (
         "Design a first logical draft from the accepted analysis. Return one result. "
@@ -51,6 +51,12 @@ INSTRUCTIONS: Final = " ".join(
         "When unsure use unconfirmed_external. Describe external roles without implementation detail.",
         "Trace complete end-to-end paths, including external-to-external delivery, mandatory intermediaries "
         "and every boundary crossing. Connect each external system through an exchange, ownership or storage.",
+        "First separate operations by the result each provider actually supplies. A prerequisite "
+        "is not a relay. Where sign-in is required, show a separate read of the identity result by the service, "
+        "never as a path for unrelated business data. A read-only reference source returns only its "
+        "own fields. Keep local records separate. Show a path for the user's change and an explicit "
+        "write of the changed record to its own storage, not just an owner or a constraint. Show "
+        "how users view state and who may undo whose changes when specified. Do not assume credentials.",
         "Use one route per end-to-end operation. call_path ALWAYS lists participant keys in CALL "
         "order, including every intermediary exactly once. For a read by X via B from Y return "
         'operation=read, call_path=["X","B","Y"], data=[result key]. The server generates X calling '
@@ -71,7 +77,7 @@ INSTRUCTIONS: Final = " ".join(
         "independently. List missing transport, contracts, fields, acknowledgements and failure handling "
         "in unknowns. Never infer retries, compensation, deadlines, assets or performance guarantees, "
         "even as assumptions. For necessary design assumptions give risks, verification and depends_on "
-        "using design keys only. Otherwise return []. Justify the minimal boundary and compare a feasible "
+        "using original design keys only. A route covers its flows and calls, an invocation its calls. Otherwise return []. Justify the minimal boundary and compare a feasible "
         "alternative differing in a substantive decision, with tradeoffs and conditions for choosing it. "
         "Check it against every hard constraint too. If none is justified, say why in alternative. "
         "On correction preserve valid parts and recheck ALL conditions, paths and data independently.",

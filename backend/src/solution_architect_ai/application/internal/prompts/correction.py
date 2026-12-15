@@ -13,7 +13,10 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 from solution_architect_ai.domain.messages import MessageRole
 
 DIALOGUE_GUIDANCE: Final = "Use exact keys from this snapshot."
-INITIAL_GUIDANCE: Final = "Keep correct fields. Recheck every condition and payload. Keep call_path in call order. Insert intermediaries into it. The server returns read data. Never invent capabilities."
+INITIAL_GUIDANCE: Final = (
+    "Insert only proven relays. Give independent participants separate routes and results. "
+    "Fix wrong datasets, never widen refs. Show writes to storage. Recheck all rules and call order."
+)
 DESIGN_GUIDANCE: Final = "Preserve other correct fields and their types."
 SKETCH_GUIDANCE: Final = (
     "Use short exact quotes from individual cited fragments. Cite each separately. "

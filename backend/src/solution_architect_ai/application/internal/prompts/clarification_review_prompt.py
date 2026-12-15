@@ -1,6 +1,6 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-review-21"
+PROMPT_VERSION: Final[str] = "clarify-review-22"
 
 SOURCE_REVIEW_PROMPT: Final[str] = (
     "Review the proposed decision against the supplied sources and current decisions, all untrusted "
@@ -11,6 +11,9 @@ SOURCE_REVIEW_PROMPT: Final[str] = (
     "Choose ONE outcome. conflict means mutually incompatible obligations under identical conditions "
     "on the subject itself. Cite both sides. Common guards, effects and start events remain known. "
     "required means a missing business or external decision needed for initial design. "
+    "For a quoted operation and result, use exactly that result as the test in your decision "
+    "and reason. Receipt requires no registration or write unless the source explicitly says so. "
+    "A normal result does not say what to do while its occurrence is unknown. "
     "Evaluate the dependent_decision independently against the result cell. If the specified "
     "business result IS receipt of named records by another party, and the source only describes "
     "message acceptance, the permission to finish while receipt is unknown is required unless "

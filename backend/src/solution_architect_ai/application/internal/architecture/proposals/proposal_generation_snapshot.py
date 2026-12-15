@@ -86,7 +86,7 @@ def generation_snapshot(
         prompt, contract = DIALOGUE_VERSION, "architecture-dialogue/v3"
     elif isinstance(context, FirstDesignContext):
         schema, inputs = RoutedResponse, first_messages(context)
-        prompt, contract = FIRST_PROMPT_VERSION, "initial-design/v4"
+        prompt, contract = FIRST_PROMPT_VERSION, "initial-design/v5"
     else:
         schema = {"interactions": InteractionDesignResponse, "data_flows": DataDesignResponse}.get(
             context.design_scope, ComponentDesignResponse

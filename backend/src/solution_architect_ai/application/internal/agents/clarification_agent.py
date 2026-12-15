@@ -16,6 +16,7 @@ from solution_architect_ai.application.internal.context.clarifications.selected_
     uses_question_selection,
 )
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    BoundOperationSelection,
     ClarificationSelection,
     ClarificationSet,
     OperationSelection,
@@ -47,6 +48,8 @@ def selection_schema(
 ) -> type[SelectedQuestions]:
     if not context.payload.review_rows:
         return ClarificationSelection
+    if questions_contract(context.pipeline_versions).bind_result:
+        return BoundOperationSelection
     if questions_contract(context.pipeline_versions).classify_result:
         return OperationSelection
     return (

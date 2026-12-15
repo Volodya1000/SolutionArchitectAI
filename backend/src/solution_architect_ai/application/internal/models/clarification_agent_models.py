@@ -81,4 +81,34 @@ class OperationSelection(DTO):
     questions: Annotated[list[QuestionSelection], Field(max_length=100)]
 
 
-type SelectedQuestions = ClarificationSelection | RowSelection | TableSelection | OperationSelection
+class ExternalResult(DTO):
+    event_fragment_id: Text
+    result_fragment_id: Text
+    language: Literal["ru", "en"]
+    gap_key: Text
+    pending_rule_ids: Annotated[list[Text], Field(max_length=20)]
+    changed_basis: bool = False
+
+
+class BoundOperation(DTO):
+    requirement_id: Text
+    result_kind: Literal[
+        "external_result", "actor_confirmation", "notification", "lookup", "local_change", "other"
+    ]
+    external: ExternalResult | None
+    reason: Text
+
+
+class BoundOperationSelection(DTO):
+    conflicts: Annotated[list[QuestionSelection], Field(max_length=100)]
+    outcomes: list[BoundOperation]
+    questions: Annotated[list[QuestionSelection], Field(max_length=100)]
+
+
+type SelectedQuestions = (
+    ClarificationSelection
+    | RowSelection
+    | TableSelection
+    | OperationSelection
+    | BoundOperationSelection
+)
