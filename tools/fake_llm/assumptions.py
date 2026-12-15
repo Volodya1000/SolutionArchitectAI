@@ -12,31 +12,21 @@ def assumption_candidate(payload: dict[str, object], conversation: list[object])
     verification: dict[str, str] | None = None
     assumption: dict[str, object] | None = None
     question: str | None = None
+    kind: str = "clarify"
     if purpose in {"confirm", "refute"}:
+        kind = "verification"
         verification = {
             "resolution": "confirm" if purpose == "confirm" else "reject",
             "evidence": content,
         }
     elif "Иван" in " ".join(statements):
-        assumption = {
-            "text": "AD подходит только для локального развёртывания.",
-            "basis": "Предложение архитектора",
-            "scope": "Только локальное развёртывание",
-            "open_remainder": "Как аутентифицировать облачное развёртывание?"
-            if purpose == "accept" and "облака" in content
-            else None,
-            "assumption": {
-                "responsible": "Иван",
-                "verification_condition": "Проверка пилота до запуска",
-                "consequences": "Задержка входа при несовместимости",
-                "mitigation": "Проверить пилот до запуска",
-            },
-        }
+        kind = "assumption"
+        assumption = fixture_assumption(purpose, content)
     else:
         question = "Кто отвечает за проверку допущения и каковы её условия?"
     return json.dumps(
         {
-            "kind": "verification" if verification else "assumption" if assumption else "clarify",
+            "kind": kind,
             "assumption": assumption,
             "verification": verification,
             "question": question,
@@ -45,3 +35,20 @@ def assumption_candidate(payload: dict[str, object], conversation: list[object])
         },
         ensure_ascii=False,
     )
+
+
+def fixture_assumption(purpose: object, content: str) -> dict[str, object]:
+    return {
+        "text": "AD подходит только для локального развёртывания.",
+        "basis": "Предложение архитектора",
+        "scope": "Только локальное развёртывание",
+        "open_remainder": "Как аутентифицировать облачное развёртывание?"
+        if purpose == "accept" and "облака" in content
+        else None,
+        "assumption": {
+            "responsible": "Иван",
+            "verification_condition": "Проверка пилота до запуска",
+            "consequences": "Задержка входа при несовместимости",
+            "mitigation": "Проверить пилот до запуска",
+        },
+    }

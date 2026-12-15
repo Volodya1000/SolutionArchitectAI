@@ -21,31 +21,10 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
 def question_scope(
     subject: QuestionSubject | AssumptionSubject, state: ClarificationView
 ) -> ClarificationView:
-    decision: DecisionResult | None = None
-    if isinstance(subject, AssumptionSubject):
-        decision = next((d for d in state.decisions if d.decision_id == subject.decision_id), None)
-        if decision is None:
-            raise Missing("assumption")
-        if (
-            decision.kind != "assumption"
-            or decision.revision != subject.revision
-            or decision.resolution != "pending"
-        ):
-            raise ClarificationConflict("stale_assumption_revision")
-    question_id: UUID = (
-        subject.question_id
-        if isinstance(subject, QuestionSubject)
-        else decision.question_id
-        if decision
-        else subject.decision_id
-    )
-    revision: int = (
-        subject.revision
-        if isinstance(subject, QuestionSubject)
-        else decision.question_revision
-        if decision
-        else 0
-    )
+    question_id: UUID
+    revision: int
+    decision: DecisionResult | None
+    question_id, revision, decision = review_target(subject, state)
     target: ClarificationQuestion | None = next(
         (q for q in state.questions if q.id == question_id), None
     )
@@ -82,6 +61,25 @@ def question_scope(
         decisions=decisions,
         risks=sorted((r for r in state.risks if r.decision_id in decision_ids), key=lambda r: r.id),
     )
+
+
+def review_target(
+    subject: QuestionSubject | AssumptionSubject, state: ClarificationView
+) -> tuple[UUID, int, DecisionResult | None]:
+    if isinstance(subject, QuestionSubject):
+        return subject.question_id, subject.revision, None
+    decision: DecisionResult | None = next(
+        (d for d in state.decisions if d.decision_id == subject.decision_id), None
+    )
+    if decision is None:
+        raise Missing("assumption")
+    if (
+        decision.kind != "assumption"
+        or decision.revision != subject.revision
+        or decision.resolution != "pending"
+    ):
+        raise ClarificationConflict("stale_assumption_revision")
+    return decision.question_id, decision.question_revision, decision
 
 
 def question_sources(state: ClarificationView) -> list[SourceRef]:

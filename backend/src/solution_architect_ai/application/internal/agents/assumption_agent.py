@@ -79,20 +79,28 @@ class AssumptionCandidate(DTO):
             or not any(self.support in m for m in users)
         ):
             raise Conflict("assumption_support_missing")
-        if self.assumption is not None and (
-            command.purpose not in {"accept", "replace"}
-            or not any(self.assumption.assumption.responsible in m for m in users)
-        ):
-            raise Conflict("assumption_support_missing")
+        if self.assumption is not None:
+            check_owner(self.assumption, users, command.purpose)
         if self.verification is not None:
-            expected: str = "confirm" if command.purpose == "confirm" else "reject"
-            if (
-                command.purpose not in {"confirm", "refute"}
-                or self.verification.resolution != expected
-                or not any(self.verification.evidence in m for m in users)
-            ):
-                raise Conflict("verification_evidence_missing")
+            check_verification(self.verification, users, command.purpose)
         return self
+
+
+def check_owner(content: AssumptionContent, users: list[str], purpose: str) -> None:
+    if purpose not in {"accept", "replace"} or not any(
+        content.assumption.responsible in message for message in users
+    ):
+        raise Conflict("assumption_support_missing")
+
+
+def check_verification(content: VerificationContent, users: list[str], purpose: str) -> None:
+    expected: str = "confirm" if purpose == "confirm" else "reject"
+    if (
+        purpose not in {"confirm", "refute"}
+        or content.resolution != expected
+        or not any(content.evidence in message for message in users)
+    ):
+        raise Conflict("verification_evidence_missing")
 
 
 async def prepare_assumption(

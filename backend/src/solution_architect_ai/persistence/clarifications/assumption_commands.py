@@ -7,6 +7,7 @@ from solution_architect_ai.application.errors.chat_errors import Missing
 from solution_architect_ai.application.errors.clarification_errors import ClarificationConflict
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.models.inbound.clarification_models import (
+    AssumptionDetails,
     AssumptionRevision,
     ClarificationQuestion,
     DecisionResult,
@@ -116,16 +117,7 @@ async def replace_assumption(
         failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
     )
     question: ClarificationQuestion = await queries.bound_question(row.run_id, row.question_id)
-    if (
-        decision.kind != "assumption"
-        or decision.resolution != "pending"
-        or decision.revision != command.expected_revision
-        or question.revision != decision.question_revision
-        or question.status != "assumed"
-    ):
-        raise ClarificationConflict("stale_assumption_revision")
-    if decision.assumption is None:
-        raise Missing("assumption")
+    details: AssumptionDetails = require_revisable(decision, question, command)
     risk_row: RiskRow | None = await queries.session.scalar(
         select(RiskRow).where(RiskRow.decision_id == decision_id).with_for_update()
     )
@@ -142,7 +134,7 @@ async def replace_assumption(
         revision=decision.revision,
         text=decision.text,
         basis=decision.basis,
-        assumption=decision.assumption,
+        assumption=details,
         scope=decision.scope,
         author_id=decision.revision_author_id or decision.author_id,
         author=decision.revision_author or decision.author,
@@ -175,3 +167,19 @@ async def replace_assumption(
     result: DecisionResult = decision.model_copy(update={"operation_id": command.operation_id})
     operations.record("replace", decision_id, command, result)
     return result
+
+
+def require_revisable(
+    decision: DecisionResult, question: ClarificationQuestion, command: ReplaceAssumption
+) -> AssumptionDetails:
+    if (
+        decision.kind != "assumption"
+        or decision.resolution != "pending"
+        or decision.revision != command.expected_revision
+        or question.revision != decision.question_revision
+        or question.status != "assumed"
+    ):
+        raise ClarificationConflict("stale_assumption_revision")
+    if decision.assumption is None:
+        raise Missing("assumption")
+    return decision.assumption

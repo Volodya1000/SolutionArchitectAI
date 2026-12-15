@@ -102,12 +102,7 @@ def check_review(context: ReviewContext, command: AnswerAction) -> None:
     if command.expected_version != len(context.events) or isinstance(last, AppliedAnswer):
         raise Conflict("answer_review_changed")
     if isinstance(command, (PrepareAnswer, PrepareAssumption)):
-        check_conversation(context, last, command.last_message_id)
-        if isinstance(command, PrepareAssumption):
-            if (command.purpose == "accept") != (context.pinned.questions[0].status == "open"):
-                raise Conflict("assumption_operation_unavailable")
-        elif context.pinned.questions[0].status != "open":
-            raise Conflict("assumption_operation_unavailable")
+        check_preparation(context, last, command)
     else:
         proposal = selected_proposal(last, command.proposal_id)
         if isinstance(command, RejectAnswer):
@@ -116,6 +111,17 @@ def check_review(context: ReviewContext, command: AnswerAction) -> None:
         check_messages(context, proposal)
     if not context.current:
         raise Conflict("stale_question_revision")
+
+
+def check_preparation(
+    context: ReviewContext, last: AnswerEvent | None, command: PrepareAnswer | PrepareAssumption
+) -> None:
+    check_conversation(context, last, command.last_message_id)
+    if isinstance(command, PrepareAssumption):
+        if (command.purpose == "accept") != (context.pinned.questions[0].status == "open"):
+            raise Conflict("assumption_operation_unavailable")
+    elif context.pinned.questions[0].status != "open":
+        raise Conflict("assumption_operation_unavailable")
 
 
 class AnswerReviewService:

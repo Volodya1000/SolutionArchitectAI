@@ -55,8 +55,9 @@ def build_question(
     previous: ClarificationQuestion | None = existing.get(key)
     if previous is not None:
         previous = matcher.rebind(previous) or previous
-        if previous.parent_question_id is not None and previous.status == "open":
-            return previous
+    remainder: ClarificationQuestion | None = preserved_remainder(previous)
+    if remainder is not None:
+        return remainder
     identifiers: list[UUID] = [
         UUID(context.requirement_aliases.get(identifier, identifier))
         for identifier in candidate.requirement_ids
@@ -127,3 +128,13 @@ def build_question(
         question.previous_basis, question.status = previous.basis, "open"
         question.previous_sources = previous.sources
     return question
+
+
+def preserved_remainder(question: ClarificationQuestion | None) -> ClarificationQuestion | None:
+    if (
+        question is not None
+        and question.parent_question_id is not None
+        and question.status == "open"
+    ):
+        return question
+    return None

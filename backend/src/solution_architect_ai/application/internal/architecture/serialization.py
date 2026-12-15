@@ -61,16 +61,19 @@ def preserve_legacy_analysis_shape(payload: JsonValue) -> JsonValue:
         ("question_history", ("parent_question_id",)),
         ("answers", ("scope", "residual_question_id")),
     ):
-        records: JsonValue = analysis.get(collection)
-        if not isinstance(records, list):
-            continue
-        for record in records:
-            if not isinstance(record, dict):
-                continue
-            for field in fields:
-                if record.get(field) is None:
-                    record.pop(field, None)
+        omit_null_fields(analysis.get(collection), fields)
     return payload
+
+
+def omit_null_fields(records: JsonValue, fields: tuple[str, ...]) -> None:
+    if not isinstance(records, list):
+        return
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        for field in fields:
+            if record.get(field) is None:
+                record.pop(field, None)
 
 
 def _record_key(value: JsonValue) -> str:

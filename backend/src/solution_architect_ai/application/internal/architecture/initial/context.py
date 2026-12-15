@@ -120,6 +120,25 @@ def _answer_ground(alias: str, answer: AnalysisAnswer, snapshot: AnalysisSnapsho
     )
 
 
+def decision_manifest(
+    answer: AnalysisAnswer, ground: Ground, aliases: dict[UUID, str]
+) -> dict[str, JsonValue]:
+    payload: dict[str, JsonValue] = {
+        "kind": answer.kind,
+        "status": answer.resolution,
+        "answer": answer.text,
+        "basis": answer.basis,
+        "question": ground.evidence.claim,
+        "refs": [aliases[r.id] for r in ground.requirements],
+        "verification": answer.assumption.verification_condition if answer.assumption else None,
+    }
+    if answer.scope is not None:
+        payload["scope"] = answer.scope
+    if answer.residual_question_id is not None:
+        payload["open_remainder_question"] = str(answer.residual_question_id)
+    return payload
+
+
 def ordered_pins(item: Requirement) -> tuple[SourcePin, ...]:
     # Evidence is stored in identity order. Keep original lines together in the
     # verified reading order, including multi-line conditions in PDF tables.
@@ -166,23 +185,7 @@ def first_context(model: ArchitectureModel) -> FirstDesignContext:
     for index, answer in enumerate(effective_answers(snapshot), 1):
         alias = f"A{index}"
         grounds[alias] = _answer_ground(alias, answer, snapshot)
-        decisions[alias] = {
-            "kind": answer.kind,
-            "status": answer.resolution,
-            "answer": answer.text,
-            "basis": answer.basis,
-            "question": grounds[alias].evidence.claim,
-            "refs": [aliases[r.id] for r in grounds[alias].requirements],
-            "verification": answer.assumption.verification_condition if answer.assumption else None,
-        }
-        if answer.scope is not None:
-            decision_payload = decisions[alias]
-            if isinstance(decision_payload, dict):
-                decision_payload["scope"] = answer.scope
-        if answer.residual_question_id is not None:
-            decision_payload = decisions[alias]
-            if isinstance(decision_payload, dict):
-                decision_payload["open_remainder_question"] = str(answer.residual_question_id)
+        decisions[alias] = decision_manifest(answer, grounds[alias], aliases)
     warnings: tuple[str, ...] = tuple(
         dict.fromkeys(w for r in selected for w in r.coverage.warnings)
     )
