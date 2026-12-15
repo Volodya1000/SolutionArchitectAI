@@ -5,6 +5,7 @@ from dishka.integrations.fastapi import FromDishka, inject
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 
+from solution_architect_ai.application.services.answer_review_service import AnswerReviewService
 from solution_architect_ai.application.services.brd_addendum_service import BrdAddendumService
 from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.application.services.clarification_service import ClarificationService
@@ -102,3 +103,10 @@ async def addendum_service(
     request: Request, legacy: FromDishka[BrdAddendumService]
 ) -> BrdAddendumService:
     return (await _services(request)).addendums if "task_id" in request.path_params else legacy
+
+
+@inject
+async def answer_reviews(
+    request: Request, legacy: FromDishka[AnswerReviewService]
+) -> AnswerReviewService:
+    return (await _services(request)).answer_reviews if "task_id" in request.path_params else legacy

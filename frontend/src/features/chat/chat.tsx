@@ -1,3 +1,4 @@
+import { AnswerReviewCard } from '../clarifications';
 import { useLocation } from 'react-router';
 import { discussionOptions } from '../../shared/api/queries/discussion-queries';
 import {
@@ -192,6 +193,13 @@ function Conversation({
             <h2 className="sr-only">История сообщений</h2>
 
             <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
+            <AnswerReviewCard
+              key={chatId}
+              chatId={chatId}
+              lastMessage={data?.messages.at(-1)?.id}
+              closed={closed}
+              running={Boolean(state.run)}
+            />
           </ThreadPrimitive.Viewport>
           <ChatTools data={data} chatId={chatId} />
           {!closed && <Composer state={state} chatId={chatId} />}
@@ -208,7 +216,7 @@ function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: strin
     enabled: Boolean(data),
     retry: false,
   });
-  if (!data || data.chat.state === 'closed') return null;
+  if (!data || data.chat.state === 'closed' || discussion.data?.kind === 'question') return null;
   return (
     <div className="chat-tools" role="group" aria-label="Действия с моделью">
       <DiagramPicker key={`diagram:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />

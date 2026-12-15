@@ -28,6 +28,7 @@ class ClarificationProvider(Provider):
             settings.local_actor.name,
             DEFAULT_TASK_ID,
             settings.local_actor.can_write,
+            settings.local_actor.workspace_id,
         )
 
     @provide(scope=Scope.APP)

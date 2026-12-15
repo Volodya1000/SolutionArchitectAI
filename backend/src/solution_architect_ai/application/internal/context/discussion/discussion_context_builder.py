@@ -88,7 +88,7 @@ class DiscussionContextBuilder:
             self.discussion_service.discussion_store_context, chat_id
         )
         if self.discussion_service.decision_memory is None or (
-            binding is not None and binding.view.kind == "model_data"
+            binding is not None and binding.view.kind in {"model_data", "question"}
         ):
             return prepared
         memory: DecisionMemoryView | None = await self._read_memory(

@@ -1,4 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { discussionOptions } from '../../shared/api/queries/discussion-queries';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 import { ApiError } from '../../shared/api/errors/api-error';
 import { type Snapshot } from '../../shared/api/contracts/chat-contracts';
@@ -51,11 +52,7 @@ export function DiscussionLifecycle({ chat, running }: { chat: Chat; running: bo
   return (
     <section className="discussion-lifecycle" aria-label="Состояние темы">
       <div>
-        {closed ? (
-          <strong>Тема завершена</strong>
-        ) : (
-          <span>Эскиз можно обсудить до принятия предложения.</span>
-        )}
+        {closed ? <strong>Тема завершена</strong> : <DiscussionHint chatId={chat.id} />}
         {closed && <p>Возобновите тему, чтобы продолжить переписку.</p>}
         {running && <p>Перед завершением дождитесь ответа или остановите генерацию.</p>}
       </div>
@@ -95,4 +92,16 @@ function stateError(error: Error): string {
       return 'Состояние темы уже изменено. Загружено актуальное состояние; повторите нужное действие.';
   }
   return 'Не удалось подтвердить состояние темы. Проверьте подключение и повторите команду.';
+}
+
+function DiscussionHint({ chatId }: { chatId: string }) {
+  const scope = useTaskScope();
+  const { data } = useQuery(discussionOptions(scope, chatId));
+  return (
+    <span>
+      {data?.kind === 'question'
+        ? 'Переписка не записывает ответ без подтверждения.'
+        : 'Эскиз можно обсудить до принятия предложения.'}
+    </span>
+  );
 }

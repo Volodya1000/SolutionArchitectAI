@@ -8,7 +8,9 @@ import { legacyTaskScope, useTaskApiFactory, type TaskScope } from '../scope/tas
 export type DiscussionSubject = z.infer<typeof zDiscussionSubject>;
 export const discussionCommandSchema = zCreateDiscussion;
 export type DiscussionCommand = z.input<typeof discussionCommandSchema>;
-export const discussionSchema = zDiscussionView;
+export const discussionSchema = zDiscussionView.extend({
+  question: zDiscussionView.shape.question.optional(),
+});
 export type DiscussionBinding = z.infer<typeof discussionSchema>;
 
 export function discussionsApi(scope: TaskScope) {
