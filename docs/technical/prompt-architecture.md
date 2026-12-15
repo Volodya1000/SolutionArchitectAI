@@ -40,7 +40,7 @@ flowchart LR
 
 ### Где искать реализацию
 
-Пути относительно [application/internal](../../backend/src/solution_architect_ai/application/internal).
+Пути приведены относительно `application/internal`, где находится [реестр редакций](../../backend/src/solution_architect_ai/application/internal/prompts/revisions.py).
 Номера строк исходного кода приведены в инвентаризации. Дополнительно
 `architecture/initial/validation.py:32–146` совмещал русские сообщения
 пользователю с диагностикой для модели и сравнивал цитату после свёртки
