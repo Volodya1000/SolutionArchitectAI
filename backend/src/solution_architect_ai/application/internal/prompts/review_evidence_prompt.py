@@ -10,5 +10,5 @@ REVIEW_EVIDENCE_INSTRUCTIONS: Final[str] = (
     "Верни references: список {message_id,quote} из conversation, точные цитаты пользователя. "
     "Для согласия также укажи выбранный вариант в тексте; для partial_agreement — условия и остаток. "
     "Для предложения references обязательно включает последнее сообщение пользователя. "
-    "support повторяет одну из этих цитат. Для clarify references=[], intent=clarification."
+    "support — точная цитата внутри одной из references.quote. Для clarify references=[], intent=clarification."
 )

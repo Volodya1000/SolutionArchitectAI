@@ -136,3 +136,27 @@ def test_old_quote_cannot_bypass_the_latest_user_correction() -> None:
     )
     with pytest.raises(Conflict, match="answer_support_missing"):
         validate_answer(candidate, context)
+
+
+def test_support_can_quote_a_literal_part_of_a_longer_message_reference() -> None:
+    candidate: AnswerCandidate = AnswerCandidate(
+        kind="answer",
+        answer=AnswerContent(text="Резерв — 24 ч", basis="Решение"),
+        question=None,
+        support="Резерв — 24 ч",
+        intent="substantive",
+        references=[
+            MessageEvidence(
+                message_id=UUID(int=1), quote="Резерв — 24 ч. Механизм выбираем отдельно."
+            )
+        ],
+    )
+    assert (
+        validate_answer(candidate, conversation("Резерв — 24 ч. Механизм выбираем отдельно."))
+        == candidate
+    )
+    invalid: AnswerCandidate = AnswerCandidate.model_validate(
+        {**candidate.model_dump(), "support": "Резерв — 48 ч"}
+    )
+    with pytest.raises(Conflict, match="answer_support_missing"):
+        validate_answer(invalid, conversation("Резерв — 24 ч. Механизм выбираем отдельно."))

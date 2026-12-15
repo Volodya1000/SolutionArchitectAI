@@ -21,7 +21,7 @@ def validate_references(
     messages: dict[UUID, MessageView] = {m.id: m for m in context.messages}
     if any(not exact_user_quote(ref, messages) for ref in candidate.references):
         raise DiscussionStateConflict(code)
-    if not any(support == ref.quote for ref in candidate.references):
+    if not any(support in ref.quote for ref in candidate.references):
         raise DiscussionStateConflict(code)
     validate_latest_message(candidate, context, code)
     # This proves provenance only. The model evaluates meaning against the full conversation.
