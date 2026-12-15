@@ -8,5 +8,10 @@
     "regression": "explicit_remainder_review",
     "mutation_detected": true,
     "result": "FF                                                                       [100%]\n=========================== short test summary info ============================\nFAILED backend/tests/unit/test_assumption_review_logic.py::test_explicit_residual_survives_complete_review_pipeline[False]\nFAILED backend/tests/unit/test_assumption_review_logic.py::test_explicit_residual_survives_complete_review_pipeline[True]\n2 failed in 0.83s"
+  },
+  {
+    "regression": "changed_brd_explicit_remainder",
+    "mutation_detected": true,
+    "result": "F                                                                        [100%]\n=========================== short test summary info ============================\nFAILED backend/tests/unit/test_assumption_review_logic.py::test_changed_brd_keeps_explicit_remainder_on_current_sources_without_llm_repetition\n1 failed in 0.53s"
   }
 ]

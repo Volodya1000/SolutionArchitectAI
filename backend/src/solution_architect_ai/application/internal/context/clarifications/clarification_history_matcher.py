@@ -1,5 +1,8 @@
 from uuid import UUID
 
+from solution_architect_ai.application.internal.context.clarifications.clarification_question_merge import (
+    merge_sources,
+)
 from solution_architect_ai.application.internal.context.context_models import ContextFragment
 from solution_architect_ai.application.internal.context.source_fingerprints import (
     fragment_fingerprints,
@@ -36,6 +39,11 @@ class ClarificationHistoryMatcher:
         rebound: ClarificationQuestion | None = self._rebind(question)
         if rebound is not None or question.parent_question_id is None:
             return rebound
+        return self._same_version_remainder(question) or self._changed_remainder(question)
+
+    def _same_version_remainder(
+        self, question: ClarificationQuestion
+    ) -> ClarificationQuestion | None:
         # Explicit residuals from older question data may lack fingerprints. Only
         # identical immutable source identities can supply a conservative fallback.
         if not all(
@@ -51,7 +59,55 @@ class ClarificationHistoryMatcher:
         identifiers: list[UUID] = self.same_version_targets(question, question.sources)
         if not identifiers:
             return None
-        return question.model_copy(update={"requirement_ids": identifiers}, deep=True)
+        return ClarificationQuestion.model_validate(
+            question.model_dump() | {"requirement_ids": identifiers}
+        )
+
+    def _changed_remainder(self, question: ClarificationQuestion) -> ClarificationQuestion | None:
+        file_ids: set[UUID] = {
+            source.file_id for source in question.sources if source.file_id is not None
+        }
+        candidates: list[RequirementView] = self._requirements_from_files(file_ids)
+        if not candidates:
+            return None
+        exact: list[RequirementView] = [
+            item for item in candidates if overlaps_quote(item, question.sources)
+        ]
+        selected: list[RequirementView] = exact or candidates
+        sources: list[SourceRef] = merge_sources(
+            [source for item in selected for source in item.sources]
+        )
+        # Preserve the human-authored obligation to review; changed sources do not
+        # establish that the unagreed scope has been answered by the old decision.
+        return ClarificationQuestion.model_validate(
+            question.model_dump()
+            | {
+                "status": "open",
+                "basis": "Основания изменились: повторно рассмотрите открытый остаток.",
+                "previous_basis": question.basis,
+                "previous_sources": question.sources,
+                "requirement_ids": [item.id for item in selected],
+                "sources": sources,
+                "source_fingerprints": {
+                    source.fragment_id: self.source_fingerprints[source.fragment_id]
+                    for source in sources
+                },
+                "requirement_fingerprints": {
+                    item.id: self.requirement_fingerprints[item.id] for item in selected
+                },
+                "requirement_basis_fingerprints": {
+                    item.id: requirement_basis_fingerprint(item) for item in selected
+                },
+            }
+        )
+
+    def _requirements_from_files(self, file_ids: set[UUID]) -> list[RequirementView]:
+        return [
+            item
+            for group in self.requirements.values()
+            for item in group
+            if any(source.file_id in file_ids for source in item.sources)
+        ]
 
     def _rebind(self, question: ClarificationQuestion) -> ClarificationQuestion | None:
         # Old snapshots without fingerprints cannot establish unchanged applicability.
@@ -156,3 +212,11 @@ class ClarificationHistoryMatcher:
             status=source.status,
             reason=source.reason,
         )
+
+
+def overlaps_quote(requirement: RequirementView, sources: list[SourceRef]) -> bool:
+    return any(
+        old.quote and (old.quote in current.quote or current.quote in old.quote)
+        for old in sources
+        for current in requirement.sources
+    )

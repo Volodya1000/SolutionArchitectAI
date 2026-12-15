@@ -39,6 +39,9 @@ def runtime_environment(original: Mapping[str, str]) -> dict[str, str]:
             "SAA_LLM__BASE_URL": "http://fake-llm:8000/v1",
             "SAA_LLM__MODEL": "fake-chat",
             "SAA_LLM__CONNECTION_MODE": "fake",
+            # Review snapshots include accepted decisions and their audit. Keep the
+            # isolated fake fixture large enough while production budgets stay intact.
+            "SAA_LLM__CONTEXT_WINDOW": "32768",
             "SAA_LLM__API_KEY": "local-no-external-key",
             "SAA_DATABASE__CREDENTIALS__PASSWORD": uuid4().hex,
             "SAA_SERVER__HOST": CONTAINER_HOST,

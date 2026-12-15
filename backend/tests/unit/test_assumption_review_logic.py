@@ -3,7 +3,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from time import monotonic
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -277,3 +277,54 @@ async def test_explicit_residual_survives_complete_review_pipeline(modern: bool)
     assert result.questions[0].blocks_completion
     assert result.questions[0].status == "open"
     assert len(model.requests) == 1
+
+
+def test_changed_brd_keeps_explicit_remainder_on_current_sources_without_llm_repetition() -> None:
+    original: ClarificationContext
+    residual: ClarificationQuestion
+    original, residual = residual_context()
+    file_id: UUID | None = residual.sources[0].file_id
+    assert file_id is not None
+    changed: ParsedDocument = document(
+        file_id, "New BRD: environments are office and cloud. Authentication is still undecided."
+    )
+    first: RequirementView = referenced_requirement(changed, changed.fragments[0])
+    second: RequirementView = referenced_requirement(changed, changed.fragments[0])
+    unrelated: ParsedDocument = document(uuid4(), "Unrelated business service")
+    foreign: RequirementView = referenced_requirement(unrelated, unrelated.fragments[0])
+    current: ClarificationContext = ClarificationContextBuilder().build(
+        (changed, unrelated), [first, second, foreign], [residual], [], original.profile
+    )
+    carried: list[ClarificationQuestion] = map_clarification_questions(
+        ClarificationSet(questions=[]), current
+    )
+    assert len(carried) == 1
+    actual: ClarificationQuestion = carried[0]
+    assert actual.id == residual.id
+    assert actual.gap_key == residual.gap_key
+    assert actual.parent_question_id == residual.parent_question_id
+    assert actual.text == residual.text
+    assert actual.status == "open"
+    assert actual.blocks_completion
+    assert set(actual.requirement_ids) == {first.id, second.id}
+    assert actual.sources == first.sources
+    assert actual.previous_sources == residual.sources
+    assert actual.previous_basis == residual.basis
+    assert actual.basis == "Основания изменились: повторно рассмотрите открытый остаток."
+    assert set(actual.requirement_fingerprints) == {first.id, second.id}
+    repeated: ClarificationContext = ClarificationContextBuilder().build(
+        (changed, unrelated), [first, second, foreign], [actual], [], original.profile
+    )
+    assert map_clarification_questions(ClarificationSet(questions=[]), repeated) == carried
+
+
+def test_explicit_remainder_is_not_rebound_to_unrelated_document() -> None:
+    original: ClarificationContext
+    residual: ClarificationQuestion
+    original, residual = residual_context()
+    unrelated: ParsedDocument = document(uuid4(), "Unrelated business service")
+    foreign: RequirementView = referenced_requirement(unrelated, unrelated.fragments[0])
+    current: ClarificationContext = ClarificationContextBuilder().build(
+        (unrelated,), [foreign], [residual], [], original.profile
+    )
+    assert map_clarification_questions(ClarificationSet(questions=[]), current) == []

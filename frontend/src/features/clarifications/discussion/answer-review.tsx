@@ -251,9 +251,9 @@ function Receipt({
   );
   return (
     <div role="status">
-      <ReceiptScope receipt={receipt} />
+      <ReceiptScope receipt={receipt} author={event.author} />
       <p>
-        {new Date(receipt.created_at).toLocaleString('ru-RU')} · редакция вопроса{' '}
+        {new Date(event.created_at).toLocaleString('ru-RU')} · редакция вопроса{' '}
         {receipt.question_revision}
       </p>
       <p>Основание · {receipt.basis}</p>
@@ -279,22 +279,45 @@ function Receipt({
 
 function ReceiptScope({
   receipt,
+  author,
 }: {
+  author: string;
   receipt: Extract<ReviewEvent, { kind: 'applied' }>['receipt'];
 }) {
   return (
     <>
       {' '}
       <strong>
-        {receipt.kind === 'assumption' ? 'Допущение сохранено' : 'Ответ сохранён'} ·{' '}
-        {receipt.revision_author ?? receipt.resolved_author ?? receipt.author}
+        {receipt.kind === 'assumption' ? 'Допущение сохранено' : 'Ответ сохранён'} · {author}
       </strong>
+      <ReceiptResolution receipt={receipt} />
       {receipt.scope && <p>Область применимости · {receipt.scope}</p>}
       {receipt.residual_question_id && (
         <TaskLink to={`/questions?run=${receipt.run_id}&question=${receipt.residual_question_id}`}>
           Открытый остаток
         </TaskLink>
       )}
+    </>
+  );
+}
+
+function ReceiptResolution({
+  receipt,
+}: {
+  receipt: Extract<ReviewEvent, { kind: 'applied' }>['receipt'];
+}) {
+  if (receipt.kind !== 'assumption') return null;
+  const labels = {
+    pending: 'Рабочее допущение, ожидает проверки',
+    confirmed: 'Подтверждено результатом проверки',
+    rejected: 'Опровергнуто результатом проверки',
+  };
+  return (
+    <>
+      <p>
+        Статус в квитанции · {labels[receipt.resolution]} · редакция решения {receipt.revision}
+      </p>
+      {receipt.resolution_reason && <p>Основание проверки · {receipt.resolution_reason}</p>}
     </>
   );
 }

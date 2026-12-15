@@ -691,12 +691,22 @@ def test_compact_data_input_preserves_nonselected_answers_risks_and_pin_identity
     analysis_payload: JsonValue = manifest.model["analysis"]
     assert isinstance(analysis_payload, dict)
     assert analysis_payload["cycle"] == 3
-    assert analysis_payload["questions"] == JSON_ADAPTER.validate_json(
+    expected_questions: JsonValue = JSON_ADAPTER.validate_json(
         TypeAdapter(tuple[AnalysisQuestion, ...]).dump_json((question,))
     )
-    assert analysis_payload["answers"] == JSON_ADAPTER.validate_json(
+    expected_answers: JsonValue = JSON_ADAPTER.validate_json(
         TypeAdapter(tuple[AnalysisAnswer, ...]).dump_json((answer,))
     )
+    assert isinstance(expected_questions, list)
+    assert isinstance(expected_answers, list)
+    assert isinstance(expected_questions[0], dict)
+    assert isinstance(expected_answers[0], dict)
+    # Missing B metadata retains the historical wire shape of frozen proposals.
+    assert expected_questions[0].pop("parent_question_id") is None
+    assert expected_answers[0].pop("scope") is None
+    assert expected_answers[0].pop("residual_question_id") is None
+    assert analysis_payload["questions"] == expected_questions
+    assert analysis_payload["answers"] == expected_answers
     assert analysis_payload["risks"] == JSON_ADAPTER.validate_json(
         TypeAdapter(tuple[AnalysisRisk, ...]).dump_json((risk,))
     )
