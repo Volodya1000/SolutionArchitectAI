@@ -26,6 +26,8 @@ from solution_architect_ai.application.models.inbound.extraction_pipeline_models
 
 # Captured from d1b1a42f. These hashes pin recovery inputs, not wording quality.
 BASELINE: Final[set[str]] = {
+    # fd0ed2b9
+    "1a236d4d1ea16360bf894f8462b36cbe0d4a8ac15a0bf9efc815729e6f94c247",
     # 46f5fee3
     "48cf5431d0837aba13025605d70c8267471bbf48ca852f45404293494311ed86",
     # c86fd4cd
