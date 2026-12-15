@@ -64,7 +64,7 @@ DI/task scope, snapshot/codec, replay и транзакционные грани
 
 Последний столбец — объяснимая текстовая метрика `if/elif/for/while/except/case`,
 не McCabe и не доказательство уменьшения общей сложности. Работа перенесена
-в отдельные models (84 строки), validation (80), typed input (70) и общий
+в отдельные models (84 строки), validation (80), input DTO (37), context builder (46) и общий
 workflow (53). Действующий cognitive complexity gate применяется без изменений;
 первоначальные превышения исправлены выделением самостоятельных проверок.
 Импортные контракты: 15 kept, 0 broken в локальном backend-static.

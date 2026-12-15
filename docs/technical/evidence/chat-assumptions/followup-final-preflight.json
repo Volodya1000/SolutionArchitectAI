@@ -1,5 +1,5 @@
 {
-  "application_code_sha": "1fbc45e2322e56bed6d2380c885a7216f2b4a68f",
+  "application_code_sha": "9488d625970e6abb51c5705273e26cf7052ee27b",
   "real_http_calls": 0,
   "profile_input_budget": 32256,
   "records": [
@@ -17,6 +17,8 @@
       ],
       "risk_count": 2,
       "passed": true,
+      "serialized_input_identical_after_dto_move": true,
+      "input_payload_sha256": "08732c19e7fc24a6914d977b0a08977fdddd528dae4518fbaef1bcc7e66f613e",
       "real_http_calls": 0
     },
     {
@@ -34,6 +36,8 @@
       ],
       "risk_count": 2,
       "passed": true,
+      "serialized_input_identical_after_dto_move": true,
+      "input_payload_sha256": "767fa882da829aca230dbba7198c705c75e1cd16d79dcaa97cb931774cedcb69",
       "real_http_calls": 0
     },
     {
@@ -51,6 +55,8 @@
       ],
       "risk_count": 2,
       "passed": true,
+      "serialized_input_identical_after_dto_move": true,
+      "input_payload_sha256": "c64c707b86bc4a0ad9238937b2d0da04baf3eb1555fd40c075ebcff3f26e6f41",
       "real_http_calls": 0
     }
   ]
