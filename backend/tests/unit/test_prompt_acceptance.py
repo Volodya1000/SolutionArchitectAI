@@ -39,9 +39,13 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
     ClarificationContextBuilder,
 )
 from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
+    check_pending_result,
     check_row_outcomes,
 )
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    ClarificationSelection,
+    OperationResult,
+    QuestionSelection,
     RowSelection,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
@@ -570,3 +574,30 @@ def test_declared_fields_must_come_from_the_cited_requirement() -> None:
     design: FirstDesign | FirstDesignQuestion = verified.unpack()
     assert isinstance(design, FirstDesign)
     assert design.datasets[0].purpose.endswith("(результат испытаний)")
+
+
+def test_receipt_is_not_an_answer_to_the_unknown_receipt_case() -> None:
+    context: ClarificationContext = saved_conflict_context()
+    original: ClarificationSelection = ClarificationSelection.model_validate_json(
+        recorded("subject-H")
+    )
+    issue: QuestionSelection = original.questions[1]
+    result: OperationResult = OperationResult(
+        requirement_id="r7",
+        operation="Issue",
+        result_kind="recipient_gets_records",
+        completion="Receipt of two identifiers",
+        reason="The normal result is specified",
+        pending_rule_ids=[],
+        pending_question=None,
+    )
+    row: list[str] = ["f12", "f13", "f14"]
+    rules: set[str] = set(context.source_aliases)
+    with pytest.raises(EvidenceValidationFailure, match="contingency rule"):
+        check_pending_result(result, row, rules)
+    result.pending_question = issue
+    check_pending_result(result, row, rules)
+    result.pending_question = None
+    result.pending_rule_ids = ["absent"]
+    with pytest.raises(EvidenceValidationFailure, match="supplied rule IDs"):
+        check_pending_result(result, row, rules)

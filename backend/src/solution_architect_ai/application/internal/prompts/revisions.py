@@ -119,6 +119,7 @@ class QuestionRevision(PromptRevision):
     inputs: QuestionFormat
     check_rows: bool = False
     separate_conflicts: bool = False
+    classify_result: bool = False
 
 
 @dataclass(frozen=True)
@@ -172,11 +173,19 @@ QUESTIONS: Final = (
         "clarify-19", release_revisions.CLARIFICATION_19, QuestionFormat.VERBATIM, check_rows=True
     ),
     QuestionRevision(
+        "clarify-20",
+        release_revisions.CLARIFICATION_20,
+        QuestionFormat.VERBATIM,
+        check_rows=True,
+        separate_conflicts=True,
+    ),
+    QuestionRevision(
         clarification_prompt.PROMPT_VERSION,
         clarification_prompt.SYSTEM_PROMPT,
         QuestionFormat.VERBATIM,
         check_rows=True,
         separate_conflicts=True,
+        classify_result=True,
     ),
 )
 REVIEWS: Final = (

@@ -55,3 +55,30 @@ class TableSelection(DTO):
     conflicts: Annotated[list[QuestionSelection], Field(max_length=100)]
     outcomes: list[RowOutcome]
     questions: Annotated[list[QuestionSelection], Field(max_length=100)]
+
+
+class OperationResult(DTO):
+    requirement_id: Text
+    operation: Text
+    result_kind: Literal[
+        "recipient_gets_records",
+        "external_registration",
+        "actor_confirmation",
+        "notification",
+        "lookup",
+        "local_change",
+        "other",
+    ]
+    completion: Text
+    pending_rule_ids: Annotated[list[Text], Field(max_length=20)]
+    reason: Text
+    pending_question: QuestionSelection | None
+
+
+class OperationSelection(DTO):
+    conflicts: Annotated[list[QuestionSelection], Field(max_length=100)]
+    outcomes: list[OperationResult]
+    questions: Annotated[list[QuestionSelection], Field(max_length=100)]
+
+
+type SelectedQuestions = ClarificationSelection | RowSelection | TableSelection | OperationSelection

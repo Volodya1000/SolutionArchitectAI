@@ -18,7 +18,9 @@ from solution_architect_ai.application.internal.context.clarifications.selected_
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
     ClarificationSelection,
     ClarificationSet,
+    OperationSelection,
     RowSelection,
+    SelectedQuestions,
     TableSelection,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
@@ -42,9 +44,11 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
 
 def selection_schema(
     context: ClarificationContext,
-) -> type[ClarificationSelection | RowSelection | TableSelection]:
+) -> type[SelectedQuestions]:
     if not context.payload.review_rows:
         return ClarificationSelection
+    if questions_contract(context.pipeline_versions).classify_result:
+        return OperationSelection
     return (
         TableSelection
         if questions_contract(context.pipeline_versions).separate_conflicts
@@ -88,7 +92,7 @@ class ClarificationAgent:
     @staticmethod
     def schema(
         context: ClarificationContext,
-    ) -> type[ClarificationSet | ClarificationSelection | RowSelection | TableSelection]:
+    ) -> type[ClarificationSet | SelectedQuestions]:
         return selection_schema(context) if uses_question_selection(context) else ClarificationSet
 
     async def clarify_selection(
@@ -98,12 +102,10 @@ class ClarificationAgent:
             context, requirement_ids=frozenset(str(item.id) for item in context.requirements)
         )
 
-        def validate(selection: ClarificationSelection | RowSelection | TableSelection) -> None:
+        def validate(selection: SelectedQuestions) -> None:
             validate_clarifications(bind_clarification_selection(selection, context), context)
 
-        selection: (
-            ClarificationSelection | RowSelection | TableSelection
-        ) = await self.structured_output_generator.generate(
+        selection: SelectedQuestions = await self.structured_output_generator.generate(
             context.part.request(context.profile),
             selection_schema(context),
             budget,

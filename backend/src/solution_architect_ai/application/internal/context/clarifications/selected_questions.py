@@ -3,12 +3,14 @@ from solution_architect_ai.application.internal.context.clarifications.mandatory
 )
 from solution_architect_ai.application.internal.context.context_models import ContextFragment
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
-    ClarificationSelection,
     ClarificationSet,
+    OperationResult,
+    OperationSelection,
     QuestionCandidate,
     QuestionSelection,
     RowOutcome,
     RowSelection,
+    SelectedQuestions,
     TableSelection,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
@@ -102,12 +104,14 @@ def check_outcome_link(
 
 
 def bind_clarification_selection(
-    selection: ClarificationSelection | RowSelection | TableSelection, context: ClarificationContext
+    selection: SelectedQuestions, context: ClarificationContext
 ) -> ClarificationSet:
     if isinstance(selection, (RowSelection, TableSelection)):
         check_row_outcomes(selection, context)
     candidates: list[QuestionSelection] = selection.questions
-    if isinstance(selection, TableSelection):
+    if isinstance(selection, OperationSelection):
+        candidates = operation_questions(selection, context) + candidates
+    if isinstance(selection, (TableSelection, OperationSelection)):
         candidates = selection.conflicts + candidates
         if len(candidates) > 100:
             raise EvidenceValidationFailure(
@@ -116,3 +120,47 @@ def bind_clarification_selection(
     return ClarificationSet(
         questions=[bind_question_selection(candidate, context) for candidate in candidates]
     )
+
+
+def operation_questions(
+    selection: OperationSelection, context: ClarificationContext
+) -> list[QuestionSelection]:
+    actual: list[str] = [item.requirement_id for item in selection.outcomes]
+    if set(actual) != set(context.payload.review_rows) or len(set(actual)) != len(actual):
+        raise EvidenceValidationFailure("outcomes", "Cover each review_rows ID exactly once.")
+    rows: dict[str, list[str]] = {r.id: r.fragment_ids for r in context.payload.requirements}
+    rules: set[str] = {f.fragment_id for f in context.payload.fragments}
+    rules.update(
+        str(d.decision_id) for d in context.payload.decisions if d.resolution != "rejected"
+    )
+    result: list[QuestionSelection] = []
+    for item in selection.outcomes:
+        check_pending_result(item, rows[item.requirement_id], rules)
+        if item.pending_question:
+            result.append(item.pending_question)
+    return result
+
+
+def check_pending_result(item: OperationResult, row: list[str], rules: set[str]) -> None:
+    question: QuestionSelection | None = item.pending_question
+    if item.result_kind not in {"recipient_gets_records", "external_registration"}:
+        if question or item.pending_rule_ids:
+            raise EvidenceValidationFailure(
+                "outcomes", "Only external outcomes have pending rules."
+            )
+        return
+    check_external_rule(item, rules)
+    if question and (not question.blocking or not set(row).issubset(question.subject_fragment_ids)):
+        raise EvidenceValidationFailure(
+            "pending_question", "Cite the full row for a blocking choice."
+        )
+
+
+def check_external_rule(item: OperationResult, rules: set[str]) -> None:
+    if not set(item.pending_rule_ids) <= rules:
+        raise EvidenceValidationFailure("pending_rule_ids", "Use only supplied rule IDs.")
+    if bool(item.pending_rule_ids) == bool(item.pending_question):
+        raise EvidenceValidationFailure(
+            "pending_question",
+            "Supply either an explicit contingency rule or a question about proceeding while the result is unknown.",
+        )
