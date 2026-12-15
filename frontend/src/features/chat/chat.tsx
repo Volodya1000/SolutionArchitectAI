@@ -216,7 +216,7 @@ function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: strin
     enabled: Boolean(data),
     retry: false,
   });
-  if (!data || data.chat.state === 'closed') return null;
+  if (!data || data.chat.state === 'closed' || discussion.data?.kind === 'question') return null;
   return (
     <div className="chat-tools" role="group" aria-label="Действия с моделью">
       <DiagramPicker key={`diagram:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />

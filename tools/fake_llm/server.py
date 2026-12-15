@@ -689,6 +689,35 @@ def discussion_citation(fragment: object, analysis_id: object) -> str | None:
     )
 
 
+def answer_candidate(conversation: list[object]) -> str:
+    statements: list[str] = [
+        str(item["content"])
+        for item in conversation
+        if isinstance(item, dict) and item.get("role") == "user"
+    ]
+    user_text: str = " ".join(statements)
+    if "Возможно" in user_text:
+        return json.dumps(
+            {
+                "kind": "clarify",
+                "answer": None,
+                "support": None,
+                "question": "Это решение или допущение?",
+            }
+        )
+    return json.dumps(
+        {
+            "kind": "answer",
+            "support": statements[-1],
+            "answer": {
+                "text": user_text,
+                "basis": "Условия архитектора из обсуждения",
+            },
+            "question": None,
+        }
+    )
+
+
 def task_answer(body: dict[str, object], prompt: str) -> str:
     if prompt == 'Return JSON: {"count": 7}':
         return '{"count": 7}'
@@ -697,29 +726,7 @@ def task_answer(body: dict[str, object], prompt: str) -> str:
     for payload in request_payloads(body):
         conversation: object = payload.get("conversation")
         if "previous_reviews" in payload and isinstance(conversation, list):
-            user_text: str = " ".join(
-                str(item["content"])
-                for item in conversation
-                if isinstance(item, dict) and item.get("role") == "user"
-            )
-            if "Возможно" in user_text:
-                return json.dumps(
-                    {
-                        "kind": "clarify",
-                        "answer": None,
-                        "question": "Это решение или допущение?",
-                    }
-                )
-            return json.dumps(
-                {
-                    "kind": "answer",
-                    "answer": {
-                        "text": user_text,
-                        "basis": "Условия архитектора из обсуждения",
-                    },
-                    "question": None,
-                }
-            )
+            return answer_candidate(conversation)
         sketch: str | None = sketch_answer(payload)
         if sketch is not None:
             return sketch

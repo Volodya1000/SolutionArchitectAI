@@ -19,7 +19,7 @@ import { displayText } from '../../../shared/ui/content/display-text';
 type Summary = { renderSummary?: (view: ClarificationView | null) => ReactNode };
 export function DiscussionHeader({ chatId, ...summary }: { chatId: string } & Summary) {
   const scope = useTaskScope();
-  const { href } = scope;
+
   const query = useQuery({
     ...discussionOptions(scope, chatId),
   });
@@ -37,6 +37,11 @@ export function DiscussionHeader({ chatId, ...summary }: { chatId: string } & Su
   if (subject.question) return <QuestionContext subject={subject} question={subject.question} />;
   if (subject.kind === 'decision') return <DecisionDiscussion subject={subject} />;
   if (subject.kind === 'model_data') return <ModelDataDiscussion subject={subject} />;
+  return <EvidenceDiscussion subject={subject} {...summary} />;
+}
+
+function EvidenceDiscussion({ subject, ...summary }: { subject: DiscussionBinding } & Summary) {
+  const { href } = useTaskScope();
   const singleSource = duplicatedSourceBacklink(subject, href);
   return (
     <aside className="chat-context discussion-context" aria-label="Предмет и источники обсуждения">

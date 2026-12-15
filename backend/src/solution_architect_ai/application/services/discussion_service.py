@@ -215,17 +215,7 @@ class DiscussionService:
         sources: list[SourceRef] = []
         source: SourceRef
         for source in candidates:
-            if source.version_id is None or source.version_id not in analysis.version_ids:
-                raise Missing("question_source")
-            exact: SourceRef = await self.source_reference(
-                source.version_id, UUID(source.fragment_id)
-            )
-            if (source.file_id, source.sha256, source.locator) != (
-                exact.file_id,
-                exact.sha256,
-                exact.locator,
-            ):
-                raise Missing("question_source")
+            exact: SourceRef = await self._question_source(analysis, source)
             if exact not in sources:
                 sources.append(exact)
         return DiscussionBinding(
@@ -246,6 +236,18 @@ class DiscussionService:
             candidate_sources=candidates,
             pinned=state,
         )
+
+    async def _question_source(self, analysis: ExtractionView, source: SourceRef) -> SourceRef:
+        if source.version_id is None or source.version_id not in analysis.version_ids:
+            raise Missing("question_source")
+        exact: SourceRef = await self.source_reference(source.version_id, UUID(source.fragment_id))
+        if (source.file_id, source.sha256, source.locator) != (
+            exact.file_id,
+            exact.sha256,
+            exact.locator,
+        ):
+            raise Missing("question_source")
+        return exact
 
     async def _requirement_binding(self, subject: RequirementSubject) -> DiscussionBinding:
         store: DiscussionStore

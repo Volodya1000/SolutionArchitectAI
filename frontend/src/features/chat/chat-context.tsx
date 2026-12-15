@@ -24,7 +24,7 @@ export function ChatContext({
   const runId = binding.data?.analysis_id;
   const kind = binding.data?.kind;
   if (kind === 'question') return <DiscussionHeader chatId={chatId} />;
-  if (kind === 'source' || kind === 'requirement') {
+  if (hasAnalysisScope(kind)) {
     return (
       <DiscussionHeader
         chatId={chatId}
@@ -134,4 +134,8 @@ function CurrentTask() {
       )}
     </>
   );
+}
+
+function hasAnalysisScope(kind: string | undefined) {
+  return kind === 'source' || kind === 'requirement';
 }

@@ -75,15 +75,11 @@ class DiscussionView(ImmutableDTO):
 
     @property
     def subject(self) -> DiscussionSubject:
+        if self.kind != "question" and self.question is not None:
+            raise ValueError("Unexpected question")
         match self.kind:
             case "question":
-                if (
-                    self.question is None
-                    or self.analysis_id != self.question.run_id
-                    or self.history_id is None
-                ):
-                    raise ValueError("Missing pinned question")
-                return self.question
+                return self._question_subject()
             case "requirement":
                 return self._requirement_subject()
             case "source":
@@ -92,6 +88,15 @@ class DiscussionView(ImmutableDTO):
                 return self._decision_subject()
             case "model_data":
                 return self._model_subject()
+
+    def _question_subject(self) -> QuestionSubject:
+        if (
+            self.question is None
+            or self.analysis_id != self.question.run_id
+            or self.history_id is None
+        ):
+            raise ValueError("Missing pinned question")
+        return self.question
 
     def _requirement_subject(self) -> RequirementSubject:
         if self.analysis_id is None or self.requirement_id is None:
@@ -136,8 +141,6 @@ class DiscussionView(ImmutableDTO):
     @model_validator(mode="after")
     def validate_subject(self) -> Self:
         _subject: DiscussionSubject = self.subject
-        if self.kind != "question" and self.question is not None:
-            raise ValueError("Unexpected question")
         if self.kind not in {"question", "requirement", "source"} and any(
             value is not None
             for value in (

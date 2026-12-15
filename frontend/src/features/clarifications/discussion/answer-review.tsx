@@ -1,3 +1,4 @@
+import type { ClarificationView } from '../../../shared/api/resources/clarifications';
 import { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { discussionOptions } from '../../../shared/api/queries/discussion-queries';
@@ -53,7 +54,9 @@ function ChatReview({
     onConflict: invalidate,
   });
   const pending = state.pending;
-  const disabled = closed || running || state.mutation.isPending || state.recovery.isFetching;
+  const disabled = [closed, running, state.mutation.isPending, state.recovery.isFetching].includes(
+    true,
+  );
   const review = query.data;
   const version = review?.events.length;
   const ref = useRef<HTMLElement>(null);
@@ -70,41 +73,26 @@ function ChatReview({
         <ReviewBody
           subject={subject}
           review={review}
+          ownOperation={state.mutation.variables?.operation_id}
           canEdit={!disabled && !pending && !query.isError}
           submit={state.submit}
           latest={lastMessage}
         />
       )}
-      {state.mutation.isPending && (
-        <p role="status">
-          {state.mutation.variables.action === 'prepare'
-            ? 'Готовим предложение…'
-            : 'Проверяем результат…'}
-        </p>
-      )}
-      {pending && !disabled && (
-        <>
-          <p role="alert">Результат команды пока неизвестен.</p>
-          <Button onClick={() => state.submit(pending)}>Проверить и повторить команду</Button>
-        </>
-      )}
-      {state.mutation.isError && !pending && (
-        <p role="alert">
-          Команда не выполнена. Проверьте актуальность вопроса, источников и редакции.{' '}
-          {state.mutation.error.message}
-        </p>
-      )}
+      <ReviewStatus state={state} disabled={disabled} review={review} />{' '}
     </section>
   );
 }
 
 function ReviewBody({
+  ownOperation,
   review,
   subject,
   canEdit,
   submit,
   latest,
 }: {
+  ownOperation: string | undefined;
   review: Review;
   subject: DiscussionBinding;
   canEdit: boolean;
@@ -112,10 +100,14 @@ function ReviewBody({
   latest: string | undefined;
 }) {
   const last = review.events.at(-1);
+  const [visible, setVisible] = useState(last?.operation_id);
+  if (
+    last?.kind === 'answer' &&
+    last.operation_id !== visible &&
+    last.operation_id !== ownOperation
+  )
+    return <Button onClick={() => setVisible(last.operation_id)}>Показать новую редакцию</Button>;
   const previous = review.events.slice(0, -1);
-  const ready =
-    review.last_message_id && review.last_message_id === latest && canEdit && review.current_basis;
-  const current = last?.kind === 'answer' && last.message_ids.at(-1) === latest;
   return (
     <>
       {previous.length > 0 && (
@@ -135,33 +127,7 @@ function ReviewBody({
       {last?.kind === 'applied' ? (
         <Receipt event={last} backlink={subject.backlink} />
       ) : (
-        <>
-          {!review.current_basis && (
-            <p role="alert">
-              Основание изменилось. Откройте актуальный вопрос для нового обсуждения.
-            </p>
-          )}
-          {last?.kind === 'answer' && !current && (
-            <p>Есть новые реплики. Подготовьте ответ заново.</p>
-          )}
-          {ready && current && (
-            <ReviewActions key={last.proposal_id} proposal={last} submit={submit} />
-          )}
-          {ready && !current && (
-            <Button
-              onClick={() =>
-                submit({
-                  operation_id: crypto.randomUUID(),
-                  action: 'prepare',
-                  expected_version: review.events.length,
-                  last_message_id: latest,
-                })
-              }
-            >
-              Подготовить ответ
-            </Button>
-          )}
-        </>
+        <NextAction review={review} latest={latest} canEdit={canEdit} submit={submit} />
       )}
     </>
   );
@@ -197,7 +163,9 @@ function Receipt({
 }) {
   const receipt = event.receipt;
   const { data } = useClarifications(receipt.run_id);
-  const question = data?.questions.find((q) => q.id === receipt.question_id);
+  const question = data?.questions.find(
+    (q) => q.id === receipt.question_id && q.revision === receipt.question_revision,
+  );
   return (
     <div role="status">
       <strong>Ответ сохранён · {receipt.author}</strong>
@@ -216,9 +184,7 @@ function Receipt({
       {data && (
         <p>
           Открытых вопросов · {data.questions.filter((q) => q.status === 'open').length}.{' '}
-          {data.resume_pending
-            ? 'Продолжение анализа в очереди.'
-            : 'Статус анализа проверяется отдельно.'}
+          {analysisNotice(data)}
         </p>
       )}
       <TaskLink className="text-link" to={backlink + '#decision-' + receipt.decision_id}>
@@ -298,4 +264,101 @@ function ReviewActions({ proposal, submit }: { proposal: Variant; submit: Submit
       </Button>
     </div>
   );
+}
+
+function ReviewStatus({
+  review,
+  state,
+  disabled,
+}: {
+  review: Review | undefined;
+  state: ReturnType<typeof usePersistedCommand<ReviewCommand, ReviewEvent>>;
+  disabled: boolean;
+}) {
+  const { pending } = state;
+  if (review?.events.some((e) => e.operation_id === state.mutation.variables?.operation_id))
+    return null;
+  return (
+    <>
+      {' '}
+      {state.mutation.isPending && (
+        <p role="status">
+          {state.mutation.variables.action === 'prepare'
+            ? 'Готовим предложение…'
+            : 'Проверяем результат…'}
+        </p>
+      )}
+      {pending && !disabled && (
+        <>
+          <p role="alert">Результат команды пока неизвестен.</p>
+          <Button onClick={() => state.submit(pending)}>Проверить и повторить команду</Button>
+        </>
+      )}
+      {state.mutation.isError && !pending && (
+        <p role="alert">
+          Команда не выполнена. Проверьте актуальность вопроса, источников и редакции.{' '}
+          {state.mutation.error.message}
+        </p>
+      )}
+    </>
+  );
+}
+function NextAction({
+  review,
+  latest,
+  canEdit,
+  submit,
+}: {
+  review: Review;
+  latest: string | undefined;
+  canEdit: boolean;
+  submit: Submit;
+}) {
+  if (!review.current_basis)
+    return (
+      <p role="alert">Основание изменилось. Откройте актуальный вопрос для нового обсуждения.</p>
+    );
+  if (!canEdit || !latest || latest !== review.last_message_id) return null;
+  return <ReadyAction review={review} latest={latest} submit={submit} />;
+}
+
+function ReadyAction({
+  review,
+  latest,
+  submit,
+}: {
+  review: Review;
+  latest: string;
+  submit: Submit;
+}) {
+  const last = review.events.at(-1);
+  if (last?.kind === 'clarify' && last.message_ids.at(-1) === latest)
+    return <p>Дополните ответ в переписке.</p>;
+  if (last?.kind === 'answer' && last.message_ids.at(-1) === latest)
+    return <ReviewActions key={last.proposal_id} proposal={last} submit={submit} />;
+  return (
+    <>
+      {last?.kind === 'answer' && <p>Есть новые реплики. Подготовьте ответ заново.</p>}
+      <Button
+        onClick={() =>
+          submit({
+            operation_id: crypto.randomUUID(),
+            action: 'prepare',
+            expected_version: review.events.length,
+            last_message_id: latest,
+          })
+        }
+      >
+        Подготовить ответ
+      </Button>
+    </>
+  );
+}
+
+function analysisNotice(data: ClarificationView) {
+  if (data.questions.some((q) => q.blocking && q.status === 'open'))
+    return 'Анализ ожидает остальные обязательные ответы.';
+  return data.resume_pending
+    ? 'Продолжение анализа в очереди.'
+    : 'Статус анализа проверяется отдельно.';
 }

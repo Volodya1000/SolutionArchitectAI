@@ -41,19 +41,35 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 
 
+def check_conversation(context: ReviewContext, last: AnswerEvent | None, message: UUID) -> None:
+    if isinstance(last, (MoreInformation, AnswerProposal)) and last.message_ids[-1] == message:
+        raise Conflict("new_message_required")
+    if not context.messages or message != context.messages[-1].id:
+        raise Conflict("discussion_changed")
+
+
+def check_messages(context: ReviewContext, proposal: AnswerProposal) -> None:
+    if tuple(m.id for m in context.messages) != proposal.message_ids:
+        raise Conflict("discussion_changed")
+
+
+def selected_proposal(last: AnswerEvent | None, proposal_id: UUID) -> AnswerProposal:
+    if not isinstance(last, AnswerProposal) or last.proposal_id != proposal_id:
+        raise Conflict("answer_review_changed")
+    return last
+
+
 def check_review(context: ReviewContext, command: AnswerAction) -> None:
     last: AnswerEvent | None = context.events[-1] if context.events else None
     if command.expected_version != len(context.events) or isinstance(last, AppliedAnswer):
         raise Conflict("answer_review_changed")
     if isinstance(command, PrepareAnswer):
-        if not context.messages or command.last_message_id != context.messages[-1].id:
-            raise Conflict("discussion_changed")
-    elif not isinstance(last, AnswerProposal) or command.proposal_id != last.proposal_id:
-        raise Conflict("answer_review_changed")
-    elif isinstance(command, RejectAnswer):
-        return
-    elif tuple(m.id for m in context.messages) != last.message_ids:
-        raise Conflict("discussion_changed")
+        check_conversation(context, last, command.last_message_id)
+    else:
+        proposal: AnswerProposal = selected_proposal(last, command.proposal_id)
+        if isinstance(command, RejectAnswer):
+            return
+        check_messages(context, proposal)
     if not context.current:
         raise Conflict("stale_question_revision")
 
@@ -122,9 +138,7 @@ class AnswerReviewService:
             )
         if isinstance(command, (PrepareAnswer, RefineAnswer)):
             return self._propose(context, command, audit, candidate)
-        proposal: AnswerEvent = context.events[-1]
-        if not isinstance(proposal, AnswerProposal):
-            raise Conflict("answer_review_changed")
+        proposal: AnswerProposal = selected_proposal(context.events[-1], command.proposal_id)
         question: ClarificationQuestion = context.pinned.questions[0]
         receipt: DecisionResult = await store.answer(
             context.pinned.run_id,

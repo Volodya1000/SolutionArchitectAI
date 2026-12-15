@@ -12,7 +12,10 @@ from solution_architect_ai.application.errors.clarification_errors import Permis
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.chat_dto import ChatView
-from solution_architect_ai.application.models.inbound.discussion_models import CreateDiscussion
+from solution_architect_ai.application.models.inbound.discussion_models import (
+    CreateDiscussion,
+    QuestionSubject,
+)
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.models.outbound.discussion_models import DiscussionBinding
 from solution_architect_ai.persistence.discussions.models import (
@@ -25,12 +28,20 @@ from solution_architect_ai.persistence.models import ChatRow, TaskRow
 from solution_architect_ai.persistence.operation_scope import guard_operation_scope
 from solution_architect_ai.persistence.queries import chat_view
 from solution_architect_ai.persistence.stored_data import read_stored_json
+from solution_architect_ai.persistence.tasks.store import SqlAlchemyTaskStore
 
 
 class SqlAlchemyDiscussionStore:
     def __init__(self, session: AsyncSession, actor: ActorContext) -> None:
         self.session: AsyncSession = session
         self.actor: ActorContext = actor
+
+    async def authorize_question(self) -> None:
+        if self.actor.workspace_id is None:
+            raise Missing("task")
+        await SqlAlchemyTaskStore(self.session, actor=self.actor).resolve_task(
+            self.actor.task_id, self.actor.id, self.actor.workspace_id
+        )
 
     async def analysis(self, run_id: UUID) -> ExtractionView:
         row: ExtractionRow | None = await self.session.scalar(
@@ -57,6 +68,8 @@ class SqlAlchemyDiscussionStore:
             raise Missing("source_version")
 
     async def replay(self, command: CreateDiscussion) -> ChatView | None:
+        if isinstance(command.subject, QuestionSubject):
+            await self.authorize_question()
         row: DiscussionOperationRow | None = await self.session.get(
             DiscussionOperationRow, (self.actor.task_id, command.operation_id)
         )
@@ -81,6 +94,13 @@ class SqlAlchemyDiscussionStore:
         )
         if row is None or row.author_id != self.actor.id:
             raise Missing("discussion_operation")
+        if isinstance(
+            read_stored_json(
+                CreateDiscussion, row.command_json, failure=StoredDataCorrupt("stored_data_corrupt")
+            ).subject,
+            QuestionSubject,
+        ):
+            await self.authorize_question()
         return read_stored_json(
             ChatView, row.result_json, failure=StoredDataCorrupt("stored_data_corrupt")
         )
@@ -132,7 +152,7 @@ class SqlAlchemyDiscussionStore:
         if chat is None:
             raise Missing("chat")
         row: DiscussionRow | None = await self.session.get(DiscussionRow, chat_id)
-        return (
+        binding: DiscussionBinding | None = (
             None
             if row is None
             else read_stored_json(
@@ -141,3 +161,6 @@ class SqlAlchemyDiscussionStore:
                 failure=StoredDataCorrupt("stored_data_corrupt"),
             )
         )
+        if binding is not None and binding.view.kind == "question":
+            await self.authorize_question()
+        return binding

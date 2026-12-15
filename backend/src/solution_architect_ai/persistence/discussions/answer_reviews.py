@@ -1,3 +1,4 @@
+from itertools import pairwise
 from typing import Final
 from uuid import UUID
 
@@ -11,6 +12,9 @@ from solution_architect_ai.application.errors.chat_errors import (
     StoredDataCorrupt,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.internal.context.chat.chat_context_builder import (
+    complete_turn,
+)
 from solution_architect_ai.application.internal.context.discussion.question_scope import (
     question_scope,
 )
@@ -31,6 +35,7 @@ from solution_architect_ai.application.models.outbound.discussion_models import 
 from solution_architect_ai.domain.discussions import DiscussionState
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.persistence.clarifications.clarification_models import QuestionRow
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )
@@ -66,6 +71,7 @@ class SqlAnswerReviewStore:
         )
 
     async def replay(self, chat_id: UUID, command: AnswerAction) -> AnswerEvent | None:
+        await SqlAlchemyDiscussionStore(self.session, self.actor).authorize_question()
         chat: ChatRow | None = await self.session.scalar(
             select(ChatRow)
             .where(ChatRow.id == chat_id, ChatRow.task_id == self.actor.task_id)
@@ -86,12 +92,7 @@ class SqlAnswerReviewStore:
             select(AnswerReviewRow).where(AnswerReviewRow.operation_id == command.operation_id)
         )
         if row is not None:
-            event: AnswerEvent = read_event(row)
-            if event.author_id != self.actor.id:
-                raise Missing("answer_operation")
-            if row.digest != command_digest("answer_review", chat_id, command):
-                raise Conflict("operation_payload_changed")
-            return event
+            return self._replay_event(chat_id, command, row)
         if chat.state != DiscussionState.OPEN:
             raise Conflict("discussion_closed")
         if isinstance(command, ApplyAnswer):
@@ -102,6 +103,16 @@ class SqlAnswerReviewStore:
             )
         return None
 
+    def _replay_event(
+        self, chat_id: UUID, command: AnswerAction, row: AnswerReviewRow
+    ) -> AnswerEvent:
+        event: AnswerEvent = read_event(row)
+        if event.author_id != self.actor.id:
+            raise Missing("answer_operation")
+        if row.digest != command_digest("answer_review", chat_id, command):
+            raise Conflict("operation_payload_changed")
+        return event
+
     async def context(self, chat_id: UUID, *, lock: bool = False) -> ReviewContext:
         binding: DiscussionBinding | None = await SqlAlchemyDiscussionStore(
             self.session, self.actor
@@ -111,9 +122,7 @@ class SqlAnswerReviewStore:
         pinned: ClarificationView = binding.pinned
         if lock:
             await self.clarifications.run(pinned.run_id, lock=True)
-            await self.clarifications.question(
-                pinned.run_id, binding.view.question.question_id, lock=True
-            )
+
         current: bool = await self._current(binding, pinned, lock=lock)
         rows: list[AnswerReviewRow] = list(
             await self.session.scalars(
@@ -136,6 +145,19 @@ class SqlAnswerReviewStore:
     ) -> bool:
         if binding.view.question is None:
             return False
+        identity: QuestionRow | None = await self.session.get(
+            QuestionRow, binding.view.question.question_id, with_for_update=lock
+        )
+        if identity is None or (identity.task_id, identity.history_id, identity.revision) != (
+            self.actor.task_id,
+            pinned.history_id,
+            binding.view.question.revision,
+        ):
+            return False
+        if lock:
+            await self.clarifications.question(
+                pinned.run_id, binding.view.question.question_id, lock=True
+            )
         try:
             current: ClarificationView = question_scope(
                 binding.view.question, await self.clarifications.get(pinned.run_id)
@@ -180,14 +202,22 @@ class SqlAnswerReviewStore:
         )
         if not rows or rows[-1].role != MessageRole.ASSISTANT or rows[-1].incomplete:
             return []
-        status: str | None = await self.session.scalar(
-            select(RunRow.status).where(
-                RunRow.chat_id == chat_id, RunRow.assistant_message_id == rows[-1].id
+        completed: set[UUID] = set(
+            await self.session.scalars(
+                select(RunRow.assistant_message_id).where(
+                    RunRow.chat_id == chat_id, RunRow.status == RunStatus.COMPLETED
+                )
             )
         )
-        if status != RunStatus.COMPLETED:
+        if rows[-1].id not in completed:
             return []
-        return [MessageView.model_validate(row) for row in rows if not row.incomplete]
+        messages: list[MessageView] = [MessageView.model_validate(row) for row in rows]
+        return [
+            m
+            for user, reply in pairwise(messages)
+            if reply.id in completed and complete_turn(user, reply)
+            for m in (user, reply)
+        ]
 
     async def answer(
         self, run_id: UUID, question_id: UUID, command: AnswerClarification

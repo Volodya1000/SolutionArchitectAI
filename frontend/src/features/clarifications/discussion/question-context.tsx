@@ -1,3 +1,4 @@
+import type { ClarificationView } from '../../../shared/api/resources/clarifications';
 import { useQuery } from '@tanstack/react-query';
 import {
   type DiscussionBinding,
@@ -23,7 +24,7 @@ export function QuestionContext({
     retry: false,
   });
   const view = query.data;
-  const target = view?.questions.find((q) => q.id === question.question_id);
+  const target = view?.questions[0];
   return (
     <aside className="chat-context discussion-context" aria-label="Контекст вопроса">
       <header className="surface-card discussion-subject">
@@ -37,8 +38,7 @@ export function QuestionContext({
         <strong>На момент открытия обсуждения</strong>
         {query.isError && <p role="alert">Не удалось загрузить основания.</p>}
         {target?.blocking && <p>Блокирует завершение анализа</p>}
-        {target?.mandatory_conflict && <p role="alert">{target.mandatory_conflict}</p>}
-        <p>{target?.dependent_decision}</p>
+        {target && <QuestionConsequences target={target} />}
         {view?.requirements.map((r) => (
           <p key={r.id}>
             <strong>Связанное требование</strong> · {r.normalized_text}
@@ -50,20 +50,38 @@ export function QuestionContext({
         {target?.sources.map((s, i) => (
           <PinnedSource key={i} source={s} runId={question.run_id} />
         ))}
-        {view?.decisions.map((d) => (
-          <p key={d.decision_id}>
-            {d.kind === 'answer' ? 'Ответ' : 'Допущение'} · {d.text}
-          </p>
-        ))}
-        {view?.risks.map((r) => (
-          <p key={r.id}>Риск · {r.consequences}</p>
-        ))}
-        {view?.questions
-          .filter((q) => q.blocking && q.status === 'open' && q.id !== question.question_id)
-          .map((q) => (
-            <p key={q.id}>Также блокирует · {q.text}</p>
-          ))}
+        {view && <Dependencies view={view} id={question.question_id} />}{' '}
       </section>
     </aside>
+  );
+}
+
+function Dependencies({ view, id }: { view: ClarificationView; id: string }) {
+  return (
+    <>
+      {' '}
+      {view.decisions.map((d) => (
+        <p key={d.decision_id}>
+          {d.kind === 'answer' ? 'Ответ' : 'Допущение'} · {d.text}
+        </p>
+      ))}
+      {view.risks.map((r) => (
+        <p key={r.id}>Риск · {r.consequences}</p>
+      ))}
+      {view.questions
+        .filter((q) => q.blocking && q.status === 'open' && q.id !== id)
+        .map((q) => (
+          <p key={q.id}>Также блокирует · {q.text}</p>
+        ))}
+    </>
+  );
+}
+
+function QuestionConsequences({ target }: { target: ClarificationView['questions'][number] }) {
+  return (
+    <>
+      {target.mandatory_conflict && <p role="alert">{target.mandatory_conflict}</p>}
+      <p>{target.dependent_decision}</p>
+    </>
   );
 }
