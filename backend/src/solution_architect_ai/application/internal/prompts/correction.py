@@ -13,7 +13,7 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 from solution_architect_ai.domain.messages import MessageRole
 
 DIALOGUE_GUIDANCE: Final = "Use exact keys from this snapshot."
-INITIAL_GUIDANCE: Final = "Use participant keys in exchanges. Keep verified decisions in refs. Do not add undocumented capabilities."
+INITIAL_GUIDANCE: Final = "Keep correct fields and decisions. Recheck every condition and payload. Use participant keys. Requested results go provider to caller, initiator=target. Never invent capabilities."
 DESIGN_GUIDANCE: Final = "Preserve other correct fields and their types."
 SKETCH_GUIDANCE: Final = (
     "Use short exact quotes from individual cited fragments. Cite each separately. "

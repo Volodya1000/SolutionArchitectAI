@@ -214,5 +214,5 @@ def test_locations_preserve_source_headings_and_legacy_language() -> None:
         == "Δ | row 1 | lines 2-3/line/4"
     )
     assert (
-        source_location(locator, HISTORICAL[-1].versions()) == "Δ, строка 1, строка 2-3, строка 4"
+        source_location(locator, HISTORICAL[-2].versions()) == "Δ, строка 1, строка 2-3, строка 4"
     )

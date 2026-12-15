@@ -5,7 +5,7 @@ from solution_architect_ai.application.internal.prompts.review_evidence_prompt i
 )
 from solution_architect_ai.application.models.inbound.answer_review import AssumptionPurpose
 
-PROMPT_VERSION: Final = "assumption-review-1"
+PROMPT_VERSION: Final = "assumption-review-2"
 INSTRUCTIONS: Final = (
     (
         "Draft only the selected purpose. Set question and unused outcomes to null. Acceptance is "
@@ -33,7 +33,10 @@ INSTRUCTIONS: Final = (
 
 _REPLACE: Final = (
     " For replace, return a single outcome. A remainder belongs only inside assumption, "
-    "with question=null at the top level."
+    "with question=null at the top level. Before creating a remainder compare its subject with "
+    "each open child in related_questions. Same outstanding choice means retain, even after "
+    "translation. Copy that child ID and revision, never the parent or the decision revision. "
+    "If there is no matching child, use new without an ID."
 )
 
 

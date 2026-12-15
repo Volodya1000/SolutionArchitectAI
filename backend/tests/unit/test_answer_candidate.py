@@ -160,3 +160,32 @@ def test_support_can_quote_a_literal_part_of_a_longer_message_reference() -> Non
     )
     with pytest.raises(Conflict, match="answer_support_missing"):
         validate_answer(invalid, conversation("Резерв — 24 ч. Механизм выбираем отдельно."))
+
+
+def test_citing_revocation_alongside_old_consent_does_not_make_old_support_current() -> None:
+    review: ReviewContext = conversation("Both environments at two.")
+    correction: str = "I withdraw approval. Test only at four."
+    review.messages.append(
+        MessageView(
+            id=UUID(int=3), role=MessageRole.USER, content=correction, incomplete=False, position=3
+        )
+    )
+    candidate: AnswerCandidate = AnswerCandidate(
+        kind="answer",
+        answer=AnswerContent(text="Both environments at two.", basis="Consent"),
+        question=None,
+        support="Both environments",
+        intent="agreement",
+        references=[
+            MessageEvidence(message_id=UUID(int=1), quote="Both environments at two."),
+            MessageEvidence(message_id=UUID(int=3), quote=correction),
+        ],
+    )
+    with pytest.raises(Conflict, match="answer_support_missing"):
+        validate_answer(candidate, review)
+    candidate.support = "Test only at four."
+    candidate.intent = "partial_agreement"
+    candidate.answer = AnswerContent(
+        text="Test only at four. Production remains open.", basis=correction
+    )
+    assert validate_answer(candidate, review).answer == candidate.answer

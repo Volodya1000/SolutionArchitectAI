@@ -84,6 +84,7 @@ class ReviewRevision(PromptRevision):
     output: ReviewOutput
     order: ConflictOrder = ConflictOrder.AFTER
     diagnostics: bool = False
+    reassess_uncertain: bool = False
 
     @property
     def ranges(self) -> bool:
@@ -161,6 +162,7 @@ QUESTIONS: Final = (
     QuestionRevision("clarify-13", p04_revisions.CLARIFICATION_13, QuestionFormat.COMPACT),
     QuestionRevision("clarify-14", p04_revisions.CLARIFICATION_14, QuestionFormat.VERBATIM),
     QuestionRevision("clarify-15", release_revisions.CLARIFICATION_15, QuestionFormat.VERBATIM),
+    QuestionRevision("clarify-16", release_revisions.CLARIFICATION_16, QuestionFormat.VERBATIM),
     QuestionRevision(
         clarification_prompt.PROMPT_VERSION,
         clarification_prompt.SYSTEM_PROMPT,
@@ -234,10 +236,17 @@ REVIEWS: Final = (
         ReviewOutput.CHECKS,
     ),
     ReviewRevision(
+        "clarify-review-19",
+        release_revisions.SOURCE_REVIEW_19,
+        ReviewInput.DENSE,
+        ReviewOutput.CHECKS,
+    ),
+    ReviewRevision(
         clarification_review_prompt.PROMPT_VERSION,
         clarification_review_prompt.SOURCE_REVIEW_PROMPT,
         ReviewInput.DENSE,
         ReviewOutput.CHECKS,
+        reassess_uncertain=True,
     ),
 )
 CONFLICTS: Final = (

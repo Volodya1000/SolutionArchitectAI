@@ -20,7 +20,7 @@ from solution_architect_ai.domain.architecture.requirements import Requirement, 
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 
-FIRST_PROMPT_VERSION: Final = "initial-design/7"
+FIRST_PROMPT_VERSION: Final = "initial-design/8"
 INSTRUCTIONS: Final = " ".join(
     (
         "Design a first logical draft from the accepted analysis. Return one result. "
@@ -36,6 +36,12 @@ INSTRUCTIONS: Final = " ".join(
         "in element purposes. Retain numbers and conditions. Include every distinct scheduling, protection, "
         "failure and recovery obligation in constraints with R refs. Separate service availability, "
         "data readiness and backup deadlines.",
+        "Audit every clause against the COMPLETE draft, including consequences and unknowns. "
+        "A reference or a copied quote is not a design. Preserve weekdays, local time, separate start "
+        "and end limits, inclusive bounds, duration increments AND range, exceptions and adjacency. "
+        "State concurrent winners and losers' visible results, cancellation rights, field visibility "
+        "by role and what stops and what survives each outage. State performance as a target to "
+        "verify, including workload, operation, percentile, comparator and units. Never claim it was achieved.",
         "Use distinct lowercase ASCII keys with digits and underscores. Give each element a meaningful "
         "name, purpose, rationale and direct R/A refs. Cite every effective A on the affected exchanges "
         "and invocations, including accepted assumptions. Do not propose those assumptions again.",
@@ -51,6 +57,14 @@ INSTRUCTIONS: Final = " ".join(
         "writes in separate exchanges. Reference dataset keys in data. Set invocation=null without a call. "
         "At least one exchange must have an invocation with its own unique key, name, purpose, refs and "
         "initiator equal to source if sending or target if requesting returned data.",
+        "For each hop first ask who produces THIS payload. For X fetching from Y, return data "
+        "source=Y target=X access=read invocation.initiator=target (X calls Y). Through bridge B "
+        "show Y to B then B to X, each requested by its recipient. Model separate query inputs "
+        "as X to Y access=not_applicable. On a push X sends to Y with initiator=source. "
+        "Separate writes, receipts and reads even via the same interface. Ownership need not change "
+        "across hops. Each requested dataset must share a governing R/A with its read. "
+        "Inspect actual fields and purpose, not just keys. Never use unrelated business records for "
+        "identity checks. Model a separate logical identity result and leave unspecified mechanisms open.",
         "Distinguish inputs, commands, computed outputs, returned results and stored records. Separate "
         "datasets by field set. Send only authorized fields. Give each an owner and storage participant "
         "(null for transit). Preserve shared access, ordering and write restrictions.",
@@ -59,7 +73,9 @@ INSTRUCTIONS: Final = " ".join(
         "in unknowns. Never infer retries, compensation, deadlines, assets or performance guarantees, "
         "even as assumptions. For necessary design assumptions give risks, verification and depends_on "
         "using design keys only. Otherwise return []. Justify the minimal boundary and compare a feasible "
-        "alternative with concrete consequences and conditions for choosing it.",
+        "alternative differing in a substantive decision, with tradeoffs and conditions for choosing it. "
+        "Check it against every hard constraint too. If none is justified, say why in alternative. "
+        "On correction preserve valid parts and recheck ALL conditions, paths and data independently.",
     )
 )
 

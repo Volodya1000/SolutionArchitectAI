@@ -186,9 +186,32 @@ def validate_design(
     _check_participation(design)
 
 
+def _validate_requested_data(design: FirstDesign) -> None:
+    """Check the returned payload convention for newly generated request/response pairs."""
+    callers: dict[str, str] = {call.key: call.caller for call in design.calls}
+    grounds: dict[str, set[str]] = {dataset.key: set(dataset.refs) for dataset in design.datasets}
+    for flow in design.flows:
+        if flow.access != "read" or flow.call is None:
+            continue
+        require(
+            callers[flow.call] == flow.target,
+            flow.key,
+            "Получатель запрошенных данных должен инициировать чтение",
+            feedback="For requested data use provider to requester and initiator=target. Send query inputs separately with access=not_applicable.",
+        )
+        for key in flow.data:
+            require(
+                not grounds[key].isdisjoint(flow.refs),
+                flow.key,
+                "Для чтения и возвращаемых данных нужно общее основание",
+                feedback=f"Check payload {key}. Use the actual result dataset and cite its governing R/A on both read and dataset. Do not relabel unrelated records.",
+            )
+
+
 def validate_response(response: FirstDesignResponse, context: FirstDesignContext) -> None:
     if isinstance(design := response.unpack(), FirstDesign):
         validate_design(design, context, exact_quotes=True)
+        _validate_requested_data(design)
 
 
 def _retained_assumptions(

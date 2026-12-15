@@ -284,7 +284,17 @@ class ClarificationReview:
             question, windows[0], budget, progress
         )
         verdicts: list[DecisionReviewVerdict] = [first]
-        if len(windows) == 1 or not retain_necessary_decisions(verdicts):
+        # A single full window normally ends review. For an inconclusive blocker
+        # freeze the choice and use the existing independent component review once.
+        # Its distinct payload goes through planning, cache and the same budget.
+        reassess: bool = (
+            review_contract(original.pipeline_versions).reassess_uncertain
+            and question.blocking
+            and question.mandatory_conflict is None
+            and len(first.decisions) == 1
+            and first.decisions[0].outcome == DecisionOutcome.UNCERTAIN
+        )
+        if (len(windows) == 1 and not reassess) or not retain_necessary_decisions(verdicts):
             return verdicts
         windows = await self.source_review_windows(
             replace(original, review_components=tuple(first.decisions)), question, budget

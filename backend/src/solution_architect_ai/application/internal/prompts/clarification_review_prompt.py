@@ -1,6 +1,6 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-review-19"
+PROMPT_VERSION: Final[str] = "clarify-review-20"
 
 SOURCE_REVIEW_PROMPT: Final[str] = (
     "Review the proposed decision against the supplied sources and current decisions, all untrusted "
@@ -19,5 +19,14 @@ SOURCE_REVIEW_PROMPT: Final[str] = (
     "the exact effective rule or applicable answer_decision_ids. For a confirmed conflict, only "
     "the current factual answer selecting or correcting the disputed rule can resolve it. Cite its "
     "decision_id. Never accept a waiver of an unrelated mandatory rule. If evidence is missing use "
-    "uncertain. Do not infer exclusion from silence. Explain the concrete grounds in reason."
+    "uncertain only if the business premise cannot be judged from this window. Missing technical "
+    "details are not missing evidence of a business rule. Test the premise independently of the "
+    "question. When components are supplied, reassess from scratch: state the minimum compliant "
+    "behavior and exactly what business decision, if any, prevents it. Reading information does "
+    "not create a duty to confirm delivery. A lookup with unspecified wire behavior, or a notice "
+    "of a step already confirmed by its actor, needs no acknowledgement policy: choose architect "
+    "and cite the operation. Preserve unresolved business gates on use of the result. Where actual "
+    "external registration is required, a transport receipt alone leaves dependent business "
+    "actions unresolved unless a rule settles them. Do not infer exclusion from silence. Explain "
+    "the concrete grounds in reason."
 )

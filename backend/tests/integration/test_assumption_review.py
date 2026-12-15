@@ -802,3 +802,58 @@ async def test_context_overflow_keeps_input_and_all_subject_records_unchanged(ca
     assert caught.value.context_size.estimated > caught.value.context_size.available
     assert await case.state() == before
     assert await review.get(case.chat_id) == reviews
+
+
+async def test_replace_without_an_existing_child_creates_one_new_open_revision(case: Case) -> None:
+    initial: AnswerEvent = await case.service.execute(
+        case.chat_id,
+        RefineAssumption(
+            action="refine_assumption",
+            operation_id=uuid4(),
+            expected_version=case.proposal.version,
+            proposal_id=case.proposal.proposal_id,
+            reason="Облачное развёртывание пока не рассматривается",
+            content=case.proposal.content.model_copy(
+                update={"open_remainder": None, "remainder": None}
+            ),
+        ),
+    )
+    assert isinstance(initial, AssumptionProposal)
+    original: DecisionResult = (await case.apply(case.chat_id, initial)).receipt
+    assert original.residual_question_id is None
+    assert len((await case.state()).questions) == 1
+    chat_id: UUID
+    proposal: AssumptionProposal | VerificationProposal
+    chat_id, proposal = await case.discuss(original, "replace")
+    assert isinstance(proposal, AssumptionProposal)
+    remainder: NewRemainder = NewRemainder(kind="new", text="Как проверять вход вне офиса?")
+    updated: AnswerEvent = await case.service.execute(
+        chat_id,
+        RefineAssumption(
+            action="refine_assumption",
+            operation_id=uuid4(),
+            expected_version=proposal.version,
+            proposal_id=proposal.proposal_id,
+            reason="Ограничение до офиса оставляет удалённый доступ открытым",
+            content=proposal.content.model_copy(
+                update={
+                    "open_remainder": None,
+                    "remainder": remainder,
+                    "scope": "Только офисная сеть",
+                }
+            ),
+        ),
+    )
+    assert isinstance(updated, AssumptionProposal)
+    decision: DecisionResult = (await case.apply(chat_id, updated)).receipt
+    state: ClarificationView = await case.state()
+    assert decision.decision_id == original.decision_id
+    assert decision.revision == original.revision + 1
+    assert decision.scope == "Только офисная сеть"
+    assert len(state.questions) == 2
+    child: ClarificationQuestion = next(
+        q for q in state.questions if q.id == decision.residual_question_id
+    )
+    assert child.id != original.question_id
+    assert child.parent_question_id == original.question_id
+    assert (child.status, child.text, child.revision) == ("open", remainder.text, 1)

@@ -22,9 +22,7 @@ def validate_references(
     messages: dict[UUID, MessageView] = {m.id: m for m in context.messages}
     if any(not exact_user_quote(ref, messages) for ref in candidate.references):
         raise DiscussionStateConflict(code)
-    if not any(support in ref.quote for ref in candidate.references):
-        raise DiscussionStateConflict(code)
-    validate_latest_message(candidate, context, code)
+    validate_latest_message(candidate, support, context, code)
     # This proves provenance only. The model evaluates meaning against the full conversation.
     if candidate.intent in {"ambiguous_agreement", "hypothesis", "clarification"}:
         raise DiscussionStateConflict(code)
@@ -77,13 +75,13 @@ def exact_user_quote(reference: MessageEvidence, messages: dict[UUID, MessageVie
 
 
 def validate_latest_message(
-    candidate: CandidateEvidence, context: ReviewContext, code: str
+    candidate: CandidateEvidence, support: str, context: ReviewContext, code: str
 ) -> None:
     latest_user: MessageView | None = next(
         (m for m in reversed(context.messages) if m.role == MessageRole.USER), None
     )
     if latest_user is None or not any(
-        ref.message_id == latest_user.id for ref in candidate.references
+        ref.message_id == latest_user.id and support in ref.quote for ref in candidate.references
     ):
         raise DiscussionStateConflict(code)
 

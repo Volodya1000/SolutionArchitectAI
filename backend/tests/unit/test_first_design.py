@@ -358,3 +358,54 @@ def test_only_historical_reviews_allow_normalized_existence_quotes() -> None:
         validate_value(response, lambda value: validate_response(value, basis))
     assert failed.value.diagnostic is not None
     assert failed.value.diagnostic.isascii()
+
+
+def test_requested_data_crosses_bridge_without_moving_ownership_or_reversing_writes() -> None:
+    response: FirstDesignResponse = FirstDesignResponse.model_validate(
+        initial_answer(), strict=True
+    )
+    packet: DesignPacket | FirstDesignQuestion = response.result
+    assert isinstance(packet, DesignPacket)
+    push: Exchange = packet.exchanges[0]
+    assert push.invocation
+    fetch: Exchange = push.model_copy(
+        update={
+            "key": "fetch",
+            "name": "Read stored record",
+            "source": "archive",
+            "target": "intake",
+            "access": "read",
+            "invocation": push.invocation.model_copy(
+                update={"initiator": "target", "key": "get", "name": "Fetch record"}
+            ),
+        }
+    )
+    forward: Exchange = fetch.model_copy(
+        update={
+            "key": "return_record",
+            "name": "Return record",
+            "source": "intake",
+            "target": "operator",
+            "invocation": push.invocation.model_copy(
+                update={"initiator": "target", "key": "query", "name": "Query via intake"}
+            ),
+        }
+    )
+    updated: FirstDesignResponse = FirstDesignResponse(
+        result=packet.model_copy(update={"exchanges": [push, fetch, forward]})
+    )
+    validate_response(updated, context())
+    design: FirstDesign | FirstDesignQuestion = updated.unpack()
+    assert isinstance(design, FirstDesign)
+    assert [(f.source, f.target, f.access, f.call) for f in design.flows] == [
+        ("intake", "archive", "write", "save"),
+        ("archive", "intake", "read", "get"),
+        ("intake", "operator", "read", "query"),
+    ]
+    assert [(c.caller, c.target) for c in design.calls] == [
+        ("intake", "archive"),
+        ("intake", "archive"),
+        ("operator", "intake"),
+    ]
+    assert design.datasets[0].owner == "intake"
+    assert design.constraints == packet.constraints
