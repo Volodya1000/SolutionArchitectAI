@@ -1,9 +1,12 @@
 import asyncio
 import os
+import re
 import xml.etree.ElementTree as ET  # nosec B405: only sanitized application SVG
+from collections.abc import Awaitable, Callable
 from dataclasses import replace
+from hashlib import sha256
 from pathlib import Path
-from typing import Final
+from typing import Final, Literal
 from uuid import UUID, uuid4
 
 import httpx
@@ -13,6 +16,9 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
+from solution_architect_ai.application.internal.architecture.workspace.svg_manifest import (
+    svg_matches_manifest,
+)
 from solution_architect_ai.application.internal.context.chat.chat_context_builder import (
     generation_messages,
 )
@@ -22,14 +28,124 @@ from solution_architect_ai.application.models.inbound.diagram_models import (
     DiagramView,
     GitDiagramSource,
 )
+from solution_architect_ai.application.models.outbound.diagram_models import (
+    DiagramArtifact,
+    DiagramSourceIdentity,
+    GeneratedDiagram,
+)
 from solution_architect_ai.application.protocols.inbound.diagram_protocols import TaskDiagramFactory
 from solution_architect_ai.application.services.diagram_service import DiagramService
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
+from solution_architect_ai.infrastructure.rendering.plantuml_generator import PlantUMLGenerator
+from solution_architect_ai.persistence.diagrams import DiagramRow
 from solution_architect_ai.persistence.models import MessageRow
 from tools.diagram_demo_model import demo_id, demo_model
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
+
+
+async def test_legacy_cached_diagram_uses_its_pinned_snapshot_without_rewriting_storage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SAA_PLANTUML__BASE_URL", os.environ["PLANTUML_TEST_URL"])
+    async with (
+        publication_resources(tmp_path, monkeypatch) as resources,
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=resources.app), base_url="http://test"
+        ) as client,
+    ):
+        model: ArchitectureModel = demo_model(
+            resources.scope.workspace_id, resources.binding.task_id
+        )
+        await resources.save_model(model, 0)
+        root: str = f"/api/tasks/{resources.binding.task_id}"
+        chat: str = (await client.post("/api/chats", json={"title": "История"})).json()["id"]
+        command: dict[str, object] = {
+            "operation_id": str(uuid4()),
+            "source": (await client.get(root + "/diagram-sources")).json()[0]["source"],
+            "view_id": str(demo_id(6)),
+        }
+        legacy_svg: str = '<svg xmlns="http://www.w3.org/2000/svg"><text>N1: Сервис отчётности</text><text>E1: Данные отчёта</text></svg>'
+        generate: Callable[
+            [
+                PlantUMLGenerator,
+                ArchitectureModel,
+                UUID,
+                DiagramSourceIdentity,
+                Literal["light-v1"],
+            ],
+            Awaitable[GeneratedDiagram],
+        ] = PlantUMLGenerator.generate
+
+        async def legacy_generate(
+            generator: PlantUMLGenerator,
+            model: ArchitectureModel,
+            view_id: UUID,
+            identity: DiagramSourceIdentity,
+            profile: Literal["light-v1"],
+        ) -> GeneratedDiagram:
+            generated: GeneratedDiagram = await generate(
+                generator, model, view_id, identity, profile
+            )
+            puml: str = re.sub(
+                r"\[\[saa:edge:[0-9a-f]+ (.*?)\]\]",
+                r"E1: \1",
+                generated.source_document.data.decode(),
+            ).replace('"Сервис отчётности"', '"N1: Сервис отчётности"')
+            return replace(
+                generated,
+                source_document=DiagramArtifact("puml", "text/plain; charset=utf-8", puml.encode()),
+                preview=DiagramArtifact("svg", "image/svg+xml", legacy_svg.encode()),
+            )
+
+        with monkeypatch.context() as legacy_renderer:
+            legacy_renderer.setattr(PlantUMLGenerator, "generate", legacy_generate)
+            legacy: DiagramView = DiagramView.model_validate(
+                (await client.post(f"{root}/chats/{chat}/diagrams", json=command)).json()
+            )
+        await resources.save_model(
+            replace(
+                model,
+                objects=(
+                    replace(model.objects[0], name="Переименован в новой редакции"),
+                    model.objects[1],
+                ),
+            ),
+            1,
+        )
+        refreshed: DiagramView = DiagramView.model_validate(
+            (await client.get(f"{root}/diagrams/{legacy.message_id}")).json()
+        )
+        svg: bytes = (await client.get(f"{root}/diagrams/{legacy.message_id}/files/svg")).content
+        assert refreshed.source == legacy.source
+        assert refreshed.projection.nodes == legacy.projection.nodes
+        assert refreshed.projection.edges == legacy.projection.edges
+        assert '"Сервис отчётности"' in refreshed.projection.puml
+        assert '"N1:' not in refreshed.projection.puml
+        assert ": E1:" not in refreshed.projection.puml
+        assert refreshed.svg_digest == sha256(svg).hexdigest()
+        assert svg_matches_manifest(svg, refreshed.projection)
+        assert b">N1:" not in svg
+        assert b">E1:" not in svg
+        assert (
+            await client.get(f"{root}/diagrams/{legacy.message_id}/files/puml")
+        ).text == refreshed.projection.puml
+        assert (
+            await client.post(f"{root}/chats/{chat}/diagrams", json=command)
+        ).json() == refreshed.model_dump(mode="json")
+        await assert_legacy_row_unchanged(resources, legacy, legacy_svg)
+
+
+async def assert_legacy_row_unchanged(
+    resources: PublicationResources, legacy: DiagramView, legacy_svg: str
+) -> None:
+    session: AsyncSession
+    async with resources.sessions() as session:
+        stored: DiagramRow | None = await session.get(DiagramRow, legacy.message_id)
+        assert stored is not None
+        assert stored.svg == legacy_svg
+        assert stored.result_json == legacy.model_dump_json()
 
 
 @pytest.mark.parametrize("foreign_scope", [False, True])

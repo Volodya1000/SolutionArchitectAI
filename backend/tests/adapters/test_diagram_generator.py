@@ -5,14 +5,51 @@ import httpx
 import pytest
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.models.inbound.diagram_models import DraftDiagramSource
+from solution_architect_ai.application.internal.architecture.workspace.svg_manifest import (
+    svg_matches_manifest,
+)
+from solution_architect_ai.application.models.inbound.diagram_models import (
+    DraftDiagramSource,
+    PlantUMLProjection,
+)
 from solution_architect_ai.application.models.outbound.diagram_models import (
     DiagramSourceIdentity,
     GeneratedDiagram,
 )
 from solution_architect_ai.infrastructure.rendering.plantuml import PlantUMLRenderer
 from solution_architect_ai.infrastructure.rendering.plantuml_generator import PlantUMLGenerator
+from solution_architect_ai.infrastructure.rendering.plantuml_projection import project_diagram
 from tools.diagram_demo_model import demo_id, demo_model
+
+
+def test_svg_completeness_requires_each_instance_uuid_and_its_directed_endpoints() -> None:
+    identity: DiagramSourceIdentity = DiagramSourceIdentity(
+        UUID(int=1), DraftDiagramSource(version=1, digest="a" * 64), "Черновик №1", "a" * 64
+    )
+    projection: PlantUMLProjection = project_diagram(
+        demo_model(UUID(int=2), identity.task_id), demo_id(6), "light-v1", identity
+    )
+    svg: bytes = (
+        '<svg xmlns="http://www.w3.org/2000/svg">'
+        f'<g class="entity" id="n_{demo_id(7).hex}"><rect/><text>Сервис</text></g>'
+        f'<g class="entity" id="n_{demo_id(8).hex}"><rect/><text>Сервис</text></g>'
+        f'<g class="link" id="e_{demo_id(9).hex}" data-entity-1="n_{demo_id(8).hex}" data-entity-2="n_{demo_id(7).hex}"><path/><text>Данные</text></g>'
+        "</svg>"
+    ).encode()
+    assert svg_matches_manifest(svg, projection)
+    for broken in (
+        svg.replace(f'id="n_{demo_id(7).hex}"'.encode(), b'id="other"'),
+        svg.replace(f'id="e_{demo_id(9).hex}"'.encode(), b'id="other"'),
+        svg.replace(f'data-entity-1="n_{demo_id(8).hex}"'.encode(), b'data-entity-1="other"'),
+        svg.replace(b'class="link"', b'class="entity"'),
+        svg.replace(b"<path/>", b""),
+        svg.replace(b"</svg>", f'<g id="n_{demo_id(7).hex}"/></svg>'.encode()),
+        b"<!DOCTYPE svg><svg/>",
+        '<!DOCTYPE svg [<!ENTITY test "expanded">]><svg/>'.encode("utf-16"),
+        b"<html/>",
+        b"not SVG",
+    ):
+        assert not svg_matches_manifest(broken, projection)
 
 
 @pytest.mark.anyio

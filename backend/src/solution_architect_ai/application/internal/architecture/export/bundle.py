@@ -1,5 +1,4 @@
 import json
-import re
 from io import BytesIO
 from typing import Final
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -20,6 +19,9 @@ from solution_architect_ai.application.internal.architecture.export.snapshot imp
 )
 from solution_architect_ai.application.internal.architecture.workspace.model_workspace import (
     projected_model,
+)
+from solution_architect_ai.application.internal.architecture.workspace.svg_manifest import (
+    svg_matches_manifest,
 )
 from solution_architect_ai.application.models.inbound.diagram_models import ModelSelection
 from solution_architect_ai.application.models.inbound.export_models import ExportFile
@@ -131,19 +133,14 @@ async def _diagram(
     diagram: GeneratedDiagram = await generator.generate(
         projected_model(snapshot.model, selection), view.id, snapshot.identity, selection.profile
     )
-    # Test visible labels, never incidental matches inside IDs, colors or the digest.
-    markers: set[str] = {
-        marker.decode() for marker in re.findall(rb">([NE][0-9]+):", diagram.preview.data)
-    }
     if (
         not diagram.manifest.edges
         or not diagram.source_document.data
-        or any(
-            item.marker not in markers
-            for item in (*diagram.manifest.nodes, *diagram.manifest.edges)
-        )
+        or not svg_matches_manifest(diagram.preview.data, diagram.manifest)
     ):
-        raise ArchitectureFailure("diagram_renderer_invalid", "Схема без связей", status_code=503)
+        raise ArchitectureFailure(
+            "diagram_renderer_invalid", "SVG не содержит полный состав вида", status_code=503
+        )
     return diagram
 
 

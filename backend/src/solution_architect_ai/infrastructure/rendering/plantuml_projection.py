@@ -32,6 +32,8 @@ PLANTUML_HEADER: Final[tuple[str, ...]] = (
     "skinparam backgroundColor #FFFFFF",
     "skinparam defaultFontName SansSerif",
     "skinparam defaultFontColor #172033",
+    "skinparam hyperlinkColor #172033",
+    "skinparam hyperlinkUnderline false",
     "skinparam shadowing false",
     "skinparam componentStyle rectangle",
     "skinparam ArrowColor #334155",
@@ -93,13 +95,11 @@ def project_diagram(
         "title " + safe_label(view.name),
     ]
     for node in nodes:
-        lines.append(
-            f'{_SHAPES[node.kind]} "{node.marker}: {safe_label(node.label)}" as n_{node.instance_id.hex}'
-        )
+        lines.append(f'{_SHAPES[node.kind]} "{safe_label(node.label)}" as n_{node.instance_id.hex}')
         lines.append(f"' {node.marker} instance={node.instance_id} object={node.entity_id}")
     for edge in edges:
         lines.append(
-            f"n_{edge.source_node_id.hex} --> n_{edge.target_node_id.hex} : {edge.marker}: {safe_label(edge.label)}"
+            f"n_{edge.source_node_id.hex} --> n_{edge.target_node_id.hex} : [[saa:edge:{edge.instance_id.hex} {safe_label(edge.label) or '<U+200B>'}]]"
         )
         lines.append(
             f"' {edge.marker} instance={edge.instance_id} relationship={edge.entity_id} source={edge.source_id} target={edge.target_id}"

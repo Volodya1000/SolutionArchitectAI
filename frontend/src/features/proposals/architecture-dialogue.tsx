@@ -39,8 +39,7 @@ function targets(view: ModelView, calls: boolean): Target[] {
   return [
     ...links.map((e) => ({
       id: e.entity_id,
-      name:
-        e.marker + ' · ' + e.name + ' · ' + names.get(e.source_id) + ' → ' + names.get(e.target_id),
+      name: e.name + ' · ' + names.get(e.source_id) + ' → ' + names.get(e.target_id),
     })),
     ...objects,
   ];

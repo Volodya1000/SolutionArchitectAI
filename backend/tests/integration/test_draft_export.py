@@ -3,7 +3,7 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 from typing import Final
-from uuid import uuid4
+from uuid import UUID, uuid4
 from zipfile import ZipFile
 
 import httpx
@@ -14,7 +14,7 @@ from solution_architect_ai.application.models.inbound.architecture_dto import Dr
 from solution_architect_ai.application.models.inbound.export_models import ExportPreview
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.infrastructure.rendering.plantuml import PlantUMLRenderer
-from tools.diagram_demo_model import demo_model
+from tools.diagram_demo_model import demo_id, demo_model
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 FILES: Final[tuple[str, ...]] = (
@@ -28,6 +28,25 @@ FILES: Final[tuple[str, ...]] = (
     "A-06.json",
     "A-07.html",
 )
+
+
+def rendered_demo(puml: str) -> bytes:
+    source: UUID
+    target: UUID
+    edge: UUID
+    source, target, edge = (
+        (demo_id(8), demo_id(7), demo_id(9))
+        if str(demo_id(6)) in puml
+        else (demo_id(11), demo_id(12), demo_id(13))
+    )
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" onload="evil()">'
+        '<script>evil()</script><image href="https://example.org"/>'
+        f'<g class="entity" id="ent1" data-qualified-name="n_{source.hex}"><rect/><text>Сервис</text></g>'
+        f'<g class="entity" id="ent2" data-qualified-name="n_{target.hex}"><rect/><text>Сервис</text></g>'
+        '<g class="link" id="lnk3" data-entity-1="ent1" data-entity-2="ent2"><path/>'
+        f'<a href="saa:edge:{edge.hex}"><text>Данные</text></a></g></svg>'
+    ).encode()
 
 
 async def test_export_freezes_before_render_and_reuses_bytes_for_individual_downloads(
@@ -68,7 +87,7 @@ async def test_export_freezes_before_render_and_reuses_bytes_for_individual_down
                 )
                 assert updated.version == 2
             renders.append(puml)
-            return b'<svg xmlns="http://www.w3.org/2000/svg" onload="evil()"><script>evil()</script><image href="https://example.org"/><text>N1:</text><text>N2:</text><text>E1:</text></svg>'
+            return rendered_demo(puml)
 
         monkeypatch.setattr(PlantUMLRenderer, "render", render)
         result: httpx.Response = await client.post(root + "draft.zip", json=pin)
@@ -101,9 +120,15 @@ async def assert_downloads(
             if file.endswith(".svg"):
                 assert b"evil" not in response.content
                 assert b"https:" not in response.content
+                assert b">N1:" not in response.content
+                assert b">E1:" not in response.content
+                assert response.content.count(b'class="entity"') == 2
+                assert response.content.count(b'class="link"') == 1
             if file.endswith(".puml"):
                 assert str(model.objects[0].id).encode() in response.content
                 assert str(model.objects[1].id).encode() in response.content
+                assert b'"N1:' not in response.content
+                assert b": E1:" not in response.content
 
 
 async def assert_rejections(

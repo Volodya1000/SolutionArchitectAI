@@ -130,8 +130,7 @@ def index_page(snapshot: ExportSnapshot, diagrams: dict[ExportFile, GeneratedDia
             extra = link(source, "PlantUML") + " " + link("#" + file.stem, "Смотреть ↓")
             matrix: ExportFile = ExportFile.DATA if file == ExportFile.FLOWS else ExportFile.SYSTEMS
             labels: str = " · ".join(
-                anchor(matrix, item.entity_id, f"{item.marker} — {item.name}")
-                for item in diagram.manifest.edges
+                anchor(matrix, item.entity_id, item.name) for item in diagram.manifest.edges
             )
             figures.append(
                 f'<section id="{file.stem}"><h2>{file.stem} · {title}</h2>'
