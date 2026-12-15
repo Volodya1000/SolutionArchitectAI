@@ -94,8 +94,8 @@ async def replace_assumption(
     queries: ClarificationQueries,
     decision_id: UUID,
     command: ReplaceAssumption,
+    extractions: list[ExtractionRow],
     residual_id: UUID | None = None,
-    extractions: list[ExtractionRow] | None = None,
 ) -> DecisionResult:
     operations: ClarificationOperationLog = ClarificationOperationLog(
         queries.session, queries.actor
@@ -134,9 +134,7 @@ async def replace_assumption(
     if risk.status != "open":
         raise ClarificationConflict("stale_assumption_revision")
     if isinstance(command.remainder, RetainedRemainder):
-        residual_id = await retain_remainder(
-            queries, decision, command.remainder, extractions or []
-        )
+        residual_id = await retain_remainder(queries, decision, command.remainder, extractions)
     old: AssumptionRevision = AssumptionRevision(
         revision=decision.revision,
         text=decision.text,

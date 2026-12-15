@@ -397,7 +397,7 @@ class ClarificationCommands:
                 extractions,
             )
         result: DecisionResult = await replace_assumption(
-            self.clarification_queries, decision_id, command, residual_id, extractions
+            self.clarification_queries, decision_id, command, extractions, residual_id
         )
         for extraction in extractions:
             state: ClarificationRunRow = await self.clarification_queries.run(

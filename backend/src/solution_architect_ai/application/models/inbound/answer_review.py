@@ -141,10 +141,13 @@ class AssumptionProposal(ReviewEvent):
 
     @model_validator(mode="after")
     def consistent_target(self) -> Self:
-        if self.purpose == "replace":
-            if not valid_replacement_target(self.decision_id, self.expected_revision):
-                raise ValueError("Replacement requires a decision and positive revision")
-        elif self.decision_id is not None or self.expected_revision is not None:
+        if self.purpose == "replace" and not valid_replacement_target(
+            self.decision_id, self.expected_revision
+        ):
+            raise ValueError("Replacement requires a decision and positive revision")
+        if self.purpose == "accept" and (
+            self.decision_id is not None or self.expected_revision is not None
+        ):
             raise ValueError("Acceptance cannot target an existing decision")
         if self.purpose == "accept" and isinstance(self.content.remainder, RetainedRemainder):
             raise ValueError("Acceptance cannot retain an existing remainder")

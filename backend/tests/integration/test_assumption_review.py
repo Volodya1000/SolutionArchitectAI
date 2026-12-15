@@ -629,9 +629,41 @@ class FailingReviewStore(SqlAnswerReviewStore):
         super().append(chat_id, command, event)
 
 
+@pytest.mark.parametrize("purpose", ["accept", "retain"])
 async def test_receipt_failure_rolls_back_decision_risk_residual_and_continuation(
     case: Case,
+    purpose: str,
 ) -> None:
+    chat_id: UUID = case.chat_id
+    proposal: AssumptionProposal | VerificationProposal = case.proposal
+    if purpose == "retain":
+        original: DecisionResult = await case.accepted()
+        chat_id, proposal = await case.discuss(original, "replace")
+        assert isinstance(proposal, AssumptionProposal)
+        assert original.residual_question_id is not None
+        refined: AnswerEvent = await case.service.execute(
+            chat_id,
+            RefineAssumption(
+                action="refine_assumption",
+                operation_id=uuid4(),
+                expected_version=proposal.version,
+                proposal_id=proposal.proposal_id,
+                reason="Переформулирован тот же остаток",
+                content=proposal.content.model_copy(
+                    update={
+                        "open_remainder": None,
+                        "remainder": RetainedRemainder(
+                            kind="retain",
+                            question_id=original.residual_question_id,
+                            expected_revision=1,
+                            text="Как проверять облачный вход?",
+                        ),
+                    }
+                ),
+            ),
+        )
+        assert isinstance(refined, AssumptionProposal)
+        proposal = refined
     before: ClarificationView = await case.state()
     faulty: AnswerReviewService = AnswerReviewService(
         SqlAlchemyStoreContext(
@@ -642,12 +674,12 @@ async def test_receipt_failure_rolls_back_decision_risk_residual_and_continuatio
         case.service.agent,
         case.service.assumption_agent,
     )
-    command: ApplyAnswer = apply_command(case.proposal)
+    command: ApplyAnswer = apply_command(proposal)
     with pytest.raises(RuntimeError, match="simulated receipt write failure"):
-        await faulty.execute(case.chat_id, command)
+        await faulty.execute(chat_id, command)
     assert await case.state() == before
-    assert len((await case.service.get(case.chat_id)).events) == 1
-    result: AnswerEvent = await case.service.execute(case.chat_id, command)
+    assert len((await case.service.get(chat_id)).events) == proposal.version
+    result: AnswerEvent = await case.service.execute(chat_id, command)
     assert isinstance(result, AppliedAnswer)
     assert len((await case.state()).risks) == 1
 
