@@ -160,13 +160,59 @@ class CheckService:
                 risks=(),
             )
         draft: DraftDiagramSource = draft_source(revision)
+        return await self._journal(decoded.model, draft, history)
+
+    async def journal_for_export(
+        self, model: ArchitectureModel, draft: DraftDiagramSource
+    ) -> CheckJournal:
+        """Freeze reports up to the selected version. Never consult a later draft."""
+        task_id: UUID = self._task.actor.task_id
+        store: CheckStore
+        async with self._task.store_context.open() as store:
+            if model.analysis:
+                original: DraftRevision = await store.analysis_revision(
+                    task_id, model.analysis.run_id, model.analysis.cycle
+                )
+                imported: ArchitectureModel | None = self._codec.decode(
+                    original.canonical_json or original.raw_json
+                ).model
+                if (
+                    not imported
+                    or original.version > draft.version
+                    or imported.analysis != model.analysis
+                    or imported.requirements != model.requirements
+                ):
+                    raise ArchitectureFailure(
+                        "analysis_version_conflict",
+                        "Расхождение версий анализа",
+                    )
+            history: tuple[CheckRecord, ...] = tuple(
+                entry
+                for entry in await store.checks.check_history()
+                if entry.command.draft.version <= draft.version
+            )
+        pins: tuple[SourcePin, ...] = tuple(
+            pin for pin in model.sources if isinstance(pin, SourcePin)
+        )
+        if len(pins) != len(model.sources):
+            raise ArchitectureFailure("source_pin_unverifiable", "Нет привязки к версии документа")
+        await self._sources.read_pinned_parses(
+            self._task.scope,
+            (*pins, *(entry.source for entry in history if entry.verified)),
+            task_id=task_id,
+        )
+        return await self._journal(model, draft, history)
+
+    async def _journal(
+        self, model: ArchitectureModel, draft: DraftDiagramSource, history: tuple[CheckRecord, ...]
+    ) -> CheckJournal:
         return CheckJournal(
-            version=revision.version,
+            version=draft.version,
             draft=draft,
             issues=(),
             history=history,
-            current_ids=await self._current(decoded.model, draft, history),
-            risks=open_risks(decoded.model),
+            current_ids=await self._current(model, draft, history),
+            risks=open_risks(model),
         )
 
     async def run(self, command: CheckCommand) -> CheckRecord:

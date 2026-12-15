@@ -552,6 +552,50 @@ export const zEvidenceStatus = z.enum(['verified', 'unverified']);
 export const zExplanation = z.string().min(1).max(1500);
 
 /**
+ * ExportFile
+ */
+export const zExportFile = z.enum([
+  'draft.zip',
+  'A-01.html',
+  'A-02.html',
+  'A-03.svg',
+  'A-03.puml',
+  'A-04.html',
+  'A-05.svg',
+  'A-05.puml',
+  'A-06.json',
+  'A-07.html',
+]);
+
+/**
+ * ExportPin
+ */
+export const zExportPinInput = z.object({
+  draft: zDraftDiagramSourceInput,
+  journal_digest: z.string().regex(/^[0-9a-f]{64}$/),
+  task_id: z.uuid(),
+});
+
+/**
+ * ExportPin
+ */
+export const zExportPinOutput = z.object({
+  draft: zDraftDiagramSourceOutput,
+  journal_digest: z.string().regex(/^[0-9a-f]{64}$/),
+  task_id: z.uuid(),
+});
+
+/**
+ * ExportPreview
+ */
+export const zExportPreview = z.object({
+  available: z.array(zExportFile),
+  pin: zExportPinOutput,
+  questions: z.array(z.string()),
+  risks: z.array(z.string()),
+});
+
+/**
  * ExtractionPipelineVersions
  */
 export const zExtractionPipelineVersions = z.object({
@@ -4973,6 +5017,29 @@ export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostQuery = z.ob
  * Successful Response
  */
 export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponse = zDocumentVersionView;
+
+export const zPreviewExportApiTasksTaskIdDraftExportPreviewPostBody = zDraftDiagramSourceInput;
+
+export const zPreviewExportApiTasksTaskIdDraftExportPreviewPostPath = z.object({
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zPreviewExportApiTasksTaskIdDraftExportPreviewPostResponse = zExportPreview;
+
+export const zDownloadExportApiTasksTaskIdDraftExportFilePostBody = zExportPinInput;
+
+export const zDownloadExportApiTasksTaskIdDraftExportFilePostPath = z.object({
+  file: zExportFile,
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDownloadExportApiTasksTaskIdDraftExportFilePostResponse = z.string();
 
 export const zGetOperationApiTasksTaskIdExtractionOperationsOperationIdGetPath = z.object({
   operation_id: z.uuid(),

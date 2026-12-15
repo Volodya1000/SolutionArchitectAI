@@ -1,16 +1,7 @@
+import { DraftDownloads, ExpectedList } from './draft-downloads';
 import { Network } from 'lucide-react';
 import type { TaskOverviewData } from '../../shared/api/resources/overview';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
-
-const expectedArtifacts = [
-  ['A-01', 'Реестр требований и уточнений'],
-  ['A-02', 'Каталог данных и матрица потоков'],
-  ['A-03', 'Диаграмма потоков данных'],
-  ['A-04', 'Каталог систем и матрица интеграций'],
-  ['A-05', 'Диаграмма межсистемных взаимодействий'],
-  ['A-06', 'Структурированная архитектурная модель'],
-  ['A-07', 'Реестр решений и отчёт проверок'],
-] as const;
 
 export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }) {
   const architecture = overview.architecture;
@@ -89,31 +80,22 @@ export function ExpectedArtifacts({ overview }: { overview: TaskOverviewData }) 
       aria-labelledby="overview-artifacts-title"
     >
       <div className="overview-card-heading">
-        <h2 id="overview-artifacts-title">Результаты проектирования</h2>
+        <h2 id="overview-artifacts-title">Итоговые артефакты</h2>
         <span className="overview-count">
           {architecture?.ready_artifacts_count ?? 0} из 7 согласовано
         </span>
       </div>
-      <p className="overview-description">
-        Считаются только согласованные артефакты. Наличие рабочего черновика не означает
-        согласования комплекта.
-      </p>
-      {drafts.size > 0 && (
-        <p className="overview-description">Для просмотра доступны файлы рабочего черновика.</p>
+      {architecture && (
+        <DraftDownloads title={overview.task.title} version={architecture.draft_version} />
       )}
-      <ul className="overview-artifact-list" aria-label="Состав итогового комплекта">
-        {expectedArtifacts.map(([id, name]) => (
-          <li key={id}>
-            <span className="overview-artifact-code">{id}</span>
-            <span>{name}</span>
-            {drafts.has(id) && (
-              <a className="text-link" href={drafts.get(id)} aria-label={`Открыть ${id} (JSON)`}>
-                Открыть JSON
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
+      {architecture && drafts.size > 0 ? (
+        <details className="export-analysis">
+          <summary>Исходные записи анализа · JSON</summary>
+          <ExpectedList drafts={drafts} />
+        </details>
+      ) : (
+        !architecture && <ExpectedList drafts={drafts} />
+      )}
     </section>
   );
 }

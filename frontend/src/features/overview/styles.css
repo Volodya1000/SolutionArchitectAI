@@ -76,6 +76,12 @@
   max-width: 84ch;
 }
 
+.overview-hero .export-entry {
+  margin-top: 10px;
+  background: #fff;
+  color: #28233e;
+  border-color: #fff;
+}
 .overview-next-action {
   display: flex;
   gap: 14px;
@@ -592,4 +598,66 @@
   color: white;
   font-weight: 600;
   margin-bottom: 8px;
+}
+
+.export-heading,
+.export-heading label,
+.export-summary,
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.export-heading,
+.export-summary {
+  justify-content: space-between;
+  font-size: 14px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.export-heading p {
+  color: var(--amber);
+  font-weight: 600;
+}
+.export-heading select {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--wash);
+  max-width: 100%;
+}
+.export-summary {
+  background: var(--wash);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 13px;
+}
+.export-summary > div {
+  flex: 1 1 460px;
+  min-width: 0;
+}
+.export-summary p {
+  color: var(--muted);
+  margin-top: 4px;
+}
+.export-actions .button {
+  font-size: 13px;
+  padding: 6px 12px;
+  min-height: 32px;
+}
+.export-analysis summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  padding-top: 8px;
+}
+.overview-artifacts .overview-card-heading {
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .export-actions {
+    grid-column: 2;
+  }
 }

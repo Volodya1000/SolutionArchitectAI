@@ -381,12 +381,34 @@ it('separates saved intermediate projections from the seven unfinished final art
     ],
   };
   server.use(http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)));
+  const source = { kind: 'draft', version: 4, digest: 'd'.repeat(64) };
+  server.use(
+    http.get('/api/tasks/:id/diagram-sources', () =>
+      HttpResponse.json([{ source, label: 'Снимок 4' }]),
+    ),
+    http.post('/api/tasks/:id/draft-export/preview', () =>
+      HttpResponse.json({
+        pin: { task_id: taskId, draft: source, journal_digest: 'c'.repeat(64) },
+        available: ['A-01.html', 'A-06.json', 'A-07.html'],
+        questions: ['Как хранить данные?'],
+        risks: ['Нет оценки нагрузки'],
+      }),
+    ),
+  );
   show('/', createTaskScope(taskId));
   expect(await screen.findByRole('link', { name: 'Контур отчётов' })).toHaveAttribute(
     'href',
     `/tasks/${taskId}/model?draft=5&view=${fixtureId('overview-view')}`,
   );
   expect(screen.getByText(/Модель основана на другом анализе или цикле/)).toBeVisible();
+  await userEvent.selectOptions(
+    await screen.findByRole('combobox', { name: 'Редакция комплекта' }),
+    '4',
+  );
+  expect(await screen.findByRole('button', { name: 'Скачать A-01 · HTML' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Скачать ZIP' })).toBeDisabled();
+  expect(screen.getByText('Нет оценки нагрузки')).toBeVisible();
+  await userEvent.click(screen.getByText('Исходные записи анализа · JSON'));
   expect(screen.getByRole('link', { name: 'Открыть A-01 (JSON)' })).toHaveAttribute(
     'href',
     '/api/tasks/task/architecture/analyses/analysis/artifacts/A-01?cycle=2',

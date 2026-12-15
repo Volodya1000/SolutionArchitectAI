@@ -125,8 +125,18 @@ class SourcePinService:
     def __init__(self, document_service: WorkspaceDocumentReader) -> None:
         self.document_service: WorkspaceDocumentReader = document_service
 
+    async def _pinned_version(
+        self, version_id: UUID, workspace_id: UUID, task_id: UUID | None
+    ) -> DocumentVersionView:
+        version: DocumentVersionView = await self.document_service.get_version_in_workspace(
+            version_id, workspace_id
+        )
+        if task_id is not None and version.task_id != task_id:
+            raise Missing("document_version")
+        return version
+
     async def read_pinned_parses(
-        self, scope: RepositoryScope, pins: tuple[SourcePin, ...]
+        self, scope: RepositoryScope, pins: tuple[SourcePin, ...], *, task_id: UUID | None = None
     ) -> tuple[StoredParse, ...]:
         """Verify every claim, reproducing each immutable document version once."""
         metadata: dict[UUID, DocumentVersionView] = {}
@@ -134,10 +144,9 @@ class SourcePinService:
         pin: SourcePin
         for pin in pins:
             if pin.version_id not in metadata:
-                metadata[pin.version_id] = await self.document_service.get_version_in_workspace(
-                    pin.version_id, scope.workspace_id
+                metadata[pin.version_id] = await self._pinned_version(
+                    pin.version_id, scope.workspace_id, task_id
                 )
-            if pin.version_id not in parses:
                 parses[pin.version_id] = await self.document_service.get_parse_in_workspace(
                     pin.version_id, scope.workspace_id
                 )
