@@ -125,9 +125,10 @@ def prepare_memory(
             continue
         context.decisions.append(record)
         references.update(candidate_references)
+    prefix: list[MessageView] = prepared.messages if prepared else []
     return PreparedDiscussion(
         [
-            *(prepared.messages if prepared else []),
+            *(m for m in prefix if m.role == MessageRole.SYSTEM),
             MessageView(
                 id=uuid4(),
                 role=MessageRole.SYSTEM,
@@ -135,6 +136,7 @@ def prepare_memory(
                 position=0,
                 incomplete=False,
             ),
+            *(m for m in prefix if m.role != MessageRole.SYSTEM),
             MessageView(
                 id=uuid4(),
                 role=MessageRole.USER,
@@ -170,5 +172,9 @@ def fit_memory(
         messages[-1] = messages[-1].model_copy(update={"content": context.model_dump_json()})
     if tokens.count([*messages, question]) > budget:
         # Optional task memory must not prevent an otherwise valid conversation.
-        messages = messages[:-2]
+        messages = [
+            m
+            for m in messages[:-1]
+            if m.role != MessageRole.SYSTEM or m.content != MEMORY_INSTRUCTIONS
+        ]
     return PreparedDiscussion(messages, MappingProxyType(references))

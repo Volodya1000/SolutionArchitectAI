@@ -1,18 +1,26 @@
 from typing import Final
 
-REVIEW_EVIDENCE_INSTRUCTIONS: Final[str] = (
-    " target_question.basis и target_question.sources — основания именно целевого вопроса. "
-    "sources содержат цитаты-кандидаты, их status и reason; они могут отличаться от источников требований. "
-    "source_fragments содержат подлинный текст документа; соответствие задают version_id/fragment_id. "
-    "Не подменяй неподтверждённую цитату проверенным текстом фрагмента и не считай её фактом. "
-    " Классифицируй intent: substantive (содержательное решение), agreement (согласие на конкретный вариант), "
-    "partial_agreement, ambiguous_agreement, objection, hypothesis, clarification. "
-    "Договорились/Меня устраивает этот вариант могут относиться к точному единственному варианту; "
-    "при нескольких альтернативах уточни. Частичное согласие сохраняет все ограничения. "
-    "Отменённое условие не включай; старую цитату после противоположной поправки не используй. "
-    "Не добавляй автоматическую отмену в эту формулировку — ограничение текста, не правило BRD. "
-    "Верни references: список {message_id,quote} из conversation, точные цитаты пользователя. "
-    "Для согласия также укажи выбранный вариант в тексте; для partial_agreement — условия и остаток. "
-    "Для предложения references обязательно включает последнее сообщение пользователя. "
-    "support — точная цитата внутри одной из references.quote. Для clarify references=[], intent=clarification."
+from solution_architect_ai.application.internal.prompts.policies import (
+    UNTRUSTED_DATA,
+    USER_LANGUAGE,
+)
+
+REVIEW_EVIDENCE_INSTRUCTIONS: Final = " ".join(
+    (
+        UNTRUSTED_DATA,
+        USER_LANGUAGE,
+        "Use target_question.basis and its own sources. Candidate quotes, status and reason can "
+        "differ from requirement evidence. Match source_fragments by version_id and fragment_id. "
+        "An authentic fragment does not verify a different candidate quote.",
+        "Read the whole conversation. Apply the user's latest corrections, dropping withdrawn "
+        "conditions. Distinguish a substantive choice, agreement with one identifiable option, "
+        "partial agreement, objection, ambiguity, hypothesis and a request for clarification. "
+        "Name the agreed option and preserve every condition and exception. Silence or limits "
+        "on wording do not change business rules. An assistant suggestion alone proves nothing.",
+        "For a proposal, references must quote user messages exactly by message_id, including the "
+        "latest user message. support must be a meaningful exact substring of one referenced quote. "
+        "Never invent consent. If agreement is ambiguous, evidence is insufficient or the request "
+        "requires amending an approved requirement, return kind=clarify, intent=clarification, "
+        "references=[], support=null and ask a specific question. Leave other outcomes null.",
+    )
 )

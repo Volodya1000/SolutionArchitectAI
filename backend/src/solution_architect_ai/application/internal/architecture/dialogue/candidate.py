@@ -28,9 +28,11 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
 )
 from solution_architect_ai.application.internal.models.dialogue import (
     Change,
+    ChangeResponse,
     DialogueResponse,
     DialogueReview,
     Explanation,
+    ExplanationResponse,
     FlowEdit,
 )
 from solution_architect_ai.application.internal.models.first_design_models import (
@@ -275,7 +277,9 @@ def explanation_text(context: FirstDesignContext, answer: Explanation) -> str:
     return re.sub(r"\b[odcfRA][1-9][0-9]*\b", label, answer.answer + "\n\n" + answer.limitation)
 
 
-def validate_reply(response: DialogueResponse, context: DialogueContext) -> None:
+def validate_reply(
+    response: DialogueResponse | ExplanationResponse | ChangeResponse, context: DialogueContext
+) -> None:
     result: Change | Explanation | FirstDesignQuestion = response.result
     if isinstance(result, FirstDesignQuestion):
         return

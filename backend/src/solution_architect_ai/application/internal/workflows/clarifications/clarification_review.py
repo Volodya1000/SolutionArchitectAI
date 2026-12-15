@@ -377,7 +377,7 @@ class ClarificationReview:
             return await self.clarification_agent.clarify(context, budget)
         key: str = self.review_cache.key(
             context,
-            StructuredRequest(context.part.messages, context.profile),
+            context.part.request(context.profile),
             self.clarification_agent.schema(context),
         )
         saved: ClarificationStepResult | None = await self.review_cache.load(key)

@@ -179,6 +179,7 @@ class ClarificationEvidenceAgent:
                 ),
             ),
             context.profile,
+            renderer=context.part.renderer,
         )
 
     async def review(

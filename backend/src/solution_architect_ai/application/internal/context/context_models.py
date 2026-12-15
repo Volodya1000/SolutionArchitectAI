@@ -7,10 +7,15 @@ from solution_architect_ai.application.internal.context.source_ranges import (
     source_range_bounds,
 )
 from solution_architect_ai.application.models.inbound.model_profile import (
+    ModelProfile,
     StructuredMode,
     input_token_budget,
 )
-from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
+from solution_architect_ai.application.models.outbound.structured_models import (
+    Renderer,
+    StructuredMessage,
+    StructuredRequest,
+)
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.token_budget import TokenBudget
 
@@ -78,6 +83,11 @@ class ContextPart:
     structural_fragment_ids: frozenset[str] = field(default_factory=frozenset)
     primary_fragment_ids: frozenset[str] | None = None
     extraction_contract_version: str = "requirements-1"
+
+    renderer: Renderer = Renderer.CURRENT
+
+    def request(self, profile: ModelProfile) -> StructuredRequest:
+        return StructuredRequest(self.messages, profile, renderer=self.renderer)
 
     def resolve_source_label(self, identifier: str) -> str:
         if not identifier.startswith("f") or "-" in identifier:

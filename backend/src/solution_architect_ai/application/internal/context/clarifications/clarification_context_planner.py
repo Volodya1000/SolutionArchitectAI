@@ -82,7 +82,7 @@ class ClarificationContextPlanner:
         request: StructuredRequest = (
             self.request_builder(context)
             if self.request_builder is not None
-            else StructuredRequest(context.part.messages, context.profile)
+            else context.part.request(context.profile)
         )
         try:
             await self.structured_output_generator.check_context(

@@ -9,7 +9,10 @@ from solution_architect_ai.application.internal.context.context_models import (
 )
 from solution_architect_ai.application.internal.prompts.revisions import PromptRevision
 from solution_architect_ai.application.internal.prompts.structured_prompt import CORRECTION_PROMPT
-from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
+from solution_architect_ai.application.models.outbound.structured_models import (
+    Renderer,
+    StructuredMessage,
+)
 from solution_architect_ai.domain.documents import ParsedDocument
 
 
@@ -32,6 +35,7 @@ class ContextIdentity:
 class ContextRendering:
     prompt: PromptRevision
     messages: tuple[StructuredMessage, ...]
+    renderer: Renderer = Renderer.CURRENT
 
 
 def part_digest(
@@ -57,7 +61,7 @@ def context_digest(
 ) -> str:
     identity: ContextIdentity = ContextIdentity(
         rendered.prompt.version,
-        sha256(rendered.prompt.text.encode()).hexdigest(),
+        rendered.prompt.text_hash,
         sha256(
             json.dumps(
                 [(item.role.value, item.content) for item in rendered.messages], ensure_ascii=False

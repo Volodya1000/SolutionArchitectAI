@@ -55,7 +55,10 @@ from solution_architect_ai.application.models.inbound.extraction_pipeline_models
     ExtractionPipelineVersions,
 )
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
-from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
+from solution_architect_ai.application.models.outbound.structured_models import (
+    Renderer,
+    StructuredMessage,
+)
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import EvidenceStatus
@@ -325,7 +328,15 @@ class ClarificationContextBuilder:
             ),
         )
         return ClarificationContext(
-            ContextPart("clarification", fragments, messages, 0),
+            ContextPart(
+                "clarification",
+                fragments,
+                messages,
+                0,
+                renderer=Renderer(pipeline_versions.structured_prompt_version)
+                if pipeline_versions and pipeline_versions.structured_prompt_version
+                else Renderer.LEGACY,
+            ),
             frozenset(str(requirement.id) for requirement in requirements),
             tuple(history),
             profile,

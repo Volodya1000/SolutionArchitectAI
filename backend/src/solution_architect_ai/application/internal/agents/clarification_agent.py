@@ -35,7 +35,6 @@ from solution_architect_ai.application.internal.workflows.structured_output_gene
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
-from solution_architect_ai.application.models.outbound.structured_models import StructuredRequest
 
 
 class ClarificationAgent:
@@ -60,7 +59,7 @@ class ClarificationAgent:
 
         try:
             payload: ClarificationSet = await self.structured_output_generator.generate(
-                StructuredRequest(context.part.messages, context.profile),
+                context.part.request(context.profile),
                 ClarificationSet,
                 budget,
                 validator=validate,
@@ -86,7 +85,7 @@ class ClarificationAgent:
             validate_clarifications(bind_clarification_selection(selection, context), context)
 
         selection: ClarificationSelection = await self.structured_output_generator.generate(
-            StructuredRequest(context.part.messages, context.profile),
+            context.part.request(context.profile),
             ClarificationSelection,
             budget,
             validator=validate,

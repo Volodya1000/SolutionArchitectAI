@@ -11,12 +11,13 @@ from solution_architect_ai.application.internal.validation.source_message_langua
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.application.models.inbound.model_profile import StructuredMode
 from solution_architect_ai.application.models.outbound.structured_models import (
+    Renderer,
     StructuredMessage,
     StructuredRequest,
 )
 from solution_architect_ai.domain.messages import MessageRole
 
-PROMPT_VERSION: Final[str] = "structured-4"
+PROMPT_VERSION: Final[str] = Renderer.CURRENT.value
 CORRECTION_PROMPT: Final[str] = (
     "Previous response failed JSON, schema or evidence validation. Return only a complete JSON object "
     "matching the exact schema; do not invent additional source evidence."
@@ -83,7 +84,7 @@ def render_messages(
     ) * reserve_corrections
     language_guidance: tuple[StructuredMessage, ...] = (
         (StructuredMessage(MessageRole.SYSTEM, _CYRILLIC_GUIDANCE),)
-        if uses_cyrillic_source_prose(request.messages)
+        if request.renderer == Renderer.LEGACY and uses_cyrillic_source_prose(request.messages)
         else ()
     )
     return merge_system_messages((*prefix, *language_guidance, *request.messages, *corrections))

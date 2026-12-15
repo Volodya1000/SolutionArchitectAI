@@ -128,6 +128,7 @@ class ConflictAssessmentAgent:
                 StructuredMessage(MessageRole.USER, payload.model_dump_json()),
             ),
             context.profile,
+            renderer=context.part.renderer,
         )
 
     async def assess(

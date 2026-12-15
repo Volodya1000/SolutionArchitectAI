@@ -39,6 +39,9 @@ from solution_architect_ai.application.internal.models.extractive_inventory impo
     ClassifiedInventory,
     ExtractiveInventory,
 )
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    extraction_renderer,
+)
 from solution_architect_ai.application.internal.prompts.revisions import (
     ExtractionRevision,
     FragmentFormat,
@@ -59,6 +62,7 @@ from solution_architect_ai.application.internal.validation.markdown_structure im
 )
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
 from solution_architect_ai.application.models.outbound.structured_models import (
+    Renderer,
     StructuredMessage,
     StructuredRequest,
 )
@@ -92,10 +96,12 @@ class ExtractionContextBuilder:
         context_policy: ContextPolicy,
         *,
         prompt: ExtractionRevision | None = None,
+        renderer: Renderer | None = None,
     ) -> None:
         self.token_counter: TokenCounter = token_counter
         self.context_policy: ContextPolicy = context_policy
         self.prompt: ExtractionRevision = prompt or extraction_revision()
+        self.renderer: Renderer = renderer or extraction_renderer(self.prompt.version)
         self.profile: ModelProfile = ModelProfile(
             "context",
             context_policy.mode,
@@ -120,11 +126,18 @@ class ExtractionContextBuilder:
             self.response_schema.model_json_schema(), sort_keys=True, separators=(",", ":")
         )
 
-    def for_prompt_version(self, version: str) -> "ExtractionContextBuilder":
-        if version == self.prompt.version:
+    def for_prompt_version(
+        self, version: str, renderer: Renderer | None = None
+    ) -> "ExtractionContextBuilder":
+        if renderer is None:
+            renderer = extraction_renderer(version)
+        if version == self.prompt.version and renderer == self.renderer:
             return self
         return ExtractionContextBuilder(
-            self.token_counter, self.context_policy, prompt=extraction_revision(version)
+            self.token_counter,
+            self.context_policy,
+            prompt=extraction_revision(version),
+            renderer=renderer,
         )
 
     def messages(
@@ -204,7 +217,7 @@ class ExtractionContextBuilder:
             fragments, scope, primary_fragment_ids
         )
         return render_messages(
-            StructuredRequest(messages, self.profile),
+            StructuredRequest(messages, self.profile, renderer=self.renderer),
             self.response_schema,
             reserve_corrections=self.context_policy.correction_retries,
             include_native_schema=True,
@@ -313,7 +326,7 @@ class ExtractionContextBuilder:
             scope,
             self.schema,
             self.context_policy,
-            ContextRendering(self.prompt, self.rendered((), scope)),
+            ContextRendering(self.prompt, self.rendered((), scope), self.renderer),
         )
         warnings: tuple[str, ...] = tuple(warning for doc in documents for warning in doc.warnings)
         if len(parts) > 1:
@@ -428,4 +441,5 @@ class ExtractionContextBuilder:
             structural_ids.intersection(str(fragment.fragment_id) for fragment in fragments),
             primary_fragment_ids,
             self.prompt.output,
+            self.renderer,
         )

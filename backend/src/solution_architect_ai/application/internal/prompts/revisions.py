@@ -12,6 +12,7 @@ from solution_architect_ai.application.internal.prompts import (
     extraction_prompt,
     legacy_revisions,
     p04_revisions,
+    release_revisions,
 )
 from solution_architect_ai.application.models.inbound.extraction_pipeline_models import (
     ExtractionPipelineVersions,
@@ -144,6 +145,9 @@ EXTRACTIONS: Final = (
         "extract-17", p04_revisions.EXTRACTION_17, "requirements-8", FragmentFormat.HEADING
     ),
     ExtractionRevision(
+        "extract-18", release_revisions.EXTRACTION_18, "requirements-8", FragmentFormat.LINES
+    ),
+    ExtractionRevision(
         extraction_prompt.PROMPT_VERSION,
         extraction_prompt.SYSTEM_PROMPT,
         extraction_prompt.CONTRACT_VERSION,
@@ -156,6 +160,7 @@ QUESTIONS: Final = (
     QuestionRevision("clarify-12", p04_revisions.CLARIFICATION_12, QuestionFormat.SELECTION),
     QuestionRevision("clarify-13", p04_revisions.CLARIFICATION_13, QuestionFormat.COMPACT),
     QuestionRevision("clarify-14", p04_revisions.CLARIFICATION_14, QuestionFormat.VERBATIM),
+    QuestionRevision("clarify-15", release_revisions.CLARIFICATION_15, QuestionFormat.VERBATIM),
     QuestionRevision(
         clarification_prompt.PROMPT_VERSION,
         clarification_prompt.SYSTEM_PROMPT,
@@ -223,6 +228,12 @@ REVIEWS: Final = (
         diagnostics=True,
     ),
     ReviewRevision(
+        "clarify-review-18",
+        release_revisions.SOURCE_REVIEW_18,
+        ReviewInput.DENSE,
+        ReviewOutput.CHECKS,
+    ),
+    ReviewRevision(
         clarification_review_prompt.PROMPT_VERSION,
         clarification_review_prompt.SOURCE_REVIEW_PROMPT,
         ReviewInput.DENSE,
@@ -238,6 +249,9 @@ CONFLICTS: Final = (
     ),
     ConflictRevision(
         "conflict-assessment-3", p04_revisions.CONFLICT_ASSESSMENT_3, ConflictFormat.SELECTION
+    ),
+    ConflictRevision(
+        "conflict-assessment-4", release_revisions.CONFLICT_ASSESSMENT_4, ConflictFormat.DECISIONS
     ),
     ConflictRevision(
         conflict_assessment_prompt.CONFLICT_ASSESSMENT_PROMPT_VERSION,

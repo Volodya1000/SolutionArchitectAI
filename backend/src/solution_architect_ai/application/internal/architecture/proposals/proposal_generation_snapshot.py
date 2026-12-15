@@ -27,7 +27,6 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     InteractionDesignResponse,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
-from solution_architect_ai.application.internal.models.dialogue import DialogueResponse
 from solution_architect_ai.application.internal.models.first_design_models import (
     FirstDesignResponse,
 )
@@ -39,6 +38,7 @@ from solution_architect_ai.application.internal.prompts.design_prompt import (
 from solution_architect_ai.application.internal.prompts.dialogue_prompt import (
     DIALOGUE_VERSION,
     dialogue_messages,
+    dialogue_schema,
 )
 from solution_architect_ai.application.internal.prompts.first_design_prompt import (
     FIRST_PROMPT_VERSION,
@@ -78,7 +78,7 @@ def generation_snapshot(
     prompt: str
     contract: str
     if isinstance(context, DialogueContext):
-        schema, inputs = DialogueResponse, dialogue_messages(context)
+        schema, inputs = dialogue_schema(context.command.intent), dialogue_messages(context)
         prompt, contract = DIALOGUE_VERSION, "architecture-dialogue/v3"
     elif isinstance(context, FirstDesignContext):
         schema, inputs = FirstDesignResponse, first_messages(context)

@@ -24,8 +24,9 @@ from solution_architect_ai.application.internal.prompts.structured_prompt import
 from solution_architect_ai.application.models.inbound.extraction_pipeline_models import (
     ExtractionPipelineVersions,
 )
+from solution_architect_ai.application.models.outbound.structured_models import Renderer
 
-EXTRACTION_CONTEXT_CONTRACT_VERSION: Final[str] = "adaptive-context-1"
+EXTRACTION_CONTEXT_CONTRACT_VERSION: Final[str] = "adaptive-context-2"
 
 
 def current_extraction_pipeline_versions() -> ExtractionPipelineVersions:
@@ -156,6 +157,14 @@ HISTORICAL: Final = (
         "clarify-review-18",
         "conflict-assessment-4",
     ),
+    Pipeline(
+        "extract-18",
+        "requirements-8",
+        "clarify-15",
+        "clarification-2",
+        "clarify-review-18",
+        "conflict-assessment-4",
+    ),
 )
 
 
@@ -168,3 +177,13 @@ def supports_pipeline_resume(versions: ExtractionPipelineVersions | None) -> boo
 
 def previous_p04_selection() -> ExtractionPipelineVersions:
     return _P04_SELECTION.versions()
+
+
+def extraction_renderer(version: str) -> Renderer:
+    """Resolve isolated replay only when the choice is unambiguous."""
+    renderers: set[str] = {row.renderer for row in HISTORICAL if row.extraction == version}
+    if version == EXTRACTION_PROMPT_VERSION:
+        renderers.add(STRUCTURED_PROMPT_VERSION)
+    if len(renderers) != 1:
+        raise ValueError("expected_one_extraction_renderer")
+    return Renderer(renderers.pop())

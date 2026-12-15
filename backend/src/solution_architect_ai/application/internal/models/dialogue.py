@@ -54,6 +54,14 @@ class Change(DesignRecord):
         return tuple(dict.fromkeys(r for i in self.items() for r in i.refs))
 
 
+class ExplanationResponse(DesignRecord):
+    result: Annotated[Explanation | FirstDesignQuestion, Field(discriminator="tag")]
+
+
+class ChangeResponse(DesignRecord):
+    result: Annotated[Change | FirstDesignQuestion, Field(discriminator="tag")]
+
+
 class DialogueResponse(DesignRecord):
     result: Annotated[Explanation | Change | FirstDesignQuestion, Field(discriminator="tag")]
 

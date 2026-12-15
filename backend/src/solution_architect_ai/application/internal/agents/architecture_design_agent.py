@@ -36,13 +36,20 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     InteractionDesignResponse,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
-from solution_architect_ai.application.internal.models.dialogue import DialogueResponse
+from solution_architect_ai.application.internal.models.dialogue import (
+    ChangeResponse,
+    DialogueResponse,
+    ExplanationResponse,
+)
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.models.first_design_models import (
     FirstDesignResponse,
 )
 from solution_architect_ai.application.internal.prompts.design_prompt import design_messages
-from solution_architect_ai.application.internal.prompts.dialogue_prompt import dialogue_messages
+from solution_architect_ai.application.internal.prompts.dialogue_prompt import (
+    dialogue_messages,
+    dialogue_schema,
+)
 from solution_architect_ai.application.internal.prompts.first_design_prompt import first_messages
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
@@ -58,17 +65,20 @@ class ArchitectureDesignAgent:
     async def dialogue(
         self, context: DialogueContext, profile: ModelProfile, budget: ExecutionBudget
     ) -> DialogueResponse:
-        return await self.structured_output_generator.generate(
+        response: (
+            ExplanationResponse | ChangeResponse
+        ) = await self.structured_output_generator.generate(
             StructuredRequest(
                 dialogue_messages(context),
                 profile,
                 correction_guidance="Return the complete corrected result. Use exact keys from this snapshot.",
                 retain_last_response=True,
             ),
-            DialogueResponse,
+            dialogue_schema(context.command.intent),
             budget,
             validator=partial(validate_reply, context=context),
         )
+        return DialogueResponse(result=response.result)
 
     async def first_design(
         self, context: FirstDesignContext, profile: ModelProfile, budget: ExecutionBudget

@@ -48,7 +48,6 @@ from solution_architect_ai.application.models.outbound.evidence_recovery_models 
     EvidenceCorrectionAudit,
     EvidenceFailureRecord,
 )
-from solution_architect_ai.application.models.outbound.structured_models import StructuredRequest
 
 
 def correct_question_source(
@@ -137,7 +136,7 @@ class ClarificationSourceCorrection:
         window: ClarificationContext
         for window in windows:
             key: str = ClarificationReviewCache.key(
-                window, StructuredRequest(window.part.messages, window.profile), ClarificationSet
+                window, window.part.request(window.profile), ClarificationSet
             )
             if key == failure.step_key:
                 return correct_question_source(failure, command, window, actor)
