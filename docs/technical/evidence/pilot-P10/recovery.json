@@ -1,0 +1,121 @@
+{
+  "A1": {
+    "task": "882fdfcf-6688-4e58-9b99-5c71c8c0aa22",
+    "draft": 4,
+    "sha": "018fb1d184246e23bca2f58301adc56b6ee6ef31b42de0a2f90c00fd144f72d5",
+    "head": "947fc45735b6f4964eebb5ebb4fa01002537e0d4",
+    "analysis": "58f33a9e-c936-4d15-8504-9368d635bf54",
+    "sources": [
+      "e6f8c027-c7d7-47a8-b675-79b8f40080bd"
+    ],
+    "analysis_digest": "65dd52c5248423b08595ff8e7a7f18435cdba14fc024d0fd1aed3fa292a398f9",
+    "answers": "da6ee72d5571f65cbe7fea6c7beff92e0c0c81d1e3680c11f8dd5dc99eb4062b",
+    "answer_count": 0,
+    "journal": "f65a98f05cdd672c49f55dd82db3a50334e08db5e07f7f6a2b2ca826a2134c84",
+    "history": 3,
+    "chat_ids": [
+      "5947d8ab-bc4d-44e7-9bc5-289b7b29dcf9",
+      "76dfc44a-5502-42f2-ba06-0723e3827fa2",
+      "ab519a91-82ed-46f1-b02e-d6c3052b9cad"
+    ],
+    "chats": "fa65be584e617408adfdfe88fed9d3192bee7996b21a273cb6b3648c00d02ad1",
+    "proposals": "5fbbc3bba6200ffc2eca116d45b11d9230601321ada80f224ae0e02c596d3581",
+    "accepted": [
+      2,
+      3,
+      4
+    ],
+    "declined": 1,
+    "zip_sha256": "8e8a9cce17ceaf5a6d3621967617e5444a5d99868684f4d3e167baabd81d8c87",
+    "second_zip_sha256": "8e8a9cce17ceaf5a6d3621967617e5444a5d99868684f4d3e167baabd81d8c87",
+    "v2_sha256": "10ba05e0989e631ae0158ccae18e9541586cfe3fbd3974d81e64000b52c3ceb8"
+  },
+  "B": {
+    "task": "4ac272ba-a169-4245-be61-8794ddf0c208",
+    "draft": 3,
+    "sha": "1de0ae154a88c556aba378f7a2f095d808b0501b8c3391e77f5d19c410bcf523",
+    "head": "947fc45735b6f4964eebb5ebb4fa01002537e0d4",
+    "analysis": "3ba7c6c9-c289-4159-b364-84c427adb58d",
+    "sources": [
+      "5c40dd05-514d-48cc-bc04-75be09b0f22b"
+    ],
+    "analysis_digest": "e486ce660fc889d65b89e39fdd98627cd8f28e3fd07536aaaa425979607a2e73",
+    "answers": "3890569d39293ea0158f83eaabd71186659c677bbf2b83402e1d90ce74f01e53",
+    "answer_count": 0,
+    "journal": "205bffd7f9ec45b444a8979aac2d1a261148e7093c37fe159fc2be3f9765e827",
+    "history": 1,
+    "chat_ids": [
+      "6abf8f4e-4c78-41a9-915f-c67d9c8f2319",
+      "bd6fe74f-223e-432a-b975-d4f73e1dfd27"
+    ],
+    "chats": "fabac10dfbcc6887d7274cbe6ac0a5a68b9b0431402d3a34e659bb536757be9f",
+    "proposals": "905071f144ab86edccece6124af8c232c5dd91177e62791505341716104e36bd",
+    "accepted": [
+      2,
+      3
+    ],
+    "declined": 2,
+    "zip_sha256": "ef375c24a83638ce3b813f2c9bb2e67aa08293ff2c38cd53f97d929323305de6",
+    "second_zip_sha256": "ef375c24a83638ce3b813f2c9bb2e67aa08293ff2c38cd53f97d929323305de6",
+    "v2_sha256": "6b099dc2602efc9640c5af873dc7a4158ee8200b3466f7e18f979e78900b9dc6"
+  },
+  "C": {
+    "task": "23d5acc8-de14-4e24-ae66-bacc3823322a",
+    "draft": 3,
+    "sha": "623ad7d1ec13a9ffd6c11cf25ee0b23bbfc9b9d6ab6f2b8853968bc2486be202",
+    "head": "947fc45735b6f4964eebb5ebb4fa01002537e0d4",
+    "analysis": "7ba8ea8f-77ba-43f8-9226-15b48fd94e9b",
+    "sources": [
+      "4a4d9083-f47d-4ab0-953c-a4c47991f293"
+    ],
+    "analysis_digest": "f76917394913b25cec1405c7502ab176eea519c0615e88727e9ccb8dbb2242f5",
+    "answers": "363de55aaef39ee012a7ecad3aac3cb3feccb2993d5c52ac3d2b2793e0ef5cbe",
+    "answer_count": 2,
+    "journal": "fa970484422ea049c9c1b0477af7fc5f17223e9f78b058dfd71c036a056ba65d",
+    "history": 2,
+    "chat_ids": [
+      "0db70f8b-92e1-445d-9e7e-f5c3eb40c7b0",
+      "71bf494f-bd2d-496f-a6d6-62d0abe04486",
+      "8d2d951c-89c0-47c2-a385-b0d59be1f1e4"
+    ],
+    "chats": "91dd39db96b2bf85855750261bfa1b25932a8fd80b6ba7bdd0d454e847d6bfc1",
+    "proposals": "4cf8e096db3d68d3aec773ea8dc4d755fe4c25ab89f5a9326068787e52bb2c89",
+    "accepted": [
+      2,
+      3
+    ],
+    "declined": 1,
+    "zip_sha256": "18d7820fe98ed7ee6acaec5f13a947f22685f47baa6b1a292da74255653e6f20",
+    "second_zip_sha256": "18d7820fe98ed7ee6acaec5f13a947f22685f47baa6b1a292da74255653e6f20",
+    "v2_sha256": "a6af5f726fe84d2077a12d0eed95463e8803c0a4420dfad5e9a2cb5a5d9714b6"
+  },
+  "A2": {
+    "task": "162995f4-f163-4e87-a094-60200a3b20b8",
+    "draft": 3,
+    "sha": "bdaae69a7bc9e57ed45cf4d1b831b9834d9b206f7391d6ed57cb84ea8586372f",
+    "head": "947fc45735b6f4964eebb5ebb4fa01002537e0d4",
+    "analysis": "58585718-6975-42d6-9cc1-5fb096d54810",
+    "sources": [
+      "e24c8691-289f-4b0c-ad18-9936af001ece"
+    ],
+    "analysis_digest": "7ffeeeae9615ffb26abadc8e6176e49d7aba609c42203bd86707c0d0af5c157b",
+    "answers": "3b53d8f7f8eb95205ed034b89ac8b79618836c6d9d2485859fd3965ea4a6a13d",
+    "answer_count": 0,
+    "journal": "48a2671bf47a45961314fee238af1b2eff060b85ada1b275c548f52e982bd498",
+    "history": 2,
+    "chat_ids": [
+      "2d704f3e-a338-41e0-998e-0c2accf99087",
+      "cf56e2f3-d1e3-4c23-8b52-618fbe5e2c74"
+    ],
+    "chats": "60377aedcbe448fdcaef0f168a14ea77f07bc7471d1c6b400af7b4f988918a14",
+    "proposals": "dafddfb313f7c0d03430a8062f6d346e26b7962f605abd3b36c7cf1e1d93e3a8",
+    "accepted": [
+      2,
+      3
+    ],
+    "declined": 1,
+    "zip_sha256": "258fc4abe858ebec0ad89af9208453d2062cded6b6792e0fab1694132a493b39",
+    "second_zip_sha256": "258fc4abe858ebec0ad89af9208453d2062cded6b6792e0fab1694132a493b39",
+    "v2_sha256": "e6d1eeee7c5d56c06f42829b0ceb479c940a050398ac506290959ed2ba8cabcc"
+  }
+}
