@@ -141,11 +141,7 @@ class AssumptionProposal(ReviewEvent):
     @model_validator(mode="after")
     def consistent_target(self) -> Self:
         if self.purpose == "replace":
-            if (
-                self.decision_id is None
-                or self.expected_revision is None
-                or self.expected_revision < 1
-            ):
+            if not valid_replacement_target(self.decision_id, self.expected_revision):
                 raise ValueError("Replacement requires a decision and positive revision")
         elif self.decision_id is not None or self.expected_revision is not None:
             raise ValueError("Acceptance cannot target an existing decision")
@@ -183,3 +179,7 @@ class AnswerReview(ImmutableDTO):
     events: tuple[AnswerEvent, ...]
     current_basis: bool
     last_message_id: UUID | None
+
+
+def valid_replacement_target(decision_id: UUID | None, revision: int | None) -> bool:
+    return decision_id is not None and revision is not None and revision >= 1

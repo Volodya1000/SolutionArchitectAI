@@ -13,6 +13,7 @@ from solution_architect_ai.application.models.inbound.answer_review import (
     AnswerEvent,
     AssumptionContent,
     AssumptionProposal,
+    AssumptionPurpose,
     MoreInformation,
     PrepareAssumption,
     RefineAssumption,
@@ -136,10 +137,12 @@ def propose_assumption(
     if candidate is None or candidate.reason is None:
         raise Conflict("assumption_generation_failed")
     if candidate.assumption is not None:
-        if command.purpose not in {"accept", "replace"}:
-            raise Conflict("assumption_operation_unavailable")
         return assumption_proposal(
-            context, common, candidate.assumption, command.purpose, candidate.reason
+            context,
+            common,
+            candidate.assumption,
+            assumption_purpose(command.purpose),
+            candidate.reason,
         )
     if candidate.verification is None:
         raise Conflict("assumption_generation_failed")
@@ -194,3 +197,9 @@ async def apply_assumption(
             open_remainder=content.open_remainder,
         ),
     )
+
+
+def assumption_purpose(purpose: AssumptionPurpose) -> Literal["accept", "replace"]:
+    if purpose not in {"accept", "replace"}:
+        raise Conflict("assumption_operation_unavailable")
+    return purpose

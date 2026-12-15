@@ -5,9 +5,9 @@ export function RevisionProvenance({
   at,
   reason,
 }: {
-  author?: string | null;
-  at?: string | null;
-  reason?: string | null;
+  author: string | null | undefined;
+  at: string | null | undefined;
+  reason: string | null | undefined;
 }) {
   if (!author || !at) return null;
   return (

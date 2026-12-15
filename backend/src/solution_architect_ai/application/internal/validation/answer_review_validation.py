@@ -1,10 +1,14 @@
+from uuid import UUID
+
 from solution_architect_ai.application.errors.chat_errors import DiscussionStateConflict
 from solution_architect_ai.application.internal.models.answer_review_models import (
     AnswerCandidate,
     AssumptionCandidate,
     CandidateEvidence,
+    MessageEvidence,
 )
 from solution_architect_ai.application.models.inbound.answer_review import PrepareAssumption
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.application.models.outbound.answer_review import ReviewContext
 from solution_architect_ai.domain.messages import MessageRole
 
@@ -14,19 +18,12 @@ def validate_references(
 ) -> None:
     if support is None or not candidate.references:
         raise DiscussionStateConflict(code)
-    for ref in candidate.references:
-        if not any(
-            m.id == ref.message_id and m.role == MessageRole.USER and ref.quote in m.content
-            for m in context.messages
-        ):
-            raise DiscussionStateConflict(code)
+    messages: dict[UUID, MessageView] = {m.id: m for m in context.messages}
+    if any(not exact_user_quote(ref, messages) for ref in candidate.references):
+        raise DiscussionStateConflict(code)
     if not any(support == ref.quote for ref in candidate.references):
         raise DiscussionStateConflict(code)
-    latest_user = next((m for m in reversed(context.messages) if m.role == MessageRole.USER), None)
-    if latest_user is None or not any(
-        ref.message_id == latest_user.id for ref in candidate.references
-    ):
-        raise DiscussionStateConflict(code)
+    validate_latest_message(candidate, context, code)
     # This proves provenance only. The model evaluates meaning against the full conversation.
     if candidate.intent in {"ambiguous_agreement", "hypothesis", "clarification"}:
         raise DiscussionStateConflict(code)
@@ -60,3 +57,24 @@ def validate_assumption(
     ):
         raise DiscussionStateConflict("verification_evidence_missing")
     return candidate
+
+
+def exact_user_quote(reference: MessageEvidence, messages: dict[UUID, MessageView]) -> bool:
+    message: MessageView | None = messages.get(reference.message_id)
+    return (
+        message is not None
+        and message.role == MessageRole.USER
+        and reference.quote in message.content
+    )
+
+
+def validate_latest_message(
+    candidate: CandidateEvidence, context: ReviewContext, code: str
+) -> None:
+    latest_user: MessageView | None = next(
+        (m for m in reversed(context.messages) if m.role == MessageRole.USER), None
+    )
+    if latest_user is None or not any(
+        ref.message_id == latest_user.id for ref in candidate.references
+    ):
+        raise DiscussionStateConflict(code)
