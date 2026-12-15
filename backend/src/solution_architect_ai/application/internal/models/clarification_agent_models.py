@@ -49,3 +49,9 @@ class RowOutcome(DTO):
 class RowSelection(DTO):
     outcomes: list[RowOutcome]
     questions: Annotated[list[QuestionSelection], Field(max_length=100)]
+
+
+class TableSelection(DTO):
+    conflicts: Annotated[list[QuestionSelection], Field(max_length=100)]
+    outcomes: list[RowOutcome]
+    questions: Annotated[list[QuestionSelection], Field(max_length=100)]

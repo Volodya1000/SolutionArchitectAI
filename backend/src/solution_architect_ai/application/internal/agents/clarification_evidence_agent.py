@@ -166,6 +166,7 @@ class ClarificationEvidenceAgent:
                     source_review_payload_json(
                         payload,
                         compact=compact,
+                        include_choice=review_contract(context.pipeline_versions).include_choice,
                         dense=dense,
                         selections=issubclass(
                             self.schema(context),

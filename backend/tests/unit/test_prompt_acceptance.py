@@ -374,7 +374,7 @@ async def test_incomplete_table_scan_cannot_skip_the_other_operations() -> None:
     budget.correction_retries = 0
     with pytest.raises(StructuredGenerationFailure) as failure:
         await ClarificationAgent(conflict_generator(Replay(old))).clarify(source, budget)
-    assert "outcomes" in str(failure.value.diagnostic)
+    assert "conflicts" in str(failure.value.diagnostic)
     assert budget.requests == 1
 
 
@@ -461,6 +461,7 @@ def routed_answer(*, bridge: bool) -> str:
                     {"rule": rule, "observable_effect": "Контроллер проверяет условие"}
                     for rule in old.constraints
                 ],
+                "alternative": {"reason_no_compliant_option": "Нужен полный путь."},
                 "routes": routes,
             }
         }
@@ -553,3 +554,19 @@ async def test_wrong_returned_dataset_after_routing_still_fails_validation() -> 
     assert "fetch_result" in str(failure.value.diagnostic)
     assert "release_act" in str(failure.value.diagnostic)
     assert (budget.requests, budget.corrections) == (2, 1)
+
+
+def test_declared_fields_must_come_from_the_cited_requirement() -> None:
+    basis: FirstDesignContext = design_context(acceptance_event("send", 31))
+    source: str = routed_answer(bridge=True)
+    forged: str = source.replace('"specified_fields": []', '"specified_fields": ["timestamp"]', 1)
+    with pytest.raises(EvidenceValidationFailure) as failure:
+        validate_response(RoutedResponse.model_validate_json(forged), basis)
+    assert failure.value.field_path == "test_result"
+    verified: RoutedResponse = RoutedResponse.model_validate_json(
+        forged.replace("timestamp", "результат испытаний")
+    )
+    validate_response(verified, basis)
+    design: FirstDesign | FirstDesignQuestion = verified.unpack()
+    assert isinstance(design, FirstDesign)
+    assert design.datasets[0].purpose.endswith("(результат испытаний)")

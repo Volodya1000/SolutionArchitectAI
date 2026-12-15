@@ -75,6 +75,10 @@ def initial_answer(*, routed: bool = False) -> dict[str, object]:
         ],
     }
     if routed:
+        result["alternative"] = {
+            "compliant_mechanism": result["alternative"],
+            "tradeoff_and_switch_condition": result["consequences"],
+        }
         del result["exchanges"]
         result["routes"] = [
             {

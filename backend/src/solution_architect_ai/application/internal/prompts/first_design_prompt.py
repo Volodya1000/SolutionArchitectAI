@@ -19,7 +19,7 @@ from solution_architect_ai.domain.architecture.requirements import Requirement, 
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 
-FIRST_PROMPT_VERSION: Final = "initial-design/10"
+FIRST_PROMPT_VERSION: Final = "initial-design/11"
 INSTRUCTIONS: Final = " ".join(
     (
         "Design a first logical draft from the accepted analysis. Return one result. "
@@ -62,7 +62,10 @@ INSTRUCTIONS: Final = " ".join(
         "Each read shares a governing R/A with each returned dataset. A logical identity result "
         "contains no credentials or token unless specified. Keep unknown mechanisms open.",
         "Distinguish inputs, commands, computed outputs, returned results and stored records. Separate "
-        "datasets by field set. In specified_fields enumerate ALL explicitly named attributes, including wrapped lines. Use [] if unspecified. Send only authorized fields. Give each an owner and storage participant "
+        "datasets by field set. specified_fields must be [] unless the cited R explicitly names "
+        "fields. Copy every such field as an EXACT source substring in its original language, "
+        "including wrapped lines. Never invent a record layout. Send only authorized fields. "
+        "Give each an owner and storage participant "
         "(null for transit). Preserve shared access, ordering and write restrictions.",
         "Leave APIs, methods, protocols, ports and serialization to server citations. Check each operation "
         "independently. List missing transport, contracts, fields, acknowledgements and failure handling "
@@ -74,14 +77,16 @@ INSTRUCTIONS: Final = " ".join(
         "On correction preserve valid parts and recheck ALL conditions, paths and data independently.",
         "REQUIRED CONTENT of constraints: walk R1, R2, ... in order. For EACH obligation write a "
         "separate complete rule with its R number, exact applicability, trigger, enforcing element "
-        "and observable_effect. Include ALL visible results for each affected party, including refreshed state after contention. Multiple sentences in a requirement can need multiple entries. "
+        "and observable_effect. Include ALL visible results for each affected party, including refreshed state "
+        "after contention. Separate every exception from the general case with its own trigger "
+        "and effect. A deferral leaves the action pending. Never add cancellation or fallback.  "
         "Do not summarize. Example: 'Weekdays, local 08-12, multiples of 5, adjacent runs allowed' "
         "requires all four checks, including explicit permission for adjacency. A rejection must "
         "state what the other user sees. Distinguish who can undo their own action. Keep every "
         "quantifier of each performance target. Include surviving state as well as suspended actions. "
         "REQUIRED CONTENT of alternative: compare two COMPLIANT mechanisms for the same obligation "
         "(e.g. serialize by key vs atomic conditional update). Explain how both meet the rule and "
-        "when to switch. Never list a forbidden or unworkable design even to reject it. If no "
+        "when to switch. Preserve the same mandatory path in both. Never list a forbidden or unworkable design even to reject it. If no "
         "second compliant option is justified, write that explicitly. Never suggest writes to "
         "a read-only system. Perform this check again when repairing an unrelated field.",
     )

@@ -7,7 +7,10 @@ from solution_architect_ai.application.errors.proposal_errors import (
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
 )
-from solution_architect_ai.application.internal.models.design_routes import RoutedResponse
+from solution_architect_ai.application.internal.models.design_routes import (
+    RoutedPacket,
+    RoutedResponse,
+)
 from solution_architect_ai.application.internal.models.first_design_models import (
     FirstDesignResponse,
 )
@@ -215,6 +218,25 @@ def validate_response(
     if isinstance(design := response.unpack(), FirstDesign):
         validate_design(design, context, exact_quotes=True)
         _validate_requested_data(design)
+        if isinstance(response.result, RoutedPacket):
+            _check_fields(response.result, context)
+
+
+def _check_fields(packet: RoutedPacket, context: FirstDesignContext) -> None:
+    for dataset in packet.datasets:
+        quotes: list[str] = [
+            source.quote or ""
+            for ref in dataset.refs
+            if ref.startswith("R")
+            for source in context.grounds[ref].evidence.sources
+        ]
+        unique(dataset.specified_fields, dataset.key)
+        require(
+            all(any(field in quote for quote in quotes) for field in dataset.specified_fields),
+            dataset.key,
+            "Поле данных отсутствует в источнике",
+            feedback="Copy specified_fields verbatim from cited requirement quotes. If fields are unspecified use [].",
+        )
 
 
 def _retained_assumptions(

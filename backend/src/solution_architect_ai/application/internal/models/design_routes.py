@@ -42,26 +42,35 @@ class Route(DesignItem):
             raise ValueError("Repeated participant in call path")
         return self
 
+    def add_call(
+        self, calls: list[DesignCall], caller: str, provider: str, suffix: str, label: str
+    ) -> str | None:
+        call: str | None = None
+        if self.invocation:
+            call = self.invocation.key + suffix
+            calls.append(
+                DesignCall(
+                    key=call,
+                    name=self.invocation.name + label,
+                    purpose=self.invocation.purpose,
+                    refs=self.invocation.refs,
+                    caller=caller,
+                    target=provider,
+                )
+            )
+        return call
+
     def expand(self, calls: list[DesignCall], flows: list[DesignFlow]) -> None:
         read: bool = self.operation == "read"
+        access: Literal["read", "write", "read_write", "not_applicable"] = (
+            "not_applicable" if self.operation == "push" else self.operation
+        )
         caller: str
         provider: str
         for index, (caller, provider) in enumerate(pairwise(self.call_path), 1):
             suffix: str = f"_{index}" if index > 1 else ""
             label: str = f" ({index})" if len(self.call_path) > 2 else ""
-            call: str | None = None
-            if self.invocation:
-                call = self.invocation.key + suffix
-                calls.append(
-                    DesignCall(
-                        key=call,
-                        name=self.invocation.name + label,
-                        purpose=self.invocation.purpose,
-                        refs=self.invocation.refs,
-                        caller=caller,
-                        target=provider,
-                    )
-                )
+            call: str | None = self.add_call(calls, caller, provider, suffix, label)
             if self.query_inputs:
                 flows.append(
                     DesignFlow(
@@ -85,7 +94,7 @@ class Route(DesignItem):
                     source=provider if read else caller,
                     target=caller if read else provider,
                     data=self.data,
-                    access="not_applicable" if self.operation == "push" else self.operation,
+                    access=access,
                     call=call,
                 )
             )
@@ -111,12 +120,21 @@ class Enforcement(DesignRecord):
     observable_effect: Description
 
 
+class Alternative(DesignRecord):
+    compliant_mechanism: Description
+    tradeoff_and_switch_condition: Description
+
+
+class NoAlternative(DesignRecord):
+    reason_no_compliant_option: Description
+
+
 class RoutedPacket(DesignRecord):
     tag: Literal["propose_initial_architecture"]
     system: DesignItem
     exclusions: Description
     rationale: Description
-    alternative: Description
+    alternative: Alternative | NoAlternative
     consequences: Description
     constraints: Annotated[tuple[Enforcement, ...], Field(min_length=1, max_length=60)]
     unknowns: Annotated[tuple[Description, ...], Field(max_length=30)]
@@ -135,7 +153,11 @@ class RoutedPacket(DesignRecord):
             system=self.system,
             exclusions=self.exclusions,
             rationale=self.rationale,
-            alternative=self.alternative,
+            alternative=(
+                f"{self.alternative.compliant_mechanism} — {self.alternative.tradeoff_and_switch_condition}"
+                if isinstance(self.alternative, Alternative)
+                else self.alternative.reason_no_compliant_option
+            ),
             consequences=self.consequences,
             constraints=tuple(
                 f"{entry.rule} — {entry.observable_effect}" for entry in self.constraints
